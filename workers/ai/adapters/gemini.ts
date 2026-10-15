@@ -349,7 +349,7 @@ export class GeminiAdapter {
       ) {
         throw new AiResponseError(
           `Gemini response did not complete. Finish reason: ${finishReason}`,
-          { status: 502, retryable: true },
+          { status: 502, retryable: finishReason === "MAX_TOKENS" },
         );
       }
 
@@ -412,27 +412,24 @@ export class GeminiAdapter {
         provider: "google",
       };
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      const isRetryable =
-        errorMessage.includes("timeout") ||
-        errorMessage.includes("network") ||
-        errorMessage.includes("503") ||
-        errorMessage.includes("429");
-
-      if (errorMessage.includes("timeout")) {
-        throw new AiTransportError(
-          `Gemini request timed out: ${errorMessage}`,
-          {
-            retryable: true,
-            cause: error,
-          },
-        );
+      if (
+        error instanceof AiResponseError ||
+        error instanceof AiTransportError
+      ) {
+        throw error;
       }
-
-      throw new AiTransportError(`Gemini request failed: ${errorMessage}`, {
-        retryable: isRetryable,
-        cause: error,
+      const status =
+        typeof error === "object" && error !== null && "status" in error
+          ? Number(error.status)
+          : undefined;
+      const message = error instanceof Error ? error.message : "";
+      const retryable =
+        status === 408 ||
+        status === 429 ||
+        (status !== undefined && status >= 500 && status < 600) ||
+        /timeout|network/i.test(message);
+      throw new AiTransportError("Gemini provider request failed", {
+        retryable,
       });
     }
   }

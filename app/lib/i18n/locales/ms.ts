@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { msAccountErrors, msAttention, msUserNav } from "../workspace-copy/ms";
@@ -512,6 +513,20 @@ export const ms: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning:
+        "DRAF AI BELUM DISAHKAN — SEMAKAN KLINISIAN DIPERLUKAN.",
+      interpretation: {
+        urgent: "Segera",
+        high: "Tinggi",
+        standard: "Biasa",
+        low: "Rendah",
+        moderate: "Sederhana",
+        unknown: "Tidak diketahui",
+        assessed: "Dinilai",
+        partial: "Dinilai sebahagian",
+        insufficient_evidence: "Bukti tidak mencukupi",
+        not_assessed: "Belum dinilai",
+      },
       simpleView: "Paparan ringkas",
       clinicalView: "Butiran klinikal",
       overview: "Gambaran keseluruhan",
@@ -4557,7 +4572,7 @@ export const ms: TranslationDictionary = {
           onlyPatientsCanManageDocuments:
             "Hanya pesakit boleh mengurus dokumen.",
           documentDetailsUpdated: "Butiran dokumen dikemas kini.",
-          documentRemoved: "Dokumen dibuang.",
+          documentRemoved: documentExclusionCopy.ms.toastDeleted,
           onlyPatientsCanEditDocuments: "Hanya pesakit boleh mengedit dokumen.",
           markdownContentRequired: "Kandungan Markdown diperlukan.",
           documentMarkdownUpdated: "Markdown dokumen dikemas kini.",
@@ -4667,15 +4682,13 @@ export const ms: TranslationDictionary = {
           "Keutamaan tinggi memindahkan dokumen ke barisan pantas.",
         updating: "Mengemas kini…",
         dangerZone: "Zon bahaya",
-        dangerZoneDescription:
-          "Memadam akan membuang dokumen ini dan semua pandangan yang berkaitan.",
-        deleteDocument: "Padam dokumen",
-        deleteDocumentTitle: "Padam dokumen ini?",
-        deleteDocumentDescription:
-          "Tindakan ini tidak boleh dibuat asal. Fail asal, anotasi, dan pandangan AI akan dialih keluar.",
+        dangerZoneDescription: documentExclusionCopy.ms.confirmDescription,
+        deleteDocument: documentExclusionCopy.ms.delete,
+        deleteDocumentTitle: documentExclusionCopy.ms.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.ms.confirmDescription,
         cancel: "Batal",
-        delete: "Padam",
-        deleting: "Memadam…",
+        delete: documentExclusionCopy.ms.delete,
+        deleting: documentExclusionCopy.ms.confirmDeleting,
         aiInsight: "Pandangan AI",
         summariesGenerated:
           "Ringkasan yang dijana daripada kandungan dokumen yang diperkaya.",
@@ -4748,19 +4761,7 @@ export const ms: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "{count} halaman dipulihkan",
         },
-        rowActions: {
-          ariaLabel: "Buka tindakan dokumen",
-          viewDetails: "Lihat butiran",
-          downloadOriginal: "Muat turun fail asal",
-          delete: "Padam",
-          confirmTitle: "Padam dokumen?",
-          confirmDescription:
-            "Tindakan ini akan memadam dokumen dan semua data berkaitan, termasuk peristiwa garis masa, biomarker, pandangan AI, anotasi dan ringkasan yang disimpan. Tindakan ini tidak boleh dibuat asal.",
-          confirmCancel: "Batal",
-          confirmDelete: "Padam",
-          confirmDeleting: "Memadam…",
-          toastDeleted: "Dokumen telah dipadam.",
-        },
+        rowActions: documentExclusionCopy.ms,
         actions: {
           loadMore: "Muatkan lebih banyak dokumen",
           loadingMore: "Memuat…",

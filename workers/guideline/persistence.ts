@@ -5,8 +5,8 @@ import {
   type GuidelineQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
-import { and, eq } from "drizzle-orm";
-import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
+import { and, eq, sql } from "drizzle-orm";
+import { analysisArtifactId } from "~/lib/analysis-report/artifact-identity";
 import type { AnalysisReportVersions } from "~/lib/analysis-report/versioning";
 import {
   guidelineAnalysisRuns,
@@ -31,6 +31,7 @@ export type GuidelineJobRow = typeof guidelineJobs.$inferSelect;
 export async function ensureGuidelineAnalysisRunSeed(
   context: GuidelineRouteContext,
   input: {
+    executionId?: string;
     patientId: string;
     guidelineId: string;
     audience: GuidelineAnalysisAudience;
@@ -44,7 +45,10 @@ export async function ensureGuidelineAnalysisRunSeed(
   await db
     .insert(guidelineAnalysisRuns)
     .values({
-      id: crypto.randomUUID(),
+      id: analysisArtifactId(
+        "guideline",
+        input.executionId ?? context.executionGuard?.jobId,
+      ),
       patientId: input.patientId,
       guidelineId: input.guidelineId,
       audience: input.audience,
@@ -52,14 +56,7 @@ export async function ensureGuidelineAnalysisRunSeed(
       contextHash: input.snapshot.inputHash,
       language: normalizeQueueLanguage(input.language),
       ...input.versions,
-      generationKey: buildVersionedAnalysisKey({
-        engine: "guideline",
-        ...input.versions,
-        inputHash: input.snapshot.inputHash,
-        language: normalizeQueueLanguage(input.language),
-        audience: input.audience,
-        dependencyKey: input.guidelineId,
-      }),
+      generationKey: null,
       summary: null,
       sections: null,
       analysis: "{}",
@@ -78,6 +75,7 @@ export async function ensureGuidelineAnalysisRunSeed(
 export async function updateGuidelineAnalysisStage(
   context: GuidelineRouteContext,
   input: {
+    executionId?: string;
     patientId: string;
     guidelineId: string;
     audience: GuidelineAnalysisAudience;
@@ -93,6 +91,14 @@ export async function updateGuidelineAnalysisStage(
     .set({ currentStage: input.stage, updatedAt: new Date() })
     .where(
       and(
+        eq(
+          guidelineAnalysisRuns.id,
+          analysisArtifactId(
+            "guideline",
+            input.executionId ?? context.executionGuard?.jobId,
+          ),
+        ),
+        sql`${guidelineAnalysisRuns.status} <> 'completed'`,
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
         eq(guidelineAnalysisRuns.audience, input.audience),
@@ -107,6 +113,7 @@ export async function updateGuidelineAnalysisStage(
 export async function resetFailedGuidelineAnalysisRun(
   context: GuidelineRouteContext,
   input: {
+    executionId?: string;
     patientId: string;
     guidelineId: string;
     audience: GuidelineAnalysisAudience;
@@ -126,6 +133,14 @@ export async function resetFailedGuidelineAnalysisRun(
     })
     .where(
       and(
+        eq(
+          guidelineAnalysisRuns.id,
+          analysisArtifactId(
+            "guideline",
+            input.executionId ?? context.executionGuard?.jobId,
+          ),
+        ),
+        sql`${guidelineAnalysisRuns.status} <> 'completed'`,
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
         eq(guidelineAnalysisRuns.audience, input.audience),
@@ -141,6 +156,7 @@ export async function resetFailedGuidelineAnalysisRun(
 export async function markGuidelineAnalysisRunFailure(
   context: GuidelineRouteContext,
   input: {
+    executionId?: string;
     patientId: string;
     guidelineId: string;
     audience: GuidelineAnalysisAudience;
@@ -153,30 +169,19 @@ export async function markGuidelineAnalysisRunFailure(
   const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
 
-  if (input.previous?.status === "completed") {
-    // Preserve the last completed analysis if a forced refresh fails.
-    await db
-      .update(guidelineAnalysisRuns)
-      .set({ currentStage: "completed", updatedAt: now })
-      .where(
-        and(
-          eq(guidelineAnalysisRuns.patientId, input.patientId),
-          eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
-          eq(guidelineAnalysisRuns.audience, input.audience),
-          eq(guidelineAnalysisRuns.contextHash, input.contextHash),
-          eq(guidelineAnalysisRuns.language, input.language),
-          eq(guidelineAnalysisRuns.promptVersion, input.versions.promptVersion),
-          eq(guidelineAnalysisRuns.schemaVersion, input.versions.schemaVersion),
-        ),
-      );
-    return;
-  }
-
   await db
     .update(guidelineAnalysisRuns)
     .set({ status: "failed", updatedAt: now })
     .where(
       and(
+        eq(
+          guidelineAnalysisRuns.id,
+          analysisArtifactId(
+            "guideline",
+            input.executionId ?? context.executionGuard?.jobId,
+          ),
+        ),
+        sql`${guidelineAnalysisRuns.status} <> 'completed'`,
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
         eq(guidelineAnalysisRuns.audience, input.audience),

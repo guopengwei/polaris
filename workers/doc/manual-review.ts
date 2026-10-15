@@ -1,7 +1,7 @@
 import type { Env } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import type { DocumentQueueMessage } from "@workers/shared/queues";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import {
@@ -9,39 +9,53 @@ import {
   documentProcessingJobs,
   releaseContracts,
 } from "~/lib/database/schema";
+import { type DocumentAttempt, scopeDocumentAttempt } from "./attempt";
 import { getLatestDocumentJobId, writeLatestDocumentStatus } from "./status";
 
 export async function markJobNeedsManualReview(
   env: Env,
   message: DocumentQueueMessage,
   reason: string,
+  owner: DocumentAttempt,
   markSuperseded: (
     message: DocumentQueueMessage,
     newerJobId: string,
   ) => Promise<void>,
 ): Promise<boolean> {
-  const db = getWorkerDb(env);
+  let db = scopeDocumentAttempt(getWorkerDb(env), owner, true, "processing");
   const now = new Date();
   const statusUpdated = await writeLatestDocumentStatus(db, {
     documentId: message.documentId,
     jobId: message.jobId,
     status: "manual_review",
+    expectedAttempt: owner.expectedAttempt,
     now,
   });
   if (!statusUpdated) {
     const latestJobId =
       (await getLatestDocumentJobId(db, message.documentId)) ?? "unknown";
-    await markSuperseded(message, latestJobId);
+    if (latestJobId !== message.jobId)
+      await markSuperseded(message, latestJobId);
     return false;
   }
-  await db
+  if (owner.expectedDocumentRevision !== undefined)
+    owner.expectedDocumentRevision += 1;
+  db = scopeDocumentAttempt(getWorkerDb(env), owner);
+  const changed = await db
     .update(documentProcessingJobs)
     .set({
       status: "needs_manual_review",
       lastError: reason,
       updatedAt: now,
     })
-    .where(eq(documentProcessingJobs.id, message.jobId));
+    .where(
+      and(
+        eq(documentProcessingJobs.id, message.jobId),
+        eq(documentProcessingJobs.status, "processing"),
+      ),
+    )
+    .returning({ id: documentProcessingJobs.id });
+  if (!changed.length) return false;
 
   const activeRelease = await getActiveReleaseSet(db);
   if (!activeRelease) return true;

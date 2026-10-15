@@ -63,3 +63,31 @@ staging. The document Worker processes those messages concurrently using its
 existing `DOC_WORKER_CONCURRENCY` limit, and acknowledges or retries each
 message independently. Cloudflare Queues can deliver a smaller batch when its
 batch timeout expires before five messages are available.
+
+## Clinical generation boundaries
+
+Guideline and Second Opinion evidence packets keep the patient snapshot,
+reference guideline, and prior machine analysis separately identified. The
+shared packet builder no longer silently clips each source at 16,000 characters.
+Sources exceeding the total packet budget produce a visible omission marker;
+these generation paths stop before model invocation when evidence is incomplete.
+Guideline assessed scalars and rows require report-path bindings, exact source
+excerpts, and registered guideline headings. Unbound scalar content is replaced
+with an insufficient-evidence state. Hereditary classification has an explicit
+`not_assessed` value; missing legacy values never default to sporadic.
+
+Second Opinion's record pass has no search tool. External research uses its
+separate validated collection pass. Its manifest assigns provenance only to
+validated field bindings, rather than attributing every model statement to both
+patient and guideline inputs. Research briefs preserve structured field paths,
+array associations, variants, numeric values, units, polarity, and timing;
+identifier-bearing or oversized free text fails closed rather than becoming an
+underspecified vocabulary query.
+
+Patient education currently produces a partial record-excerpt discussion aid
+requiring clinician review. Structured section entries must quote supplied
+snapshot text exactly. It does not generate medication administration advice or
+invent plans, contacts, or appointments, and search is disabled. Provider output
+must finish successfully before storage or PDF enqueue. Reusable artifacts carry
+the education contract version, snapshot identity, completion state, and review
+status; legacy unvalidated fragments are regenerated.

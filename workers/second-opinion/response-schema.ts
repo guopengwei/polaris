@@ -159,6 +159,10 @@ export const SECOND_OPINION_RESPONSE_JSON_SCHEMA = {
     ),
     candidAssessment: stringSchema,
     keyTakeaways: stringArraySchema,
+    evidenceBindings: objectArraySchema(
+      { statement: stringSchema, sourceRef: stringSchema, quote: stringSchema },
+      ["statement", "sourceRef", "quote"],
+    ),
   },
   required: [
     "assessmentStatus",

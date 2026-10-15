@@ -1540,10 +1540,12 @@ describe("document worker binary ingest", () => {
     });
     expect(updatedDocument?.documentType).toBe("application/pdf");
     expect(payment?.paymentStatus).toBe("refunded");
-    expect(staleInsights).toHaveLength(0);
-    expect(staleEvents).toHaveLength(0);
-    await expect(env.R2.head(staleMarkdownKey)).resolves.toBeNull();
-    await expect(env.R2.head(staleExtractedTextKey)).resolves.toBeNull();
+    // Supersession excludes these sources from current reads; historical
+    // references and original bytes remain available for review.
+    expect(staleInsights).toHaveLength(1);
+    expect(staleEvents).toHaveLength(1);
+    await expect(env.R2.head(staleMarkdownKey)).resolves.not.toBeNull();
+    await expect(env.R2.head(staleExtractedTextKey)).resolves.not.toBeNull();
     expect(context.queues.ai.drain()).toHaveLength(0);
   });
 

@@ -98,3 +98,35 @@ export function truncateForSnapshot(
   }
   return `${text.slice(0, max - 3)}...`;
 }
+
+export function smartTruncateSummary(text: string, maxChars: number): string {
+  if (text.length <= maxChars) return text;
+  const notice =
+    "\n\nINCOMPLETE CONTEXT: rows or narrative summaries omitted by the context budget. Consult the source manifest; abstain from conclusions requiring omitted evidence.";
+  const sections = text.split(/(?=^## )/mu);
+  const kept: string[] = [];
+  let remaining = maxChars - notice.length;
+  for (const section of sections) {
+    const lines = section.trim().split("\n");
+    const heading = lines[0] ?? "";
+    const body: string[] = [];
+    let size = heading.length + 2;
+    for (const line of lines.slice(1)) {
+      if (size + line.length + 1 > remaining) break;
+      body.push(line);
+      size += line.length + 1;
+    }
+    // Never leave an empty heading or a table header without a data row.
+    const substantive = body.filter((line) => line.trim());
+    if (
+      lines.length > 1 &&
+      (!substantive.length ||
+        (substantive[0]?.startsWith("|") && substantive.length < 3))
+    )
+      continue;
+    if (size > remaining) continue;
+    kept.push([heading, ...body].join("\n"));
+    remaining -= size;
+  }
+  return kept.join("\n\n") + notice;
+}

@@ -15,7 +15,6 @@ import {
   resolveAnalysisReportCompatibility,
 } from "~/lib/analysis-report/versioning";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
-import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   aiTaskOutputs,
@@ -44,6 +43,11 @@ import {
   processJobPayment,
   refundPaymentRecord,
 } from "~/lib/services/payment-gate.server";
+import {
+  deriveTumorBoardInputHash,
+  loadSnapshotTumorBoardInputs,
+  writeTumorBoardSourcePackage,
+} from "./molecular-tumor-board-source-package.server";
 
 export const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board" as const;
 const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
@@ -61,6 +65,8 @@ function isMtbRuntimeV2Enabled(env: Env): boolean {
 
 export type TumorBoardSourceDocument = {
   documentId: string;
+  documentInsightId?: string;
+  sourceJobId?: string;
   title: string | null;
   documentType: string | null;
   uploadedAt: string | null;
@@ -105,6 +111,7 @@ type MolecularTumorBoardPayload = {
     pathologyDocumentId: string;
     genomicsDocumentId: string;
   };
+  sourcePackage?: { key: string; digest: string; inputHash: string };
   inputMetrics?: {
     pathologyChars: number;
     genomicsChars: number;
@@ -154,6 +161,7 @@ export async function loadLatestDocumentInsights(
   Map<
     string,
     {
+      documentInsightId: string;
       extractedText: string | null;
       markdown: string | null;
       extractedTextStorageKey: string | null;
@@ -166,6 +174,7 @@ export async function loadLatestDocumentInsights(
   const rows = await db
     .select({
       documentId: documentInsights.documentId,
+      documentInsightId: documentInsights.jobId,
       extractedText: documentInsights.extractedText,
       markdown: documentInsights.markdown,
       extractedTextStorageKey: documentInsights.extractedTextStorageKey,
@@ -187,6 +196,7 @@ export async function loadLatestDocumentInsights(
     [...latest.entries()].map(([documentId, row]) => [
       documentId,
       {
+        documentInsightId: row.documentInsightId,
         extractedText: row.extractedText,
         markdown: row.markdown,
         extractedTextStorageKey: row.extractedTextStorageKey,
@@ -311,6 +321,7 @@ async function resolveTumorBoardSourceDocuments(
       ...doc,
       extractedText,
       insightUpdatedAt: insight?.updatedAt ?? null,
+      documentInsightId: insight?.documentInsightId,
       classification: classifyMolecularTumorBoardSource({
         title: doc.title,
         documentType: doc.documentType,
@@ -322,24 +333,31 @@ async function resolveTumorBoardSourceDocuments(
 
 export async function getTumorBoardSources(
   patientId: string,
+  snapshot?: { snapshotId: string; snapshotHash?: string },
 ): Promise<TumorBoardSources> {
-  const candidateDocs = await db.query.documents.findMany({
-    where: and(
-      eq(documents.patientId, patientId),
-      eq(documents.status, "ready"),
-    ),
-    orderBy: (document, { desc: orderDesc }) => [
-      orderDesc(document.uploadedAt),
-      orderDesc(document.createdAt),
-    ],
-    limit: 80,
-  });
+  const pinned = snapshot
+    ? await loadSnapshotTumorBoardInputs(patientId, snapshot)
+    : null;
+  const candidateDocs =
+    pinned?.candidateDocs ??
+    (await db.query.documents.findMany({
+      where: and(
+        eq(documents.patientId, patientId),
+        eq(documents.status, "ready"),
+      ),
+      orderBy: (document, { desc: orderDesc }) => [
+        orderDesc(document.uploadedAt),
+        orderDesc(document.createdAt),
+      ],
+      limit: 80,
+    }));
   if (candidateDocs.length === 0) {
     return { pathologyReport: null, genomicsReport: null };
   }
 
   const candidateIds = candidateDocs.map((doc) => doc.id);
-  const insights = await loadLatestDocumentInsights(candidateIds);
+  const insights =
+    pinned?.insights ?? (await loadLatestDocumentInsights(candidateIds));
 
   const resolvedDocs = (
     await resolveTumorBoardSourceDocuments(candidateDocs, insights)
@@ -350,6 +368,8 @@ export async function getTumorBoardSources(
     pathologyReport: pathology
       ? {
           documentId: pathology.id,
+          documentInsightId: pathology.documentInsightId,
+          sourceJobId: pathology.documentInsightId,
           title: pathology.title,
           documentType: pathology.documentType,
           uploadedAt: toIsoString(pathology.uploadedAt),
@@ -362,6 +382,8 @@ export async function getTumorBoardSources(
     genomicsReport: genomics
       ? {
           documentId: genomics.id,
+          documentInsightId: genomics.documentInsightId,
+          sourceJobId: genomics.documentInsightId,
           title: genomics.title,
           documentType: genomics.documentType,
           uploadedAt: toIsoString(genomics.uploadedAt),
@@ -469,24 +491,7 @@ export async function listMolecularTumorBoardTasks(
   });
 }
 
-export async function deriveTumorBoardInputHash(input: {
-  pathologyText: string;
-  genomicsText: string;
-  agent: string;
-  language: string;
-  promptVersion: number;
-  schemaVersion: number;
-}): Promise<string> {
-  const combined = JSON.stringify({
-    pathology: input.pathologyText,
-    genomics: input.genomicsText,
-    agent: input.agent,
-    language: input.language,
-    version: input.promptVersion,
-    schemaVersion: input.schemaVersion,
-  });
-  return sha256Hex(combined);
-}
+export { deriveTumorBoardInputHash } from "./molecular-tumor-board-source-package.server";
 
 function normalizeSuppliedMolecularTumorBoardTaskId(
   taskId: string | undefined,
@@ -563,6 +568,8 @@ export async function startMolecularTumorBoardTask(
     billingUserId?: string;
     userRole: string;
     sources: TumorBoardSources;
+    snapshotId?: string;
+    snapshotHash?: string;
     language: LanguageCode;
     agent?: string;
     force?: boolean;
@@ -578,8 +585,14 @@ export async function startMolecularTumorBoardTask(
     );
   }
 
-  const pathology = input.sources.pathologyReport;
-  const genomics = input.sources.genomicsReport;
+  const sources = input.snapshotId
+    ? await getTumorBoardSources(input.patientId, {
+        snapshotId: input.snapshotId,
+        snapshotHash: input.snapshotHash,
+      })
+    : input.sources;
+  const pathology = sources.pathologyReport;
+  const genomics = sources.genomicsReport;
   if (!pathology || !genomics) {
     throw new Error(
       "Molecular Tumor Board requires both a pathology report and a genomic/mutation report.",
@@ -595,12 +608,26 @@ export async function startMolecularTumorBoardTask(
   );
   const paymentMode = input.paymentMode ?? "charge";
   const inputHash = await deriveTumorBoardInputHash({
+    sourceIdentity: [
+      pathology.documentId,
+      pathology.documentInsightId ?? pathology.updatedAt,
+      genomics.documentId,
+      genomics.documentInsightId ?? genomics.updatedAt,
+    ],
     pathologyText: pathology.extractedText,
     genomicsText: genomics.extractedText,
     agent,
     language: input.language,
     promptVersion,
     schemaVersion,
+  });
+
+  const sourcePackage = await writeTumorBoardSourcePackage(env, {
+    patientId: input.patientId,
+    inputHash,
+    sources,
+    snapshotId: input.snapshotId,
+    snapshotHash: input.snapshotHash,
   });
 
   if (suppliedTaskId) {
@@ -727,6 +754,7 @@ export async function startMolecularTumorBoardTask(
     if (existingTask.status === "failed") {
       const now = new Date();
       const payload: MolecularTumorBoardPayload = {
+        sourcePackage,
         agent,
         promptVersion,
         schemaVersion,
@@ -856,6 +884,7 @@ export async function startMolecularTumorBoardTask(
     }
 
     const payload: MolecularTumorBoardPayload = {
+      sourcePackage,
       agent,
       promptVersion,
       schemaVersion,

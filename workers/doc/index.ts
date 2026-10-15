@@ -41,14 +41,10 @@ import { type RouteContext, Router } from "@workers/shared/router";
 import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import {
   aiTasks,
-  biomarkerResults,
-  documentEntities,
-  documentInsights,
   documentProcessingJobs,
   documents,
   jobPaymentRecords,
   llmJobs,
-  timelineEvents,
 } from "~/lib/database/schema";
 import {
   type ChunkManifestEntry,
@@ -59,19 +55,7 @@ import {
   type GeminiIngestStrategy,
   resolveGeminiIngestStrategy,
 } from "~/lib/documents/ingest-strategy";
-import {
-  deleteInsightTextArtifacts,
-  deleteReplacedInsightTextArtifacts,
-  writeInsightTextArtifacts,
-} from "~/lib/documents/insight-artifacts";
-import {
-  createManualReviewMetadata,
-  type ManualReviewReason,
-} from "~/lib/documents/manual-review";
-import {
-  serializeExtractionMetadata,
-  serializeInsightMetadata,
-} from "~/lib/documents/metadata-contracts";
+import type { ManualReviewReason } from "~/lib/documents/manual-review";
 import {
   type DateFallback,
   extractStructuredInsights,
@@ -83,6 +67,16 @@ import {
   persistStructuredData,
   StructuredPersistenceError,
 } from "~/lib/services/document-structured-data.server";
+import {
+  type DocumentAttempt,
+  DocumentAttemptFailure,
+  markDocumentAttemptFailed,
+  scopeDocumentAttempt,
+} from "./attempt";
+import {
+  type DocumentIngestionResult,
+  upsertDocumentInsight,
+} from "./insight-publication";
 import {
   claimDocumentJobForProcessing,
   DocumentJobClaimDeferredError,
@@ -99,7 +93,6 @@ import {
 } from "./snapshot-refresh";
 import {
   getLatestDocumentJobId,
-  isLatestJobForDocument,
   writeLatestDocumentStatus,
   writeLatestDocumentType,
 } from "./status";
@@ -112,29 +105,9 @@ export type DocumentWorkerEnv = WorkerEnv & {
 
 type DocContext = WorkerContext<DocumentWorkerEnv>;
 type DocRouteContext = RouteContext<DocumentWorkerEnv>;
-type InsertDocumentInsight = typeof documentInsights.$inferInsert;
 type InsertAiTask = typeof aiTasks.$inferInsert;
 
 type QueueLogger = ReturnType<typeof contextLoggerFactory>;
-
-type DocumentIngestionResult = {
-  summary: string;
-  /** Source-order text for structured extraction; never a narrative summary. */
-  structuredSourceText?: string | null;
-  extractedText: string | null;
-  markdown: string | null;
-  chunkManifest: ChunkManifestEntry[];
-  tokenCount: number;
-  extractionMethod: GeminiIngestStrategy | null;
-  extractionMetadata: Record<string, unknown> | null;
-  needsManualReview: boolean;
-  documentType?: string | null;
-  documentTypeSource?: string | null;
-  documentTypeModel?: string | null;
-  manualReviewReason?: ManualReviewReason | null;
-  manualReviewDetail?: string | null;
-  errorMessage?: string;
-};
 
 const router = new Router<DocumentWorkerEnv>();
 
@@ -590,39 +563,19 @@ async function handleHealth(context: DocRouteContext) {
   });
 }
 
-async function markJobFailure(
-  env: DocumentWorkerEnv,
-  message: DocumentQueueMessage,
-  error: Error,
-) {
-  const db = getWorkerDb(env);
-  const now = new Date();
-
-  await db
-    .update(documentProcessingJobs)
-    .set({
-      status: "failed",
-      lastError: error.message,
-      updatedAt: now,
-    })
-    .where(eq(documentProcessingJobs.id, message.jobId));
-
-  await writeLatestDocumentStatus(db, {
-    documentId: message.documentId,
-    jobId: message.jobId,
-    status: "failed",
-    now,
-  });
-}
-
 async function markJobSuperseded(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
   newerJobId: string,
+  expectedAttempt: number,
 ) {
-  const db = getWorkerDb(env);
+  const db = scopeDocumentAttempt(
+    getWorkerDb(env),
+    { ...message, expectedAttempt },
+    false,
+  );
   const now = new Date();
-  await db
+  const changed = await db
     .update(documentProcessingJobs)
     .set({
       status: "completed",
@@ -631,50 +584,15 @@ async function markJobSuperseded(
       completedAt: now,
       updatedAt: now,
     })
-    .where(eq(documentProcessingJobs.id, message.jobId));
-}
-
-async function cleanupStaleDocumentJobArtifacts(
-  env: DocumentWorkerEnv,
-  message: DocumentQueueMessage,
-) {
-  const db = getWorkerDb(env);
-  const [insight] = await db
-    .select({
-      markdownStorageKey: documentInsights.markdownStorageKey,
-      extractedTextStorageKey: documentInsights.extractedTextStorageKey,
-    })
-    .from(documentInsights)
-    .where(eq(documentInsights.jobId, message.jobId))
-    .limit(1);
-
-  await db
-    .delete(documentInsights)
-    .where(eq(documentInsights.jobId, message.jobId));
-  await db
-    .delete(timelineEvents)
-    .where(eq(timelineEvents.sourceJobId, message.jobId));
-  await db
-    .delete(biomarkerResults)
-    .where(eq(biomarkerResults.sourceJobId, message.jobId));
-  await db
-    .delete(documentEntities)
-    .where(eq(documentEntities.jobId, message.jobId));
-
-  if (insight) {
-    try {
-      await deleteInsightTextArtifacts({
-        r2: getR2Binding(env),
-        references: insight,
-      });
-    } catch (error) {
-      console.warn("Failed to delete stale document insight artifacts", {
-        documentId: message.documentId,
-        jobId: message.jobId,
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
-  }
+    .where(
+      and(
+        eq(documentProcessingJobs.id, message.jobId),
+        eq(documentProcessingJobs.status, "processing"),
+      ),
+    )
+    .returning({ id: documentProcessingJobs.id });
+  if (changed.length)
+    await finalizeJobPayment(db, message.jobId, "document_ingestion", false);
 }
 
 async function writeTerminalDocumentType(
@@ -682,6 +600,7 @@ async function writeTerminalDocumentType(
   message: DocumentQueueMessage,
   documentType: string | null,
   logger: QueueLogger,
+  expectedAttempt: number,
 ) {
   if (!documentType) {
     return;
@@ -691,6 +610,7 @@ async function writeTerminalDocumentType(
     documentId: message.documentId,
     jobId: message.jobId,
     documentType,
+    expectedAttempt,
     now: new Date(),
   });
   if (!typeUpdated) {
@@ -700,206 +620,35 @@ async function writeTerminalDocumentType(
   }
 }
 
-async function upsertDocumentInsight(
-  env: DocumentWorkerEnv,
-  message: DocumentQueueMessage,
-  _document: typeof documents.$inferSelect,
-  ingestion: DocumentIngestionResult,
-  structured?: StructuredExtractionResult | null,
-): Promise<InsertDocumentInsight> {
-  const db = getWorkerDb(env);
-  const now = new Date();
-  const clinicalImplications =
-    structured?.clinicalImplications?.trim()?.slice(0, 10_000) ?? null;
-
-  const isLatest = await isLatestJobForDocument(
-    db,
-    message.documentId,
-    message.jobId,
-  );
-  if (!isLatest) {
-    // Avoid overwriting fresher insights when a stale job finishes later.
-    console.warn("Skipping insight upsert for stale job", {
-      documentId: message.documentId,
-      jobId: message.jobId,
-    });
-    return {
-      jobId: message.jobId,
-      documentId: message.documentId,
-      patientId: message.patientId,
-      summary: ingestion.summary,
-      clinicalImplications,
-      highlights: null,
-      extractedText: ingestion.extractedText,
-      markdown: ingestion.markdown,
-      extractionMethod: ingestion.extractionMethod,
-      extractionMetadata: ingestion.extractionMetadata
-        ? serializeExtractionMetadata(ingestion.extractionMetadata)
-        : null,
-      insightMetadata: serializeInsightMetadata({ skipped: "stale_job" }),
-      tokenCount: ingestion.tokenCount,
-      reviewedAt: null,
-      reviewedBy: null,
-      createdAt: now,
-      updatedAt: now,
-    };
-  }
-
-  const insightMetadata: Record<string, unknown> = {
-    checksum: message.checksum,
-    storageKey: message.storageKey,
-    priority: message.priority,
-    chunkCount: ingestion.chunkManifest.length,
-    chunkManifest: ingestion.chunkManifest,
-    contentType: message.contentType,
-    textual: Boolean(ingestion.markdown),
-    ingestStrategy: message.ingestStrategy,
-    needsManualReview: ingestion.needsManualReview,
-    ...(ingestion.needsManualReview && ingestion.manualReviewReason
-      ? createManualReviewMetadata(
-          ingestion.manualReviewReason,
-          ingestion.manualReviewDetail ?? ingestion.errorMessage,
-        )
-      : {}),
-  };
-  if (ingestion.documentType) {
-    insightMetadata.documentType = {
-      value: ingestion.documentType,
-      source: ingestion.documentTypeSource ?? "inferred",
-      model: ingestion.documentTypeModel ?? null,
-    };
-  }
-  if (structured) {
-    insightMetadata.structuredExtraction = {
-      diagnoses: structured.entities.diagnoses.length,
-      treatments: structured.entities.treatments.length,
-      medications: structured.entities.medications.length,
-      biomarkers: structured.biomarkers.length,
-      timelineEvents: structured.timelineEvents.length,
-    };
-    if (structured.clinicalImplications) {
-      insightMetadata.clinicalImplications =
-        structured.clinicalImplications.slice(0, 10_000);
-    }
-  }
-
-  const [previousArtifactReferences] = await db
-    .select({
-      markdownStorageKey: documentInsights.markdownStorageKey,
-      extractedTextStorageKey: documentInsights.extractedTextStorageKey,
-    })
-    .from(documentInsights)
-    .where(eq(documentInsights.jobId, message.jobId))
-    .limit(1);
-  const r2 = getR2Binding(env);
-  const artifactReferences = await writeInsightTextArtifacts({
-    r2,
-    patientId: message.patientId,
-    documentId: message.documentId,
-    jobId: message.jobId,
-    markdown: ingestion.markdown,
-    extractedText: ingestion.extractedText,
-  });
-  const artifactMetadata = JSON.stringify({
-    schemaVersion: 1,
-    storage: "r2",
-    writtenAt: now.toISOString(),
-  });
-
-  const insight: InsertDocumentInsight = {
-    jobId: message.jobId,
-    documentId: message.documentId,
-    patientId: message.patientId,
-    summary: ingestion.summary,
-    clinicalImplications,
-    highlights: null,
-    extractedText: null,
-    markdown: null,
-    extractedTextStorageKey: artifactReferences.extractedTextStorageKey,
-    markdownStorageKey: artifactReferences.markdownStorageKey,
-    artifactMetadata,
-    extractionMethod: ingestion.extractionMethod,
-    extractionMetadata: ingestion.extractionMetadata
-      ? serializeExtractionMetadata(ingestion.extractionMetadata)
-      : null,
-    insightMetadata: serializeInsightMetadata(insightMetadata),
-    tokenCount: ingestion.tokenCount,
-    createdAt: now,
-    updatedAt: now,
-  };
-
-  try {
-    await db
-      .insert(documentInsights)
-      .values(insight)
-      .onConflictDoUpdate({
-        target: [documentInsights.jobId],
-        set: {
-          summary: insight.summary,
-          clinicalImplications: insight.clinicalImplications,
-          insightMetadata: insight.insightMetadata,
-          extractedText: insight.extractedText,
-          markdown: insight.markdown,
-          extractedTextStorageKey: insight.extractedTextStorageKey,
-          markdownStorageKey: insight.markdownStorageKey,
-          artifactMetadata: insight.artifactMetadata,
-          extractionMethod: insight.extractionMethod,
-          extractionMetadata: insight.extractionMetadata,
-          tokenCount: insight.tokenCount,
-          updatedAt: now,
-        },
-      });
-  } catch (error) {
-    await deleteInsightTextArtifacts({
-      r2,
-      references: artifactReferences,
-    }).catch(() => undefined);
-    throw error;
-  }
-
-  if (previousArtifactReferences) {
-    await deleteReplacedInsightTextArtifacts({
-      r2,
-      previous: previousArtifactReferences,
-      next: artifactReferences,
-    }).catch((error) => {
-      console.warn("Failed to delete replaced document insight artifacts", {
-        documentId: message.documentId,
-        jobId: message.jobId,
-        error: error instanceof Error ? error.message : String(error),
-      });
-    });
-  }
-
-  return insight;
-}
-
 async function completeJob(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
-  attempts: number,
-  staleCleanup?: () => Promise<void>,
+  owner: DocumentAttempt,
 ): Promise<boolean> {
-  const db = getWorkerDb(env);
+  const attempts = owner.expectedAttempt;
+  let db = scopeDocumentAttempt(getWorkerDb(env), owner, true, "processing");
   const now = new Date();
 
   const statusUpdated = await writeLatestDocumentStatus(db, {
     documentId: message.documentId,
     jobId: message.jobId,
     status: "ready",
+    expectedAttempt: attempts,
     now,
   });
 
   if (!statusUpdated) {
     const latestJobId =
       (await getLatestDocumentJobId(db, message.documentId)) ?? "unknown";
-    await staleCleanup?.();
-    await markJobSuperseded(env, message, latestJobId);
-    await finalizeJobPayment(db, message.jobId, "document_ingestion", false);
+    if (latestJobId === message.jobId) return false;
+    await markJobSuperseded(env, message, latestJobId, attempts);
     return false;
   }
 
-  await db
+  if (owner.expectedDocumentRevision !== undefined)
+    owner.expectedDocumentRevision += 1;
+  db = scopeDocumentAttempt(getWorkerDb(env), owner);
+  const completed = await db
     .update(documentProcessingJobs)
     .set({
       status: "completed",
@@ -908,7 +657,15 @@ async function completeJob(
       completedAt: now,
       updatedAt: now,
     })
-    .where(eq(documentProcessingJobs.id, message.jobId));
+    .where(
+      and(
+        eq(documentProcessingJobs.id, message.jobId),
+        eq(documentProcessingJobs.attempts, attempts),
+        eq(documentProcessingJobs.status, "processing"),
+      ),
+    )
+    .returning({ id: documentProcessingJobs.id });
+  if (!completed.length) return false;
 
   await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
   return statusUpdated;
@@ -1232,7 +989,7 @@ async function processDocumentMessage(
   metrics: MetricsDispatcher,
   deliveryAttempts = 0,
 ): Promise<void> {
-  const db = getWorkerDb(env);
+  let db = getWorkerDb(env);
   const apiKey = env.GEMINI_API_KEY;
   const now = new Date();
   const jobLogger = logger.child({
@@ -1251,6 +1008,10 @@ async function processDocumentMessage(
     queuedAt: message.queuedAt,
   });
 
+  const beforeClaim = await db.query.documents.findFirst({
+    columns: { statusVersion: true },
+    where: eq(documents.id, message.documentId),
+  });
   const claim = await claimDocumentJobForProcessing(
     db,
     message,
@@ -1262,14 +1023,30 @@ async function processDocumentMessage(
     return;
   }
 
-  await writeLatestDocumentStatus(db, {
-    documentId: message.documentId,
-    jobId: message.jobId,
-    status: "processing",
-    now,
-  });
+  const owner: DocumentAttempt = {
+    ...message,
+    expectedAttempt: claim.attempts,
+    expectedDocumentRevision: beforeClaim?.statusVersion ?? -1,
+  };
+  db = scopeDocumentAttempt(db, owner, true, "processing");
 
   try {
+    const started = await writeLatestDocumentStatus(db, {
+      documentId: message.documentId,
+      jobId: message.jobId,
+      status: "processing",
+      expectedAttempt: claim.attempts,
+      expectedStatusVersion: owner.expectedDocumentRevision,
+      now,
+    });
+    if (!started) {
+      const latest = await getLatestDocumentJobId(db, message.documentId);
+      if (latest && latest !== message.jobId)
+        await markJobSuperseded(env, message, latest, claim.attempts);
+      return;
+    }
+    owner.expectedDocumentRevision = (owner.expectedDocumentRevision ?? -1) + 1;
+    db = scopeDocumentAttempt(getWorkerDb(env), owner, true, "processing");
     const [document] = await db
       .select()
       .from(documents)
@@ -1289,8 +1066,7 @@ async function processDocumentMessage(
         thisJobId: message.jobId,
         documentId: message.documentId,
       });
-      await markJobSuperseded(env, message, latestJobId);
-      await finalizeJobPayment(db, message.jobId, "document_ingestion", false);
+      await markJobSuperseded(env, message, latestJobId, claim.attempts);
       return;
     }
 
@@ -1349,7 +1125,6 @@ async function processDocumentMessage(
           uploadDate: null,
         });
       if (structuredInput.trim().length > 0) {
-        // Stage: Gemini extraction for structured data
         await db
           .update(documentProcessingJobs)
           .set({
@@ -1376,7 +1151,6 @@ async function processDocumentMessage(
             manualReviewDetail =
               "Structured extraction skipped: no Gemini API key configured";
           } else {
-            // Update to structured extraction stage
             await db
               .update(documentProcessingJobs)
               .set({
@@ -1474,7 +1248,19 @@ async function processDocumentMessage(
         manualReviewDetail,
       };
     }
-    await upsertDocumentInsight(env, message, document, ingestion, structured);
+    const published = await upsertDocumentInsight(
+      env,
+      message,
+      owner,
+      ingestion,
+      structured,
+    );
+    if (!published) {
+      const latest = await getLatestDocumentJobId(db, message.documentId);
+      if (latest && latest !== message.jobId)
+        await markJobSuperseded(env, message, latest, claim.attempts);
+      return;
+    }
     if (ingestion.needsManualReview) {
       const reasonDetail =
         ingestion.errorMessage ??
@@ -1490,17 +1276,14 @@ async function processDocumentMessage(
         env,
         message,
         reasonDetail,
+        owner,
         (staleMessage, latestJobId) =>
-          markJobSuperseded(env, staleMessage, latestJobId),
+          markJobSuperseded(env, staleMessage, latestJobId, claim.attempts),
       );
-      await finalizeJobPayment(
-        db,
-        message.jobId,
-        "document_ingestion",
-        markedAsLatest,
-      );
+      db = scopeDocumentAttempt(getWorkerDb(env), owner);
+      if (markedAsLatest)
+        await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
       if (!markedAsLatest) {
-        await cleanupStaleDocumentJobArtifacts(env, message);
         jobLogger.info("Skipping manual review for stale job", {
           documentId: message.documentId,
           jobId: message.jobId,
@@ -1512,6 +1295,7 @@ async function processDocumentMessage(
         message,
         terminalDocumentType,
         jobLogger,
+        claim.attempts,
       );
       jobLogger.warn("Document marked for manual review", {
         reason: reasonDetail,
@@ -1538,10 +1322,12 @@ async function processDocumentMessage(
 
       try {
         await persistStructuredData({
-          db,
+          db: getWorkerDb(env),
           documentId: message.documentId,
           patientId: message.patientId,
           jobId: message.jobId,
+          expectedAttempt: claim.attempts,
+          expectedDocumentRevision: owner.expectedDocumentRevision,
           structured,
           logger: jobLogger,
         });
@@ -1556,21 +1342,19 @@ async function processDocumentMessage(
       }
     }
 
-    const completedAsLatest = await completeJob(
-      env,
-      message,
-      claim.attempts,
-      () => cleanupStaleDocumentJobArtifacts(env, message),
-    );
+    const completedAsLatest = await completeJob(env, message, owner);
+    db = scopeDocumentAttempt(getWorkerDb(env), owner);
     if (completedAsLatest) {
       await writeTerminalDocumentType(
         db,
         message,
         terminalDocumentType,
         jobLogger,
+        claim.attempts,
       );
       await refreshPatientSnapshotAfterExtraction({
-        db,
+        db: getWorkerDb(env),
+        jobDb: db,
         patientId: message.patientId,
         jobId: message.jobId,
         language: jobLanguage,
@@ -1613,8 +1397,12 @@ async function processDocumentMessage(
       cause: getErrorCauseMessage(failure),
       stack: failure.stack,
     });
-    await markJobFailure(env, message, failure);
-    throw failure;
+    if (await markDocumentAttemptFailed(getWorkerDb(env), owner, failure)) {
+      throw new DocumentAttemptFailure(failure, owner);
+    }
+    const latest = await getLatestDocumentJobId(db, message.documentId);
+    if (latest && latest !== message.jobId)
+      await markJobSuperseded(env, message, latest, claim.attempts);
   }
 }
 
@@ -1699,8 +1487,11 @@ async function handleQueue(
           documentId: logDocumentId,
         });
       } catch (error) {
+        const attemptFailure =
+          error instanceof DocumentAttemptFailure ? error : null;
         const failure =
-          error instanceof Error ? error : new Error(String(error));
+          attemptFailure?.failure ??
+          (error instanceof Error ? error : new Error(String(error)));
         if (failure instanceof DocumentJobClaimDeferredError) {
           const delaySeconds = Math.max(
             1,
@@ -1733,16 +1524,32 @@ async function handleQueue(
         const deterministic =
           httpStatus !== undefined && httpStatus >= 400 && httpStatus < 500;
 
-        const db = getWorkerDb(env);
+        const db = attemptFailure
+          ? scopeDocumentAttempt(
+              getWorkerDb(env),
+              attemptFailure.owner,
+              true,
+              "failed",
+            )
+          : getWorkerDb(env);
         const [job] = await db
           .select({
             attempts: documentProcessingJobs.attempts,
+            status: documentProcessingJobs.status,
             maxAttempts: documentProcessingJobs.maxAttempts,
           })
           .from(documentProcessingJobs)
           .where(eq(documentProcessingJobs.id, payload.jobId))
           .limit(1);
 
+        if (
+          attemptFailure &&
+          (job?.attempts !== attemptFailure.owner.expectedAttempt ||
+            job.status !== "failed")
+        ) {
+          msg.ack();
+          return;
+        }
         const attempts = job?.attempts ?? msg.attempts;
         const reachedMaxAttempts = job
           ? job.attempts >= job.maxAttempts

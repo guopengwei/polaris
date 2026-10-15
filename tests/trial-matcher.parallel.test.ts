@@ -1,3 +1,4 @@
+import { setImmediate } from "node:timers/promises";
 import {
   D1R2TrialMatchCheckpointStore,
   type TrialMatchCheckpoint,
@@ -48,6 +49,30 @@ const result = (key: string) => ({
     missing_information: ["Age"],
   },
 });
+
+// WebCrypto settles on the real event loop. Advance only scheduled provider
+// timers; empty clock ticks can exhaust the simulation before hashing schedules
+// the next request, leaving a pending fake timer that can never finish.
+async function finishSimulatedWork<T>(pending: Promise<T>): Promise<T> {
+  let settled = false;
+  const outcome = pending.then(
+    (value) => {
+      settled = true;
+      return { ok: true as const, value };
+    },
+    (error: unknown) => {
+      settled = true;
+      return { ok: false as const, error };
+    },
+  );
+  while (!settled) {
+    await setImmediate();
+    if (vi.getTimerCount()) await vi.advanceTimersToNextTimerAsync();
+  }
+  const result = await outcome;
+  if (!result.ok) throw result.error;
+  return result.value;
+}
 
 describe("durable parallel trial assessment", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
@@ -283,13 +308,11 @@ describe("durable parallel trial assessment", () => {
         finishedAt = Date.now();
         return value;
       });
-      for (let i = 0; !finishedAt && i < 800; i++)
-        await vi.advanceTimersByTimeAsync(100);
-      const progress = await pending;
+      const progress = await finishSimulatedWork(pending);
       expect(progress.assessed).toBe(100);
       expect(progress.completed).toBe(25);
       const elapsed = finishedAt - start;
-      expect(elapsed).toBeLessThan(80_000); // Includes real WebCrypto scheduling under suite load.
+      expect(elapsed).toBeLessThan(80_000);
       console.info("trial-simulated-benchmark", {
         seed,
         concurrency,

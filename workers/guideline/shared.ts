@@ -6,12 +6,13 @@ import { resolveCaregiverGuideContent } from "@workers/shared/guideline-content"
 import type { SnapshotRecord } from "@workers/shared/patient-snapshot";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RouteContext } from "@workers/shared/router";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { analysisArtifactId } from "~/lib/analysis-report/artifact-identity";
 import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
 import {
   buildCommonAnalysisPromptRules,
   buildEvidencePacket,
-  buildVersionedAnalysisKey,
+  CLINICAL_EVIDENCE_CONTRACT,
 } from "~/lib/analysis-report/prompt-contract";
 import type { AnalysisReportVersions } from "~/lib/analysis-report/versioning";
 import { MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS } from "~/lib/clinical/medication-reconciliation";
@@ -23,6 +24,11 @@ import {
   validateGuidelineAnalysisPayload,
 } from "~/lib/guideline/report";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import {
+  getEnhancedEvidenceValidationIssues,
+  isValidEnhancedGuidelineEvidence,
+  sanitizeGuidelineEvidenceBindings,
+} from "./evidence";
 import { GuidelineStructuredOutputError } from "./retry";
 import type {
   ClinicalTrialMatch,
@@ -298,7 +304,12 @@ const GUIDELINE_RESPONSE_JSON_SCHEMA = {
             heritableRiskAnalysis: { type: "string" },
             familialPattern: {
               type: "string",
-              enum: ["likely_familial", "possibly_familial", "likely_sporadic"],
+              enum: [
+                "likely_familial",
+                "possibly_familial",
+                "likely_sporadic",
+                "not_assessed",
+              ],
             },
             caregiverGuidance: { type: "string" },
           },
@@ -369,6 +380,18 @@ const GUIDELINE_RESPONSE_JSON_SCHEMA = {
               },
               scoreRationale: { type: "string" },
               reportPaths: { type: "array", items: { type: "string" } },
+              sourceExcerpts: {
+                type: "array",
+                items: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["sourceRef", "quote"],
+                  properties: {
+                    sourceRef: { type: "string" },
+                    quote: { type: "string" },
+                  },
+                },
+              },
             },
           },
         },
@@ -447,6 +470,7 @@ export async function loadAnalysisRun(
   language?: string,
   audience: GuidelineAnalysisAudience = "patient",
   versions?: AnalysisReportVersions,
+  eligibility?: { artifactId?: string; requireCurrentEvidence?: boolean },
 ): Promise<GuidelineAnalysisRow | null> {
   const db = getWorkerDb(context.env, context.executionGuard);
   const resolvedLanguage =
@@ -484,199 +508,24 @@ export async function loadAnalysisRun(
   const records = await db
     .select()
     .from(guidelineAnalysisRuns)
-    .where(whereClause)
-    .orderBy(desc(guidelineAnalysisRuns.generatedAt))
+    .where(
+      and(
+        whereClause,
+        ...(eligibility?.artifactId
+          ? [eq(guidelineAnalysisRuns.id, eligibility.artifactId)]
+          : []),
+        ...(eligibility?.requireCurrentEvidence
+          ? [
+              eq(guidelineAnalysisRuns.model, MODEL_NAME),
+              eq(guidelineAnalysisRuns.status, "completed"),
+              sql`json_extract(CASE WHEN json_valid(${guidelineAnalysisRuns.metadata}) THEN ${guidelineAnalysisRuns.metadata} ELSE '{}' END, '$.evidenceContract') = ${CLINICAL_EVIDENCE_CONTRACT}`,
+            ]
+          : []),
+      ),
+    )
+    .orderBy(desc(guidelineAnalysisRuns.generatedAt), sql`rowid DESC`)
     .limit(1);
   return records[0] ?? null;
-}
-
-function isValidEnhancedGuidelineEvidence(
-  payload: GuidelineAnalysisPayload,
-): boolean {
-  return getEnhancedEvidenceValidationIssues(payload).length === 0;
-}
-
-function getEvidenceGovernedArrayGroups(
-  payload: GuidelineAnalysisPayload,
-): ReadonlyArray<readonly [string, unknown[]]> {
-  return [
-    ["$.diagnosis.molecularProfile", payload.diagnosis.molecularProfile],
-    ["$.diagnosis.criticalDataGaps", payload.diagnosis.criticalDataGaps],
-    [
-      "$.treatmentStrategy.decisionTree",
-      payload.treatmentStrategy.decisionTree,
-    ],
-    [
-      "$.treatmentStrategy.visualTimeline",
-      payload.treatmentStrategy.visualTimeline,
-    ],
-    [
-      "$.treatmentStrategy.clinicalTrialKeywords",
-      payload.treatmentStrategy.clinicalTrialKeywords,
-    ],
-    [
-      "$.toxicityManagement.sideEffectMatrix",
-      payload.toxicityManagement.sideEffectMatrix,
-    ],
-    [
-      "$.toxicityManagement.prehabilitationPlan",
-      payload.toxicityManagement.prehabilitationPlan,
-    ],
-    [
-      "$.holisticCare.nutritionalStrategy.specificRecommendations",
-      payload.holisticCare.nutritionalStrategy.specificRecommendations,
-    ],
-    [
-      "$.holisticCare.nutritionalStrategy.supplementInteractions",
-      payload.holisticCare.nutritionalStrategy.supplementInteractions,
-    ],
-    ["$.questionsForDoctor", payload.questionsForDoctor],
-  ] as const;
-}
-
-function getEvidenceGovernedReportPaths(
-  payload: GuidelineAnalysisPayload,
-): string[] {
-  return getEvidenceGovernedArrayGroups(payload).flatMap(([path, entries]) =>
-    entries.map((_, index) => `${path}[${index}]`),
-  );
-}
-
-function getAllowedGuidelineReportPaths(
-  payload: GuidelineAnalysisPayload,
-): ReadonlySet<string> {
-  return new Set([
-    ...getEvidenceGovernedReportPaths(payload),
-    "$.diagnosis.oneLineSummary",
-    "$.diagnosis.tnmStaging",
-    "$.holisticCare.nutritionalStrategy.dietaryApproach",
-    "$.holisticCare.psychosocial.heritableRiskAnalysis",
-    "$.holisticCare.psychosocial.familialPattern",
-    "$.holisticCare.psychosocial.caregiverGuidance",
-    "$.executiveSummary",
-  ]);
-}
-
-function sanitizeGuidelineEvidenceBindings(
-  payload: GuidelineAnalysisPayload,
-): GuidelineAnalysisPayload {
-  const sanitized = structuredClone(payload);
-  const allowedPaths = getAllowedGuidelineReportPaths(sanitized);
-  for (const finding of sanitized.evidenceAssessment?.findings ?? []) {
-    finding.reportPaths = finding.reportPaths?.filter((path) =>
-      allowedPaths.has(path),
-    );
-  }
-  const linkedPaths = new Set(
-    sanitized.evidenceAssessment?.findings.flatMap(
-      (finding) => finding.reportPaths ?? [],
-    ) ?? [],
-  );
-  const remappedPaths = new Map<string, string>();
-
-  for (const [basePath, rows] of getEvidenceGovernedArrayGroups(sanitized)) {
-    const supportedRows: unknown[] = [];
-    rows.forEach((row, index) => {
-      const originalPath = `${basePath}[${index}]`;
-      if (linkedPaths.has(originalPath)) {
-        remappedPaths.set(originalPath, `${basePath}[${supportedRows.length}]`);
-        supportedRows.push(row);
-      }
-    });
-    rows.splice(0, rows.length, ...supportedRows);
-  }
-
-  for (const finding of sanitized.evidenceAssessment?.findings ?? []) {
-    finding.reportPaths = finding.reportPaths?.map(
-      (path) => remappedPaths.get(path) ?? path,
-    );
-  }
-
-  return sanitized;
-}
-
-function getEnhancedEvidenceValidationIssues(
-  payload: GuidelineAnalysisPayload,
-): ReturnType<typeof getGuidelineValidationIssues> {
-  const assessment = payload.evidenceAssessment;
-  if (!assessment) {
-    return [{ path: "$.evidenceAssessment", code: "required" }];
-  }
-
-  const issues: ReturnType<typeof getGuidelineValidationIssues> = [];
-  const requiredRefs = new Set(["patient:1", "guideline:1"]);
-  const refsAreValid = (references: string[]) => {
-    const actualRefs = new Set(references);
-    return (
-      actualRefs.size === requiredRefs.size &&
-      [...requiredRefs].every((reference) => actualRefs.has(reference))
-    );
-  };
-  const assessed =
-    payload.overallAssessment !== "insufficient_evidence" &&
-    payload.overallAssessment !== "not_assessed";
-  const allowedReportPaths = getAllowedGuidelineReportPaths(payload);
-
-  if (assessed && assessment.findings.length === 0) {
-    issues.push({
-      path: "$.evidenceAssessment.findings",
-      code: "assessed_finding_required",
-    });
-  }
-  if (!assessment.scoreRationale.explanation.trim()) {
-    issues.push({
-      path: "$.evidenceAssessment.scoreRationale.explanation",
-      code: "required_string",
-    });
-  }
-  if (!refsAreValid(assessment.scoreRationale.evidenceRefs)) {
-    issues.push({
-      path: "$.evidenceAssessment.scoreRationale.evidenceRefs",
-      code: "both_evidence_references_required",
-    });
-  }
-  if (assessment.scoreRationale.guidelineSections.length === 0) {
-    issues.push({
-      path: "$.evidenceAssessment.scoreRationale.guidelineSections",
-      code: "guideline_section_required",
-    });
-  }
-
-  for (const [index, finding] of assessment.findings.entries()) {
-    const path = `$.evidenceAssessment.findings[${index}]`;
-    if (!finding.statement.trim()) {
-      issues.push({ path: `${path}.statement`, code: "required_string" });
-    }
-    if (!finding.scoreRationale.trim()) {
-      issues.push({
-        path: `${path}.scoreRationale`,
-        code: "required_string",
-      });
-    }
-    if (!refsAreValid(finding.evidenceRefs)) {
-      issues.push({
-        path: `${path}.evidenceRefs`,
-        code: "both_evidence_references_required",
-      });
-    }
-    if (finding.guidelineSections.length === 0) {
-      issues.push({
-        path: `${path}.guidelineSections`,
-        code: "guideline_section_required",
-      });
-    }
-    const reportPaths = finding.reportPaths ?? [];
-    for (const reportPath of reportPaths) {
-      if (!allowedReportPaths.has(reportPath)) {
-        issues.push({
-          path: `${path}.reportPaths`,
-          code: "report_path_invalid",
-        });
-      }
-    }
-  }
-
-  return issues;
 }
 
 export async function performGuidelineAnalysis(
@@ -727,8 +576,13 @@ export async function performGuidelineAnalysis(
             content: guidelineContent,
           },
         ],
-      }).text
+      })
     : null;
+  if (evidencePacket?.truncated) {
+    throw new GuidelineStructuredOutputError(
+      "Evidence packet incomplete; source review required",
+    );
+  }
   const patientEvidence = useEnhancedPrompt
     ? "See the source-tagged evidence packet below (patient:* sources only)."
     : patientSummary;
@@ -742,7 +596,7 @@ export async function performGuidelineAnalysis(
         languageName: getLanguageName(language ?? "en"),
         promptVersion: 2,
         schemaVersion: 2,
-      })}\n\n# ENHANCED EVIDENCE SIDECAR\nInclude this mandatory top-level field in addition to the domain schema below:\n"evidenceAssessment": {\n  "findings": [{\n    "statement": "evidence-supported finding",\n    "priority": "urgent|high|standard",\n    "certainty": "high|moderate|low|unknown",\n    "evidenceRefs": ["patient:1", "guideline:1"],\n    "guidelineSections": ["exact supplied guideline section heading"],\n    "scoreRationale": "how this finding affected the compliance score",\n    "reportPaths": ["$.diagnosis.oneLineSummary", "$.questionsForDoctor[0]"]\n  }],\n  "scoreRationale": {\n    "explanation": "evidence-based explanation for the score or why no score was possible",\n    "evidenceRefs": ["patient:1", "guideline:1"],\n    "guidelineSections": ["exact supplied guideline section heading"]\n  }\n}\nEvery assessed finding must cite both patient:1 and guideline:1, include certainty, guideline-section alignment, score rationale, and exact reportPaths for the fields or rows it supports. All assessed diagnosis, staging, nutritional, psychosocial, and caregiver claims and every populated molecularProfile, criticalDataGaps, decisionTree, visualTimeline, clinicalTrialKeywords, sideEffectMatrix, prehabilitationPlan, specificRecommendations, supplementInteractions, and questionsForDoctor row must be linked by a finding. Unknown source IDs and report paths are forbidden. Keep unsupported domain arrays empty. For insufficient evidence, keep findings evidence-bound and explain the missing evidence.\n\n# SOURCE-TAGGED EVIDENCE PACKET\n${evidencePacket}\n`
+      })}\n\n# ENHANCED EVIDENCE SIDECAR\nInclude this mandatory top-level field in addition to the domain schema below:\n"evidenceAssessment": {\n  "findings": [{\n    "statement": "evidence-supported finding",\n    "priority": "urgent|high|standard",\n    "certainty": "high|moderate|low|unknown",\n    "evidenceRefs": ["patient:1", "guideline:1"],\n    "guidelineSections": ["exact supplied guideline section heading"],\n    "scoreRationale": "how this finding affected the compliance score",\n    "reportPaths": ["$.diagnosis.oneLineSummary", "$.questionsForDoctor[0]"]\n  }],\n  "scoreRationale": {\n    "explanation": "evidence-based explanation for the score or why no score was possible",\n    "evidenceRefs": ["patient:1", "guideline:1"],\n    "guidelineSections": ["exact supplied guideline section heading"]\n  }\n}\nEvery finding must include sourceExcerpts: [{sourceRef: "patient:1", quote: "exact verbatim patient excerpt"}, {sourceRef: "guideline:1", quote: "exact verbatim guideline excerpt"}]. Use only these exact guideline section labels: ${JSON.stringify([...guidelineContent.matchAll(/^#{1,6}\s+(.+)$/gmu)].map((match) => (match[1] ?? "").trim()).length ? [...guidelineContent.matchAll(/^#{1,6}\s+(.+)$/gmu)].map((match) => (match[1] ?? "").trim()) : ["Supplied guideline excerpt"])}. Use familialPattern=not_assessed when family history or genetic assessment is absent, incomplete or conflicting. Every assessed finding must cite both patient:1 and guideline:1, include certainty, guideline-section alignment, score rationale, and exact reportPaths for the fields or rows it supports. All assessed diagnosis, staging, nutritional, psychosocial, and caregiver claims and every populated molecularProfile, criticalDataGaps, decisionTree, visualTimeline, clinicalTrialKeywords, sideEffectMatrix, prehabilitationPlan, specificRecommendations, supplementInteractions, and questionsForDoctor row must be linked by a finding. Unknown source IDs and report paths are forbidden. Keep unsupported domain arrays empty. For insufficient evidence, keep findings evidence-bound and explain the missing evidence.\n\n# SOURCE-TAGGED EVIDENCE PACKET\n${evidencePacket?.text}\n`
     : "";
   let prompt: string;
 
@@ -861,7 +715,7 @@ Return a comprehensive JSON object with this structure and caregiver-specific me
     },
     "psychosocial": {
       "heritableRiskAnalysis": "Family communication or genetics context only if relevant from the records; otherwise explain what is not documented",
-      "familialPattern": "likely_familial|possibly_familial|likely_sporadic",
+      "familialPattern": "likely_familial|possibly_familial|likely_sporadic|not_assessed",
       "caregiverGuidance": "Practical guidance for caregiver stress, respite, communication, and when to ask for social work/palliative/supportive services"
     }
   },
@@ -1035,7 +889,7 @@ Return a comprehensive JSON object with the following structure:
     },
     "psychosocial": {
       "heritableRiskAnalysis": "Detailed analysis of whether this looks familial or sporadic",
-      "familialPattern": "likely_familial|possibly_familial|likely_sporadic",
+      "familialPattern": "likely_familial|possibly_familial|likely_sporadic|not_assessed",
       "caregiverGuidance": "One specific, practical piece of advice for the person taking care of the patient"
     }
   },
@@ -1134,18 +988,25 @@ Return ONLY the JSON object, no additional text.`;
     const parsed = parseGeminiJson(raw);
     normalized = validateGuidelineAnalysisPayload(parsed);
     if (normalized && useEnhancedPrompt) {
-      normalized = sanitizeGuidelineEvidenceBindings(normalized);
+      normalized = sanitizeGuidelineEvidenceBindings(normalized, language);
     }
     const evidenceIsValid =
       !useEnhancedPrompt ||
-      (normalized !== null && isValidEnhancedGuidelineEvidence(normalized));
+      (normalized !== null &&
+        getEnhancedEvidenceValidationIssues(normalized, {
+          patient: patientSummary,
+          guideline: guidelineContent,
+        }).length === 0);
     if (normalized && evidenceIsValid) break;
     repairIssues = getGuidelineValidationIssues(
       parsed,
       guidelineResponseJsonSchema(useEnhancedPrompt),
     );
     if (normalized && !evidenceIsValid) {
-      repairIssues = getEnhancedEvidenceValidationIssues(normalized);
+      repairIssues = getEnhancedEvidenceValidationIssues(normalized, {
+        patient: patientSummary,
+        guideline: guidelineContent,
+      });
       normalized = null;
     }
     logger.warn("Guideline analysis returned invalid structured output", {
@@ -1168,6 +1029,7 @@ Return ONLY the JSON object, no additional text.`;
 export async function upsertAnalysisRun(
   context: GuidelineRouteContext,
   input: {
+    executionId?: string;
     patientId: string;
     guidelineId: string;
     audience?: GuidelineAnalysisAudience;
@@ -1251,8 +1113,12 @@ export async function upsertAnalysisRun(
           ],
         })
       : null;
+  const artifactId = analysisArtifactId(
+    "guideline",
+    input.executionId ?? context.executionGuard?.jobId,
+  );
   const record = {
-    id: crypto.randomUUID(),
+    id: artifactId,
     patientId: input.patientId,
     guidelineId: input.guidelineId,
     audience,
@@ -1260,14 +1126,7 @@ export async function upsertAnalysisRun(
     contextHash: input.snapshot.inputHash,
     language,
     ...versions,
-    generationKey: buildVersionedAnalysisKey({
-      engine: "guideline",
-      ...versions,
-      inputHash: input.snapshot.inputHash,
-      language,
-      audience,
-      dependencyKey: input.guidelineId,
-    }),
+    generationKey: artifactId,
     reportManifest: reportManifest ? JSON.stringify(reportManifest) : null,
     summary: payload.executiveSummary,
     sections: JSON.stringify({
@@ -1280,6 +1139,7 @@ export async function upsertAnalysisRun(
     currentStage: "completed" as const,
     latencyMs: input.latencyMs,
     metadata: JSON.stringify({
+      evidenceContract: CLINICAL_EVIDENCE_CONTRACT,
       documentCount: input.snapshot.documentCount,
       audience,
     }),
@@ -1292,43 +1152,16 @@ export async function upsertAnalysisRun(
     .insert(guidelineAnalysisRuns)
     .values(record)
     .onConflictDoUpdate({
-      target: [
-        guidelineAnalysisRuns.patientId,
-        guidelineAnalysisRuns.guidelineId,
-        guidelineAnalysisRuns.contextHash,
-        guidelineAnalysisRuns.language,
-        guidelineAnalysisRuns.audience,
-        guidelineAnalysisRuns.promptVersion,
-        guidelineAnalysisRuns.schemaVersion,
-      ],
-      set: {
-        summary: record.summary,
-        sections: record.sections,
-        analysis: record.analysis,
-        model: record.model,
-        status: record.status,
-        currentStage: record.currentStage,
-        latencyMs: record.latencyMs,
-        metadata: record.metadata,
-        generatedAt: record.generatedAt,
-        updatedAt: record.updatedAt,
-        snapshotId: record.snapshotId,
-        generationKey: record.generationKey,
-        reportManifest: record.reportManifest,
-      },
+      target: guidelineAnalysisRuns.id,
+      set: record,
+      setWhere: sql`${guidelineAnalysisRuns.status} <> 'completed'`,
     });
 
   logger.info("Guideline analysis stored", { latencyMs: input.latencyMs });
 
-  const stored = await loadAnalysisRun(
-    context,
-    input.patientId,
-    input.guidelineId,
-    input.snapshot.inputHash,
-    language,
-    audience,
-    versions,
-  );
+  const stored = await db.query.guidelineAnalysisRuns.findFirst({
+    where: eq(guidelineAnalysisRuns.id, artifactId),
+  });
   if (!stored) {
     throw new Error("Failed to load guideline analysis after upsert");
   }
@@ -1357,7 +1190,8 @@ export async function runFreshAnalysis(
   const language = normalizeQueueLanguage(input.language);
   const audience = input.audience ?? "patient";
 
-  const pendingId = crypto.randomUUID();
+  const executionId = context.executionGuard?.jobId ?? crypto.randomUUID();
+  const pendingId = analysisArtifactId("guideline", executionId);
   const now = new Date();
   await db
     .insert(guidelineAnalysisRuns)
@@ -1391,11 +1225,8 @@ export async function runFreshAnalysis(
     })
     .where(
       and(
-        eq(guidelineAnalysisRuns.patientId, input.patientId),
-        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
-        eq(guidelineAnalysisRuns.contextHash, input.snapshot.inputHash),
-        eq(guidelineAnalysisRuns.language, language),
-        eq(guidelineAnalysisRuns.audience, audience),
+        eq(guidelineAnalysisRuns.id, pendingId),
+        sql`${guidelineAnalysisRuns.status} <> 'completed'`,
       ),
     );
 
@@ -1407,11 +1238,8 @@ export async function runFreshAnalysis(
     })
     .where(
       and(
-        eq(guidelineAnalysisRuns.patientId, input.patientId),
-        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
-        eq(guidelineAnalysisRuns.contextHash, input.snapshot.inputHash),
-        eq(guidelineAnalysisRuns.language, language),
-        eq(guidelineAnalysisRuns.audience, audience),
+        eq(guidelineAnalysisRuns.id, pendingId),
+        sql`${guidelineAnalysisRuns.status} <> 'completed'`,
       ),
     );
 
@@ -1435,6 +1263,7 @@ export async function runFreshAnalysis(
   return upsertAnalysisRun(
     context,
     {
+      executionId,
       patientId: input.patientId,
       guidelineId: input.guidelineId,
       audience,

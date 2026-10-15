@@ -1,0 +1,14 @@
+app/routes/api/reports.$reportType.$reportId.email.ts:178:36 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+
+    176 │   });
+    177 │
+  > 178 │   await persistReportEmailDelivery(runtimeEnv!, message);
+        │                                    ^^^^^^^^^^^
+    179 │   try {
+    180 │     await enqueueReportEmailMessage(queue, message);
+
+
+Checked 51 files in 58ms. Fixed 6 files.
+Found 1 warning.

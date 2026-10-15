@@ -1,0 +1,36 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/patient-actions.server.test.ts (12 tests) 4171ms
+     ✓ collapses dependent blockers, persists a patient-confirmed condition and resumes only authorized affected work  395ms
+     ✓ rejects stale evidence before accepting a command and permits durable drafts without completing work  332ms
+     ✓ identifies date-blocked records with or without a linked generic review task  318ms
+     ✓ accepts structured document facts without a provider or a prior extraction and closes linked tasks  449ms
+     ✓ repairs interrupted dispatch and allows a later correction to supersede pending successor work  351ms
+     ✓ excludes skipped dependent work and leaves failed siblings unchanged  316ms
+     ✓ supersedes queued execution but preserves already claimed work (claimed=false)  325ms
+     ✓ supersedes queued execution but preserves already claimed work (claimed=true)  325ms
+     ✓ provides durable free PDF recovery through the shared action list  320ms
+     ✓ snapshot reconciliation does not revive failed siblings or excluded historical artifacts  327ms
+     ✓ keeps an unchanged confirmed condition without another snapshot or execution  334ms
+     ✓ versions ready record corrections and preserves failed extraction jobs, earlier artifacts and undated facts  378ms
+stderr | tests/document-insights.server.test.ts > document insights service > retains the original extraction but leaves a failed correction as a draft
+Manual review structured extraction failed {
+  documentId: 'd679f2e9-7edf-483c-8e3d-db284b39f628',
+  jobId: 'edit:dfba038c-fcc7-4a84-8f93-4c095dfdad35',
+  error: 'Gemini unavailable'
+}
+
+ ✓ tests/document-insights.server.test.ts (12 tests) 526ms
+stderr | tests/clinical-pipeline/document-snapshot.test.ts > saves failed corrections as drafts and excludes contradicted evidence
+Skipping structured extraction during manual review (Gemini API key missing) {
+  documentId: '4530e889-d7e6-4ae1-9cf0-9a9d1187c389',
+  jobId: 'edit:4a8c55a6-5ac1-4f2d-b0c7-30145370ebab'
+}
+
+ ✓ tests/clinical-pipeline/document-snapshot.test.ts (14 tests) 528ms
+
+ Test Files  3 passed (3)
+      Tests  38 passed (38)
+   Start at  18:08:21
+   Duration  8.24s (transform 1.22s, setup 0ms, import 2.18s, tests 5.23s, environment 673ms)

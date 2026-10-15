@@ -38,6 +38,7 @@ type ReportEmailActionResponse =
         | "report_upgrade_required"
         | "unsupported_report_version"
         | "invalid_report_manifest"
+        | "unverified_report_evidence"
         | "notification_queue_unavailable";
       code?: string;
       artifactId?: string;

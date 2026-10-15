@@ -45,6 +45,14 @@ function normaliseEvidenceAssessment(
         guidelineSections: entry.guidelineSections.map((item) => item.trim()),
         scoreRationale: entry.scoreRationale.trim(),
         reportPaths: normaliseStringArray(entry.reportPaths),
+        sourceExcerpts: Array.isArray(entry.sourceExcerpts)
+          ? entry.sourceExcerpts.filter(
+              (item): item is { sourceRef: string; quote: string } =>
+                isRecord(item) &&
+                typeof item.sourceRef === "string" &&
+                typeof item.quote === "string",
+            )
+          : [],
       } satisfies GuidelineEvidenceAssessment["findings"][number],
     ];
   });
@@ -187,7 +195,7 @@ function normaliseFamilialPattern(value: unknown): FamilialPattern {
   if (normalized === "likely_sporadic" || normalized.includes("sporadic")) {
     return "likely_sporadic";
   }
-  return "likely_sporadic";
+  return "not_assessed";
 }
 
 type QuestionPriority = DoctorQuestion["priority"];
@@ -634,6 +642,7 @@ export function validateGuidelineAnalysisPayload(
       "likely_familial",
       "possibly_familial",
       "likely_sporadic",
+      "not_assessed",
     ]) ||
     !recordArray(value.questionsForDoctor, (entry) =>
       Boolean(
@@ -886,7 +895,7 @@ export function coerceGuidelineAnalysisPayload(
       },
       psychosocial: {
         heritableRiskAnalysis: "",
-        familialPattern: "likely_sporadic",
+        familialPattern: "not_assessed",
         caregiverGuidance: "",
       },
     },

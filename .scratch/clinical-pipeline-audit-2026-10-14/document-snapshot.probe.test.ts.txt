@@ -1,0 +1,137 @@
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { biomarkerResults, caseRefreshes, documentInsights, documentProcessingJobs, documents, patientProfiles, releaseSets, timelineEvents, user } from "~/lib/database/schema";
+import { ensureLatestSnapshot, updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
+import { createTestContext } from "../../tests/utils/test-env";
+let context: Awaited<ReturnType<typeof createTestContext>>;
+let storage: typeof import("~/lib/services/document-storage.server");
+const now = new Date("2026-10-14T00:00:00Z");
+beforeAll(async () => {
+  context = await createTestContext({ seed: false });
+  (globalThis as any).__CLOUDFLARE_ENV__ = context.env;
+  storage = await import("~/lib/services/document-storage.server");
+});
+afterAll(() => { delete (globalThis as any).__CLOUDFLARE_ENV__; context.dispose(); });
+async function patient() {
+ const id = randomUUID();
+ await context.db.insert(user).values({id,name:"Audit fixture",email:`${id}@example.test`,emailVerified:true,role:"patient",createdAt:now,updatedAt:now});
+ return id;
+}
+async function doc(patientId: string, summary = "A real clinical record", stamp = now) {
+ const documentId = randomUUID(), jobId = randomUUID();
+ await context.db.insert(documents).values({id:documentId,patientId,title:"Record",sourceType:"upload",storageKey:`documents/${documentId}.pdf`,checksum:documentId,contentType:"application/pdf",sizeBytes:100,status:"ready",priority:"standard",version:1,uploadedBy:patientId,uploadedAt:stamp,createdAt:stamp,updatedAt:stamp});
+ await revision(patientId,documentId,jobId,summary,stamp);
+ return {documentId,jobId};
+}
+async function revision(patientId:string,documentId:string,jobId:string,summary:string,stamp:Date) {
+ await context.db.insert(documentProcessingJobs).values({id:jobId,documentId,patientId,jobType:"ingest",status:"completed",priority:"standard",traceId:jobId,queuedAt:stamp,completedAt:stamp,updatedAt:stamp});
+ await context.db.insert(documentInsights).values({jobId,documentId,patientId,summary,createdAt:stamp,updatedAt:stamp});
+}
+it("observed bug: deleting the final self-report/profile facts leaves old snapshot current",async()=>{
+ const p=await patient();
+ await context.db.insert(patientProfiles).values({patientId:p,primaryDiagnosis:"Breast cancer",createdAt:now,updatedAt:now});
+ const before=await ensureLatestSnapshot(context.db,p);
+ await context.db.update(patientProfiles).set({primaryDiagnosis:null}).where(eq(patientProfiles.patientId,p));
+ expect(await updatePatientContextSnapshot(context.db,p)).toMatchObject({updated:false,snapshotId:null});
+ expect((await getLatestPatientSnapshot(context.db,p))?.id).toBe(before?.id);
+ expect((await getLatestPatientSnapshot(context.db,p))?.summary).toContain("Breast cancer");
+});
+it("observed bug: revision history crowds an unchanged ready source out of snapshot",async()=>{
+ const p=await patient();
+ const old=await doc(p,"KEY PRIOR DIAGNOSIS",new Date("2025-01-01"));
+ const recent=await doc(p,"LATEST DOCUMENT");
+ for(let i=1;i<51;i++) await revision(p,recent.documentId,randomUUID(),`Revision ${i}`,new Date(now.getTime()+1000*i));
+ const s=await ensureLatestSnapshot(context.db,p);
+ expect(s?.documentCount).toBe(1);
+ expect(s?.documentIds).not.toContain(old.documentId);
+ expect(s?.summary).not.toContain("KEY PRIOR DIAGNOSIS");
+});
+it("observed bug: long snapshots silently lose all labs and medication safety context",async()=>{
+ const p=await patient();
+ for(let i=0;i<25;i++) {
+  const d=await doc(p,`Record ${i}: `+"x".repeat(650),new Date(now.getTime()+i*1000));
+  await context.db.update(documentInsights).set({clinicalImplications:"y".repeat(350)}).where(eq(documentInsights.jobId,d.jobId));
+ }
+ await context.db.insert(biomarkerResults).values({id:randomUUID(),patientId:p,biomarker:"URGENT POTASSIUM",resultType:"numeric",value:7.5,unit:"mmol/L",observedAt:"2026-10-14",observedAtSource:"manual",observedAtConfidence:"high",isFlagged:true,createdAt:now,updatedAt:now});
+ const s=await ensureLatestSnapshot(context.db,p);
+ expect(s?.summary).not.toContain("URGENT POTASSIUM");
+ expect(s?.summary).not.toContain("Medication Reconciliation Safety");
+ expect(s?.documentCount).toBe(25);
+ console.log("truncated length",s?.summary.length,"tail",s?.summary.slice(-100));
+});
+it("observed bug: setting document date overwrites unrelated source entry dates",async()=>{
+ const p=await patient(); const d=await doc(p);
+ await context.db.insert(timelineEvents).values({id:randomUUID(),patientId:p,documentId:d.documentId,sourceJobId:d.jobId,eventType:"treatment",eventDate:"2020-01-01",eventDateSource:"entry_date",eventDateConfidence:"high",title:"Historical surgery",createdAt:now,updatedAt:now});
+ await context.db.insert(biomarkerResults).values({id:randomUUID(),patientId:p,documentId:d.documentId,sourceJobId:d.jobId,biomarker:"Potassium",resultType:"numeric",value:7.5,observedAt:"2026-09-01",observedAtSource:"entry_date",observedAtConfidence:"high",createdAt:now,updatedAt:now});
+ await storage.updatePatientDocumentMetadata({patientId:p,documentId:d.documentId,actorId:p,documentDate:"2026-10-14"});
+ expect((await context.db.query.timelineEvents.findFirst({where:eq(timelineEvents.documentId,d.documentId)}))?.eventDate).toBe("2026-10-14");
+ expect((await context.db.query.biomarkerResults.findFirst({where:eq(biomarkerResults.documentId,d.documentId)}))?.observedAt).toBe("2026-10-14");
+});
+it("observed bug: a historical Case Refresh prevents document deletion",async()=>{
+ const p=await patient();const d=await doc(p);const s=await ensureLatestSnapshot(context.db,p);const releaseId=randomUUID();
+ await context.db.insert(releaseSets).values({id:releaseId,gitSha:"audit",lockfileDigest:"audit",migrationHighWaterMark:"0089",manifestDigest:releaseId,status:"prepared",createdAt:now,updatedAt:now});
+ const refreshId=randomUUID();
+ await context.db.insert(caseRefreshes).values({id:refreshId,patientId:p,trigger:"operator",actorKind:"system",billingOwnerId:p,snapshotId:s!.id,releaseSetId:releaseId,policyVersion:"audit",status:"completed",idempotencyKey:refreshId,createdAt:now,updatedAt:now});
+ let deletionError: any;
+ try { await storage.deletePatientDocument({patientId:p,documentId:d.documentId,env:context.env as any}); } catch(error) { deletionError=error; }
+ expect(String(deletionError?.cause?.message ?? deletionError?.message)).toContain("FOREIGN KEY constraint failed");
+ expect(await context.db.query.documents.findFirst({where:eq(documents.id,d.documentId)})).toBeDefined();
+});
+it("observed behavior: per-call presentation language replaces the authoritative clinical head",async()=>{
+ const p=await patient();await doc(p);
+ const en=await ensureLatestSnapshot(context.db,p,{language:"en"});
+ const zh=await ensureLatestSnapshot(context.db,p,{language:"zh"});
+ expect(zh?.id).not.toBe(en?.id);
+ expect((await getLatestPatientSnapshot(context.db,p))?.id).toBe(zh?.id);
+ expect((await ensureLatestSnapshot(context.db,p,{language:"en"}))?.id).toBe(en?.id);
+});
+it("observed bug: a superseded structured writer deletes the newer job's facts",async()=>{
+ const { persistStructuredData } = await import("~/lib/services/document-structured-data.server");
+ const p=await patient();const d=await doc(p);const newerId=randomUUID();let injected=false;
+ const structured=(label:string)=>({clinicalImplications:null,documentDate:null,documentDateSource:null,documentDateConfidence:null,documentDateNote:null,entities:{diagnoses:[],treatments:[],medications:[]},labResults:[],biomarkers:[],timelineEvents:[{eventType:"treatment",eventDate:"2026-10-10",eventDateSource:"entry_date",eventDateConfidence:"high",eventDateNote:null,title:label,description:label}],dateReview:{omittedLabResultsMissingDate:0,omittedTimelineEventsMissingDate:0}});
+ const wrapped = new Proxy(context.db,{get(target,prop,receiver){
+  if(prop!=="query")return Reflect.get(target,prop,receiver);
+  return {...target.query,timelineEvents:{...target.query.timelineEvents,findMany:async(params:any)=>{
+   const previous=await target.query.timelineEvents.findMany(params);
+   if(!injected){injected=true;await revision(p,d.documentId,newerId,"newest",new Date(now.getTime()+1000));await persistStructuredData({db:context.db,patientId:p,documentId:d.documentId,jobId:newerId,structured:structured("NEWEST CORRECT FACT") as any});}
+   return previous;
+  }}};
+ }});
+ await persistStructuredData({db:wrapped,patientId:p,documentId:d.documentId,jobId:d.jobId,structured:structured("SUPERSEDED WRONG FACT") as any});
+ const rows=await context.db.query.timelineEvents.findMany({where:eq(timelineEvents.documentId,d.documentId)});
+ expect(rows.map(row=>row.title)).toEqual(["SUPERSEDED WRONG FACT"]);
+ expect(rows[0].sourceJobId).toBe(d.jobId);
+});
+it("observed bug: facts from a superseded extraction are accepted under the latest ready insight",async()=>{
+ const p=await patient();const d=await doc(p);const newerId=randomUUID();
+ await revision(p,d.documentId,newerId,"Latest corrected report",new Date(now.getTime()+1000));
+ await context.db.insert(biomarkerResults).values({id:randomUUID(),patientId:p,documentId:d.documentId,sourceJobId:d.jobId,biomarker:"SUPERSEDED POSITIVE RESULT",resultType:"numeric",value:1,observedAt:"2026-09-01",observedAtSource:"entry_date",observedAtConfidence:"high",createdAt:now,updatedAt:now});
+ const s=await ensureLatestSnapshot(context.db,p);
+ expect(s?.summary).toContain("SUPERSEDED POSITIVE RESULT");
+ const metadata=JSON.parse(s!.metadata!);
+ expect(metadata.sourceInsights[0].sourceJobId).toBe(newerId);
+});
+it("observed bug: clinical rows can come from a document missing from snapshot lineage",async()=>{
+ const p=await patient();const omitted=await doc(p,"Old source",new Date("2024-01-01"));
+ await context.db.insert(biomarkerResults).values({id:randomUUID(),patientId:p,documentId:omitted.documentId,sourceJobId:omitted.jobId,biomarker:"LINEAGELESS TEST",resultType:"numeric",value:99,observedAt:"2026-10-14",observedAtSource:"entry_date",observedAtConfidence:"high",createdAt:now,updatedAt:now});
+ for(let i=0;i<25;i++)await doc(p,`Short new source ${i}`,new Date(now.getTime()+i*1000));
+ const s=await ensureLatestSnapshot(context.db,p);
+ expect(s?.summary).toContain("LINEAGELESS TEST");
+ expect(s?.documentIds).not.toContain(omitted.documentId);
+ expect(s?.metadata).not.toContain(omitted.jobId);
+});
+it("observed bug: a markdown correction publishes ready while failed extraction preserves contradicted facts",async()=>{
+ const {updateDocumentMarkdown}=await import("~/lib/services/document-insights.server");
+ const p=await patient();const d=await doc(p,"Positive cancer diagnosis");
+ await context.db.insert(biomarkerResults).values({id:randomUUID(),patientId:p,documentId:d.documentId,sourceJobId:d.jobId,biomarker:"OLD POSITIVE FINDING",resultType:"numeric",value:1,observedAt:"2026-09-01",observedAtSource:"entry_date",observedAtConfidence:"high",createdAt:now,updatedAt:now});
+ const originalKey=context.env.GEMINI_API_KEY;
+ context.env.GEMINI_API_KEY="";
+ try {await updateDocumentMarkdown({patientId:p,documentId:d.documentId,actorId:p,markdown:"Corrected source: no malignancy, prior positive finding withdrawn."});}finally{context.env.GEMINI_API_KEY=originalKey;}
+ const after=await context.db.query.documentInsights.findFirst({where:eq(documentInsights.jobId,d.jobId)});
+ expect(after?.summary).toBe("Positive cancer diagnosis");
+ expect(after?.markdownStorageKey).toBeTruthy();
+ expect((await context.db.query.documents.findFirst({where:eq(documents.id,d.documentId)}))?.status).toBe("ready");
+ expect((await ensureLatestSnapshot(context.db,p))?.summary).toContain("OLD POSITIVE FINDING");
+});

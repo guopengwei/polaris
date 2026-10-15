@@ -137,7 +137,7 @@ describe("normalizeGuidelineAnalysisPayload", () => {
         },
         psychosocial: {
           heritableRiskAnalysis: "Not assessed from the supplied evidence.",
-          familialPattern: "likely_sporadic",
+          familialPattern: "not_assessed",
           caregiverGuidance: "Ask the treating team to review source records.",
         },
       },
@@ -148,6 +148,28 @@ describe("normalizeGuidelineAnalysisPayload", () => {
     };
 
     expect(normalizeGuidelineAnalysisPayload(payload)).toEqual(payload);
+    for (const familialPattern of [
+      "unknown",
+      "",
+      "incomplete",
+      "conflicting",
+      undefined,
+    ]) {
+      const legacy = {
+        ...payload,
+        holisticCare: {
+          ...payload.holisticCare,
+          psychosocial: {
+            ...payload.holisticCare.psychosocial,
+            familialPattern,
+          },
+        },
+      };
+      expect(
+        normalizeGuidelineAnalysisPayload(legacy)?.holisticCare.psychosocial
+          .familialPattern,
+      ).toBe("not_assessed");
+    }
   });
 });
 

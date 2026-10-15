@@ -38,6 +38,13 @@ It prefers distinct metadata-labelled pathology and genomics documents, but a
 single combined report can satisfy both roles when its evidence supports both.
 Missing or blank insight text is not treated as a source.
 
+Before dispatch, the producer writes the selected text and insight identities to
+an immutable R2 source package. Its digest and evidence-contract identity are
+part of the task input. Every attempt loads and verifies that package; it never
+substitutes a later insight. A missing package or digest mismatch fails with a
+source-unavailable error and requires a new request. Cached external research
+is bound to the source package, extraction, language, and prompt version.
+
 Each insight can require two R2 reads. Source resolution therefore processes
 three documents at a time, bounding the loader to at most six simultaneous R2
 reads. Do not replace this with an unbounded `Promise.all`; managed patients can
@@ -79,7 +86,13 @@ queue message, and terminal outcome.
 The application and MTB Worker resolve prompt/schema versions from the checked-in
 release flags. Production currently uses analysis-report schema 2 without the
 grounded-evidence path. Prompt 6/schema 2 is the accepted transitional MTB
-contract; prompt 7/schema 2 is the grounded contract.
+contract; prompt 7/schema 2 is the grounded contract. Both publication paths
+now render deterministically. When external grounding is disabled or fails,
+the report is explicitly partial and record-only, with no external citations.
+External claims and references require provider evidence spans; model-authored
+bibliographies are never a publication source. Word or reference quotas do not
+force unsupported material into partial reports. The evidence-contract salt
+prevents new requests from reusing pre-remediation cached generation identities.
 
 Completed schema-2 reports must carry a valid `AnalysisReportManifestV2`.
 Completed legacy or unsupported artifacts remain fail-closed in the shared

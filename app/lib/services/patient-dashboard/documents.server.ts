@@ -1,5 +1,5 @@
 import { getR2Binding } from "@workers/shared/bindings";
-import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   documentAnnotations,
@@ -96,7 +96,7 @@ export async function getPatientDocuments(
   const baseWhere = eq(documents.patientId, patientId);
   const where = status
     ? and(baseWhere, eq(documents.status, status))
-    : baseWhere;
+    : and(baseWhere, ne(documents.status, "archived"));
 
   const cursor = after
     ? await db.query.documents.findFirst({

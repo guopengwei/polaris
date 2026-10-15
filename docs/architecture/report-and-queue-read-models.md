@@ -34,6 +34,14 @@ Language, snapshot reference/freshness, PDF availability, and destination.
 Pending and failed work remains in family cards and never appears as a
 completed artifact.
 
+History destinations select the exact artifact through
+`/dashboard/reports/:reportType/:reportId` or
+`/dashboard/support/patients/:patientId/reports/:reportType/:reportId`.
+Each loader rechecks `clinical-report.read` and the artifact's patient identity,
+then loads that ID and preserves it in the PDF endpoint. Unavailable or
+incompatible artifacts show an explicit unavailable state; they never substitute
+the latest report. Family cards continue to link to each family's latest view.
+
 ### Provenance and language
 
 - An artifact is current only when its projection identifies that exact

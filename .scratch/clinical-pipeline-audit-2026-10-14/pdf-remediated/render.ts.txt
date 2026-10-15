@@ -1,0 +1,17 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { renderPdfWithPdfKit, pdfContentText } from '../../../workers/pdf/utils/pdfkit-renderer';
+import { PDF_FONT_KEYS, requiredPdfFonts } from '../../../workers/pdf/utils/fonts';
+import { KNOWN_LANGUAGES } from '../../../app/lib/i18n/config';
+import { getMergedDictionary } from '../../../app/lib/i18n/dictionaries.sync.server';
+const output = '.scratch/clinical-pipeline-audit-2026-10-14/pdf-remediated';
+for (const locale of KNOWN_LANGUAGES) {
+ const d=getMergedDictionary(locale.code);
+ const input={title:d.dashboard.guidelines.printHeader.title,subtitle:d.dashboard.guidelines.printHeader.subtitle,language:locale.code,direction:locale.direction,metadata:[{label:d.common.reports.fields.language,value:locale.nativeName}],notices:[d.common.analysisReportWorkspace.clinicianReviewWarning],medicalDisclaimer:d.common.reports.medicalDisclaimer,markdown:`> ${d.common.analysisReportWorkspace.clinicianReviewWarning}\n\n## ${d.common.analysisReportWorkspace.keyFindings}\n\n${d.common.reports.medicalDisclaimer.text}\n\nReview **confirmed contraindications** and *uncertainty*. [Protocol](https://clinicaltrials.gov/study/NCT01234567)\n\n| Intervention | Evidence | Contraindications | Status |\n| --- | --- | --- | --- |\n| Therapy A | ${d.common.analysisReportWorkspace.interpretation.unknown} | ${d.common.reports.medicalDisclaimer.text} | ${d.common.analysisReportWorkspace.interpretation.not_assessed} |`};
+ const fonts=Object.fromEntries(await Promise.all(requiredPdfFonts(pdfContentText(input)).map(async s=>[s,new Uint8Array(await readFile(`.scratch/clinical-pipeline-audit-2026-10-14/pdf-fonts/${PDF_FONT_KEYS[s].split('/').pop()}`))])));
+ const bytes=await renderPdfWithPdfKit({...input,fonts}); await writeFile(`${output}/${locale.code}.pdf`,bytes); console.log(locale.code,bytes.length);
+}
+for (const [name,markdown,direction] of [['mixed-ar','النتائج الرئيسية: Review NCT01234567 and **العلاج** with the الطبيب.','rtl'],['mixed-cjk-lao','中文 日本語 한국어 ກະລຸນາຕອບເປັນພາສາລາວ English','ltr'],['table-long',`# Long table\n\n| Claim | Evidence | Limits | Source |\n| --- | --- | --- | --- |\n${Array.from({length:35},(_,i)=>`| Finding ${i} | ${'Complete evidence detail. '.repeat(i===15?170:8)} | ${'Review limitations. '.repeat(7)} | [Protocol ${i}](https://example.org/${i}) |`).join('\n')}`,'ltr']] as const) {
+ const input={title:name,subtitle:'Synthetic QA; no patient information',metadata:[],markdown,direction};
+ const fonts=Object.fromEntries(await Promise.all(requiredPdfFonts(pdfContentText(input)).map(async s=>[s,new Uint8Array(await readFile(`.scratch/clinical-pipeline-audit-2026-10-14/pdf-fonts/${PDF_FONT_KEYS[s].split('/').pop()}`))])));
+ await writeFile(`${output}/${name}.pdf`,await renderPdfWithPdfKit({...input,fonts}));console.log(name);
+}

@@ -1,0 +1,54 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ❯ tests/services/pro-reports.test.ts (12 tests | 1 failed) 3839ms
+     ✓ sets professional status with grant metadata  391ms
+     ✓ clears professional grant metadata on revoke  317ms
+     ✓ rejects stored HIS exports that lack the clinician-review warning  310ms
+     ✓ rejects HIS export for non-professional caregivers  311ms
+     ✓ rejects HIS export when the guideline job is missing  313ms
+     ✓ schedules HIS export for professional caregivers  318ms
+     ✓ finds completed caregiver guidelines for managed-patient pro reports  314ms
+     ✓ schedules HIS export from a caregiver-audience guideline  316ms
+     ✓ rejects patient education for non-professional caregivers  313ms
+     ✓ pins patient education to the current head when an older snapshot is reused  309ms
+     × retains the published artifact and its provenance during a replacement 313ms
+     ✓ schedules patient education for professional caregivers  313ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/services/pro-reports.test.ts > pro report scheduling > retains the published artifact and its provenance during a replacement
+AssertionError: expected { …(12) } to match object { …(4) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -2,9 +2,9 @@
+    "artifact": {
+      "id": "5421efde-172a-42ad-a0e6-9e55d09e29d4",
+      "snapshotId": "e96749de-36c9-4130-b5f4-4012a10bd292",
+      "stale": true,
+    },
+-   "id": "97268704-d7cd-4648-85d4-52698742aa34",
++   "id": "5421efde-172a-42ad-a0e6-9e55d09e29d4",
+    "resultRef": "report.md",
+-   "status": "queued",
++   "status": "completed",
+  }
+
+ ❯ tests/services/pro-reports.test.ts:334:20
+    332|     });
+    333|     const status = await getPatientEducationStatus(patientId);
+    334|     expect(status).toMatchObject({
+       |                    ^
+    335|       id: replacement,
+    336|       status: "queued",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  17:03:02
+   Duration  4.54s (transform 186ms, setup 0ms, import 394ms, tests 3.84s, environment 242ms)

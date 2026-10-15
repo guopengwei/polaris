@@ -397,10 +397,10 @@ function resolveQualityProfile(
   promptVersion: number,
   groundingStatus?: "verified" | "partial",
 ): MolecularTumorBoardQualityProfile {
-  if (promptVersion >= 7 && groundingStatus === "verified") {
+  if (groundingStatus === "verified") {
     return MTB_QUALITY_PROFILE_V7_GROUNDED;
   }
-  if (promptVersion >= 7 && groundingStatus === "partial") {
+  if (groundingStatus === "partial") {
     return MTB_QUALITY_PROFILE_V7_PARTIAL;
   }
   return promptVersion >= PROMPT_VERSION
@@ -488,6 +488,7 @@ export function assessMolecularTumorBoardReportQuality(input: {
   ).length;
 
   const isValid =
+    (input.promptVersion < 6 || input.groundingStatus !== undefined) &&
     missingHeadings.length === 0 &&
     underDepthDetails.length === 0 &&
     wordCount >= qualityProfile.minWords &&

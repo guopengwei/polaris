@@ -523,10 +523,12 @@ describe("grounded claim validation and rendering", () => {
     expect(brief).not.toContain("Market Street");
     expect(brief).not.toContain("4da5cc66");
     expect(brief).not.toContain("1970-01-01");
-    expect(brief).toContain("diagnosis: lung");
-    expect(brief).toContain("diagnosis: adenocarcinoma");
-    expect(brief).toContain("biomarker: EGFR");
-    expect(brief).toContain("biomarker: exon 19");
+    expect(brief).toContain(
+      '"field":"diagnosis","value":"lung adenocarcinoma"',
+    );
+    expect(brief).toContain(
+      '"field":"biomarker","value":"EGFR exon 19 deletion"',
+    );
   });
 
   it("adapts representative Second Opinion and MTB schemas without mutations", () => {
@@ -546,11 +548,15 @@ describe("grounded claim validation and rendering", () => {
       biomarkers: { msi: "stable", tmb: "low", pdl1: "negative" },
     });
 
-    expect(secondOpinionBrief).toContain("oneLineSummary: lung");
-    expect(secondOpinionBrief).toContain("result: negative");
-    expect(tumorBoardBrief).toContain("tumorType: lung");
-    expect(tumorBoardBrief).toContain("platform: NGS");
-    expect(tumorBoardBrief).toContain("msi: stable");
+    expect(secondOpinionBrief).toContain(
+      '"field":"oneLineSummary","value":"Stage IV lung adenocarcinoma"',
+    );
+    expect(secondOpinionBrief).toContain('"field":"result","value":"negative"');
+    expect(tumorBoardBrief).toContain(
+      '"field":"tumorType","value":"lung adenocarcinoma"',
+    );
+    expect(tumorBoardBrief).toContain('"field":"platform","value":"NGS"');
+    expect(tumorBoardBrief).toContain('"field":"msi","value":"stable"');
   });
 
   it("rejects unknown references and altered cited clinical text", () => {

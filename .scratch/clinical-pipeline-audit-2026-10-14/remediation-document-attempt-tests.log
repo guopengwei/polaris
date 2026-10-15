@@ -1,0 +1,4847 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '4aa701c7-5744-4c35-b5e4-f69a3637f87c',
+  traceId: '428e6493e36b4c1d859cb2c5af26723c',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '4aa701c7-5744-4c35-b5e4-f69a3637f87c',
+  traceId: '428e6493e36b4c1d859cb2c5af26723c',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '4aa701c7-5744-4c35-b5e4-f69a3637f87c',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '4aa701c7-5744-4c35-b5e4-f69a3637f87c',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026732347
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '4aa701c7-5744-4c35-b5e4-f69a3637f87c',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 4,
+  ingestionDurationMs: 1,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '4aa701c7-5744-4c35-b5e4-f69a3637f87c',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '4aa701c7-5744-4c35-b5e4-f69a3637f87c',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '1c47de00154e4f288f72279b70e7b4d4',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '1c47de00154e4f288f72279b70e7b4d4',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 1,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026732347
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 4,
+  ingestionDurationMs: 0,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: '47160d0e-0af5-430c-89ee-7a3c840cb693'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 1
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '47160d0e-0af5-430c-89ee-7a3c840cb693',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 4,
+  processingDurationMs: 28
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '46f5d81a-0219-4ba3-96e1-b21f6e3e68bf',
+  traceId: '1c47de00154e4f288f72279b70e7b4d4',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_publication after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '4aa701c7-5744-4c35-b5e4-f69a3637f87c',
+  traceId: '428e6493e36b4c1d859cb2c5af26723c',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '3c2ff750-fdc2-4809-86b8-c08974426655',
+  traceId: 'b7b879f37a9f42b2aba56c41f3e9aaf2',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '3c2ff750-fdc2-4809-86b8-c08974426655',
+  traceId: 'b7b879f37a9f42b2aba56c41f3e9aaf2',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '3c2ff750-fdc2-4809-86b8-c08974426655',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '3c2ff750-fdc2-4809-86b8-c08974426655',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026732751
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '9f3c14808a3b4652a2dfc71278fc0a4d',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '9f3c14808a3b4652a2dfc71278fc0a4d',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 1,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026732751
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 4,
+  ingestionDurationMs: 1,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: '08cb8a93-a784-4aed-b640-14488961e9bb'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 4,
+  processingDurationMs: 8
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: 'fc5131aa-3a70-4cd0-b73f-36170cd65705',
+  traceId: '9f3c14808a3b4652a2dfc71278fc0a4d',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stderr | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Document ingestion failed {
+  scope: 'doc-worker',
+  requestId: '3c2ff750-fdc2-4809-86b8-c08974426655',
+  traceId: '08cb8a93-a784-4aed-b640-14488961e9bb',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  error: '[redacted]',
+  stack: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_failure after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '3c2ff750-fdc2-4809-86b8-c08974426655',
+  traceId: 'b7b879f37a9f42b2aba56c41f3e9aaf2',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '4ce58748-725b-4f0f-a30d-d8fdf3e8d040',
+  traceId: 'c048e0bf5e2b4d5ba86867b86ac9cde3',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '4ce58748-725b-4f0f-a30d-d8fdf3e8d040',
+  traceId: 'c048e0bf5e2b4d5ba86867b86ac9cde3',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '4ce58748-725b-4f0f-a30d-d8fdf3e8d040',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '4ce58748-725b-4f0f-a30d-d8fdf3e8d040',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026733067
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '4ce58748-725b-4f0f-a30d-d8fdf3e8d040',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 4,
+  ingestionDurationMs: 0,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '4ce58748-725b-4f0f-a30d-d8fdf3e8d040',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '4ce58748-725b-4f0f-a30d-d8fdf3e8d040',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 0,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: '28b665e551c94d20b5addf89a65271c0',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: '28b665e551c94d20b5addf89a65271c0',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 1,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026733067
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 4,
+  ingestionDurationMs: 0,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 4,
+  processingDurationMs: 8
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: 'db4b93a7-76cd-4f44-953d-d03441160eb4',
+  traceId: '28b665e551c94d20b5addf89a65271c0',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Skipping manual review for stale job {
+  scope: 'doc-worker',
+  requestId: '4ce58748-725b-4f0f-a30d-d8fdf3e8d040',
+  traceId: 'f28d5653-2dd6-4ca7-94c3-8bf12bbdbb74',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences ingest late_manual_review after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '4ce58748-725b-4f0f-a30d-d8fdf3e8d040',
+  traceId: 'c048e0bf5e2b4d5ba86867b86ac9cde3',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_publication after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '4095bff3-6047-4c69-b059-76bd77124c2e',
+  traceId: '8b5565e60236438d8f7ed1ca1517c70a',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '4095bff3-6047-4c69-b059-76bd77124c2e',
+  traceId: '8b5565e60236438d8f7ed1ca1517c70a',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '4095bff3-6047-4c69-b059-76bd77124c2e',
+  traceId: 'c3789d5b-b888-44fa-8e95-396395749707',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: '4095bff3-6047-4c69-b059-76bd77124c2e',
+  traceId: 'c3789d5b-b888-44fa-8e95-396395749707',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_publication after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: 'dc686982-a4dd-448c-a5f7-e2eee9220951',
+  traceId: '81049ea4e8ee42f9aface990c6887c8b',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: 'dc686982-a4dd-448c-a5f7-e2eee9220951',
+  traceId: '81049ea4e8ee42f9aface990c6887c8b',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: 'dc686982-a4dd-448c-a5f7-e2eee9220951',
+  traceId: 'c3789d5b-b888-44fa-8e95-396395749707',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 1,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: 'dc686982-a4dd-448c-a5f7-e2eee9220951',
+  traceId: 'c3789d5b-b888-44fa-8e95-396395749707',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_publication after another delivery reclaims the same job
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: 'dc686982-a4dd-448c-a5f7-e2eee9220951',
+  traceId: 'c3789d5b-b888-44fa-8e95-396395749707',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_publication after another delivery reclaims the same job
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: 'dc686982-a4dd-448c-a5f7-e2eee9220951',
+  traceId: 'c3789d5b-b888-44fa-8e95-396395749707',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stderr | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_publication after another delivery reclaims the same job
+Patient snapshot refresh deferred {
+  scope: 'doc-worker',
+  requestId: 'dc686982-a4dd-448c-a5f7-e2eee9220951',
+  traceId: 'c3789d5b-b888-44fa-8e95-396395749707',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  error: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_publication after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: 'dc686982-a4dd-448c-a5f7-e2eee9220951',
+  traceId: '81049ea4e8ee42f9aface990c6887c8b',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_publication after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '4095bff3-6047-4c69-b059-76bd77124c2e',
+  traceId: '8b5565e60236438d8f7ed1ca1517c70a',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_failure after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '6659a373-fff9-4b1a-81e1-29f0d58f2105',
+  traceId: '58cb2bd4e7834faf961c41f86b6443a1',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '6659a373-fff9-4b1a-81e1-29f0d58f2105',
+  traceId: '58cb2bd4e7834faf961c41f86b6443a1',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '6659a373-fff9-4b1a-81e1-29f0d58f2105',
+  traceId: '919bb961-4ab4-4cce-8382-c890aaf34ecc',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: '6659a373-fff9-4b1a-81e1-29f0d58f2105',
+  traceId: '919bb961-4ab4-4cce-8382-c890aaf34ecc',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_failure after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '0c12fc9a-0444-44d4-b1ba-aa59c70971c6',
+  traceId: 'b11626392b9941198fae6580814d288c',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '0c12fc9a-0444-44d4-b1ba-aa59c70971c6',
+  traceId: 'b11626392b9941198fae6580814d288c',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '0c12fc9a-0444-44d4-b1ba-aa59c70971c6',
+  traceId: '919bb961-4ab4-4cce-8382-c890aaf34ecc',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 1,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: '0c12fc9a-0444-44d4-b1ba-aa59c70971c6',
+  traceId: '919bb961-4ab4-4cce-8382-c890aaf34ecc',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_failure after another delivery reclaims the same job
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '0c12fc9a-0444-44d4-b1ba-aa59c70971c6',
+  traceId: '919bb961-4ab4-4cce-8382-c890aaf34ecc',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_failure after another delivery reclaims the same job
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '0c12fc9a-0444-44d4-b1ba-aa59c70971c6',
+  traceId: '919bb961-4ab4-4cce-8382-c890aaf34ecc',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stderr | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_failure after another delivery reclaims the same job
+Patient snapshot refresh deferred {
+  scope: 'doc-worker',
+  requestId: '0c12fc9a-0444-44d4-b1ba-aa59c70971c6',
+  traceId: '919bb961-4ab4-4cce-8382-c890aaf34ecc',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  error: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_failure after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '0c12fc9a-0444-44d4-b1ba-aa59c70971c6',
+  traceId: 'b11626392b9941198fae6580814d288c',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_failure after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '6659a373-fff9-4b1a-81e1-29f0d58f2105',
+  traceId: '58cb2bd4e7834faf961c41f86b6443a1',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_manual_review after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '4a697880-e226-4320-a225-d2936f9d1d5c',
+  traceId: '0e58378ea07543a8a73205b57450d7a9',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '4a697880-e226-4320-a225-d2936f9d1d5c',
+  traceId: '0e58378ea07543a8a73205b57450d7a9',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '4a697880-e226-4320-a225-d2936f9d1d5c',
+  traceId: '5a7f7459-b438-4f65-a5f7-8a1681a2f5f9',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: '4a697880-e226-4320-a225-d2936f9d1d5c',
+  traceId: '5a7f7459-b438-4f65-a5f7-8a1681a2f5f9',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_manual_review after another delivery reclaims the same job
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '4a697880-e226-4320-a225-d2936f9d1d5c',
+  traceId: '5a7f7459-b438-4f65-a5f7-8a1681a2f5f9',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_manual_review after another delivery reclaims the same job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '217888c2-f5ab-4497-acb9-73caf545f943',
+  traceId: '9ffce8cb5ec84f658f2a7a680a0e8c14',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '217888c2-f5ab-4497-acb9-73caf545f943',
+  traceId: '9ffce8cb5ec84f658f2a7a680a0e8c14',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '217888c2-f5ab-4497-acb9-73caf545f943',
+  traceId: '5a7f7459-b438-4f65-a5f7-8a1681a2f5f9',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 1,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: '217888c2-f5ab-4497-acb9-73caf545f943',
+  traceId: '5a7f7459-b438-4f65-a5f7-8a1681a2f5f9',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_manual_review after another delivery reclaims the same job
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '217888c2-f5ab-4497-acb9-73caf545f943',
+  traceId: '5a7f7459-b438-4f65-a5f7-8a1681a2f5f9',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: false,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_manual_review after another delivery reclaims the same job
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '217888c2-f5ab-4497-acb9-73caf545f943',
+  traceId: '5a7f7459-b438-4f65-a5f7-8a1681a2f5f9',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stderr | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_manual_review after another delivery reclaims the same job
+Patient snapshot refresh deferred {
+  scope: 'doc-worker',
+  requestId: '217888c2-f5ab-4497-acb9-73caf545f943',
+  traceId: '5a7f7459-b438-4f65-a5f7-8a1681a2f5f9',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  error: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_manual_review after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '217888c2-f5ab-4497-acb9-73caf545f943',
+  traceId: '9ffce8cb5ec84f658f2a7a680a0e8c14',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > fences recovery late_manual_review after another delivery reclaims the same job
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '4a697880-e226-4320-a225-d2936f9d1d5c',
+  traceId: '0e58378ea07543a8a73205b57450d7a9',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest artifact_write before its new job exists
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '0d7659a3-11cc-4072-b4e6-4bf044e414db',
+  traceId: 'a30dd66aa54440b7b8c265d0a5f17f17',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '0d7659a3-11cc-4072-b4e6-4bf044e414db',
+  traceId: 'a30dd66aa54440b7b8c265d0a5f17f17',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '0d7659a3-11cc-4072-b4e6-4bf044e414db',
+  traceId: '887f15f6-a979-4215-b5e0-f0471a2286f2',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '0d7659a3-11cc-4072-b4e6-4bf044e414db',
+  traceId: '887f15f6-a979-4215-b5e0-f0471a2286f2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026734445
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest artifact_write before its new job exists
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '0d7659a3-11cc-4072-b4e6-4bf044e414db',
+  traceId: '887f15f6-a979-4215-b5e0-f0471a2286f2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 4,
+  ingestionDurationMs: 1,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest artifact_write before its new job exists
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '0d7659a3-11cc-4072-b4e6-4bf044e414db',
+  traceId: '887f15f6-a979-4215-b5e0-f0471a2286f2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest artifact_write before its new job exists
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '0d7659a3-11cc-4072-b4e6-4bf044e414db',
+  traceId: '887f15f6-a979-4215-b5e0-f0471a2286f2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest artifact_write before its new job exists
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '0d7659a3-11cc-4072-b4e6-4bf044e414db',
+  traceId: 'a30dd66aa54440b7b8c265d0a5f17f17',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest insight_publication before its new job exists
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '29de334a-5d75-4367-8aa2-54329161fcb7',
+  traceId: '097488bc53894d08abfb4836d4fae530',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '29de334a-5d75-4367-8aa2-54329161fcb7',
+  traceId: '097488bc53894d08abfb4836d4fae530',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '29de334a-5d75-4367-8aa2-54329161fcb7',
+  traceId: '2df11d5d-21d6-4705-b1a7-b9dad8b1a3ba',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '29de334a-5d75-4367-8aa2-54329161fcb7',
+  traceId: '2df11d5d-21d6-4705-b1a7-b9dad8b1a3ba',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026734769
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest insight_publication before its new job exists
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '29de334a-5d75-4367-8aa2-54329161fcb7',
+  traceId: '2df11d5d-21d6-4705-b1a7-b9dad8b1a3ba',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 4,
+  ingestionDurationMs: 1,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest insight_publication before its new job exists
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '29de334a-5d75-4367-8aa2-54329161fcb7',
+  traceId: '2df11d5d-21d6-4705-b1a7-b9dad8b1a3ba',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest insight_publication before its new job exists
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '29de334a-5d75-4367-8aa2-54329161fcb7',
+  traceId: '2df11d5d-21d6-4705-b1a7-b9dad8b1a3ba',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest insight_publication before its new job exists
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '29de334a-5d75-4367-8aa2-54329161fcb7',
+  traceId: '2df11d5d-21d6-4705-b1a7-b9dad8b1a3ba',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest insight_publication before its new job exists
+Skipping AI follow-up for stale job {
+  scope: 'doc-worker',
+  requestId: '29de334a-5d75-4367-8aa2-54329161fcb7',
+  traceId: '2df11d5d-21d6-4705-b1a7-b9dad8b1a3ba',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '29de334a-5d75-4367-8aa2-54329161fcb7',
+  traceId: '2df11d5d-21d6-4705-b1a7-b9dad8b1a3ba',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 4,
+  processingDurationMs: 19
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest insight_publication before its new job exists
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '29de334a-5d75-4367-8aa2-54329161fcb7',
+  traceId: '097488bc53894d08abfb4836d4fae530',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during recovery artifact_write before its new job exists
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '992fed93-ae0b-4862-974d-ed7ce57bf0a1',
+  traceId: '84b8c7d434f843418197fac439b2d821',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '992fed93-ae0b-4862-974d-ed7ce57bf0a1',
+  traceId: '84b8c7d434f843418197fac439b2d821',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '992fed93-ae0b-4862-974d-ed7ce57bf0a1',
+  traceId: 'c49a0b54-089a-4f61-8871-3552f52efc29',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: '992fed93-ae0b-4862-974d-ed7ce57bf0a1',
+  traceId: 'c49a0b54-089a-4f61-8871-3552f52efc29',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during recovery artifact_write before its new job exists
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '992fed93-ae0b-4862-974d-ed7ce57bf0a1',
+  traceId: '84b8c7d434f843418197fac439b2d821',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during recovery insight_publication before its new job exists
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '5982c618-7b34-472c-9aff-fa1f09d60cea',
+  traceId: '63aedbba64a64be394929a00971695c2',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '5982c618-7b34-472c-9aff-fa1f09d60cea',
+  traceId: '63aedbba64a64be394929a00971695c2',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '5982c618-7b34-472c-9aff-fa1f09d60cea',
+  traceId: 'bec28438-b32a-4090-9b86-b80c46f586d1',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: '5982c618-7b34-472c-9aff-fa1f09d60cea',
+  traceId: 'bec28438-b32a-4090-9b86-b80c46f586d1',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during recovery insight_publication before its new job exists
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '5982c618-7b34-472c-9aff-fa1f09d60cea',
+  traceId: 'bec28438-b32a-4090-9b86-b80c46f586d1',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during recovery insight_publication before its new job exists
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '5982c618-7b34-472c-9aff-fa1f09d60cea',
+  traceId: '63aedbba64a64be394929a00971695c2',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest revoked_claim before its new job exists
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '35f9f8d1-0456-4eab-b5d3-59f26bd0f84e',
+  traceId: '3dd96eeb3fad4888b6114597a5786f5b',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '35f9f8d1-0456-4eab-b5d3-59f26bd0f84e',
+  traceId: '3dd96eeb3fad4888b6114597a5786f5b',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '35f9f8d1-0456-4eab-b5d3-59f26bd0f84e',
+  traceId: 'b24a248b-687a-467e-9265-f0ba3fcf3809',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '35f9f8d1-0456-4eab-b5d3-59f26bd0f84e',
+  traceId: 'b24a248b-687a-467e-9265-f0ba3fcf3809',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026735745
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest revoked_claim before its new job exists
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '35f9f8d1-0456-4eab-b5d3-59f26bd0f84e',
+  traceId: 'b24a248b-687a-467e-9265-f0ba3fcf3809',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 4,
+  ingestionDurationMs: 0,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest revoked_claim before its new job exists
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '35f9f8d1-0456-4eab-b5d3-59f26bd0f84e',
+  traceId: 'b24a248b-687a-467e-9265-f0ba3fcf3809',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest revoked_claim before its new job exists
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '35f9f8d1-0456-4eab-b5d3-59f26bd0f84e',
+  traceId: 'b24a248b-687a-467e-9265-f0ba3fcf3809',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest revoked_claim before its new job exists
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '35f9f8d1-0456-4eab-b5d3-59f26bd0f84e',
+  traceId: 'b24a248b-687a-467e-9265-f0ba3fcf3809',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest revoked_claim before its new job exists
+Skipping AI follow-up for stale job {
+  scope: 'doc-worker',
+  requestId: '35f9f8d1-0456-4eab-b5d3-59f26bd0f84e',
+  traceId: 'b24a248b-687a-467e-9265-f0ba3fcf3809',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '35f9f8d1-0456-4eab-b5d3-59f26bd0f84e',
+  traceId: 'b24a248b-687a-467e-9265-f0ba3fcf3809',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 4,
+  processingDurationMs: 18
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during ingest revoked_claim before its new job exists
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '35f9f8d1-0456-4eab-b5d3-59f26bd0f84e',
+  traceId: '3dd96eeb3fad4888b6114597a5786f5b',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during recovery revoked_claim before its new job exists
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '659aef38-6926-4e94-b4b9-1e70465b6fe5',
+  traceId: 'e8831ce0e48d44ee952de326ba6fff12',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '659aef38-6926-4e94-b4b9-1e70465b6fe5',
+  traceId: 'e8831ce0e48d44ee952de326ba6fff12',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '659aef38-6926-4e94-b4b9-1e70465b6fe5',
+  traceId: '64a8d19f-bbfa-4154-9087-dbb6d04cf43b',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: '659aef38-6926-4e94-b4b9-1e70465b6fe5',
+  traceId: '64a8d19f-bbfa-4154-9087-dbb6d04cf43b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during recovery revoked_claim before its new job exists
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '659aef38-6926-4e94-b4b9-1e70465b6fe5',
+  traceId: '64a8d19f-bbfa-4154-9087-dbb6d04cf43b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/clinical-pipeline/document-attempts.test.ts > respects a manual revision claim during recovery revoked_claim before its new job exists
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '659aef38-6926-4e94-b4b9-1e70465b6fe5',
+  traceId: 'e8831ce0e48d44ee952de326ba6fff12',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+ ✓ tests/clinical-pipeline/document-attempts.test.ts (12 tests) 4097ms
+   ✓ fences ingest late_publication after another delivery reclaims the same job  449ms
+   ✓ fences ingest late_failure after another delivery reclaims the same job  331ms
+   ✓ fences ingest late_manual_review after another delivery reclaims the same job  316ms
+   ✓ fences recovery late_publication after another delivery reclaims the same job  354ms
+   ✓ fences recovery late_failure after another delivery reclaims the same job  340ms
+   ✓ fences recovery late_manual_review after another delivery reclaims the same job  360ms
+   ✓ respects a manual revision claim during ingest artifact_write before its new job exists  331ms
+   ✓ respects a manual revision claim during ingest insight_publication before its new job exists  323ms
+   ✓ respects a manual revision claim during recovery artifact_write before its new job exists  325ms
+   ✓ respects a manual revision claim during recovery insight_publication before its new job exists  327ms
+   ✓ respects a manual revision claim during ingest revoked_claim before its new job exists  324ms
+   ✓ respects a manual revision claim during recovery revoked_claim before its new job exists  316ms
+stderr | tests/clinical-pipeline/document-snapshot.test.ts > saves failed corrections as drafts and excludes contradicted evidence
+Skipping structured extraction during manual review (Gemini API key missing) {
+  documentId: 'ecc27d70-6739-455b-a4f0-9029f2e6d828',
+  jobId: 'edit:c5b1aab2-d270-4b93-af0f-38e80a80d43c'
+}
+
+ ✓ tests/clinical-pipeline/document-snapshot.test.ts (14 tests) 550ms
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > recovers ordered pages into one document insight
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: 'ead21c97-c398-4d49-9c1f-f20b9b033cd3',
+  traceId: 'ffd408d2e0264fad939a61c43764275b',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: 'ead21c97-c398-4d49-9c1f-f20b9b033cd3',
+  traceId: 'ffd408d2e0264fad939a61c43764275b',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: 'ead21c97-c398-4d49-9c1f-f20b9b033cd3',
+  traceId: 'a9b889b9-0dbd-4e49-b5b2-44e2fd6983f2',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: 'ead21c97-c398-4d49-9c1f-f20b9b033cd3',
+  traceId: 'a9b889b9-0dbd-4e49-b5b2-44e2fd6983f2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > recovers ordered pages into one document insight
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: 'ead21c97-c398-4d49-9c1f-f20b9b033cd3',
+  traceId: 'a9b889b9-0dbd-4e49-b5b2-44e2fd6983f2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > recovers ordered pages into one document insight
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: 'ead21c97-c398-4d49-9c1f-f20b9b033cd3',
+  traceId: 'a9b889b9-0dbd-4e49-b5b2-44e2fd6983f2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stderr | tests/document-recovery.worker.test.ts > document recovery worker > recovers ordered pages into one document insight
+Patient snapshot refresh deferred {
+  scope: 'doc-worker',
+  requestId: 'ead21c97-c398-4d49-9c1f-f20b9b033cd3',
+  traceId: 'a9b889b9-0dbd-4e49-b5b2-44e2fd6983f2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  error: '[redacted]'
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > recovers ordered pages into one document insight
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: 'ead21c97-c398-4d49-9c1f-f20b9b033cd3',
+  traceId: 'ffd408d2e0264fad939a61c43764275b',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > recovers ordered pages into one document insight
+Document upload enqueue sweep completed {
+  scope: 'doc-worker',
+  requestId: '251c9f24-8716-44f8-9cbc-622f940a08a5',
+  traceId: '0742e558af1d4e3796cd460c82f616e8',
+  channel: 'scheduled',
+  cron: '*/5 * * * *',
+  scanned: 0,
+  requeued: 0,
+  missingObjects: 0,
+  failed: 0
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > recovers ordered pages into one document insight
+Patient context snapshot updated {
+  scope: 'doc-worker',
+  requestId: '251c9f24-8716-44f8-9cbc-622f940a08a5',
+  traceId: '0742e558af1d4e3796cd460c82f616e8',
+  channel: 'scheduled',
+  cron: '*/5 * * * *',
+  patientId: '[redacted]',
+  hash: '[redacted-token]',
+  documentCount: 1
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > recovers ordered pages into one document insight
+Patient snapshot refresh sweep completed {
+  scope: 'doc-worker',
+  requestId: '251c9f24-8716-44f8-9cbc-622f940a08a5',
+  traceId: '0742e558af1d4e3796cd460c82f616e8',
+  channel: 'scheduled',
+  cron: '*/5 * * * *',
+  scanned: 1,
+  repaired: 1,
+  failed: 0
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > marks partial recovery as manual review
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '7837cc09-f8fe-49d7-ae30-2d9e7cead1ef',
+  traceId: '980c9821d9bd46bbba4f9061c4aa295f',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '7837cc09-f8fe-49d7-ae30-2d9e7cead1ef',
+  traceId: '980c9821d9bd46bbba4f9061c4aa295f',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '7837cc09-f8fe-49d7-ae30-2d9e7cead1ef',
+  traceId: '5a44b37e-9692-45e9-924d-ec2a7a8165da',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: '7837cc09-f8fe-49d7-ae30-2d9e7cead1ef',
+  traceId: '5a44b37e-9692-45e9-924d-ec2a7a8165da',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > marks partial recovery as manual review
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '7837cc09-f8fe-49d7-ae30-2d9e7cead1ef',
+  traceId: '5a44b37e-9692-45e9-924d-ec2a7a8165da',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > marks partial recovery as manual review
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '7837cc09-f8fe-49d7-ae30-2d9e7cead1ef',
+  traceId: '980c9821d9bd46bbba4f9061c4aa295f',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > defers duplicate recovery deliveries for jobs already claimed by another consumer
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: 'a0a17daf-bec8-4923-98bc-ea32aa9ea548',
+  traceId: '2cf0d9c51b3040dd877fb5a9d06cfe00',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: 'a0a17daf-bec8-4923-98bc-ea32aa9ea548',
+  traceId: '2cf0d9c51b3040dd877fb5a9d06cfe00',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: 'a0a17daf-bec8-4923-98bc-ea32aa9ea548',
+  traceId: '49d7784d-1b8d-4de0-bd7b-8724444e6fe7',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: 'a0a17daf-bec8-4923-98bc-ea32aa9ea548',
+  traceId: '49d7784d-1b8d-4de0-bd7b-8724444e6fe7',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > defers duplicate recovery deliveries for jobs already claimed by another consumer
+Deferring delivery for active document job {
+  scope: 'doc-worker',
+  requestId: 'a0a17daf-bec8-4923-98bc-ea32aa9ea548',
+  traceId: '49d7784d-1b8d-4de0-bd7b-8724444e6fe7',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  currentStage: 'content_ingestion',
+  deliveryAttempts: 0
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > defers duplicate recovery deliveries for jobs already claimed by another consumer
+Retrying active document job delivery {
+  scope: 'doc-worker',
+  requestId: 'a0a17daf-bec8-4923-98bc-ea32aa9ea548',
+  traceId: '2cf0d9c51b3040dd877fb5a9d06cfe00',
+  worker: 'doc',
+  jobId: '[redacted]',
+  status: 'processing',
+  leaseExpiresAt: '2026-09-05T00:30:00.000Z',
+  delaySeconds: 1800
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > marks stale recovery jobs superseded and refunds reserved payment after mid-flight supersession
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '57c968a5-438c-4d7c-9501-0359271cb65b',
+  traceId: '1055b3507ffa45cbb2c384933ecb14bd',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '57c968a5-438c-4d7c-9501-0359271cb65b',
+  traceId: '1055b3507ffa45cbb2c384933ecb14bd',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '57c968a5-438c-4d7c-9501-0359271cb65b',
+  traceId: '3130ea5d-c4e7-4889-a368-8cfc67ec806a',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting multipage document recovery {
+  scope: 'doc-worker',
+  requestId: '57c968a5-438c-4d7c-9501-0359271cb65b',
+  traceId: '3130ea5d-c4e7-4889-a368-8cfc67ec806a',
+  worker: 'doc',
+  jobId: '[redacted]',
+  batchId: '[redacted]',
+  documentId: '[redacted]',
+  pageCount: 2,
+  priority: 'standard'
+}
+
+stdout | tests/document-recovery.worker.test.ts > document recovery worker > marks stale recovery jobs superseded and refunds reserved payment after mid-flight supersession
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '57c968a5-438c-4d7c-9501-0359271cb65b',
+  traceId: '1055b3507ffa45cbb2c384933ecb14bd',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+ ✓ tests/document-recovery.worker.test.ts (4 tests) 986ms
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > ingests PDF uploads via Gemini and stores markdown insights
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'd0d219d8cec140aead8520da154a6709',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'd0d219d8cec140aead8520da154a6709',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'ecbdf4c8-7c89-4a05-b098-2b647de4a44b',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'ecbdf4c8-7c89-4a05-b098-2b647de4a44b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026739792
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > ingests PDF uploads via Gemini and stores markdown insights
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'ecbdf4c8-7c89-4a05-b098-2b647de4a44b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 8,
+  ingestionDurationMs: 1,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > ingests PDF uploads via Gemini and stores markdown insights
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'ecbdf4c8-7c89-4a05-b098-2b647de4a44b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > ingests PDF uploads via Gemini and stores markdown insights
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'ecbdf4c8-7c89-4a05-b098-2b647de4a44b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > ingests PDF uploads via Gemini and stores markdown insights
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'ecbdf4c8-7c89-4a05-b098-2b647de4a44b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > ingests PDF uploads via Gemini and stores markdown insights
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'ecbdf4c8-7c89-4a05-b098-2b647de4a44b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > ingests PDF uploads via Gemini and stores markdown insights
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'ecbdf4c8-7c89-4a05-b098-2b647de4a44b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: 'ecbdf4c8-7c89-4a05-b098-2b647de4a44b'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > ingests PDF uploads via Gemini and stores markdown insights
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'ecbdf4c8-7c89-4a05-b098-2b647de4a44b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > ingests PDF uploads via Gemini and stores markdown insights
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'ecbdf4c8-7c89-4a05-b098-2b647de4a44b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 8,
+  processingDurationMs: 57
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > ingests PDF uploads via Gemini and stores markdown insights
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '474702c1-d213-4908-9020-61639656b05c',
+  traceId: 'd0d219d8cec140aead8520da154a6709',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes image uploads with the gemini_image strategy and retains priority
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'd6b2919f7e5447f9a6b13528d8fdb4be',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'd6b2919f7e5447f9a6b13528d8fdb4be',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'cf632ffb-bd75-4fb2-93ca-77388a387918',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'cf632ffb-bd75-4fb2-93ca-77388a387918',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'high',
+  queuedAt: 1792026739856
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes image uploads with the gemini_image strategy and retains priority
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'cf632ffb-bd75-4fb2-93ca-77388a387918',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 9,
+  ingestionDurationMs: 1,
+  extractionMethod: 'gemini_image',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes image uploads with the gemini_image strategy and retains priority
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'cf632ffb-bd75-4fb2-93ca-77388a387918',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes image uploads with the gemini_image strategy and retains priority
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'cf632ffb-bd75-4fb2-93ca-77388a387918',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes image uploads with the gemini_image strategy and retains priority
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'cf632ffb-bd75-4fb2-93ca-77388a387918',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes image uploads with the gemini_image strategy and retains priority
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'cf632ffb-bd75-4fb2-93ca-77388a387918',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes image uploads with the gemini_image strategy and retains priority
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'cf632ffb-bd75-4fb2-93ca-77388a387918',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'interactive',
+  messageTraceId: 'cf632ffb-bd75-4fb2-93ca-77388a387918'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes image uploads with the gemini_image strategy and retains priority
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'cf632ffb-bd75-4fb2-93ca-77388a387918',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes image uploads with the gemini_image strategy and retains priority
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'cf632ffb-bd75-4fb2-93ca-77388a387918',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 9,
+  processingDurationMs: 24
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes image uploads with the gemini_image strategy and retains priority
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: 'dae0edf9-5502-466e-83ff-da0b2a6d7a5e',
+  traceId: 'd6b2919f7e5447f9a6b13528d8fdb4be',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '18bbeb4b542b4101812b8ee75924ee1c',
+  worker: 'doc',
+  batchSize: 5,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '18bbeb4b542b4101812b8ee75924ee1c',
+  worker: 'doc',
+  batchSize: 5,
+  concurrency: 2
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '15274bdf-de87-4b90-b8da-86f41b244bb6',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '15274bdf-de87-4b90-b8da-86f41b244bb6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026739883
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '1892d85e-2796-4dfe-a97c-8cc47c42b7b8',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '1892d85e-2796-4dfe-a97c-8cc47c42b7b8',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026739886
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '15274bdf-de87-4b90-b8da-86f41b244bb6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 0,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '15274bdf-de87-4b90-b8da-86f41b244bb6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '15274bdf-de87-4b90-b8da-86f41b244bb6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '15274bdf-de87-4b90-b8da-86f41b244bb6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '1892d85e-2796-4dfe-a97c-8cc47c42b7b8',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 4,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '1892d85e-2796-4dfe-a97c-8cc47c42b7b8',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '1892d85e-2796-4dfe-a97c-8cc47c42b7b8',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '1892d85e-2796-4dfe-a97c-8cc47c42b7b8',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '1892d85e-2796-4dfe-a97c-8cc47c42b7b8',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '1892d85e-2796-4dfe-a97c-8cc47c42b7b8',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: '1892d85e-2796-4dfe-a97c-8cc47c42b7b8'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '1892d85e-2796-4dfe-a97c-8cc47c42b7b8',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '1892d85e-2796-4dfe-a97c-8cc47c42b7b8',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 6,
+  processingDurationMs: 16
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '18bbeb4b542b4101812b8ee75924ee1c',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: 'fb5aaff1-e28c-474c-8832-d0dbe2ec5996',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: 'fb5aaff1-e28c-474c-8832-d0dbe2ec5996',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026739886
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: 'fb5aaff1-e28c-474c-8832-d0dbe2ec5996',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 2,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: 'fb5aaff1-e28c-474c-8832-d0dbe2ec5996',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: 'fb5aaff1-e28c-474c-8832-d0dbe2ec5996',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: 'fb5aaff1-e28c-474c-8832-d0dbe2ec5996',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: 'fb5aaff1-e28c-474c-8832-d0dbe2ec5996',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: 'fb5aaff1-e28c-474c-8832-d0dbe2ec5996',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: 'fb5aaff1-e28c-474c-8832-d0dbe2ec5996'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: 'fb5aaff1-e28c-474c-8832-d0dbe2ec5996',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: 'fb5aaff1-e28c-474c-8832-d0dbe2ec5996',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 6,
+  processingDurationMs: 12
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '18bbeb4b542b4101812b8ee75924ee1c',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '5eee3b48-947b-4112-a88c-8af77c95a6b2',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '5eee3b48-947b-4112-a88c-8af77c95a6b2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026739887
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '5eee3b48-947b-4112-a88c-8af77c95a6b2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 1,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '5eee3b48-947b-4112-a88c-8af77c95a6b2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '5eee3b48-947b-4112-a88c-8af77c95a6b2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '5eee3b48-947b-4112-a88c-8af77c95a6b2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '5eee3b48-947b-4112-a88c-8af77c95a6b2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '5eee3b48-947b-4112-a88c-8af77c95a6b2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: '5eee3b48-947b-4112-a88c-8af77c95a6b2'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '5eee3b48-947b-4112-a88c-8af77c95a6b2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '5eee3b48-947b-4112-a88c-8af77c95a6b2',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 6,
+  processingDurationMs: 13
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '18bbeb4b542b4101812b8ee75924ee1c',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '8363434d-6c35-4986-a54e-0eedfa36eef6',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '8363434d-6c35-4986-a54e-0eedfa36eef6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026739887
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '8363434d-6c35-4986-a54e-0eedfa36eef6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 2,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '8363434d-6c35-4986-a54e-0eedfa36eef6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '8363434d-6c35-4986-a54e-0eedfa36eef6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '8363434d-6c35-4986-a54e-0eedfa36eef6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '8363434d-6c35-4986-a54e-0eedfa36eef6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '8363434d-6c35-4986-a54e-0eedfa36eef6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: '8363434d-6c35-4986-a54e-0eedfa36eef6'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '8363434d-6c35-4986-a54e-0eedfa36eef6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '8363434d-6c35-4986-a54e-0eedfa36eef6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 6,
+  processingDurationMs: 10
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '18bbeb4b542b4101812b8ee75924ee1c',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '15274bdf-de87-4b90-b8da-86f41b244bb6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '15274bdf-de87-4b90-b8da-86f41b244bb6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: '15274bdf-de87-4b90-b8da-86f41b244bb6'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '15274bdf-de87-4b90-b8da-86f41b244bb6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '15274bdf-de87-4b90-b8da-86f41b244bb6',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 6,
+  processingDurationMs: 54
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 2
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '57232d30-3dab-4f8e-a13c-595599dcf4b5',
+  traceId: '18bbeb4b542b4101812b8ee75924ee1c',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '1beffd0630c44ed9859bc1bcb1c4e299',
+  worker: 'doc',
+  batchSize: 5,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '1beffd0630c44ed9859bc1bcb1c4e299',
+  worker: 'doc',
+  batchSize: 5,
+  concurrency: 10
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'ea47c3a5-b022-4267-94f6-a048bdfefbef',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'ea47c3a5-b022-4267-94f6-a048bdfefbef',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026739944
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'f7723015-0c72-4532-b6b3-682c07a12b53',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'f7723015-0c72-4532-b6b3-682c07a12b53',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026739944
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '780789e7-c19b-469f-ac4b-bae17082fdac',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '780789e7-c19b-469f-ac4b-bae17082fdac',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026739944
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'd6bcd8e4-90e8-4928-b7c8-e8f64bfb6abf',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'd6bcd8e4-90e8-4928-b7c8-e8f64bfb6abf',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026739944
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '6bd2cb54-54bb-4307-8855-f06067da8f9a',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '6bd2cb54-54bb-4307-8855-f06067da8f9a',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026739945
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'ea47c3a5-b022-4267-94f6-a048bdfefbef',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 1,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'ea47c3a5-b022-4267-94f6-a048bdfefbef',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'ea47c3a5-b022-4267-94f6-a048bdfefbef',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'ea47c3a5-b022-4267-94f6-a048bdfefbef',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'f7723015-0c72-4532-b6b3-682c07a12b53',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 4,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'f7723015-0c72-4532-b6b3-682c07a12b53',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'f7723015-0c72-4532-b6b3-682c07a12b53',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'f7723015-0c72-4532-b6b3-682c07a12b53',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '780789e7-c19b-469f-ac4b-bae17082fdac',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 8,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '780789e7-c19b-469f-ac4b-bae17082fdac',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '780789e7-c19b-469f-ac4b-bae17082fdac',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '780789e7-c19b-469f-ac4b-bae17082fdac',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'd6bcd8e4-90e8-4928-b7c8-e8f64bfb6abf',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 12,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'd6bcd8e4-90e8-4928-b7c8-e8f64bfb6abf',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'd6bcd8e4-90e8-4928-b7c8-e8f64bfb6abf',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'd6bcd8e4-90e8-4928-b7c8-e8f64bfb6abf',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '6bd2cb54-54bb-4307-8855-f06067da8f9a',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 15,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '6bd2cb54-54bb-4307-8855-f06067da8f9a',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '6bd2cb54-54bb-4307-8855-f06067da8f9a',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '6bd2cb54-54bb-4307-8855-f06067da8f9a',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '6bd2cb54-54bb-4307-8855-f06067da8f9a',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '6bd2cb54-54bb-4307-8855-f06067da8f9a',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: '6bd2cb54-54bb-4307-8855-f06067da8f9a'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '6bd2cb54-54bb-4307-8855-f06067da8f9a',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '6bd2cb54-54bb-4307-8855-f06067da8f9a',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 6,
+  processingDurationMs: 35
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '1beffd0630c44ed9859bc1bcb1c4e299',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'ea47c3a5-b022-4267-94f6-a048bdfefbef',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'ea47c3a5-b022-4267-94f6-a048bdfefbef',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: 'ea47c3a5-b022-4267-94f6-a048bdfefbef'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'ea47c3a5-b022-4267-94f6-a048bdfefbef',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'ea47c3a5-b022-4267-94f6-a048bdfefbef',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 6,
+  processingDurationMs: 50
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '1beffd0630c44ed9859bc1bcb1c4e299',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'f7723015-0c72-4532-b6b3-682c07a12b53',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'f7723015-0c72-4532-b6b3-682c07a12b53',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: 'f7723015-0c72-4532-b6b3-682c07a12b53'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'f7723015-0c72-4532-b6b3-682c07a12b53',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'f7723015-0c72-4532-b6b3-682c07a12b53',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 6,
+  processingDurationMs: 56
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '1beffd0630c44ed9859bc1bcb1c4e299',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '780789e7-c19b-469f-ac4b-bae17082fdac',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '780789e7-c19b-469f-ac4b-bae17082fdac',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: '780789e7-c19b-469f-ac4b-bae17082fdac'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '780789e7-c19b-469f-ac4b-bae17082fdac',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '780789e7-c19b-469f-ac4b-bae17082fdac',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 6,
+  processingDurationMs: 60
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '1beffd0630c44ed9859bc1bcb1c4e299',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'd6bcd8e4-90e8-4928-b7c8-e8f64bfb6abf',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'd6bcd8e4-90e8-4928-b7c8-e8f64bfb6abf',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: 'd6bcd8e4-90e8-4928-b7c8-e8f64bfb6abf'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'd6bcd8e4-90e8-4928-b7c8-e8f64bfb6abf',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: 'd6bcd8e4-90e8-4928-b7c8-e8f64bfb6abf',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 6,
+  processingDurationMs: 63
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > processes a batch of five with a concurrency limit of 10
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '1f2e3871-8d56-4812-89af-8084dc62fda1',
+  traceId: '1beffd0630c44ed9859bc1bcb1c4e299',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > does not let an older job mark a document ready after a newer job exists
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '770a9b71-9e88-4948-8cc2-451272071520',
+  traceId: 'de9491b573f14ce3a69dde50b8fbf3f1',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '770a9b71-9e88-4948-8cc2-451272071520',
+  traceId: 'de9491b573f14ce3a69dde50b8fbf3f1',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '770a9b71-9e88-4948-8cc2-451272071520',
+  traceId: 'ab308ad2-cd98-4894-ac05-d09806d91e5c',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '770a9b71-9e88-4948-8cc2-451272071520',
+  traceId: 'ab308ad2-cd98-4894-ac05-d09806d91e5c',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026740010
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > does not let an older job mark a document ready after a newer job exists
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '770a9b71-9e88-4948-8cc2-451272071520',
+  traceId: 'de9491b573f14ce3a69dde50b8fbf3f1',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > defers duplicate deliveries for jobs already claimed by another consumer
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: 'd42b540b-ef72-4c4a-b349-61d520b87911',
+  traceId: '014311a2d278474abfea517912cc5fff',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: 'd42b540b-ef72-4c4a-b349-61d520b87911',
+  traceId: '014311a2d278474abfea517912cc5fff',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: 'd42b540b-ef72-4c4a-b349-61d520b87911',
+  traceId: '519d49da-53af-4f5b-857d-c19b5eca941d',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: 'd42b540b-ef72-4c4a-b349-61d520b87911',
+  traceId: '519d49da-53af-4f5b-857d-c19b5eca941d',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026740012
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > defers duplicate deliveries for jobs already claimed by another consumer
+Deferring delivery for active document job {
+  scope: 'doc-worker',
+  requestId: 'd42b540b-ef72-4c4a-b349-61d520b87911',
+  traceId: '519d49da-53af-4f5b-857d-c19b5eca941d',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  currentStage: 'content_ingestion',
+  deliveryAttempts: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > defers duplicate deliveries for jobs already claimed by another consumer
+Retrying active document job delivery {
+  scope: 'doc-worker',
+  requestId: 'd42b540b-ef72-4c4a-b349-61d520b87911',
+  traceId: '014311a2d278474abfea517912cc5fff',
+  worker: 'doc',
+  jobId: '[redacted]',
+  status: 'processing',
+  leaseExpiresAt: '2026-10-15T01:42:20.000Z',
+  delaySeconds: 1800
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > reclaims stale processing jobs on redelivery after a post-claim crash
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'be38ba8ede9e4ea0b8287fc9525bd1e1',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'be38ba8ede9e4ea0b8287fc9525bd1e1',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'c5d06c84-5814-4b67-b55e-231f47946638',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 1,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'c5d06c84-5814-4b67-b55e-231f47946638',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026740014
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > reclaims stale processing jobs on redelivery after a post-claim crash
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'c5d06c84-5814-4b67-b55e-231f47946638',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 8,
+  ingestionDurationMs: 1,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > reclaims stale processing jobs on redelivery after a post-claim crash
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'c5d06c84-5814-4b67-b55e-231f47946638',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > reclaims stale processing jobs on redelivery after a post-claim crash
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'c5d06c84-5814-4b67-b55e-231f47946638',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > reclaims stale processing jobs on redelivery after a post-claim crash
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'c5d06c84-5814-4b67-b55e-231f47946638',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > reclaims stale processing jobs on redelivery after a post-claim crash
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'c5d06c84-5814-4b67-b55e-231f47946638',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > reclaims stale processing jobs on redelivery after a post-claim crash
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'c5d06c84-5814-4b67-b55e-231f47946638',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: 'c5d06c84-5814-4b67-b55e-231f47946638'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > reclaims stale processing jobs on redelivery after a post-claim crash
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'c5d06c84-5814-4b67-b55e-231f47946638',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > reclaims stale processing jobs on redelivery after a post-claim crash
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'c5d06c84-5814-4b67-b55e-231f47946638',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 8,
+  processingDurationMs: 6
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > reclaims stale processing jobs on redelivery after a post-claim crash
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: 'a9581b59-c272-430c-943d-f3af0acee7ff',
+  traceId: 'be38ba8ede9e4ea0b8287fc9525bd1e1',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > requeues retryable failures so retried deliveries can claim the job
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: 'f8487d2d-2b2f-4df7-a82d-92c88da7d112',
+  traceId: '5bbed642c0464af1b5eeadc7484682ed',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: 'f8487d2d-2b2f-4df7-a82d-92c88da7d112',
+  traceId: '5bbed642c0464af1b5eeadc7484682ed',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: 'f8487d2d-2b2f-4df7-a82d-92c88da7d112',
+  traceId: 'cd2c3b2f-48aa-4e1f-802b-5f7bc5273d54',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: 'f8487d2d-2b2f-4df7-a82d-92c88da7d112',
+  traceId: 'cd2c3b2f-48aa-4e1f-802b-5f7bc5273d54',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026740021
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > requeues retryable failures so retried deliveries can claim the job
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: 'f8487d2d-2b2f-4df7-a82d-92c88da7d112',
+  traceId: 'cd2c3b2f-48aa-4e1f-802b-5f7bc5273d54',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 0,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stderr | tests/documents.binary-ingest.test.ts > document worker binary ingest > requeues retryable failures so retried deliveries can claim the job
+Structured extraction attempt failed {
+  scope: 'doc-worker',
+  requestId: 'f8487d2d-2b2f-4df7-a82d-92c88da7d112',
+  traceId: 'cd2c3b2f-48aa-4e1f-802b-5f7bc5273d54',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0,
+  error: '[redacted]'
+}
+
+stderr | tests/documents.binary-ingest.test.ts > document worker binary ingest > requeues retryable failures so retried deliveries can claim the job
+Structured extraction failed {
+  scope: 'doc-worker',
+  requestId: 'f8487d2d-2b2f-4df7-a82d-92c88da7d112',
+  traceId: 'cd2c3b2f-48aa-4e1f-802b-5f7bc5273d54',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  error: '[redacted]'
+}
+Document ingestion failed {
+  scope: 'doc-worker',
+  requestId: 'f8487d2d-2b2f-4df7-a82d-92c88da7d112',
+  traceId: 'cd2c3b2f-48aa-4e1f-802b-5f7bc5273d54',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  error: '[redacted]',
+  cause: 'temporary structured failure',
+  stack: '[redacted]'
+}
+
+stderr | tests/documents.binary-ingest.test.ts > document worker binary ingest > requeues retryable failures so retried deliveries can claim the job
+Retrying document job after error {
+  scope: 'doc-worker',
+  requestId: 'f8487d2d-2b2f-4df7-a82d-92c88da7d112',
+  traceId: '5bbed642c0464af1b5eeadc7484682ed',
+  worker: 'doc',
+  error: '[redacted]',
+  jobId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > marks stale jobs superseded and refunds reserved payment after mid-flight supersession
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '78fe5f90-e9f3-479d-8557-96fa30302495',
+  traceId: '94a3eff2b9ee411592430cecc664ef4b',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '78fe5f90-e9f3-479d-8557-96fa30302495',
+  traceId: '94a3eff2b9ee411592430cecc664ef4b',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '78fe5f90-e9f3-479d-8557-96fa30302495',
+  traceId: '1bdb1092-ecb9-4684-bedc-6029f3da5dc4',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '78fe5f90-e9f3-479d-8557-96fa30302495',
+  traceId: '1bdb1092-ecb9-4684-bedc-6029f3da5dc4',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026740028
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > marks stale jobs superseded and refunds reserved payment after mid-flight supersession
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '78fe5f90-e9f3-479d-8557-96fa30302495',
+  traceId: '1bdb1092-ecb9-4684-bedc-6029f3da5dc4',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 6,
+  ingestionDurationMs: 0,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > marks stale jobs superseded and refunds reserved payment after mid-flight supersession
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '78fe5f90-e9f3-479d-8557-96fa30302495',
+  traceId: '1bdb1092-ecb9-4684-bedc-6029f3da5dc4',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > marks stale jobs superseded and refunds reserved payment after mid-flight supersession
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '78fe5f90-e9f3-479d-8557-96fa30302495',
+  traceId: '1bdb1092-ecb9-4684-bedc-6029f3da5dc4',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > marks stale jobs superseded and refunds reserved payment after mid-flight supersession
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '78fe5f90-e9f3-479d-8557-96fa30302495',
+  traceId: '94a3eff2b9ee411592430cecc664ef4b',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > does not charge stale manual-review jobs after mid-flight supersession
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: 'ad6827ad-8b47-401d-98ed-fa7c7506cec0',
+  traceId: 'df09b6d4fb5a457fbc3dbdebb0f9bcb4',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: 'ad6827ad-8b47-401d-98ed-fa7c7506cec0',
+  traceId: 'df09b6d4fb5a457fbc3dbdebb0f9bcb4',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: 'ad6827ad-8b47-401d-98ed-fa7c7506cec0',
+  traceId: 'bd2ea49b-3f17-4bad-80ac-4a73fa9835d9',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: 'ad6827ad-8b47-401d-98ed-fa7c7506cec0',
+  traceId: 'bd2ea49b-3f17-4bad-80ac-4a73fa9835d9',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026740032
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > does not charge stale manual-review jobs after mid-flight supersession
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: 'ad6827ad-8b47-401d-98ed-fa7c7506cec0',
+  traceId: 'bd2ea49b-3f17-4bad-80ac-4a73fa9835d9',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 0,
+  tokenCount: 0,
+  ingestionDurationMs: 0,
+  extractionMethod: 'gemini_pdf',
+  textual: false
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > does not charge stale manual-review jobs after mid-flight supersession
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: 'ad6827ad-8b47-401d-98ed-fa7c7506cec0',
+  traceId: 'df09b6d4fb5a457fbc3dbdebb0f9bcb4',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > marks jobs for manual review when Gemini extraction fails
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: 'ee8f212c-6086-4fd9-b1ba-20d14d6e624d',
+  traceId: '23084fb11f7d45c38166df286087992e',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: 'ee8f212c-6086-4fd9-b1ba-20d14d6e624d',
+  traceId: '23084fb11f7d45c38166df286087992e',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: 'ee8f212c-6086-4fd9-b1ba-20d14d6e624d',
+  traceId: 'deeb6eee-9e50-41b7-826d-5850887ffca3',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: 'ee8f212c-6086-4fd9-b1ba-20d14d6e624d',
+  traceId: 'deeb6eee-9e50-41b7-826d-5850887ffca3',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026740035
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > marks jobs for manual review when Gemini extraction fails
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: 'ee8f212c-6086-4fd9-b1ba-20d14d6e624d',
+  traceId: 'deeb6eee-9e50-41b7-826d-5850887ffca3',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 0,
+  tokenCount: 0,
+  ingestionDurationMs: 0,
+  extractionMethod: 'gemini_pdf',
+  textual: false
+}
+
+stderr | tests/documents.binary-ingest.test.ts > document worker binary ingest > marks jobs for manual review when Gemini extraction fails
+Document marked for manual review {
+  scope: 'doc-worker',
+  requestId: 'ee8f212c-6086-4fd9-b1ba-20d14d6e624d',
+  traceId: 'deeb6eee-9e50-41b7-826d-5850887ffca3',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  reason: 'Gemini content generation failed (status 429; reason RESOURCE_EXHAUSTED)',
+  manualReviewReason: 'extraction_error'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > marks jobs for manual review when Gemini extraction fails
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: 'ee8f212c-6086-4fd9-b1ba-20d14d6e624d',
+  traceId: '23084fb11f7d45c38166df286087992e',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > keeps canonical follow-up dispatch recoverable when queue delivery fails
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '5328984d21504e5f96e36c7fa15f7ae0',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '5328984d21504e5f96e36c7fa15f7ae0',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026740038
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > keeps canonical follow-up dispatch recoverable when queue delivery fails
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 8,
+  ingestionDurationMs: 0,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > keeps canonical follow-up dispatch recoverable when queue delivery fails
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > keeps canonical follow-up dispatch recoverable when queue delivery fails
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > keeps canonical follow-up dispatch recoverable when queue delivery fails
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > keeps canonical follow-up dispatch recoverable when queue delivery fails
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > keeps canonical follow-up dispatch recoverable when queue delivery fails
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b'
+}
+
+stderr | tests/documents.binary-ingest.test.ts > document worker binary ingest > keeps canonical follow-up dispatch recoverable when queue delivery fails
+LLM job queue dispatch pending recovery {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b',
+  worker: 'ai',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  jobType: 'document_summary',
+  phase: 'default',
+  dispatchGeneration: 1
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > keeps canonical follow-up dispatch recoverable when queue delivery fails
+AI follow-up task enqueued {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  enqueueDurationMs: 1
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > keeps canonical follow-up dispatch recoverable when queue delivery fails
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '9aed26e6-177e-4aa0-b8f6-80a1cbd8b51b',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 8,
+  processingDurationMs: 8
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > keeps canonical follow-up dispatch recoverable when queue delivery fails
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '2f52df5d-0a45-4f76-bddf-5405fdd00ffb',
+  traceId: '5328984d21504e5f96e36c7fa15f7ae0',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > leaves legacy follow-up tasks queued for sweeper recovery when enqueue throws
+Received document queue batch {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '688c9d897cf9423fb4b9ea9e9ff8999d',
+  worker: 'doc',
+  batchSize: 1,
+  queue: 'documents'
+}
+Processing queue batch with concurrency limit {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '688c9d897cf9423fb4b9ea9e9ff8999d',
+  worker: 'doc',
+  batchSize: 1,
+  concurrency: 3
+}
+Processing document queue message {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765',
+  worker: 'doc',
+  messageId: '[redacted]',
+  attempts: 0,
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+Starting document ingestion job {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  storageKey: '[redacted]',
+  priority: 'standard',
+  queuedAt: 1792026740049
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > leaves legacy follow-up tasks queued for sweeper recovery when enqueue throws
+Document payload ingested {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunkCount: 1,
+  tokenCount: 8,
+  ingestionDurationMs: 0,
+  extractionMethod: 'gemini_pdf',
+  textual: true
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > leaves legacy follow-up tasks queued for sweeper recovery when enqueue throws
+Structured extraction attempt completed {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  attempt: 1,
+  durationMs: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > leaves legacy follow-up tasks queued for sweeper recovery when enqueue throws
+Structured insights extracted {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  diagnoses: 0,
+  treatments: 0,
+  medications: 0,
+  biomarkers: 0,
+  timelineEvents: 1,
+  omittedLabsMissingDate: 0,
+  omittedEventsMissingDate: 0,
+  dateRepairAttempts: 0,
+  dateCorrectionsApplied: 0
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > leaves legacy follow-up tasks queued for sweeper recovery when enqueue throws
+Structured data persisted {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  timelineEvents: 1,
+  labResults: 0,
+  entities: 0,
+  hasClinicalImplications: true,
+  documentDatePersisted: true,
+  authoritativeDocumentDate: '2026-05-01'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > leaves legacy follow-up tasks queued for sweeper recovery when enqueue throws
+Patient context snapshot already up to date {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  patientId: '[redacted]',
+  hash: '[redacted-token]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > leaves legacy follow-up tasks queued for sweeper recovery when enqueue throws
+Enqueuing AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  priority: 'background',
+  messageTraceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765'
+}
+
+stderr | tests/documents.binary-ingest.test.ts > document worker binary ingest > leaves legacy follow-up tasks queued for sweeper recovery when enqueue throws
+Legacy AI follow-up enqueue deferred for sweeper recovery {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  runtimeV2Enabled: false,
+  error: '[redacted]'
+}
+Failed to enqueue AI follow-up task {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  taskId: '[redacted]',
+  runtimeV2Enabled: false,
+  error: '[redacted]'
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > leaves legacy follow-up tasks queued for sweeper recovery when enqueue throws
+Document ingestion completed {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '093d198f-d1be-46f6-bc53-a9d59e3c1765',
+  worker: 'doc',
+  jobId: '[redacted]',
+  documentId: '[redacted]',
+  chunks: 1,
+  tokenCount: 8,
+  processingDurationMs: 7
+}
+
+stdout | tests/documents.binary-ingest.test.ts > document worker binary ingest > leaves legacy follow-up tasks queued for sweeper recovery when enqueue throws
+Document queue message acknowledged {
+  scope: 'doc-worker',
+  requestId: '1405ee34-b14f-452e-94f6-69e855bb483a',
+  traceId: '688c9d897cf9423fb4b9ea9e9ff8999d',
+  worker: 'doc',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  documentId: '[redacted]'
+}
+
+ ✓ tests/documents.binary-ingest.test.ts (13 tests) 842ms
+ ✓ tests/document-status-writes.test.ts (3 tests) 391ms
+
+ Test Files  5 passed (5)
+      Tests  46 passed (46)
+   Start at  18:12:10
+   Duration  10.64s (transform 1.15s, setup 0ms, import 2.35s, tests 6.87s, environment 1.14s)

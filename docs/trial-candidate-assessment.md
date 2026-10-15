@@ -441,3 +441,16 @@ checks described above.
 Local tests, builds, benchmarks, and health checks are engineering evidence.
 They are not clinical validation, source admission, human approval,
 operational-readiness proof, or public-launch authorization.
+
+### PDF clinical detail and language policy
+
+The direct PDF exporter uses the same governed Markdown discussion projection
+and PDF renderer as queued reports. V5 keeps its three-answer summary and the
+authorized screening reasons, verified conflicts, exact criteria, unknowns,
+interventions, sites, and contacts. Patient-role concealment occurs before
+rendering, including screening reason text. Until clinical translation of the
+canonical packet is released, non-English requests carry an explicit whole-
+artifact English fallback notice with requested/effective language. Exact
+source-language protocol text remains labeled and unchanged. See
+[Report PDF operations](operations/report-pdf.md) for font provisioning,
+immutable presentation derivatives, and validation.

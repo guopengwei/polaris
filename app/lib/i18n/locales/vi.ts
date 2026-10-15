@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { viAccountErrors, viAttention, viUserNav } from "../workspace-copy/vi";
@@ -510,6 +511,19 @@ export const vi: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning: "BẢN NHÁP AI CHƯA XÁC MINH — CẦN BÁC SĨ XEM XÉT.",
+      interpretation: {
+        urgent: "Khẩn cấp",
+        high: "Cao",
+        standard: "Tiêu chuẩn",
+        low: "Thấp",
+        moderate: "Trung bình",
+        unknown: "Chưa rõ",
+        assessed: "Đã đánh giá",
+        partial: "Đánh giá một phần",
+        insufficient_evidence: "Không đủ bằng chứng",
+        not_assessed: "Chưa đánh giá",
+      },
       simpleView: "Chế độ đơn giản",
       clinicalView: "Chi tiết lâm sàng",
       overview: "Tổng quan",
@@ -4530,7 +4544,7 @@ export const vi: TranslationDictionary = {
           onlyPatientsCanManageDocuments:
             "Chỉ bệnh nhân mới có thể quản lý tài liệu.",
           documentDetailsUpdated: "Đã cập nhật chi tiết tài liệu.",
-          documentRemoved: "Đã xóa tài liệu.",
+          documentRemoved: documentExclusionCopy.vi.toastDeleted,
           onlyPatientsCanEditDocuments:
             "Chỉ bệnh nhân mới có thể chỉnh sửa tài liệu.",
           markdownContentRequired: "Bắt buộc có nội dung Markdown.",
@@ -4642,15 +4656,13 @@ export const vi: TranslationDictionary = {
           "Mức độ ưu tiên cao sẽ chuyển tài liệu đến hàng đợi ưu tiên.",
         updating: "Đang cập nhật…",
         dangerZone: "Vùng nguy hiểm",
-        dangerZoneDescription:
-          "Xóa sẽ xóa tài liệu này và các thông tin chi tiết liên quan.",
-        deleteDocument: "Xóa tài liệu",
-        deleteDocumentTitle: "Xóa tài liệu này?",
-        deleteDocumentDescription:
-          "Hành động này không thể hoàn tác. Tệp gốc, chú thích và thông tin chi tiết của AI sẽ bị xóa.",
+        dangerZoneDescription: documentExclusionCopy.vi.confirmDescription,
+        deleteDocument: documentExclusionCopy.vi.delete,
+        deleteDocumentTitle: documentExclusionCopy.vi.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.vi.confirmDescription,
         cancel: "Hủy",
-        delete: "Xóa",
-        deleting: "Đang xóa…",
+        delete: documentExclusionCopy.vi.delete,
+        deleting: documentExclusionCopy.vi.confirmDeleting,
         aiInsight: "Thông tin chi tiết của AI",
         summariesGenerated:
           "Tóm tắt được tạo từ nội dung tài liệu được làm phong phú.",
@@ -4724,19 +4736,7 @@ export const vi: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "Đã khôi phục {count} trang",
         },
-        rowActions: {
-          ariaLabel: "Mở menu thao tác với tài liệu",
-          viewDetails: "Xem chi tiết",
-          downloadOriginal: "Tải xuống bản gốc",
-          delete: "Xóa",
-          confirmTitle: "Xóa tài liệu này?",
-          confirmDescription:
-            "Thao tác này sẽ xóa tài liệu và tất cả dữ liệu liên quan, bao gồm sự kiện trên dòng thời gian, chỉ số sinh học, thông tin AI, ghi chú và các bản tóm tắt được lưu sẵn. Hành động này không thể hoàn tác.",
-          confirmCancel: "Hủy",
-          confirmDelete: "Xóa",
-          confirmDeleting: "Đang xóa…",
-          toastDeleted: "Đã xóa tài liệu.",
-        },
+        rowActions: documentExclusionCopy.vi,
         actions: {
           loadMore: "Tải thêm tài liệu",
           loadingMore: "Đang tải…",

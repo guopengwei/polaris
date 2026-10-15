@@ -1,16 +1,20 @@
 import { DEFAULT_SECOND_OPINION_HASH } from "@workers/second-opinion/queue-payload";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
-import { and, desc, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 
-import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
 import {
   aiTasks,
+  caseRefreshDependencies,
+  caseRefreshes,
+  caseRefreshItems,
   guidelineAnalysisRuns,
   guidelineJobs,
+  llmJobs,
   molecularTumorBoardReports,
+  releaseContracts,
   secondOpinionReports,
   trialMatchingJobs,
   trialSearchPdfs,
@@ -20,9 +24,11 @@ import { AUTOMATIC_GUIDELINE_CANDIDATE_LIMIT } from "~/lib/guidelines/automatic-
 import type { LanguageCode } from "~/lib/i18n/types";
 import { resolvePatientGuidelineSelection } from "~/lib/services/guideline-selection.server";
 import {
+  deriveTumorBoardInputHash,
   getTumorBoardSources,
   MOLECULAR_TUMOR_BOARD_TASK_TYPE,
 } from "~/lib/services/molecular-tumor-board.server";
+import { writeTumorBoardSourcePackage } from "~/lib/services/molecular-tumor-board-source-package.server";
 import { mapCaseRefreshFailure } from "./failures";
 import type {
   CaseRefreshReviewReason,
@@ -261,16 +267,75 @@ async function dispatchGuidelineAnalysis(
 async function dispatchSecondOpinion(
   context: WorkloadContext,
 ): Promise<WorkloadDispatchResult> {
-  const analysis = await context.db.query.guidelineAnalysisRuns.findFirst({
-    where: and(
-      eq(guidelineAnalysisRuns.patientId, context.patientId),
-      eq(guidelineAnalysisRuns.contextHash, context.snapshotHash),
-      eq(guidelineAnalysisRuns.status, "completed"),
-    ),
-    orderBy: [desc(guidelineAnalysisRuns.generatedAt)],
-  });
-  if (!analysis) {
+  const [prerequisite] = await context.db
+    .select({ item: caseRefreshItems, refresh: caseRefreshes })
+    .from(caseRefreshDependencies)
+    .innerJoin(
+      caseRefreshItems,
+      eq(caseRefreshItems.id, caseRefreshDependencies.prerequisiteItemId),
+    )
+    .innerJoin(caseRefreshes, eq(caseRefreshes.id, caseRefreshItems.refreshId))
+    .where(
+      and(
+        eq(caseRefreshDependencies.itemId, context.refreshItemId),
+        eq(caseRefreshItems.workType, "guideline_analysis"),
+        eq(caseRefreshDependencies.refreshId, caseRefreshes.id),
+        sql`EXISTS (SELECT 1 FROM case_refresh_items dependent WHERE dependent.id=${context.refreshItemId} AND dependent.refresh_id=${caseRefreshes.id} AND dependent.work_type='second_opinion')`,
+      ),
+    )
+    .limit(1);
+  if (
+    prerequisite?.item.status !== "completed" ||
+    !prerequisite.item.resultArtifactId ||
+    !prerequisite.item.canonicalJobId
+  ) {
     return { status: "review_required", reason: "guideline_analysis_missing" };
+  }
+  const [analysis, contract, job, guidelineJob] = await Promise.all([
+    context.db.query.guidelineAnalysisRuns.findFirst({
+      where: eq(guidelineAnalysisRuns.id, prerequisite.item.resultArtifactId),
+    }),
+    context.db.query.releaseContracts.findFirst({
+      where: and(
+        eq(releaseContracts.releaseSetId, context.releaseSetId),
+        eq(releaseContracts.reportFamily, "guideline_analysis"),
+      ),
+    }),
+    context.db.query.llmJobs.findFirst({
+      where: eq(llmJobs.id, prerequisite.item.canonicalJobId),
+    }),
+    context.db.query.guidelineJobs.findFirst({
+      where: eq(guidelineJobs.id, prerequisite.item.canonicalJobId),
+    }),
+  ]);
+  if (
+    !analysis ||
+    !contract ||
+    !job ||
+    !guidelineJob ||
+    prerequisite.refresh.patientId !== context.patientId ||
+    prerequisite.refresh.snapshotId !== context.snapshotId ||
+    prerequisite.refresh.releaseSetId !== context.releaseSetId ||
+    job.status !== "completed" ||
+    job.resultRef !== analysis.id ||
+    job.refreshItemId !== prerequisite.item.id ||
+    job.releaseSetId !== context.releaseSetId ||
+    job.policyVersion !== contract.policyVersion ||
+    job.promptVersion !== contract.promptVersion ||
+    job.schemaVersion !== contract.schemaVersion ||
+    guidelineJob.resultId !== analysis.id ||
+    guidelineJob.guidelineId !== analysis.guidelineId ||
+    analysis.patientId !== context.patientId ||
+    analysis.snapshotId !== context.snapshotId ||
+    analysis.contextHash !== context.snapshotHash ||
+    analysis.language !== context.language ||
+    analysis.status !== "completed" ||
+    !analysis.analysis ||
+    analysis.promptVersion !== contract.promptVersion ||
+    analysis.schemaVersion !== contract.schemaVersion ||
+    analysis.model !== contract.model
+  ) {
+    throw new Error("case_refresh_prerequisite_identity_mismatch");
   }
   const definition = WORKLOAD_DEFINITIONS.second_opinion;
   const jobId = crypto.randomUUID();
@@ -279,6 +344,13 @@ async function dispatchSecondOpinion(
     patientId: context.patientId,
     guidelineId: analysis.guidelineId,
     analysisRunId: analysis.id,
+    analysisVersions: {
+      promptVersion: contract.promptVersion,
+      schemaVersion: contract.schemaVersion,
+    },
+    snapshotId: context.snapshotId,
+    releaseSetId: context.releaseSetId,
+    policyVersion: context.policyVersion,
     contextHash: context.snapshotHash,
     questionHash: DEFAULT_SECOND_OPINION_HASH,
     language: context.language,
@@ -353,7 +425,10 @@ async function dispatchTrialAssessment(
 async function dispatchMolecularTumorBoard(
   context: WorkloadContext,
 ): Promise<WorkloadDispatchResult> {
-  const sources = await getTumorBoardSources(context.patientId);
+  const sources = await getTumorBoardSources(context.patientId, {
+    snapshotId: context.snapshotId,
+    snapshotHash: context.snapshotHash,
+  });
   if (!sources.pathologyReport || !sources.genomicsReport) {
     return {
       status: "not_applicable",
@@ -363,10 +438,31 @@ async function dispatchMolecularTumorBoard(
   const definition = WORKLOAD_DEFINITIONS.molecular_tumor_board;
   const jobId = crypto.randomUUID();
   const now = new Date();
-  const inputHash = await sha256Hex(
-    `${sources.pathologyReport.extractedText}\n${sources.genomicsReport.extractedText}\n${context.contract.model}`,
-  );
+  const inputHash = await deriveTumorBoardInputHash({
+    sourceIdentity: [
+      sources.pathologyReport.documentId,
+      sources.pathologyReport.documentInsightId,
+      sources.genomicsReport.documentId,
+      sources.genomicsReport.documentInsightId,
+    ],
+    pathologyText: sources.pathologyReport.extractedText,
+    genomicsText: sources.genomicsReport.extractedText,
+    agent: context.contract.model,
+    language: context.language,
+    promptVersion: context.contract.promptVersion,
+    schemaVersion: context.contract.schemaVersion,
+  });
+  const sourcePackage = await writeTumorBoardSourcePackage(context.env, {
+    patientId: context.patientId,
+    inputHash,
+    sources,
+    snapshotId: context.snapshotId,
+    snapshotHash: context.snapshotHash,
+  });
   const payload = {
+    sourcePackage,
+    snapshotId: context.snapshotId,
+    snapshotHash: context.snapshotHash,
     agent: context.contract.model,
     promptVersion: context.contract.promptVersion,
     schemaVersion: context.contract.schemaVersion,

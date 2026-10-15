@@ -1,4 +1,3 @@
-import { ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING } from "~/lib/analysis-report/distribution";
 import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
@@ -9,7 +8,8 @@ export function ReportMedicalNotice({
   className?: string;
   compact?: boolean;
 }) {
-  const t = useTranslations().common.reports;
+  const common = useTranslations().common;
+  const t = common.reports;
 
   if (compact) {
     return (
@@ -21,7 +21,7 @@ export function ReportMedicalNotice({
       >
         <p className="text-amber-950 text-sm leading-6 dark:text-amber-100">
           <span className="font-semibold">{t.medicalDisclaimer.label}</span>{" "}
-          {ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING}
+          {common.analysisReportWorkspace.clinicianReviewWarning}
         </p>
       </section>
     );

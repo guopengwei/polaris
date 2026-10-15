@@ -1,6 +1,7 @@
 import { type Env, getRuntimeEnv } from "@workers/shared/bindings";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
+import { isCurrentPdfPresentation } from "~/lib/report-pdf/presentation";
 import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   reportPdfFingerprint,
@@ -49,7 +50,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     );
   }
 
-  if (record.state === "ready") {
+  if (record.state === "ready" && isCurrentPdfPresentation(record.pdfKey)) {
     return response({ ok: true, status: "ready" }, 200);
   }
 

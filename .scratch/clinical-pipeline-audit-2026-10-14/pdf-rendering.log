@@ -1,0 +1,48 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ❯ tests/clinical-pipeline/pdf-rendering.test.ts (20 tests | 1 failed) 508ms
+     ✓ preserves mandatory notices, nested quoted warnings, print URLs, inline styles and HTTPS annotations 67ms
+     ✓ renders readable Unicode and contained glyphs for 'en' 14ms
+     ✓ renders readable Unicode and contained glyphs for 'es' 11ms
+     ✓ renders readable Unicode and contained glyphs for 'zh' 51ms
+     ✓ renders readable Unicode and contained glyphs for 'zh-Hant' 34ms
+     ✓ renders readable Unicode and contained glyphs for 'fr' 11ms
+     ✓ renders readable Unicode and contained glyphs for 'de' 10ms
+     ✓ renders readable Unicode and contained glyphs for 'ja' 41ms
+     ✓ renders readable Unicode and contained glyphs for 'ko' 30ms
+     ✓ renders readable Unicode and contained glyphs for 'id' 10ms
+     ✓ renders readable Unicode and contained glyphs for 'ms' 10ms
+     ✓ renders readable Unicode and contained glyphs for 'th' 21ms
+     ✓ renders readable Unicode and contained glyphs for 'vi' 22ms
+     ✓ renders readable Unicode and contained glyphs for 'ar' 25ms
+     ✓ renders readable Unicode and contained glyphs for 'sw' 8ms
+     ✓ renders readable Unicode and contained glyphs for 'lo' 22ms
+     ✓ renders readable Unicode and contained glyphs for 'my' 22ms
+     ✓ uses per-run fallback in Arabic/English and CJK/Lao text 25ms
+     ✓ fails instead of publishing tofu when required fonts are missing or invalid 1ms
+     × repeats table headers and retains long rows across page boundaries 72ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/clinical-pipeline/pdf-rendering.test.ts > production PDF presentation > repeats table headers and retains long rows across page boundaries
+AssertionError: expected 'https://example.org/2 https://example…' to contain 'Claim Evidence Limits Source'
+
+Expected: "Claim Evidence Limits Source"
+Received: "https://example.org/2 https://example.org/3 https://example.org/4 https://example.org/5 https://example.org/6 https://example.org/7 https://example.org/8 https://example.org/9 https://example.org/10 https://example.org/11 https://example.org/12 https://example.org/13 https://example.org/14 https://example.org/15 https://example.org/16 https://example.org/17 Polaris Page 6 of 6"
+
+ ❯ tests/clinical-pipeline/pdf-rendering.test.ts:71:71
+     69|     const pages = await inspect(await renderPdfWithPdfKit({ ...base, m…
+     70|     expect(pages.length).toBeGreaterThan(3);
+     71|     for (const page of pages) expect(page.text.replace(/\s+/gu, " ")).…
+       |                                                                       ^
+     72|     const text = pages.map((page) => page.text).join(" ").replace(/\s+…
+     73|     for (let index = 0; index < 18; index += 1) expect(text).toContain…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  17:39:59
+   Duration  1.97s (transform 955ms, setup 0ms, import 1.33s, tests 508ms, environment 0ms)

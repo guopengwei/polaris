@@ -312,6 +312,21 @@ export function normalizeSecondOpinionPayload(
   }
 
   return {
+    evidenceBindings: Array.isArray(value.evidenceBindings)
+      ? value.evidenceBindings.filter(
+          (
+            binding,
+          ): binding is {
+            statement: string;
+            sourceRef: string;
+            quote: string;
+          } =>
+            isRecord(binding) &&
+            typeof binding.statement === "string" &&
+            typeof binding.sourceRef === "string" &&
+            typeof binding.quote === "string",
+        )
+      : [],
     assessmentStatus,
     executiveSummary,
     overallConfidence,

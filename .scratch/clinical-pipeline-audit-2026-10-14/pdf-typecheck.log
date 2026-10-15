@@ -1,0 +1,2 @@
+app/lib/services/case-refresh.server.ts(389,21): error TS2304: Cannot find name 'PlanningCommand'.
+app/lib/services/document-insights.server.ts(459,9): error TS2820: Type '"structured_extraction_failed"' is not assignable to type '"queued" | "completed" | SQL<unknown> | SQLiteColumn<ColumnBaseConfig<ColumnDataType, string>, {}, {}> | "superseded" | ... 7 more ... | undefined'. Did you mean '"structured_extraction"'?

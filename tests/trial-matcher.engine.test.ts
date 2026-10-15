@@ -307,9 +307,9 @@ describe("TrialMatcherEngine", () => {
 
     expect(batches).toHaveLength(1);
     expect(batches[0]?.[0]?.safeCriteria.length).toBeGreaterThan(0);
-    expect(batches[0]?.[0]?.safeCriteria.length).toBeLessThan(
-      eligibilityCriteria.length,
-    );
+    // The governed packet has room for every criterion; preserve the tail.
+    expect(batches[0]?.[0]?.safeCriteria).toBe(eligibilityCriteria);
+    expect(batches[0]?.[0]?.safeCriteria).toContain("Inclusion criterion 230");
     expect(() =>
       buildAssessmentBatchPrompt({
         languageInstruction: "",

@@ -40,6 +40,11 @@ export async function writeLatestDocumentStatus(
   input: DocumentStatusWrite,
 ): Promise<boolean> {
   const legalCurrentStatuses = getLegalCurrentStatuses(input.status);
+  if (
+    input.status === "processing" &&
+    input.expectedStatusVersion !== undefined
+  )
+    legalCurrentStatuses.push("processing");
   if (legalCurrentStatuses.length === 0) {
     return false;
   }
@@ -54,7 +59,15 @@ export async function writeLatestDocumentStatus(
     .where(
       and(
         eq(documents.id, input.documentId),
+        input.expectedStatusVersion === undefined
+          ? undefined
+          : eq(documents.statusVersion, input.expectedStatusVersion),
         inArray(documents.status, legalCurrentStatuses),
+        input.expectedAttempt === undefined
+          ? undefined
+          : sql`EXISTS (
+          SELECT 1 FROM document_processing_jobs owner WHERE owner.id = ${input.jobId}
+          AND owner.attempts = ${input.expectedAttempt})`,
         sql`exists (
           select 1
           from document_processing_jobs current_job
@@ -89,6 +102,7 @@ export async function writeLatestDocumentType(
     documentId: string;
     jobId: string;
     documentType: string;
+    expectedAttempt?: number;
     now: Date;
   },
 ): Promise<boolean> {
@@ -101,6 +115,9 @@ export async function writeLatestDocumentType(
     .where(
       and(
         eq(documents.id, input.documentId),
+        input.expectedAttempt === undefined
+          ? undefined
+          : sql`EXISTS (SELECT 1 FROM document_processing_jobs owner WHERE owner.id = ${input.jobId} AND owner.attempts = ${input.expectedAttempt})`,
         sql`exists (
           select 1
           from document_processing_jobs current_job

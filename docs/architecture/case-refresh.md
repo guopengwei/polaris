@@ -37,6 +37,33 @@ minute. Requests are persisted before enqueue; queue acknowledgement is not
 the system of record. Event IDs, item revisions, terminal-state guards, and
 unique provenance identities make duplicate or reordered delivery harmless.
 
+Migration `0091_case_refresh_planning.sql` adds a durable planning command and
+an initialization publication boundary. Each accepted request retains its
+resolved family closure, snapshot and release identities, actor, billing owner
+and billing role. The refresh pins its output language at creation. New requests
+can append missing families to an active refresh under a revision guard; existing
+family billing intent and executions remain unchanged. Repeating any accepted
+request key returns that same refresh, including after completion.
+
+Both request retries and cron reconstruct incomplete item, payment, projection,
+review and dependency writes. Admission requires the initialized revision to
+match the planning revision; item claims repeat that check atomically. Payments
+retain their original item or retry identity, and Workers settle them through
+the canonical job's current generation. An unfunded extension cancels only new
+items, preserving previously admitted work and its payments.
+
+For pre-upgrade refreshes, the old final `refresh_planned` event is evidence of
+complete initialization. Parents without that receipt remain blocked with
+`planning_command_missing`. Their original missing family set cannot be inferred
+from partial items. An authorized request must supply the intended families;
+cron never invents an original bundle. See the
+[planning recovery procedure](../operations/case-refresh-planning-recovery.md).
+
+Second opinion resolves the exact completed guideline-analysis dependency result.
+Dispatch validates its patient, snapshot, selected guideline, language, release,
+policy, model and report versions, and carries the prerequisite ID and contract
+versions into the job. A newer unrelated analysis cannot substitute for it.
+
 Document ingestion emits `SnapshotChangedV1` after a changed Patient Snapshot
 is durable. Existing projections become stale without losing their artifact,
 and only previously available standard families receive an automatic,

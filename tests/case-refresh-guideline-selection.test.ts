@@ -63,6 +63,7 @@ beforeEach(async () => {
     createdAt: now,
   });
   await context.db.insert(caseRefreshes).values({
+    initializedRevision: 1,
     id: "refresh",
     patientId: "patient",
     trigger: "user_request",

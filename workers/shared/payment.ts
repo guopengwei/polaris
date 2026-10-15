@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -236,7 +236,10 @@ export async function finalizeJobPayment(
 ): Promise<void> {
   const payment = await db.query.jobPaymentRecords.findFirst({
     where: and(
-      eq(jobPaymentRecords.jobId, jobId),
+      or(
+        eq(jobPaymentRecords.jobId, jobId),
+        sql`${jobPaymentRecords.id} = (SELECT i.payment_record_id FROM case_refresh_items i JOIN llm_jobs j ON j.refresh_item_id=i.id WHERE j.id=${jobId} AND (i.canonical_job_id=j.id OR j.idempotency_key=CASE WHEN i.retry_generation>1 THEN 'case-refresh-item:' || i.id || ':generation:' || i.retry_generation ELSE 'case-refresh-item:' || i.id END))`,
+      ),
       eq(jobPaymentRecords.serviceType, serviceType),
     ),
   });

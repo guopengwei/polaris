@@ -81,6 +81,9 @@ function formatFamilialPattern(
   const patterns = dictionary.dashboard.guidelines.components.holistic.patterns;
 
   switch (value) {
+    case "not_assessed":
+      return dictionary.common.analysisReportWorkspace.interpretation
+        .not_assessed;
     case "likely_familial":
       return patterns.likelyFamilial;
     case "possibly_familial":

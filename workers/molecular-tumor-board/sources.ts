@@ -1,5 +1,6 @@
 import type { getWorkerDb } from "@workers/shared/database";
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { documentInsights, documents } from "~/lib/database/schema";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
 import { classifyMolecularTumorBoardSource } from "~/lib/services/molecular-tumor-board-source-classifier";
@@ -165,4 +166,41 @@ function hasInsightTextReference(insight: {
       insight.markdownStorageKey ||
       insight.extractedTextStorageKey,
   );
+}
+
+/** Reads the immutable source artifact created before task dispatch. */
+export async function loadPinnedTumorBoardSources(
+  r2: Pick<R2Bucket, "get">,
+  patientId: string,
+  payload: MolecularTumorBoardPayload,
+  inputHash: string | null,
+): Promise<TumorBoardSources> {
+  const ref = payload.sourcePackage;
+  if (
+    !ref ||
+    ref.inputHash !== inputHash ||
+    !ref.key.startsWith(`molecular-tumor-board/sources/${patientId}/`)
+  )
+    throw new Error("MTB_SOURCE_UNAVAILABLE");
+  const object = await r2.get(ref.key);
+  if (!object) throw new Error("MTB_SOURCE_UNAVAILABLE");
+  const text = await object.text();
+  if ((await sha256Hex(text)) !== ref.digest)
+    throw new Error("MTB_SOURCE_DIGEST_MISMATCH");
+  const value = JSON.parse(text) as TumorBoardSources & {
+    patientId: string;
+    inputHash: string;
+  };
+  if (value.patientId !== patientId || value.inputHash !== inputHash)
+    throw new Error("MTB_SOURCE_DIGEST_MISMATCH");
+  for (const [source, id] of [
+    [value.pathologyReport, payload.sourceDocuments.pathologyDocumentId],
+    [value.genomicsReport, payload.sourceDocuments.genomicsDocumentId],
+  ] as const) {
+    if (!source || source.documentId !== id || !source.extractedText?.trim())
+      throw new Error("MTB_SOURCE_UNAVAILABLE");
+    if (!source.documentInsightId || !source.sourceJobId)
+      throw new Error("MTB_SOURCE_UNAVAILABLE");
+  }
+  return value;
 }

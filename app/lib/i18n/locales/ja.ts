@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { jaAccountErrors, jaAttention, jaUserNav } from "../workspace-copy/ja";
@@ -509,6 +510,19 @@ export const ja: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning: "未検証のAI草案 — 臨床医による確認が必要です。",
+      interpretation: {
+        urgent: "緊急",
+        high: "高",
+        standard: "標準",
+        low: "低",
+        moderate: "中程度",
+        unknown: "不明",
+        assessed: "評価済み",
+        partial: "一部評価済み",
+        insufficient_evidence: "エビデンス不十分",
+        not_assessed: "未評価",
+      },
       simpleView: "わかりやすい表示",
       clinicalView: "臨床詳細",
       overview: "概要",
@@ -4505,7 +4519,7 @@ export const ja: TranslationDictionary = {
           onlyPatientsCanManageDocuments:
             "ドキュメントを管理できるのは患者のみです。",
           documentDetailsUpdated: "ドキュメントの詳細を更新しました。",
-          documentRemoved: "ドキュメントを削除しました。",
+          documentRemoved: documentExclusionCopy.ja.toastDeleted,
           onlyPatientsCanEditDocuments:
             "ドキュメントを編集できるのは患者のみです。",
           markdownContentRequired: "Markdownコンテンツが必要です。",
@@ -4613,15 +4627,13 @@ export const ja: TranslationDictionary = {
         highPriorityDescription: "優先キューに移動し、早めに処理されます。",
         updating: "更新中…",
         dangerZone: "注意が必要な操作",
-        dangerZoneDescription:
-          "ドキュメントと関連データを完全に削除します。慎重に行ってください。",
-        deleteDocument: "ドキュメントを削除",
-        deleteDocumentTitle: "本当に削除しますか？",
-        deleteDocumentDescription:
-          "この操作は取り消せません。原本ファイル、注釈、AIによる分析結果など、すべてのデータが削除されます。",
+        dangerZoneDescription: documentExclusionCopy.ja.confirmDescription,
+        deleteDocument: documentExclusionCopy.ja.delete,
+        deleteDocumentTitle: documentExclusionCopy.ja.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.ja.confirmDescription,
         cancel: "キャンセル",
-        delete: "削除",
-        deleting: "削除中…",
+        delete: documentExclusionCopy.ja.delete,
+        deleting: documentExclusionCopy.ja.confirmDeleting,
         aiInsight: "AIインサイト",
         summariesGenerated: "ドキュメントから生成された要約です。",
         notProcessed: "まだAIによる処理が行われていません。",
@@ -4691,19 +4703,7 @@ export const ja: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "{count}ページを復元",
         },
-        rowActions: {
-          ariaLabel: "メニューを開く",
-          viewDetails: "詳細",
-          downloadOriginal: "ダウンロード",
-          delete: "削除",
-          confirmTitle: "削除の確認",
-          confirmDescription:
-            "このドキュメントと、関連するすべてのデータ（タイムライン、バイオマーカー、AI分析結果など）が完全に削除されます。よろしいですか？",
-          confirmCancel: "キャンセル",
-          confirmDelete: "削除",
-          confirmDeleting: "削除中…",
-          toastDeleted: "ドキュメントを削除しました。",
-        },
+        rowActions: documentExclusionCopy.ja,
         actions: {
           loadMore: "さらにドキュメントを読み込む",
           loadingMore: "読み込み中…",

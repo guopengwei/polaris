@@ -1,0 +1,998 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stderr | tests/document-insights.server.test.ts > document insights service > preserves existing clinical implications when optional extraction fails
+Manual review structured extraction failed {
+  documentId: 'ef352b28-b528-4528-960f-7a50e6a7de29',
+  jobId: 'edit:87fbc621-0818-4215-9faa-6e17eadb4da0',
+  error: 'Gemini unavailable'
+}
+
+ ❯ tests/document-insights.server.test.ts (12 tests | 10 failed) 512ms
+     × updates markdown, chunk metadata, and review fields 52ms
+     × passes a clear title date fallback during manual review extraction 24ms
+     × does not fabricate a clinical date from the upload timestamp 4ms
+     × returns impacted analysis runs when manual review edits an insight used downstream 4ms
+     × uses the latest same-timestamp insight when reporting manual review impact 4ms
+     ✓ does not report lineage created after manual review starts 24ms
+     × preserves committed artifacts when a manual review retry fails during R2 writes 6ms
+     × deletes replaced artifacts after a successful manual review pointer swap 3ms
+     × completes manual review workflow and refreshes context 3ms
+     ✓ throws when markdown is empty 1ms
+     × creates a manual insight when extraction is missing 3ms
+     × preserves existing clinical implications when optional extraction fails 4ms
+stdout | tests/document-storage.server.test.ts > document storage service > uploads document, stores binary, and enqueues processing job
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.893Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.894Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > uploads document, stores binary, and enqueues processing job
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.894Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > uploads document, stores binary, and enqueues processing job
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.894Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > uploads document, stores binary, and enqueues processing job
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.894Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > uploads document, stores binary, and enqueues processing job
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.896Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > uploads document, stores binary, and enqueues processing job
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.897Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > uploads document, stores binary, and enqueues processing job
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.898Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > uploads document, stores binary, and enqueues processing job
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.899Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.899Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"processing_job_created","operation":"[documents.upload]","jobId":"b567d463-63e5-449a-a2b8-de9b3e4dce66"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.899Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > uploads document, stores binary, and enqueues processing job
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.901Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"b567d463-63e5-449a-a2b8-de9b3e4dce66","messageTraceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > uploads document, stores binary, and enqueues processing job
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-15T00:13:29.901Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"b567d463-63e5-449a-a2b8-de9b3e4dce66","messageTraceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > uploads document, stores binary, and enqueues processing job
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-15T00:13:29.902Z","context":{"traceId":"1eb8b3cf-0d12-490e-ba5e-0f5618336ec0","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.904Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.904Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.904Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.904Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.905Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.905Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.905Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.906Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.906Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.906Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"processing_job_created","operation":"[documents.upload]","jobId":"2d9474f9-2bce-48bb-a06b-e48d6514262e"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.906Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.907Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"2d9474f9-2bce-48bb-a06b-e48d6514262e","messageTraceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-15T00:13:29.907Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"2d9474f9-2bce-48bb-a06b-e48d6514262e","messageTraceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-15T00:13:29.907Z","context":{"traceId":"614cbaf1-a68b-4c77-b8fc-46263ca21fa9","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.907Z","context":{"traceId":"f1c89a6f-4d94-423a-8800-36dbdaf92a3c","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.907Z","context":{"traceId":"f1c89a6f-4d94-423a-8800-36dbdaf92a3c","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.907Z","context":{"traceId":"f1c89a6f-4d94-423a-8800-36dbdaf92a3c","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.907Z","context":{"traceId":"f1c89a6f-4d94-423a-8800-36dbdaf92a3c","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.908Z","context":{"traceId":"f1c89a6f-4d94-423a-8800-36dbdaf92a3c","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated fallback checksum uploads
+{"level":"info","message":"[documents.upload]: idempotent_upload_reused","timestamp":"2026-10-15T00:13:29.908Z","context":{"traceId":"f1c89a6f-4d94-423a-8800-36dbdaf92a3c","event":"idempotent_upload_reused","operation":"[documents.upload]","documentId":"[REDACTED]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.909Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.909Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.909Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.909Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.910Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.910Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.910Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.910Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.911Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.911Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"processing_job_created","operation":"[documents.upload]","jobId":"bd1e7e97-5d1d-49f6-b64a-0a5b16236eae"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.911Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.912Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"bd1e7e97-5d1d-49f6-b64a-0a5b16236eae","messageTraceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-15T00:13:29.912Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"bd1e7e97-5d1d-49f6-b64a-0a5b16236eae","messageTraceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-15T00:13:29.912Z","context":{"traceId":"7ab71657-f0c7-4588-ba34-5ad48e7ec9eb","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.912Z","context":{"traceId":"0b0d2bc6-0de0-4029-88bd-f9d22f703af4","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.912Z","context":{"traceId":"0b0d2bc6-0de0-4029-88bd-f9d22f703af4","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.912Z","context":{"traceId":"0b0d2bc6-0de0-4029-88bd-f9d22f703af4","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.912Z","context":{"traceId":"0b0d2bc6-0de0-4029-88bd-f9d22f703af4","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.912Z","context":{"traceId":"0b0d2bc6-0de0-4029-88bd-f9d22f703af4","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > reuses the same document for repeated explicit idempotency keys
+{"level":"info","message":"[documents.upload]: idempotent_upload_reused","timestamp":"2026-10-15T00:13:29.912Z","context":{"traceId":"0b0d2bc6-0de0-4029-88bd-f9d22f703af4","event":"idempotent_upload_reused","operation":"[documents.upload]","documentId":"[REDACTED]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps recoverable state when queue enqueue fails after payment
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.914Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.914Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps recoverable state when queue enqueue fails after payment
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.914Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps recoverable state when queue enqueue fails after payment
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.914Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps recoverable state when queue enqueue fails after payment
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.914Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps recoverable state when queue enqueue fails after payment
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.914Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps recoverable state when queue enqueue fails after payment
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.914Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps recoverable state when queue enqueue fails after payment
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.915Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps recoverable state when queue enqueue fails after payment
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.915Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.915Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"processing_job_created","operation":"[documents.upload]","jobId":"7543228d-d57f-49a6-a0c8-d3d3d645b055"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.915Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps recoverable state when queue enqueue fails after payment
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.916Z","context":{"traceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"7543228d-d57f-49a6-a0c8-d3d3d645b055","messageTraceId":"74bec042-c5c5-4543-b1af-93163a7bbc6b"}}
+
+stderr | tests/document-storage.server.test.ts > document storage service > keeps recoverable state when queue enqueue fails after payment
+[CRITICAL ERROR] {
+  "message": "[documents.upload]: queue_enqueue_failed",
+  "error": {
+    "name": "Error",
+    "message": "Error:queue_enqueue_failed"
+  },
+  "context": {
+    "traceId": "74bec042-c5c5-4543-b1af-93163a7bbc6b",
+    "event": "queue_enqueue_failed",
+    "operation": "[documents.upload]",
+    "jobId": "7543228d-d57f-49a6-a0c8-d3d3d645b055",
+    "messageTraceId": "74bec042-c5c5-4543-b1af-93163a7bbc6b",
+    "message": "queue offline"
+  },
+  "timestamp": "2026-10-15T00:13:29.916Z"
+}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.919Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.919Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.919Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.919Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.919Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.919Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.919Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.919Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.920Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.920Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"processing_job_created","operation":"[documents.upload]","jobId":"bb5d9cb1-4cf6-4306-adc7-39225555c601"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.920Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.921Z","context":{"traceId":"1ea45ccd-9315-417f-a340-740bab95063a","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"bb5d9cb1-4cf6-4306-adc7-39225555c601","messageTraceId":"1ea45ccd-9315-417f-a340-740bab95063a"}}
+
+stderr | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+[CRITICAL ERROR] {
+  "message": "[documents.upload]: queue_enqueue_failed",
+  "error": {
+    "name": "Error",
+    "message": "Error:queue_enqueue_failed"
+  },
+  "context": {
+    "traceId": "1ea45ccd-9315-417f-a340-740bab95063a",
+    "event": "queue_enqueue_failed",
+    "operation": "[documents.upload]",
+    "jobId": "bb5d9cb1-4cf6-4306-adc7-39225555c601",
+    "messageTraceId": "1ea45ccd-9315-417f-a340-740bab95063a",
+    "message": "queue offline"
+  },
+  "timestamp": "2026-10-15T00:13:29.921Z"
+}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.922Z","context":{"traceId":"b33e791e-b42e-4c0b-8630-1af3f62ca030","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.922Z","context":{"traceId":"b33e791e-b42e-4c0b-8630-1af3f62ca030","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.922Z","context":{"traceId":"b33e791e-b42e-4c0b-8630-1af3f62ca030","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.922Z","context":{"traceId":"b33e791e-b42e-4c0b-8630-1af3f62ca030","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.922Z","context":{"traceId":"b33e791e-b42e-4c0b-8630-1af3f62ca030","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > keeps idempotent retry pending after a recoverable enqueue failure
+{"level":"info","message":"[documents.upload]: idempotent_upload_waiting_for_queue_retry","timestamp":"2026-10-15T00:13:29.922Z","context":{"traceId":"b33e791e-b42e-4c0b-8630-1af3f62ca030","event":"idempotent_upload_waiting_for_queue_retry","operation":"[documents.upload]","documentId":"[REDACTED]","jobId":"bb5d9cb1-4cf6-4306-adc7-39225555c601"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > charges the billing user when provided for proxy uploads
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.924Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.924Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > charges the billing user when provided for proxy uploads
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.924Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > charges the billing user when provided for proxy uploads
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.924Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > charges the billing user when provided for proxy uploads
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.924Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > charges the billing user when provided for proxy uploads
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.924Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > charges the billing user when provided for proxy uploads
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.924Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > charges the billing user when provided for proxy uploads
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.925Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > charges the billing user when provided for proxy uploads
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.925Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.925Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"processing_job_created","operation":"[documents.upload]","jobId":"99643259-5a2f-438e-b14d-b1b132730b31"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.925Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > charges the billing user when provided for proxy uploads
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.926Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"99643259-5a2f-438e-b14d-b1b132730b31","messageTraceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > charges the billing user when provided for proxy uploads
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-15T00:13:29.926Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"99643259-5a2f-438e-b14d-b1b132730b31","messageTraceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > charges the billing user when provided for proxy uploads
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-15T00:13:29.926Z","context":{"traceId":"ef50a826-3f09-46de-ae15-bea7f1ac3d35","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > persists public upload link metadata on uploaded documents
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.927Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":true}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.927Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > persists public upload link metadata on uploaded documents
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.927Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > persists public upload link metadata on uploaded documents
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.927Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > persists public upload link metadata on uploaded documents
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.927Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > persists public upload link metadata on uploaded documents
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.928Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > persists public upload link metadata on uploaded documents
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.928Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > persists public upload link metadata on uploaded documents
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.928Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > persists public upload link metadata on uploaded documents
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.928Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.928Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"processing_job_created","operation":"[documents.upload]","jobId":"03bc38d4-fa1f-4612-b3b9-bdc262f0fe7d"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.928Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > persists public upload link metadata on uploaded documents
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.929Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"03bc38d4-fa1f-4612-b3b9-bdc262f0fe7d","messageTraceId":"b7502174-2c39-4b65-9027-d60b444f6bc9"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > persists public upload link metadata on uploaded documents
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-15T00:13:29.929Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"03bc38d4-fa1f-4612-b3b9-bdc262f0fe7d","messageTraceId":"b7502174-2c39-4b65-9027-d60b444f6bc9"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > persists public upload link metadata on uploaded documents
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-15T00:13:29.929Z","context":{"traceId":"b7502174-2c39-4b65-9027-d60b444f6bc9","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates metadata and records audit entry
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.931Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.931Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates metadata and records audit entry
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.931Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates metadata and records audit entry
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.931Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates metadata and records audit entry
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.932Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates metadata and records audit entry
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.932Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates metadata and records audit entry
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.932Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates metadata and records audit entry
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.932Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates metadata and records audit entry
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.932Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.932Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"processing_job_created","operation":"[documents.upload]","jobId":"ae1428d9-7f12-4a14-86ca-3f4e86ad3d43"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.932Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates metadata and records audit entry
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.933Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"ae1428d9-7f12-4a14-86ca-3f4e86ad3d43","messageTraceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates metadata and records audit entry
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-15T00:13:29.933Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"ae1428d9-7f12-4a14-86ca-3f4e86ad3d43","messageTraceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates metadata and records audit entry
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-15T00:13:29.933Z","context":{"traceId":"96a51c4a-5108-4101-aee6-fbebbe9a9713","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.935Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.935Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.935Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.935Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.935Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.935Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.936Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.936Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.936Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.936Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"processing_job_created","operation":"[documents.upload]","jobId":"425c8c21-5356-4337-97da-55af9fe3f3f7"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.936Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.938Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"425c8c21-5356-4337-97da-55af9fe3f3f7","messageTraceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-15T00:13:29.938Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"425c8c21-5356-4337-97da-55af9fe3f3f7","messageTraceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-15T00:13:29.938Z","context":{"traceId":"8f8d5a50-fae6-4a62-bdeb-b8acabc276fd","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.945Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.945Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.945Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.945Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.945Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.945Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.946Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.946Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.946Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.946Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"processing_job_created","operation":"[documents.upload]","jobId":"94680429-b980-4c25-b63f-a29f8372605b"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.946Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.947Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"94680429-b980-4c25-b63f-a29f8372605b","messageTraceId":"c90b043f-bb4e-4b07-b395-84420c9c0355"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-15T00:13:29.947Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"94680429-b980-4c25-b63f-a29f8372605b","messageTraceId":"c90b043f-bb4e-4b07-b395-84420c9c0355"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-15T00:13:29.947Z","context":{"traceId":"c90b043f-bb4e-4b07-b395-84420c9c0355","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.951Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.951Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.951Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.951Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.951Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.951Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.951Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.952Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.952Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.952Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"processing_job_created","operation":"[documents.upload]","jobId":"377b330e-1af3-42a7-a90c-3318ea1adf99"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.952Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.953Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"377b330e-1af3-42a7-a90c-3318ea1adf99","messageTraceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-15T00:13:29.953Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"377b330e-1af3-42a7-a90c-3318ea1adf99","messageTraceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-15T00:13:29.953Z","context":{"traceId":"25adb038-54b0-4d0c-9d7b-79e0f13cadfc","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > rejects invalid document date format
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.959Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.959Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > rejects invalid document date format
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.959Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > rejects invalid document date format
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.959Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > rejects invalid document date format
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.959Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > rejects invalid document date format
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.959Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > rejects invalid document date format
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.960Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > rejects invalid document date format
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.960Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > rejects invalid document date format
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.960Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.960Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"processing_job_created","operation":"[documents.upload]","jobId":"2d091816-f017-41dc-8f32-861e182bc4cd"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.960Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > rejects invalid document date format
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.961Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"2d091816-f017-41dc-8f32-861e182bc4cd","messageTraceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > rejects invalid document date format
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-15T00:13:29.961Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"2d091816-f017-41dc-8f32-861e182bc4cd","messageTraceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > rejects invalid document date format
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-15T00:13:29.961Z","context":{"traceId":"96184de5-30b5-491e-a7ba-d5dbc26fcf8a","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-15T00:13:29.962Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"begin_upload","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-15T00:13:29.962Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"validated_basics","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-15T00:13:29.962Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-15T00:13:29.962Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":36}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-15T00:13:29.962Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-15T00:13:29.962Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-15T00:13:29.963Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-15T00:13:29.963Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":36,"mimeType":"application/pdf"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-15T00:13:29.963Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-15T00:13:29.963Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"processing_job_created","operation":"[documents.upload]","jobId":"9c30d216-7cd0-4b2b-adb8-7aa1dd78badb"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-15T00:13:29.963Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-15T00:13:29.964Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"9c30d216-7cd0-4b2b-adb8-7aa1dd78badb","messageTraceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-15T00:13:29.964Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"9c30d216-7cd0-4b2b-adb8-7aa1dd78badb","messageTraceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7"}}
+
+stdout | tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-15T00:13:29.964Z","context":{"traceId":"6307977d-2586-420c-a5b7-4ae2c535d3c7","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+ ❯ tests/document-storage.server.test.ts (13 tests | 4 failed) 707ms
+     ✓ uploads document, stores binary, and enqueues processing job 12ms
+     ✓ reuses the same document for repeated fallback checksum uploads 6ms
+     ✓ reuses the same document for repeated explicit idempotency keys 4ms
+     ✓ keeps recoverable state when queue enqueue fails after payment 5ms
+     ✓ keeps idempotent retry pending after a recoverable enqueue failure 5ms
+     ✓ charges the billing user when provided for proxy uploads 3ms
+     ✓ persists public upload link metadata on uploaded documents 4ms
+     ✓ updates metadata and records audit entry 4ms
+     × updates document date and cascades to timeline/biomarkers 10ms
+     × promotes matching upload-date fallback to manual provenance 6ms
+     × clears document date provenance and downgrades dependent child rows 8ms
+     ✓ rejects invalid document date format 3ms
+     × deletes document and removes binary 6ms
+ ❯ tests/document-structured-data.flagging.test.ts (28 tests | 2 failed) 531ms
+     ✓ flags numeric biomarker above referenceMax when referenceMin is null 12ms
+     × chunks large biomarker result inserts below the D1 parameter limit 8ms
+     ✓ flags numeric biomarker below referenceMin when referenceMax is null 5ms
+     ✓ does not flag numeric biomarker within both bounds 5ms
+     ✓ converts and preserves the reporting laboratory's interval 5ms
+     ✓ does not flag when both reference bounds are null 4ms
+     ✓ preserves an explicit source abnormal flag without an interval 4ms
+     ✓ preserves microbiology culture findings for cancer-care monitoring 6ms
+     ✓ flags numeric biomarker above referenceMax with both bounds present 5ms
+     ✓ persists lab result category and relevance metadata 5ms
+     ✓ does not persist normal routine labs that fail the lab-result gate 4ms
+     ✓ persists normal cancer-care monitoring labs 4ms
+     ✓ sets document date when extracted and keeps manual value on re-run 5ms
+     ✓ preserves explicit row dates when document date is authoritative 7ms
+     ✓ persists upload fallback provenance and date review metadata when no authoritative document date exists 10ms
+     ✓ keeps a high-confidence biomarker when only a cross-document upload fallback duplicate exists 5ms
+     ✓ keeps a high-confidence timeline event when only a cross-document upload fallback duplicate exists 4ms
+     ✓ does not promote upload fallback document dates to high-confidence child provenance 5ms
+     ✓ does not treat legacy document dates without authoritative provenance as child date authority 5ms
+     ✓ upgrades upload fallback document dates on later high-confidence extraction 6ms
+     ✓ backfills document date provenance and applies authoritative provenance to child rows 4ms
+     ✓ uses stored document date as authoritative without overwriting document provenance 4ms
+     ✓ requires date review when missing-date omissions are recorded without low-confidence rows 4ms
+     × persists timeline batches that would exceed D1's parameter limit in one insert 4ms
+     ✓ does not mutate the patient profile from unreviewed AI diagnoses 4ms
+     ✓ deduplicates extracted document entities before persistence 4ms
+     ✓ skips structured persistence for older same-timestamp jobs 3ms
+     ✓ does not backfill the patient profile from incidental lab diagnoses alone 4ms
+ ✓ tests/patient-context-trust.test.ts (2 tests) 400ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/document-insights.server.test.ts > document insights service > updates markdown, chunk metadata, and review fields
+TypeError: Cannot read properties of undefined (reading 'omittedLabResultsMissingDate')
+ ❯ rebuildStructuredDataFromManualReview app/lib/services/document-insights.server.ts:550:27
+    548|   if (
+    549|     !structured ||
+    550|     structured.dateReview.omittedLabResultsMissingDate > 0 ||
+       |                           ^
+    551|     structured.dateReview.omittedTimelineEventsMissingDate > 0 ||
+    552|     !(
+ ❯ Module.updateDocumentMarkdown app/lib/services/document-insights.server.ts:296:9
+ ❯ tests/document-insights.server.test.ts:121:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  tests/document-insights.server.test.ts > document insights service > passes a clear title date fallback during manual review extraction
+TypeError: Cannot read properties of undefined (reading 'omittedLabResultsMissingDate')
+ ❯ rebuildStructuredDataFromManualReview app/lib/services/document-insights.server.ts:550:27
+    548|   if (
+    549|     !structured ||
+    550|     structured.dateReview.omittedLabResultsMissingDate > 0 ||
+       |                           ^
+    551|     structured.dateReview.omittedTimelineEventsMissingDate > 0 ||
+    552|     !(
+ ❯ Module.updateDocumentMarkdown app/lib/services/document-insights.server.ts:296:9
+ ❯ tests/document-insights.server.test.ts:188:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  tests/document-insights.server.test.ts > document insights service > does not fabricate a clinical date from the upload timestamp
+TypeError: Cannot read properties of undefined (reading 'omittedLabResultsMissingDate')
+ ❯ rebuildStructuredDataFromManualReview app/lib/services/document-insights.server.ts:550:27
+    548|   if (
+    549|     !structured ||
+    550|     structured.dateReview.omittedLabResultsMissingDate > 0 ||
+       |                           ^
+    551|     structured.dateReview.omittedTimelineEventsMissingDate > 0 ||
+    552|     !(
+ ❯ Module.updateDocumentMarkdown app/lib/services/document-insights.server.ts:296:9
+ ❯ tests/document-insights.server.test.ts:215:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  tests/document-insights.server.test.ts > document insights service > returns impacted analysis runs when manual review edits an insight used downstream
+TypeError: Cannot read properties of undefined (reading 'omittedLabResultsMissingDate')
+ ❯ rebuildStructuredDataFromManualReview app/lib/services/document-insights.server.ts:550:27
+    548|   if (
+    549|     !structured ||
+    550|     structured.dateReview.omittedLabResultsMissingDate > 0 ||
+       |                           ^
+    551|     structured.dateReview.omittedTimelineEventsMissingDate > 0 ||
+    552|     !(
+ ❯ Module.updateDocumentMarkdown app/lib/services/document-insights.server.ts:296:9
+ ❯ tests/document-insights.server.test.ts:244:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  tests/document-insights.server.test.ts > document insights service > uses the latest same-timestamp insight when reporting manual review impact
+TypeError: Cannot read properties of undefined (reading 'omittedLabResultsMissingDate')
+ ❯ rebuildStructuredDataFromManualReview app/lib/services/document-insights.server.ts:550:27
+    548|   if (
+    549|     !structured ||
+    550|     structured.dateReview.omittedLabResultsMissingDate > 0 ||
+       |                           ^
+    551|     structured.dateReview.omittedTimelineEventsMissingDate > 0 ||
+    552|     !(
+ ❯ Module.updateDocumentMarkdown app/lib/services/document-insights.server.ts:296:9
+ ❯ tests/document-insights.server.test.ts:336:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  tests/document-insights.server.test.ts > document insights service > preserves committed artifacts when a manual review retry fails during R2 writes
+AssertionError: expected [Function] to throw error including 'R2 write failed' but got 'Cannot read properties of undefined (…'
+
+Expected: "R2 write failed"
+Received: "Cannot read properties of undefined (reading 'omittedLabResultsMissingDate')"
+
+ ❯ tests/document-insights.server.test.ts:453:7
+    451|           markdown: "# Retry markdown",
+    452|         }),
+    453|       ).rejects.toThrow("R2 write failed");
+       |       ^
+    454|     } finally {
+    455|       putSpy.mockRestore();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  tests/document-insights.server.test.ts > document insights service > deletes replaced artifacts after a successful manual review pointer swap
+TypeError: Cannot read properties of undefined (reading 'omittedLabResultsMissingDate')
+ ❯ rebuildStructuredDataFromManualReview app/lib/services/document-insights.server.ts:550:27
+    548|   if (
+    549|     !structured ||
+    550|     structured.dateReview.omittedLabResultsMissingDate > 0 ||
+       |                           ^
+    551|     structured.dateReview.omittedTimelineEventsMissingDate > 0 ||
+    552|     !(
+ ❯ Module.updateDocumentMarkdown app/lib/services/document-insights.server.ts:296:9
+ ❯ tests/document-insights.server.test.ts:493:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  tests/document-insights.server.test.ts > document insights service > completes manual review workflow and refreshes context
+TypeError: Cannot read properties of undefined (reading 'omittedLabResultsMissingDate')
+ ❯ rebuildStructuredDataFromManualReview app/lib/services/document-insights.server.ts:550:27
+    548|   if (
+    549|     !structured ||
+    550|     structured.dateReview.omittedLabResultsMissingDate > 0 ||
+       |                           ^
+    551|     structured.dateReview.omittedTimelineEventsMissingDate > 0 ||
+    552|     !(
+ ❯ Module.updateDocumentMarkdown app/lib/services/document-insights.server.ts:296:9
+ ❯ tests/document-insights.server.test.ts:530:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  tests/document-insights.server.test.ts > document insights service > creates a manual insight when extraction is missing
+AssertionError: promise rejected "TypeError: Cannot read properties of unde…" instead of resolving
+ ❯ tests/document-insights.server.test.ts:598:5
+    596|         markdown: "content",
+    597|       }),
+    598|     ).resolves.toMatchObject({ impactedAnalysisCount: 0 });
+       |     ^
+    599|   });
+    600|
+
+Caused by: TypeError: Cannot read properties of undefined (reading 'omittedLabResultsMissingDate')
+ ❯ rebuildStructuredDataFromManualReview app/lib/services/document-insights.server.ts:550:27
+ ❯ Module.updateDocumentMarkdown app/lib/services/document-insights.server.ts:296:9
+ ❯ tests/document-insights.server.test.ts:591:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  tests/document-insights.server.test.ts > document insights service > preserves existing clinical implications when optional extraction fails
+DocumentInsightError: We saved your Markdown, but couldn't update structured data. Please try again.
+ ❯ Module.updateDocumentMarkdown app/lib/services/document-insights.server.ts:451:11
+    449|   if (!structured) {
+    450|     await updatePatientContextSnapshot(db, patientId);
+    451|     throw new DocumentInsightError(messages.structuredDataUpdateFailed…
+       |           ^
+    452|   }
+    453|   await finalizeManualReview({
+ ❯ tests/document-insights.server.test.ts:618:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  tests/document-storage.server.test.ts > document storage service > updates document date and cascades to timeline/biomarkers
+AssertionError: expected '2024-12-01' to be '2025-02-14' // Object.is equality
+
+Expected: "2025-02-14"
+Received: "2024-12-01"
+
+ ❯ tests/document-storage.server.test.ts:465:36
+    463|       .from(timelineEvents)
+    464|       .where(eq(timelineEvents.documentId, documentId));
+    465|     expect(timeline[0]?.eventDate).toBe("2025-02-14");
+       |                                    ^
+    466|     expect(timeline[0]?.eventDateSource).toBe("manual");
+    467|     expect(timeline[0]?.eventDateConfidence).toBe("high");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  tests/document-storage.server.test.ts > document storage service > promotes matching upload-date fallback to manual provenance
+AssertionError: expected 'upload_date' to be 'manual' // Object.is equality
+
+Expected: "manual"
+Received: "upload_date"
+
+ ❯ tests/document-storage.server.test.ts:562:42
+    560|       .where(eq(timelineEvents.documentId, documentId));
+    561|     expect(timeline[0]?.eventDate).toBe("2026-03-09");
+    562|     expect(timeline[0]?.eventDateSource).toBe("manual");
+       |                                          ^
+    563|     expect(timeline[0]?.eventDateConfidence).toBe("high");
+    564|     expect(timeline[0]?.eventDateNote).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  tests/document-storage.server.test.ts > document storage service > clears document date provenance and downgrades dependent child rows
+AssertionError: expected { …(14) } to match object { eventDate: '2025-02-14', …(3) }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "eventDate": "2025-02-14",
+-   "eventDateConfidence": "unknown",
+-   "eventDateNote": null,
+-   "eventDateSource": "legacy_unknown",
++   "eventDateConfidence": "high",
++   "eventDateNote": "Document-level date",
++   "eventDateSource": "document_date",
+  }
+
+ ❯ tests/document-storage.server.test.ts:735:59
+    733|     );
+    734|
+    735|     expect(timelineByTitle.get("Document date timeline")).toMatchObjec…
+       |                                                           ^
+    736|       eventDate: "2025-02-14",
+    737|       eventDateSource: "legacy_unknown",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  tests/document-storage.server.test.ts > document storage service > deletes document and removes binary
+AssertionError: expected { …(25) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "archivedAt": 2026-10-15T00:13:29.000Z,
+  "checksum": "668dc6290bedffe9fc5266ce08a6ba1edeb10c550d929f093c96d3d789fb0cff",
+  "contentType": "application/pdf",
+  "createdAt": 2026-10-15T00:13:29.000Z,
+  "documentDate": null,
+  "documentDateConfidence": null,
+  "documentDateNote": null,
+  "documentDateSource": null,
+  "documentType": "application/pdf",
+  "id": "a86e5130-96b3-43d6-bb7b-4018b4b61ffb",
+  "language": "en",
+  "lastResolutionCommandId": null,
+  "metadata": "{\"schemaVersion\":1,\"originalFileName\":\"delete.pdf\",\"sanitizedFileName\":\"delete.pdf\"}",
+  "patientId": "99cb168c-7b4f-47dd-b9b8-144be8d73472",
+  "priority": "standard",
+  "sizeBytes": 36,
+  "sourceType": "upload",
+  "status": "archived",
+  "statusVersion": 1,
+  "storageKey": "documents/99cb168c-7b4f-47dd-b9b8-144be8d73472/a86e5130-96b3-43d6-bb7b-4018b4b61ffb-delete.pdf",
+  "title": "delete",
+  "updatedAt": 2026-10-15T00:13:29.000Z,
+  "uploadedAt": 2026-10-15T00:13:29.000Z,
+  "uploadedBy": "99cb168c-7b4f-47dd-b9b8-144be8d73472",
+  "version": 1,
+}
+
+ ❯ tests/document-storage.server.test.ts:822:29
+    820|       where: (fields, { eq }) => eq(fields.id, documentId),
+    821|     });
+    822|     expect(deleted ?? null).toBeNull();
+       |                             ^
+    823|     // biome-ignore lint/style/noNonNullAssertion: checked by toBeDefi…
+    824|     const binary = await env.R2.head(stored!.storageKey);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  tests/document-structured-data.flagging.test.ts > biomarker is_flagged logic > chunks large biomarker result inserts below the D1 parameter limit
+StructuredPersistenceError: Failed to persist biomarker results
+ ❯ persistRows app/lib/services/document-structured-data.server.ts:525:17
+    523|             jobId,
+    524|           });
+    525|           throw new StructuredPersistenceError(
+       |                 ^
+    526|             "Failed to persist biomarker results",
+    527|             {
+ ❯ Module.persistStructuredData app/lib/services/document-structured-data.server.ts:648:5
+ ❯ tests/document-structured-data.flagging.test.ts:246:5
+
+Caused by: Error: Failed query: insert into "biomarker_results" ("id", "patient_id", "document_id", "source_job_id", "biomarker", "result_type", "value", "string_value", "unit", "reference_min", "reference_max", "is_flagged", "reviewer_authority", "observed_at", "observed_at_source", "observed_at_confidence", "observed_at_note", "category", "relevance_reasons", "source_panel", "clinical_note", "created_at", "updated_at") SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ? AND d.patient_id = ?
+      AND d.status <> 'archived' AND d.status_version = ?
+      AND j.id = ? AND j.attempts = ?
+      AND j.trace_id IS ?
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ? AND d.patient_id = ?
+      AND d.status <> 'archived' AND d.status_version = ?
+      AND j.id = ? AND j.attempts = ?
+      AND j.trace_id IS ?
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ? AND d.patient_id = ?
+      AND d.status <> 'archived' AND d.status_version = ?
+      AND j.id = ? AND j.attempts = ?
+      AND j.trace_id IS ?
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ? AND d.patient_id = ?
+      AND d.status <> 'archived' AND d.status_version = ?
+      AND j.id = ? AND j.attempts = ?
+      AND j.trace_id IS ?
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  )
+params: d3ee396e-9ac8-4f6e-9e43-b1d85c3e1892,d5836dfd-c15e-44ce-bc64-17de7a841638,d9cbca2e-13ae-4615-bb9e-c219479de870,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,GENE1 MUTATION,qualitative,,not detected,,,,0,,2026-08-14,entry_date,high,,cancer_biomarker,["oncology_relevant"],,,1792023210,1792023210,d9cbca2e-13ae-4615-bb9e-c219479de870,d5836dfd-c15e-44ce-bc64-17de7a841638,0,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,0,,98eb02cf-f7ce-4e4d-a949-507b4f6b529e,d5836dfd-c15e-44ce-bc64-17de7a841638,d9cbca2e-13ae-4615-bb9e-c219479de870,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,GENE2 MUTATION,qualitative,,not detected,,,,0,,2026-08-14,entry_date,high,,cancer_biomarker,["oncology_relevant"],,,1792023210,1792023210,d9cbca2e-13ae-4615-bb9e-c219479de870,d5836dfd-c15e-44ce-bc64-17de7a841638,0,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,0,,a6600650-a814-4916-b62d-53ce549904bc,d5836dfd-c15e-44ce-bc64-17de7a841638,d9cbca2e-13ae-4615-bb9e-c219479de870,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,GENE3 MUTATION,qualitative,,not detected,,,,0,,2026-08-14,entry_date,high,,cancer_biomarker,["oncology_relevant"],,,1792023210,1792023210,d9cbca2e-13ae-4615-bb9e-c219479de870,d5836dfd-c15e-44ce-bc64-17de7a841638,0,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,0,,b057861b-5294-486d-805a-28329db39e53,d5836dfd-c15e-44ce-bc64-17de7a841638,d9cbca2e-13ae-4615-bb9e-c219479de870,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,GENE4 MUTATION,qualitative,,not detected,,,,0,,2026-08-14,entry_date,high,,cancer_biomarker,["oncology_relevant"],,,1792023210,1792023210,d9cbca2e-13ae-4615-bb9e-c219479de870,d5836dfd-c15e-44ce-bc64-17de7a841638,0,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,0,
+ ❯ D1PreparedQuery.queryWithCache node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/session.js:43:15
+ ❯ D1PreparedQuery.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:119:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { query: 'insert into "biomarker_results" ("id", "patient_id", "document_id", "source_job_id", "biomarker", "result_type", "value", "string_value", "unit", "reference_min", "reference_max", "is_flagged", "reviewer_authority", "observed_at", "observed_at_source", "observed_at_confidence", "observed_at_note", "category", "relevance_reasons", "source_panel", "clinical_note", "created_at", "updated_at") SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (\n    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id\n    WHERE d.id = ? AND d.patient_id = ?\n      AND d.status <> \'archived\' AND d.status_version = ?\n      AND j.id = ? AND j.attempts = ?\n      AND j.trace_id IS ?\n      AND j.id = (SELECT newest.id FROM document_processing_jobs newest\n        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)\n  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (\n    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id\n    WHERE d.id = ? AND d.patient_id = ?\n      AND d.status <> \'archived\' AND d.status_version = ?\n      AND j.id = ? AND j.attempts = ?\n      AND j.trace_id IS ?\n      AND j.id = (SELECT newest.id FROM document_processing_jobs newest\n        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)\n  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (\n    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id\n    WHERE d.id = ? AND d.patient_id = ?\n      AND d.status <> \'archived\' AND d.status_version = ?\n      AND j.id = ? AND j.attempts = ?\n      AND j.trace_id IS ?\n      AND j.id = (SELECT newest.id FROM document_processing_jobs newest\n        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)\n  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (\n    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id\n    WHERE d.id = ? AND d.patient_id = ?\n      AND d.status <> \'archived\' AND d.status_version = ?\n      AND j.id = ? AND j.attempts = ?\n      AND j.trace_id IS ?\n      AND j.id = (SELECT newest.id FROM document_processing_jobs newest\n        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)\n  )', params: [ 'd3ee396e-9ac8-4f6e-9e43-b1d85c3e1892', 'd5836dfd-c15e-44ce-bc64-17de7a841638', 'd9cbca2e-13ae-4615-bb9e-c219479de870', '38ac34b8-75f1-4f05-9e4a-aae0bcd16452', 'GENE1 MUTATION', 'qualitative', null, 'not detected', '', null, null, +0, null, '2026-08-14', 'entry_date', 'high', null, 'cancer_biomarker', '["oncology_relevant"]', null, null, 1792023210, 1792023210, 'd9cbca2e-13ae-4615-bb9e-c219479de870', 'd5836dfd-c15e-44ce-bc64-17de7a841638', +0, '38ac34b8-75f1-4f05-9e4a-aae0bcd16452', +0, null, '98eb02cf-f7ce-4e4d-a949-507b4f6b529e', 'd5836dfd-c15e-44ce-bc64-17de7a841638', 'd9cbca2e-13ae-4615-bb9e-c219479de870', '38ac34b8-75f1-4f05-9e4a-aae0bcd16452', 'GENE2 MUTATION', 'qualitative', null, 'not detected', '', null, null, +0, null, '2026-08-14', 'entry_date', 'high', null, 'cancer_biomarker', '["oncology_relevant"]', null, null, 1792023210, 1792023210, 'd9cbca2e-13ae-4615-bb9e-c219479de870', 'd5836dfd-c15e-44ce-bc64-17de7a841638', +0, '38ac34b8-75f1-4f05-9e4a-aae0bcd16452', +0, null, 'a6600650-a814-4916-b62d-53ce549904bc', 'd5836dfd-c15e-44ce-bc64-17de7a841638', 'd9cbca2e-13ae-4615-bb9e-c219479de870', '38ac34b8-75f1-4f05-9e4a-aae0bcd16452', 'GENE3 MUTATION', 'qualitative', null, 'not detected', '', null, null, +0, null, '2026-08-14', 'entry_date', 'high', null, 'cancer_biomarker', '["oncology_relevant"]', null, null, 1792023210, 1792023210, 'd9cbca2e-13ae-4615-bb9e-c219479de870', 'd5836dfd-c15e-44ce-bc64-17de7a841638', +0, '38ac34b8-75f1-4f05-9e4a-aae0bcd16452', +0, null, 'b057861b-5294-486d-805a-28329db39e53', 'd5836dfd-c15e-44ce-bc64-17de7a841638', 'd9cbca2e-13ae-4615-bb9e-c219479de870', '38ac34b8-75f1-4f05-9e4a-aae0bcd16452', 'GENE4 MUTATION', 'qualitative', null, 'not detected', '', null, null, +0, null, '2026-08-14', 'entry_date', 'high', null, 'cancer_biomarker', '["oncology_relevant"]', null, null, 1792023210, 1792023210, 'd9cbca2e-13ae-4615-bb9e-c219479de870', 'd5836dfd-c15e-44ce-bc64-17de7a841638', +0, '38ac34b8-75f1-4f05-9e4a-aae0bcd16452', +0, null ] }
+Caused by: Error: D1_ERROR: too many SQL variables: 116 bound parameters exceeds 100
+ ❯ SqlJsD1PreparedStatement.bind tests/utils/test-env.ts:59:13
+ ❯ node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:120:24
+ ❯ D1PreparedQuery.queryWithCache node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/session.js:41:22
+ ❯ D1PreparedQuery.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:119:23
+ ❯ QueryPromise.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/query-builders/insert.js:162:28
+ ❯ QueryPromise.execute node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/query-builders/insert.js:174:54
+ ❯ QueryPromise.then node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/query-promise.js:21:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  tests/document-structured-data.flagging.test.ts > biomarker is_flagged logic > persists timeline batches that would exceed D1's parameter limit in one insert
+Error: Failed query: insert into "timeline_events" ("id", "patient_id", "document_id", "source_job_id", "event_type", "event_date", "event_date_source", "event_date_confidence", "event_date_note", "title", "description", "metadata", "created_at", "updated_at") SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ? AND d.patient_id = ?
+      AND d.status <> 'archived' AND d.status_version = ?
+      AND j.id = ? AND j.attempts = ?
+      AND j.trace_id IS ?
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ? AND d.patient_id = ?
+      AND d.status <> 'archived' AND d.status_version = ?
+      AND j.id = ? AND j.attempts = ?
+      AND j.trace_id IS ?
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ? AND d.patient_id = ?
+      AND d.status <> 'archived' AND d.status_version = ?
+      AND j.id = ? AND j.attempts = ?
+      AND j.trace_id IS ?
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ? AND d.patient_id = ?
+      AND d.status <> 'archived' AND d.status_version = ?
+      AND j.id = ? AND j.attempts = ?
+      AND j.trace_id IS ?
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ? AND d.patient_id = ?
+      AND d.status <> 'archived' AND d.status_version = ?
+      AND j.id = ? AND j.attempts = ?
+      AND j.trace_id IS ?
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ? AND d.patient_id = ?
+      AND d.status <> 'archived' AND d.status_version = ?
+      AND j.id = ? AND j.attempts = ?
+      AND j.trace_id IS ?
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  ) UNION ALL SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ? AND d.patient_id = ?
+      AND d.status <> 'archived' AND d.status_version = ?
+      AND j.id = ? AND j.attempts = ?
+      AND j.trace_id IS ?
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  )
+params: 6686849c-9b7e-4fa0-a348-e8fff7d5b7b7,d5836dfd-c15e-44ce-bc64-17de7a841638,d9cbca2e-13ae-4615-bb9e-c219479de870,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,treatment,2025-08-25,entry_date,high,,Treatment milestone 1,Extracted from the treatment record.,{"source":"structured_extraction"},1792023211,1792023211,d9cbca2e-13ae-4615-bb9e-c219479de870,d5836dfd-c15e-44ce-bc64-17de7a841638,0,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,0,,c844b71c-5e79-4783-b93f-f5282fb0b7d8,d5836dfd-c15e-44ce-bc64-17de7a841638,d9cbca2e-13ae-4615-bb9e-c219479de870,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,treatment,2025-08-25,entry_date,high,,Treatment milestone 2,Extracted from the treatment record.,{"source":"structured_extraction"},1792023211,1792023211,d9cbca2e-13ae-4615-bb9e-c219479de870,d5836dfd-c15e-44ce-bc64-17de7a841638,0,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,0,,64423813-5d22-4a7c-97e2-bacfabcb13c8,d5836dfd-c15e-44ce-bc64-17de7a841638,d9cbca2e-13ae-4615-bb9e-c219479de870,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,treatment,2025-08-25,entry_date,high,,Treatment milestone 3,Extracted from the treatment record.,{"source":"structured_extraction"},1792023211,1792023211,d9cbca2e-13ae-4615-bb9e-c219479de870,d5836dfd-c15e-44ce-bc64-17de7a841638,0,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,0,,364bd790-2e5e-4e44-98f7-2662e10c936a,d5836dfd-c15e-44ce-bc64-17de7a841638,d9cbca2e-13ae-4615-bb9e-c219479de870,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,treatment,2025-08-25,entry_date,high,,Treatment milestone 4,Extracted from the treatment record.,{"source":"structured_extraction"},1792023211,1792023211,d9cbca2e-13ae-4615-bb9e-c219479de870,d5836dfd-c15e-44ce-bc64-17de7a841638,0,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,0,,ee868287-75e4-4729-ba54-2c93e68429ed,d5836dfd-c15e-44ce-bc64-17de7a841638,d9cbca2e-13ae-4615-bb9e-c219479de870,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,treatment,2025-08-25,entry_date,high,,Treatment milestone 5,Extracted from the treatment record.,{"source":"structured_extraction"},1792023211,1792023211,d9cbca2e-13ae-4615-bb9e-c219479de870,d5836dfd-c15e-44ce-bc64-17de7a841638,0,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,0,,fcb59ac9-8ff1-4f11-967e-31c007261c17,d5836dfd-c15e-44ce-bc64-17de7a841638,d9cbca2e-13ae-4615-bb9e-c219479de870,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,treatment,2025-08-25,entry_date,high,,Treatment milestone 6,Extracted from the treatment record.,{"source":"structured_extraction"},1792023211,1792023211,d9cbca2e-13ae-4615-bb9e-c219479de870,d5836dfd-c15e-44ce-bc64-17de7a841638,0,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,0,,201be272-95ca-4a21-8038-30c8ef579b3f,d5836dfd-c15e-44ce-bc64-17de7a841638,d9cbca2e-13ae-4615-bb9e-c219479de870,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,treatment,2025-08-25,entry_date,high,,Treatment milestone 7,Extracted from the treatment record.,{"source":"structured_extraction"},1792023211,1792023211,d9cbca2e-13ae-4615-bb9e-c219479de870,d5836dfd-c15e-44ce-bc64-17de7a841638,0,38ac34b8-75f1-4f05-9e4a-aae0bcd16452,0,
+ ❯ D1PreparedQuery.queryWithCache node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/src/sqlite-core/session.ts:80:10
+ ❯ D1PreparedQuery.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/src/d1/session.ts:202:9
+
+Caused by: Error: D1_ERROR: too many SQL variables: 140 bound parameters exceeds 100
+ ❯ SqlJsD1PreparedStatement.bind tests/utils/test-env.ts:59:13
+ ❯ node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:120:24
+ ❯ D1PreparedQuery.queryWithCache node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/session.js:41:22
+ ❯ D1PreparedQuery.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:119:23
+ ❯ QueryPromise.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/query-builders/insert.js:162:28
+ ❯ QueryPromise.execute node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/query-builders/insert.js:174:54
+ ❯ QueryPromise.then node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/query-promise.js:21:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  16 failed | 39 passed (55)
+   Start at  17:13:26
+   Duration  5.90s (transform 1.33s, setup 0ms, import 2.47s, tests 2.15s, environment 1.01s)

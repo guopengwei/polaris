@@ -448,3 +448,48 @@ describe("AnalysisReportWorkspace", () => {
     expect(bottomLine.className).not.toContain("max-w-3xl");
   });
 });
+
+describe("localized clinical interpretation", () => {
+  it.each(["es", "ar"] as const)(
+    "uses translated safety and interpretation labels for %s",
+    async (language) => {
+      const { getMergedDictionary } = await import(
+        "~/lib/i18n/dictionaries.sync.server"
+      );
+      const dictionary = getMergedDictionary(language);
+      const copy = dictionary.common.analysisReportWorkspace;
+      const exported = buildAnalysisReportPlainText(
+        { ...manifest, language },
+        copy,
+      );
+      expect(exported).toContain(copy.clinicianReviewWarning);
+      expect(exported).toContain(copy.interpretation.high);
+      render(
+        <MemoryRouter>
+          <I18nProvider dictionary={dictionary} language={language}>
+            <AnalysisReportWorkspace
+              title="Synthetic report"
+              compatibility="current"
+              manifest={{ ...manifest, language }}
+              labels={copy}
+              defaultView="clinical"
+            />
+          </I18nProvider>
+        </MemoryRouter>,
+      );
+      expect(
+        await screen.findByText(copy.clinicianReviewWarning, { exact: false }),
+      ).toBeTruthy();
+      expect(
+        screen.getByText(`${copy.priority}: ${copy.interpretation.high}`, {
+          exact: false,
+        }),
+      ).toBeTruthy();
+      expect(
+        screen.getByText(`${copy.certainty}: ${copy.interpretation.high}`, {
+          exact: false,
+        }),
+      ).toBeTruthy();
+    },
+  );
+});

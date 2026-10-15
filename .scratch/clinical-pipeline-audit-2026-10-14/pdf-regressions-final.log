@@ -1,0 +1,97 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/caregiver-guidelines-content.test.tsx (8 tests) 714ms
+     ✓ shows a terminal failure instead of presenting an empty artifact as generated  313ms
+   ✓ keeps the support shell as the only h1 after the deferred report resolves  329ms
+ ✓ tests/analysis-report-workspace.test.tsx (16 tests) 1222ms
+     ✓ uses translated safety and interpretation labels for es  953ms
+ ✓ tests/clinical-pipeline/pdf-recovery-history.test.ts (9 tests) 609ms
+ ✓ tests/pdf.markdown-parser.test.ts (4 tests) 11ms
+ ✓ tests/clinical-pipeline/pdf-rendering.test.ts (21 tests) 512ms
+stdout | tests/pdf.worker.test.ts > pdf worker > writes a guideline PDF to R2 and persists pdf_key
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: '4cf487a1-ed16-435a-98bf-309aed70c835',
+  traceId: 'fdc68f2c321949ec9d8edc914fe4007a',
+  reportType: 'guideline',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/guideline/[redacted-id]/presentation-v2.pdf'
+}
+
+stdout | tests/pdf.worker.test.ts > pdf worker > writes a patient education PDF to R2 and persists pdf_key
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: '85a6ca58-ec24-46fa-ae98-f874023b6af5',
+  traceId: 'af89fb1c4a79465da6f7c534bb9af4b4',
+  reportType: 'patient-education',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/patient-education/[redacted-id]/presentation-v2.pdf'
+}
+
+stdout | tests/pdf.worker.test.ts > pdf worker > persists localized trial PDFs for separate jobs with the same context
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: 'db4907c6-7148-461a-8d0c-0ac9988170a6',
+  traceId: '6d22bbe0adbd414c9abf64022a16e500',
+  reportType: 'trial-search',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/trial-search/[redacted-id]/presentation-v2.pdf'
+}
+
+stdout | tests/pdf.worker.test.ts > pdf worker > persists localized trial PDFs for separate jobs with the same context
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: '1f7ff161-06bb-40ed-bac5-4871c4c4d6a8',
+  traceId: '1ac80c32adff4b7eb4c5b719f04cd9f8',
+  reportType: 'trial-search',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/trial-search/[redacted-id]/presentation-v2.pdf'
+}
+
+stderr | tests/pdf.worker.test.ts > pdf worker > marks deep-search report as failed when report body is missing
+Report PDF generation failed {
+  scope: 'pdf-worker',
+  requestId: '882a292a-8106-4c73-8176-4453b4cb5e7c',
+  traceId: '817939688a2642a6912a292f33781da4',
+  reportType: 'deep-search',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  retryable: false,
+  attempts: 1,
+  error: '[redacted]'
+}
+
+ ✓ tests/pdf.worker.test.ts (5 tests) 570ms
+ ✓ tests/report-pdf.server.test.ts (3 tests) 751ms
+     ✓ resolves patient education PDFs from llm jobs  408ms
+     ✓ does not report unfinished patient education analysis as PDF generation  343ms
+ ✓ tests/report-index.service.test.ts (2 tests) 417ms
+ ✓ tests/trial-candidate-assessment.v5-three-answers.test.ts (11 tests) 296ms
+stdout | tests/trial-candidate-assessment.presentation-seam.test.ts > assessment-to-presentation seam > renders a scoped PDF discussion packet
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+
+stdout | tests/trial-candidate-assessment.presentation-seam.test.ts > assessment-to-presentation seam > keeps score-unavailable, restricted, and shortlist fixtures aligned
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+
+stdout | tests/trial-candidate-assessment.presentation-seam.test.ts > assessment-to-presentation seam > keeps score-unavailable, restricted, and shortlist fixtures aligned
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+
+ ✓ tests/trial-candidate-assessment.presentation-seam.test.ts (11 tests) 128ms
+ ✓ tests/pdf.templates.test.tsx (5 tests) 99ms
+ ✓ tests/api.report-pdf-routes.test.ts (8 tests) 6ms
+ ✓ tests/api.report-pdf-retry-route.test.ts (2 tests) 4ms
+ ✓ tests/report-pdf-recovery.test.ts (1 test) 3ms
+ ✓ tests/pdf.second-opinion-markdown.test.ts (4 tests) 3ms
+ ✓ tests/pdf.guideline-markdown.test.ts (3 tests) 3ms
+ ✓ tests/pdf.cjk-detection.test.ts (8 tests) 2ms
+
+ Test Files  17 passed (17)
+      Tests  121 passed (121)
+   Start at  17:59:01
+   Duration  16.54s (transform 2.35s, setup 0ms, import 5.69s, tests 5.35s, environment 4.42s)

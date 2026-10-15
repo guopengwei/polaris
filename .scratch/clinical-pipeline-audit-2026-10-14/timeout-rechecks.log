@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | tests/stripe.webhook.route.test.ts > stripe checkout fulfillment > grants credits only once when the same completed session is processed twice
+✅ Environment: development
+
+stdout | tests/stripe.webhook.route.test.ts > stripe checkout fulfillment > grants credits only once when the same completed session is processed twice
+Completed checkout fulfillment for session cs_test_1
+
+stdout | tests/stripe.webhook.route.test.ts > stripe checkout fulfillment > grants credits only once when the same completed session is processed twice
+Completed checkout fulfillment for session cs_test_1
+
+stdout | tests/stripe.webhook.route.test.ts > stripe checkout fulfillment > uses the persisted checkout session credits as the source of truth
+Completed checkout fulfillment for session cs_test_credits_source
+
+ ✓ tests/stripe.webhook.route.test.ts (3 tests) 1335ms
+     ✓ grants credits only once when the same completed session is processed twice  986ms
+ ✓ tests/trial-matching.worker.server.test.ts (12 tests) 436ms
+ ✓ tests/trial-candidate-assessment.patient-evidence.test.ts (3 tests) 367ms
+
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Start at  17:05:54
+   Duration  3.92s (transform 1.05s, setup 0ms, import 940ms, tests 2.14s, environment 681ms)

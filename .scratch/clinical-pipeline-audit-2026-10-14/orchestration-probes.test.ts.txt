@@ -1,0 +1,85 @@
+import { admitReadyCaseRefreshItems } from "@workers/case-refresh/orchestrator";
+import { findAnalysisRun, upsertSecondOpinion } from "@workers/second-opinion/shared";
+import { eq } from "drizzle-orm";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { getWorkloadDefinition } from "~/lib/case-refresh/workloads";
+import {
+  caseRefreshDependencies, caseRefreshes, caseRefreshItems,
+  guidelineAnalysisRuns, guidelineJobs, patientContextSnapshots,
+  releaseContracts, releaseSets, secondOpinionReports, user,
+} from "~/lib/database/schema";
+import { serializePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import { requestCaseRefresh } from "~/lib/services/case-refresh.server";
+import { createTestContext } from "../../tests/utils/test-env";
+
+let context: Awaited<ReturnType<typeof createTestContext>>;
+const runtime = globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env };
+const now = new Date("2026-10-14T15:00:00Z");
+const command = {
+  patientId: "audit-patient", trigger: "document_change" as const,
+  actorId: null, billingOwnerId: "audit-patient", idempotencyKey: "first-request",
+};
+beforeEach(async () => {
+  context = await createTestContext({ seed: false });
+  runtime.__CLOUDFLARE_ENV__ = context.env;
+  await context.db.insert(user).values({ id: "audit-patient", name: "Synthetic fixture", email: "audit@example.invalid", emailVerified: true, role: "patient", preferredLanguage: "en", createdAt: now, updatedAt: now });
+  await context.db.insert(releaseSets).values({ id: "audit-release", gitSha: "fixture", lockfileDigest: "fixture", migrationHighWaterMark: "0089", manifestDigest: "fixture", status: "active", createdAt: now, updatedAt: now });
+  for (const family of ["guideline_recommendation", "guideline_analysis", "second_opinion", "trial_candidate_assessment", "molecular_tumor_board"]) {
+    await context.db.insert(releaseContracts).values({ id: `contract-${family}`, releaseSetId: "audit-release", reportFamily: family, model: "gemini-3.8-flash", promptVersion: 2, schemaVersion: 2, policyVersion: "fixture", requiresPdf: family !== "guideline_recommendation", createdAt: now });
+  }
+  await context.db.insert(patientContextSnapshots).values({ id: "audit-snapshot", patientId: "audit-patient", snapshotLevel: "patient", inputHash: "audit-hash-0000000000000000", documentCount: 1, summary: "Synthetic fixture", metadata: serializePatientSnapshotMetadata({ condition: { label: "fixture", source: "profile", selectionRule: "explicit_profile", resolverVersion: 3, conditionFingerprint: "a".repeat(64), sourceDocumentIds: [], sourceJobIds: [] } }), generatedAt: now, lastAccessedAt: now, createdAt: now });
+});
+afterEach(() => { vi.restoreAllMocks(); delete runtime.__CLOUDFLARE_ENV__; context.dispose(); });
+
+it("OBSERVED BUG: retry after parent persistence never repairs missing plan", async () => {
+  await context.db.insert(caseRefreshes).values({ id: "interrupted-refresh", patientId: "audit-patient", trigger: "document_change", actorKind: "system", billingOwnerId: "audit-patient", snapshotId: "audit-snapshot", releaseSetId: "audit-release", policyVersion: "fixture", status: "planned", idempotencyKey: "audit-patient:first-request", createdAt: now, updatedAt: now });
+  const receipt = await requestCaseRefresh({ ...command, requestedFamilies: ["guideline_analysis"] });
+  await admitReadyCaseRefreshItems(context.env, receipt.refreshId);
+  expect(receipt.itemCount).toBe(0);
+  expect(await context.db.select().from(caseRefreshItems)).toHaveLength(0);
+  expect(await context.db.select().from(caseRefreshDependencies)).toHaveLength(0);
+});
+
+it("OBSERVED BUG: active subset silently discards subsequently requested families", async () => {
+  const first = await requestCaseRefresh({ ...command, requestedFamilies: ["trial_candidate_assessment"] });
+  const second = await requestCaseRefresh({ ...command, idempotencyKey: "request-second-opinion", requestedFamilies: ["second_opinion"] });
+  expect(second.refreshId).toBe(first.refreshId);
+  const items = await context.db.select().from(caseRefreshItems);
+  expect(items.map(item => item.workType)).toEqual(["trial_candidate_assessment"]);
+});
+
+it("OBSERVED BUG: second opinion pins a newer wrong-language analysis then rejects it", async () => {
+  for (const [id, language, generatedAt] of [["correct-analysis", "en", now], ["newer-wrong-language", "de", new Date(now.getTime() + 1000)]] as const) {
+    await context.db.insert(guidelineAnalysisRuns).values({ id, patientId: "audit-patient", guidelineId: "fixture-guideline", snapshotId: "audit-snapshot", model: "gemini-3.8-flash", contextHash: "audit-hash-0000000000000000", status: "completed", audience: "patient", language, promptVersion: 2, schemaVersion: 2, analysis: "{}", generatedAt, createdAt: generatedAt, updatedAt: generatedAt });
+  }
+  const refresh = await requestCaseRefresh({ ...command, requestedFamilies: ["second_opinion"] });
+  const item = await context.db.query.caseRefreshItems.findFirst({ where: eq(caseRefreshItems.workType, "second_opinion") });
+  const result = await getWorkloadDefinition("second_opinion").dispatch({ db: context.db, env: context.env, patientId: "audit-patient", snapshotId: "audit-snapshot", snapshotHash: "audit-hash-0000000000000000", snapshotMetadata: null, refreshItemId: item!.id, requestedBy: null, billingOwnerId: "audit-patient", releaseSetId: "audit-release", policyVersion: "fixture", language: "en", contract: { model: "gemini-3.8-flash", promptVersion: 2, schemaVersion: 2 } });
+  expect(result.status).toBe("queued");
+  const job = await context.db.query.guidelineJobs.findFirst({ where: eq(guidelineJobs.type, "second-opinion") });
+  const payload = JSON.parse(job!.payload!);
+  expect(payload.analysisRunId).toBe("newer-wrong-language");
+  const selected = await findAnalysisRun({ env: context.env } as never, { analysisRunId: payload.analysisRunId, patientId: "audit-patient", guidelineId: payload.guidelineId, contextHash: "audit-hash-0000000000000000", language: "en", versions: { promptVersion: 2, schemaVersion: 2 } });
+  expect(selected).toBeNull();
+  expect(refresh.itemCount).toBe(3);
+});
+
+
+it("OBSERVED BUG: regenerated report overwrites same identity and retains previous PDF", async () => {
+  const payload = {
+    assessmentStatus: "assessed" as const, executiveSummary: "Original report", overallConfidence: "moderate" as const,
+    diagnosticCertainty: { assessment: "moderate", confidence: "moderate", explanation: "Synthetic evidence", differentialDiagnoses: [], recommendedTests: [], diagnosticQuality: "Adequate" },
+    treatmentReview: { currentApproachAssessment: "Review current approach", alignmentWithStandards: "Needs discussion", alternativeOptions: [], clinicalTrialMatching: [], emergingTherapies: [] },
+    gapsIdentified: [], redFlags: [], questionsForOncologist: [], patientActions: [], candidAssessment: "Needs review", keyTakeaways: ["Review sources"],
+  };
+  const input = { patientId: "audit-patient", guidelineId: "fixture-guideline", contextHash: "audit-hash-0000000000000000", questionHash: "same-question", questions: [], payload, latencyMs: 10, language: "en", versions: { promptVersion: 2, schemaVersion: 2 } };
+  const routeContext = { env: context.env } as never;
+  const logger = { info: vi.fn() } as never;
+  const first = await upsertSecondOpinion(routeContext, input as never, logger);
+  await context.db.update(secondOpinionReports).set({ pdfKey: "reports/old-content.pdf" }).where(eq(secondOpinionReports.id, first.id));
+  const replacement = await upsertSecondOpinion(routeContext, { ...input, payload: { ...payload, executiveSummary: "Changed report" } } as never, logger);
+  expect(replacement.id).toBe(first.id);
+  expect(JSON.parse(replacement.report).executiveSummary).toBe("Changed report");
+  expect(replacement.pdfKey).toBe("reports/old-content.pdf");
+  expect(await context.db.select().from(secondOpinionReports)).toHaveLength(1);
+});

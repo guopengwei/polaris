@@ -1,7 +1,7 @@
 import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   HIS_EXPORT_CREDITS,
   PATIENT_EDUCATION_CREDITS,
@@ -321,7 +321,10 @@ async function getLatestProReportStatus(
         eq(llmJobs.jobType, jobType),
       ),
     )
-    .orderBy(desc(llmJobs.updatedAt), desc(llmJobs.createdAt))
+    .orderBy(
+      sql`CASE WHEN ${llmJobs.status} IN ('queued', 'processing', 'retrying') THEN 0 ELSE 1 END`,
+      sql`${llmJobs}.rowid DESC`,
+    )
     .limit(1);
 
   if (!job) return null;

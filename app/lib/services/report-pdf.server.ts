@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { hasAuditedGrounding } from "~/lib/analysis-report/grounding-status";
 
 import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
 import {
@@ -39,6 +40,7 @@ export type ReportPdfRecord = {
   schemaVersion: number;
   upgradeEligible: boolean;
   manifestValid: boolean;
+  groundingAudited?: boolean;
 };
 
 const analysisEngineByReportType: Partial<
@@ -100,7 +102,10 @@ export function getAnalysisReportDistributionBlock(
   | "report_upgrade_required"
   | "unsupported_report_version"
   | "invalid_report_manifest"
+  | "unverified_report_evidence"
   | null {
+  if (record.reportType === "mtb" && !record.groundingAudited)
+    return "unverified_report_evidence";
   if (!record.analysisEngine) return null;
   if (record.compatibility === "unsupported") {
     return "unsupported_report_version";
@@ -125,7 +130,8 @@ export function buildAnalysisReportDistributionError(
   error:
     | "report_upgrade_required"
     | "unsupported_report_version"
-    | "invalid_report_manifest",
+    | "invalid_report_manifest"
+    | "unverified_report_evidence",
 ) {
   const engine = record.analysisEngine;
   const target = engine ? getAnalysisReportVersions(engine) : null;
@@ -318,11 +324,13 @@ export async function resolveReportPdfRecord(input: {
           promptVersion: true,
           schemaVersion: true,
           reportManifest: true,
+          metadata: true,
         },
       });
 
       if (!row) return null;
       return {
+        groundingAudited: hasAuditedGrounding(row.metadata),
         reportType: input.reportType,
         reportId: row.id,
         patientId: row.patientId,

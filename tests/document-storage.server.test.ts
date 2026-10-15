@@ -397,7 +397,7 @@ describe("document storage service", () => {
     ).toBe(true);
   });
 
-  it("updates document date and cascades to timeline/biomarkers", async () => {
+  it("updates document metadata without asserting dates for clinical rows", async () => {
     const { env, db } = context;
     const patientId = await seedPatient();
     const file = createPdfFile("dated.pdf");
@@ -462,22 +462,22 @@ describe("document storage service", () => {
       .select()
       .from(timelineEvents)
       .where(eq(timelineEvents.documentId, documentId));
-    expect(timeline[0]?.eventDate).toBe("2025-02-14");
-    expect(timeline[0]?.eventDateSource).toBe("manual");
-    expect(timeline[0]?.eventDateConfidence).toBe("high");
+    expect(timeline[0]?.eventDate).toBe("2024-12-01");
+    expect(timeline[0]?.eventDateSource).toBe("legacy_unknown");
+    expect(timeline[0]?.eventDateConfidence).toBe("unknown");
     expect(timeline[0]?.eventDateNote).toBeNull();
 
     const biomarkers = await db
       .select()
       .from(biomarkerResults)
       .where(eq(biomarkerResults.documentId, documentId));
-    expect(biomarkers[0]?.observedAt).toBe("2025-02-14");
-    expect(biomarkers[0]?.observedAtSource).toBe("manual");
-    expect(biomarkers[0]?.observedAtConfidence).toBe("high");
+    expect(biomarkers[0]?.observedAt).toBe("2024-12-01");
+    expect(biomarkers[0]?.observedAtSource).toBe("legacy_unknown");
+    expect(biomarkers[0]?.observedAtConfidence).toBe("unknown");
     expect(biomarkers[0]?.observedAtNote).toBeNull();
   });
 
-  it("promotes matching upload-date fallback to manual provenance", async () => {
+  it("confirms document metadata without promoting upload-date row evidence", async () => {
     const { env, db } = context;
     const patientId = await seedPatient();
     const { documentId } = await uploadPatientDocument({
@@ -559,21 +559,21 @@ describe("document storage service", () => {
       .from(timelineEvents)
       .where(eq(timelineEvents.documentId, documentId));
     expect(timeline[0]?.eventDate).toBe("2026-03-09");
-    expect(timeline[0]?.eventDateSource).toBe("manual");
-    expect(timeline[0]?.eventDateConfidence).toBe("high");
-    expect(timeline[0]?.eventDateNote).toBeNull();
+    expect(timeline[0]?.eventDateSource).toBe("upload_date");
+    expect(timeline[0]?.eventDateConfidence).toBe("low");
+    expect(timeline[0]?.eventDateNote).toBe("Upload fallback date");
 
     const biomarkers = await db
       .select()
       .from(biomarkerResults)
       .where(eq(biomarkerResults.documentId, documentId));
     expect(biomarkers[0]?.observedAt).toBe("2026-03-09");
-    expect(biomarkers[0]?.observedAtSource).toBe("manual");
-    expect(biomarkers[0]?.observedAtConfidence).toBe("high");
-    expect(biomarkers[0]?.observedAtNote).toBeNull();
+    expect(biomarkers[0]?.observedAtSource).toBe("upload_date");
+    expect(biomarkers[0]?.observedAtConfidence).toBe("low");
+    expect(biomarkers[0]?.observedAtNote).toBe("Upload fallback date");
   });
 
-  it("clears document date provenance and downgrades dependent child rows", async () => {
+  it("clears document metadata while preserving row-level date history", async () => {
     const { env, db } = context;
     const patientId = await seedPatient();
     const { documentId } = await uploadPatientDocument({
@@ -734,15 +734,15 @@ describe("document storage service", () => {
 
     expect(timelineByTitle.get("Document date timeline")).toMatchObject({
       eventDate: "2025-02-14",
-      eventDateSource: "legacy_unknown",
-      eventDateConfidence: "unknown",
-      eventDateNote: null,
+      eventDateSource: "document_date",
+      eventDateConfidence: "high",
+      eventDateNote: "Document-level date",
     });
     expect(timelineByTitle.get("Upload date timeline")).toMatchObject({
       eventDate: "2025-02-15",
-      eventDateSource: "legacy_unknown",
-      eventDateConfidence: "unknown",
-      eventDateNote: null,
+      eventDateSource: "upload_date",
+      eventDateConfidence: "low",
+      eventDateNote: "Upload fallback",
     });
     expect(timelineByTitle.get("Entry date timeline")).toMatchObject({
       eventDate: "2025-02-16",
@@ -761,15 +761,15 @@ describe("document storage service", () => {
 
     expect(biomarkerByName.get("CA 19-9")).toMatchObject({
       observedAt: "2025-02-14",
-      observedAtSource: "legacy_unknown",
-      observedAtConfidence: "unknown",
-      observedAtNote: null,
+      observedAtSource: "manual",
+      observedAtConfidence: "high",
+      observedAtNote: "Manual document date",
     });
     expect(biomarkerByName.get("CEA")).toMatchObject({
       observedAt: "2025-02-15",
-      observedAtSource: "legacy_unknown",
-      observedAtConfidence: "unknown",
-      observedAtNote: null,
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: "Upload fallback",
     });
     expect(biomarkerByName.get("AFP")).toMatchObject({
       observedAt: "2025-02-16",
@@ -800,7 +800,7 @@ describe("document storage service", () => {
     ).rejects.toBeInstanceOf(DocumentStorageError);
   });
 
-  it("deletes document and removes binary", async () => {
+  it("excludes a document while retaining its source artifacts", async () => {
     const { env, db } = context;
     const patientId = await seedPatient();
     const file = createPdfFile("delete.pdf");
@@ -819,10 +819,10 @@ describe("document storage service", () => {
     const deleted = await db.query.documents.findFirst({
       where: (fields, { eq }) => eq(fields.id, documentId),
     });
-    expect(deleted ?? null).toBeNull();
+    expect(deleted).toMatchObject({ status: "archived" });
     // biome-ignore lint/style/noNonNullAssertion: checked by toBeDefined above
     const binary = await env.R2.head(stored!.storageKey);
-    expect(binary).toBeNull();
+    expect(binary).not.toBeNull();
   });
 
   async function seedPatient() {

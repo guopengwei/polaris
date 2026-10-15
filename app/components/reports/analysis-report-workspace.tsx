@@ -67,6 +67,8 @@ type UpgradeActionResult = {
 };
 
 export type AnalysisReportWorkspaceLabels = {
+  clinicianReviewWarning?: string;
+  interpretation?: Record<string, string>;
   simpleView: string;
   clinicalView: string;
   overview: string;
@@ -186,6 +188,8 @@ export function buildAnalysisReportPlainText(
       schemaVersion: labels.schemaVersion,
       inputSnapshot: labels.inputSnapshot,
       clinicalView: labels.clinicalView,
+      clinicianReviewWarning: labels.clinicianReviewWarning,
+      interpretation: labels.interpretation,
     },
   });
 }
@@ -657,9 +661,13 @@ function OverviewSection({
                   {finding.statement}
                 </ReportInlineMarkdown>
                 <p className="mt-2 text-muted-foreground text-sm">
-                  {labels.priority}: {finding.priority.replaceAll("_", " ")}
+                  {labels.priority}:{" "}
+                  {labels.interpretation?.[finding.priority] ??
+                    finding.priority}
                   {" · "}
-                  {labels.certainty}: {finding.certainty.replaceAll("_", " ")}
+                  {labels.certainty}:{" "}
+                  {labels.interpretation?.[finding.certainty] ??
+                    finding.certainty}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <EvidenceReferenceLinks
@@ -840,7 +848,8 @@ function DecisionSection({
           </summary>
           <div className="ps-6 pb-2">
             <p className="text-muted-foreground">
-              {manifest.assessmentStatus.replaceAll("_", " ")}
+              {labels.interpretation?.[manifest.assessmentStatus] ??
+                manifest.assessmentStatus}
             </p>
             <h3 className="mt-4 font-semibold">{labels.limitations}</h3>
             <ul className="mt-2 space-y-2 leading-6">

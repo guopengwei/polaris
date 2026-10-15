@@ -23,6 +23,7 @@ import {
   patientContextSnapshots,
   user,
 } from "~/lib/database/schema";
+import { en } from "~/lib/i18n/locales/en";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
 import { addCredits, getCreditBalance } from "~/lib/services/credits.server";
 import { createProxyPatient } from "~/lib/services/proxy-patient.server";
@@ -118,6 +119,7 @@ describe("professional caregiver explore integration", () => {
     });
     mockGetMergedDictionary.mockReturnValue({
       common: {
+        ...en.common,
         messages: {
           invalidRequest: "Invalid request",
         },

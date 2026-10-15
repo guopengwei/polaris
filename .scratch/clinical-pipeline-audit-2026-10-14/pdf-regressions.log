@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/clinical-pipeline/pdf-rendering.test.ts (20 tests) 475ms
+ ✓ tests/clinical-pipeline/pdf-recovery-history.test.ts (9 tests) 415ms
+
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+   Start at  17:42:18
+   Duration  3.86s (transform 1.82s, setup 0ms, import 2.61s, tests 890ms, environment 236ms)

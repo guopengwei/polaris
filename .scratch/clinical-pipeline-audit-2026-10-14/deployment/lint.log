@@ -1,0 +1,403 @@
+
+> @ lint /Users/gw/Documents/polaris
+> pnpm run check && pnpm run i18n:check && pnpm run d1:writes:check && pnpm run modules:size && pnpm run typecheck
+
+
+> @ check /Users/gw/Documents/polaris
+> biome check .
+
+app/lib/i18n/locales/ar.ts:5321:32 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+
+    5319 │         runAssessment: "البحث عن التجارب السريرية المرشحة",
+    5320 │         execution: {
+  > 5321 │           ...trialProgressCopy["ar"],
+         │                                ^^^^
+    5322 │           waiting: "قيد الانتظار",
+    5323 │           running: "قيد التشغيل",
+
+  i Unsafe fix: Use a literal key instead.
+
+    5319 5319 │           runAssessment: "البحث عن التجارب السريرية المرشحة",
+    5320 5320 │           execution: {
+    5321      │ - ··········...trialProgressCopy["ar"],
+         5321 │ + ··········...trialProgressCopy.ar,
+    5322 5322 │             waiting: "قيد الانتظار",
+    5323 5323 │             running: "قيد التشغيل",
+
+
+app/lib/i18n/locales/en.ts:5353:32 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+
+    5351 │         runAssessment: "Find Trial Candidates",
+    5352 │         execution: {
+  > 5353 │           ...trialProgressCopy["en"],
+         │                                ^^^^
+    5354 │           waiting: "Waiting",
+    5355 │           running: "Running",
+
+  i Unsafe fix: Use a literal key instead.
+
+    5351 5351 │           runAssessment: "Find Trial Candidates",
+    5352 5352 │           execution: {
+    5353      │ - ··········...trialProgressCopy["en"],
+         5353 │ + ··········...trialProgressCopy.en,
+    5354 5354 │             waiting: "Waiting",
+    5355 5355 │             running: "Running",
+
+
+app/lib/i18n/locales/id.ts:5423:32 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+
+    5421 │         runAssessment: "Cari Kandidat Uji Klinis",
+    5422 │         execution: {
+  > 5423 │           ...trialProgressCopy["id"],
+         │                                ^^^^
+    5424 │           waiting: "Menunggu",
+    5425 │           running: "Sedang berjalan",
+
+  i Unsafe fix: Use a literal key instead.
+
+    5421 5421 │           runAssessment: "Cari Kandidat Uji Klinis",
+    5422 5422 │           execution: {
+    5423      │ - ··········...trialProgressCopy["id"],
+         5423 │ + ··········...trialProgressCopy.id,
+    5424 5424 │             waiting: "Menunggu",
+    5425 5425 │             running: "Sedang berjalan",
+
+
+app/lib/i18n/locales/ja.ts:5370:32 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+
+    5368 │         runAssessment: "臨床試験候補を検索",
+    5369 │         execution: {
+  > 5370 │           ...trialProgressCopy["ja"],
+         │                                ^^^^
+    5371 │           waiting: "待機中",
+    5372 │           running: "実行中",
+
+  i Unsafe fix: Use a literal key instead.
+
+    5368 5368 │           runAssessment: "臨床試験候補を検索",
+    5369 5369 │           execution: {
+    5370      │ - ··········...trialProgressCopy["ja"],
+         5370 │ + ··········...trialProgressCopy.ja,
+    5371 5371 │             waiting: "待機中",
+    5372 5372 │             running: "実行中",
+
+
+biome.json:30:13 deserialize  DEPRECATED  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The use of the recommended field has been deprecated, and will removed in the next major version of Biome. Use preset instead.
+
+    28 │     }
+    29 │   },
+  > 30 │   "linter": {
+       │             ^
+  > 31 │     "enabled": true,
+        ...
+  > 63 │     }
+  > 64 │   },
+       │   ^
+    65 │   "css": {
+    66 │     "formatter": {
+
+  i Migrate the configuration with the proper command
+
+  $ biome migrate
+
+
+.scratch/trial-matching-performance/validation/ui/bundle.js check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! The size of the file is 1.4 MiB, which exceeds the configured maximum of 1.0 MiB for this project.
+    Use the `files.maxSize` configuration to change the maximum size of files processed, or `files.includes` to ignore the file.
+
+
+.scratch/trial-matching-performance/validation/ui/entry.tsx:42:12 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+
+    40 │   })),
+    41 │ };
+  > 42 │ createRoot(document.getElementById("root")!).render(
+       │            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    43 │   <I18nProvider language={lang} dictionary={dictionary}>
+    44 │     <main className="p-6">
+
+
+app/components/dashboard/guidelines/guideline-report-utils.ts:25:7 lint/complexity/useOptionalChain  FIXABLE  ━━━━━━━━━━
+
+  ! Change to an optional chain.
+
+    23 │   job: Pick<GuidelineJobView, "result"> | null | undefined,
+    24 │ ): GuidelineRecommendation[] {
+  > 25 │   if (!job || !job.result) return [];
+       │       ^^^^^^^^^^^^^^^^^^^
+    26 │   try {
+    27 │     return extractRecommendationResultsFromPayload(job.result);
+
+  i Unsafe fix: Change to an optional chain.
+
+     23  23 │     job: Pick<GuidelineJobView, "result"> | null | undefined,
+     24  24 │   ): GuidelineRecommendation[] {
+     25     │ - ··if·(!job·||·!job.result)·return·[];
+         25 │ + ··if·(!job?.result)·return·[];
+     26  26 │     try {
+     27  27 │       return extractRecommendationResultsFromPayload(job.result);
+
+
+app/components/messaging/redesign/conversation-view.tsx:59:3 lint/correctness/useExhaustiveDependencies  FIXABLE  ━━━━━━━━━━
+
+  ! This hook does not specify its dependency on messages.length.
+
+    57 │   const paginationAbortControllerRef = useRef<AbortController | null>(null);
+    58 │
+  > 59 │   useEffect(() => {
+       │   ^^^^^^^^^
+    60 │     activeThreadIdRef.current = thread.id;
+    61 │     paginationRequestIdRef.current += 1;
+
+  i This dependency is being used here, but is not specified in the hook dependency list.
+
+    70 │     setOlderMessages([]);
+    71 │     setLoadingMore(false);
+  > 72 │     setHasMore(messages.length >= 100);
+       │                ^^^^^^^^^^^^^^^
+    73 │   }, [thread.id]);
+    74 │
+
+  i React relies on hook dependencies to determine when to re-compute Effects.
+    Failing to specify dependencies can result in Effects not updating correctly when state changes.
+    These "stale closures" are a common source of surprising bugs.
+
+  i Unsafe fix: Add the missing dependency messages.length to the list.
+
+    73 │ ··},·[thread.id,·messages.length]);
+       │                +++++++++++++++++
+
+app/lib/hooks/use-targeted-polling.ts:161:3 lint/correctness/useExhaustiveDependencies  FIXABLE  ━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: url, isEnabled.
+
+    159 │   );
+    160 │
+  > 161 │   useEffect(() => {
+        │   ^^^^^^^^^
+    162 │     setData(undefined);
+    163 │     setState("idle");
+
+  i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
+
+    170 │       stateRef.current = "idle";
+    171 │     };
+  > 172 │   }, [url, isEnabled]);
+        │       ^^^
+    173 │
+    174 │   useEffect(() => {
+
+  i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
+
+    170 │       stateRef.current = "idle";
+    171 │     };
+  > 172 │   }, [url, isEnabled]);
+        │            ^^^^^^^^^
+    173 │
+    174 │   useEffect(() => {
+
+  i React relies on hook dependencies to determine when to re-compute Effects.
+    Specifying more dependencies than required can lead to unnecessary re-rendering
+    and degraded performance.
+
+  i Unsafe fix: Remove the extra dependencies from the list.
+
+    172 │ ··},·[url,·isEnabled]);
+        │       --------------
+
+app/lib/i18n/locales/ar.ts:4286:52 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4284 │         title: "شراء أرصدة",
+    4285 │         descriptionTemplate:
+  > 4286 │           "{creditsPerAnalysis} رصيد = تحليل واحد. ${pricePerCredit} لكل رصيد (${pricePerAnalysis} لكل تحليل).",
+         │                                                    ^^^^^^^^^^^^^^^^^
+    4287 │         quickSelectLabel: "اختيار سريع",
+    4288 │         popularBadge: "الأكثر شيوع�ا",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/ar.ts:4300:58 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4298 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4299 │         submit: {
+  > 4300 │           defaultTemplate: "اشتر� {credits} رصيد�ا مقابل ${price}",
+         │                                                        ^^^^^^^^
+    4301 │           processing: "جار� المعالجة…",
+    4302 │         },
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/ar.ts:4310:52 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4308 │         perCredit: "لكل رصيد",
+    4309 │         perCreditHelperTemplate:
+  > 4310 │           "{creditsPerAnalysis} رصيد = تحليل واحد (${pricePerAnalysis} لكل تحليل)",
+         │                                                    ^^^^^^^^^^^^^^^^^^^
+    4311 │         bullets: {
+    4312 │           cached: "عرض النتائج المخزنة مؤقت�ا مجاني دائم�ا",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/id.ts:4365:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4363 │         title: "Beli Kredit",
+    4364 │         descriptionTemplate:
+  > 4365 │           "{creditsPerAnalysis} kredit = 1 analisis. ${pricePerCredit} per kredit (${pricePerAnalysis} per analisis).",
+         │                                                      ^^^^^^^^^^^^^^^^^
+    4366 │         quickSelectLabel: "Pilihan Cepat",
+    4367 │         popularBadge: "Populer",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/id.ts:4378:59 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4376 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4377 │         submit: {
+  > 4378 │           defaultTemplate: "Beli {credits} Kredit seharga ${price}",
+         │                                                           ^^^^^^^^
+    4379 │           processing: "Memproses…",
+    4380 │         },
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/id.ts:4388:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4386 │         perCredit: "Per Kredit",
+    4387 │         perCreditHelperTemplate:
+  > 4388 │           "{creditsPerAnalysis} kredit = 1 analisis (${pricePerAnalysis} per analisis)",
+         │                                                      ^^^^^^^^^^^^^^^^^^^
+    4389 │         bullets: {
+    4390 │           cached: "Melihat hasil tersimpan selalu gratis",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/ja.ts:4330:51 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4328 │         title: "クレジットを購入",
+    4329 │         descriptionTemplate:
+  > 4330 │           "{creditsPerAnalysis}クレジット = 1分析。1クレジット ${pricePerCredit}（1分析 ${pricePerAnalysis}）。",
+         │                                                                ^^^^^^^^^^^^^^^^^
+    4331 │         quickSelectLabel: "クイック選択",
+    4332 │         popularBadge: "人気",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/ja.ts:4343:46 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4341 │         summaryAnalysisTemplate: "＝ {analysisLabel}",
+    4342 │         submit: {
+  > 4343 │           defaultTemplate: "{credits} クレジットを ${price} で購入",
+         │                                                    ^^^^^^^^
+    4344 │           processing: "処理中…",
+    4345 │         },
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/ja.ts:4353:48 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4351 │         perCredit: "1クレジットあたり",
+    4352 │         perCreditHelperTemplate:
+  > 4353 │           "{creditsPerAnalysis}クレジット = 1分析（1分析 ${pricePerAnalysis}）",
+         │                                                          ^^^^^^^^^^^^^^^^^^^
+    4354 │         bullets: {
+    4355 │           cached: "キャッシュ結果の閲覧は常に無料",
+
+  i Turn the string into a template string.
+
+
+workers/trial-matcher/assessment-cache.ts:92:24 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+
+    90 │         await cache.write({
+    91 │           namespace,
+  > 92 │           fingerprint: fingerprints.get(trial.trialKey)!,
+       │                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    93 │           response: JSON.stringify(normalized),
+    94 │           ttlSeconds: 6 * 60 * 60,
+
+
+The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.
+Diagnostics not shown: 125.
+Checked 1642 files in 1334ms. No fixes applied.
+Found 129 warnings.
+Found 16 infos.
+
+> @ i18n:check /Users/gw/Documents/polaris
+> pnpm run i18n:scan && pnpm run i18n:coverage
+
+
+> @ i18n:scan /Users/gw/Documents/polaris
+> node ./scripts/i18n/scan-hardcoded-strings.mjs
+
+✅ i18n scan passed. No hardcoded user-facing strings found.
+
+> @ i18n:coverage /Users/gw/Documents/polaris
+> tsx ./scripts/i18n/audit-locale-coverage.ts
+
+es: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+zh: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+zh-Hant: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+fr: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+de: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+ja: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+ko: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+id: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+ms: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+th: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+vi: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+ar: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+sw: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+lo: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+my: OK; 5171/5171 owned dictionary leaves; 0 translation issues
+
+> @ d1:writes:check /Users/gw/Documents/polaris
+> node ./scripts/db/check-d1-write-model.mjs
+
+D1 write-model check passed.
+
+> @ modules:size /Users/gw/Documents/polaris
+> node ./scripts/quality/check-module-size.mjs
+
+Production module size gate passed.
+
+> @ typecheck /Users/gw/Documents/polaris
+> WRANGLER_LOG_PATH=.wrangler/logs react-router typegen && tsc

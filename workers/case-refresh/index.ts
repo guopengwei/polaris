@@ -22,6 +22,7 @@ import {
 } from "~/lib/database/schema";
 import { runCaseRefreshHistoryBackfillBatch } from "~/lib/services/case-refresh-backfill.server";
 import { resumePatientResolutionCommands } from "~/lib/services/patient-action-resolution.server";
+import { reconcileDirtyPatientSnapshots } from "~/lib/services/patient-snapshot-read.server";
 import {
   admitReadyCaseRefreshItems,
   planReleaseRefreshes,
@@ -192,7 +193,15 @@ export async function runCaseRefreshReconciler(
     .orderBy(asc(caseRefreshes.updatedAt))
     .limit(50);
   for (const refresh of activeRefreshes) {
-    await admitReadyCaseRefreshItems(env, refresh.id);
+    try {
+      await admitReadyCaseRefreshItems(env, refresh.id);
+    } catch {
+      // One interrupted or invalid command must not strand unrelated patients.
+      await db
+        .update(caseRefreshes)
+        .set({ lastDispatchError: "planning_resume_failed" })
+        .where(eq(caseRefreshes.id, refresh.id));
+    }
     await db
       .update(caseRefreshes)
       .set({ updatedAt: now })
@@ -248,6 +257,7 @@ export async function runCaseRefreshReconciler(
     await planReleaseRefreshes(env, activeRelease.release.id);
   }
   await reconcileTerminalProjections(db);
+  await reconcileDirtyPatientSnapshots(db);
   await reconcileSnapshotDrift(env);
   return {
     expiredAdmissions: expired.length,

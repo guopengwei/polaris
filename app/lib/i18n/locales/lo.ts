@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { loAccountErrors, loAttention, loUserNav } from "../workspace-copy/lo";
@@ -501,6 +502,19 @@ export const lo: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning: "ຮ່າງ AI ທີ່ຍັງບໍ່ທັນກວດສອບ — ຕ້ອງໃຫ້ແພດທົບທວນ.",
+      interpretation: {
+        urgent: "ຮີບດ່ວນ",
+        high: "ສູງ",
+        standard: "ມາດຕະຖານ",
+        low: "ຕ່ຳ",
+        moderate: "ປານກາງ",
+        unknown: "ບໍ່ຮູ້",
+        assessed: "ປະເມີນແລ້ວ",
+        partial: "ປະເມີນບາງສ່ວນ",
+        insufficient_evidence: "ຫຼັກຖານບໍ່ພຽງພໍ",
+        not_assessed: "ຍັງບໍ່ໄດ້ປະເມີນ",
+      },
       simpleView: "ມຸມມອງແບບງ່າຍ",
       clinicalView: "ລາຍລະອຽດທາງຄລີນິກ",
       overview: "ພາບລວມ",
@@ -4426,7 +4440,7 @@ export const lo: TranslationDictionary = {
           onlyPatientsCanManageDocuments:
             "ສະເພາະຄົນເຈັບເທົ່ານັ້ນທີ່ສາມາດຈັດການເອກະສານໄດ້.",
           documentDetailsUpdated: "ອັບເດດລາຍລະອຽດເອກະສານແລ້ວ.",
-          documentRemoved: "ລຶບເອກະສານອອກແລ້ວ.",
+          documentRemoved: documentExclusionCopy.lo.toastDeleted,
           onlyPatientsCanEditDocuments: "ສະເພາະຄົນເຈັບເທົ່ານັ້ນທີ່ສາມາດແກ້ໄຂເອກະສານໄດ້.",
           markdownContentRequired: "ຈຳເປັນຕ້ອງມີເນື້ອຫາ Markdown.",
           documentMarkdownUpdated: "ອັບເດດ Markdown ຂອງເອກະສານແລ້ວ.",
@@ -4534,15 +4548,13 @@ export const lo: TranslationDictionary = {
         highPriorityDescription: "ບູລິມະສິດສູງຈະຍ້າຍເອກະສານໄປຍັງຄິວເລັ່ງດ່ວນ.",
         updating: "ກຳລັງອັບເດດ...",
         dangerZone: "ເຂດອັນຕະລາຍ",
-        dangerZoneDescription:
-          "ການລຶບຈະເອົາເອກະສານນີ້ ແລະ ຂໍ້ມູນເຈາະລຶກທີ່ກ່ຽວຂ້ອງອອກທັງໝົດ.",
-        deleteDocument: "ລຶບເອກະສານ",
-        deleteDocumentTitle: "ລຶບເອກະສານນີ້ບໍ?",
-        deleteDocumentDescription:
-          "ການດຳເນີນການນີ້ບໍ່ສາມາດຍົກເລີກໄດ້. ໄຟລ໌ຕົ້ນສະບັບ, ຄຳອະທິບາຍປະກອບ ແລະ ຂໍ້ມູນເຈາະລຶກຈາກ AI ຈະຖືກລຶບອອກ.",
+        dangerZoneDescription: documentExclusionCopy.lo.confirmDescription,
+        deleteDocument: documentExclusionCopy.lo.delete,
+        deleteDocumentTitle: documentExclusionCopy.lo.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.lo.confirmDescription,
         cancel: "ຍົກເລີກ",
-        delete: "ລຶບ",
-        deleting: "ກຳລັງລຶບ...",
+        delete: documentExclusionCopy.lo.delete,
+        deleting: documentExclusionCopy.lo.confirmDeleting,
         aiInsight: "ຂໍ້ມູນເຈາະລຶກຈາກ AI",
         summariesGenerated:
           "ບົດສະຫຼຸບທີ່ສ້າງຂຶ້ນຈາກເນື້ອໃນເອກະສານທີ່ຜ່ານການປະມວນຜົນຢ່າງລະອຽດ.",
@@ -4612,19 +4624,7 @@ export const lo: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "ກູ້ຄືນໄດ້ {count} ໜ້າ",
         },
-        rowActions: {
-          ariaLabel: "ເປີດເມນູຈັດການເອກະສານ",
-          viewDetails: "ເບິ່ງລາຍລະອຽດ",
-          downloadOriginal: "ດາວໂຫຼດຕົ້ນສະບັບ",
-          delete: "ລຶບ",
-          confirmTitle: "ລຶບເອກະສານບໍ?",
-          confirmDescription:
-            "ການດຳເນີນການນີ້ຈະລຶບເອກະສານ ແລະ ຂໍ້ມູນທີ່ກ່ຽວຂ້ອງທັງໝົດອອກຢ່າງຖາວອນ ລວມທັງເຫດການໃນທາມລາຍ, ຕົວບົ່ງຊີ້ທາງຊີວະພາບ, ຂໍ້ມູນເຈາະລຶກຈາກ AI, ຄຳອະທິບາຍປະກອບ ແລະ ບົດສະຫຼຸບທີ່ແຄຊໄວ້. ການດຳເນີນການນີ້ບໍ່ສາມາດຍົກເລີກໄດ້.",
-          confirmCancel: "ຍົກເລີກ",
-          confirmDelete: "ລຶບ",
-          confirmDeleting: "ກຳລັງລຶບ...",
-          toastDeleted: "ເອກະສານຖືກລຶບແລ້ວ.",
-        },
+        rowActions: documentExclusionCopy.lo,
         actions: {
           loadMore: "ໂຫຼດເອກະສານເພີ່ມເຕີມ",
           loadingMore: "ກຳລັງໂຫຼດ...",

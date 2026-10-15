@@ -330,6 +330,11 @@ describe("pro report scheduling", () => {
       userRole: "caregiver_oncologist",
       language: "en",
     });
+    // A later metadata update to the previous artifact cannot hide active work.
+    await context?.db
+      .update(llmJobs)
+      .set({ updatedAt: new Date(Date.now() + 60_000) })
+      .where(eq(llmJobs.id, id));
     const status = await getPatientEducationStatus(patientId);
     expect(status).toMatchObject({
       id: replacement,

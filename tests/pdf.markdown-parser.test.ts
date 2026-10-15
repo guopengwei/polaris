@@ -2,6 +2,17 @@ import { parseMarkdownToBlocks } from "@workers/pdf/utils/markdown-parser";
 import { describe, expect, it } from "vitest";
 
 describe("pdf markdown parser", () => {
+  it("does not duplicate raw Markdown for linked list items", () => {
+    const [block] = parseMarkdownToBlocks(
+      "- Source protocol: [Trial](https://example.org/trial)",
+    );
+    if (block?.type !== "list") throw new Error("Missing list");
+    expect(block.items).toEqual(["Source protocol: Trial"]);
+    expect(block.itemRuns[0]).toContainEqual({
+      text: "Trial",
+      href: "https://example.org/trial",
+    });
+  });
   it("maps headings, links, lists, tables, and code blocks", () => {
     const markdown = [
       "# Report Title",

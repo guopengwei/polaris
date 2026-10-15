@@ -1,0 +1,14 @@
+// Temporary deployment-only barrier; restore the reviewed Worker after migration.
+export default {
+  fetch(request) {
+    if (new URL(request.url).pathname === '/health') {
+      return Response.json({status: 'maintenance', purpose: 'clinical-pipeline-schema-cutover'});
+    }
+    return Response.json({error: 'maintenance', retryable: true}, {
+      status: 503,
+      headers: {'Retry-After': '60', 'Cache-Control': 'no-store'},
+    });
+  },
+  queue(batch) { batch.retryAll({delaySeconds: 60}); },
+  scheduled() {},
+};

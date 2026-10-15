@@ -9,12 +9,13 @@ import type {
   GroundedEvidenceFailureCode,
 } from "@workers/shared/grounded-evidence";
 import type { RouteContext } from "@workers/shared/router";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { analysisArtifactId } from "~/lib/analysis-report/artifact-identity";
 import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
 import {
   buildCommonAnalysisPromptRules,
   buildEvidencePacket,
-  buildVersionedAnalysisKey,
+  CLINICAL_EVIDENCE_CONTRACT,
 } from "~/lib/analysis-report/prompt-contract";
 import type { AnalysisReportVersions } from "~/lib/analysis-report/versioning";
 import { MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS } from "~/lib/clinical/medication-reconciliation";
@@ -127,6 +128,11 @@ export async function loadSecondOpinion(
   questionHash: string,
   language: string,
   versions?: AnalysisReportVersions,
+  eligibility?: {
+    artifactId?: string;
+    requireCurrentEvidence?: boolean;
+    analysisRunId?: string | null;
+  },
 ): Promise<SecondOpinionRow | null> {
   const db = getWorkerDb(context.env, context.executionGuard);
   const resolvedLanguage = normaliseSecondOpinionLanguage(language);
@@ -147,11 +153,25 @@ export async function loadSecondOpinion(
   if (contextHash) {
     filters.push(eq(secondOpinionReports.contextHash, contextHash));
   }
+  if (eligibility?.artifactId)
+    filters.push(eq(secondOpinionReports.id, eligibility.artifactId));
+  if (eligibility?.requireCurrentEvidence) {
+    filters.push(
+      eq(secondOpinionReports.model, SECOND_OPINION_MODEL),
+      eq(secondOpinionReports.status, "completed"),
+      sql`json_extract(CASE WHEN json_valid(${secondOpinionReports.metadata}) THEN ${secondOpinionReports.metadata} ELSE '{}' END, '$.evidenceContract') = ${CLINICAL_EVIDENCE_CONTRACT}`,
+    );
+    filters.push(
+      eligibility.analysisRunId
+        ? eq(secondOpinionReports.analysisRunId, eligibility.analysisRunId)
+        : sql`${secondOpinionReports.analysisRunId} IS NULL`,
+    );
+  }
   const records = await db
     .select()
     .from(secondOpinionReports)
     .where(and(...filters))
-    .orderBy(desc(secondOpinionReports.generatedAt))
+    .orderBy(desc(secondOpinionReports.generatedAt), sql`rowid DESC`)
     .limit(1);
   return records[0] ?? null;
 }
@@ -224,7 +244,7 @@ export async function findAnalysisRun(
     .select()
     .from(guidelineAnalysisRuns)
     .where(whereClause)
-    .orderBy(desc(guidelineAnalysisRuns.generatedAt))
+    .orderBy(desc(guidelineAnalysisRuns.generatedAt), sql`rowid DESC`)
     .limit(1);
   return records[0] ?? null;
 }
@@ -232,6 +252,7 @@ export async function findAnalysisRun(
 export async function upsertSecondOpinion(
   context: SecondOpinionRouteContext,
   input: {
+    executionId?: string;
     patientId: string;
     guidelineId: string;
     contextHash: string;
@@ -270,6 +291,16 @@ export async function upsertSecondOpinion(
       .filter((claim) => claim.topic === "care_team_question")
       .map((claim) => [claim.statement, claim.sourceRefs]),
   );
+  const evidenceRefsFor = (statement: string) => [
+    ...new Set(
+      (payload.evidenceBindings ?? [])
+        .filter(
+          (binding) =>
+            binding.statement === statement && binding.quote === statement,
+        )
+        .map((binding) => binding.sourceRef),
+    ),
+  ];
   const reportManifest =
     versions.schemaVersion === 2
       ? await buildAnalysisReportManifestV2({
@@ -289,7 +320,7 @@ export async function upsertSecondOpinion(
                 payload.assessmentStatus === "assessed"
                   ? ("moderate" as const)
                   : ("low" as const),
-              evidenceRefs: ["patient:1", "guideline:1"],
+              evidenceRefs: evidenceRefsFor(statement),
             })),
             ...(input.grounding?.claims ?? []).map((claim) => ({
               statement: claim.statement,
@@ -297,29 +328,31 @@ export async function upsertSecondOpinion(
               certainty: "moderate" as const,
               evidenceRefs: claim.sourceRefs,
             })),
-          ].slice(0, 50),
+          ]
+            .filter((finding) => finding.evidenceRefs.length > 0)
+            .slice(0, 50),
           dataGaps: payload.gapsIdentified.map((gap) => ({
             title: gap.gap,
             details: gap.impact,
             priority: "high" as const,
-            evidenceRefs: ["patient:1", "guideline:1"],
+            evidenceRefs: evidenceRefsFor(gap.gap),
           })),
           discussionItems: [
             ...input.questions.map((question) => ({
               question,
               priority: "high" as const,
-              evidenceRefs: ["patient:1", "guideline:1"],
+              evidenceRefs: [],
             })),
             ...payload.questionsForOncologist.map((question) => ({
               question: question.question,
               priority: "standard" as const,
-              evidenceRefs: groundedQuestionRefs.get(question.question) ?? [
-                "patient:1",
-                "guideline:1",
-              ],
+              evidenceRefs:
+                groundedQuestionRefs.get(question.question) ??
+                evidenceRefsFor(question.question),
             })),
           ],
           limitations: [
+            "Only exact source-bound statements have source attribution. Unbound model interpretations are not verified findings.",
             "This discussion aid is not a diagnosis, prescription, dosing instruction, or substitute for clinician review.",
             "Conclusions are limited to the governed patient snapshot and current authorized guideline analysis supplied at generation time.",
           ],
@@ -334,7 +367,14 @@ export async function upsertSecondOpinion(
             {
               id: "guideline:1",
               type: "guideline",
-              title: "Current authorized guideline analysis",
+              title: "Authorized guideline excerpt",
+              date: null,
+              freshness: "current",
+            },
+            {
+              id: "guideline:analysis",
+              type: "guideline",
+              title: "Prior machine-generated guideline analysis",
               date: null,
               freshness: "current",
             },
@@ -349,8 +389,12 @@ export async function upsertSecondOpinion(
           ],
         })
       : null;
+  const artifactId = analysisArtifactId(
+    "second_opinion",
+    input.executionId ?? context.executionGuard?.jobId,
+  );
   const record = {
-    id: crypto.randomUUID(),
+    id: artifactId,
     analysisRunId: input.analysisRunId ?? null,
     patientId: input.patientId,
     guidelineId: input.guidelineId,
@@ -358,17 +402,7 @@ export async function upsertSecondOpinion(
     questionHash: input.questionHash,
     language,
     ...versions,
-    generationKey:
-      versions.schemaVersion === 2
-        ? buildVersionedAnalysisKey({
-            engine: "second_opinion",
-            ...versions,
-            inputHash: input.contextHash,
-            language,
-            audience: "patient",
-            dependencyKey: `${input.analysisRunId ?? "guideline"}:${input.questionHash}`,
-          })
-        : null,
+    generationKey: artifactId,
     reportManifest: reportManifest ? JSON.stringify(reportManifest) : null,
     questions:
       input.questions.length > 0 ? JSON.stringify(input.questions) : null,
@@ -377,32 +411,28 @@ export async function upsertSecondOpinion(
     currentStage,
     model: SECOND_OPINION_MODEL,
     latencyMs: input.latencyMs,
-    metadata:
-      input.analysisRunId || input.grounding
-        ? JSON.stringify({
-            ...(input.analysisRunId
-              ? { fromAnalysisId: input.analysisRunId }
-              : {}),
-            ...(input.grounding
-              ? {
-                  groundingStatus: input.grounding.status,
-                  failureCode: input.grounding.failureCode,
-                  groundedEvidenceBundle: input.grounding.bundle,
-                  sourceDirectory:
-                    input.grounding.bundle?.sources.map((source) => ({
-                      id: source.id,
-                      title: source.title,
-                      url: source.url,
-                    })) ?? [],
-                  claimReferences:
-                    input.grounding.claims?.map((claim) => ({
-                      claimId: claim.id,
-                      sourceRefs: claim.sourceRefs,
-                    })) ?? [],
-                }
-              : {}),
-          })
-        : null,
+    metadata: JSON.stringify({
+      evidenceContract: CLINICAL_EVIDENCE_CONTRACT,
+      ...(input.analysisRunId ? { fromAnalysisId: input.analysisRunId } : {}),
+      ...(input.grounding
+        ? {
+            groundingStatus: input.grounding.status,
+            failureCode: input.grounding.failureCode,
+            groundedEvidenceBundle: input.grounding.bundle,
+            sourceDirectory:
+              input.grounding.bundle?.sources.map((source) => ({
+                id: source.id,
+                title: source.title,
+                url: source.url,
+              })) ?? [],
+            claimReferences:
+              input.grounding.claims?.map((claim) => ({
+                claimId: claim.id,
+                sourceRefs: claim.sourceRefs,
+              })) ?? [],
+          }
+        : {}),
+    }),
     generatedAt: now,
     createdAt: now,
     updatedAt: now,
@@ -412,43 +442,16 @@ export async function upsertSecondOpinion(
     .insert(secondOpinionReports)
     .values(record)
     .onConflictDoUpdate({
-      target: [
-        secondOpinionReports.patientId,
-        secondOpinionReports.guidelineId,
-        secondOpinionReports.contextHash,
-        secondOpinionReports.questionHash,
-        secondOpinionReports.language,
-        secondOpinionReports.promptVersion,
-        secondOpinionReports.schemaVersion,
-      ],
-      set: {
-        analysisRunId: record.analysisRunId,
-        questions: record.questions,
-        report: record.report,
-        status: record.status,
-        currentStage: record.currentStage,
-        model: record.model,
-        latencyMs: record.latencyMs,
-        metadata: record.metadata,
-        generatedAt: record.generatedAt,
-        updatedAt: record.updatedAt,
-        language: record.language,
-        generationKey: record.generationKey,
-        reportManifest: record.reportManifest,
-      },
+      target: secondOpinionReports.id,
+      set: record,
+      setWhere: sql`${secondOpinionReports.status} <> 'completed'`,
     });
 
   logger.info("Second opinion stored", { latencyMs: input.latencyMs });
 
-  const stored = await loadSecondOpinion(
-    context,
-    input.patientId,
-    input.guidelineId,
-    input.contextHash,
-    input.questionHash,
-    language,
-    versions,
-  );
+  const stored = await db.query.secondOpinionReports.findFirst({
+    where: eq(secondOpinionReports.id, artifactId),
+  });
   if (!stored) {
     throw new Error("Failed to load second opinion after upsert");
   }
@@ -494,16 +497,27 @@ export async function performSecondOpinion(
           {
             type: "patient",
             safeTitle: "Governed patient snapshot",
-            content: `${patientSummary}\n\n${analysisJson}`,
+            content: patientSummary,
           },
           {
+            id: "guideline:analysis",
+            type: "guideline",
+            safeTitle:
+              "Prior machine-generated guideline analysis (not patient facts)",
+            content: analysisJson,
+          },
+          {
+            id: "guideline:1",
             type: "guideline",
             safeTitle: "Current authorized guideline evidence",
             content: guidelineContent ?? "No guideline excerpt supplied.",
           },
         ],
-      }).text
+      })
     : null;
+  if (evidencePacket?.truncated) {
+    throw new SecondOpinionOutputValidationError("incomplete_response");
+  }
   const enhancedPromptRules = useEnhancedPrompt
     ? `${buildCommonAnalysisPromptRules({
         engine: "second_opinion",
@@ -511,7 +525,7 @@ export async function performSecondOpinion(
         languageName: getLanguageName(language ?? "en"),
         promptVersion: options?.promptVersion ?? 2,
         schemaVersion: 2,
-      })}\n\n# SOURCE-TAGGED EVIDENCE PACKET\n${evidencePacket}\n`
+      })}\n\n# SOURCE-TAGGED EVIDENCE PACKET\n${evidencePacket?.text}\n`
     : "";
   const prompt = `${enhancedPromptRules}${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
 You are an AI evidence-synthesis assistant, not a clinician and not a substitute for the treating team. Do not claim professional credentials, a clinician-patient relationship, or clinical experience. Your task is to prepare a cautious discussion aid that:
@@ -835,6 +849,7 @@ Respond ONLY in valid JSON format with this EXACT structure:
 9. **Match the UI**: The JSON you output is rendered directly for patients. Follow the structure precisely so every section (Executive Summary, Diagnostic Review, Treatment Options, Critical Issues, Action Plan, Candid Assessment) has the data it needs.
 10. **Self-Check Before Finalizing**: Re-read your response to confirm all required keys and arrays exist, unsupported claims are absent, and uncertainty is explicit.
 
+Optional evidenceBindings contain {statement, sourceRef, quote}. Bind only a statement identical to an exact supplied quote, with sourceRef patient:1, guideline:1, or guideline:analysis. Inferences and discussion questions without exact source wording receive no source attribution.
 Generate your second opinion now, following the 5-step reasoning framework above.`;
 
   const response = await client.google.models.generateContent({
@@ -844,7 +859,6 @@ Generate your second opinion now, following the 5-step reasoning framework above
       maxOutputTokens: 65536,
       responseMimeType: "application/json",
       responseJsonSchema: SECOND_OPINION_RESPONSE_JSON_SCHEMA,
-      tools: [{ googleSearch: {} }],
       thinkingConfig: {
         thinkingLevel: ThinkingLevel.MEDIUM,
       },
@@ -868,12 +882,24 @@ Generate your second opinion now, following the 5-step reasoning framework above
       classifySecondOpinionPayloadFailure(parsed),
     );
   }
+  const suppliedSources: Record<string, string> = {
+    "patient:1": patientSummary,
+    "guideline:1": guidelineContent ?? "",
+    "guideline:analysis": analysisJson,
+  };
+  normalized.evidenceBindings = (normalized.evidenceBindings ?? []).filter(
+    (binding) =>
+      binding.quote.trim().length > 0 &&
+      binding.statement === binding.quote &&
+      suppliedSources[binding.sourceRef]?.includes(binding.quote),
+  );
   return normalized;
 }
 
 export async function updateSecondOpinionStage(
   context: SecondOpinionRouteContext,
   input: {
+    executionId?: string;
     patientId: string;
     guidelineId: string;
     contextHash: string;
@@ -887,69 +913,25 @@ export async function updateSecondOpinionStage(
     versions?: AnalysisReportVersions;
   },
 ): Promise<void> {
+  const executionId = input.executionId ?? context.executionGuard?.jobId;
+  if (!executionId) return;
   const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
-  const language = normaliseSecondOpinionLanguage(input.language);
-  const languageCandidates = buildSecondOpinionLanguageCandidates(language);
-  const versions = input.versions;
-
-  // Find existing second opinion report
-  const existing = await db
-    .select()
-    .from(secondOpinionReports)
-    .where(
-      and(
-        eq(secondOpinionReports.patientId, input.patientId),
-        eq(secondOpinionReports.guidelineId, input.guidelineId),
-        eq(secondOpinionReports.contextHash, input.contextHash),
-        eq(secondOpinionReports.questionHash, input.questionHash),
-        inArray(secondOpinionReports.language, languageCandidates),
-        ...(versions
-          ? [
-              eq(secondOpinionReports.promptVersion, versions.promptVersion),
-              eq(secondOpinionReports.schemaVersion, versions.schemaVersion),
-            ]
-          : []),
-      ),
-    )
-    .limit(1);
-
-  if (existing[0]) {
-    // Update existing record
-    const nextStatus =
-      existing[0].status === "failed" ? ("pending" as const) : undefined;
-    await db
-      .update(secondOpinionReports)
-      .set({
-        currentStage: input.currentStage,
-        ...(nextStatus ? { status: nextStatus } : {}),
-        updatedAt: now,
-      })
-      .where(eq(secondOpinionReports.id, existing[0].id));
-  } else {
-    await db.insert(secondOpinionReports).values({
-      id: crypto.randomUUID(),
+  const id = analysisArtifactId("second_opinion", executionId);
+  await db
+    .insert(secondOpinionReports)
+    .values({
+      id,
+      generationKey: id,
       analysisRunId: null,
       patientId: input.patientId,
       guidelineId: input.guidelineId,
       contextHash: input.contextHash,
       questionHash: input.questionHash,
-      language,
-      ...(versions ?? { promptVersion: 1, schemaVersion: 1 }),
-      generationKey:
-        versions?.schemaVersion === 2
-          ? buildVersionedAnalysisKey({
-              engine: "second_opinion",
-              ...versions,
-              inputHash: input.contextHash,
-              language,
-              audience: "patient",
-              dependencyKey: input.questionHash,
-            })
-          : null,
+      language: normaliseSecondOpinionLanguage(input.language),
+      ...(input.versions ?? { promptVersion: 1, schemaVersion: 1 }),
       questions: null,
-      // NOT NULL column — store JSON-encoded null so safeParseJson returns null
-      report: JSON.stringify(null),
+      report: "null",
       status: "pending",
       currentStage: input.currentStage,
       model: SECOND_OPINION_MODEL,
@@ -958,6 +940,14 @@ export async function updateSecondOpinionStage(
       generatedAt: now,
       createdAt: now,
       updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: secondOpinionReports.id,
+      set: {
+        currentStage: input.currentStage,
+        status: "pending",
+        updatedAt: now,
+      },
+      setWhere: sql`${secondOpinionReports.status} <> 'completed'`,
     });
-  }
 }

@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { idAccountErrors, idAttention, idUserNav } from "../workspace-copy/id";
@@ -511,6 +512,20 @@ export const id: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning:
+        "DRAF AI BELUM DIVERIFIKASI — PERLU TINJAUAN KLINISI.",
+      interpretation: {
+        urgent: "Mendesak",
+        high: "Tinggi",
+        standard: "Standar",
+        low: "Rendah",
+        moderate: "Sedang",
+        unknown: "Tidak diketahui",
+        assessed: "Dinilai",
+        partial: "Dinilai sebagian",
+        insufficient_evidence: "Bukti tidak memadai",
+        not_assessed: "Belum dinilai",
+      },
       simpleView: "Tampilan sederhana",
       clinicalView: "Detail klinis",
       overview: "Ringkasan",
@@ -4537,7 +4552,7 @@ export const id: TranslationDictionary = {
           onlyPatientsCanManageDocuments:
             "Hanya pasien yang dapat mengelola dokumen.",
           documentDetailsUpdated: "Detail dokumen diperbarui.",
-          documentRemoved: "Dokumen dihapus.",
+          documentRemoved: documentExclusionCopy.id.toastDeleted,
           onlyPatientsCanEditDocuments:
             "Hanya pasien yang dapat mengedit dokumen.",
           markdownContentRequired: "Konten Markdown wajib diisi.",
@@ -4650,15 +4665,13 @@ export const id: TranslationDictionary = {
           "Prioritas tinggi memindahkan dokumen ke jalur cepat.",
         updating: "Memperbarui…",
         dangerZone: "Zona Bahaya",
-        dangerZoneDescription:
-          "Menghapus akan menghilangkan dokumen ini beserta wawasannya secara permanen.",
-        deleteDocument: "Hapus Dokumen",
-        deleteDocumentTitle: "Hapus dokumen ini?",
-        deleteDocumentDescription:
-          "Tindakan ini tidak dapat dibatalkan. Berkas asli, anotasi, dan wawasan AI akan dihapus selamanya.",
+        dangerZoneDescription: documentExclusionCopy.id.confirmDescription,
+        deleteDocument: documentExclusionCopy.id.delete,
+        deleteDocumentTitle: documentExclusionCopy.id.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.id.confirmDescription,
         cancel: "Batal",
-        delete: "Hapus",
-        deleting: "Menghapus…",
+        delete: documentExclusionCopy.id.delete,
+        deleting: documentExclusionCopy.id.confirmDeleting,
         aiInsight: "Wawasan AI",
         summariesGenerated:
           "Ringkasan dihasilkan dari konten dokumen yang diperkaya.",
@@ -4729,19 +4742,7 @@ export const id: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "{count} halaman dipulihkan",
         },
-        rowActions: {
-          ariaLabel: "Buka tindakan dokumen",
-          viewDetails: "Lihat Detail",
-          downloadOriginal: "Unduh Asli",
-          delete: "Hapus",
-          confirmTitle: "Hapus dokumen?",
-          confirmDescription:
-            "Tindakan ini akan menghapus dokumen dan semua data terkait secara permanen, termasuk peristiwa linimasa, biomarker, wawasan AI, anotasi, dan ringkasan tersimpan. Tindakan ini tidak dapat dibatalkan.",
-          confirmCancel: "Batal",
-          confirmDelete: "Hapus",
-          confirmDeleting: "Menghapus…",
-          toastDeleted: "Dokumen telah dihapus.",
-        },
+        rowActions: documentExclusionCopy.id,
         actions: {
           loadMore: "Muat lebih banyak dokumen",
           loadingMore: "Memuat…",

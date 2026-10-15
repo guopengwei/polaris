@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { zhAccountErrors, zhAttention, zhUserNav } from "../workspace-copy/zh";
@@ -497,6 +498,19 @@ export const zh: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning: "未经核实的人工智能草稿 — 须由临床医生审核。",
+      interpretation: {
+        urgent: "紧急",
+        high: "高",
+        standard: "常规",
+        low: "低",
+        moderate: "中等",
+        unknown: "未知",
+        assessed: "已评估",
+        partial: "部分评估",
+        insufficient_evidence: "证据不足",
+        not_assessed: "未评估",
+      },
       simpleView: "简明视图",
       clinicalView: "临床详情",
       overview: "概览",
@@ -4337,7 +4351,7 @@ export const zh: TranslationDictionary = {
           requestFailed: "请求失败，请重试。",
           onlyPatientsCanManageDocuments: "仅患者可以管理文档。",
           documentDetailsUpdated: "文档详情已更新。",
-          documentRemoved: "文档已移除。",
+          documentRemoved: documentExclusionCopy.zh.toastDeleted,
           onlyPatientsCanEditDocuments: "仅患者可以编辑文档。",
           markdownContentRequired: "需要提供 Markdown 内容。",
           documentMarkdownUpdated: "文档 Markdown 已更新。",
@@ -4439,14 +4453,13 @@ export const zh: TranslationDictionary = {
         highPriorityDescription: "高优先级文档将进入快速处理队列。",
         updating: "正在更新…",
         dangerZone: "危险区域",
-        dangerZoneDescription: "删除操作将移除此文档及相关洞察。",
-        deleteDocument: "删除文档",
-        deleteDocumentTitle: "确认删除此文档？",
-        deleteDocumentDescription:
-          "此操作无法撤销。原始文件、注释和 AI 洞察都将永久删除。",
+        dangerZoneDescription: documentExclusionCopy.zh.confirmDescription,
+        deleteDocument: documentExclusionCopy.zh.delete,
+        deleteDocumentTitle: documentExclusionCopy.zh.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.zh.confirmDescription,
         cancel: "取消",
-        delete: "删除",
-        deleting: "正在删除…",
+        delete: documentExclusionCopy.zh.delete,
+        deleting: documentExclusionCopy.zh.confirmDeleting,
         aiInsight: "AI 洞察",
         summariesGenerated: "基于文档内容生成的摘要。",
         notProcessed: "AI助手尚未处理此文档。",
@@ -4515,19 +4528,7 @@ export const zh: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "已恢复 {count} 页",
         },
-        rowActions: {
-          ariaLabel: "打开文档操作菜单",
-          viewDetails: "查看详情",
-          downloadOriginal: "下载原始文档",
-          delete: "删除",
-          confirmTitle: "确认删除此文档？",
-          confirmDescription:
-            "这将永久删除此文档及所有关联数据，包括时间线事件、生物标志物、AI 洞察、注释以及缓存的摘要。此操作无法撤销。",
-          confirmCancel: "取消",
-          confirmDelete: "删除",
-          confirmDeleting: "正在删除…",
-          toastDeleted: "文档已删除。",
-        },
+        rowActions: documentExclusionCopy.zh,
         actions: {
           loadMore: "加载更多文档",
           loadingMore: "加载中…",

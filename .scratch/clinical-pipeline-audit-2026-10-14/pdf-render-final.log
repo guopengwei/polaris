@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/clinical-pipeline/pdf-rendering.test.ts (21 tests) 575ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  17:58:11
+   Duration  2.00s (transform 1.01s, setup 0ms, import 1.35s, tests 575ms, environment 0ms)

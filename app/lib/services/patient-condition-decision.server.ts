@@ -2,7 +2,12 @@ import { and, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
-import { documents, patientConditionDecisions } from "~/lib/database/schema";
+import {
+  documentInsights,
+  documentProcessingJobs,
+  documents,
+  patientConditionDecisions,
+} from "~/lib/database/schema";
 import type { PatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 export async function getPatientConditionDecision(
   db: DrizzleD1Database<typeof schema>,
@@ -15,16 +20,30 @@ export async function getPatientConditionDecision(
     .where(eq(patientConditionDecisions.patientId, patientId))
     .orderBy(sql`${patientConditionDecisions}.rowid DESC`)
     .limit(1);
-  if (
-    !includeExcluded &&
-    decision?.sourceDocumentId &&
-    decision.provenance === "record"
-  ) {
+  if (!includeExcluded && decision?.provenance === "record") {
+    if (!decision.sourceDocumentId || !decision.sourceJobId) return undefined;
     const document = await db.query.documents.findFirst({
-      where: eq(documents.id, decision.sourceDocumentId),
+      where: and(
+        eq(documents.id, decision.sourceDocumentId),
+        eq(documents.patientId, patientId),
+      ),
       columns: { status: true },
     });
-    if (!document || document.status === "archived") return undefined;
+    if (!document || document.status !== "ready") return undefined;
+    const latestJob = await db.query.documentProcessingJobs.findFirst({
+      where: eq(documentProcessingJobs.documentId, decision.sourceDocumentId),
+      orderBy: (job, { desc }) => [desc(job.queuedAt), sql`rowid DESC`],
+      columns: { id: true },
+    });
+    if (latestJob?.id !== decision.sourceJobId) return undefined;
+    const source = await db.query.documentInsights.findFirst({
+      where: and(
+        eq(documentInsights.jobId, decision.sourceJobId),
+        eq(documentInsights.documentId, decision.sourceDocumentId),
+      ),
+      columns: { jobId: true },
+    });
+    if (!source) return undefined;
   }
   return decision;
 }

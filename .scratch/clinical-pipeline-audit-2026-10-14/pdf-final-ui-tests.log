@@ -1,0 +1,170 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ❯ tests/caregiver-guidelines-content.test.tsx (8 tests | 1 failed) 1383ms
+     ✓ shows a forced re-run analysis action even for view-only access 49ms
+     ✓ shows a terminal failure instead of presenting an empty artifact as generated  311ms
+     ✓ does not let an older failed job hide a later completed report 2ms
+     ✓ revalidates on the first active polling signature 1ms
+   ✓ only requires manual selection for an uncertain result (unavailable) 7ms
+   ✓ only requires manual selection for an uncertain result (pending) 3ms
+   ✓ only requires manual selection for an uncertain result (review_required) 3ms
+   × keeps the support shell as the only h1 after the deferred report resolves 1006ms
+ ✓ tests/analysis-report-workspace.test.tsx (16 tests) 1331ms
+     ✓ uses translated safety and interpretation labels for es  1072ms
+ ✓ tests/clinical-pipeline/pdf-recovery-history.test.ts (9 tests) 526ms
+ ✓ tests/clinical-pipeline/pdf-rendering.test.ts (20 tests) 484ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/caregiver-guidelines-content.test.tsx > keeps the support shell as the only h1 after the deferred report resolves
+TestingLibraryElementError: Unable to find role="heading" and name "Caregiver support brief"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mPatient workspace[0m
+    [36m</h1>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-4"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-wrap items-start justify-between gap-4 print:hidden"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-semibold text-lg leading-tight"[39m
+          [36m>[39m
+            [0mCaregiver support brief[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-muted-foreground text-sm"[39m
+          [36m>[39m
+            [0mGenerated in 0 seconds[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-end gap-3 print:hidden"[39m
+        [36m>[39m
+          [36m<form[39m
+            [33mmethod[39m=[32m"post"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"intent"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"run-analysis"[39m
+            [36m/>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"guidelineId"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"test-guideline"[39m
+            [36m/>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"force"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"1"[39m
+            [36m/>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium text-sm outline-none transition-[color,box-shadow,transform,opacity] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 active:scale-[0.98] active:opacity-95 border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground h-11 rounded-md px-3 has-[>svg]:px-2.5 md:h-8"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0m🔄 Re-run Analysis[0m
+            [36m</button>[39m
+          [36m</form>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"text-muted-foreground"[39m
+      [36m>[39m
+        [0mNo comprehensive report data available.[0m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mPatient workspace[0m
+    [36m</h1>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-4"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-wrap items-start justify-between gap-4 print:hidden"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-semibold text-lg leading-tight"[39m
+          [36m>[39m
+            [0mCaregiver support brief[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-muted-foreground text-sm"[39m
+          [36m>[39m
+            [0mGenerated in 0 seconds[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-end gap-3 print:hidden"[39m
+        [36m>[39m
+          [36m<form[39m
+            [33mmethod[39m=[32m"post"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"intent"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"run-analysis"[39m
+            [36m/>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"guidelineId"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"test-guideline"[39m
+            [36m/>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"force"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"1"[39m
+            [36m/>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium text-sm outline-none transition-[color,box-shadow,transform,opacity] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 active:scale-[0.98] active:opacity-95 border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground h-11 rounded-md px-3 has-[>svg]:px-2.5 md:h-8"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0m🔄 Re-run Analysis[0m
+            [36m</button>[39m
+          [36m</form>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"text-muted-foreground"[39m
+      [36m>[39m
+        [0mNo comprehensive report data available.[0m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/caregiver-guidelines-content.test.tsx:450:18
+    448|   );
+    449|   expect(
+    450|     await screen.findByRole("heading", {
+       |                  ^
+    451|       level: 2,
+    452|       name: en.supportWorkspace.guidelines.caregiverReport.summaryTitl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 52 passed (53)
+   Start at  17:47:30
+   Duration  6.93s (transform 2.12s, setup 0ms, import 2.24s, tests 3.72s, environment 729ms)

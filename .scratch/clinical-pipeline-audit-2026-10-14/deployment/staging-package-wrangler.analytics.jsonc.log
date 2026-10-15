@@ -1,0 +1,38 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 57.52 KiB / gzip: 11.58 KiB
+Your Worker has access to the following bindings:
+Binding                                                                             Resource
+env.METRICS (polaris-staging-metrics)                                               Analytics Engine Dataset
+env.ENVIRONMENT ("staging")                                                         Environment Variable
+env.ANALYTICS_ACCOUNT_ID ("e088ff4cfbabbcf4f331f420b459d417")                       Environment Variable
+env.ANALYTICS_SMOKE_ENABLED ("true")                                                Environment Variable
+env.ANALYTICS_SMOKE_WINDOW_HOURS ("6")                                              Environment Variable
+env.ANALYTICS_SMOKE_ALERT_ON_EMPTY ("true")                                         Environment Variable
+env.COST_RATE_GEMINI_PER_1K_TOKENS ("0.002")                                        Environment Variable
+env.COST_RATE_WORKER_PER_MILLION_REQUESTS ("0.15")                                  Environment Variable
+env.COST_RATE_D1_PER_MILLION_QUERIES ("1.00")                                       Environment Variable
+env.COST_RATE_R2_PER_MILLION_OPERATIONS ("0.36")                                    Environment Variable
+env.COST_ALERT_THRESHOLD_USD ("100")                                                Environment Variable
+env.COST_WINDOW_HOURS ("24")                                                        Environment Variable
+env.DOC_FAILURE_ALERT_THRESHOLD ("0.15")                                            Environment Variable
+env.DOC_FAILURE_ALERT_WINDOW_HOURS ("24")                                           Environment Variable
+env.QUEUE_FAILURE_ALERT_THRESHOLD ("0.2")                                           Environment Variable
+env.QUEUE_FAILURE_ALERT_WINDOW_HOURS ("6")                                          Environment Variable
+env.QUEUE_FAILURE_MIN_EVENTS ("10")                                                 Environment Variable
+env.QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD ("4")                                       Environment Variable
+env.QUEUE_RELIABILITY_MAX_GROUPS ("200")                                            Environment Variable
+env.STREAMING_ALERT_MAX_BYTES ("104857600")                                         Environment Variable
+env.STREAMING_ALERT_MAX_DURATION_MS ("600000")                                      Environment Variable
+env.EMAIL_SENDER_NAME ("Polaris Health")                                            Environment Variable
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                               Environment Variable
+
+--dry-run: exiting now.
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.analytics.jsonc configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".

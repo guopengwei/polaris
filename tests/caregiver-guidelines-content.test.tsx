@@ -1,7 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CaregiverGuidelinesContent } from "~/components/guideline/CaregiverGuidelinesContent";
+import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
+import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
 import type {
@@ -393,3 +396,81 @@ it.each(["unavailable", "pending", "review_required"] as const)(
     }
   },
 );
+
+it("keeps the support shell as the only h1 after the deferred report resolves", async () => {
+  const manifest = await buildAnalysisReportManifestV2({
+    engine: "guideline",
+    audience: "caregiver",
+    language: "en",
+    generatedAt: new Date(),
+    inputSnapshotIdentity: "heading-fixture",
+    assessmentStatus: "partial",
+    bottomLine: "Review the supplied evidence.",
+    keyFindings: [],
+    limitations: ["Synthetic review."],
+    sources: [
+      {
+        id: "patient:snapshot",
+        type: "patient",
+        title: "Synthetic snapshot",
+        freshness: "current",
+      },
+    ],
+  });
+  render(
+    <MemoryRouter>
+      <h1>Patient workspace</h1>
+      <I18nProvider dictionary={en} language="en">
+        <CaregiverGuidelinesContent
+          patientId="patient-1"
+          patientAiLanguage="en"
+          supportAiLanguage="en"
+          selectedGuidelineId="test-guideline"
+          selectedGuidelineReference={null}
+          jobs={[]}
+          canManage={false}
+          guidelineSummaries={[]}
+          analysisReportV2Enabled
+          currentAnalysis={{
+            id: "heading-report",
+            guidelineId: "test-guideline",
+            contextHash: "heading-fixture",
+            language: "en",
+            pdfKey: null,
+            comprehensiveReport: normalizeGuidelineAnalysisPayload({
+              diagnosis: {},
+              treatmentStrategy: {
+                decisionTree: [],
+                visualTimeline: [],
+                clinicalTrialKeywords: [],
+              },
+              toxicityManagement: {
+                sideEffectMatrix: [],
+                prehabilitationPlan: [],
+              },
+              holisticCare: {},
+              questionsForDoctor: [],
+              overallAssessment: "not_assessed",
+              executiveSummary: "Review supplied evidence.",
+            }),
+            executiveSummary: null,
+            overallAssessment: null,
+            complianceScore: null,
+            status: "completed",
+            currentStage: "completed",
+            promptVersion: 2,
+            schemaVersion: 2,
+            reportManifest: manifest,
+            audience: "caregiver",
+            generatedAt: new Date().toISOString(),
+          }}
+        />
+      </I18nProvider>
+    </MemoryRouter>,
+  );
+  const workspace = await screen.findByTestId("analysis-report-workspace");
+  expect(workspace.querySelector("header h2")?.textContent).toBe(
+    en.supportWorkspace.guidelines.caregiverReport.summaryTitle,
+  );
+  expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+});

@@ -51,6 +51,7 @@ it("shows review instead of processing when every remaining analysis is review-b
       createdAt: now,
     });
     await context.db.insert(caseRefreshes).values({
+      initializedRevision: 1,
       id: "debug-refresh",
       patientId: "debug-patient",
       trigger: "user_request",

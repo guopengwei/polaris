@@ -3,19 +3,16 @@ import {
   createDocumentQueueMessage,
   enqueueDocumentMessage,
 } from "@workers/shared/queues";
-import { and, eq, isNull, like, notInArray, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { isValidDateString } from "~/lib/clinical/date-utils";
 import { CREDITS_PER_DOCUMENT_UPLOAD } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
 import {
-  biomarkerResults,
   documentAuditEntries,
   documentProcessingJobs,
   documents,
   documentUploadAttempts,
   jobPaymentRecords,
-  patientContextSnapshots,
-  timelineEvents,
 } from "~/lib/database/schema";
 import { computeSha256Hex } from "~/lib/documents/chunking";
 import {
@@ -27,12 +24,6 @@ import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
-import {
-  ArtifactDeletionPendingError,
-  commitDocumentArtifactDeletion,
-  prepareDocumentArtifactDeletion,
-  processArtifactDeletionJob,
-} from "~/lib/services/artifact-deletion.server";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import {
   checkPaymentEligibility,
@@ -42,8 +33,6 @@ import {
 } from "~/lib/services/payment-gate.server";
 import { reportError, reportWarning } from "~/lib/utils/error-reporting.server";
 import { logger } from "~/lib/utils/logger.server";
-import { reviewerAuthority } from "./patient-action-commands.server";
-import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
 
 const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 
@@ -658,7 +647,9 @@ export async function updatePatientDocumentMetadata({
   const changeSummary = [
     titleChanged ? `title -> ${normalizedTitle ?? "untitled"}` : null,
     typeChanged ? `type -> ${normalizedType ?? "unspecified"}` : null,
-    dateChanged ? `documentDate -> ${normalizedDate ?? "unset"}` : null,
+    dateChanged
+      ? `documentDate ${existingRecord.documentDate ?? "unset"} -> ${normalizedDate ?? "unset"}`
+      : null,
     dateProvenanceConfirmed ? "documentDate provenance -> manual/high" : null,
   ]
     .filter(Boolean)
@@ -673,71 +664,9 @@ export async function updatePatientDocumentMetadata({
     createdAt: now,
   });
 
-  const preservedRowDateSources = ["entry_date", "title_date"];
+  // Document metadata is not a fact-level date confirmation. Source-supported
+  // and individually confirmed row dates retain their own provenance/history.
   const updatedRows = await documentUpdateQuery;
-  if (dateMetadataChanged) {
-    const authority = reviewerAuthority(
-      await resolvePatientWorkspaceAccessForActor(actorId, patientId),
-    );
-    if (typeof normalizedDate === "string") {
-      await db
-        .update(timelineEvents)
-        .set({
-          eventDate: normalizedDate,
-          eventDateSource: "manual",
-          eventDateConfidence: "high",
-          eventDateNote: null,
-          metadata: sql`json_set(CASE WHEN json_valid(${timelineEvents.metadata}) THEN ${timelineEvents.metadata} ELSE '{}' END, '$.reviewerAuthority', ${authority}, '$.confirmedBy', ${actorId})`,
-          updatedAt: now,
-        })
-        .where(eq(timelineEvents.documentId, documentId));
-      await db
-        .update(biomarkerResults)
-        .set({
-          observedAt: normalizedDate,
-          observedAtSource: "manual",
-          observedAtConfidence: "high",
-          observedAtNote: null,
-          reviewerAuthority: authority,
-          updatedAt: now,
-        })
-        .where(eq(biomarkerResults.documentId, documentId));
-    } else {
-      await db
-        .update(timelineEvents)
-        .set({
-          eventDateSource: "legacy_unknown",
-          eventDateConfidence: "unknown",
-          eventDateNote: null,
-          metadata: sql`json_set(CASE WHEN json_valid(${timelineEvents.metadata}) THEN ${timelineEvents.metadata} ELSE '{}' END, '$.reviewerAuthority', ${authority}, '$.confirmedBy', ${actorId})`,
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(timelineEvents.documentId, documentId),
-            notInArray(timelineEvents.eventDateSource, preservedRowDateSources),
-          ),
-        );
-      await db
-        .update(biomarkerResults)
-        .set({
-          observedAtSource: "legacy_unknown",
-          observedAtConfidence: "unknown",
-          observedAtNote: null,
-          reviewerAuthority: authority,
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(biomarkerResults.documentId, documentId),
-            notInArray(
-              biomarkerResults.observedAtSource,
-              preservedRowDateSources,
-            ),
-          ),
-        );
-    }
-  }
   await auditInsertQuery;
 
   const updatedRecord = updatedRows.at(0);
@@ -773,7 +702,6 @@ export type DeletePatientDocumentOptions = {
 export async function deletePatientDocument({
   patientId,
   documentId,
-  env,
   uiLanguage,
 }: DeletePatientDocumentOptions) {
   const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
@@ -789,39 +717,25 @@ export async function deletePatientDocument({
     throw new DocumentStorageError(messages.documentNotFound, 404);
   }
 
-  const deletionJobId = await prepareDocumentArtifactDeletion(db, documentId);
-
-  // Delete patient context snapshots that reference this document
-  // The documentIds field is a JSON array stored as text, so we use LIKE to match
+  // Clinical sources are retained for immutable snapshots and report lineage.
+  // Physical erasure is a separate graph-aware account retention workflow.
   await db
-    .delete(patientContextSnapshots)
+    .update(documents)
+    .set({
+      status: "archived",
+      archivedAt: new Date(),
+      statusVersion: sql`${documents.statusVersion} + 1`,
+      updatedAt: new Date(),
+    })
     .where(
       and(
-        eq(patientContextSnapshots.patientId, patientId),
-        like(patientContextSnapshots.documentIds, `%"${documentId}"%`),
+        eq(documents.id, documentId),
+        eq(documents.patientId, patientId),
+        sql`${documents.status} <> 'archived'`,
       ),
     );
-
-  await commitDocumentArtifactDeletion(db, {
-    jobId: deletionJobId,
-    documentId,
-    patientId,
-  });
-  const deletionStatus = await processArtifactDeletionJob({
-    db,
-    r2: getR2Binding(env),
-    jobId: deletionJobId,
-    notify: (error) => {
-      reportError("Document artifacts retained for deletion retry", error, {
-        operation: "deletePatientDocument",
-        documentId,
-        deletionJobId,
-      });
-    },
-  });
-  if (deletionStatus === "pending") {
-    throw new ArtifactDeletionPendingError(deletionJobId);
-  }
+  await updatePatientContextSnapshot(db, patientId);
+  return { retained: true, excluded: true };
 }
 
 function createDocumentUploadLogger(traceId: string) {

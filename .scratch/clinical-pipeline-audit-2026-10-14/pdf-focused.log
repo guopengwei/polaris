@@ -1,0 +1,85 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | tests/pdf.worker.test.ts > pdf worker > writes a guideline PDF to R2 and persists pdf_key
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: '5695f87b-84d4-4019-9ffe-1e463ea4eb88',
+  traceId: '0bf3c20421294fe9a2ddf343f730b4dc',
+  reportType: 'guideline',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/guideline/[redacted-id]/presentation-v2.pdf'
+}
+
+stdout | tests/pdf.worker.test.ts > pdf worker > writes a patient education PDF to R2 and persists pdf_key
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: '8a432f2a-e3c5-447e-a95d-56cbc5e492a4',
+  traceId: '74f5857b9aa646f99c8229a0a457ef6e',
+  reportType: 'patient-education',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/patient-education/[redacted-id]/presentation-v2.pdf'
+}
+
+stdout | tests/pdf.worker.test.ts > pdf worker > persists localized trial PDFs for separate jobs with the same context
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: 'd2c9755b-591a-4a90-8e08-9b7bd2fc545a',
+  traceId: 'a2789cb60da8443eb4f8e5fcad944936',
+  reportType: 'trial-search',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/trial-search/[redacted-id]/presentation-v2.pdf'
+}
+
+stdout | tests/pdf.worker.test.ts > pdf worker > persists localized trial PDFs for separate jobs with the same context
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: '75eba0f2-9abf-4043-9120-2fff779160ae',
+  traceId: 'b3321c4c67604d42ada314c627a1db92',
+  reportType: 'trial-search',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/trial-search/[redacted-id]/presentation-v2.pdf'
+}
+
+stderr | tests/pdf.worker.test.ts > pdf worker > marks deep-search report as failed when report body is missing
+Report PDF generation failed {
+  scope: 'pdf-worker',
+  requestId: 'bf8a22ff-d0e3-49bd-a907-6084c9687f8c',
+  traceId: '94146285fbd241d9b6ea4121a80b6d5b',
+  reportType: 'deep-search',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  retryable: false,
+  attempts: 1,
+  error: '[redacted]'
+}
+
+ ✓ tests/pdf.worker.test.ts (5 tests) 534ms
+ ✓ tests/caregiver-guidelines-content.test.tsx (7 tests) 405ms
+     ✓ shows a terminal failure instead of presenting an empty artifact as generated  331ms
+ ✓ tests/report-index.service.test.ts (2 tests) 383ms
+stdout | tests/trial-candidate-assessment.presentation-seam.test.ts > assessment-to-presentation seam > renders a scoped PDF discussion packet
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+
+stdout | tests/trial-candidate-assessment.presentation-seam.test.ts > assessment-to-presentation seam > renders a scoped PDF discussion packet
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+
+stdout | tests/trial-candidate-assessment.presentation-seam.test.ts > assessment-to-presentation seam > keeps score-unavailable, restricted, and shortlist fixtures aligned
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+
+stdout | tests/trial-candidate-assessment.presentation-seam.test.ts > assessment-to-presentation seam > keeps score-unavailable, restricted, and shortlist fixtures aligned
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+
+ ✓ tests/trial-candidate-assessment.presentation-seam.test.ts (11 tests) 117ms
+ ✓ tests/trial-candidate-assessment.v5-three-answers.test.ts (10 tests) 69ms
+ ✓ tests/pdf.markdown-parser.test.ts (3 tests) 10ms
+ ✓ tests/pdf.cjk-detection.test.ts (8 tests) 2ms
+
+ Test Files  7 passed (7)
+      Tests  46 passed (46)
+   Start at  17:27:34
+   Duration  6.27s (transform 1.16s, setup 0ms, import 2.80s, tests 1.52s, environment 1.56s)

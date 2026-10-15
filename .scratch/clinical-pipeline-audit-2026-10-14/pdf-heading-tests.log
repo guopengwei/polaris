@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/caregiver-guidelines-content.test.tsx (8 tests) 909ms
+     ✓ shows a terminal failure instead of presenting an empty artifact as generated  329ms
+   ✓ keeps the support shell as the only h1 after the deferred report resolves  371ms
+ ✓ tests/analysis-report-workspace.test.tsx (16 tests) 1461ms
+     ✓ uses translated safety and interpretation labels for es  1128ms
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  17:49:13
+   Duration  3.80s (transform 1.39s, setup 0ms, import 740ms, tests 2.37s, environment 558ms)

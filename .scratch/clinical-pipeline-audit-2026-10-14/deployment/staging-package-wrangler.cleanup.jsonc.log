@@ -1,0 +1,13 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 950.97 KiB / gzip: 149.59 KiB
+Your Worker has access to the following bindings:
+Binding                                                 Resource
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)           KV Namespace
+env.DB (polaris-staging-db)                             D1 Database
+env.R2 (polaris-staging-storage)                        R2 Bucket
+env.METRICS (polaris-staging-metrics)                   Analytics Engine Dataset
+env.ENVIRONMENT ("staging")                             Environment Variable
+
+--dry-run: exiting now.

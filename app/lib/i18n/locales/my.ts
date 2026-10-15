@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { myAccountErrors, myAttention, myUserNav } from "../workspace-copy/my";
@@ -507,6 +508,20 @@ export const my: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning:
+        "အတည်မပြုရသေးသော AI မူကြမ်း — ဆရာဝန်၏ ပြန်လည်သုံးသပ်မှု လိုအပ်သည်။",
+      interpretation: {
+        urgent: "အရေးပေါ်",
+        high: "မြင့်",
+        standard: "ပုံမှန်",
+        low: "နိမ့်",
+        moderate: "အလယ်အလတ်",
+        unknown: "မသိရ",
+        assessed: "အကဲဖြတ်ပြီး",
+        partial: "တစ်စိတ်တစ်ပိုင်း အကဲဖြတ်ပြီး",
+        insufficient_evidence: "အထောက်အထား မလုံလောက်",
+        not_assessed: "အကဲမဖြတ်ရသေး",
+      },
       simpleView: "ရိုးရှင်းသော မြင်ကွင်း",
       clinicalView: "ဆေးဘက်ဆိုင်ရာ အသေးစိတ်",
       overview: "ခြုံငုံသုံးသပ်ချက်",
@@ -4488,7 +4503,7 @@ export const my: TranslationDictionary = {
           requestFailed: "တောင်းဆိုမှု မအောင်မြင်ပါ။ ထပ်စမ်းကြည့်ပါ။",
           onlyPatientsCanManageDocuments: "လူနာများသာ စာရွက်စာတမ်းများကို စီမံခန့်ခွဲနိုင်သည်။",
           documentDetailsUpdated: "စာရွက်စာတမ်း အသေးစိတ်ကို အပ်ဒိတ်လုပ်ပြီးပါပြီ။",
-          documentRemoved: "စာရွက်စာတမ်းကို ဖယ်ရှားပြီးပါပြီ။",
+          documentRemoved: documentExclusionCopy.my.toastDeleted,
           onlyPatientsCanEditDocuments: "လူနာများသာ စာရွက်စာတမ်းများကို တည်းဖြတ်နိုင်သည်။",
           markdownContentRequired: "Markdown အကြောင်းအရာ လိုအပ်ပါသည်။",
           documentMarkdownUpdated: "စာရွက်စာတမ်း Markdown ကို အပ်ဒိတ်လုပ်ပြီးပါပြီ။",
@@ -4599,15 +4614,13 @@ export const my: TranslationDictionary = {
           "မြင့်မားသော ဦးစားပေးအဆင့်သည် စာရွက်စာတမ်းကို အမြန်လုပ်ဆောင်မှု တန်းစီဇယားသို့ ရွှေ့ပေးသည်။",
         updating: "အပ်ဒိတ်လုပ်နေသည်...",
         dangerZone: "အန္တရာယ်ဇုန်",
-        dangerZoneDescription:
-          "ဖျက်ခြင်းသည် ဤစာရွက်စာတမ်းနှင့် ဆက်စပ်သော ထိုးထွင်းအမြင်များကို ဖယ်ရှားသည်။",
-        deleteDocument: "စာရွက်စာတမ်းကိုဖျက်ပါ။",
-        deleteDocumentTitle: "ဤစာရွက်စာတမ်းကို ဖျက်လိုပါသလား။",
-        deleteDocumentDescription:
-          "ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။ မူရင်းဖိုင်၊ မှတ်ချက်များနှင့် AI ထိုးထွင်းသိမြင်မှုများကို ဖယ်ရှားပါမည်။",
+        dangerZoneDescription: documentExclusionCopy.my.confirmDescription,
+        deleteDocument: documentExclusionCopy.my.delete,
+        deleteDocumentTitle: documentExclusionCopy.my.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.my.confirmDescription,
         cancel: "မလုပ်တော့ပါ",
-        delete: "ဖျက်ပါ။",
-        deleting: "ဖျက်နေသည်...",
+        delete: documentExclusionCopy.my.delete,
+        deleting: documentExclusionCopy.my.confirmDeleting,
         aiInsight: "AI ထိုးထွင်းသိမြင်မှု",
         summariesGenerated:
           "ကြွယ်ဝသော စာရွက်စာတမ်း အကြောင်းအရာများမှ ထုတ်ပေးသော အနှစ်ချုပ်များ။",
@@ -4679,19 +4692,7 @@ export const my: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "စာမျက်နှာ {count} မျက်နှာ ပြန်လည်ရယူထားသည်",
         },
-        rowActions: {
-          ariaLabel: "စာရွက်စာတမ်းလုပ်ဆောင်ချက်များကို ဖွင့်ပါ။",
-          viewDetails: "အသေးစိတ်ကြည့်ရှုပါ။",
-          downloadOriginal: "မူရင်းဒေါင်းလုဒ်လုပ်ပါ။",
-          delete: "ဖျက်ပါ။",
-          confirmTitle: "စာရွက်စာတမ်းကို ဖျက်လိုပါသလား။",
-          confirmDescription:
-            "၎င်းသည် အချိန်လိုင်းဖြစ်ရပ်များ၊ ဇီဝအမှတ်အသားများ၊ AI ထိုးထွင်းသိမြင်မှု၊ မှတ်ချက်များနှင့် ကက်ရှ်ချထားသည့် အကျဉ်းချုပ်များအပါအဝင် စာရွက်စာတမ်းနှင့် ဆက်စပ်ဒေတာအားလုံးကို အပြီးအပိုင်ဖယ်ရှားမည်ဖြစ်သည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။",
-          confirmCancel: "မလုပ်တော့ပါ",
-          confirmDelete: "ဖျက်ပါ။",
-          confirmDeleting: "ဖျက်နေသည်...",
-          toastDeleted: "စာရွက်စာတမ်းကို ဖျက်လိုက်ပါပြီ။",
-        },
+        rowActions: documentExclusionCopy.my,
         actions: {
           loadMore: "နောက်ထပ် စာရွက်စာတမ်းများ ရယူပါ",
           loadingMore: "ဖွင့်နေသည်…",

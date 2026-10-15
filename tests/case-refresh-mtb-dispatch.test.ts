@@ -1,4 +1,5 @@
 import { admitReadyCaseRefreshItems } from "@workers/case-refresh/orchestrator";
+import { loadPinnedTumorBoardSources } from "@workers/molecular-tumor-board/sources";
 import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,10 +25,14 @@ vi.mock(
     getTumorBoardSources: vi.fn(async () => ({
       pathologyReport: {
         documentId: "pathology-fixture",
+        documentInsightId: "pathology-insight",
+        sourceJobId: "pathology-insight",
         extractedText: "pathology fixture",
       },
       genomicsReport: {
         documentId: "genomics-fixture",
+        documentInsightId: "genomics-insight",
+        sourceJobId: "genomics-insight",
         extractedText: "genomics fixture",
       },
     })),
@@ -94,6 +99,7 @@ describe("Case Refresh molecular tumor board dispatch", () => {
       createdAt: now,
     });
     await context.db.insert(caseRefreshes).values({
+      initializedRevision: 1,
       id,
       patientId: "mtb-dispatch-patient",
       trigger: "clinical_rework",
@@ -130,6 +136,31 @@ describe("Case Refresh molecular tumor board dispatch", () => {
     });
     const jobId = original?.canonicalJobId;
     if (!jobId) throw new Error("missing first canonical job");
+    const queuedTask = await context.db.query.aiTasks.findFirst({
+      where: eq(aiTasks.id, jobId),
+    });
+    const queuedReport =
+      await context.db.query.molecularTumorBoardReports.findFirst({
+        where: eq(molecularTumorBoardReports.id, jobId),
+      });
+    const payload = JSON.parse(queuedTask?.payload ?? "{}");
+    expect(payload).toMatchObject({
+      snapshotId: first,
+      snapshotHash: first,
+      sourcePackage: { inputHash: queuedReport?.inputHash },
+    });
+    expect(queuedTask?.idempotencyKey).not.toBe(queuedReport?.inputHash);
+    expect(
+      (
+        await loadPinnedTumorBoardSources(
+          context.env.R2,
+          "mtb-dispatch-patient",
+          payload,
+          queuedReport?.inputHash ?? null,
+        )
+      ).pathologyReport?.documentInsightId,
+    ).toBe("pathology-insight");
+
     await context.db
       .update(llmJobs)
       .set({ status: "completed" })

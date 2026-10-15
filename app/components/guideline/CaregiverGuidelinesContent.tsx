@@ -558,6 +558,7 @@ function CaregiverGuidelineAnalysisView({
   return (
     <>
       <VersionedAnalysisReportWorkspace
+        headingLevel="h2"
         enabled={analysisReportV2Enabled}
         artifact={{
           id: analysis.id,

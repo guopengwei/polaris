@@ -95,7 +95,17 @@ export async function createPaymentBatchForCampaign(
         sql`NOT EXISTS (SELECT 1 FROM payment_batch_items i WHERE i.ledger_entry_id=${rewardLedgerEntries.id} AND i.batch_id <> ${buildingBatch?.id ?? ""})`,
       ),
     )
-    .orderBy(asc(rewardLedgerEntries.createdAt), asc(rewardLedgerEntries.id))
+    .orderBy(
+      // A resumed build already owns its selected members. Admit those first
+      // so a newly ordered page cannot add 200 more around a retained member.
+      ...(buildingBatch
+        ? [
+            sql`CASE WHEN EXISTS (SELECT 1 FROM payment_batch_items i WHERE i.ledger_entry_id = ${rewardLedgerEntries.id} AND i.batch_id = ${buildingBatch.id}) THEN 0 ELSE 1 END`,
+          ]
+        : []),
+      asc(rewardLedgerEntries.createdAt),
+      asc(rewardLedgerEntries.id),
+    )
     .limit(200);
 
   const existingItems: { ledgerEntryId: string; batchId: string }[] = [];

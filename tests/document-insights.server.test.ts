@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Env } from "@workers/shared/bindings";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   afterAll,
   beforeAll,
@@ -128,14 +128,19 @@ describe("document insights service", () => {
 
     const updated = await context.db.query.documentInsights.findFirst({
       where: eq(documentInsights.documentId, documentId),
+      orderBy: [sql`rowid DESC`],
     });
     expect(updated?.markdown).toBeNull();
     expect(updated?.extractedText).toBeNull();
     expect(updated?.markdownStorageKey).toMatch(
-      new RegExp(`^insights/${patientId}/${documentId}/${jobId}/.+\\.md$`),
+      new RegExp(
+        `^insights/${patientId}/${documentId}/${updated?.jobId}/.+\\.md$`,
+      ),
     );
     expect(updated?.extractedTextStorageKey).toMatch(
-      new RegExp(`^insights/${patientId}/${documentId}/${jobId}/.+\\.txt$`),
+      new RegExp(
+        `^insights/${patientId}/${documentId}/${updated?.jobId}/.+\\.txt$`,
+      ),
     );
     await expect(
       (await context.env.R2.get(updated?.markdownStorageKey ?? ""))?.text(),
@@ -167,8 +172,8 @@ describe("document insights service", () => {
     expect(extractionMetadata?.reviewerId).toBe(patientId);
     expect(extractionMetadata?.reviewedAt).toBeTruthy();
 
-    // Ensure underlying record was updated (primary key is jobId)
-    expect(updated?.jobId).toBe(jobId);
+    // The original extraction is immutable.
+    expect(updated?.jobId).not.toBe(jobId);
 
     const profile = await context.db.query.patientProfiles.findFirst({
       where: eq(patientProfiles.patientId, patientId),
@@ -468,7 +473,7 @@ describe("document insights service", () => {
     ).resolves.toBe("Committed text");
   });
 
-  it("deletes replaced artifacts after a successful manual review pointer swap", async () => {
+  it("preserves original artifacts after publishing a corrected revision", async () => {
     const { documentId, patientId, jobId } = await seedDocument({
       insightOverrides: {
         markdown: null,
@@ -498,16 +503,19 @@ describe("document insights service", () => {
     });
 
     const updated = await context.db.query.documentInsights.findFirst({
-      where: eq(documentInsights.jobId, jobId),
+      where: eq(documentInsights.documentId, documentId),
+      orderBy: [sql`rowid DESC`],
     });
     expect(updated?.markdownStorageKey).not.toBe(committedMarkdownKey);
     expect(updated?.extractedTextStorageKey).not.toBe(
       committedExtractedTextKey,
     );
-    await expect(context.env.R2.head(committedMarkdownKey)).resolves.toBeNull();
+    await expect(
+      context.env.R2.head(committedMarkdownKey),
+    ).resolves.not.toBeNull();
     await expect(
       context.env.R2.head(committedExtractedTextKey),
-    ).resolves.toBeNull();
+    ).resolves.not.toBeNull();
     await expect(
       (await context.env.R2.get(updated?.markdownStorageKey ?? ""))?.text(),
     ).resolves.toContain("Replacement markdown");
@@ -538,12 +546,13 @@ describe("document insights service", () => {
       where: eq(documents.id, documentId),
     });
     expect(refreshedDocument?.status).toBe("ready");
-    expect(refreshedDocument?.statusVersion).toBe(1);
+    expect(refreshedDocument?.statusVersion).toBe(2);
 
     const jobRecord = await context.db
       .select()
       .from(documentProcessingJobs)
-      .where(eq(documentProcessingJobs.id, jobId))
+      .where(eq(documentProcessingJobs.documentId, documentId))
+      .orderBy(sql`rowid DESC`)
       .limit(1);
     expect(jobRecord[0]?.status).toBe("completed");
     expect(jobRecord[0]?.currentStage).toBe("completed");
@@ -598,50 +607,38 @@ describe("document insights service", () => {
     ).resolves.toMatchObject({ impactedAnalysisCount: 0 });
   });
 
-  it("preserves existing clinical implications when optional extraction fails", async () => {
-    const staleImplications = "Legacy clinical implications";
-    const { patientId, documentId } = await seedDocument({
-      insightOverrides: {
-        clinicalImplications: staleImplications,
-        insightMetadata: JSON.stringify({
-          chunkCount: 1,
-          chunkManifest: [],
-          textual: true,
-          clinicalImplications: staleImplications,
-        }),
-      },
+  it("retains the original extraction but leaves a failed correction as a draft", async () => {
+    const { patientId, documentId, jobId } = await seedDocument({
+      insightOverrides: { clinicalImplications: "Original implications" },
     });
     mockedExtractStructuredInsights.mockRejectedValueOnce(
       new Error("Gemini unavailable"),
     );
-
-    await updateDocumentMarkdown({
-      documentId,
-      patientId,
-      actorId: patientId,
-      markdown: "Reviewed markdown with fallback-safe content.",
+    await expect(
+      updateDocumentMarkdown({
+        documentId,
+        patientId,
+        actorId: patientId,
+        markdown: "Corrected source: prior finding withdrawn.",
+      }),
+    ).rejects.toBeInstanceOf(DocumentInsightError);
+    expect(
+      await context.db.query.documentInsights.findFirst({
+        where: eq(documentInsights.jobId, jobId),
+      }),
+    ).toMatchObject({
+      clinicalImplications: "Original implications",
+      reviewedAt: null,
     });
-
-    const updated = await context.db.query.documentInsights.findFirst({
-      where: eq(documentInsights.documentId, documentId),
-    });
-    expect(updated?.clinicalImplications).toBe(staleImplications);
-
-    const metadata = safeParseJson<Record<string, unknown>>(
-      updated?.insightMetadata ?? "",
-    );
-    expect(metadata?.clinicalImplications).toBe(staleImplications);
-
     const detail = await getPatientDocumentDetail(patientId, documentId);
-    expect(detail?.insight?.clinicalImplications).toBe(staleImplications);
-
-    const snapshots = await context.db
-      .select()
-      .from(patientContextSnapshots)
-      .where(eq(patientContextSnapshots.patientId, patientId));
-    expect(snapshots).toHaveLength(1);
-    expect(snapshots[0]?.documentCount).toBe(1);
-    expect(snapshots[0]?.summary).toContain(staleImplications);
+    expect(detail?.document.status).toBe("manual_review");
+    const draft = await context.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.documentId, documentId),
+      orderBy: [sql`rowid DESC`],
+    });
+    expect(draft?.jobId).not.toBe(jobId);
+    expect(draft?.clinicalImplications).toBeNull();
+    expect(draft?.markdownStorageKey).toBeTruthy();
   });
 
   async function seedDocument({

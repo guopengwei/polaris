@@ -6,31 +6,18 @@ const MAX_SOURCES = 100;
 const GOOGLE_INTERACTIONS_ENDPOINT =
   "https://generativelanguage.googleapis.com/v1beta/interactions";
 
-export const GROUNDED_EVIDENCE_FAILURE_CODES = [
-  "provider_request_failed",
-  "search_not_executed",
-  "grounding_metadata_missing",
-  "citation_mapping_failed",
-  "grounded_output_invalid",
-  "structured_transform_failed",
-] as const;
+import { GroundedEvidenceError } from "./grounded-evidence-error";
 
-export type GroundedEvidenceFailureCode =
-  (typeof GROUNDED_EVIDENCE_FAILURE_CODES)[number];
-
-export class GroundedEvidenceError extends Error {
-  readonly code: GroundedEvidenceFailureCode;
-
-  constructor(code: GroundedEvidenceFailureCode, cause?: unknown) {
-    super("Grounded evidence processing failed.", { cause });
-    this.name = "GroundedEvidenceError";
-    this.code = code;
-  }
-
-  toJSON() {
-    return { name: this.name, code: this.code, message: this.message };
-  }
-}
+export {
+  GROUNDED_EVIDENCE_FAILURE_CODES,
+  GroundedEvidenceError,
+  type GroundedEvidenceFailureCode,
+} from "./grounded-evidence-error";
+export {
+  buildDeidentifiedResearchBrief,
+  type DeidentifiedResearchBrief,
+  type DeidentifiedResearchFact,
+} from "./research-brief";
 
 export type GroundedEvidenceSourceV1 = {
   id: `external:${string}`;
@@ -774,127 +761,6 @@ export class GoogleGroundedEvidenceTransformer
       throw new GroundedEvidenceError("structured_transform_failed", error);
     }
   }
-}
-
-const RESEARCH_BRIEF_CLINICAL_FIELDS = new Set([
-  "ageRange",
-  "alteration",
-  "assayType",
-  "biomarker",
-  "biomarkers",
-  "cancerType",
-  "classification",
-  "clinicalStage",
-  "diagnosis",
-  "disease",
-  "expression",
-  "fusion",
-  "gene",
-  "histology",
-  "hormoneReceptorStatus",
-  "lineOfTherapy",
-  "mechanism",
-  "microsatelliteStatus",
-  "msi",
-  "mutation",
-  "oneLineSummary",
-  "pathogenicity",
-  "pathName",
-  "pdl1",
-  "platform",
-  "primarySite",
-  "priorTherapy",
-  "proteinChange",
-  "protocol",
-  "result",
-  "stage",
-  "stageOrGrade",
-  "tmb",
-  "tumorMutationalBurden",
-  "tumorType",
-  "variant",
-]);
-
-const ALLOWLISTED_CLINICAL_TEXT_PATTERN =
-  /\b(?:breast|lung|colorectal|colon|rectal|pancreatic|prostate|ovarian|endometrial|cervical|gastric|liver|hepatocellular|renal|kidney|bladder|melanoma|glioblastoma|sarcoma|leukemia|lymphoma|myeloma|adenocarcinoma|squamous cell carcinoma|stage\s+(?:[0-4]|[ivx]+)[abc]?|EGFR|ALK|ROS1|BRAF|KRAS|NRAS|HRAS|TP53|ERBB2|HER2|BRCA1|BRCA2|PALB2|PIK3CA|PTEN|MET|RET|NTRK[123]?|FGFR[1234]?|IDH[12]?|MSI-H|MSS|dMMR|pMMR|PD-L1|TMB(?:-high|-low)?|NGS|WES|IHC|FISH|PCR|pathogenic|likely pathogenic|VUS|positive|negative|stable|high|low|amplification|deletion|fusion|mutation|rearrangement|exon\s+\d+|p\.[A-Za-z0-9*]+|c\.[A-Za-z0-9_+>*-]+|[A-Z0-9]{2,10}\s+(?:amplification|deletion|fusion|mutation|rearrangement))\b/giu;
-
-function extractAllowlistedClinicalTerms(value: string): string[] {
-  return [...value.matchAll(ALLOWLISTED_CLINICAL_TEXT_PATTERN)]
-    .map(([match]) => match.trim())
-    .filter((term, index, terms) => terms.indexOf(term) === index)
-    .slice(0, 40);
-}
-
-function parseStructuredClinicalInput(value: unknown): unknown {
-  if (typeof value !== "string") return value;
-  try {
-    return JSON.parse(value) as unknown;
-  } catch {
-    return null;
-  }
-}
-
-function isSafeClinicalFact(value: string): boolean {
-  return (
-    value.length > 0 &&
-    value.length <= 200 &&
-    !/[\r\n]/u.test(value) &&
-    !/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/u.test(value) &&
-    !/https?:\/\//iu.test(value) &&
-    !/(?:\+?\d[\d ().-]{7,}\d)/u.test(value) &&
-    !/\b[0-9a-f]{8}-[0-9a-f-]{27,}\b/iu.test(value) &&
-    !/\b(?:MRN|patient|name|DOB|address|email|phone)\b/iu.test(value) &&
-    !/\b\d{1,5}\s+[A-Za-z][A-Za-z .'-]{1,40}\s+(?:street|st|road|rd|avenue|ave|lane|ln|drive|dr)\b/iu.test(
-      value,
-    )
-  );
-}
-
-export function buildDeidentifiedResearchBrief(value: unknown): string {
-  const facts: string[] = [];
-  const visit = (input: unknown, key?: string, depth = 0) => {
-    if (depth > 8) return;
-    if (key === "clinicalText" && typeof input === "string") {
-      for (const term of extractAllowlistedClinicalTerms(input)) {
-        const labelled = `clinicalTerm: ${term}`;
-        if (!facts.includes(labelled)) facts.push(labelled);
-      }
-      return;
-    }
-    if (
-      key &&
-      RESEARCH_BRIEF_CLINICAL_FIELDS.has(key) &&
-      (typeof input === "string" || typeof input === "number")
-    ) {
-      const fact = String(input).replace(/\s+/gu, " ").trim();
-      const terms =
-        typeof input === "number"
-          ? [fact]
-          : extractAllowlistedClinicalTerms(fact);
-      for (const term of terms) {
-        if (!isSafeClinicalFact(term)) continue;
-        const labelled = `${key}: ${term}`;
-        if (!facts.includes(labelled)) facts.push(labelled);
-      }
-      return;
-    }
-    const parsed = parseStructuredClinicalInput(input);
-    if (Array.isArray(parsed)) {
-      for (const item of parsed.slice(0, 100)) visit(item, key, depth + 1);
-      return;
-    }
-    if (isRecord(parsed)) {
-      for (const [childKey, childValue] of Object.entries(parsed)) {
-        visit(childValue, childKey, depth + 1);
-      }
-      return;
-    }
-  };
-  visit(value);
-  if (facts.length === 0) {
-    throw new GroundedEvidenceError("grounded_output_invalid");
-  }
-  return facts.slice(0, 80).join("; ").slice(0, 24_000);
 }
 
 export function validateGroundedClaims(

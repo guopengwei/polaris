@@ -67,7 +67,7 @@ describe("second-opinion generation safety boundary", () => {
     expect(prompt).not.toContain("5-10 questions");
     expect(prompt).toContain("Every array may be empty");
     expect(prompt).toContain("never include a dose or schedule");
-    expect(request.config.tools).toEqual([{ googleSearch: {} }]);
+    expect(request.config.tools).toBeUndefined();
     expect(request.config.responseJsonSchema).toMatchObject({
       type: "object",
       additionalProperties: false,
@@ -79,6 +79,67 @@ describe("second-opinion generation safety boundary", () => {
         "candidAssessment",
       ]),
     });
+  });
+
+  it("preserves the prerequisite as a separate source beyond a 24k patient summary", async () => {
+    const generateContent = vi.fn(async (_request: unknown) => ({
+      text: JSON.stringify(insufficientEvidencePayload()),
+    }));
+    await performSecondOpinion(
+      { google: { models: { generateContent } } } as never,
+      `${"x".repeat(24000)} PATIENT_TAIL`,
+      '{"prerequisite":"ANALYSIS_TAIL"}',
+      "guideline",
+      "GUIDELINE_TAIL",
+      "en",
+      { promptVersion: 2 },
+    );
+    const request = generateContent.mock.calls[0]?.[0] as {
+      contents: Array<{ parts: Array<{ text: string }> }>;
+      config: Record<string, unknown>;
+    };
+    const prompt = request.contents[0]?.parts[0]?.text;
+    expect(prompt).toContain("PATIENT_TAIL");
+    expect(prompt).toContain("ANALYSIS_TAIL");
+    expect(prompt).toContain('source="guideline:analysis"');
+    expect(request.config.tools).toBeUndefined();
+  });
+
+  it("never gives invented external claims record provenance", async () => {
+    const generateContent = vi.fn(async () => ({
+      text: JSON.stringify({
+        ...insufficientEvidencePayload(),
+        keyTakeaways: ["New external trial cures cancer"],
+        evidenceBindings: [
+          {
+            statement: "New external trial cures cancer",
+            quote: "New external trial cures cancer",
+            sourceRef: "patient:1",
+          },
+          {
+            statement: "Record fact",
+            quote: "Record fact",
+            sourceRef: "patient:1",
+          },
+        ],
+      }),
+    }));
+    const result = await performSecondOpinion(
+      { google: { models: { generateContent } } } as never,
+      "Record fact",
+      "{}",
+      "guideline",
+      "Supplied reference",
+      "en",
+      { promptVersion: 2 },
+    );
+    expect(result.evidenceBindings).toEqual([
+      {
+        statement: "Record fact",
+        quote: "Record fact",
+        sourceRef: "patient:1",
+      },
+    ]);
   });
 
   it("rejects malformed or partial model output instead of synthesizing success", async () => {

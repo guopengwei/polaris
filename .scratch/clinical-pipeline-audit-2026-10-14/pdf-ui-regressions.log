@@ -1,0 +1,544 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ❯ tests/analysis-report-workspace.test.tsx (16 tests | 2 failed) 1206ms
+     ✓ renders the pending viewer before a current manifest exists 46ms
+     ✓ can defer a repeated page title while retaining report controls 33ms
+     ✓ defers shared header controls and restores card padding when embedded 13ms
+     ✓ shows the full report directly in an exclusive clinical view 12ms
+     ✓ defaults direct patient reports to simple view and persists a view switch in the URL 35ms
+     ✓ keeps each role view within four condition-focused sections 13ms
+     ✓ honors stable clinical evidence deep links for managed contexts 17ms
+     ✓ omits redundant internal source links from inline evidence 8ms
+     ✓ presents the selected guideline instead of generic source metadata 8ms
+     ✓ keeps technical provenance collapsed and condition context explicit 12ms
+     ✓ maps retired gaps and provenance links into the simplified sections 14ms
+     ✓ never renders legacy output and offers the auditable upgrade action 10ms
+     ✓ uses the normalized fact set and warning for copy and export text 0ms
+     ✓ renders governed report prose eagerly as fluid, structure-safe markdown 19ms
+     × uses translated safety and interpretation labels for es 955ms
+     × uses translated safety and interpretation labels for ar 9ms
+ ❯ tests/caregiver-guidelines-content.test.tsx (8 tests | 1 failed) 1392ms
+     ✓ shows a forced re-run analysis action even for view-only access 51ms
+     ✓ shows a terminal failure instead of presenting an empty artifact as generated  312ms
+     ✓ does not let an older failed job hide a later completed report 2ms
+     ✓ revalidates on the first active polling signature 1ms
+   ✓ only requires manual selection for an uncertain result (unavailable) 7ms
+   ✓ only requires manual selection for an uncertain result (pending) 3ms
+   ✓ only requires manual selection for an uncertain result (review_required) 3ms
+   × keeps the support shell as the only h1 after the deferred report resolves 1012ms
+ ✓ tests/trial-candidate-assessment.v5-three-answers.test.ts (11 tests) 410ms
+     ✓ retains conflict reasons, exact criteria, contacts and explicit whole-artifact fallback  338ms
+ ✓ tests/clinical-pipeline/pdf-rendering.test.ts (20 tests) 467ms
+ ❯ tests/clinical-pipeline/pdf-recovery-history.test.ts (9 tests | 1 failed) 413ms
+     ✓ opens the exact historical guideline source in patient and support scopes 12ms
+     ✓ opens the exact historical second-opinion source in patient and support scopes 5ms
+     ✓ opens the exact historical deep-search source in patient and support scopes 5ms
+     ✓ opens the exact historical trial-search source in patient and support scopes 5ms
+     ✓ opens the exact historical mtb source in patient and support scopes 5ms
+     ✓ uses durable Spanish source language after the actual deep-search recovery command 3ms
+     ✓ uses durable Spanish source language after the actual trial-search recovery command 2ms
+     × uses durable Spanish source language after the actual patient-education recovery command 2ms
+     ✓ labels durable unsupported-language fallback rather than silently relabeling it 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/analysis-report-workspace.test.tsx > localized clinical interpretation > uses translated safety and interpretation labels for es
+TestingLibraryElementError: Unable to find an element with the text: Prioridad: Alta. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33mclass[39m=[32m"space-y-5"[39m
+      [33mdata-testid[39m=[32m"analysis-report-workspace"[39m
+    [36m>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"border-amber-300 border-s-2 bg-background py-2 ps-3 dark:border-amber-700 sticky top-2 z-20"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-amber-950 text-sm leading-6 dark:text-amber-100"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold"[39m
+          [36m>[39m
+            [0mDESCARGO DE RESPONSABILIDAD MÉDICA:[0m
+          [36m</span>[39m
+          [0m [0m
+          [0mBORRADOR DE IA NO VERIFICADO — REQUIERE REVISIÓN CLÍNICA.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"border-b pb-5"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"min-w-0"[39m
+          [36m>[39m
+            [36m<h1[39m
+              [33mclass[39m=[32m"text-balance font-semibold text-2xl tracking-tight sm:text-3xl"[39m
+            [36m>[39m
+              [0mSynthetic report[0m
+            [36m</h1>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<fieldset[39m
+          [33mclass[39m=[32m"inline-flex rounded-full border border-border/60 bg-background p-1 text-xs mt-5"[39m
+        [36m>[39m
+          [36m<legend[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mModo de vista del informe[0m
+          [36m</legend>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"flex flex-col rounded-full px-4 py-2 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background text-muted-foreground hover:bg-muted/40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-semibold text-xs"[39m
+            [36m>[39m
+              [0mEn palabras sencillas[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-[10px]"[39m
+            [36m>[39m
+              [0mResumen y próximos pasos[0m
+            [36m</span>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"true"[39m
+            [33mclass[39m=[32m"flex flex-col rounded-full px-4 py-2 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background bg-primary text-primary-foreground shadow-sm"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-semibold text-xs"[39m
+            [36m>[39m
+              [0mDetalles clínicos[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-[10px]"[39m
+            [36m>[39m
+              [0mInforme completo y detalles técnicos[0m
+            [36m</span>[39m
+          [36m</button>[39m
+        [36m</fieldset>[39m
+      [36m</header>[39m
+      [36m<nav[39m
+        [33maria-label[39m=[32m"Report section"[39m
+        [33mclass[39m=[32m"-mx-1 flex gap-1 overflow-x-auto border-b px-1 print:hidden"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-current[39m=[32m"page"[39m
+          [33mclass[39m=[32m"min-h-11 shrink-0 border-b-2 px-3 font-medium text-sm outline-none transition-colors focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none border-primary text-foreground"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mOverview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-11 shrink-0 border-b-2 px-3 font-medium text-sm outline-none transition-colors focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none border-transparent text-muted-foreground hover:border-border hover:text-foreground"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mQuestions and actions[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-11 shrink-0 border-b-2 px-3 font-medium text-sm outline-none transition-colors focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none border-transparent text-muted-foreground hover:border-border hover:text-foreground"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mEvidence and sources[0m
+        [36m</button>[39m
+      [36m</nav>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0"[39m
+        [33mdata-testid[39m=[32m"analysis-report-workspace-content"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"block print:block"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m"overview-title"[39m
+            [33mclass[39m=[32m"space-y-8"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"sr-only"[39m
+              [33mid[39m=[32m"overview-title"[39m
+            [36m>[39m
+              [0mOverview[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"border-b pb-6"[39m
+            [36m>[39m
+              [36m<h2[39m
+                [33mclass[39m=[32m"flex items-center gap-2 font-semibold text-lg"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-shield-check size-5 text-primary"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+   ...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/analysis-report-workspace.test.tsx:477:16
+    475|       ).toBeTruthy();
+    476|       expect(
+    477|         screen.getByText(`${copy.priority}: ${copy.interpretation.high…
+       |                ^
+    478|           exact: false,
+    479|         }),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/analysis-report-workspace.test.tsx > localized clinical interpretation > uses translated safety and interpretation labels for ar
+TestingLibraryElementError: Unable to find an element with the text: الأولوية: مرتفعة. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33mclass[39m=[32m"space-y-5"[39m
+      [33mdata-testid[39m=[32m"analysis-report-workspace"[39m
+    [36m>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"border-amber-300 border-s-2 bg-background py-2 ps-3 dark:border-amber-700 sticky top-2 z-20"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-amber-950 text-sm leading-6 dark:text-amber-100"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-semibold"[39m
+          [36m>[39m
+            [0mإخلاء المسؤولية الطبية:[0m
+          [36m</span>[39m
+          [0m [0m
+          [0mمسودة ذكاء اصطناعي غير متحقق منها — تتطلب مراجعة الطبيب.[0m
+        [36m</p>[39m
+      [36m</section>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"border-b pb-5"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"min-w-0"[39m
+          [36m>[39m
+            [36m<h1[39m
+              [33mclass[39m=[32m"text-balance font-semibold text-2xl tracking-tight sm:text-3xl"[39m
+            [36m>[39m
+              [0mSynthetic report[0m
+            [36m</h1>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<fieldset[39m
+          [33mclass[39m=[32m"inline-flex rounded-full border border-border/60 bg-background p-1 text-xs mt-5"[39m
+        [36m>[39m
+          [36m<legend[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mوضع عرض التقرير[0m
+          [36m</legend>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"flex flex-col rounded-full px-4 py-2 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background text-muted-foreground hover:bg-muted/40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-semibold text-xs"[39m
+            [36m>[39m
+              [0mبكلمات بسيطة[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-[10px]"[39m
+            [36m>[39m
+              [0mالملخص والخطوات التالية[0m
+            [36m</span>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"true"[39m
+            [33mclass[39m=[32m"flex flex-col rounded-full px-4 py-2 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background bg-primary text-primary-foreground shadow-sm"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"font-semibold text-xs"[39m
+            [36m>[39m
+              [0mتفاصيل سريرية[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"text-[10px]"[39m
+            [36m>[39m
+              [0mالتقرير الكامل والتفاصيل التقنية[0m
+            [36m</span>[39m
+          [36m</button>[39m
+        [36m</fieldset>[39m
+      [36m</header>[39m
+      [36m<nav[39m
+        [33maria-label[39m=[32m"Report section"[39m
+        [33mclass[39m=[32m"-mx-1 flex gap-1 overflow-x-auto border-b px-1 print:hidden"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-current[39m=[32m"page"[39m
+          [33mclass[39m=[32m"min-h-11 shrink-0 border-b-2 px-3 font-medium text-sm outline-none transition-colors focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none border-primary text-foreground"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mOverview[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-11 shrink-0 border-b-2 px-3 font-medium text-sm outline-none transition-colors focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none border-transparent text-muted-foreground hover:border-border hover:text-foreground"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mQuestions and actions[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-11 shrink-0 border-b-2 px-3 font-medium text-sm outline-none transition-colors focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none border-transparent text-muted-foreground hover:border-border hover:text-foreground"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mEvidence and sources[0m
+        [36m</button>[39m
+      [36m</nav>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0"[39m
+        [33mdata-testid[39m=[32m"analysis-report-workspace-content"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"block print:block"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33maria-labelledby[39m=[32m"overview-title"[39m
+            [33mclass[39m=[32m"space-y-8"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"sr-only"[39m
+              [33mid[39m=[32m"overview-title"[39m
+            [36m>[39m
+              [0mOverview[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"border-b pb-6"[39m
+            [36m>[39m
+              [36m<h2[39m
+                [33mclass[39m=[32m"flex items-center gap-2 font-semibold text-lg"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-shield-check size-5 text-primary"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+                  [36m/>[39m
+             ...
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/analysis-report-workspace.test.tsx:477:16
+    475|       ).toBeTruthy();
+    476|       expect(
+    477|         screen.getByText(`${copy.priority}: ${copy.interpretation.high…
+       |                ^
+    478|           exact: false,
+    479|         }),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/caregiver-guidelines-content.test.tsx > keeps the support shell as the only h1 after the deferred report resolves
+TestingLibraryElementError: Unable to find role="heading" and name "Caregiver support brief"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mPatient workspace[0m
+    [36m</h1>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-4"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-wrap items-start justify-between gap-4 print:hidden"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-semibold text-lg leading-tight"[39m
+          [36m>[39m
+            [0mCaregiver support brief[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-muted-foreground text-sm"[39m
+          [36m>[39m
+            [0mGenerated 0 seconds ago[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-end gap-3 print:hidden"[39m
+        [36m>[39m
+          [36m<form[39m
+            [33mmethod[39m=[32m"post"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"intent"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"run-analysis"[39m
+            [36m/>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"guidelineId"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"test-guideline"[39m
+            [36m/>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"force"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"1"[39m
+            [36m/>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium text-sm outline-none transition-[color,box-shadow,transform,opacity] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 active:scale-[0.98] active:opacity-95 border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground h-11 rounded-md px-3 has-[>svg]:px-2.5 md:h-8"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0m🔄 Re-run Analysis[0m
+            [36m</button>[39m
+          [36m</form>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"text-muted-foreground"[39m
+      [36m>[39m
+        [0mNo comprehensive report data available.[0m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<h1>[39m
+      [0mPatient workspace[0m
+    [36m</h1>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-4"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-wrap items-start justify-between gap-4 print:hidden"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"font-semibold text-lg leading-tight"[39m
+          [36m>[39m
+            [0mCaregiver support brief[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-muted-foreground text-sm"[39m
+          [36m>[39m
+            [0mGenerated 0 seconds ago[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap items-center justify-end gap-3 print:hidden"[39m
+        [36m>[39m
+          [36m<form[39m
+            [33mmethod[39m=[32m"post"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"intent"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"run-analysis"[39m
+            [36m/>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"guidelineId"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"test-guideline"[39m
+            [36m/>[39m
+            [36m<input[39m
+              [33mname[39m=[32m"force"[39m
+              [33mtype[39m=[32m"hidden"[39m
+              [33mvalue[39m=[32m"1"[39m
+            [36m/>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium text-sm outline-none transition-[color,box-shadow,transform,opacity] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 active:scale-[0.98] active:opacity-95 border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground h-11 rounded-md px-3 has-[>svg]:px-2.5 md:h-8"[39m
+              [33mdata-slot[39m=[32m"button"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0m🔄 Re-run Analysis[0m
+            [36m</button>[39m
+          [36m</form>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"text-muted-foreground"[39m
+      [36m>[39m
+        [0mNo comprehensive report data available.[0m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/caregiver-guidelines-content.test.tsx:449:18
+    447|   );
+    448|   expect(
+    449|     await screen.findByRole("heading", {
+       |                  ^
+    450|       level: 2,
+    451|       name: en.supportWorkspace.guidelines.caregiverReport.summaryTitl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/clinical-pipeline/pdf-recovery-history.test.ts > free PDF recovery language > uses durable Spanish source language after the actual patient-education recovery command
+Error: Failed query: insert into "llm_jobs" ("id", "worker", "job_type", "patient_id", "requested_by", "status", "phase", "priority", "attempt", "max_attempts", "sweep_attempts", "dispatch_generation", "dispatch_attempts", "dispatch_pending_at", "queue_enqueued_at", "last_dispatch_error", "trace_id", "request_key", "idempotency_key", "payload", "prompt_version", "schema_version", "refresh_item_id", "owner_kind", "owner_id", "release_set_id", "policy_version", "terminal_outcome", "result_ref", "pdf_key", "last_error", "failure_category", "failure_code", "failure_phase", "failure_retryable", "diagnostic_fingerprint", "provider_diagnostics", "provider_retry_at", "available_at", "queued_at", "claimed_at", "lease_expires_at", "completed_at", "legacy_table", "legacy_job_id", "created_at", "updated_at") values (?, ?, ?, ?, null, ?, ?, ?, ?, ?, ?, ?, ?, null, null, null, null, null, null, ?, ?, ?, null, null, null, null, null, null, ?, ?, null, null, null, null, null, null, null, null, ?, null, null, null, null, null, null, ?, ?)
+params: bbac8421-62a9-4841-a429-acb222d5eb41,pro-reports,patient_education,pdf-audit-patient,completed,default,interactive,0,5,0,1,0,{"language":"es"},1,1,education/bbac8421-62a9-4841-a429-acb222d5eb41.md,failed,1792025172,1792025172,1792025172
+ ❯ D1PreparedQuery.queryWithCache node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/src/sqlite-core/session.ts:80:10
+ ❯ D1PreparedQuery.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/src/d1/session.ts:202:9
+ ❯ tests/clinical-pipeline/pdf-recovery-history.test.ts:233:9
+    231|         const key = `education/${id}.md`;
+    232|         await context.env.R2.put(key, "Texto clínico original");
+    233|         await context.db
+       |         ^
+    234|           .insert(llmJobs)
+    235|           .values({
+
+Caused by: Error: NOT NULL constraint failed: llm_jobs.queued_at
+ ❯ e.handleError node_modules/.pnpm/sql.js@1.13.0/node_modules/sql.js/dist/sql-wasm.js:90:371
+ ❯ c.step node_modules/.pnpm/sql.js@1.13.0/node_modules/sql.js/dist/sql-wasm.js:80:460
+ ❯ tests/utils/test-env.ts:103:19
+ ❯ SqlJsD1PreparedStatement.#withStatement tests/utils/test-env.ts:130:14
+ ❯ SqlJsD1PreparedStatement.run tests/utils/test-env.ts:102:10
+ ❯ node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:120:40
+ ❯ D1PreparedQuery.queryWithCache node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/session.js:41:22
+ ❯ D1PreparedQuery.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:119:23
+ ❯ QueryPromise.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/query-builders/insert.js:162:28
+ ❯ QueryPromise.execute node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/query-builders/insert.js:174:54
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 2 passed (5)
+      Tests  4 failed | 60 passed (64)
+   Start at  17:46:05
+   Duration  7.88s (transform 2.09s, setup 0ms, import 2.63s, tests 3.89s, environment 1.00s)

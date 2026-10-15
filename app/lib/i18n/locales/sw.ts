@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { swAccountErrors, swAttention, swUserNav } from "../workspace-copy/sw";
@@ -512,6 +513,20 @@ export const sw: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning:
+        "RASIMU YA AI HAIJATHIBITISHWA — INAHITAJI MAPITIO YA DAKTARI.",
+      interpretation: {
+        urgent: "Haraka",
+        high: "Juu",
+        standard: "Kawaida",
+        low: "Chini",
+        moderate: "Wastani",
+        unknown: "Haijulikani",
+        assessed: "Imetathminiwa",
+        partial: "Imetathminiwa kwa sehemu",
+        insufficient_evidence: "Ushahidi hautoshi",
+        not_assessed: "Haijatathminiwa",
+      },
       simpleView: "Mwonekano rahisi",
       clinicalView: "Maelezo ya kliniki",
       overview: "Muhtasari",
@@ -4565,7 +4580,7 @@ export const sw: TranslationDictionary = {
           onlyPatientsCanManageDocuments:
             "Wagonjwa pekee ndio wanaoweza kusimamia hati.",
           documentDetailsUpdated: "Maelezo ya hati yamesasishwa.",
-          documentRemoved: "Hati imeondolewa.",
+          documentRemoved: documentExclusionCopy.sw.toastDeleted,
           onlyPatientsCanEditDocuments:
             "Wagonjwa pekee ndio wanaoweza kuhariri hati.",
           markdownContentRequired: "Maudhui ya Markdown yanahitajika.",
@@ -4678,15 +4693,13 @@ export const sw: TranslationDictionary = {
           "Umuhimu wa juu hupeleka hati kwenye foleni ya haraka.",
         updating: "Inasasisha…",
         dangerZone: "Eneo hatari",
-        dangerZoneDescription:
-          "Kufuta huondoa hati hii na maarifa yote yanayohusiana nayo.",
-        deleteDocument: "Futa hati",
-        deleteDocumentTitle: "Ufute hati hii?",
-        deleteDocumentDescription:
-          "Kitendo hiki hakiwezi kutenduliwa. Faili asili, maangazio, na maarifa ya AI yataondolewa.",
+        dangerZoneDescription: documentExclusionCopy.sw.confirmDescription,
+        deleteDocument: documentExclusionCopy.sw.delete,
+        deleteDocumentTitle: documentExclusionCopy.sw.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.sw.confirmDescription,
         cancel: "Ghairi",
-        delete: "Futa",
-        deleting: "Inafuta…",
+        delete: documentExclusionCopy.sw.delete,
+        deleting: documentExclusionCopy.sw.confirmDeleting,
         aiInsight: "Maarifa ya AI",
         summariesGenerated:
           "Muhtasari uliotolewa kutoka kwa maudhui yaliyoboreshwa ya hati.",
@@ -4759,19 +4772,7 @@ export const sw: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "Kurasa {count} zimerejeshwa",
         },
-        rowActions: {
-          ariaLabel: "Fungua vitendo vya hati",
-          viewDetails: "Tazama maelezo",
-          downloadOriginal: "Pakua asili",
-          delete: "Futa",
-          confirmTitle: "Futa hati?",
-          confirmDescription:
-            "Hii itaondoa kabisa hati na data yote inayohusiana nayo, ikijumuisha matukio ya ratiba, vihashiria vya kibiolojia, maarifa ya AI, madokezo, na muhtasari uliowekwa akiba. Kitendo hiki hakiwezi kutenduliwa.",
-          confirmCancel: "Ghairi",
-          confirmDelete: "Futa",
-          confirmDeleting: "Inafuta…",
-          toastDeleted: "Hati imefutwa.",
-        },
+        rowActions: documentExclusionCopy.sw,
         actions: {
           loadMore: "Pakia hati zaidi",
           loadingMore: "Inapakia…",

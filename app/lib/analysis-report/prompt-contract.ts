@@ -5,8 +5,9 @@ import type {
 import { getPermittedAnalysisSourceTypes } from "./manifest";
 import type { AnalysisReportEngine } from "./versioning";
 
+export const CLINICAL_EVIDENCE_CONTRACT = "clinical-evidence-2026-10-14-v2";
+
 const DEFAULT_PACKET_MAX_CHARS = 48_000;
-const MAX_SOURCE_CHARS = 16_000;
 const SAFE_OPAQUE_SOURCE_ID_PATTERN =
   /^(patient|guideline|trial|external):[a-z0-9][a-z0-9._-]*$/u;
 
@@ -15,6 +16,7 @@ export type EvidencePacketSource = {
   type: AnalysisReportSourceType;
   safeTitle: string;
   content: string;
+  maxChars?: number;
   date?: string | null;
   freshness?: AnalysisReportSourceV2["freshness"];
   url?: string | null;
@@ -61,7 +63,9 @@ export function buildEvidencePacket(input: {
   const sourceIds = new Set<string>();
   const registry: AnalysisReportSourceV2[] = [];
   const blocks: string[] = [];
-  let remaining = maxChars;
+  const omissionNotice =
+    "\n[EVIDENCE INCOMPLETE: source content omitted; do not assess omitted evidence.]";
+  let remaining = maxChars - omissionNotice.length;
   let truncated = false;
 
   for (const source of input.sources) {
@@ -103,7 +107,10 @@ export function buildEvidencePacket(input: {
     const escaped = escapeEvidenceDelimiters(source.content);
     const bounded = escaped.slice(
       0,
-      Math.max(0, Math.min(availableContent, MAX_SOURCE_CHARS)),
+      Math.max(
+        0,
+        Math.min(availableContent, source.maxChars ?? availableContent),
+      ),
     );
     if (bounded.length < escaped.length) truncated = true;
 
@@ -121,7 +128,7 @@ export function buildEvidencePacket(input: {
   }
 
   return {
-    text: blocks.join("\n\n").slice(0, maxChars),
+    text: blocks.join("\n\n") + (truncated ? omissionNotice : ""),
     sources: registry,
     truncated,
   };

@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { koAccountErrors, koAttention, koUserNav } from "../workspace-copy/ko";
@@ -505,6 +506,20 @@ export const ko: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning:
+        "검증되지 않은 AI 초안 — 임상의 검토가 필요합니다.",
+      interpretation: {
+        urgent: "긴급",
+        high: "높음",
+        standard: "표준",
+        low: "낮음",
+        moderate: "보통",
+        unknown: "알 수 없음",
+        assessed: "평가됨",
+        partial: "부분 평가됨",
+        insufficient_evidence: "근거 불충분",
+        not_assessed: "평가되지 않음",
+      },
       simpleView: "쉬운 보기",
       clinicalView: "임상 세부 정보",
       overview: "개요",
@@ -4459,7 +4474,7 @@ export const ko: TranslationDictionary = {
           requestFailed: "요청에 실패했습니다. 다시 시도해 주세요.",
           onlyPatientsCanManageDocuments: "환자만 문서를 관리할 수 있습니다.",
           documentDetailsUpdated: "문서 상세 정보가 업데이트되었습니다.",
-          documentRemoved: "문서가 제거되었습니다.",
+          documentRemoved: documentExclusionCopy.ko.toastDeleted,
           onlyPatientsCanEditDocuments: "환자만 문서를 편집할 수 있습니다.",
           markdownContentRequired: "Markdown 내용이 필요합니다.",
           documentMarkdownUpdated: "문서 Markdown이 업데이트되었습니다.",
@@ -4569,15 +4584,13 @@ export const ko: TranslationDictionary = {
           "높은 우선순위는 문서를 신속 처리 대기열로 이동합니다.",
         updating: "업데이트 중…",
         dangerZone: "위험 구역",
-        dangerZoneDescription:
-          "삭제 시 이 문서와 관련된 모든 인사이트가 제거됩니다.",
-        deleteDocument: "문서 삭제",
-        deleteDocumentTitle: "이 문서를 삭제하시겠습니까?",
-        deleteDocumentDescription:
-          "이 작업은 되돌릴 수 없습니다. 원본 파일, 주석, AI 인사이트가 제거됩니다.",
+        dangerZoneDescription: documentExclusionCopy.ko.confirmDescription,
+        deleteDocument: documentExclusionCopy.ko.delete,
+        deleteDocumentTitle: documentExclusionCopy.ko.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.ko.confirmDescription,
         cancel: "취소",
-        delete: "삭제",
-        deleting: "삭제 중…",
+        delete: documentExclusionCopy.ko.delete,
+        deleting: documentExclusionCopy.ko.confirmDeleting,
         aiInsight: "AI 인사이트",
         summariesGenerated: "문서 내용을 바탕으로 생성된 요약입니다.",
         notProcessed: "이 문서는 아직 어시스턴트가 처리하지 않았습니다.",
@@ -4647,19 +4660,7 @@ export const ko: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "{count}페이지 복구됨",
         },
-        rowActions: {
-          ariaLabel: "문서 작업 메뉴 열기",
-          viewDetails: "자세히 보기",
-          downloadOriginal: "원본 다운로드",
-          delete: "삭제",
-          confirmTitle: "문서를 삭제하시겠습니까?",
-          confirmDescription:
-            "이 문서와 관련된 모든 데이터(타임라인 이벤트, 바이오마커, AI 인사이트, 메모, 캐시된 요약)가 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.",
-          confirmCancel: "취소",
-          confirmDelete: "삭제",
-          confirmDeleting: "삭제 중…",
-          toastDeleted: "문서가 삭제되었습니다.",
-        },
+        rowActions: documentExclusionCopy.ko,
         actions: {
           loadMore: "문서 더 불러오기",
           loadingMore: "불러오는 중…",

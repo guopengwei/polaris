@@ -119,11 +119,12 @@ fail closed and raise an operational alert. The cleanup Worker removes aged R2
 checkpoint objects that are not referenced by D1, covering interrupted and
 concurrent publications without racing active uploads.
 
-Document deletion first records every known object key in source-independent
-`artifact_deletion_jobs` and `artifact_deletion_items` rows. The document is
-then deleted and the guarded job becomes pending. Immediate deletion and the
-cleanup Worker share the same idempotent processor; failed keys remain durable
-with backoff and operational alerts until R2 confirms deletion.
+Removing a document from a case archives and excludes its current evidence.
+Source files, extraction revisions, annotations, snapshots, and historical
+reports remain readable through their authorized historical references. The
+active document list excludes archived sources. This action is not physical
+erasure; account erasure and any graph-aware retention decision use their
+separate durable deletion workflow.
 
 ## Queues
 
@@ -170,6 +171,42 @@ Readers use the shared snapshot selection service. Canonical job terminal intent
 is also persisted before owner/payment effects, and a D1 trigger prevents a new
 attempt from taking that intent. Case Refresh artifact promotion requires the
 current item revision, projection ownership, release, and snapshot.
+
+Migration `0090` makes clinical invalidation durable. Triggers on profile,
+self-report, document, insight, entity, lab, timeline, condition-decision, and
+care-task writes increment the patient's head revision and mark it dirty in
+the same statement. Readers rebuild dirty heads; the Case Refresh scheduled
+handler also processes a bounded batch, rotating failed rows behind unattempted
+ones. Publication clears only the exact revision read before aggregation.
+
+Snapshot identity uses canonical English rendering of the accepted facts;
+localized renderings share that identity and do not move the clinical head.
+Source eligibility is evaluated before display budgets. A content-digest manifest
+covers included fact revisions and every eligible source, including sources beyond
+the narrative budget. Safety constraints and flagged labs precede narratives;
+budget omissions are explicit and require abstention where evidence is missing.
+Individual summary, self-report, and timeline fields retain their full text
+until that shared budget is applied.
+Withdrawal of the final fact publishes an explicit empty context.
+
+Document metadata date changes do not rewrite individual lab or event dates.
+Fact-level confirmation owns those changes. Structured writes and compensation
+include the document revision, latest source job, and attempt/trace claim in
+each mutation. Markdown correction allocates a new source job and R2 artifacts;
+failed or incomplete extraction remains an excluded draft requiring review,
+with the original extraction retained.
+Record-derived condition selections are eligible only while their exact source
+revision remains ready and current; a failed correction cannot retain the old
+confirmed diagnosis through the selection override.
+
+Migration `0092` separates report caching from publication: each Guideline
+Analysis and Second Opinion execution owns one immutable result ID. Completed
+content is never overwritten by another generation or by retry stage/failure
+updates. Cache eligibility includes the evidence contract, model and versions;
+Second Opinion additionally pins its exact prerequisite artifact. PDFs use a
+versioned presentation derivative so rebuilding does not overwrite earlier bytes.
+See [clinical pipeline rollout](../operations/clinical-pipeline-audit-rollout.md)
+for migration, retained-history inventory, and font asset prerequisites.
 
 Message threads use a database-issued mutation revision for polling. Pagination
 uses `(created_at, id)` cursors, and automatic read marking includes only IDs

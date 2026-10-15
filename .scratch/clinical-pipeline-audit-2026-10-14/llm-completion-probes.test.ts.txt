@@ -1,0 +1,36 @@
+import { describe, expect, it, vi } from "vitest";
+import { processPatientEducationJob } from "@workers/pro-reports/index";
+import { GeminiAdapter } from "@workers/ai/adapters/gemini";
+import { CircuitBreaker } from "@workers/shared/circuit-breaker";
+
+const mock = vi.hoisted(() => ({ generate: vi.fn(), enqueue: vi.fn() }));
+vi.mock("@google/genai", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@google/genai")>();
+  return { ...actual, GoogleGenAI: class { models = { generateContent: mock.generate }; } };
+});
+vi.mock("@workers/shared/patient-snapshot", () => ({ loadSnapshotByIdFromDb: async () => ({ id: "snapshot", patientId: "patient", inputHash: "hash", summary: "Source" }) }));
+vi.mock("@workers/shared/report-pdf", () => ({ enqueueReportPdfJob: mock.enqueue }));
+vi.mock("@workers/shared/bindings", async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  return { ...actual, getQueueBinding: () => ({ send: vi.fn() }) };
+});
+
+// Diagnostic probes assert current defective behavior.
+describe("completion boundary review probes", () => {
+  it("persists and exports a provider-truncated patient education report", async () => {
+    mock.generate.mockResolvedValueOnce({ text: "# Report\nCall the care team if", candidates: [{ finishReason: "MAX_TOKENS" }] });
+    const r2 = { get: vi.fn(async () => null), put: vi.fn() };
+    const result = await processPatientEducationJob({} as never, r2 as never, { GEMINI_API_KEY: "test" } as never, { id: "job", attempt: 1, traceId: "trace" }, { patientId: "patient", userId: "user", language: "en", snapshotId: "snapshot", snapshotHash: "hash" });
+    expect(result).toBe("pro-reports/patient-education/job.md");
+    expect(r2.put).toHaveBeenCalledWith(result, "# Report\nCall the care team if");
+    expect(mock.enqueue).toHaveBeenCalledOnce();
+  });
+
+  it("converts a retryable incomplete-response error to a terminal error in GeminiAdapter", async () => {
+    const generateContent = vi.fn().mockResolvedValueOnce({ text: "partial", candidates: [{ finishReason: "MAX_TOKENS" }] }).mockResolvedValueOnce({ text: "complete", candidates: [{ finishReason: "STOP" }] });
+    const logger = { child: () => logger, info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
+    const adapter = new GeminiAdapter({ env: { GEMINI_API_KEY: "test", GENAI_PROVIDER_MODE: "google" } as never, logger: logger as never, breaker: new CircuitBreaker({ failureThreshold: 3, successThreshold: 1 }), client: { models: { generateContent } } as never, maxAttempts: 3 });
+    await expect(adapter.generateText({ namespace: "review", prompt: "Source only" })).rejects.toMatchObject({ retryable: false });
+    expect(generateContent).toHaveBeenCalledOnce();
+  });
+});

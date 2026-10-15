@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import { enAccountErrors, enAttention, enUserNav } from "../workspace-copy/en";
 export const en = {
@@ -506,6 +507,20 @@ export const en = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning:
+        "UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED.",
+      interpretation: {
+        urgent: "Urgent",
+        high: "High",
+        standard: "Standard",
+        low: "Low",
+        moderate: "Moderate",
+        unknown: "Unknown",
+        assessed: "Assessed",
+        partial: "Partially assessed",
+        insufficient_evidence: "Insufficient evidence",
+        not_assessed: "Not assessed",
+      },
       simpleView: "Simple view",
       clinicalView: "Clinical detail",
       overview: "Overview",
@@ -4500,7 +4515,7 @@ export const en = {
           requestFailed: "Request failed. Please try again.",
           onlyPatientsCanManageDocuments: "Only patients can manage documents.",
           documentDetailsUpdated: "Document details updated.",
-          documentRemoved: "Document removed.",
+          documentRemoved: documentExclusionCopy.en.toastDeleted,
           onlyPatientsCanEditDocuments: "Only patients can edit documents.",
           markdownContentRequired: "Markdown content is required.",
           documentMarkdownUpdated: "Document Markdown updated.",
@@ -4609,15 +4624,13 @@ export const en = {
           "High priority moves the document to the expedited queue.",
         updating: "Updating…",
         dangerZone: "Danger zone",
-        dangerZoneDescription:
-          "Deleting removes this document and associated insights.",
-        deleteDocument: "Delete document",
-        deleteDocumentTitle: "Delete this document?",
-        deleteDocumentDescription:
-          "This action cannot be undone. The original file, annotations, and AI insights will be removed.",
+        dangerZoneDescription: documentExclusionCopy.en.confirmDescription,
+        deleteDocument: documentExclusionCopy.en.delete,
+        deleteDocumentTitle: documentExclusionCopy.en.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.en.confirmDescription,
         cancel: "Cancel",
-        delete: "Delete",
-        deleting: "Deleting…",
+        delete: documentExclusionCopy.en.delete,
+        deleting: documentExclusionCopy.en.confirmDeleting,
         aiInsight: "AI insight",
         summariesGenerated:
           "Summaries generated from the enriched document contents.",
@@ -4689,19 +4702,7 @@ export const en = {
         recoveredReport: {
           pageCountTemplate: "{count} pages recovered",
         },
-        rowActions: {
-          ariaLabel: "Open document actions",
-          viewDetails: "View details",
-          downloadOriginal: "Download original",
-          delete: "Delete",
-          confirmTitle: "Delete document?",
-          confirmDescription:
-            "This permanently removes the document and all associated data, including timeline events, biomarkers, AI insights, annotations, and cached summaries. This action cannot be undone.",
-          confirmCancel: "Cancel",
-          confirmDelete: "Delete",
-          confirmDeleting: "Deleting…",
-          toastDeleted: "Document deleted.",
-        },
+        rowActions: documentExclusionCopy.en,
         actions: {
           loadMore: "Load more documents",
           loadingMore: "Loading…",

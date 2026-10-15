@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ .scratch/clinical-pipeline-audit-2026-10-14/document-snapshot.probe.test.ts (10 tests) 633ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  17:02:34
+   Duration  2.37s (transform 1.21s, setup 0ms, import 1.43s, tests 633ms, environment 244ms)

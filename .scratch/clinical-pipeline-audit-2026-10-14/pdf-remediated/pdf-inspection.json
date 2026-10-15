@@ -1,0 +1,200 @@
+[
+  {
+    "file": "ar.pdf",
+    "pages": 1,
+    "characters": 1773,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "ar"
+  },
+  {
+    "file": "de.pdf",
+    "pages": 2,
+    "characters": 2536,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "de"
+  },
+  {
+    "file": "en.pdf",
+    "pages": 2,
+    "characters": 2220,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "en"
+  },
+  {
+    "file": "es.pdf",
+    "pages": 2,
+    "characters": 2366,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "es"
+  },
+  {
+    "file": "fr.pdf",
+    "pages": 2,
+    "characters": 2493,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "fr"
+  },
+  {
+    "file": "id.pdf",
+    "pages": 2,
+    "characters": 2284,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "id"
+  },
+  {
+    "file": "ja.pdf",
+    "pages": 2,
+    "characters": 1032,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "ja"
+  },
+  {
+    "file": "ko.pdf",
+    "pages": 1,
+    "characters": 1056,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "ko"
+  },
+  {
+    "file": "lo.pdf",
+    "pages": 1,
+    "characters": 1879,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "lo"
+  },
+  {
+    "file": "mixed-ar.pdf",
+    "pages": 1,
+    "characters": 131,
+    "links": 0,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "en"
+  },
+  {
+    "file": "mixed-cjk-lao.pdf",
+    "pages": 1,
+    "characters": 110,
+    "links": 0,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "en"
+  },
+  {
+    "file": "ms.pdf",
+    "pages": 2,
+    "characters": 2409,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "ms"
+  },
+  {
+    "file": "my.pdf",
+    "pages": 2,
+    "characters": 2657,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "my"
+  },
+  {
+    "file": "sw.pdf",
+    "pages": 2,
+    "characters": 2139,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "sw"
+  },
+  {
+    "file": "table-long.pdf",
+    "pages": 12,
+    "characters": 19221,
+    "links": 70,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "en"
+  },
+  {
+    "file": "th.pdf",
+    "pages": 1,
+    "characters": 1845,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "th"
+  },
+  {
+    "file": "trial-v5-en.pdf",
+    "pages": 2,
+    "characters": 2206,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "en"
+  },
+  {
+    "file": "trial-v5-es.pdf",
+    "pages": 2,
+    "characters": 2375,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "en"
+  },
+  {
+    "file": "trial-v5-zh.pdf",
+    "pages": 2,
+    "characters": 2370,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "en"
+  },
+  {
+    "file": "vi.pdf",
+    "pages": 2,
+    "characters": 2192,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "vi"
+  },
+  {
+    "file": "zh-Hant.pdf",
+    "pages": 1,
+    "characters": 733,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "zh-Hant"
+  },
+  {
+    "file": "zh.pdf",
+    "pages": 1,
+    "characters": 705,
+    "links": 2,
+    "replacementCharacters": 0,
+    "nulCharacters": 0,
+    "language": "zh"
+  }
+]

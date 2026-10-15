@@ -2278,7 +2278,7 @@ export const guidelineAnalysisRuns = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [
-    uniqueIndex("guideline_analysis_unique").on(
+    index("guideline_analysis_input_lookup").on(
       table.patientId,
       table.guidelineId,
       table.contextHash,
@@ -2344,7 +2344,7 @@ export const secondOpinionReports = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [
-    uniqueIndex("second_opinion_unique").on(
+    index("second_opinion_input_lookup").on(
       table.patientId,
       table.guidelineId,
       table.contextHash,

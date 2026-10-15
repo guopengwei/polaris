@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { deAccountErrors, deAttention, deUserNav } from "../workspace-copy/de";
@@ -515,6 +516,20 @@ export const de: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning:
+        "UNGEPRÜFTER KI-ENTWURF — ÄRZTLICHE PRÜFUNG ERFORDERLICH.",
+      interpretation: {
+        urgent: "Dringend",
+        high: "Hoch",
+        standard: "Regulär",
+        low: "Niedrig",
+        moderate: "Mäßig",
+        unknown: "Unbekannt",
+        assessed: "Bewertet",
+        partial: "Teilweise bewertet",
+        insufficient_evidence: "Unzureichende Evidenz",
+        not_assessed: "Nicht bewertet",
+      },
       simpleView: "Einfache Ansicht",
       clinicalView: "Klinische Details",
       overview: "Übersicht",
@@ -4609,7 +4624,7 @@ export const de: TranslationDictionary = {
           onlyPatientsCanManageDocuments:
             "Nur Patienten können Dokumente verwalten.",
           documentDetailsUpdated: "Dokumentdetails aktualisiert.",
-          documentRemoved: "Dokument entfernt.",
+          documentRemoved: documentExclusionCopy.de.toastDeleted,
           onlyPatientsCanEditDocuments:
             "Nur Patienten können Dokumente bearbeiten.",
           markdownContentRequired: "Markdown-Inhalt ist erforderlich.",
@@ -4721,15 +4736,13 @@ export const de: TranslationDictionary = {
           "Das Dokument wird bevorzugt behandelt (Express-Warteschlange).",
         updating: "Wird aktualisiert…",
         dangerZone: "Gefahrenzone",
-        dangerZoneDescription:
-          "Löschen entfernt das Dokument und alle daraus gewonnenen Erkenntnisse endgültig.",
-        deleteDocument: "Dokument löschen",
-        deleteDocumentTitle: "Wirklich löschen?",
-        deleteDocumentDescription:
-          "Das kann nicht rückgängig gemacht werden. Datei, Anmerkungen und KI-Daten werden unwiderruflich gelöscht.",
+        dangerZoneDescription: documentExclusionCopy.de.confirmDescription,
+        deleteDocument: documentExclusionCopy.de.delete,
+        deleteDocumentTitle: documentExclusionCopy.de.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.de.confirmDescription,
         cancel: "Abbrechen",
-        delete: "Löschen",
-        deleting: "Wird gelöscht…",
+        delete: documentExclusionCopy.de.delete,
+        deleting: documentExclusionCopy.de.confirmDeleting,
         aiInsight: "KI-Einblick",
         summariesGenerated:
           "Automatisch generierte Zusammenfassungen aus den Dokumenteninhalten.",
@@ -4801,19 +4814,7 @@ export const de: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "{count} Seiten wiederhergestellt",
         },
-        rowActions: {
-          ariaLabel: "Aktionen",
-          viewDetails: "Details",
-          downloadOriginal: "Original laden",
-          delete: "Löschen",
-          confirmTitle: "Löschen?",
-          confirmDescription:
-            "Dies entfernt das Dokument und alle zugehörigen Daten dauerhaft, einschließlich Zeitleistenereignissen, Biomarkern, KI-Erkenntnissen, Anmerkungen und zwischengespeicherten Zusammenfassungen. Diese Aktion kann nicht rückgängig gemacht werden.",
-          confirmCancel: "Abbrechen",
-          confirmDelete: "Löschen",
-          confirmDeleting: "Wird gelöscht…",
-          toastDeleted: "Dokument gelöscht.",
-        },
+        rowActions: documentExclusionCopy.de,
         actions: {
           loadMore: "Weitere Dokumente laden",
           loadingMore: "Wird geladen…",

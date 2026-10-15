@@ -68,6 +68,21 @@ describe("patient dashboard documents service", () => {
     expect(JSON.stringify(records)).not.toContain("Internal diagnostic");
   });
 
+  it("excludes archived sources from the active list while preserving history", async () => {
+    const { documentId, patientId } = await seedDocumentWithInsight();
+    await context.db
+      .update(documents)
+      .set({ status: "archived", archivedAt: new Date() })
+      .where(eq(documents.id, documentId));
+    expect(await getPatientDocuments(patientId)).toEqual([]);
+    expect(
+      await getPatientDocuments(patientId, { status: "archived" }),
+    ).toHaveLength(1);
+    expect(
+      await getPatientDocumentDetail(patientId, documentId),
+    ).not.toBeNull();
+  });
+
   it("keeps full extracted text out of the default detail payload", async () => {
     const { documentId, patientId } = await seedDocumentWithInsight({
       clinicalImplications: "Clinical note",

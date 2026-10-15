@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   type GuidelineAnalysisPayload,
   type GuidelineRouteContext,
+  loadAnalysisRun,
+  MODEL_NAME,
   upsertAnalysisRun,
 } from "@workers/guideline/shared";
 import { createWorkerContext } from "@workers/shared/context";
@@ -19,7 +21,11 @@ import {
   it,
   vi,
 } from "vitest";
-import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
+import { analysisArtifactId } from "~/lib/analysis-report/artifact-identity";
+import {
+  buildVersionedAnalysisKey,
+  CLINICAL_EVIDENCE_CONTRACT,
+} from "~/lib/analysis-report/prompt-contract";
 import {
   analysisLineage,
   documentInsights,
@@ -294,6 +300,131 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
       updatedAt: input.at,
     });
   }
+
+  it("reuses only current model and evidence policy and breaks same-second ties deterministically", async () => {
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const at = new Date();
+    await seedPatient(patientId);
+    await seedSnapshot({
+      patientId,
+      snapshotId,
+      contextHash: "cache-contract",
+      at,
+    });
+    const load = () =>
+      loadAnalysisRun(
+        createRouteContext(),
+        patientId,
+        "current-care-plan",
+        "cache-contract",
+        "en",
+        "patient",
+        undefined,
+        { requireCurrentEvidence: true },
+      );
+    const first = randomUUID();
+    await seedCompletedAnalysisRun({
+      runId: first,
+      patientId,
+      snapshotId,
+      guidelineId: "current-care-plan",
+      contextHash: "cache-contract",
+      at,
+    });
+    expect(await load()).toBeNull();
+    await context.db
+      .update(guidelineAnalysisRuns)
+      .set({ model: MODEL_NAME })
+      .where(eq(guidelineAnalysisRuns.id, first));
+    expect(await load()).toBeNull();
+    await context.db
+      .update(guidelineAnalysisRuns)
+      .set({
+        metadata: JSON.stringify({
+          evidenceContract: CLINICAL_EVIDENCE_CONTRACT,
+        }),
+      })
+      .where(eq(guidelineAnalysisRuns.id, first));
+    expect((await load())?.id).toBe(first);
+    const second = randomUUID();
+    await seedCompletedAnalysisRun({
+      runId: second,
+      patientId,
+      snapshotId,
+      guidelineId: "current-care-plan",
+      contextHash: "cache-contract",
+      at,
+    });
+    await context.db
+      .update(guidelineAnalysisRuns)
+      .set({
+        model: MODEL_NAME,
+        metadata: JSON.stringify({
+          evidenceContract: CLINICAL_EVIDENCE_CONTRACT,
+        }),
+      })
+      .where(eq(guidelineAnalysisRuns.id, second));
+    expect((await load())?.id).toBe(second);
+  });
+
+  it("publishes immutable guideline generations and keeps the earlier PDF on retries", async () => {
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    await seedPatient(patientId);
+    await seedSnapshot({
+      patientId,
+      snapshotId,
+      contextHash: "same-clinical-input",
+      at: new Date(),
+      documentIds: [],
+    });
+    const snapshot = await context.db.query.patientContextSnapshots.findFirst({
+      where: eq(patientContextSnapshots.id, snapshotId),
+    });
+    if (!snapshot) throw new Error("missing fixture snapshot");
+    const routeContext = createRouteContext();
+    const input = {
+      patientId,
+      guidelineId: "current-care-plan",
+      snapshot,
+      language: "en",
+      payload: createGuidelineAnalysisPayload(),
+      latencyMs: 10,
+    };
+    const first = await upsertAnalysisRun(
+      routeContext,
+      { ...input, executionId: "first-execution" },
+      routeContext.logger,
+    );
+    await context.db
+      .update(guidelineAnalysisRuns)
+      .set({ pdfKey: "original.pdf" })
+      .where(eq(guidelineAnalysisRuns.id, first.id));
+    const second = await upsertAnalysisRun(
+      routeContext,
+      {
+        ...input,
+        executionId: "second-execution",
+        payload: { ...input.payload, executiveSummary: "Changed generation" },
+      },
+      routeContext.logger,
+    );
+    expect(second.id).not.toBe(first.id);
+    expect(second.pdfKey).toBeNull();
+    const retry = await upsertAnalysisRun(
+      routeContext,
+      {
+        ...input,
+        executionId: "first-execution",
+        payload: { ...input.payload, executiveSummary: "Must not overwrite" },
+      },
+      routeContext.logger,
+    );
+    expect(retry.id).toBe(first.id);
+    expect(retry.pdfKey).toBe("original.pdf");
+    expect(retry.summary).toBe(input.payload.executiveSummary);
+  });
 
   it("records document insight lineage when storing guideline analysis", async () => {
     const patientId = randomUUID();
@@ -1163,90 +1294,101 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
     expect(canonicalJob?.sweepAttempts).toBe(0);
   });
 
-  it("completes a stale processing analysis job when the analysis row is already updated", async () => {
-    const patientId = randomUUID();
-    const jobId = randomUUID();
-    const runId = randomUUID();
-    const snapshotId = randomUUID();
-    const guidelineId = "current-care-plan";
-    const contextHash = "ctx-guideline-analysis-recovered";
-    const queuedAt = new Date(Date.now() - 60_000);
-    const completedAt = new Date(Date.now() - 1_000);
+  it.each([true, false])(
+    "recovers only the owning execution at the same timestamp: %s",
+    async (ownsArtifact) => {
+      const patientId = randomUUID();
+      const jobId = randomUUID();
+      const runId = ownsArtifact
+        ? analysisArtifactId("guideline", jobId)
+        : randomUUID();
+      const snapshotId = randomUUID();
+      const guidelineId = "current-care-plan";
+      const contextHash = "ctx-guideline-analysis-recovered";
+      const queuedAt = new Date(Date.now() - 60_000);
+      const completedAt = queuedAt;
 
-    await seedPatient(patientId);
-    await seedSnapshot({ snapshotId, patientId, contextHash, at: queuedAt });
-    await seedCompletedAnalysisRun({
-      runId,
-      snapshotId,
-      patientId,
-      guidelineId,
-      contextHash,
-      at: completedAt,
-    });
+      await seedPatient(patientId);
+      await seedSnapshot({ snapshotId, patientId, contextHash, at: queuedAt });
+      await seedCompletedAnalysisRun({
+        runId,
+        snapshotId,
+        patientId,
+        guidelineId,
+        contextHash,
+        at: completedAt,
+      });
 
-    await context.db.insert(guidelineJobs).values({
-      id: jobId,
-      type: "analysis",
-      patientId,
-      guidelineId,
-      audience: "patient",
-      contextHash,
-      questionHash: null,
-      language: "en",
-      status: "processing",
-      attempts: 1,
-      maxAttempts: 5,
-      payload: JSON.stringify({ force: true, audience: "patient" }),
-      result: null,
-      resultId: null,
-      lastError: null,
-      queuedAt,
-      startedAt: queuedAt,
-      completedAt: null,
-      nextAttemptAt: null,
-      createdAt: queuedAt,
-      updatedAt: queuedAt,
-    });
+      await context.db.insert(guidelineJobs).values({
+        id: jobId,
+        type: "analysis",
+        patientId,
+        guidelineId,
+        audience: "patient",
+        contextHash,
+        questionHash: null,
+        language: "en",
+        status: "processing",
+        attempts: 1,
+        maxAttempts: 5,
+        payload: JSON.stringify({ force: true, audience: "patient" }),
+        result: null,
+        resultId: null,
+        lastError: null,
+        queuedAt,
+        startedAt: queuedAt,
+        completedAt: null,
+        nextAttemptAt: null,
+        createdAt: queuedAt,
+        updatedAt: queuedAt,
+      });
 
-    const ack = vi.fn();
-    const retry = vi.fn();
-    const message = createGuidelineQueueMessage({
-      jobId,
-      type: "analysis",
-      patientId,
-      guidelineId,
-      audience: "patient",
-      contextHash,
-      force: true,
-      language: "en",
-    });
+      const ack = vi.fn();
+      const retry = vi.fn();
+      const message = createGuidelineQueueMessage({
+        jobId,
+        type: "analysis",
+        patientId,
+        guidelineId,
+        audience: "patient",
+        contextHash,
+        force: true,
+        language: "en",
+      });
 
-    const execution = createExecutionContext();
-    await guidelineWorker.queue(
-      createMessageBatch(message, { attempts: 1, ack, retry }),
-      context.env as unknown as Env,
-      execution,
-    );
-    await execution.flush();
+      const execution = createExecutionContext();
+      await guidelineWorker.queue(
+        createMessageBatch(message, { attempts: 1, ack, retry }),
+        context.env as unknown as Env,
+        execution,
+      );
+      await execution.flush();
 
-    const [job] = await context.db
-      .select({
-        status: guidelineJobs.status,
-        resultId: guidelineJobs.resultId,
-        result: guidelineJobs.result,
-      })
-      .from(guidelineJobs)
-      .where(eq(guidelineJobs.id, jobId))
-      .limit(1);
+      const [job] = await context.db
+        .select({
+          status: guidelineJobs.status,
+          resultId: guidelineJobs.resultId,
+          result: guidelineJobs.result,
+        })
+        .from(guidelineJobs)
+        .where(eq(guidelineJobs.id, jobId))
+        .limit(1);
 
-    expect(job?.status).toBe("completed");
-    expect(job?.resultId).toBe(runId);
-    expect(JSON.parse(job?.result ?? "{}")).toMatchObject({
-      id: runId,
-      status: "completed",
-    });
-    expect(context.queues.pdf.drain()).toHaveLength(1);
-    expect(ack).toHaveBeenCalledOnce();
-    expect(retry).not.toHaveBeenCalled();
-  });
+      if (!ownsArtifact) {
+        expect(job?.status).toBe("processing");
+        expect(job?.resultId).toBeNull();
+        expect(context.queues.pdf.drain()).toHaveLength(0);
+        return;
+      }
+      expect(job?.status).toBe("completed");
+      expect(job?.resultId).toBe(runId);
+      expect(JSON.parse(job?.result ?? "{}")).toMatchObject({
+        id: runId,
+        status: "completed",
+      });
+      expect(context.queues.pdf.drain()).toHaveLength(1);
+      expect(ack).toHaveBeenCalledOnce();
+      expect(retry).not.toHaveBeenCalled();
+    },
+  );
 });

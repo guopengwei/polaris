@@ -1,0 +1,14 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+Total Upload: 12681.40 KiB / gzip: 2275.25 KiB
+Your Worker has access to the following bindings:
+Binding                                        Resource
+env.DB (polaris-staging-db)                    D1 Database
+env.R2 (polaris-staging-storage)               R2 Bucket
+env.METRICS (polaris-staging-metrics)          Analytics Engine Dataset
+env.ENVIRONMENT ("staging")                    Environment Variable
+
+--dry-run: exiting now.

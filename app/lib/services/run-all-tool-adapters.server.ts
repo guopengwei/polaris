@@ -248,6 +248,8 @@ async function dispatchMolecularTumorBoard(
     billingUserId: run.billingUserId,
     userRole: payload.userRole,
     sources: payload.sources,
+    snapshotId: payload.patientSnapshotId,
+    snapshotHash: payload.patientSnapshotHash,
     language: resolveLanguageCode(language),
     taskId: child.jobId,
     paymentMode: "reserved",

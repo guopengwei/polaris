@@ -74,6 +74,11 @@ export type RedFlag = {
 };
 
 export type SecondOpinionPayload = {
+  evidenceBindings?: Array<{
+    statement: string;
+    sourceRef: string;
+    quote: string;
+  }>;
   assessmentStatus:
     | "assessed"
     | "partial"

@@ -1,0 +1,29 @@
+Observed tool-run summaries (copied from completed local tool output).
+No live provider calls or product changes.
+
+Existing focused tests:
+ RUN v4.1.11 /Users/gw/Documents/polaris
+ tests/gemini-adapter.test.ts (5 tests)
+ tests/workers/pro-reports.test.ts (5 tests)
+ tests/trial-candidate-assessment.v5-three-answers.test.ts (10 tests)
+ tests/grounded-evidence.test.ts (28 tests)
+ tests/trial-candidate-assessment.v4-eligibility.test.ts (5 tests)
+ tests/guideline-audience.test.ts (17 tests)
+ tests/deep-search.citations.test.ts (16 tests)
+ tests/molecular-tumor-board-grounded-report.test.ts (8 tests)
+ tests/second-opinion.fail-closed.test.ts (5 tests)
+ tests/workers/molecular-tumor-board-helpers.test.ts (3 tests)
+ Test Files 10 passed (10)
+ Tests 102 passed (102)
+ Duration 11.14s
+
+Diagnostic probes (renamed after execution to .test.ts.txt):
+ .scratch/clinical-pipeline-audit-2026-10-14/llm-probes.test.ts
+ Test Files 1 passed (1)
+ Tests 6 passed (6)
+ Duration 748ms
+
+ .scratch/clinical-pipeline-audit-2026-10-14/llm-completion-probes.test.ts
+ Test Files 1 passed (1)
+ Tests 2 passed (2)
+ Duration 834ms

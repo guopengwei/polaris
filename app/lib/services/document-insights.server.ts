@@ -189,6 +189,31 @@ export async function updateDocumentMarkdown({
       return { impactedAnalyses: [], impactedAnalysisCount: 0 };
   }
   const previousInsight = insight;
+  // Compatibility edits receive their own source revision just like guided
+  // review. Never mutate the machine extraction consumed by an old report.
+  manualReviewId ??= `edit:${crypto.randomUUID()}`;
+  if (!replay) {
+    const [claimed] = await db
+      .update(documents)
+      .set({
+        status: "manual_review",
+        updatedAt: new Date(),
+        statusVersion: sql`${documents.statusVersion} + 1`,
+      })
+      .where(
+        and(
+          eq(documents.id, documentId),
+          eq(documents.patientId, patientId),
+          eq(documents.statusVersion, document.statusVersion),
+          sql`${documents.status} <> 'archived'`,
+        ),
+      )
+      .returning();
+    if (!claimed)
+      throw new ResolutionSourceChangedError("document_source_changed");
+    document.statusVersion = claimed.statusVersion;
+  }
+
   if (!insight || (manualReviewId && insight.jobId !== manualReviewId)) {
     const jobId = manualReviewId ?? `manual-review:${documentId}`;
     const now = new Date();
@@ -218,7 +243,7 @@ export async function updateDocumentMarkdown({
                 ...facts.treatments,
                 ...facts.medications,
               ].join("; ")
-            : previousInsight?.summary) ||
+            : undefined) ||
           trimmedMarkdown.slice(0, 1000),
         insightMetadata: JSON.stringify({
           ...safeParseJson<Record<string, unknown>>(
@@ -230,7 +255,7 @@ export async function updateDocumentMarkdown({
           reviewConfirmation: undefined,
         }),
         extractionMetadata: previousInsight?.extractionMetadata,
-        clinicalImplications: previousInsight?.clinicalImplications,
+        clinicalImplications: null,
         createdAt: now,
         updatedAt: now,
       })
@@ -262,7 +287,9 @@ export async function updateDocumentMarkdown({
     return { impactedAnalyses: [], impactedAnalysisCount: 0 };
   }
   const impactedAnalyses = summarizeImpactedAnalysisRuns(
-    await listAnalysisRunsImpactedByInsights([insight.jobId]),
+    await listAnalysisRunsImpactedByInsights([
+      previousInsight?.jobId ?? insight.jobId,
+    ]),
   );
 
   const structured = facts
@@ -272,6 +299,7 @@ export async function updateDocumentMarkdown({
           documentId,
           patientId,
           jobId: insight.jobId,
+          expectedDocumentRevision: document.statusVersion,
           markdown: trimmedMarkdown,
           documentTitle: document.title ?? null,
           language: document.language ?? "en",
@@ -285,6 +313,7 @@ export async function updateDocumentMarkdown({
       documentId,
       patientId,
       jobId: insight.jobId,
+      expectedDocumentRevision: document.statusVersion,
       structured,
       preserveTimeline: facts.timelineEvents === undefined,
       preserveLabResults: facts.labResults === undefined,
@@ -338,7 +367,10 @@ export async function updateDocumentMarkdown({
       previousInsight?.jobId !== insight.jobId
         ? previousInsight?.jobId
         : existingMetadata.supersedesSourceJobId,
-    needsManualReview: Boolean(manualReviewId),
+    needsManualReview: true,
+    ...(!structured
+      ? { manualReviewReason: "structured_extraction_failed" }
+      : {}),
   };
   if (authority === "clinician-verified") {
     updatedMetadata.clinicalVerification = {
@@ -383,7 +415,12 @@ export async function updateDocumentMarkdown({
         summary:
           typeof summary === "string" && summary.trim()
             ? summary.trim()
-            : insight.summary,
+            : structured
+              ? [
+                  ...structured.entities.diagnoses,
+                  ...structured.entities.treatments,
+                ].join("; ") || trimmedMarkdown.slice(0, 1000)
+              : trimmedMarkdown.slice(0, 1000),
         tokenCount,
         insightMetadata: serializeInsightMetadata(updatedMetadata),
         extractionMetadata: serializeExtractionMetadata(updatedExtraction),
@@ -416,13 +453,27 @@ export async function updateDocumentMarkdown({
     });
   });
 
+  if (!structured) {
+    await db
+      .update(documentProcessingJobs)
+      .set({
+        status: "needs_manual_review",
+        currentStage: "structured_extraction",
+        lastError: "structured_extraction_failed",
+        updatedAt: now,
+      })
+      .where(eq(documentProcessingJobs.id, insight.jobId));
+    await updatePatientContextSnapshot(db, patientId);
+    throw new DocumentInsightError(messages.structuredDataUpdateFailed, 503);
+  }
   await finalizeManualReview({
     documentId,
     patientId,
     actorId,
     jobId: insight.jobId,
     authority,
-    expectedRevision: replay ? accepted.sourceRevision : undefined,
+    expectedRevision: replay ? accepted.sourceRevision : document.statusVersion,
+    resolutionCommand: Boolean(replay),
   });
 
   try {
@@ -463,6 +514,7 @@ async function rebuildStructuredDataFromManualReview({
   documentId,
   patientId,
   jobId,
+  expectedDocumentRevision,
   markdown,
   documentTitle,
   language,
@@ -471,6 +523,7 @@ async function rebuildStructuredDataFromManualReview({
   documentId: string;
   patientId: string;
   jobId: string;
+  expectedDocumentRevision: number;
   markdown: string;
   documentTitle: string | null;
   language: string;
@@ -510,7 +563,18 @@ async function rebuildStructuredDataFromManualReview({
     structured = null;
   }
 
-  if (!structured) {
+  if (
+    !structured ||
+    (structured.dateReview?.omittedLabResultsMissingDate ?? 0) > 0 ||
+    (structured.dateReview?.omittedTimelineEventsMissingDate ?? 0) > 0 ||
+    !(
+      structured.entities.diagnoses.length ||
+      structured.entities.treatments.length ||
+      structured.entities.medications.length ||
+      structured.timelineEvents.length ||
+      structured.labResults.length
+    )
+  ) {
     return null;
   }
 
@@ -520,6 +584,7 @@ async function rebuildStructuredDataFromManualReview({
       documentId,
       patientId,
       jobId,
+      expectedDocumentRevision,
       structured,
     });
   } catch (error) {
@@ -548,6 +613,7 @@ async function finalizeManualReview({
   authority,
   skipStatusUpdate = false,
   expectedRevision,
+  resolutionCommand = expectedRevision !== undefined,
 }: {
   documentId: string;
   patientId: string;
@@ -556,6 +622,7 @@ async function finalizeManualReview({
   authority: ReturnType<typeof reviewerAuthority>;
   skipStatusUpdate?: boolean;
   expectedRevision?: number;
+  resolutionCommand?: boolean;
 }) {
   const now = new Date();
   if (!skipStatusUpdate) {
@@ -563,7 +630,7 @@ async function finalizeManualReview({
       .update(documents)
       .set({
         ...createVersionedDocumentStatusUpdate("ready", now),
-        ...(expectedRevision !== undefined
+        ...(resolutionCommand
           ? { lastResolutionCommandId: jobId.slice("manual:".length) }
           : {}),
       })
@@ -575,13 +642,14 @@ async function finalizeManualReview({
             ? eq(documents.statusVersion, expectedRevision)
             : undefined,
           sql`${documents.status} <> 'archived'`,
+          sql`${jobId} = (SELECT j.id FROM document_processing_jobs j WHERE j.document_id = ${documentId} ORDER BY j.queued_at DESC, j.rowid DESC LIMIT 1)`,
         ),
       )
       .returning({ id: documents.id });
     if (!updated)
       throw new ResolutionSourceChangedError("document_source_changed");
   }
-  if (expectedRevision !== undefined) {
+  if (resolutionCommand && expectedRevision !== undefined) {
     const commandId = jobId.slice("manual:".length);
     await appendResolutionPhase(commandId, "document_ready");
     const [updated] = await db
@@ -598,6 +666,14 @@ async function finalizeManualReview({
       .returning({ id: documentInsights.jobId });
     if (!updated)
       throw new ResolutionSourceChangedError("document_source_changed");
+  }
+  if (!resolutionCommand) {
+    await db
+      .update(documentInsights)
+      .set({
+        insightMetadata: sql`json_set(${documentInsights.insightMetadata}, '$.needsManualReview', json('false'), '$.pendingResolutionCommandId', NULL)`,
+      })
+      .where(eq(documentInsights.jobId, jobId));
   }
   const persistenceStatements = [
     db

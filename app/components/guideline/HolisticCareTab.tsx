@@ -18,12 +18,14 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
   const common = translations.common;
 
   const familialPatternLabels = {
+    not_assessed: common.analysisReportWorkspace.interpretation.not_assessed,
     likely_familial: t.patterns.likelyFamilial,
     possibly_familial: t.patterns.possiblyFamilial,
     likely_sporadic: t.patterns.likelySporadic,
   };
 
   const familialPatternVariants = {
+    not_assessed: "outline" as const,
     likely_familial: "destructive" as const,
     possibly_familial: "default" as const,
     likely_sporadic: "secondary" as const,
@@ -162,16 +164,17 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
               </Markdown>
             </div>
 
-            {holistic.psychosocial.familialPattern !== "likely_sporadic" && (
-              <InfoCallout>
-                <p className="break-words font-semibold">
-                  {t.psychosocial.geneticCounseling}
-                </p>
-                <p className="mt-1 break-words">
-                  {t.psychosocial.geneticCounselingDesc}
-                </p>
-              </InfoCallout>
-            )}
+            {holistic.psychosocial.familialPattern !== "likely_sporadic" &&
+              holistic.psychosocial.familialPattern !== "not_assessed" && (
+                <InfoCallout>
+                  <p className="break-words font-semibold">
+                    {t.psychosocial.geneticCounseling}
+                  </p>
+                  <p className="mt-1 break-words">
+                    {t.psychosocial.geneticCounselingDesc}
+                  </p>
+                </InfoCallout>
+              )}
           </div>
         )}
 

@@ -515,34 +515,45 @@ export function buildDiscussionPacket(
         `- Portfolio: ${candidate.portfolioStatus ?? "not recorded"}`,
         `- Source: ${candidate.source} ${candidate.sourceRecordId}`,
       );
-      continue;
+    } else {
+      lines.push(
+        "",
+        `## Rank ${getCanonicalExportRank(candidate, candidateIndex + 1)}: ${candidate.title}`,
+        candidate.relevanceScore == null
+          ? `- Review Priority: ${candidate.reviewTier}; ${candidate.tierReasons.join("; ") || "explanation not recorded"}`
+          : `- Relevance Score: ${Math.max(0, Math.min(100, Math.round(candidate.relevanceScore)))}/100 (heuristic; not an eligibility probability)`,
+        `- Review Tier: ${candidate.reviewTier}`,
+        `- Source: ${candidate.source} ${candidate.sourceRecordId}`,
+        `- Source link: ${/^NCT\d{8}$/i.test(candidate.sourceRecordId) ? `https://clinicaltrials.gov/study/${candidate.sourceRecordId}` : "unavailable"}`,
+        `- Freshness: ${candidate.freshness}`,
+        `- Why this trial may be relevant: ${candidate.tierReasons.join("; ") || "not recorded"}`,
+        `- Unknowns: ${candidate.criterionFindings.flatMap((finding) => finding.missingEvidence).join("; ") || "none recorded"}`,
+        `- Inclusion findings: ${
+          candidate.criterionFindings
+            .filter((finding) => finding.criterionKind === "inclusion")
+            .map((finding) => `${finding.state}: ${finding.criterionText}`)
+            .join("; ") || "none recorded"
+        }`,
+        `- Exclusion findings: ${
+          candidate.criterionFindings
+            .filter((finding) => finding.criterionKind === "exclusion")
+            .map((finding) => `${finding.state}: ${finding.criterionText}`)
+            .join("; ") || "none recorded"
+        }`,
+        "- Discussion questions: confirm current protocol, site recruitment, contact reachability, and every unknown criterion with the clinical team.",
+      );
     }
+    // Preserve authorized evidence and operational details in every contract version.
     lines.push(
-      "",
-      `## Rank ${getCanonicalExportRank(candidate, candidateIndex + 1)}: ${candidate.title}`,
-      candidate.relevanceScore == null
-        ? `- Review Priority: ${candidate.reviewTier}; ${candidate.tierReasons.join("; ") || "explanation not recorded"}`
-        : `- Relevance Score: ${Math.max(0, Math.min(100, Math.round(candidate.relevanceScore)))}/100 (heuristic; not an eligibility probability)`,
-      `- Review Tier: ${candidate.reviewTier}`,
-      `- Source: ${candidate.source} ${candidate.sourceRecordId}`,
-      `- Source link: ${/^NCT\d{8}$/i.test(candidate.sourceRecordId) ? `https://clinicaltrials.gov/study/${candidate.sourceRecordId}` : "unavailable"}`,
-      `- Freshness: ${candidate.freshness}`,
-      `- Why this trial may be relevant: ${candidate.tierReasons.join("; ") || "not recorded"}`,
       `- Verified Conflicts: ${candidate.verifiedConflicts.map((value) => value.explanation).join("; ") || "none recorded"}`,
-      `- Unknowns: ${candidate.criterionFindings.flatMap((finding) => finding.missingEvidence).join("; ") || "none recorded"}`,
-      `- Inclusion findings: ${
-        candidate.criterionFindings
-          .filter((finding) => finding.criterionKind === "inclusion")
-          .map((finding) => `${finding.state}: ${finding.criterionText}`)
-          .join("; ") || "none recorded"
-      }`,
-      `- Exclusion findings: ${
-        candidate.criterionFindings
-          .filter((finding) => finding.criterionKind === "exclusion")
-          .map((finding) => `${finding.state}: ${finding.criterionText}`)
-          .join("; ") || "none recorded"
-      }`,
-      "- Discussion questions: confirm current protocol, site recruitment, contact reachability, and every unknown criterion with the clinical team.",
+      `- Criterion evidence (exact source-language text): ${candidate.criterionFindings.map((finding) => `${finding.criterionKind}; ${finding.state}: ${finding.registryCriterionText ?? finding.criterionText}; ${finding.plainLanguageExplanation ?? ""}; missing evidence: ${finding.missingEvidence.join("; ") || "none recorded"}`).join("\n  ") || "none recorded"}`,
+      `- Interventions: ${candidate.interventions.map((intervention) => `${intervention.sourceName} (${intervention.type})`).join("; ") || "none recorded"}`,
+      `- Sites and contacts: ${candidate.sites.map((site) => `${site.name}; ${site.status}; ${[site.city, site.region, site.country].filter(Boolean).join(", ")}; distance: ${site.distanceKm ?? "unavailable"} km; ${site.contacts.map((contact) => `${contact.role ?? "contact"}: ${contact.name ?? ""}; ${contact.email ?? ""}; ${contact.phone ?? ""}; retrieved ${contact.retrievedAt}; checked ${contact.checkedAt ?? "not independently checked"}`).join("; ")}`).join("\n  ") || "none recorded"}`,
+      ...(/^NCT\d{8}$/i.test(candidate.sourceRecordId)
+        ? [
+            `- Source protocol: [${candidate.sourceRecordId}](https://clinicaltrials.gov/study/${candidate.sourceRecordId})`,
+          ]
+        : []),
     );
   }
   lines.push("", "## Clinician review history");

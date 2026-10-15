@@ -1,11 +1,8 @@
 import { getWorkerDb } from "@workers/shared/database";
 import { finalizeJobPayment } from "@workers/shared/payment";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
-import {
-  documentProcessingJobs,
-  patientContextSnapshots,
-} from "~/lib/database/schema";
+import { documentProcessingJobs } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
@@ -22,15 +19,18 @@ const SNAPSHOT_REFRESH_SWEEP_LIMIT = 25;
 
 export async function refreshPatientSnapshotAfterExtraction(input: {
   db: WorkerDb;
+  /** Claim-scoped writes for job bookkeeping; snapshot publication owns its own CAS. */
+  jobDb?: WorkerDb;
   patientId: string;
   jobId: string;
   logger: SnapshotRefreshLogger;
   language?: LanguageCode;
   queue?: Queue;
 }): Promise<void> {
+  const jobDb = input.jobDb ?? input.db;
   try {
     await refreshAndEmitSnapshotChange({ ...input, forceEmit: true });
-    await input.db
+    await jobDb
       .update(documentProcessingJobs)
       .set({ currentStage: "completed", updatedAt: new Date() })
       .where(
@@ -47,7 +47,7 @@ export async function refreshPatientSnapshotAfterExtraction(input: {
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
     try {
-      await input.db
+      await jobDb
         .update(documentProcessingJobs)
         .set({
           currentStage: SNAPSHOT_REFRESH_PENDING_STAGE,

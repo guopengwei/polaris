@@ -6,7 +6,6 @@ import {
   guidelineAnalysisRuns,
   molecularTumorBoardReports,
   patientAnalysisState,
-  patientContextSnapshots,
   patientSnapshotHeads,
   secondOpinionReports,
   trialMatchingJobs,
@@ -869,7 +868,7 @@ function toArtifactSummary(
     snapshotReference: row.snapshotId,
     snapshotFreshness: freshness(row, snapshots),
     pdfAvailable: row.pdfAvailable,
-    destination: destination(row, scope),
+    destination: artifactDestination(row, scope),
   };
 }
 
@@ -899,4 +898,22 @@ function destination(
   return row.family === "deep-search" && row.artifactId
     ? withQuery(base, new URLSearchParams({ reportId: row.artifactId }))
     : base;
+}
+
+function artifactDestination(
+  row: Pick<NormalizedRow, "patientId" | "family" | "artifactId">,
+  scope: ReportIndexScope,
+): string {
+  const types = {
+    guideline: "guideline",
+    "trial-candidate": "trial-search",
+    "second-opinion": "second-opinion",
+    "deep-search": "deep-search",
+    "molecular-tumor-board": "mtb",
+  };
+  const base =
+    scope === "support"
+      ? supportPatientRoutes.reports(row.patientId)
+      : patientRoutes.reports();
+  return `${base}/${types[row.family]}/${encodeURIComponent(row.artifactId)}`;
 }

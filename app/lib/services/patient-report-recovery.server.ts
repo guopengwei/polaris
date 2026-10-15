@@ -9,6 +9,7 @@ import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import { patientResolutionCommands } from "~/lib/database/schema";
 import type { PatientAction } from "~/lib/patient-actions";
+import { isCurrentPdfPresentation } from "~/lib/report-pdf/presentation";
 import {
   appendResolutionPhase,
   claimResolutionCommand,
@@ -141,7 +142,8 @@ export async function retryReportPdf(input: {
     : null;
   if (!record || record.patientId !== input.patientId)
     throw new Response(null, { status: 404 });
-  if (record.state === "ready") return { state: "ready" as const };
+  if (record.state === "ready" && isCurrentPdfPresentation(record.pdfKey))
+    return { state: "ready" as const };
   if (getAnalysisReportDistributionBlock(record, getRuntimeEnv()))
     throw new Response("report_upgrade_required", { status: 409 });
   if (

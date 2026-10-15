@@ -50,6 +50,7 @@ import {
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { Router } from "@workers/shared/router";
 import { and, eq, inArray } from "drizzle-orm";
+import { analysisArtifactId } from "~/lib/analysis-report/artifact-identity";
 import { getRequestedAnalysisReportVersions } from "~/lib/analysis-report/versioning";
 import { sha256Hex } from "~/lib/crypto/hash";
 import {
@@ -165,6 +166,13 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     );
   }
 
+  const analysis = await findAnalysisRun(context, {
+    patientId,
+    guidelineId,
+    contextHash: snapshot.inputHash,
+    language: resolvedLanguage,
+    versions: getRequestedAnalysisReportVersions(context.env, "guideline"),
+  });
   const existing = await loadSecondOpinion(
     context,
     patientId,
@@ -173,6 +181,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     questionHash,
     resolvedLanguage,
     versions,
+    { requireCurrentEvidence: true, analysisRunId: analysis?.id ?? null },
   );
   const serializedExisting = existing ? serializeSecondOpinion(existing) : null;
   if (
@@ -186,13 +195,6 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     });
   }
 
-  const analysis = await findAnalysisRun(context, {
-    patientId,
-    guidelineId,
-    contextHash: snapshot.inputHash,
-    language: resolvedLanguage,
-    versions,
-  });
   if (versions.schemaVersion === 2 && !analysis) {
     throw new HttpError(
       409,
@@ -697,6 +699,7 @@ async function handleQueue(
         job.questionHash
       ) {
         await markSecondOpinionReportFailure(routeContext, {
+          executionId: job.id,
           patientId: job.patientId,
           guidelineId: job.guidelineId,
           contextHash: job.contextHash,
@@ -1000,6 +1003,7 @@ async function recoverCompletedSecondOpinionJob(
       promptVersion: job.promptVersion,
       schemaVersion: job.schemaVersion,
     },
+    { artifactId: analysisArtifactId("second_opinion", job.id) },
   );
   const serializedReport = report ? serializeSecondOpinion(report) : null;
 
@@ -1029,6 +1033,7 @@ async function recoverCompletedSecondOpinionJob(
 async function markSecondOpinionReportFailure(
   context: SecondOpinionRouteContext,
   input: {
+    executionId: string;
     patientId: string;
     guidelineId: string;
     contextHash: string;
@@ -1044,6 +1049,10 @@ async function markSecondOpinionReportFailure(
     .set({ status: "failed", updatedAt: now })
     .where(
       and(
+        eq(
+          secondOpinionReports.id,
+          analysisArtifactId("second_opinion", input.executionId),
+        ),
         eq(secondOpinionReports.patientId, input.patientId),
         eq(secondOpinionReports.guidelineId, input.guidelineId),
         eq(secondOpinionReports.contextHash, input.contextHash),
@@ -1105,10 +1114,17 @@ async function runSecondOpinionJob(
     contextHash,
     language: jobLanguage,
     versions:
-      versions.schemaVersion === 2
+      payload.analysisVersions ??
+      (versions.schemaVersion === 2
         ? { promptVersion: 2, schemaVersion: 2 }
-        : versions,
+        : versions),
   });
+  if (
+    payload.snapshotId &&
+    (snapshot.id !== payload.snapshotId ||
+      analysis?.snapshotId !== payload.snapshotId)
+  )
+    throw new Error("SECOND_OPINION_SNAPSHOT_MISMATCH");
   if (versions.schemaVersion === 2 && !analysis) {
     throw new Error(
       "Current second-opinion generation requires current guideline analysis",
@@ -1116,6 +1132,7 @@ async function runSecondOpinionJob(
   }
 
   await updateSecondOpinionStage(context, {
+    executionId: job.id,
     patientId: job.patientId,
     guidelineId,
     contextHash,
@@ -1129,6 +1146,7 @@ async function runSecondOpinionJob(
 
   // Stage: Generating opinion
   await updateSecondOpinionStage(context, {
+    executionId: job.id,
     patientId: job.patientId,
     guidelineId,
     contextHash,
@@ -1330,6 +1348,7 @@ async function runSecondOpinionJob(
   return upsertSecondOpinion(
     context,
     {
+      executionId: job.id,
       patientId: job.patientId,
       guidelineId,
       contextHash,

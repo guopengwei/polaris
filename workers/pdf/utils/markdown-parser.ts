@@ -1,6 +1,7 @@
 import { marked } from "marked";
 
 export type MarkdownBlock =
+  | { type: "blockquote"; blocks: MarkdownBlock[] }
   | {
       type: "heading";
       depth: number;
@@ -22,6 +23,8 @@ export type MarkdownBlock =
       type: "table";
       headers: string[];
       rows: string[][];
+      headerRuns: MarkdownTextRun[][];
+      rowRuns: MarkdownTextRun[][][];
     }
   | {
       type: "code";
@@ -42,6 +45,7 @@ type InlineToken = {
   text?: string;
   href?: string;
   tokens?: InlineToken[];
+  items?: InlineToken[];
 };
 
 function flattenInlineTokens(tokens: InlineToken[] | undefined): string {
@@ -51,6 +55,8 @@ function flattenInlineTokens(tokens: InlineToken[] | undefined): string {
 
   return tokens
     .map((token) => {
+      if (token.items)
+        return ` ${token.items.map((item) => flattenInlineTokens(item.tokens) || item.text || "").join("; ")}`;
       if (token.type === "link") {
         const linkText = flattenInlineTokens(token.tokens) || token.text || "";
         return linkText;
@@ -82,6 +88,14 @@ function collectInlineRuns(
 
   const runs: MarkdownTextRun[] = [];
   for (const token of tokens) {
+    if (token.items) {
+      for (const item of token.items)
+        runs.push(
+          { text: " • " },
+          ...collectInlineRuns(item.tokens, inherited),
+        );
+      continue;
+    }
     const nextStyle = { ...inherited };
     if (token.type === "strong") nextStyle.bold = true;
     if (token.type === "em") nextStyle.italic = true;
@@ -121,54 +135,24 @@ function normalizeText(text: string): string {
   return text.replace(/\s+/gu, " ").trim();
 }
 
-function normalizeListItemText(value: string): string {
-  return normalizeText(value.replace(/[*_`~]/gu, ""));
+function mergeListItemRuns(item: {
+  text?: string;
+  tokens?: InlineToken[];
+}): MarkdownTextRun[] {
+  return collectInlineRuns(
+    item.tokens?.length ? item.tokens : marked.Lexer.lexInline(item.text ?? ""),
+  );
 }
 
 function mergeListItemText(item: {
   text?: string;
   tokens?: InlineToken[];
 }): string {
-  const inlineText = normalizeText(flattenInlineTokens(item.tokens));
-  const rawText = normalizeListItemText(item.text ?? "");
-
-  if (!inlineText) {
-    return rawText;
-  }
-  if (!rawText) {
-    return inlineText;
-  }
-
-  if (rawText.startsWith(inlineText) && rawText.length > inlineText.length) {
-    return rawText;
-  }
-
-  if (rawText.length > inlineText.length) {
-    return normalizeText(`${inlineText} ${rawText}`);
-  }
-
-  return inlineText;
-}
-
-function mergeListItemRuns(item: {
-  text?: string;
-  tokens?: InlineToken[];
-}): MarkdownTextRun[] {
-  const runs = collectInlineRuns(item.tokens);
-  const completeText = mergeListItemText(item);
-  const styledText = normalizeText(runs.map((run) => run.text).join(""));
-
-  if (!styledText) return [{ text: completeText }];
-  if (
-    completeText.startsWith(styledText) &&
-    completeText.length > styledText.length
-  ) {
-    return [
-      ...runs,
-      { text: ` ${completeText.slice(styledText.length).trimStart()}` },
-    ];
-  }
-  return runs;
+  return normalizeText(
+    mergeListItemRuns(item)
+      .map((run) => run.text)
+      .join(""),
+  );
 }
 
 function tableCellText(cell: { text: string; tokens?: InlineToken[] }): string {
@@ -196,6 +180,13 @@ export function parseMarkdownToBlocks(markdown: string): MarkdownBlock[] {
 
   for (const token of tokens) {
     switch (token.type) {
+      case "blockquote": {
+        blocks.push({
+          type: "blockquote",
+          blocks: parseMarkdownToBlocks(token.text ?? ""),
+        });
+        break;
+      }
       case "heading": {
         const text = normalizeText(
           flattenInlineTokens(token.tokens) || token.text || "",
@@ -254,6 +245,12 @@ export function parseMarkdownToBlocks(markdown: string): MarkdownBlock[] {
           type: "table",
           headers,
           rows,
+          headerRuns: (token.header ?? []).map((cell) =>
+            collectInlineRuns(cell.tokens),
+          ),
+          rowRuns: (token.rows ?? []).map((row) =>
+            row.map((cell) => collectInlineRuns(cell.tokens)),
+          ),
         });
         break;
       }

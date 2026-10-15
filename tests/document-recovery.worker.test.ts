@@ -430,12 +430,13 @@ describe("document recovery worker", () => {
       lastError: `Superseded by job ${newerJobId}`,
     });
     expect(payment?.paymentStatus).toBe("refunded");
-    expect(insight).toBeUndefined();
-    expect(events).toHaveLength(0);
-    await expect(context.env.R2.head(staleMarkdownKey)).resolves.toBeNull();
+    // Excluded historical revisions remain resolvable after supersession.
+    expect(insight?.jobId).toBe(seeded.jobId);
+    expect(events).toHaveLength(1);
+    await expect(context.env.R2.head(staleMarkdownKey)).resolves.not.toBeNull();
     await expect(
       context.env.R2.head(staleExtractedTextKey),
-    ).resolves.toBeNull();
+    ).resolves.not.toBeNull();
   });
 });
 

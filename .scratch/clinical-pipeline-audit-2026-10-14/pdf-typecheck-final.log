@@ -1,0 +1,1 @@
+workers/doc/index.ts(1232,47): error TS2345: Argument of type '{ id: string; patientId: string; title: string | null; documentType: string | null; sourceType: string; storageKey: string; checksum: string; contentType: string; sizeBytes: number; language: string; ... 14 more ...; updatedAt: Date; }' is not assignable to parameter of type 'number'.

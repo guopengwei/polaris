@@ -36,6 +36,8 @@ async function resolveTumorBoardSourceDocumentById(
 
   return {
     documentId: doc.id,
+    documentInsightId: insight.documentInsightId,
+    sourceJobId: insight.documentInsightId,
     title: doc.title,
     documentType: doc.documentType,
     uploadedAt: toIsoString(doc.uploadedAt),

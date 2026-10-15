@@ -1,0 +1,7 @@
+import {readFile} from 'node:fs/promises';
+import {createPdfFonts} from '../../../workers/pdf/utils/fonts';
+import {layoutPdfText} from '../../../workers/pdf/utils/pdf-text-layout';
+for (const [script,text,direction] of [['thai','ผลสำคัญ','ltr'],['arabic','تقرير التحليل الطبي NCT01234567','rtl'],['myanmar','ကျေးဇူးပြု၍ မြန်မာဘာသာဖြင့် ဖြေကြားပါ။','ltr']] as const) {
+ const name={thai:'NotoSansThai-Regular.ttf',arabic:'NotoSansArabic-Regular.ttf',myanmar:'NotoSansMyanmar-Regular.ttf'}[script]; const fonts=await createPdfFonts(text,{[script]:await readFile(`tests/fixtures/pdf-fonts/${name}`)});
+ const lines=layoutPdfText([{text}],fonts,400,11,direction);console.log(text,lines.map(l=>({string:l.string,runs:l.runs.map(r=>({start:r.start,end:r.end,bidi:r.attributes.bidiLevel,glyphs:r.glyphs?.map(g=>g.codePoints)}))})));
+}

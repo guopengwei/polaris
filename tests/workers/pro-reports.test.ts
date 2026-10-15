@@ -183,14 +183,29 @@ describe("processPatientEducation", () => {
         biomarkers: [{ name: "EGFR", value: "Positive" }],
       },
       language: "en",
-      generateContent: vi
-        .fn()
-        .mockResolvedValue(
-          "# Understanding Your Diagnosis\n\nYou have been diagnosed with NSCLC.",
-        ),
+      generateContent: vi.fn().mockResolvedValue(
+        JSON.stringify({
+          status: "review_required",
+          sections: [
+            "diagnosis",
+            "plan",
+            "medications",
+            "sideEffects",
+            "dailyLife",
+            "contacts",
+          ].map((id) => ({
+            id,
+            entries:
+              id === "diagnosis"
+                ? [{ sourceRef: "patient:1", quote: "NSCLC" }]
+                : [],
+          })),
+        }),
+      ),
     });
 
-    expect(result.markdown).toContain("Understanding Your Diagnosis");
+    expect(result.markdown).toContain("NSCLC");
+    expect(result.status).toBe("review_required");
   });
 });
 

@@ -40,7 +40,7 @@ function validGuidelinePayload(options?: { enhanced?: boolean }) {
       },
       psychosocial: {
         heritableRiskAnalysis: "No inherited risk assessment available.",
-        familialPattern: "likely_sporadic",
+        familialPattern: "not_assessed",
         caregiverGuidance: "Track symptoms and know when to call for help.",
       },
     },
@@ -63,9 +63,20 @@ function validGuidelinePayload(options?: { enhanced?: boolean }) {
                 priority: "standard",
                 certainty: "moderate",
                 evidenceRefs: ["patient:1", "guideline:1"],
-                guidelineSections: ["Disease scope"],
+                guidelineSections: ["Supplied guideline excerpt"],
                 scoreRationale: "Both supplied sources support the finding.",
+                sourceExcerpts: [
+                  {
+                    sourceRef: "patient:1",
+                    quote: "Patient-specific oncology record.",
+                  },
+                  {
+                    sourceRef: "guideline:1",
+                    quote: "Disease-specific guideline evidence.",
+                  },
+                ],
                 reportPaths: [
+                  "$.executiveSummary",
                   "$.diagnosis.oneLineSummary",
                   "$.holisticCare.nutritionalStrategy.dietaryApproach",
                   "$.holisticCare.psychosocial.heritableRiskAnalysis",
@@ -78,7 +89,7 @@ function validGuidelinePayload(options?: { enhanced?: boolean }) {
             scoreRationale: {
               explanation: "The score uses only supplied evidence.",
               evidenceRefs: ["patient:1", "guideline:1"],
-              guidelineSections: ["Disease scope"],
+              guidelineSections: ["Supplied guideline excerpt"],
             },
           },
         }
@@ -450,7 +461,9 @@ describe("guideline audience separation", () => {
     });
     const firstFinding = response.evidenceAssessment?.findings[0];
     if (!firstFinding) throw new Error("Enhanced fixture is missing a finding");
-    firstFinding.reportPaths = undefined;
+    firstFinding.reportPaths = firstFinding.reportPaths?.filter(
+      (path) => !path.startsWith("$.questionsForDoctor"),
+    );
     const generateContent = vi.fn(async () => ({
       text: JSON.stringify(response),
     }));
@@ -490,7 +503,10 @@ describe("guideline audience separation", () => {
     );
     const firstFinding = response.evidenceAssessment?.findings[0];
     if (!firstFinding) throw new Error("Enhanced fixture is missing a finding");
-    firstFinding.reportPaths = ["$.diagnosis.molecularProfile[1]"];
+    firstFinding.reportPaths = [
+      ...(firstFinding.reportPaths ?? []),
+      "$.diagnosis.molecularProfile[1]",
+    ];
     const generateContent = vi.fn(async () => ({
       text: JSON.stringify(response),
     }));
@@ -508,9 +524,9 @@ describe("guideline audience separation", () => {
     expect(result.diagnosis.molecularProfile).toEqual([
       expect.objectContaining({ biomarker: "BRCA2" }),
     ]);
-    expect(result.evidenceAssessment?.findings[0]?.reportPaths).toEqual([
+    expect(result.evidenceAssessment?.findings[0]?.reportPaths).toContain(
       "$.diagnosis.molecularProfile[0]",
-    ]);
+    );
     expect(generateContent).toHaveBeenCalledTimes(1);
   });
 
@@ -521,7 +537,7 @@ describe("guideline audience separation", () => {
     const firstFinding = response.evidenceAssessment?.findings[0];
     if (!firstFinding) throw new Error("Enhanced fixture is missing a finding");
     firstFinding.reportPaths = [
-      "$.diagnosis.oneLineSummary",
+      ...(firstFinding.reportPaths ?? []),
       "$.diagnosis.unsupportedClaim",
     ];
     const generateContent = vi.fn(async () => ({
@@ -538,9 +554,9 @@ describe("guideline audience separation", () => {
       { audience: "caregiver", promptVersion: 2 },
     );
 
-    expect(result.evidenceAssessment?.findings[0]?.reportPaths).toEqual([
-      "$.diagnosis.oneLineSummary",
-    ]);
+    expect(result.evidenceAssessment?.findings[0]?.reportPaths).not.toContain(
+      "$.diagnosis.unsupportedClaim",
+    );
     expect(generateContent).toHaveBeenCalledTimes(1);
   });
 

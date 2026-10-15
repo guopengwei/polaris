@@ -7,6 +7,7 @@ import {
   isOutsideRangeAssessment,
 } from "~/lib/clinical/lab-results";
 import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
+import { fenceDatabaseWrites } from "~/lib/database/fenced-writes";
 import type * as schema from "~/lib/database/schema";
 import {
   biomarkerResults,
@@ -23,10 +24,9 @@ import {
 import type { StructuredExtractionResult } from "~/lib/documents/structured-extraction";
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
-const TIMELINE_EVENT_BATCH_SIZE = 7;
-// Each biomarker insert currently binds 22 values. D1 accepts at most 100
-// bound parameters per statement, so four rows leave safe headroom.
-const BIOMARKER_RESULT_BATCH_SIZE = 4;
+const TIMELINE_EVENT_BATCH_SIZE = 4;
+// Include the ownership predicate in each row when budgeting D1 parameters.
+const BIOMARKER_RESULT_BATCH_SIZE = 3;
 
 type PersistLogger = {
   info?: (message: string, meta?: Record<string, unknown>) => void;
@@ -58,6 +58,9 @@ type PersistStructuredDataOptions = {
   preserveTimeline?: boolean;
   preserveLabResults?: boolean;
   reviewerAuthority?: string;
+  expectedAttempt?: number;
+  expectedDocumentRevision?: number;
+  expectedTraceId?: string | null;
 };
 
 type DateReviewMetadata = {
@@ -110,6 +113,9 @@ export async function persistStructuredData({
   preserveTimeline = false,
   preserveLabResults = false,
   reviewerAuthority,
+  expectedAttempt,
+  expectedDocumentRevision,
+  expectedTraceId,
 }: PersistStructuredDataOptions) {
   const latestJobId = await getLatestDocumentJobId(db, documentId);
 
@@ -124,6 +130,7 @@ export async function persistStructuredData({
 
   const [documentRecord] = await db
     .select({
+      statusVersion: documents.statusVersion,
       documentDate: documents.documentDate,
       documentDateSource: documents.documentDateSource,
       documentDateConfidence: documents.documentDateConfidence,
@@ -140,6 +147,26 @@ export async function persistStructuredData({
       code: "document_not_found",
     });
   }
+
+  const owner = await db.query.documentProcessingJobs.findFirst({
+    where: eq(documentProcessingJobs.id, jobId),
+  });
+  if (!owner) return;
+  // Ownership is checked inside every write, including compensation. A stale
+  // attempt must never delete or restore rows belonging to a successor.
+  db = fenceDatabaseWrites(
+    db,
+    sql`EXISTS (
+    SELECT 1 FROM documents d JOIN document_processing_jobs j ON j.document_id = d.id
+    WHERE d.id = ${documentId} AND d.patient_id = ${patientId}
+      AND d.status <> 'archived' AND d.status_version = ${expectedDocumentRevision ?? documentRecord.statusVersion}
+      ${expectedAttempt === undefined ? sql`` : sql`AND j.status = 'processing'`}
+      AND j.id = ${jobId} AND j.attempts = ${expectedAttempt ?? owner.attempts}
+      AND j.trace_id IS ${expectedTraceId === undefined ? owner.traceId : expectedTraceId}
+      AND j.id = (SELECT newest.id FROM document_processing_jobs newest
+        WHERE newest.document_id = d.id ORDER BY newest.queued_at DESC, newest.rowid DESC LIMIT 1)
+  )`,
+  );
 
   const now = new Date();
   const metadata = JSON.stringify({
@@ -518,7 +545,7 @@ export async function persistStructuredData({
       .where(eq(documentEntities.documentId, documentId));
 
     if (entityRows.length > 0) {
-      const BATCH_SIZE = 8;
+      const BATCH_SIZE = 5;
       for (let offset = 0; offset < entityRows.length; offset += BATCH_SIZE) {
         const chunk = entityRows.slice(offset, offset + BATCH_SIZE);
         try {
@@ -569,7 +596,27 @@ export async function persistStructuredData({
       .set({
         clinicalImplications,
         insightMetadata: mergeStructuredExtractionDateReview(
-          insightRecord?.insightMetadata,
+          JSON.stringify({
+            ...parseInsightMetadata(insightRecord?.insightMetadata),
+            retainedTimelineSourceJobIds: preserveTimeline
+              ? [
+                  ...new Set(
+                    snapshot.timeline
+                      .map((row) => row.sourceJobId)
+                      .filter(Boolean),
+                  ),
+                ]
+              : [],
+            retainedLabSourceJobIds: preserveLabResults
+              ? [
+                  ...new Set(
+                    snapshot.biomarkers
+                      .map((row) => row.sourceJobId)
+                      .filter(Boolean),
+                  ),
+                ]
+              : [],
+          }),
           dateReviewMetadata,
         ),
         updatedAt: now,
@@ -823,7 +870,7 @@ async function restoreExistingRows(
   }
 
   if (snapshot.entities.length > 0) {
-    const BATCH_SIZE = 8;
+    const BATCH_SIZE = 5;
     for (
       let offset = 0;
       offset < snapshot.entities.length;

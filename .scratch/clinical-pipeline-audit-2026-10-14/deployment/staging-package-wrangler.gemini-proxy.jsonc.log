@@ -1,0 +1,9 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 5.58 KiB / gzip: 1.86 KiB
+Your Worker has access to the following bindings:
+Binding                          Resource
+env.ENVIRONMENT ("staging")      Environment Variable
+
+--dry-run: exiting now.

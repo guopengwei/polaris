@@ -584,3 +584,93 @@ describe("trial-candidate-assessment/5 three-answer seam", () => {
     expect(report.reportDigest).toMatch(/^sha256:[a-f0-9]{64}$/u);
   });
 });
+
+describe("V5 PDF clinical details", () => {
+  it("retains conflict reasons, exact criteria, contacts and explicit whole-artifact fallback", async () => {
+    const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const assessment = runTrialCandidateAssessment(assessmentInput());
+    const candidate = assessment.candidates[0];
+    if (!candidate?.screeningOutlook) throw new Error("Missing candidate");
+    candidate.screeningOutlook.reasons = ["VERIFIED_CONFLICT_MARKER"];
+    candidate.verifiedConflicts = [
+      {
+        criterionId: "criterion-1",
+        ruleVersion: "test",
+        patientEvidenceRefs: ["record-1"],
+        registryEvidenceRef: "registry-1",
+        explanation: "VERIFIED_CONFLICT_MARKER",
+      },
+    ];
+    candidate.criterionFindings.push({
+      criterionId: "unknown-criterion",
+      criterionKind: "inclusion",
+      criterionText: "EXACT_CRITERION_MARKER",
+      state: "unknown",
+      patientEvidenceRefs: [],
+      registryEvidenceRef: "registry-1",
+      missingEvidence: ["UNKNOWN_EVIDENCE_MARKER"],
+      method: "deterministic",
+      methodVersion: "test",
+    });
+    const site = candidate.sites[0];
+    if (!site) throw new Error("Missing site");
+    site.contacts.push({
+      name: "SITE_CONTACT_MARKER",
+      email: "synthetic@example.test",
+      role: "screening",
+      source: "Synthetic registry",
+      retrievedAt: createdAt,
+    });
+    const document = await getDocument({
+      data: await buildTrialCandidateAssessmentPdf(assessment, [], "es"),
+      useSystemFonts: true,
+    }).promise;
+    let text = "";
+    for (let index = 1; index <= document.numPages; index += 1) {
+      const content = await (await document.getPage(index)).getTextContent();
+      text += content.items
+        .map((item) => ("str" in item ? item.str : ""))
+        .join(" ");
+    }
+    await document.destroy();
+    text = text.replace(/\s+/gu, " ");
+    for (const marker of [
+      "VERIFIED_CONFLICT_MARKER",
+      "EXACT_CRITERION_MARKER",
+      "UNKNOWN_EVIDENCE_MARKER",
+      "SITE_CONTACT_MARKER",
+      "Effective artifact language: English",
+      "Clinical translation review has not been released",
+    ])
+      expect(text).toContain(marker);
+    const redacted = {
+      ...assessment,
+      candidates: assessment.candidates.map((item) => ({
+        ...item,
+        criterionFindings: [],
+        verifiedConflicts: [],
+        ...(item.screeningOutlook
+          ? { screeningOutlook: { ...item.screeningOutlook, reasons: [] } }
+          : {}),
+      })),
+    };
+    const redactedDoc = await getDocument({
+      data: await buildTrialCandidateAssessmentPdf(redacted, []),
+      useSystemFonts: true,
+    }).promise;
+    let redactedText = "";
+    for (let index = 1; index <= redactedDoc.numPages; index += 1) {
+      const content = await (await redactedDoc.getPage(index)).getTextContent();
+      redactedText += content.items
+        .map((item) => ("str" in item ? item.str : ""))
+        .join(" ");
+    }
+    await redactedDoc.destroy();
+    for (const marker of [
+      "VERIFIED_CONFLICT_MARKER",
+      "EXACT_CRITERION_MARKER",
+      "UNKNOWN_EVIDENCE_MARKER",
+    ])
+      expect(redactedText).not.toContain(marker);
+  });
+});

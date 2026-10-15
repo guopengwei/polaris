@@ -16,6 +16,8 @@ export type AnalysisReportDistributionLabels = {
   schemaVersion: string;
   inputSnapshot: string;
   clinicalView: string;
+  clinicianReviewWarning?: string;
+  interpretation?: Record<string, string>;
 };
 
 export const ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING =
@@ -53,7 +55,7 @@ export function buildAnalysisReportMarkdown(input: {
       })
       .join(", ");
   const lines = [
-    `> **${ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING}**`,
+    `> **${labels.clinicianReviewWarning ?? ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING}**`,
     "",
     `**${labels.generated}:** ${manifest.generatedAt}`,
     "",
@@ -65,7 +67,7 @@ export function buildAnalysisReportMarkdown(input: {
     "",
     ...manifest.keyFindings.map(
       (finding) =>
-        `- **${labels.priority}: ${finding.priority}; ${labels.certainty}: ${finding.certainty}.** ${finding.statement} ${renderEvidenceRefs(finding.evidenceRefs)}`,
+        `- **${labels.priority}: ${labels.interpretation?.[finding.priority] ?? finding.priority}; ${labels.certainty}: ${labels.interpretation?.[finding.certainty] ?? finding.certainty}.** ${finding.statement} ${renderEvidenceRefs(finding.evidenceRefs)}`,
     ),
     "",
     `## ${labels.gaps}`,

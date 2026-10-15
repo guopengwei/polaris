@@ -1,0 +1,31 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 13359.68 KiB / gzip: 2379.75 KiB
+Your Worker has access to the following bindings:
+Binding                                                                                Resource
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                                          KV Namespace
+env.GUIDELINE_QUEUE (polaris-guideline-staging)                                        Queue
+env.ANALYSIS_ORCHESTRATION_EVENTS (polaris-analysis-orchestration-events-staging)      Queue
+env.CASE_REFRESH_QUEUE (polaris-case-refresh-staging)                                  Queue
+env.PDF_QUEUE (polaris-report-pdf-staging)                                             Queue
+env.DB (polaris-staging-db)                                                            D1 Database
+env.R2 (polaris-staging-storage)                                                       R2 Bucket
+env.METRICS (polaris-staging-metrics)                                                  Analytics Engine Dataset
+env.ENVIRONMENT ("staging")                                                            Environment Variable
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                              Environment Variable
+env.ANALYSIS_REPORT_V2_GUIDELINE ("true")                                              Environment Variable
+env.GENAI_PROVIDER_MODE ("google")                                                     Environment Variable
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                   Environment Variable
+env.OPENAI_MODEL ("gemini-3.8-flash")                                                  Environment Variable
+env.EMAIL_SENDER_NAME ("Polaris Health")                                               Environment Variable
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                  Environment Variable
+
+--dry-run: exiting now.
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.guideline.jsonc configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".

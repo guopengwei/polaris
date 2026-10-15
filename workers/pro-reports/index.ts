@@ -23,6 +23,7 @@ import { getResponseText } from "~/lib/gemini/response";
 import { hisExportResultSchema } from "~/lib/pro-reports/his-export";
 import { HIS_EXPORT_GENERATION_CONFIG, processHisExport } from "./his-export";
 import {
+  EDUCATION_CONTRACT_VERSION,
   PATIENT_EDUCATION_GENERATION_CONFIG,
   processPatientEducation,
 } from "./patient-education";
@@ -316,7 +317,14 @@ export async function processPatientEducationJob(
 ): Promise<string> {
   const resultKey = `pro-reports/patient-education/${job.id}.md`;
   const existing = await r2.get(resultKey);
-  const reusable = existing ? Boolean((await existing.text()).trim()) : false;
+  const metadata = existing?.customMetadata;
+  const reusable =
+    existing &&
+    metadata?.contractVersion === String(EDUCATION_CONTRACT_VERSION) &&
+    metadata?.completion === "STOP" &&
+    metadata?.snapshotHash === payload.snapshotHash &&
+    metadata?.snapshotId === payload.snapshotId &&
+    Boolean((await existing.text()).trim());
   if (!reusable) {
     if (!payload.snapshotId || !payload.snapshotHash) {
       throw new Error("INVALID_PATIENT_EDUCATION_PAYLOAD");
@@ -336,10 +344,23 @@ export async function processPatientEducationJob(
       generateContent:
         options.generateContent ??
         ((prompt) =>
-          generateGeminiText(env, prompt, PATIENT_EDUCATION_GENERATION_CONFIG)),
+          generateGeminiText(
+            env,
+            prompt,
+            PATIENT_EDUCATION_GENERATION_CONFIG,
+            false,
+          )),
     });
 
-    await r2.put(resultKey, result.markdown);
+    await r2.put(resultKey, result.markdown, {
+      customMetadata: {
+        contractVersion: String(result.contractVersion),
+        completion: "STOP",
+        status: result.status,
+        snapshotHash: payload.snapshotHash,
+        snapshotId: payload.snapshotId,
+      },
+    });
   }
 
   await enqueueReportPdfJob({
@@ -440,7 +461,7 @@ async function generateGeminiText(
   env: ProReportsWorkerEnv,
   prompt: string,
   config: Record<string, unknown>,
-  enableSearch = true,
+  enableSearch = false,
 ): Promise<string> {
   if (!env.GEMINI_API_KEY) {
     throw new Error("GEMINI_API_KEY is not configured");
@@ -459,6 +480,9 @@ async function generateGeminiText(
     },
   });
 
+  if (response.candidates?.[0]?.finishReason !== "STOP") {
+    throw new Error("INCOMPLETE_GEMINI_RESPONSE");
+  }
   const text = getResponseText(response).trim();
   if (!text) {
     throw new Error("EMPTY_GEMINI_RESPONSE");

@@ -1,0 +1,4 @@
+# Reproducible deployment bundles and full fonts; sources/checksums are tracked.
+/pdf-bundle/*
+!/pdf-bundle/README.md
+/pdf-fonts/

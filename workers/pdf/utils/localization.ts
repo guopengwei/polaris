@@ -1,4 +1,3 @@
-import { normalizeQueueLanguage } from "@workers/shared/queues";
 import { getLanguageMetadata } from "~/lib/i18n/config";
 import {
   fallbackDictionary,
@@ -40,6 +39,7 @@ export type PdfPresentation = {
     text: string;
   };
   metadata: PdfMetadata[];
+  notices: string[];
 };
 
 type PresentationSource = Pick<
@@ -50,7 +50,7 @@ type PresentationSource = Pick<
 export function resolvePdfLocalization(
   language: string | null | undefined,
 ): PdfLocalization {
-  const resolvedLanguage = normalizeQueueLanguage(language);
+  const resolvedLanguage = language?.trim() || "en";
   const resolution = resolveLanguagePreference(resolvedLanguage, "stored");
   const dictionary =
     resolution.effectiveLanguage === "en"
@@ -134,6 +134,7 @@ export function resolvePdfPresentation(
     footerLabel: title,
     pageLabelTemplate: dictionary.common.pagination.pageOfTemplate,
     medicalDisclaimer: dictionary.common.reports.medicalDisclaimer,
+    notices: [dictionary.common.analysisReportWorkspace.clinicianReviewWarning],
     metadata,
   };
 }

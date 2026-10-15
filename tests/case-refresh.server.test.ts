@@ -15,6 +15,7 @@ import {
   llmJobs,
   patientAnalysisState,
   patientContextSnapshots,
+  patientSnapshotHeads,
   releaseActivations,
   releaseContracts,
   releaseSets,
@@ -90,6 +91,7 @@ describe("Case Refresh interface", () => {
       documentCount: 1,
       summary: "fixture",
       metadata: serializePatientSnapshotMetadata({
+        sourceInsights: [],
         condition: {
           label: "fixture condition",
           source: "profile",
@@ -104,6 +106,18 @@ describe("Case Refresh interface", () => {
       lastAccessedAt: now,
       createdAt: now,
     });
+    await context.db
+      .insert(patientSnapshotHeads)
+      .values({
+        patientId: PATIENT_ID,
+        snapshotId: "snapshot-current-1",
+        revision: 1,
+        dirty: false,
+      })
+      .onConflictDoUpdate({
+        target: patientSnapshotHeads.patientId,
+        set: { snapshotId: "snapshot-current-1", dirty: false },
+      });
   });
 
   afterAll(() => {
@@ -403,7 +417,7 @@ describe("Case Refresh interface", () => {
     expect(items.map(({ workType, status }) => [workType, status])).toEqual([
       ["guideline_recommendation", "queued"],
       ["guideline_analysis", "completed"],
-      ["second_opinion", "review_required"],
+      ["second_opinion", "retrying"],
       ["trial_candidate_assessment", "queued"],
       ["molecular_tumor_board", "not_applicable"],
     ]);
@@ -444,7 +458,9 @@ describe("Case Refresh interface", () => {
       sources: { pathologyReport: null, genomicsReport: null },
     });
     expect(started).toMatchObject({ success: true, runId: existing.id });
-    expect(context.queues.caseRefresh.drain()).toHaveLength(0);
+    // The deliberately invalid analysis prerequisite remains retryable, so an
+    // explicit route request wakes that pending work without creating a run.
+    expect(context.queues.caseRefresh.drain()).toHaveLength(1);
     const polling = await getLatestRunAllPollingSnapshot(PATIENT_ID);
     expect(polling?.run).toMatchObject({
       id: existing.id,

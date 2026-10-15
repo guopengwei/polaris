@@ -104,7 +104,8 @@ export type HolisticSection = {
     familialPattern:
       | "likely_familial"
       | "possibly_familial"
-      | "likely_sporadic";
+      | "likely_sporadic"
+      | "not_assessed";
     caregiverGuidance: string;
   };
 };
@@ -153,6 +154,7 @@ export type GuidelineEvidenceAssessment = {
     guidelineSections: string[];
     scoreRationale: string;
     reportPaths?: string[];
+    sourceExcerpts?: Array<{ sourceRef: string; quote: string }>;
   }>;
   scoreRationale: {
     explanation: string;

@@ -872,11 +872,6 @@ export async function runMolecularTumorBoardExtractionPass(input: {
     input.logger.warn("Molecular tumor board extraction pass failed", {
       error: failure.message,
     });
-    return {
-      attempted: true,
-      succeeded: false,
-      extraction: null,
-      parserError: failure.message,
-    };
+    throw failure;
   }
 }

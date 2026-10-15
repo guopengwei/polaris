@@ -34,7 +34,7 @@ describe("document recovery support service", () => {
     await context.db.delete(documents).run();
   });
 
-  it("deletes hidden source page binaries when deleting recovered document", async () => {
+  it("retains hidden source page binaries when excluding a recovered document", async () => {
     const seeded = await seedRecoveredDocument(context);
 
     await deletePatientDocument({
@@ -43,8 +43,22 @@ describe("document recovery support service", () => {
       env: context.env,
     });
 
-    await expect(context.env.R2.head(seeded.pageKeys[0])).resolves.toBeNull();
-    await expect(context.env.R2.head(seeded.pageKeys[1])).resolves.toBeNull();
+    await expect(
+      context.env.R2.head(seeded.pageKeys[0]),
+    ).resolves.not.toBeNull();
+    await expect(
+      context.env.R2.head(seeded.pageKeys[1]),
+    ).resolves.not.toBeNull();
+    expect(
+      await context.db.query.documents.findFirst({
+        where: (row, { eq }) => eq(row.id, seeded.documentId),
+      }),
+    ).toMatchObject({ status: "archived" });
+    expect(
+      await context.db.query.documentRecoveryPages.findMany({
+        where: (row, { eq }) => eq(row.batchId, seeded.batchId),
+      }),
+    ).toHaveLength(2);
   });
 });
 

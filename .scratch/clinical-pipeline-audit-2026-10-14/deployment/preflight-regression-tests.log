@@ -1,0 +1,138 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/payment-batches.server.test.ts (1 test) 510ms
+ ✓ tests/review-payment-dispatch.test.ts (2 tests) 598ms
+ ✓ tests/case-refresh.server.test.ts (5 tests) 530ms
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed +0
+trial-simulated-benchmark { seed: 0, concurrency: 1, candidates: 100, elapsedMs: 25000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed +0
+trial-simulated-benchmark { seed: 0, concurrency: 3, candidates: 100, elapsedMs: 10000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed +0
+trial-simulated-benchmark { seed: 0, concurrency: 5, candidates: 100, elapsedMs: 6000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 1
+trial-simulated-benchmark { seed: 1, concurrency: 1, candidates: 100, elapsedMs: 32500 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 1
+trial-simulated-benchmark { seed: 1, concurrency: 3, candidates: 100, elapsedMs: 18200 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 1
+trial-simulated-benchmark { seed: 1, concurrency: 5, candidates: 100, elapsedMs: 10400 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 2
+trial-simulated-benchmark { seed: 2, concurrency: 1, candidates: 100, elapsedMs: 40000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 2
+trial-simulated-benchmark { seed: 2, concurrency: 3, candidates: 100, elapsedMs: 19200 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 2
+trial-simulated-benchmark { seed: 2, concurrency: 5, candidates: 100, elapsedMs: 11200 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 3
+trial-simulated-benchmark { seed: 3, concurrency: 1, candidates: 100, elapsedMs: 47500 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 3
+trial-simulated-benchmark { seed: 3, concurrency: 3, candidates: 100, elapsedMs: 26600 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 3
+trial-simulated-benchmark { seed: 3, concurrency: 5, candidates: 100, elapsedMs: 15200 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 4
+trial-simulated-benchmark { seed: 4, concurrency: 1, candidates: 100, elapsedMs: 25000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 4
+trial-simulated-benchmark { seed: 4, concurrency: 3, candidates: 100, elapsedMs: 14000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 4
+trial-simulated-benchmark { seed: 4, concurrency: 5, candidates: 100, elapsedMs: 8000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 5
+trial-simulated-benchmark { seed: 5, concurrency: 1, candidates: 100, elapsedMs: 32500 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 5
+trial-simulated-benchmark { seed: 5, concurrency: 3, candidates: 100, elapsedMs: 16900 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 5
+trial-simulated-benchmark { seed: 5, concurrency: 5, candidates: 100, elapsedMs: 10400 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 6
+trial-simulated-benchmark { seed: 6, concurrency: 1, candidates: 100, elapsedMs: 40000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 6
+trial-simulated-benchmark { seed: 6, concurrency: 3, candidates: 100, elapsedMs: 20800 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 6
+trial-simulated-benchmark { seed: 6, concurrency: 5, candidates: 100, elapsedMs: 8000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 7
+trial-simulated-benchmark { seed: 7, concurrency: 1, candidates: 100, elapsedMs: 47500 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 7
+trial-simulated-benchmark { seed: 7, concurrency: 3, candidates: 100, elapsedMs: 22800 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 7
+trial-simulated-benchmark { seed: 7, concurrency: 5, candidates: 100, elapsedMs: 15200 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 8
+trial-simulated-benchmark { seed: 8, concurrency: 1, candidates: 100, elapsedMs: 25000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 8
+trial-simulated-benchmark { seed: 8, concurrency: 3, candidates: 100, elapsedMs: 12000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 8
+trial-simulated-benchmark { seed: 8, concurrency: 5, candidates: 100, elapsedMs: 8000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 9
+trial-simulated-benchmark { seed: 9, concurrency: 1, candidates: 100, elapsedMs: 32500 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 9
+trial-simulated-benchmark { seed: 9, concurrency: 3, candidates: 100, elapsedMs: 16900 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 9
+trial-simulated-benchmark { seed: 9, concurrency: 5, candidates: 100, elapsedMs: 9100 }
+
+ ✓ tests/trial-matcher.parallel.test.ts (36 tests) 14045ms
+     ✓ assesses 25 batches in nine latency rounds with three slots and scoped reads  546ms
+     ✓ retains successful batches across an interrupted request and retries only failed work  363ms
+     ✓ rejects incomplete results without counting or publishing them  402ms
+     ✓ fences stale batch leases and never overwrites a completed result  414ms
+     ✓ shares the request cap across runs and honors provider Retry-After  391ms
+     ✓ fences canceled parent jobs even while a batch lease is live  361ms
+     ✓ benchmarks 100 candidates with 1 slots, seed +0  372ms
+     ✓ benchmarks 100 candidates with 3 slots, seed +0  402ms
+     ✓ benchmarks 100 candidates with 5 slots, seed +0  377ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 1  365ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 1  366ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 1  356ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 2  353ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 2  361ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 2  442ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 3  470ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 3  492ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 3  388ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 4  376ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 4  367ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 4  371ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 5  375ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 5  363ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 5  366ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 6  370ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 6  375ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 6  397ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 7  386ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 7  372ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 7  358ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 8  365ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 8  365ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 8  367ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 9  403ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 9  459ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 9  391ms
+
+ Test Files  4 passed (4)
+      Tests  44 passed (44)
+   Start at  22:29:39
+   Duration  14.79s (transform 1.76s, setup 0ms, import 3.09s, tests 15.68s, environment 1.23s)

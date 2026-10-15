@@ -25,6 +25,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import { retryFailedCaseRefreshItem } from "~/lib/services/case-refresh-retry.server";
+import { seedCaseRefreshAnalysisPrerequisite } from "./utils/case-refresh-analysis-fixture";
 import { createTestContext } from "./utils/test-env";
 
 describe("failed Case Refresh execution recovery", () => {
@@ -103,6 +104,7 @@ describe("failed Case Refresh execution recovery", () => {
       createdAt: now,
     });
     await context.db.insert(caseRefreshes).values({
+      initializedRevision: 1,
       id,
       patientId: id,
       trigger: "clinical_rework",
@@ -196,6 +198,19 @@ describe("failed Case Refresh execution recovery", () => {
         createdAt: now,
         updatedAt: now,
       });
+      await seedCaseRefreshAnalysisPrerequisite(context.db, {
+        refreshId: id,
+        dependentItemId: id,
+        patientId: id,
+        releaseSetId: "retry-release",
+        analysisId: id,
+        guidelineId: "fixture-guideline",
+        model: "fixture",
+        policyVersion: "fixture",
+        promptVersion: 1,
+        schemaVersion: 1,
+        at: now,
+      });
     }
     return {
       itemId: id,
@@ -234,7 +249,7 @@ describe("failed Case Refresh execution recovery", () => {
           where: eq(jobPaymentRecords.id, receipt.retryId),
         }),
       ).toMatchObject({
-        jobId: item?.canonicalJobId,
+        jobId: receipt.retryId,
         paymentStatus: "free_upgrade",
         creditsCharged: 0,
       });
@@ -327,7 +342,7 @@ describe("failed Case Refresh execution recovery", () => {
         where: eq(jobPaymentRecords.id, receipt.retryId),
       }),
     ).toMatchObject({
-      jobId: item?.canonicalJobId,
+      jobId: receipt.retryId,
       paymentStatus: "free_upgrade",
     });
     expect(

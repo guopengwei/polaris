@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   createSecondOpinionJobImpl,
   findAnalysisRun,
+  loadSecondOpinion,
   type SecondOpinionPayload,
   type SecondOpinionRouteContext,
   upsertSecondOpinion,
@@ -23,6 +24,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { analysisArtifactId } from "~/lib/analysis-report/artifact-identity";
 import {
   analysisLineage,
   documentInsights,
@@ -221,6 +223,57 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
       summary: "Patient summary for second-opinion scheduling.",
     });
   }
+
+  it("keys cached opinions by evidence policy, model and the exact prerequisite artifact", async () => {
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const at = new Date();
+    await seedPatient(patientId);
+    await seedSnapshot({
+      patientId,
+      snapshotId,
+      contextHash: "cache-contract",
+      at,
+    });
+    const route = createRouteContext();
+    const stored = await upsertSecondOpinion(
+      route,
+      {
+        patientId,
+        guidelineId: "current-care-plan",
+        contextHash: "cache-contract",
+        questionHash: "questions",
+        questions: [],
+        payload: createSecondOpinionPayload(),
+        latencyMs: 1,
+        language: "en",
+      },
+      route.logger,
+    );
+    const load = (analysisRunId: string | null = null) =>
+      loadSecondOpinion(
+        route,
+        patientId,
+        "current-care-plan",
+        "cache-contract",
+        "questions",
+        "en",
+        undefined,
+        { requireCurrentEvidence: true, analysisRunId },
+      );
+    expect((await load())?.id).toBe(stored.id);
+    expect(await load("different-prerequisite-generation")).toBeNull();
+    await context.db
+      .update(secondOpinionReports)
+      .set({ model: "obsolete-model" })
+      .where(eq(secondOpinionReports.id, stored.id));
+    expect(await load()).toBeNull();
+    await context.db
+      .update(secondOpinionReports)
+      .set({ model: stored.model, metadata: null })
+      .where(eq(secondOpinionReports.id, stored.id));
+    expect(await load()).toBeNull();
+  });
 
   it("accepts a caregiver guideline report as the clinical dependency", async () => {
     const patientId = randomUUID();
@@ -622,6 +675,7 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
     await context.db
       .update(secondOpinionReports)
       .set({
+        id: analysisArtifactId("second_opinion", jobId),
         questionHash: "default",
         status: "completed",
         report: JSON.stringify(createSecondOpinionPayload()),
@@ -993,99 +1047,110 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
     expect(legacyJob?.status).toBe("failed");
   });
 
-  it("completes a stale processing job when the second-opinion report is already updated", async () => {
-    const patientId = randomUUID();
-    const jobId = randomUUID();
-    const reportId = randomUUID();
-    const guidelineId = "current-care-plan";
-    const contextHash = "ctx-second-opinion-recovered";
-    const questionHash = "question-hash-recovered";
-    const queuedAt = new Date(Date.now() - 60_000);
-    const completedAt = new Date(Date.now() - 1_000);
+  it.each([true, false])(
+    "recovers only the owning execution at the same timestamp: %s",
+    async (ownsArtifact) => {
+      const patientId = randomUUID();
+      const jobId = randomUUID();
+      const reportId = ownsArtifact
+        ? analysisArtifactId("second_opinion", jobId)
+        : randomUUID();
+      const guidelineId = "current-care-plan";
+      const contextHash = "ctx-second-opinion-recovered";
+      const questionHash = "question-hash-recovered";
+      const queuedAt = new Date(Date.now() - 60_000);
+      const completedAt = queuedAt;
 
-    await seedPatient(patientId);
-    await context.db.insert(secondOpinionReports).values({
-      id: reportId,
-      analysisRunId: null,
-      patientId,
-      guidelineId,
-      contextHash,
-      questionHash,
-      language: "en",
-      questions: JSON.stringify([]),
-      report: JSON.stringify(createSecondOpinionPayload()),
-      status: "completed",
-      currentStage: "completed",
-      model: "gemini-3.8-flash",
-      latencyMs: 1000,
-      metadata: null,
-      generatedAt: completedAt,
-      createdAt: completedAt,
-      updatedAt: completedAt,
-    });
+      await seedPatient(patientId);
+      await context.db.insert(secondOpinionReports).values({
+        id: reportId,
+        analysisRunId: null,
+        patientId,
+        guidelineId,
+        contextHash,
+        questionHash,
+        language: "en",
+        questions: JSON.stringify([]),
+        report: JSON.stringify(createSecondOpinionPayload()),
+        status: "completed",
+        currentStage: "completed",
+        model: "gemini-3.8-flash",
+        latencyMs: 1000,
+        metadata: null,
+        generatedAt: completedAt,
+        createdAt: completedAt,
+        updatedAt: completedAt,
+      });
 
-    await context.db.insert(guidelineJobs).values({
-      id: jobId,
-      type: "second-opinion",
-      patientId,
-      guidelineId,
-      contextHash,
-      questionHash,
-      language: "en",
-      status: "processing",
-      attempts: 1,
-      maxAttempts: 5,
-      payload: JSON.stringify({ force: true, questions: [], language: "en" }),
-      result: null,
-      resultId: null,
-      lastError: null,
-      queuedAt,
-      startedAt: queuedAt,
-      completedAt: null,
-      nextAttemptAt: null,
-      createdAt: queuedAt,
-      updatedAt: queuedAt,
-    });
+      await context.db.insert(guidelineJobs).values({
+        id: jobId,
+        type: "second-opinion",
+        patientId,
+        guidelineId,
+        contextHash,
+        questionHash,
+        language: "en",
+        status: "processing",
+        attempts: 1,
+        maxAttempts: 5,
+        payload: JSON.stringify({ force: true, questions: [], language: "en" }),
+        result: null,
+        resultId: null,
+        lastError: null,
+        queuedAt,
+        startedAt: queuedAt,
+        completedAt: null,
+        nextAttemptAt: null,
+        createdAt: queuedAt,
+        updatedAt: queuedAt,
+      });
 
-    const ack = vi.fn();
-    const retry = vi.fn();
-    const message = createSecondOpinionQueueMessage({
-      jobId,
-      patientId,
-      guidelineId,
-      contextHash,
-      questionHash,
-      questions: [],
-      force: true,
-      language: "en",
-    });
+      const ack = vi.fn();
+      const retry = vi.fn();
+      const message = createSecondOpinionQueueMessage({
+        jobId,
+        patientId,
+        guidelineId,
+        contextHash,
+        questionHash,
+        questions: [],
+        force: true,
+        language: "en",
+      });
 
-    const execution = createExecutionContext();
-    await secondOpinionWorker.queue(
-      createMessageBatch(message, { attempts: 1, ack, retry }),
-      context.env as unknown as Env,
-      execution,
-    );
-    await execution.flush();
+      const execution = createExecutionContext();
+      await secondOpinionWorker.queue(
+        createMessageBatch(message, { attempts: 1, ack, retry }),
+        context.env as unknown as Env,
+        execution,
+      );
+      await execution.flush();
 
-    const [job] = await context.db
-      .select({
-        status: guidelineJobs.status,
-        resultId: guidelineJobs.resultId,
-        result: guidelineJobs.result,
-      })
-      .from(guidelineJobs)
-      .where(eq(guidelineJobs.id, jobId))
-      .limit(1);
+      const [job] = await context.db
+        .select({
+          status: guidelineJobs.status,
+          resultId: guidelineJobs.resultId,
+          result: guidelineJobs.result,
+        })
+        .from(guidelineJobs)
+        .where(eq(guidelineJobs.id, jobId))
+        .limit(1);
 
-    expect(job?.status).toBe("completed");
-    expect(job?.resultId).toBe(reportId);
-    expect(JSON.parse(job?.result ?? "{}")).toMatchObject({
-      id: reportId,
-      status: "completed",
-    });
-    expect(context.queues.pdf.drain()).toHaveLength(1);
-    expect(ack).toHaveBeenCalledOnce();
-    expect(retry).not.toHaveBeenCalled();
-  });
+      if (!ownsArtifact) {
+        expect(job?.status).toBe("processing");
+        expect(job?.resultId).toBeNull();
+        expect(context.queues.pdf.drain()).toHaveLength(0);
+        return;
+      }
+      expect(job?.status).toBe("completed");
+      expect(job?.resultId).toBe(reportId);
+      expect(JSON.parse(job?.result ?? "{}")).toMatchObject({
+        id: reportId,
+        status: "completed",
+      });
+      expect(context.queues.pdf.drain()).toHaveLength(1);
+      expect(ack).toHaveBeenCalledOnce();
+      expect(retry).not.toHaveBeenCalled();
+    },
+  );
 });

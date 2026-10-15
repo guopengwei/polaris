@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { thAccountErrors, thAttention, thUserNav } from "../workspace-copy/th";
@@ -501,6 +502,19 @@ export const th: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning: "ร่างจาก AI ที่ยังไม่ได้ตรวจสอบ — ต้องให้แพทย์ทบทวน",
+      interpretation: {
+        urgent: "เร่งด่วน",
+        high: "สูง",
+        standard: "มาตรฐาน",
+        low: "ต่ำ",
+        moderate: "ปานกลาง",
+        unknown: "ไม่ทราบ",
+        assessed: "ประเมินแล้ว",
+        partial: "ประเมินบางส่วน",
+        insufficient_evidence: "หลักฐานไม่เพียงพอ",
+        not_assessed: "ยังไม่ได้ประเมิน",
+      },
       simpleView: "มุมมองแบบเข้าใจง่าย",
       clinicalView: "รายละเอียดทางคลินิก",
       overview: "ภาพรวม",
@@ -4387,7 +4401,7 @@ export const th: TranslationDictionary = {
           requestFailed: "คำขอล้มเหลว โปรดลองอีกครั้ง",
           onlyPatientsCanManageDocuments: "เฉพาะผู้ป่วยเท่านั้นที่สามารถจัดการเอกสารได้",
           documentDetailsUpdated: "อัปเดตรายละเอียดเอกสารแล้ว",
-          documentRemoved: "ลบเอกสารแล้ว",
+          documentRemoved: documentExclusionCopy.th.toastDeleted,
           onlyPatientsCanEditDocuments: "เฉพาะผู้ป่วยเท่านั้นที่สามารถแก้ไขเอกสารได้",
           markdownContentRequired: "ต้องระบุเนื้อหา Markdown",
           documentMarkdownUpdated: "อัปเดต Markdown ของเอกสารแล้ว",
@@ -4493,15 +4507,13 @@ export const th: TranslationDictionary = {
         highPriorityDescription: "ความสำคัญระดับสูงจะย้ายเอกสารไปอยู่คิวเร่งด่วน",
         updating: "กำลังอัปเดต…",
         dangerZone: "พื้นที่อันตราย",
-        dangerZoneDescription:
-          "การลบจะทำให้เอกสารนี้และข้อมูลเชิงลึกที่เกี่ยวข้องหายไปถาวร",
-        deleteDocument: "ลบเอกสาร",
-        deleteDocumentTitle: "ยืนยันการลบเอกสาร?",
-        deleteDocumentDescription:
-          "การดำเนินการนี้ไม่สามารถเรียกคืนได้ ไฟล์ต้นฉบับ บันทึกช่วยจำ และข้อมูลเชิงลึกจาก AI จะถูกลบทั้งหมด",
+        dangerZoneDescription: documentExclusionCopy.th.confirmDescription,
+        deleteDocument: documentExclusionCopy.th.delete,
+        deleteDocumentTitle: documentExclusionCopy.th.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.th.confirmDescription,
         cancel: "ยกเลิก",
-        delete: "ลบ",
-        deleting: "กำลังลบ…",
+        delete: documentExclusionCopy.th.delete,
+        deleting: documentExclusionCopy.th.confirmDeleting,
         aiInsight: "ข้อมูลเชิงลึกจาก AI",
         summariesGenerated: "สรุปเนื้อหาจากเอกสารฉบับสมบูรณ์",
         notProcessed: "เอกสารนี้ยังไม่ได้รับการประมวลผลโดยผู้ช่วย AI",
@@ -4570,19 +4582,7 @@ export const th: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "กู้คืนแล้ว {count} หน้า",
         },
-        rowActions: {
-          ariaLabel: "เมนูจัดการเอกสาร",
-          viewDetails: "ดูรายละเอียด",
-          downloadOriginal: "ดาวน์โหลดต้นฉบับ",
-          delete: "ลบเอกสาร",
-          confirmTitle: "ยืนยันการลบเอกสาร?",
-          confirmDescription:
-            "การดำเนินการนี้จะลบเอกสารและข้อมูลที่เกี่ยวข้องทั้งหมดอย่างถาวร รวมถึงเหตุการณ์ในไทม์ไลน์ ตัวชี้วัดทางชีวภาพ ข้อมูลเชิงลึกจาก AI บันทึกช่วยจำ และสรุปที่แคชไว้ การดำเนินการนี้ไม่สามารถยกเลิกได้",
-          confirmCancel: "ยกเลิก",
-          confirmDelete: "ยืนยันการลบ",
-          confirmDeleting: "กำลังลบ…",
-          toastDeleted: "ลบเอกสารเรียบร้อยแล้ว",
-        },
+        rowActions: documentExclusionCopy.th,
         actions: {
           loadMore: "โหลดเอกสารเพิ่มเติม",
           loadingMore: "กำลังโหลด…",

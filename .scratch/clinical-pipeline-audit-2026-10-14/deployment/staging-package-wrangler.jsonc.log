@@ -1,0 +1,251 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Attaching additional modules:
+┌──────────────────────────────────────────────────────────┬──────┬──────────────┐
+│ Name                                                     │ Type │ Size         │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/GuidelineAnalysisCard-B7ax7jV8.js                 │ esm  │ 29.30 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/GuidelineAnalysisProgressCard-CzF7398y.js         │ esm  │ 1.46 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/analysis-report-workspace-DdG37oN_.js             │ esm  │ 15.44 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ar-vdgTQbqk.js                                    │ esm  │ 26.13 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/biomarker-history-chart-w4hvShug.js               │ esm  │ 6.67 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/bun-sqlite-dialect-C7ftEUSI-7pEgcvL-.js           │ esm  │ 3.08 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/create-proxy-patient-dialog-DCHLl5pQ.js           │ esm  │ 2.82 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/d1-sqlite-dialect-BZmaVTp8-K3V8XmSb.js            │ esm  │ 2.77 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/de-DBEMz0bQ.js                                    │ esm  │ 20.46 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/deep-search-worker.server-DBcTHRHC.js             │ esm  │ 9.53 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/document-insights.server-CLMJQznh.js              │ esm  │ 197.51 KiB   │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/document-review-noop.server-RuymmfJi.js           │ esm  │ 1.40 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sender.server-CuM4AN-b.js                   │ esm  │ 5.59 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sign-in.server-BslhATXo.js                  │ esm  │ 0.51 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sign-up.server-D4Qpp1zv.js                  │ esm  │ 0.57 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/en-Cu37yxY1.js                                    │ esm  │ 16.62 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/es-DbNcrVC-.js                                    │ esm  │ 19.33 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/fr-BmwA-xTy.js                                    │ esm  │ 21.21 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/id-BiyL80gU.js                                    │ esm  │ 18.00 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-BhzfKvH3.js                                 │ esm  │ 390.06 KiB   │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-DAMzzwgk.js                                 │ esm  │ 5.72 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-Ds5yF1gS.js                                 │ esm  │ 0.06 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-Dvxxcz-W.js                                 │ esm  │ 5438.21 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/initial-shell-icons-CZxQOSUz.js                   │ esm  │ 17.49 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ja-C3C95ScA.js                                    │ esm  │ 22.24 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ko-CxQkohP9.js                                    │ esm  │ 19.71 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/kysely-migration-tables-DFfmKhq--BgyPPTQQ.js      │ esm  │ 0.07 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/lo-BOhoC-37.js                                    │ esm  │ 43.63 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/markdown-renderer-B8UF6Dv9.js                     │ esm  │ 5.78 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ms-CsotAGb9.js                                    │ esm  │ 18.82 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/my-D9PnpGKT.js                                    │ esm  │ 59.44 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/nccn.server-DgKw3tgj.js                           │ esm  │ 1681.06 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/node-sqlite-dialect-BF5pu5bp.js                   │ esm  │ 3.07 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/password-recovery.server-Cg-Tm_40.js              │ esm  │ 0.69 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/patient-historical-deep-search.server-CDLRjlJh.js │ esm  │ 2.49 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/professional-tools-panel-CiGjNfGX.js              │ esm  │ 2.51 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/proxy-patient-profile-form-ltdtkURj.js            │ esm  │ 2.09 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/recent-activity-juDFnyuN.js                       │ esm  │ 3.33 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/resolution-panel-CJ8U0r43.js                      │ esm  │ 18.71 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/sonner.client-Dq1cyDfb.js                         │ esm  │ 0.04 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/sw-CylbPSft.js                                    │ esm  │ 18.01 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/th-wPqTDmoY.js                                    │ esm  │ 44.94 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/vi-iiLJboj5.js                                    │ esm  │ 23.60 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/worker-entry-DrQnbNHJ.js                          │ esm  │ 6027.37 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/zh-D6U6gNNk.js                                    │ esm  │ 14.72 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/zh-Hant-D14a0D6Q.js                               │ esm  │ 14.52 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ Total (46 modules)                                       │      │ 14276.76 KiB │
+└──────────────────────────────────────────────────────────┴──────┴──────────────┘
+✨ Read 482 files from the assets directory /Users/gw/Documents/polaris/build/client
+Total Upload: 14276.91 KiB / gzip: 3665.65 KiB
+Your Worker has access to the following bindings:
+Binding                                                                                                       Resource
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                                                                 KV Namespace
+env.DOCUMENT_QUEUE (polaris-documents-staging)                                                                Queue
+env.AI_QUEUE (polaris-ai-tasks-staging)                                                                       Queue
+env.NOTIFICATION_QUEUE (polaris-notifications-staging)                                                        Queue
+env.PAYMENT_QUEUE (polaris-payments-staging)                                                                  Queue
+env.DEEP_SEARCH_QUEUE (polaris-deep-search-tasks-staging)                                                     Queue
+env.GUIDELINE_QUEUE (polaris-guideline-staging)                                                               Queue
+env.SECOND_OPINION_QUEUE (polaris-second-opinion-staging)                                                     Queue
+env.TRIAL_MATCHING_QUEUE (polaris-trial-matching-staging)                                                     Queue
+env.CAMPAIGN_EXPORT_QUEUE (polaris-campaign-exports-staging)                                                  Queue
+env.MOLECULAR_TUMOR_BOARD_QUEUE (polaris-molecular-tumor-board-staging)                                       Queue
+env.PRO_REPORTS_QUEUE (polaris-pro-reports-queue-staging)                                                     Queue
+env.ANALYSIS_ORCHESTRATION_EVENTS (polaris-analysis-orchestration-events-staging)                             Queue
+env.PDF_QUEUE (polaris-report-pdf-staging)                                                                    Queue
+env.CASE_REFRESH_QUEUE (polaris-case-refresh-staging)                                                         Queue
+env.DB (polaris-staging-db)                                                                                   D1 Database
+env.R2 (polaris-staging-storage)                                                                              R2 Bucket
+env.DOC_SERVICE (polaris-doc-staging)                                                                         Worker
+env.AI_SERVICE (polaris-ai-staging)                                                                           Worker
+env.GUIDELINE_SERVICE (polaris-guideline-staging)                                                             Worker
+env.SECOND_OPINION_SERVICE (polaris-second-opinion-staging)                                                   Worker
+env.DEEP_SEARCH_SERVICE (polaris-deep-search-staging)                                                         Worker
+env.METRICS (polaris-staging-metrics)                                                                         Analytics Engine Dataset
+env.APP_BASE_URL ("https://polaris-app-staging.dpathsg.w...")                                                 Environment Variable
+env.ENVIRONMENT ("staging")                                                                                   Environment Variable
+env.DOC_WORKER_CONCURRENCY ("10")                                                                             Environment Variable
+env.DOC_STRUCTURED_ATTEMPTS ("3")                                                                             Environment Variable
+env.DOC_STRUCTURED_BACKOFF_MS ("500")                                                                         Environment Variable
+env.DOC_STRUCTURED_BACKOFF_MAX_MS ("5000")                                                                    Environment Variable
+env.BETTER_AUTH_URL ("https://polaris-app-staging.dpathsg.w...")                                              Environment Variable
+env.ALLOWED_ORIGINS ("https://polaris-app-staging.dpathsg.w...")                                              Environment Variable
+env.SESSION_MAX_AGE_SECONDS ("1209600")                                                                       Environment Variable
+env.SESSION_UPDATE_AGE_SECONDS ("43200")                                                                      Environment Variable
+env.SESSION_FRESH_AGE_SECONDS ("300")                                                                         Environment Variable
+env.SESSION_COOKIE_CACHE_MAX_AGE_SECONDS ("300")                                                              Environment Variable
+env.LLM_CACHE_ACTIVE_KEY_VERSION ("1")                                                                        Environment Variable
+env.LLM_CACHE_DEFAULT_TTL_SECONDS ("86400")                                                                   Environment Variable
+env.GEMINI_MODEL ("gemini-3.8-flash")                                                                         Environment Variable
+env.GENAI_PROVIDER_MODE ("google")                                                                            Environment Variable
+env.PATIENT_ASSISTANT_AI_RELEASE_APPROVED ("true")                                                            Environment Variable
+env.CAREGIVER_MANAGE_CAPABILITIES_V1 ("true")                                                                 Environment Variable
+env.PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS ("true")                                                           Environment Variable
+env.RESEARCH_EXPORT_RELEASE_APPROVED ("true")                                                                 Environment Variable
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                                           Environment Variable
+env.LLM_JOB_RUNTIME_V2_AI ("true")                                                                            Environment Variable
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                                                     Environment Variable
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                                                Environment Variable
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                                                 Environment Variable
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                                           Environment Variable
+env.ANALYSIS_REPORT_V2_GUIDELINE ("true")                                                                     Environment Variable
+env.ANALYSIS_REPORT_V2_SECOND_OPINION ("true")                                                                Environment Variable
+env.ANALYSIS_REPORT_V2_TRIAL_MATCHER ("true")                                                                 Environment Variable
+env.CLINICAL_TRIAL_RESULTS_EXPERIENCE ("true")                                                                Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE ("active")                                                       Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED ("true")                                             Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED ("true")                                             Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1 ("true")                                                              Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING ("false")                                                           Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING ("false")                                                           Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING ("false")                                                           Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING ("true")                                                            Environment Variable
+env.ANALYSIS_REPORT_V2_DEEP_SEARCH ("true")                                                                   Environment Variable
+env.ANALYSIS_REPORT_V2_MTB ("true")                                                                           Environment Variable
+env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH ("true")                                                                 Environment Variable
+env.GROUNDED_EVIDENCE_V1_SECOND_OPINION ("true")                                                              Environment Variable
+env.GROUNDED_EVIDENCE_V1_MTB ("true")                                                                         Environment Variable
+env.RUN_ALL_ORCHESTRATION_V2 ("true")                                                                         Environment Variable
+env.RUN_ALL_ORCHESTRATION_V2_PERCENT ("100")                                                                  Environment Variable
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                                          Environment Variable
+env.OPENAI_MODEL ("gemini-3.8-flash")                                                                         Environment Variable
+env.ADMIN_USER_IDS ("admin_ops_staging")                                                                      Environment Variable
+env.DOC_FAILURE_ALERT_THRESHOLD ("0.15")                                                                      Environment Variable
+env.DOC_FAILURE_ALERT_WINDOW_HOURS ("24")                                                                     Environment Variable
+env.EMAIL_SENDER_NAME ("Polaris Health Staging")                                                              Environment Variable
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                                         Environment Variable
+env.CREDIT_PRICE_CENTS ("100")                                                                                Environment Variable
+env.FREE_TRIAL_CREDITS ("200")                                                                                Environment Variable
+
+--dry-run: exiting now.
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing build/server/wrangler.json configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "durable_objects" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "durable_objects" is not inherited by environments.
+        Please add "durable_objects" to "env.staging".
+      - "workflows" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "workflows" is not inherited by environments.
+        Please add "workflows" to "env.staging".
+      - "cloudchamber" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "cloudchamber" is not inherited by environments.
+        Please add "cloudchamber" to "env.staging".
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+      - "connect" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "connect" is not inherited by environments.
+        Please add "connect" to "env.staging".
+      - "vectorize" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "vectorize" is not inherited by environments.
+        Please add "vectorize" to "env.staging".
+      - "ai_search_namespaces" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "ai_search_namespaces" is not inherited by environments.
+        Please add "ai_search_namespaces" to "env.staging".
+      - "ai_search" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "ai_search" is not inherited by environments.
+        Please add "ai_search" to "env.staging".
+      - "agent_memory" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "agent_memory" is not inherited by environments.
+        Please add "agent_memory" to "env.staging".
+      - "hyperdrive" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "hyperdrive" is not inherited by environments.
+        Please add "hyperdrive" to "env.staging".
+      - "dispatch_namespaces" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "dispatch_namespaces" is not inherited by environments.
+        Please add "dispatch_namespaces" to "env.staging".
+      - "mtls_certificates" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "mtls_certificates" is not inherited by environments.
+        Please add "mtls_certificates" to "env.staging".
+      - "pipelines" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "pipelines" is not inherited by environments.
+        Please add "pipelines" to "env.staging".
+      - "secrets_store_secrets" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "secrets_store_secrets" is not inherited by environments.
+        Please add "secrets_store_secrets" to "env.staging".
+      - "artifacts" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "artifacts" is not inherited by environments.
+        Please add "artifacts" to "env.staging".
+      - "unsafe_hello_world" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "unsafe_hello_world" is not inherited by environments.
+        Please add "unsafe_hello_world" to "env.staging".
+      - "flagship" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "flagship" is not inherited by environments.
+        Please add "flagship" to "env.staging".
+      - "worker_loaders" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "worker_loaders" is not inherited by environments.
+        Please add "worker_loaders" to "env.staging".
+      - "ratelimits" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "ratelimits" is not inherited by environments.
+        Please add "ratelimits" to "env.staging".
+      - "vpc_services" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "vpc_services" is not inherited by environments.
+        Please add "vpc_services" to "env.staging".
+      - "vpc_networks" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "vpc_networks" is not inherited by environments.
+        Please add "vpc_networks" to "env.staging".

@@ -24,5 +24,7 @@ export type DocumentStatusWrite = {
   documentId: string;
   jobId: string;
   status: Exclude<DocumentStatus, "archived">;
+  expectedAttempt?: number;
+  expectedStatusVersion?: number;
   now: Date;
 };

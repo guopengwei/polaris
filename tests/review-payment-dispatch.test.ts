@@ -49,7 +49,11 @@ describe("payment batch construction recovery", () => {
       const campaignId = randomUUID();
       const consentId = randomUUID();
       const batchId = randomUUID();
-      const ledgerIds = Array.from({ length: count }, () => randomUUID());
+      // The interrupted member sorts after the normal first 200 candidates.
+      // Resume must preserve its membership before applying the batch limit.
+      const ledgerIds = Array.from({ length: count }, () => randomUUID())
+        .sort()
+        .reverse();
       const firstLedgerId = ledgerIds[0];
       if (!firstLedgerId) throw new Error("missing_test_ledger_id");
       for (const [id, role] of [

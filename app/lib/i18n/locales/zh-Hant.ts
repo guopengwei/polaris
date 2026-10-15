@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import {
@@ -501,6 +502,19 @@ export const zh_Hant: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning: "未經核實的人工智慧草稿 — 須由臨床醫師審核。",
+      interpretation: {
+        urgent: "緊急",
+        high: "高",
+        standard: "一般",
+        low: "低",
+        moderate: "中等",
+        unknown: "未知",
+        assessed: "已評估",
+        partial: "部分評估",
+        insufficient_evidence: "證據不足",
+        not_assessed: "未評估",
+      },
       simpleView: "簡明檢視",
       clinicalView: "臨床詳情",
       overview: "概覽",
@@ -4338,7 +4352,7 @@ export const zh_Hant: TranslationDictionary = {
           requestFailed: "請求失敗。請再試一次。",
           onlyPatientsCanManageDocuments: "僅患者可管理文件。",
           documentDetailsUpdated: "文件詳細資訊已更新。",
-          documentRemoved: "文件已移除。",
+          documentRemoved: documentExclusionCopy["zh-Hant"].toastDeleted,
           onlyPatientsCanEditDocuments: "僅患者可編輯文件。",
           markdownContentRequired: "需要 Markdown 內容。",
           documentMarkdownUpdated: "文件 Markdown 已更新。",
@@ -4441,14 +4455,15 @@ export const zh_Hant: TranslationDictionary = {
         highPriorityDescription: "高優先權文件將進入加速排程優先處理。",
         updating: "正在更新…",
         dangerZone: "危險區域",
-        dangerZoneDescription: "刪除此文件將同時刪除所有關聯的洞察資料。",
-        deleteDocument: "刪除文件",
-        deleteDocumentTitle: "確認刪除此文件？",
+        dangerZoneDescription:
+          documentExclusionCopy["zh-Hant"].confirmDescription,
+        deleteDocument: documentExclusionCopy["zh-Hant"].delete,
+        deleteDocumentTitle: documentExclusionCopy["zh-Hant"].confirmTitle,
         deleteDocumentDescription:
-          "此動作無法復原。原始檔案、註記及 AI 洞察都將被移除。",
+          documentExclusionCopy["zh-Hant"].confirmDescription,
         cancel: "取消",
-        delete: "刪除",
-        deleting: "正在刪除…",
+        delete: documentExclusionCopy["zh-Hant"].delete,
+        deleting: documentExclusionCopy["zh-Hant"].confirmDeleting,
         aiInsight: "AI 洞察",
         summariesGenerated: "根據文件豐富內容生成的摘要。",
         notProcessed: "此文件尚未經過 AI 助手處理。",
@@ -4517,19 +4532,7 @@ export const zh_Hant: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "已復原 {count} 頁",
         },
-        rowActions: {
-          ariaLabel: "開啟文件操作選單",
-          viewDetails: "查看詳情",
-          downloadOriginal: "下載原始文件",
-          delete: "刪除",
-          confirmTitle: "要刪除此文件嗎？",
-          confirmDescription:
-            "這將永久刪除此文件及所有相關資料，包括時間軸事件、生物標記、AI 洞察、註記與快取的摘要。此動作無法復原。",
-          confirmCancel: "取消",
-          confirmDelete: "刪除",
-          confirmDeleting: "正在刪除…",
-          toastDeleted: "文件已刪除。",
-        },
+        rowActions: documentExclusionCopy["zh-Hant"],
         actions: {
           loadMore: "載入更多文件",
           loadingMore: "載入中…",

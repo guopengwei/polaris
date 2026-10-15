@@ -89,6 +89,8 @@ export type MolecularTumorBoardPayload = {
     genomicsChars: number;
     totalChars: number;
   };
+  sourcePackage?: { key: string; digest: string; inputHash: string };
+  groundedEvidenceInputDigest?: string;
   groundedEvidenceBundle?: GroundedEvidenceBundleV1;
 };
 

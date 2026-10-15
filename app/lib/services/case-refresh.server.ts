@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import {
   CASE_REFRESH_WORK_TYPES,
@@ -19,181 +19,36 @@ import { isAdminRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
   caseRefreshDependencies,
-  caseRefreshEvents,
   caseRefreshes,
   caseRefreshItems,
   clinicalReviewEvents,
   clinicalReviewTasks,
-  jobPaymentRecords,
   patientAnalysisState,
   patientContextSnapshots,
   releaseContracts,
   user,
 } from "~/lib/database/schema";
-import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
+import {
+  addDependencyClosure,
+  appendPlanningRequest,
+  isCaseRefreshWorkType,
+  type PlanningCommand,
+  type PlanningRequest,
+  resumeCaseRefreshPlanning,
+} from "./case-refresh-planning.server";
+
+export {
+  getCaseRefreshFamilyRequest,
+  resumeCaseRefreshPlanning,
+} from "./case-refresh-planning.server";
+
 import { resolveLegacyGuidedReview } from "./patient-action-legacy-review.server";
 import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
-import {
-  PaymentRequiredError,
-  processJobPayment,
-  refundPaymentRecord,
-} from "./payment-gate.server";
-
-const FAMILY_SEQUENCE = new Map(
-  CASE_REFRESH_WORK_TYPES.map((family, index) => [family, index + 1]),
-);
-
-const FAMILY_DEPENDENCIES: Readonly<
-  Record<CaseRefreshWorkType, readonly CaseRefreshWorkType[]>
-> = {
-  guideline_recommendation: [],
-  guideline_analysis: ["guideline_recommendation"],
-  second_opinion: ["guideline_analysis"],
-  trial_candidate_assessment: [],
-  molecular_tumor_board: [],
-};
-
-const ADMISSION_WEIGHT: Readonly<Record<CaseRefreshWorkType, number>> = {
-  guideline_recommendation: 1,
-  guideline_analysis: 2,
-  second_opinion: 3,
-  trial_candidate_assessment: 5,
-  molecular_tumor_board: 4,
-};
-
-const PAYMENT_SERVICE_TYPE: Readonly<
-  Record<
-    CaseRefreshWorkType,
-    | "guideline_recommendation"
-    | "guideline_analysis"
-    | "second_opinion"
-    | "trial_matcher"
-    | "molecular_tumor_board"
-  >
-> = {
-  guideline_recommendation: "guideline_recommendation",
-  guideline_analysis: "guideline_analysis",
-  second_opinion: "second_opinion",
-  trial_candidate_assessment: "trial_matcher",
-  molecular_tumor_board: "molecular_tumor_board",
-};
-
-function isFreeUpgradeTrigger(command: RequestCaseRefreshCommand): boolean {
-  return (
-    command.trigger === "document_change" ||
-    command.trigger === "release_change" ||
-    command.trigger === "clinical_rework"
-  );
-}
-
-async function cancelRefreshForPaymentFailure(
-  refreshId: string,
-  now: Date,
-): Promise<void> {
-  const items = await db
-    .select({ paymentRecordId: caseRefreshItems.paymentRecordId })
-    .from(caseRefreshItems)
-    .where(eq(caseRefreshItems.refreshId, refreshId));
-  for (const item of items) {
-    if (item.paymentRecordId) {
-      await refundPaymentRecord(
-        item.paymentRecordId,
-        "case_refresh_payment_failed",
-      );
-    }
-  }
-  await db
-    .update(caseRefreshItems)
-    .set({
-      status: "canceled",
-      terminalReason: "payment_required",
-      completedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(caseRefreshItems.refreshId, refreshId));
-  await db
-    .update(caseRefreshes)
-    .set({
-      status: "canceled",
-      reasonCode: "payment_required",
-      completedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(caseRefreshes.id, refreshId));
-}
-
-async function ensureCaseRefreshItemPayment(input: {
-  command: RequestCaseRefreshCommand;
-  refreshId: string;
-  itemId: string;
-  family: CaseRefreshWorkType;
-  snapshotId: string;
-  releaseSetId: string;
-  now: Date;
-}): Promise<string | null> {
-  if (isFreeUpgradeTrigger(input.command)) {
-    await db
-      .insert(jobPaymentRecords)
-      .values({
-        id: crypto.randomUUID(),
-        userId: input.command.billingOwnerId,
-        serviceType: PAYMENT_SERVICE_TYPE[input.family],
-        jobId: input.itemId,
-        paymentStatus: "free_upgrade",
-        creditsCharged: 0,
-        metadata: JSON.stringify({
-          caseRefreshId: input.refreshId,
-          caseRefreshItemId: input.itemId,
-          trigger: input.command.trigger,
-          snapshotId: input.snapshotId,
-          releaseSetId: input.releaseSetId,
-        }),
-        createdAt: input.now,
-        updatedAt: input.now,
-      })
-      .onConflictDoNothing();
-  } else if (input.family !== "guideline_recommendation") {
-    if (!input.command.actorId) throw new Error("case_refresh_actor_missing");
-    const actor = await db.query.user.findFirst({
-      columns: { role: true },
-      where: eq(user.id, input.command.actorId),
-    });
-    if (!actor) throw new Response(null, { status: 404 });
-    const payment = await processJobPayment(
-      input.command.billingOwnerId,
-      actor.role,
-      input.itemId,
-      PAYMENT_SERVICE_TYPE[input.family],
-    );
-    if (!payment.canProceed) {
-      await cancelRefreshForPaymentFailure(input.refreshId, input.now);
-      throw new PaymentRequiredError(
-        payment.reason,
-        payment.creditBalance,
-        payment.freeTrialRemaining,
-      );
-    }
-  } else {
-    return null;
-  }
-  const payment = await db.query.jobPaymentRecords.findFirst({
-    columns: { id: true },
-    where: and(
-      eq(jobPaymentRecords.serviceType, PAYMENT_SERVICE_TYPE[input.family]),
-      eq(jobPaymentRecords.jobId, input.itemId),
-    ),
-  });
-  if (!payment) throw new Error("case_refresh_payment_persistence_failed");
-  return payment.id;
-}
 
 function toIso(value: Date | null): string | null {
   return value?.toISOString() ?? null;
-}
-
-function isCaseRefreshWorkType(value: string): value is CaseRefreshWorkType {
-  return CASE_REFRESH_WORK_TYPES.includes(value as CaseRefreshWorkType);
 }
 
 async function requireRequestAuthorization(
@@ -287,42 +142,6 @@ async function resolveRelease(command: RequestCaseRefreshCommand) {
   return { release, policyVersion };
 }
 
-function addDependencyClosure(
-  requested: ReadonlySet<CaseRefreshWorkType>,
-): CaseRefreshWorkType[] {
-  const selected = new Set(requested);
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const family of selected) {
-      for (const dependency of FAMILY_DEPENDENCIES[family]) {
-        if (!selected.has(dependency)) {
-          selected.add(dependency);
-          changed = true;
-        }
-      }
-    }
-  }
-  return CASE_REFRESH_WORK_TYPES.filter((family) => selected.has(family));
-}
-
-function resolveConditionReview(metadataValue: string | null) {
-  const metadata = parsePatientSnapshotMetadata(metadataValue);
-  if (metadata?.condition) return null;
-  return {
-    kind:
-      (metadata?.conditionCandidates?.length ?? 0) > 1
-        ? ("condition_ambiguity" as const)
-        : ("missing_condition_evidence" as const),
-    evidenceReferences: (metadata?.conditionCandidates ?? []).map(
-      ({ sourceDocumentId, sourceJobId }) => ({
-        sourceDocumentId,
-        sourceJobId,
-      }),
-    ),
-  };
-}
-
 async function resolveRequestedFamilies(
   command: RequestCaseRefreshCommand,
 ): Promise<CaseRefreshWorkType[]> {
@@ -381,10 +200,20 @@ async function readReceipt(refreshId: string): Promise<CaseRefreshReceipt> {
     where: eq(caseRefreshes.id, refreshId),
   });
   if (!refresh) throw new Error("case_refresh_not_found");
+  if (refresh.initializedRevision !== refresh.planningRevision) {
+    if (!(await resumeCaseRefreshPlanning(refreshId)))
+      throw new Error("case_refresh_planning_command_missing");
+    return readReceipt(refreshId);
+  }
   const items = await db
     .select({ id: caseRefreshItems.id })
     .from(caseRefreshItems)
-    .where(eq(caseRefreshItems.refreshId, refreshId));
+    .where(
+      and(
+        eq(caseRefreshItems.refreshId, refreshId),
+        sql`${caseRefreshItems.planningRevision} <= ${refresh.initializedRevision}`,
+      ),
+    );
   return receiptFromRow(refresh, items.length);
 }
 
@@ -398,7 +227,13 @@ async function enqueueRefresh(
   const refresh = await db.query.caseRefreshes.findFirst({
     where: eq(caseRefreshes.id, refreshId),
   });
-  if (!refresh || (refresh.queueEnqueuedAt && !wakePending)) return;
+  if (
+    !refresh ||
+    refresh.initializedRevision !== refresh.planningRevision ||
+    ["completed", "canceled", "failed", "excluded"].includes(refresh.status) ||
+    (refresh.queueEnqueuedAt && !wakePending)
+  )
+    return;
   if (refresh.queueEnqueuedAt) {
     if (refresh.reasonCode === "operator_paused") return;
     const pending = await db.query.caseRefreshItems.findFirst({
@@ -458,94 +293,65 @@ async function enqueueRefresh(
   }
 }
 
-/**
- * The write entrypoint for all standard analysis bundles. Planning, billing
- * ownership, release pinning, dependencies, and recovery stay behind this
- * interface.
- */
+/** All standard analysis requests retain their complete initialization command. */
 export async function requestCaseRefresh(
   command: RequestCaseRefreshCommand,
 ): Promise<CaseRefreshReceipt> {
-  if (!command.idempotencyKey.trim()) {
+  if (!command.idempotencyKey.trim())
     throw new Error("case_refresh_idempotency_key_required");
-  }
   await requireRequestAuthorization(command);
   const scopedIdempotencyKey = `${command.patientId}:${command.idempotencyKey}`;
   const existing = await db.query.caseRefreshes.findFirst({
-    where: eq(caseRefreshes.idempotencyKey, scopedIdempotencyKey),
+    where: or(
+      eq(caseRefreshes.idempotencyKey, scopedIdempotencyKey),
+      sql`EXISTS (SELECT 1 FROM json_each(${caseRefreshes.planningCommand}, '$.requests') r WHERE json_extract(r.value, '$.key')=${scopedIdempotencyKey})`,
+    ),
   });
-  if (existing) {
+  if (
+    existing?.planningCommand ||
+    (existing && existing.initializedRevision === existing.planningRevision)
+  ) {
+    await resumeCaseRefreshPlanning(existing.id);
     await enqueueRefresh(existing.id);
     return readReceipt(existing.id);
   }
-
-  const [snapshot, release, families] = await Promise.all([
-    resolveSnapshot(command),
-    resolveRelease(command),
+  if (existing && !existing.planningCommand && !command.requestedFamilies)
+    throw new Error("case_refresh_original_planning_command_required");
+  const [snapshot, release, families, actor] = await Promise.all([
+    existing
+      ? db.query.patientContextSnapshots.findFirst({
+          where: eq(patientContextSnapshots.id, existing.snapshotId),
+        })
+      : resolveSnapshot(command),
+    existing
+      ? Promise.resolve({
+          release: { id: existing.releaseSetId },
+          policyVersion: existing.policyVersion,
+        })
+      : resolveRelease(command),
     resolveRequestedFamilies(command),
+    db.query.user.findFirst({
+      columns: { role: true, preferredLanguage: true },
+      where: eq(user.id, command.actorId ?? command.patientId),
+    }),
   ]);
-  const activeRefresh = ["patient_resolution", "patient_recovery"].includes(
-    command.reasonCode ?? "",
-  )
-    ? undefined
-    : await db.query.caseRefreshes.findFirst({
-        where: and(
-          eq(caseRefreshes.patientId, command.patientId),
-          eq(caseRefreshes.snapshotId, snapshot.id),
-          eq(caseRefreshes.releaseSetId, release.release.id),
-          inArray(caseRefreshes.status, [
-            "planned",
-            "waiting_for_review",
-            "queued",
-            "running",
-          ]),
-        ),
-        orderBy: [desc(caseRefreshes.createdAt)],
-      });
-  if (activeRefresh) {
-    await enqueueRefresh(
-      activeRefresh.id,
-      command.trigger === "user_request" || command.trigger === "operator",
-    );
-    return readReceipt(activeRefresh.id);
-  }
-  const now = new Date();
-  const refreshId = crypto.randomUUID();
-  const conditionReview = families.includes("guideline_recommendation")
-    ? resolveConditionReview(snapshot.metadata)
-    : null;
-  const refreshStatus =
-    families.length === 0
-      ? "completed"
-      : conditionReview
-        ? "waiting_for_review"
-        : "planned";
-  await db
-    .insert(caseRefreshes)
-    .values({
-      id: refreshId,
-      patientId: command.patientId,
-      trigger: command.trigger,
-      actorKind: command.actorId ? "user" : "system",
-      actorId: command.actorId,
-      billingOwnerId: command.billingOwnerId,
+  if (!snapshot) throw new Error("case_refresh_snapshot_not_found");
+  const language = isLanguageCode(actor?.preferredLanguage)
+    ? actor.preferredLanguage
+    : DEFAULT_LANGUAGE;
+  const request: PlanningRequest = {
+    key: scopedIdempotencyKey,
+    command: {
+      ...command,
       snapshotId: snapshot.id,
       releaseSetId: release.release.id,
-      policyVersion: release.policyVersion,
-      status: refreshStatus,
-      idempotencyKey: scopedIdempotencyKey,
-      reasonCode: command.reasonCode ?? null,
-      completedAt: families.length === 0 ? now : null,
-      createdAt: now,
-      updatedAt: now,
-    })
-    .onConflictDoNothing();
-
-  const canonicalByIdempotency = await db.query.caseRefreshes.findFirst({
-    where: eq(caseRefreshes.idempotencyKey, scopedIdempotencyKey),
-  });
-  const canonical =
-    canonicalByIdempotency ??
+      requestedFamilies: families,
+    },
+    families,
+    actorRole: command.actorId ? (actor?.role ?? null) : null,
+  };
+  const activeRefresh =
+    existing ??
     (await db.query.caseRefreshes.findFirst({
       where: and(
         eq(caseRefreshes.patientId, command.patientId),
@@ -558,164 +364,70 @@ export async function requestCaseRefresh(
           "running",
         ]),
       ),
+      orderBy: [desc(caseRefreshes.createdAt)],
     }));
-  if (!canonical) throw new Error("case_refresh_persistence_failed");
-
-  const itemByFamily = new Map<CaseRefreshWorkType, string>();
-  for (const family of families) {
-    const itemId = crypto.randomUUID();
-    itemByFamily.set(family, itemId);
-    const blocked = FAMILY_DEPENDENCIES[family].some((dependency) =>
-      families.includes(dependency),
-    );
-    const reviewRequired =
-      family === "guideline_recommendation" && conditionReview !== null;
+  let canonicalId = activeRefresh?.id;
+  if (!canonicalId) {
+    const now = new Date();
     await db
-      .insert(caseRefreshItems)
+      .insert(caseRefreshes)
       .values({
-        id: itemId,
-        refreshId: canonical.id,
-        sequence: FAMILY_SEQUENCE.get(family) ?? 0,
-        workType: family,
-        admissionWeight: ADMISSION_WEIGHT[family],
-        status: reviewRequired
-          ? "review_required"
-          : blocked
-            ? "blocked"
-            : "planned",
+        id: crypto.randomUUID(),
+        patientId: command.patientId,
+        trigger: command.trigger,
+        actorKind: command.actorId ? "user" : "system",
+        actorId: command.actorId,
+        billingOwnerId: command.billingOwnerId,
+        snapshotId: snapshot.id,
+        releaseSetId: release.release.id,
+        policyVersion: release.policyVersion,
+        status: "planned",
+        idempotencyKey: scopedIdempotencyKey,
+        reasonCode: command.reasonCode ?? null,
+        planningCommand: JSON.stringify({
+          version: 1,
+          requests: [request],
+        } satisfies PlanningCommand),
+        language,
         createdAt: now,
         updatedAt: now,
       })
       .onConflictDoNothing();
-    const persisted = await db.query.caseRefreshItems.findFirst({
-      columns: { id: true },
-      where: and(
-        eq(caseRefreshItems.refreshId, canonical.id),
-        eq(caseRefreshItems.workType, family),
+    const canonical = await db.query.caseRefreshes.findFirst({
+      where: or(
+        eq(caseRefreshes.idempotencyKey, scopedIdempotencyKey),
+        and(
+          eq(caseRefreshes.patientId, command.patientId),
+          eq(caseRefreshes.snapshotId, snapshot.id),
+          eq(caseRefreshes.releaseSetId, release.release.id),
+          inArray(caseRefreshes.status, [
+            "planned",
+            "waiting_for_review",
+            "queued",
+            "running",
+          ]),
+        ),
       ),
     });
-    if (!persisted) throw new Error("case_refresh_item_persistence_failed");
-    itemByFamily.set(family, persisted.id);
-
-    if (reviewRequired && conditionReview) {
-      await db
-        .insert(clinicalReviewTasks)
-        .values({
-          id: crypto.randomUUID(),
-          patientId: command.patientId,
-          refreshId: canonical.id,
-          refreshItemId: persisted.id,
-          kind: conditionReview.kind,
-          status: "open",
-          inputFingerprint: `${snapshot.id}:condition`,
-          policyVersion: release.policyVersion,
-          evidenceReferences: JSON.stringify(
-            conditionReview.evidenceReferences,
-          ),
-          createdAt: now,
-          updatedAt: now,
-        })
-        .onConflictDoNothing();
-    }
-
-    const paymentRecordId = await ensureCaseRefreshItemPayment({
-      command,
-      refreshId: canonical.id,
-      itemId: persisted.id,
-      family,
-      snapshotId: snapshot.id,
-      releaseSetId: release.release.id,
-      now,
-    });
-    if (paymentRecordId) {
-      await db
-        .update(caseRefreshItems)
-        .set({ paymentRecordId, updatedAt: now })
-        .where(
-          and(
-            eq(caseRefreshItems.id, persisted.id),
-            sql`${caseRefreshItems.paymentRecordId} IS NULL`,
-          ),
-        );
-    }
-
-    await db
-      .insert(patientAnalysisState)
-      .values({
-        id: crypto.randomUUID(),
-        patientId: command.patientId,
-        reportFamily: family,
-        currentness: reviewRequired ? "review_required" : "refreshing",
-        refreshId: canonical.id,
-        refreshItemId: persisted.id,
-        snapshotId: snapshot.id,
-        releaseSetId: release.release.id,
-        reasonCode:
-          command.trigger === "document_change"
-            ? "patient_snapshot_changed"
-            : command.trigger === "release_change"
-              ? "release_contract_changed"
-              : "refresh_requested",
-        updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: [
-          patientAnalysisState.patientId,
-          patientAnalysisState.reportFamily,
-        ],
-        set: {
-          currentness: reviewRequired ? "review_required" : "refreshing",
-          refreshId: canonical.id,
-          refreshItemId: persisted.id,
-          snapshotId: snapshot.id,
-          releaseSetId: release.release.id,
-          reasonCode:
-            command.trigger === "document_change"
-              ? "patient_snapshot_changed"
-              : command.trigger === "release_change"
-                ? "release_contract_changed"
-                : "refresh_requested",
-          revision: sql`${patientAnalysisState.revision} + 1`,
-          updatedAt: now,
-        },
-      });
+    if (!canonical) throw new Error("case_refresh_persistence_failed");
+    canonicalId = canonical.id;
   }
-
-  for (const family of families) {
-    const itemId = itemByFamily.get(family);
-    if (!itemId) continue;
-    for (const dependency of FAMILY_DEPENDENCIES[family]) {
-      const prerequisiteItemId = itemByFamily.get(dependency);
-      if (!prerequisiteItemId) continue;
-      await db
-        .insert(caseRefreshDependencies)
-        .values({
-          id: crypto.randomUUID(),
-          refreshId: canonical.id,
-          itemId,
-          prerequisiteItemId,
-          createdAt: now,
-        })
-        .onConflictDoNothing();
-    }
+  try {
+    await appendPlanningRequest(canonicalId, request);
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "case_refresh_retry_planning_selection"
+    )
+      return requestCaseRefresh(command);
+    throw error;
   }
-
-  await db
-    .insert(caseRefreshEvents)
-    .values({
-      eventId: crypto.randomUUID(),
-      refreshId: canonical.id,
-      actorId: command.actorId,
-      eventType: "refresh_planned",
-      toState: refreshStatus,
-      revision: canonical.revision,
-      reasonCode: command.reasonCode ?? command.trigger,
-      occurredAt: now,
-      acceptedAt: now,
-    })
-    .onConflictDoNothing();
-  if (families.length > 0) await enqueueRefresh(canonical.id);
-  return readReceipt(canonical.id);
+  await resumeCaseRefreshPlanning(canonicalId);
+  await enqueueRefresh(
+    canonicalId,
+    command.trigger === "user_request" || command.trigger === "operator",
+  );
+  return readReceipt(canonicalId);
 }
 
 function toItemView(

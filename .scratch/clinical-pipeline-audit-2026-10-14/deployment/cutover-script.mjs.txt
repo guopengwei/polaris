@@ -1,0 +1,30 @@
+import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
+const env=process.argv[2];
+if(!['production','staging'].includes(env))throw Error('Explicit environment required');
+const suffix=env==='staging'?'-staging':'';
+const flags=env==='staging'?['--env','staging']:[];
+const evidence='.scratch/clinical-pipeline-audit-2026-10-14/deployment';
+const start=Date.now();
+const receipt={environment:env,start:new Date(start).toISOString(),steps:[]};
+function save(){fs.writeFileSync(`${evidence}/${env}-cutover.json.txt`,JSON.stringify(receipt,null,2)+'\n');}
+function run(label,command,args){
+ console.log(new Date().toISOString(),label);
+ const file=`${evidence}/${env}-${label}.log`,fd=fs.openSync(file,'w');
+ try {execFileSync(command,args,{stdio:['ignore',fd,fd],env:{...process.env,PATH:'/tmp/clinical-release-bin:'+process.env.PATH,WRANGLER_LOG_PATH:'.wrangler/logs'}});receipt.steps.push({label,completed:new Date().toISOString(),pass:true});save();}
+ catch(e){receipt.steps.push({label,completed:new Date().toISOString(),pass:false});save();throw Error(label+' failed; see '+file);}
+ finally{fs.closeSync(fd);}
+}
+save();
+for(const worker of ['guideline','second-opinion'])run('pause-'+worker,'./node_modules/.bin/wrangler',['queues','pause-delivery','polaris-'+worker+suffix,'--config','wrangler.'+worker+'.jsonc',...flags]);
+for(const worker of ['guideline','second-opinion'])run('barrier-'+worker,'./node_modules/.bin/wrangler',['deploy','/tmp/clinical-maintenance.mjs','--config','wrangler.'+worker+'.jsonc',...flags]);
+const sql="SELECT worker,status,COUNT(*) AS count FROM llm_jobs WHERE worker IN ('guideline','second-opinion') AND status IN ('queued','processing') GROUP BY worker,status; SELECT type,status,COUNT(*) AS count FROM guideline_jobs WHERE status IN ('queued','processing') GROUP BY type,status; SELECT status,COUNT(*) AS count FROM second_opinion_reports WHERE status IN ('pending','processing') GROUP BY status;";
+run('inflight-barrier','./node_modules/.bin/wrangler',['d1','execute','DB','--remote','--config','wrangler.jsonc',...flags,'--command',sql,'--json']);
+const counts=JSON.parse(fs.readFileSync(`${evidence}/${env}-inflight-barrier.log`,'utf8'));
+if(counts.some(r=>!r.success || r.results.length))throw Error('Durable work remains; do not apply migration until reviewed');
+run('bookmark-cutover','./node_modules/.bin/wrangler',['d1','time-travel','info','DB','--config','wrangler.jsonc',...flags,'--json']);
+run('migrations','./node_modules/.bin/wrangler',['d1','migrations','apply','DB','--remote','--config','wrangler.jsonc',...flags]);
+run('deploy','node',['scripts/deploy-all-workers.mjs','--env',env,'--skip-build']);
+for(const worker of ['guideline','second-opinion'])run('resume-'+worker,'./node_modules/.bin/wrangler',['queues','resume-delivery','polaris-'+worker+suffix,'--config','wrangler.'+worker+'.jsonc',...flags]);
+receipt.completed=new Date().toISOString();receipt.elapsedSeconds=(Date.now()-start)/1000;save();
+console.log(JSON.stringify(receipt,null,2));

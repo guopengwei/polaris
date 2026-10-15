@@ -34,6 +34,7 @@ import {
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { Router } from "@workers/shared/router";
+import { analysisArtifactId } from "~/lib/analysis-report/artifact-identity";
 import { resolveCanonicalNccnGuidelineId } from "~/lib/guidelines/nccn-data.server";
 import { hydrateGuidelineMessageFromCanonicalJob } from "./canonical-message";
 import {
@@ -392,6 +393,7 @@ async function handleQueue(
           },
         );
         await markGuidelineAnalysisRunFailure(routeContext, {
+          executionId: job.id,
           patientId: job.patientId,
           guidelineId: job.guidelineId,
           audience: normalizeGuidelineAudience(
@@ -612,6 +614,8 @@ async function recoverCompletedAnalysisJob(
     job.contextHash,
     language,
     audience,
+    { promptVersion: job.promptVersion, schemaVersion: job.schemaVersion },
+    { artifactId: analysisArtifactId("guideline", job.id) },
   );
   const serializedAnalysis = analysis ? serializeAnalysis(analysis) : null;
 
@@ -687,6 +691,7 @@ async function runAnalysisJob(
     jobLanguage,
     audience,
     versions,
+    { requireCurrentEvidence: true },
   );
   const serializedExisting = existing ? serializeAnalysis(existing) : null;
   if (
@@ -703,6 +708,7 @@ async function runAnalysisJob(
   // Ensure an analysis record exists so the UI can show stage progress during
   // queue processing (e.g. before a completed analysis is available).
   await ensureGuidelineAnalysisRunSeed(context, {
+    executionId: job.id,
     patientId: job.patientId,
     guidelineId: canonicalGuidelineId,
     audience,
@@ -715,6 +721,7 @@ async function runAnalysisJob(
   // the new attempt instead of showing a stale failure state while queued.
   if (existing?.status === "failed") {
     await resetFailedGuidelineAnalysisRun(context, {
+      executionId: job.id,
       patientId: job.patientId,
       guidelineId: canonicalGuidelineId,
       contextHash: snapshot.inputHash,
@@ -728,6 +735,7 @@ async function runAnalysisJob(
   const client = createGeminiClient(context);
 
   await updateGuidelineAnalysisStage(context, {
+    executionId: job.id,
     patientId: job.patientId,
     guidelineId: canonicalGuidelineId,
     contextHash: snapshot.inputHash,
@@ -738,6 +746,7 @@ async function runAnalysisJob(
   });
 
   await updateGuidelineAnalysisStage(context, {
+    executionId: job.id,
     patientId: job.patientId,
     guidelineId: canonicalGuidelineId,
     contextHash: snapshot.inputHash,
@@ -860,6 +869,7 @@ async function runAnalysisJob(
   const stored = await upsertAnalysisRun(
     context,
     {
+      executionId: job.id,
       patientId: job.patientId,
       guidelineId: canonicalGuidelineId,
       audience,

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import pdfWorker from "@workers/pdf";
 import { loadReportData } from "@workers/pdf/data-loaders";
 import {
@@ -176,7 +177,7 @@ describe("pdf worker", () => {
       .where(eq(guidelineAnalysisRuns.id, runId));
 
     expect(updatedRun?.pdfKey).toBe(
-      `reports/${patientId}/guideline/${runId}.pdf`,
+      `reports/${patientId}/guideline/${runId}/presentation-v2.pdf`,
     );
 
     if (!updatedRun?.pdfKey) {
@@ -270,7 +271,7 @@ describe("pdf worker", () => {
       .where(eq(llmJobs.id, jobId));
 
     expect(updatedJob?.pdfKey).toBe(
-      `reports/${patientId}/patient-education/${jobId}.pdf`,
+      `reports/${patientId}/patient-education/${jobId}/presentation-v2.pdf`,
     );
   });
 
@@ -278,6 +279,12 @@ describe("pdf worker", () => {
     const patientId = randomUUID();
     const englishJobId = randomUUID();
     const chineseJobId = randomUUID();
+    await context.env.R2.put(
+      "system/fonts/NotoSansCJKsc-Regular.otf",
+      new Uint8Array(
+        readFileSync("tests/fixtures/pdf-fonts/NotoSansCJKsc-Regular.otf"),
+      ),
+    );
     const now = new Date();
 
     await context.db.insert(user).values({

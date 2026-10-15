@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { frAccountErrors, frAttention, frUserNav } from "../workspace-copy/fr";
@@ -518,6 +519,20 @@ export const fr: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning:
+        "BROUILLON IA NON VÉRIFIÉ — VALIDATION CLINIQUE REQUISE.",
+      interpretation: {
+        urgent: "Urgente",
+        high: "Élevée",
+        standard: "Habituel",
+        low: "Faible",
+        moderate: "Modérée",
+        unknown: "Inconnue",
+        assessed: "Évalué",
+        partial: "Évaluation partielle",
+        insufficient_evidence: "Preuves insuffisantes",
+        not_assessed: "Non évalué",
+      },
       simpleView: "Vue simplifiée",
       clinicalView: "Détails cliniques",
       overview: "Vue d’ensemble",
@@ -4594,7 +4609,7 @@ export const fr: TranslationDictionary = {
           onlyPatientsCanManageDocuments:
             "Seuls les patients peuvent gérer les documents.",
           documentDetailsUpdated: "Détails du document mis à jour.",
-          documentRemoved: "Document supprimé.",
+          documentRemoved: documentExclusionCopy.fr.toastDeleted,
           onlyPatientsCanEditDocuments:
             "Seuls les patients peuvent modifier les documents.",
           markdownContentRequired: "Le contenu Markdown est requis.",
@@ -4705,15 +4720,13 @@ export const fr: TranslationDictionary = {
           "La priorité haute place le document dans la file d'attente accélérée.",
         updating: "Mise à jour…",
         dangerZone: "Zone de danger",
-        dangerZoneDescription:
-          "La suppression efface ce document et les analyses associées.",
-        deleteDocument: "Supprimer",
-        deleteDocumentTitle: "Supprimer ce document ?",
-        deleteDocumentDescription:
-          "Cette action est irréversible. Le fichier d'origine, les annotations et les analyses IA seront supprimés.",
+        dangerZoneDescription: documentExclusionCopy.fr.confirmDescription,
+        deleteDocument: documentExclusionCopy.fr.delete,
+        deleteDocumentTitle: documentExclusionCopy.fr.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.fr.confirmDescription,
         cancel: "Annuler",
-        delete: "Supprimer",
-        deleting: "Suppression…",
+        delete: documentExclusionCopy.fr.delete,
+        deleting: documentExclusionCopy.fr.confirmDeleting,
         aiInsight: "Analyse IA",
         summariesGenerated:
           "Résumés générés à partir du contenu enrichi du document.",
@@ -4787,19 +4800,7 @@ export const fr: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "{count} pages récupérées",
         },
-        rowActions: {
-          ariaLabel: "Ouvrir les actions du document",
-          viewDetails: "Voir les détails",
-          downloadOriginal: "Télécharger l'original",
-          delete: "Supprimer",
-          confirmTitle: "Supprimer le document ?",
-          confirmDescription:
-            "Cette action supprime définitivement le document et toutes les données associées, y compris les événements de la chronologie, les biomarqueurs, les analyses IA, les annotations et les résumés en cache. Cette action est irréversible.",
-          confirmCancel: "Annuler",
-          confirmDelete: "Supprimer définitivement",
-          confirmDeleting: "Suppression…",
-          toastDeleted: "Document supprimé.",
-        },
+        rowActions: documentExclusionCopy.fr,
         actions: {
           loadMore: "Charger plus de documents",
           loadingMore: "Chargement…",

@@ -1,0 +1,18 @@
+import { writeFile } from 'node:fs/promises';
+import { buildTrialCandidateAssessmentPdf } from '../../../app/lib/services/trial-candidate-assessment-pdf.server';
+const candidate = {
+ id:'candidate-1', title:'Synthetic trial candidate', canonicalRank:1, source:'ClinicalTrials.gov', sourceRecordId:'NCT01234567',
+ registryVersionId:'registry-1', portfolioStatus:'not-featured',
+ clinicalRelevance:{summary:'Disease context warrants review.',strength:'exact-phenotype',patientEvidenceRefs:['evidence-1'],registryEvidenceRefs:['registry-1']},
+ screeningOutlook:{label:'Known exclusion conflict',state:'known-exclusion-conflict',confirmationNeeds:[],reasons:['VERIFIED_CONFLICT_MARKER: exclusion criterion is met.']},
+ recruitingSiteProximity:{status:'abstained',limitation:'Registry data lacks reliable coordinates.',warning:'Recruitment is not enrollment verification.',freshness:'current',sourceUpdatedAt:'2026-10-14T00:00:00Z'},
+ verifiedConflicts:[{explanation:'VERIFIED_CONFLICT_MARKER: exclusion criterion is met.',criterionId:'criterion-1'}],
+ criterionFindings:[{criterionId:'criterion-1',criterionKind:'exclusion',state:'met',criterionText:'Verified exclusion criterion.',missingEvidence:[]}],
+ interventions:[{sourceName:'Synthetic intervention',type:'DRUG'}],sites:[]
+};
+const assessment={contractVersion:'trial-candidate-assessment/5',lifecycle:'current',patientSnapshot:{createdAt:'2026-10-14T00:00:00Z',evidence:[{id:'evidence-1'}]},registryVersions:[{id:'registry-1'}],coverage:[],candidates:[candidate],portfolio:[]};
+for (const language of ['en','es','zh'] as const) {
+ const bytes=await buildTrialCandidateAssessmentPdf(assessment as never,[],language);
+ await writeFile(`.scratch/clinical-pipeline-audit-2026-10-14/pdf-fixtures/trial-v5-${language}.pdf`,bytes);
+}
+console.log('Wrote three synthetic V5 trial assessment fixtures.');

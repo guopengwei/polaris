@@ -56,6 +56,10 @@ const dashboardRoutes = prefix("dashboard", [
     route("self-reports", "routes/dashboard/self-reports.tsx"),
     route("tasks", "routes/dashboard/tasks.tsx"),
     route("reports", "routes/dashboard/reports.tsx"),
+    route(
+      "reports/:reportType/:reportId",
+      "routes/dashboard/reports.$reportType.$reportId.tsx",
+    ),
   ]),
 ]);
 
@@ -92,6 +96,10 @@ const dashboardSupportPatientRoutes = prefix("dashboard", [
         "routes/dashboard/support.patients.$patientId/messages.tsx",
       ),
       route("tasks", "routes/dashboard/support.patients.$patientId/tasks.tsx"),
+      route(
+        "reports/:reportType/:reportId",
+        "routes/dashboard/support.patients.$patientId/reports.$reportType.$reportId.tsx",
+      ),
       route(
         "reports",
         "routes/dashboard/support.patients.$patientId/reports.tsx",

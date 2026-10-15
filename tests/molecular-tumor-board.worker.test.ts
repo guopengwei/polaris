@@ -248,7 +248,7 @@ describe("molecular tumor board worker", () => {
     };
     workerEnv.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED = "true";
     workerEnv.MTB_PROMPT_V5 = "true";
-    workerEnv.MTB_TWO_PASS_EXTRACTION = "false";
+    workerEnv.MTB_TWO_PASS_EXTRACTION = "true";
     workerEnv.LLM_JOB_RUNTIME_V2_MTB = "false";
   });
 
@@ -349,6 +349,8 @@ describe("molecular tumor board worker", () => {
     return {
       pathologyReport: {
         documentId: pathologyId,
+        documentInsightId: pathologyJobId,
+        sourceJobId: pathologyJobId,
         title: "Pathology Report",
         documentType: "Pathology",
         uploadedAt: now.toISOString(),
@@ -357,6 +359,8 @@ describe("molecular tumor board worker", () => {
       },
       genomicsReport: {
         documentId: genomicsId,
+        documentInsightId: genomicsJobId,
+        sourceJobId: genomicsJobId,
         title: "Genomics Report",
         documentType: "Genomics",
         uploadedAt: now.toISOString(),
@@ -709,7 +713,7 @@ describe("molecular tumor board worker", () => {
     await execution.flush();
 
     const requestBody = String(fetchSpy.mock.calls[0]?.[1]?.body ?? "");
-    expect(requestBody).toContain("## 1. 通俗结论");
+    expect(requestBody).toContain("Chinese");
     expect(requestBody).not.toContain("Keep all markdown headings in English");
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(retry).not.toHaveBeenCalled();
@@ -738,7 +742,7 @@ describe("molecular tumor board worker", () => {
     });
   });
 
-  it("builds prompts from only the latest selected document insights", async () => {
+  it("pins the authorized source revision despite later insight changes", async () => {
     const patientId = await seedPatient();
     const sources = await seedDocuments(patientId);
     const olderInsightAt = new Date(Date.now() - 10_000);
@@ -876,8 +880,10 @@ describe("molecular tumor board worker", () => {
     await execution.flush();
 
     const requestBody = String(fetchSpy.mock.calls[0]?.[1]?.body ?? "");
-    expect(requestBody).toContain("R2 PATHOLOGY ARTIFACT TEXT");
-    expect(requestBody).toContain("R2 GENOMICS ARTIFACT TEXT");
+    expect(requestBody).toContain(sources.pathologyReport.extractedText);
+    expect(requestBody).not.toContain("R2 PATHOLOGY ARTIFACT TEXT");
+    expect(requestBody).toContain(sources.genomicsReport.extractedText);
+    expect(requestBody).not.toContain("R2 GENOMICS ARTIFACT TEXT");
     expect(requestBody).not.toContain(
       "EQUAL TIMESTAMP PATHOLOGY NEWER JOB TEXT",
     );
@@ -909,8 +915,8 @@ describe("molecular tumor board worker", () => {
         analysisRunId: started.taskId,
         contextHash: report?.inputHash,
         documentId: sources.pathologyReport.documentId,
-        documentInsightId: "mtb-tie-z-pathology",
-        sourceJobId: "mtb-tie-z-pathology",
+        documentInsightId: sources.pathologyReport.documentInsightId,
+        sourceJobId: sources.pathologyReport.sourceJobId,
       }),
       expect.objectContaining({
         patientId,
@@ -918,8 +924,8 @@ describe("molecular tumor board worker", () => {
         analysisRunId: started.taskId,
         contextHash: report?.inputHash,
         documentId: sources.genomicsReport.documentId,
-        documentInsightId: "mtb-newer-genomics",
-        sourceJobId: "mtb-newer-genomics",
+        documentInsightId: sources.genomicsReport.documentInsightId,
+        sourceJobId: sources.genomicsReport.sourceJobId,
       }),
     ]);
   });
@@ -1229,7 +1235,7 @@ describe("molecular tumor board worker", () => {
     expect(report?.status).toBe("queued");
   });
 
-  it("regenerates once when initial report fails quality checks", async () => {
+  it("publishes an explicitly partial report when extraction has no usable facts", async () => {
     const patientId = await seedPatient();
     const sources = await seedDocuments(patientId);
 
@@ -1292,7 +1298,7 @@ describe("molecular tumor board worker", () => {
     await molecularTumorBoardWorker.queue(batch, context.env, execution);
     await execution.flush();
 
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(retry).not.toHaveBeenCalled();
     expect(ack).toHaveBeenCalled();
 
@@ -1322,7 +1328,7 @@ describe("molecular tumor board worker", () => {
     });
   });
 
-  it("runs extraction + narrative passes when two-pass mode is enabled", async () => {
+  it("renders record facts deterministically without a free-text narrative pass", async () => {
     const workerEnv = context.env as Env & {
       MTB_TWO_PASS_EXTRACTION?: string;
     };
@@ -1427,7 +1433,7 @@ describe("molecular tumor board worker", () => {
     await molecularTumorBoardWorker.queue(batch, context.env, execution);
     await execution.flush();
 
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(retry).not.toHaveBeenCalled();
     expect(ack).toHaveBeenCalled();
 

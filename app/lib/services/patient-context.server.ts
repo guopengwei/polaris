@@ -16,7 +16,6 @@ import {
   patientSelfReports,
   timelineEvents,
   todo,
-  user,
 } from "~/lib/database/schema";
 import {
   PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
@@ -24,7 +23,7 @@ import {
   parsePatientSnapshotMetadata,
   serializePatientSnapshotMetadata,
 } from "~/lib/documents/metadata-contracts";
-import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { en } from "~/lib/i18n/locales/en";
@@ -35,13 +34,14 @@ import {
   hasArchivedPatientRecords,
   snapshotConditionFromDecision,
 } from "./patient-condition-decision.server";
+import { acceptedSource } from "./patient-context-eligibility";
 import {
   buildMarkdownTable,
   describeBiomarkerValue,
   formatObservedDate,
   formatSnapshotDate,
   sanitizeMarkdownText,
-  truncateForSnapshot,
+  smartTruncateSummary,
 } from "./patient-context-formatters";
 import {
   findPatientContextSnapshotId,
@@ -64,6 +64,14 @@ type ContextSnapshot = {
     documentInsightId: string;
     sourceJobId: string;
   }>;
+  evidenceManifest: Array<{
+    kind: string;
+    id: string;
+    sourceJobId: string | null;
+    documentId: string | null;
+    digest: string;
+  }>;
+  localizedSummary?: string;
   hash: string;
   dataHash: string;
 };
@@ -123,6 +131,13 @@ function isCanonicalConditionEvidence(
 }
 
 type PatientContextData = {
+  evidenceRows: Array<{
+    kind: string;
+    id: string;
+    sourceJobId?: string | null;
+    documentId?: string | null;
+    value: unknown;
+  }>;
   profile: PatientProfileSnapshotData | null;
   insights: ContextDocumentInsight[];
   clinicalEntities: ClinicalEntitiesSnapshotData;
@@ -189,6 +204,7 @@ export async function updatePatientContextSnapshot(
       "Skipping context snapshot update; no patient data available",
       { patientId },
     );
+    await publishSnapshotHead(db, publication, null);
     return snapshotUpdateResult("", false, null);
   }
 
@@ -261,6 +277,7 @@ export async function ensureLatestSnapshot(
   const context = await buildPatientContext(db, patientId, options);
   if (!context) {
     logger?.info?.("No patient data available for snapshot", { patientId });
+    await publishSnapshotHead(db, publication, null);
     return null;
   }
 
@@ -304,6 +321,8 @@ export async function ensureLatestSnapshot(
           : context.condition,
         existingMetadata?.conditionCandidates ?? context.conditionCandidates,
         context.sourceInsights,
+        context.evidenceManifest,
+        context.summary.includes("omitted"),
       );
       await db
         .update(patientContextSnapshots)
@@ -332,7 +351,10 @@ export async function ensureLatestSnapshot(
     });
     if (!(await publishSnapshotHead(db, publication, existingSnapshot.id)))
       return ensureLatestSnapshot(db, patientId, options);
-    return existingSnapshot;
+    return {
+      ...existingSnapshot,
+      summary: context.localizedSummary ?? existingSnapshot.summary,
+    };
   }
 
   // Hash changed or no snapshot exists - create new one
@@ -345,6 +367,8 @@ export async function ensureLatestSnapshot(
     context.condition,
     context.conditionCandidates,
     context.sourceInsights,
+    context.evidenceManifest,
+    context.summary.includes("omitted"),
   );
 
   await db
@@ -392,7 +416,9 @@ export async function ensureLatestSnapshot(
 
   if (snapshot && !(await publishSnapshotHead(db, publication, snapshot.id)))
     return ensureLatestSnapshot(db, patientId, options);
-  return snapshot ?? null;
+  return snapshot
+    ? { ...snapshot, summary: context.localizedSummary ?? snapshot.summary }
+    : null;
 }
 
 async function buildPatientContext(
@@ -412,61 +438,92 @@ async function buildPatientContext(
     todos,
   } = contextData;
 
-  const language = await resolveSnapshotLanguage(
-    db,
-    patientId,
-    options?.language,
-  );
-  const copy = getMergedDictionary(language).common.patientContextSnapshot;
-
-  const summarySections: string[] = [copy.headings.snapshot, ""];
-  const dataSummarySections: string[] = [copy.headings.snapshot, ""];
-  const documentIds: string[] = [];
-  let hasContent = false;
-
-  const appendSection = (
-    section: string[] | null | undefined,
-    options: { includeInData?: boolean } = {},
-  ) => {
-    if (section && section.length > 0) {
-      summarySections.push(...section);
-      if (options.includeInData !== false) {
-        dataSummarySections.push(...section);
-      }
-      hasContent = true;
-    }
-  };
-
   const uniqueInsights = dedupeInsightsByDocument(insights, 25);
-  const sourceInsights = uniqueInsights.map((insight) => ({
+  // Lineage covers every eligible revision, independently of narrative budgets.
+  const sourceInsights = insights.map((insight) => ({
     documentId: insight.documentId,
     documentInsightId: insight.jobId,
     sourceJobId: insight.jobId,
   }));
-  appendSection(buildProfileSection(profile, copy));
-  appendSection(buildEntitiesSection(clinicalEntities, copy));
-  appendSection(buildDocumentSummarySection(uniqueInsights, documentIds, copy));
-  appendSection(buildSelfReportSection(reports, copy));
-  appendSection(buildLabResultSection(biomarkers, copy));
-  appendSection(buildTimelineSection(events, copy));
-  appendSection(buildTodoSection(todos, copy));
-
+  for (const fact of contextData.evidenceRows) {
+    if (
+      fact.documentId &&
+      fact.sourceJobId &&
+      !sourceInsights.some((source) => source.sourceJobId === fact.sourceJobId)
+    )
+      sourceInsights.push({
+        documentId: fact.documentId,
+        documentInsightId: fact.sourceJobId,
+        sourceJobId: fact.sourceJobId,
+      });
+  }
+  const evidenceManifest = await Promise.all(
+    contextData.evidenceRows.map(async (fact) => ({
+      kind: fact.kind,
+      id: fact.id,
+      documentId: fact.documentId ?? null,
+      sourceJobId: fact.sourceJobId ?? null,
+      digest: await sha256Hex(JSON.stringify(fact.value)),
+    })),
+  );
+  const documentIds = [
+    ...new Set(sourceInsights.map((source) => source.documentId)),
+  ];
   const explicitDecision = await getPatientConditionDecision(db, patientId);
-  if (explicitDecision) {
-    appendSection([copy.headings.snapshot, explicitDecision.label]);
+  const render = (language: LanguageCode) => {
+    const copy = getMergedDictionary(language).common.patientContextSnapshot;
+    const clinical = [
+      buildProfileSection(profile, copy),
+      buildEntitiesSection(clinicalEntities, copy),
+      buildLabResultSection(biomarkers, copy),
+      buildTimelineSection(events, copy),
+      buildSelfReportSection(reports, copy),
+      buildTodoSection(todos, copy),
+      buildDocumentSummarySection(uniqueInsights, [], copy),
+      explicitDecision
+        ? [copy.headings.snapshot, explicitDecision.label]
+        : null,
+    ].filter((section): section is string[] => Boolean(section?.length));
+    const raw = [
+      copy.headings.snapshot,
+      "",
+      ...buildMedicationReconciliationSection(),
+      ...clinical.flat(),
+      ...(insights.length > uniqueInsights.length
+        ? [
+            `Narrative summaries omitted: ${insights.length - uniqueInsights.length}. Consult the source manifest.`,
+          ]
+        : []),
+      ...(clinical.length
+        ? []
+        : [
+            "No current clinical evidence. Earlier facts have been withdrawn or excluded.",
+          ]),
+    ]
+      .join("\n")
+      .trim();
+    return { raw, hasContent: clinical.length > 0 };
+  };
+  // The durable clinical head is language-neutral. Localized views retain the
+  // same identity and are never published over the canonical source rendering.
+  const canonical = render(DEFAULT_LANGUAGE);
+  if (
+    !canonical.hasContent &&
+    !(await hasArchivedPatientRecords(db, patientId))
+  ) {
+    const previous = await db.query.patientContextSnapshots.findFirst({
+      where: eq(patientContextSnapshots.patientId, patientId),
+      columns: { id: true },
+    });
+    if (!previous) return null;
   }
-
-  if (!hasContent && !(await hasArchivedPatientRecords(db, patientId))) {
-    return null;
-  }
-
-  appendSection(buildMedicationReconciliationSection());
-
-  const rawSummary = summarySections.join("\n").trim();
-  const rawDataSummary = dataSummarySections.join("\n").trim();
-
-  // Smart truncation with 24k char budget
+  const rawSummary = canonical.raw;
+  const rawDataSummary = canonical.raw;
   const summary = smartTruncateSummary(rawSummary, 24_000);
+  const localizedSummary =
+    options?.language && options.language !== DEFAULT_LANGUAGE
+      ? smartTruncateSummary(render(options.language).raw, 24_000)
+      : undefined;
   const conditionResolution = resolvePrimaryConditionEvidence({
     profileCondition: sanitizeMarkdownText(profile?.primaryDiagnosis),
     evidence: clinicalEntities.diagnosisEvidence,
@@ -484,6 +541,7 @@ async function buildPatientContext(
       schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
       summary: rawSummary,
       sourceInsights,
+      evidenceManifest,
       condition,
       conditionCandidates:
         !explicitDecision && conditionResolution.status === "ambiguous"
@@ -500,6 +558,8 @@ async function buildPatientContext(
   );
   return {
     summary,
+    localizedSummary,
+    evidenceManifest,
     documentIds,
     condition,
     conditionCandidates:
@@ -516,73 +576,7 @@ async function buildPatientContext(
   };
 }
 
-function smartTruncateSummary(text: string, maxChars: number): string {
-  if (text.length <= maxChars) {
-    return text;
-  }
-
-  // Find the last complete section that fits within the budget
-  const lines = text.split("\n");
-  let accumulated = "";
-  let lastSectionEnd = 0;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (!line) continue;
-
-    const testLength = accumulated.length + line.length + 1; // +1 for newline
-
-    if (testLength > maxChars) {
-      break;
-    }
-
-    accumulated += (accumulated ? "\n" : "") + line;
-
-    // Track section boundaries (markdown headers or empty lines after tables)
-    const prevLine = i > 0 ? lines[i - 1] : null;
-    if (line.startsWith("##") || (line === "" && prevLine?.startsWith("|"))) {
-      lastSectionEnd = accumulated.length;
-    }
-  }
-
-  // Truncate at last complete section if we found one, otherwise hard truncate
-  return lastSectionEnd > 0
-    ? accumulated.slice(0, lastSectionEnd)
-    : accumulated;
-}
-
 type PatientContextSnapshotCopy = typeof en.common.patientContextSnapshot;
-
-async function resolveSnapshotLanguage(
-  db: PolarisDb,
-  patientId: string,
-  overrideLanguage?: LanguageCode,
-): Promise<LanguageCode> {
-  if (overrideLanguage) {
-    return overrideLanguage;
-  }
-
-  const account = await db.query.user.findFirst({
-    where: eq(user.id, patientId),
-    columns: { preferredLanguage: true },
-  });
-  const accountLanguage = account?.preferredLanguage;
-  if (accountLanguage && isLanguageCode(accountLanguage)) {
-    return accountLanguage;
-  }
-
-  const profile = await db.query.patientProfiles.findFirst({
-    where: eq(patientProfiles.patientId, patientId),
-    columns: { preferredLanguage: true },
-  });
-
-  const storedLanguage = profile?.preferredLanguage;
-  if (storedLanguage && isLanguageCode(storedLanguage)) {
-    return storedLanguage;
-  }
-
-  return DEFAULT_LANGUAGE;
-}
 
 async function fetchPatientContextData(
   client: ContextQueryClient,
@@ -609,14 +603,22 @@ async function fetchPatientContextData(
         updatedAt: documentInsights.updatedAt,
       })
       .from(documentInsights)
-      .where(eq(documentInsights.patientId, patientId))
+      .where(
+        and(
+          eq(documentInsights.patientId, patientId),
+          acceptedSource(
+            sql`${documentInsights.documentId}`,
+            sql`${documentInsights.jobId}`,
+          ),
+        ),
+      )
       .orderBy(
         desc(documentInsights.updatedAt),
         sql`document_insights.rowid DESC`,
-      )
-      .limit(50),
+      ),
     client
       .select({
+        id: documentEntities.id,
         documentId: documentEntities.documentId,
         jobId: documentEntities.jobId,
         entityType: documentEntities.entityType,
@@ -624,9 +626,16 @@ async function fetchPatientContextData(
         updatedAt: documentEntities.updatedAt,
       })
       .from(documentEntities)
-      .where(eq(documentEntities.patientId, patientId))
-      .orderBy(desc(documentEntities.updatedAt))
-      .limit(500),
+      .where(
+        and(
+          eq(documentEntities.patientId, patientId),
+          acceptedSource(
+            sql`${documentEntities.documentId}`,
+            sql`${documentEntities.jobId}`,
+          ),
+        ),
+      )
+      .orderBy(desc(documentEntities.updatedAt)),
     client
       .select({
         documentId: documentProcessingJobs.documentId,
@@ -634,7 +643,15 @@ async function fetchPatientContextData(
         queuedAt: documentProcessingJobs.queuedAt,
       })
       .from(documentProcessingJobs)
-      .where(eq(documentProcessingJobs.patientId, patientId))
+      .where(
+        and(
+          eq(documentProcessingJobs.patientId, patientId),
+          acceptedSource(
+            sql`${documentProcessingJobs.documentId}`,
+            sql`${documentProcessingJobs.id}`,
+          ),
+        ),
+      )
       .orderBy(
         desc(documentProcessingJobs.queuedAt),
         sql`document_processing_jobs.rowid DESC`,
@@ -659,6 +676,7 @@ async function fetchPatientContextData(
     }),
     client
       .select({
+        id: patientSelfReports.id,
         recordedAt: patientSelfReports.recordedAt,
         category: patientSelfReports.category,
         symptom: patientSelfReports.symptom,
@@ -670,11 +688,14 @@ async function fetchPatientContextData(
       .orderBy(
         desc(patientSelfReports.recordedAt),
         desc(patientSelfReports.createdAt),
-      )
-      .limit(25),
+      ),
     client.query.biomarkerResults.findMany({
-      where: eq(biomarkerResults.patientId, patientId),
+      where: and(
+        eq(biomarkerResults.patientId, patientId),
+        sql`(${biomarkerResults.documentId} IS NULL OR ${acceptedSource(sql`${biomarkerResults.documentId}`, sql`${biomarkerResults.sourceJobId}`, "retainedLabSourceJobIds")})`,
+      ),
       orderBy: (result, { asc: orderAsc, desc: orderDesc }) => [
+        orderDesc(result.isFlagged),
         orderAsc(sql<number>`
           CASE
             WHEN ${result.observedAtSource} = 'upload_date'
@@ -686,10 +707,11 @@ async function fetchPatientContextData(
         orderDesc(result.observedAt),
         orderDesc(result.createdAt),
       ],
-      limit: 50,
     }),
     client
       .select({
+        id: timelineEvents.id,
+        sourceJobId: timelineEvents.sourceJobId,
         documentId: timelineEvents.documentId,
         eventType: timelineEvents.eventType,
         eventDate: timelineEvents.eventDate,
@@ -700,7 +722,12 @@ async function fetchPatientContextData(
         description: timelineEvents.description,
       })
       .from(timelineEvents)
-      .where(eq(timelineEvents.patientId, patientId))
+      .where(
+        and(
+          eq(timelineEvents.patientId, patientId),
+          sql`(${timelineEvents.documentId} IS NULL OR ${acceptedSource(sql`${timelineEvents.documentId}`, sql`${timelineEvents.sourceJobId}`, "retainedTimelineSourceJobIds")})`,
+        ),
+      )
       .orderBy(
         asc(sql<number>`
           CASE
@@ -712,10 +739,10 @@ async function fetchPatientContextData(
         `),
         desc(timelineEvents.eventDate),
         desc(timelineEvents.createdAt),
-      )
-      .limit(25),
+      ),
     client
       .select({
+        id: todo.id,
         title: todo.title,
         category: todo.category,
         priority: todo.priority,
@@ -724,8 +751,7 @@ async function fetchPatientContextData(
       })
       .from(todo)
       .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
-      .orderBy(desc(todo.updatedAt))
-      .limit(25),
+      .orderBy(desc(todo.updatedAt)),
   ]);
 
   const latestJobByDocument = new Map<string, string>();
@@ -750,21 +776,49 @@ async function fetchPatientContextData(
   const latestReadyInsightDocumentIds = new Set(
     latestReadyInsights.map((insight) => insight.documentId),
   );
-  const insights = latestReadyInsights
-    .map((insight) => ({
-      documentId: insight.documentId,
-      jobId: insight.jobId,
-      summary: insight.summary,
-      clinicalImplications: resolveClinicalImplications(
-        insight.clinicalImplications,
-        insight.insightMetadata,
-      ),
-      updatedAt: insight.updatedAt,
-      documentType: documentMap.get(insight.documentId)?.documentType ?? null,
-    }))
-    .slice(0, 25);
+  const insights = latestReadyInsights.map((insight) => ({
+    documentId: insight.documentId,
+    jobId: insight.jobId,
+    summary: insight.summary,
+    clinicalImplications: resolveClinicalImplications(
+      insight.clinicalImplications,
+      insight.insightMetadata,
+    ),
+    updatedAt: insight.updatedAt,
+    documentType: documentMap.get(insight.documentId)?.documentType ?? null,
+  }));
 
   return {
+    evidenceRows: [
+      ...(profile ? [{ kind: "profile", id: patientId, value: profile }] : []),
+      ...rawEntities.map((row) => ({
+        kind: "entity",
+        id: row.id,
+        documentId: row.documentId,
+        sourceJobId: row.jobId,
+        value: row,
+      })),
+      ...reports.map((row) => ({
+        kind: "self_report",
+        id: row.id,
+        value: row,
+      })),
+      ...biomarkerRows.map((row) => ({
+        kind: "lab",
+        id: row.id,
+        documentId: row.documentId,
+        sourceJobId: row.sourceJobId,
+        value: row,
+      })),
+      ...events.map((row) => ({
+        kind: "timeline",
+        id: row.id,
+        documentId: row.documentId,
+        sourceJobId: row.sourceJobId,
+        value: row,
+      })),
+      ...todos.map((row) => ({ kind: "todo", id: row.id, value: row })),
+    ],
     profile: profile ?? null,
     insights,
     clinicalEntities: aggregateClinicalEntities(
@@ -774,11 +828,9 @@ async function fetchPatientContextData(
       latestReadyInsightJobIds,
     ),
     reports,
-    biomarkers: dedupeBiomarkersByName(
-      biomarkerRows.filter(
-        (row) =>
-          !row.documentId || latestReadyInsightDocumentIds.has(row.documentId),
-      ),
+    biomarkers: biomarkerRows.filter(
+      (row) =>
+        !row.documentId || latestReadyInsightDocumentIds.has(row.documentId),
     ),
     events: events.filter(
       (event) =>
@@ -852,41 +904,11 @@ function aggregateClinicalEntities(
   }
 
   return {
-    diagnoses: buckets.diagnosis.slice(0, 30),
-    diagnosisEvidence: buckets.diagnosisEvidence.slice(0, 30),
-    treatments: buckets.treatment.slice(0, 30),
+    diagnoses: buckets.diagnosis,
+    diagnosisEvidence: buckets.diagnosisEvidence,
+    treatments: buckets.treatment,
     medications: [],
   };
-}
-
-function dedupeBiomarkersByName(
-  rows: (typeof biomarkerResults.$inferSelect)[],
-): (typeof biomarkerResults.$inferSelect)[] {
-  const MAX_READINGS_PER_BIOMARKER = 3;
-  const MAX_TOTAL_ROWS = 80;
-
-  const byName = new Map<string, (typeof biomarkerResults.$inferSelect)[]>();
-
-  // Group by biomarker name (case-insensitive)
-  for (const row of rows) {
-    const key = sanitizeMarkdownText(row.biomarker).toLocaleLowerCase("en-US");
-    if (!key) continue;
-
-    if (!byName.has(key)) {
-      byName.set(key, []);
-    }
-    byName.get(key)?.push(row);
-  }
-
-  // Take up to 3 most recent readings per biomarker
-  const deduped: (typeof biomarkerResults.$inferSelect)[] = [];
-  for (const readings of byName.values()) {
-    const recent = readings.slice(0, MAX_READINGS_PER_BIOMARKER);
-    deduped.push(...recent);
-    if (deduped.length >= MAX_TOTAL_ROWS) break;
-  }
-
-  return deduped.slice(0, MAX_TOTAL_ROWS);
 }
 
 async function upsertContextSnapshot(
@@ -902,6 +924,8 @@ async function upsertContextSnapshot(
     context.condition,
     context.conditionCandidates,
     context.sourceInsights,
+    context.evidenceManifest,
+    context.summary.includes("omitted"),
   );
   await db
     .insert(patientContextSnapshots)
@@ -942,6 +966,8 @@ function buildSnapshotMetadata(
   condition: SnapshotConditionEvidence | null,
   conditionCandidates: SnapshotConditionCandidate[],
   sourceInsights: ContextSnapshot["sourceInsights"],
+  evidenceManifest: ContextSnapshot["evidenceManifest"],
+  incomplete: boolean,
 ): string {
   const parsed = parseSnapshotMetadata(metadata) ?? {};
   return serializePatientSnapshotMetadata({
@@ -952,6 +978,8 @@ function buildSnapshotMetadata(
     conditionCandidates:
       conditionCandidates.length > 0 ? conditionCandidates : undefined,
     sourceInsights,
+    evidenceManifest,
+    incomplete,
   });
 }
 
@@ -1118,7 +1146,7 @@ function normalizeClinicalImplications(value: string | null): string | null {
   if (!normalized) {
     return null;
   }
-  return normalized.slice(0, 10_000);
+  return normalized;
 }
 
 function buildDocumentSummarySection(
@@ -1134,10 +1162,7 @@ function buildDocumentSummarySection(
         : formatTranslation(copy.documentSummaryUnavailableTemplate, {
             id: insight.documentId.slice(0, 8),
           });
-    const normalizedSummary = truncateForSnapshot(
-      sanitizeMarkdownText(baseSummary),
-      600,
-    );
+    const normalizedSummary = sanitizeMarkdownText(baseSummary);
     const normalizedType = sanitizeMarkdownText(insight.documentType);
     const typePrefix = normalizedType ? `[${normalizedType}] ` : "";
     const updatedAt = formatSnapshotDate(insight.updatedAt);
@@ -1146,10 +1171,7 @@ function buildDocumentSummarySection(
       : "";
     lines.push(`${index + 1}. ${typePrefix}${normalizedSummary}${metadata}`);
     if (insight.clinicalImplications) {
-      const implications = truncateForSnapshot(
-        sanitizeMarkdownText(insight.clinicalImplications),
-        300,
-      );
+      const implications = sanitizeMarkdownText(insight.clinicalImplications);
       lines.push(`   - ${copy.labels.clinicalImplications}: ${implications}`);
     }
     documentIds.push(insight.documentId);
@@ -1178,7 +1200,7 @@ function buildSelfReportSection(
     sanitizeMarkdownText(report.category ?? copy.defaults.symptomCategory),
     sanitizeMarkdownText(report.symptom),
     sanitizeMarkdownText(report.severity),
-    truncateForSnapshot(sanitizeMarkdownText(report.notes)),
+    sanitizeMarkdownText(report.notes),
   ]);
   return [
     copy.headings.selfReports,
@@ -1282,7 +1304,7 @@ function buildTimelineSection(
     ),
     sanitizeMarkdownText(event.eventType ?? copy.defaults.eventType),
     sanitizeMarkdownText(event.title ?? copy.defaults.untitledEvent),
-    truncateForSnapshot(sanitizeMarkdownText(event.description)),
+    sanitizeMarkdownText(event.description),
   ]);
   return [
     copy.headings.timeline,

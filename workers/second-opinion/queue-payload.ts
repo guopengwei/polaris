@@ -46,6 +46,24 @@ export function hydrateSecondOpinionMessageFromCanonicalJob(
     patientId: job.patientId,
     guidelineId,
     analysisRunId: pinnedAnalysisRunId,
+    analysisVersions:
+      typeof payload.analysisVersions === "object" &&
+      payload.analysisVersions !== null
+        ? (payload.analysisVersions as {
+            promptVersion: number;
+            schemaVersion: number;
+          })
+        : undefined,
+    snapshotId:
+      typeof payload.snapshotId === "string" ? payload.snapshotId : undefined,
+    releaseSetId:
+      typeof payload.releaseSetId === "string"
+        ? payload.releaseSetId
+        : undefined,
+    policyVersion:
+      typeof payload.policyVersion === "string"
+        ? payload.policyVersion
+        : undefined,
     contextHash,
     questionHash,
     questions,

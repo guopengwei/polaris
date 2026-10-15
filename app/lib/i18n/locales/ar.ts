@@ -1,3 +1,4 @@
+import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { arAccountErrors, arAttention, arUserNav } from "../workspace-copy/ar";
@@ -507,6 +508,20 @@ export const ar: TranslationDictionary = {
       },
     },
     analysisReportWorkspace: {
+      clinicianReviewWarning:
+        "مسودة ذكاء اصطناعي غير متحقق منها — تتطلب مراجعة الطبيب.",
+      interpretation: {
+        urgent: "عاجلة",
+        high: "مرتفعة",
+        standard: "اعتيادية",
+        low: "منخفضة",
+        moderate: "متوسطة",
+        unknown: "غير معروفة",
+        assessed: "تم التقييم",
+        partial: "تقييم جزئي",
+        insufficient_evidence: "أدلة غير كافية",
+        not_assessed: "لم يتم التقييم",
+      },
       simpleView: "عرض مبسّط",
       clinicalView: "التفاصيل السريرية",
       overview: "نظرة عامة",
@@ -4453,7 +4468,7 @@ export const ar: TranslationDictionary = {
           requestFailed: "فشل الطلب. يرجى المحاولة مرة أخرى.",
           onlyPatientsCanManageDocuments: "يمكن للمرضى فقط إدارة المستندات.",
           documentDetailsUpdated: "تم تحديث تفاصيل المستند.",
-          documentRemoved: "تمت إزالة المستند.",
+          documentRemoved: documentExclusionCopy.ar.toastDeleted,
           onlyPatientsCanEditDocuments: "يمكن للمرضى فقط تعديل المستندات.",
           markdownContentRequired: "محتوى Markdown مطلوب.",
           documentMarkdownUpdated: "تم تحديث Markdown للمستند.",
@@ -4563,15 +4578,13 @@ export const ar: TranslationDictionary = {
           "الأولوية القصوى تنقل المستند إلى مسار معالجة سريع.",
         updating: "جارٍ التحديث…",
         dangerZone: "منطقة الخطر",
-        dangerZoneDescription:
-          "حذف المستند سيؤدي لإزالة جميع الرؤى والبيانات المستخلصة منه.",
-        deleteDocument: "حذف المستند",
-        deleteDocumentTitle: "هل أنت متأكد من حذف المستند؟",
-        deleteDocumentDescription:
-          "هذا الإجراء نهائي ولا يمكن التراجع عنه. سيتم حذف الملف الأصلي وكل الملاحظات والرؤى المرتبطة به.",
+        dangerZoneDescription: documentExclusionCopy.ar.confirmDescription,
+        deleteDocument: documentExclusionCopy.ar.delete,
+        deleteDocumentTitle: documentExclusionCopy.ar.confirmTitle,
+        deleteDocumentDescription: documentExclusionCopy.ar.confirmDescription,
         cancel: "إلغاء",
-        delete: "حذف نهائي",
-        deleting: "جارٍ الحذف…",
+        delete: documentExclusionCopy.ar.delete,
+        deleting: documentExclusionCopy.ar.confirmDeleting,
         aiInsight: "رؤى الذكاء الاصطناعي",
         summariesGenerated: "ملخصات تم إنشاؤها بناءً على محتوى المستند.",
         notProcessed: "لم تتم معالجة هذا المستند بواسطة المساعد الذكي بعد.",
@@ -4641,19 +4654,7 @@ export const ar: TranslationDictionary = {
         recoveredReport: {
           pageCountTemplate: "تمت استعادة {count} صفحة",
         },
-        rowActions: {
-          ariaLabel: "خيارات المستند",
-          viewDetails: "عرض التفاصيل",
-          downloadOriginal: "تنزيل الملف الأصلي",
-          delete: "حذف",
-          confirmTitle: "هل تريد حذف المستند؟",
-          confirmDescription:
-            "سيؤدي هذا الإجراء إلى حذف المستند وجميع البيانات المرتبطة به نهائيًا، بما في ذلك أحداث الجدول الزمني والمؤشرات الحيوية ورؤى الذكاء الاصطناعي والملاحظات والملخصات المخزنة مؤقتًا. لا يمكن التراجع عن هذا الإجراء.",
-          confirmCancel: "إلغاء",
-          confirmDelete: "حذف نهائي",
-          confirmDeleting: "جارٍ الحذف…",
-          toastDeleted: "تم حذف المستند بنجاح.",
-        },
+        rowActions: documentExclusionCopy.ar,
         actions: {
           loadMore: "تحميل المزيد من المستندات",
           loadingMore: "جارٍ التحميل…",

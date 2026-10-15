@@ -134,3 +134,11 @@ completion intents. It is read-only by default. Write mode requires one exact
 and preserves the original intent/claim before the normal terminalizer settles
 failure. See [the recovery procedure](../docs/operations/codebase-review-recovery.md#impossible-deep-search-completion-intent)
 for staging commands, verification and production targeting.
+
+## Report PDF fonts
+
+`node scripts/pdf/prepare-fonts.mjs` downloads and verifies the pinned full Noto
+fonts in `config/pdf-fonts.json`. `--bucket <name>` also provisions local R2;
+`--remote` explicitly selects remote R2 and is only for an authorized rollout.
+Read [Report PDF operations](../docs/operations/report-pdf.md) before upload.
+The test-only font subsets must never be used in production.

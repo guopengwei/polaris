@@ -1,0 +1,26 @@
+import { writeFile } from 'node:fs/promises';
+import { renderPdfWithPdfKit } from '../../../workers/pdf/utils/pdfkit-renderer';
+import { parseMarkdownToBlocks } from '../../../workers/pdf/utils/markdown-parser';
+
+const output = '.scratch/clinical-pipeline-audit-2026-10-14/pdf-fixtures';
+const fixtures = [
+  {name:'clinical-en', title:'Synthetic Clinical Report - renderer audit', language:'en', direction:'ltr', markdown:[
+    '> **UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED.**',
+    '# Clinical evidence summary',
+    'Review the **confirmed contraindication** before discussing therapy. See [Trial protocol](https://clinicaltrials.gov/study/NCT01234567) and [Source publication](https://doi.org/10.1000/example).',
+    '| Intervention | Supporting evidence | Contraindications and uncertainties |\n| --- | --- | --- |\n| Therapy A | A long supporting rationale with several patient-specific laboratory findings. | No documented prior treatment; renal status is unknown and needs confirmation before clinical discussion. |\n| Therapy B | Moderate evidence from one small cohort. | History of severe reaction, requires specialist review. |',
+    '> IMPORTANT: Do not use this report to make treatment decisions.',
+    '## Next steps',
+    '- Verify laboratory results with the treating clinician.',
+  ].join('\n\n')},
+  {name:'clinical-ar', title:'تقرير التحليل الطبي', language:'ar', direction:'rtl', markdown:'# النتائج الرئيسية\n\nيرجى مناقشة خيارات العلاج مع الطبيب. هذا التقرير لا يؤكد الأهلية للتجربة السريرية.\n\n- نتائج التحليل تحتاج إلى التحقق.'},
+  {name:'clinical-th', title:'รายงานการวิเคราะห์ทางการแพทย์', language:'th', direction:'ltr', markdown:'# ผลการวิเคราะห์\n\nโปรดปรึกษาแพทย์เกี่ยวกับทางเลือกในการรักษาและข้อจำกัดของหลักฐาน'},
+  {name:'clinical-long', title:'Synthetic multi-page report', language:'en', direction:'ltr', markdown:Array.from({length:25},(_,i)=>`## Finding ${i+1}\n\n${'Evidence requires clinical review. '.repeat(12)}\n\n| Claim | Evidence | Limitations |\n| --- | --- | --- |\n| Finding ${i+1} | ${'Long supporting detail. '.repeat(8)} | ${'Review these material limitations. '.repeat(7)} |`).join('\n\n')},
+];
+for (const fixture of fixtures) {
+  const result=await renderPdfWithPdfKit({ title:fixture.title, subtitle:'Synthetic fixture; no patient data',metadata:[{label:'Language',value:fixture.language}], markdown:fixture.markdown, direction:fixture.direction as 'ltr'|'rtl',medicalDisclaimer:{label:'Medical disclaimer',text:'For educational purposes only. Discuss all findings and treatment decisions with your qualified clinician.'}});
+  await writeFile(`${output}/${fixture.name}.pdf`,result);
+}
+console.log('Blockquote:',parseMarkdownToBlocks('> **UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED.**'));
+console.log('Inline links:',JSON.stringify(parseMarkdownToBlocks('See [Trial protocol](https://clinicaltrials.gov/study/NCT01234567).')));
+console.log('Wrote four synthetic PDF fixtures.');

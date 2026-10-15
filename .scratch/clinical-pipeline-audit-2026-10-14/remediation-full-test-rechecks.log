@@ -1,0 +1,112 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/trial-matcher.engine.test.ts (47 tests) 14907ms
+     ✓ matches biomarker tokens without substring collisions  392ms
+     ✓ returns exact governed findings for candidate eligibility batches  336ms
+     ✓ uses the abortable Gemini REST path for worker eligibility calls  323ms
+     ✓ preserves pediatric trial ages while bounding patient ages  326ms
+     ✓ partitions enhanced assessment batches within the evidence packet bound  341ms
+     ✓ keeps a line-dense single-trial assessment within the evidence packet bound  338ms
+     ✓ resolves enhanced criterion IDs to exact registry wording  311ms
+     ✓ does not require duplicated criterion text when a registry ID is supplied  309ms
+     ✓ abstains on enhanced criterion IDs absent from registry evidence  315ms
+     ✓ does not fail an enhanced batch when the model invents a criterion ID  313ms
+     ✓ recovers from an invalid assessment cache entry (false, '[]')  309ms
+     ✓ recovers from an invalid assessment cache entry (false, 'not JSON')  314ms
+     ✓ recovers from an invalid assessment cache entry (false, '[{"trialKey":"NCT00000001-0","nctId":…')  310ms
+     ✓ recovers from an invalid assessment cache entry (false, '[{"trialKey":"NCT00000001-0"},{"trial…')  313ms
+     ✓ recovers from an invalid assessment cache entry (true, '[]')  307ms
+     ✓ recovers from an invalid assessment cache entry (true, 'not JSON')  303ms
+     ✓ recovers from an invalid assessment cache entry (true, '[{"trialKey":"NCT00000001-0","nctId":…')  309ms
+     ✓ recovers from an invalid assessment cache entry (true, '[{"trialKey":"NCT00000001-0"},{"trial…')  305ms
+     ✓ supplies stable criterion IDs in enhanced assessment prompts  308ms
+     ✓ allows enhanced assessments to omit the optional score breakdown  305ms
+     ✓ falls back to grounded unclear assessments when criteria output is omitted  306ms
+     ✓ downgrades unsupported assessed criteria to grounded unclear findings  308ms
+     ✓ abstains when an enhanced criterion result uses an unsupported label  310ms
+     ✓ indexes paragraph-style registry criteria for grounded fallback  304ms
+     ✓ fills omitted registry criteria with grounded unclear assessments  325ms
+     ✓ preserves registry-authored inclusion and exclusion sections  318ms
+     ✓ expands search queries using condition synonyms (MeSH terms)  333ms
+     ✓ filters out observational trials even when condition matches  337ms
+     ✓ filters out interventional non-treatment primary purpose trials  327ms
+     ✓ does not expand condition searches using broad umbrella terms  323ms
+     ✓ includes basket solid tumor trials even without biomarker overlap but favors overlaps  332ms
+     ✓ weights cancer type higher than basket trial relevance  325ms
+     ✓ prioritizes cancer subtype matches when subtype is known  329ms
+     ✓ correctly scores trials with heavy weighting for biomarkers  319ms
+     ✓ applies exact variant bonus when variant token matches trial text  322ms
+     ✓ passes moderate-length context without truncation  304ms
+     ✓ includes prior guideline analysis in search term prompts  306ms
+     ✓ respects location overrides even without the strict toggle  305ms
+     ✓ does not enforce a US fallback when no location preference is available  309ms
+     ✓ supports non-US country location preferences  304ms
+     ✓ caches search terms per override combination  308ms
+     ✓ continues when the LLM cache fails  308ms
+     ✓ upserts duplicate NCT entries and removes stale matches  306ms
+     ✓ preserves existing matches when replacement insert fails  309ms
+     ✓ allows non-strict location mismatches to continue to LLM assessment  307ms
+     ✓ maps ClinicalTrials.gov phase, sponsor, and multi-site locations  307ms
+     ✓ replaces large match sets without exceeding SQLite variable limits  330ms
+stdout | tests/codebase-runtime-regressions.test.ts > excludes attachment work from generic email delivery
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/codebase-runtime-regressions.test.ts > excludes attachment work from generic email delivery
+[Email Processor] Found 0 pending emails
+[Email Processor] Completed: 0 sent, 0 failed
+
+stdout | tests/codebase-runtime-regressions.test.ts > records a reminder as sent only with a provider receipt
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/codebase-runtime-regressions.test.ts > records a reminder as sent only with a provider receipt
+[Email Processor] Found 1 pending emails
+
+stdout | tests/codebase-runtime-regressions.test.ts > records a reminder as sent only with a provider receipt
+[Email Processor] Completed: 1 sent, 0 failed
+
+stderr | tests/codebase-runtime-regressions.test.ts > recovers lost payment dispatch and expired submission leases
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '61c87fd8-ccae-465d-a60a-5291645adb8b',
+  traceId: 'eb046f9aad2144feafeaf719088529a3',
+  batchId: '[redacted]',
+  processor: 'fixture',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 4
+}
+
+stderr | tests/codebase-runtime-regressions.test.ts > recovers lost payment dispatch and expired submission leases
+Retrying payment batch {
+  scope: 'payment-worker',
+  requestId: '61c87fd8-ccae-465d-a60a-5291645adb8b',
+  traceId: 'eb046f9aad2144feafeaf719088529a3',
+  batchId: '[redacted]',
+  processor: 'fixture',
+  delaySeconds: 960
+}
+
+ ✓ tests/codebase-runtime-regressions.test.ts (8 tests) 2614ms
+   ✓ recovers an interruption after admission  382ms
+   ✓ relinks only the admitted execution generation and renews its capacity without redispatch  317ms
+   ✓ keeps the winning admission reserved  325ms
+   ✓ excludes attachment work from generic email delivery  314ms
+   ✓ records a reminder as sent only with a provider receipt  319ms
+   ✓ settles a failed root projection  320ms
+   ✓ schedules the newer snapshot while preserving the published artifact  322ms
+   ✓ recovers lost payment dispatch and expired submission leases  314ms
+ ✓ tests/explore-pro-features.integration.test.ts (4 tests) 541ms
+ ✓ tests/document-recovery-support.server.test.ts (1 test) 385ms
+ ✓ tests/analysis-report-workspace.test.tsx (16 tests) 378ms
+ ✓ tests/caregiver-guidelines-content.test.tsx (8 tests) 742ms
+     ✓ shows a terminal failure instead of presenting an empty artifact as generated  330ms
+   ✓ keeps the support shell as the only h1 after the deferred report resolves  337ms
+ ✓ tests/clinical-pipeline/pdf-recovery-history.test.ts (9 tests) 503ms
+ ✓ tests/pdf.markdown-parser.test.ts (4 tests) 11ms
+ ✓ tests/run-all-remediation-scripts.test.ts (7 tests) 4ms
+
+ Test Files  9 passed (9)
+      Tests  104 passed (104)
+   Start at  18:02:52
+   Duration  26.78s (transform 1.69s, setup 0ms, import 3.88s, tests 20.08s, environment 2.27s)

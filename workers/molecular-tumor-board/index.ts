@@ -25,11 +25,6 @@ import {
   isGroundedEvidenceBundleV1,
 } from "@workers/shared/grounded-evidence";
 import { jsonResponse } from "@workers/shared/http";
-import {
-  assertGeneratedLanguage,
-  LanguageGenerationError,
-  shouldApplyLanguageGuardrail,
-} from "@workers/shared/language-guardrail";
 import { isLlmJobRuntimeV2MtbEnabled } from "@workers/shared/llm-jobs/flags";
 import { createMtbOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
@@ -51,9 +46,9 @@ import {
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { aiTasks, molecularTumorBoardReports } from "~/lib/database/schema";
 import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
-import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { completePersistedAnalysisReportUpgradeByJob } from "~/lib/services/analysis-report-upgrade.server";
 import {
@@ -91,9 +86,9 @@ import {
 } from "./prompts";
 import {
   assessMolecularTumorBoardReportQuality,
-  ensureMolecularTumorBoardReportQuality,
+  type ensureMolecularTumorBoardReportQuality,
 } from "./quality";
-import { getTumorBoardSourcesById } from "./sources";
+import { loadPinnedTumorBoardSources } from "./sources";
 import {
   DEFAULT_MAX_MTB_PROCESSING_SECONDS,
   DEFAULT_MAX_MTB_TOTAL_SECONDS,
@@ -218,130 +213,6 @@ async function generateMolecularTumorBoardReport(
   }
 
   throw new Error("Gemini did not return a molecular tumor board report");
-}
-
-async function applyLanguageGuardrail(
-  client: { google: GoogleGenAI },
-  input: { taskId: string; expectedLanguage: LanguageCode },
-  report: string,
-  logger: WorkerContext<MolecularTumorBoardWorkerEnv>["logger"],
-  metrics: MetricsDispatcher,
-  requestId: string,
-): Promise<string> {
-  const decision = shouldApplyLanguageGuardrail(report, input.expectedLanguage);
-  if (!decision.apply) {
-    return report;
-  }
-
-  logger.warn("Molecular tumor board report language mismatch detected", {
-    expectedLanguage: input.expectedLanguage,
-    reason: decision.reason,
-  });
-
-  metrics.record("language.guardrail.triggered", {
-    dims: {
-      worker: "molecular-tumor-board",
-      artifact: "report",
-      expectedLanguage: input.expectedLanguage,
-      reason: decision.reason,
-      action: "translate",
-    },
-    traceId: input.taskId,
-    requestId,
-  });
-
-  const translationStartedAt = Date.now();
-  try {
-    const translated = await translateMarkdownReport(
-      client,
-      report,
-      input.expectedLanguage,
-    );
-    assertGeneratedLanguage(
-      translated,
-      input.expectedLanguage,
-      "molecular-tumor-board-report",
-    );
-    metrics.record("language.guardrail.corrected", {
-      dims: {
-        worker: "molecular-tumor-board",
-        artifact: "report",
-        expectedLanguage: input.expectedLanguage,
-        action: "translate",
-      },
-      values: {
-        durationMs: Date.now() - translationStartedAt,
-      },
-      traceId: input.taskId,
-      requestId,
-    });
-    return translated;
-  } catch (error) {
-    const failure = error instanceof Error ? error : new Error(String(error));
-    logger.warn("Molecular tumor board language guardrail translation failed", {
-      expectedLanguage: input.expectedLanguage,
-      error: failure.message,
-    });
-    metrics.record("language.guardrail.failed", {
-      dims: {
-        worker: "molecular-tumor-board",
-        artifact: "report",
-        expectedLanguage: input.expectedLanguage,
-        action: "translate",
-      },
-      traceId: input.taskId,
-      requestId,
-      error: failure.message,
-    });
-    if (failure instanceof LanguageGenerationError) throw failure;
-    throw new LanguageGenerationError(
-      input.expectedLanguage,
-      "molecular-tumor-board-report",
-      decision.reason,
-    );
-  }
-}
-
-async function translateMarkdownReport(
-  client: { google: GoogleGenAI },
-  report: string,
-  language: LanguageCode,
-): Promise<string> {
-  const languageName = getLanguageName(language);
-  const prompt = [
-    `Translate the following Markdown report to ${languageName}.`,
-    "",
-    "Rules:",
-    "- Preserve Markdown structure and formatting.",
-    "- Translate Markdown headings into the target language while preserving heading levels and numbering.",
-    "- Do NOT use tables.",
-    "- Preserve inline citation markers exactly (e.g., [1], [2, 3]).",
-    "- Preserve reference numbering and URLs exactly as written.",
-    "- Translate diagnoses, staging, treatments, headings, and explanations; preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.",
-    "- Output ONLY the translated Markdown. Do not add commentary.",
-    "",
-    "Report:",
-    report,
-  ].join("\n");
-
-  const response = await client.google.models.generateContent({
-    model: "gemini-3.8-flash",
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      maxOutputTokens: 65536,
-      tools: [GOOGLE_SEARCH_TOOL],
-      thinkingConfig: {
-        thinkingLevel: ThinkingLevel.MEDIUM,
-      },
-    },
-  });
-
-  const text = getResponseText(response);
-  if (text) {
-    return text.trim();
-  }
-
-  throw new Error("Gemini did not return translated content");
 }
 
 // ---------------------------------------------------------------------------
@@ -977,7 +848,7 @@ function parseMtbQueueMessage(body: unknown): MolecularTumorBoardQueueMessage {
 async function processTask(
   context: WorkerContext<MolecularTumorBoardWorkerEnv>,
   message: MolecularTumorBoardQueueMessage,
-  metrics: MetricsDispatcher,
+  _metrics: MetricsDispatcher,
   messageAttempts: number,
 ) {
   const db = getWorkerDb(context.env);
@@ -1225,11 +1096,18 @@ async function processTask(
   });
 
   try {
-    const sources = await getTumorBoardSourcesById(
-      db,
+    const sourceReport = await db.query.molecularTumorBoardReports.findFirst({
+      columns: { inputHash: true },
+      where: and(
+        eq(molecularTumorBoardReports.id, message.taskId),
+        eq(molecularTumorBoardReports.patientId, message.patientId),
+      ),
+    });
+    const sources = await loadPinnedTumorBoardSources(
       getR2Binding(context.env),
       message.patientId,
-      payload.sourceDocuments,
+      payload,
+      sourceReport?.inputHash ?? null,
     );
     const pathology = sources.pathologyReport;
     const genomics = sources.genomicsReport;
@@ -1328,10 +1206,19 @@ async function processTask(
     const useGroundedEvidenceV1 =
       context.env.GROUNDED_EVIDENCE_V1_MTB === "true" &&
       payload.promptVersion >= GROUNDED_PROMPT_VERSION;
-    let groundingStatus: "verified" | "partial" | null = null;
+    let groundingStatus: "verified" | "partial" = "partial";
     let groundingFailureCode: GroundedEvidenceError["code"] | null = null;
+    const researchInputDigest = await sha256Hex(
+      JSON.stringify({
+        source: payload.sourcePackage?.digest,
+        extraction: extractionOutcome.extraction,
+        language: jobLanguage,
+        promptVersion: payload.promptVersion,
+      }),
+    );
     let groundedEvidenceBundle: GroundedEvidenceBundleV1 | null =
-      isGroundedEvidenceBundleV1(payload.groundedEvidenceBundle)
+      isGroundedEvidenceBundleV1(payload.groundedEvidenceBundle) &&
+      payload.groundedEvidenceInputDigest === researchInputDigest
         ? payload.groundedEvidenceBundle
         : null;
     let groundedClaims: GroundedClaimV1[] = [];
@@ -1351,6 +1238,7 @@ async function processTask(
           payload = {
             ...payload,
             groundedEvidenceBundle,
+            groundedEvidenceInputDigest: researchInputDigest,
           };
           await db
             .update(aiTasks)
@@ -1398,7 +1286,7 @@ async function processTask(
     let qualityResolution: Awaited<
       ReturnType<typeof ensureMolecularTumorBoardReportQuality>
     >;
-    if (useGroundedEvidenceV1 && groundingStatus) {
+    {
       reportMarkdown = buildDeterministicMolecularTumorBoardReport({
         language: jobLanguage,
         extraction: extractionOutcome.extraction,
@@ -1417,37 +1305,6 @@ async function processTask(
         retryUsed: false,
         selectedAttempt: "initial" as const,
       };
-    } else {
-      const initialReport = await generateMolecularTumorBoardReport(client, {
-        prompt,
-        model,
-      });
-      qualityResolution = await ensureMolecularTumorBoardReportQuality({
-        taskId: message.taskId,
-        language: jobLanguage,
-        promptVersion: payload.promptVersion,
-        originalPrompt: prompt,
-        initialReport,
-        logger,
-        metrics,
-        requestId: context.requestId,
-        generateReport: (correctionPrompt) =>
-          generateMolecularTumorBoardReport(client, {
-            prompt: correctionPrompt,
-            model,
-          }),
-      });
-      reportMarkdown = await applyLanguageGuardrail(
-        client,
-        {
-          taskId: message.taskId,
-          expectedLanguage: jobLanguage,
-        },
-        qualityResolution.reportMarkdown,
-        logger,
-        metrics,
-        context.requestId,
-      );
     }
 
     reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
@@ -1473,9 +1330,7 @@ async function processTask(
           freshness: "current" as const,
           url: source.url,
         }))
-      : useGroundedEvidenceV1
-        ? []
-        : extractLegacyModelAuthoredReferences(reportMarkdown);
+      : [];
     const provenanceFindings =
       extractionOutcome.extraction?.factProvenance?.map((fact) => ({
         statement: `${fact.fact} (${fact.sourceRef}, ${fact.locator})`,
@@ -1612,7 +1467,7 @@ async function processTask(
         language: jobLanguage,
         generatedAt: completedAt.toISOString(),
         promptVersion: payload.promptVersion,
-        searchTool: "googleSearch",
+        searchTool: useGroundedEvidenceV1 ? "googleSearch" : null,
         ...(groundingStatus
           ? {
               groundingStatus,
@@ -1791,31 +1646,6 @@ export function buildMolecularTumorBoardExternalEvidencePrompt(
     `Response language: ${language}.`,
     `De-identified molecular research brief: ${brief}`,
   ].join("\n\n");
-}
-
-function extractLegacyModelAuthoredReferences(reportMarkdown: string) {
-  return Array.from(
-    new Set(reportMarkdown.match(/https:\/\/[^\s)\]]+/gu) ?? []),
-  )
-    .slice(0, 30)
-    .flatMap((url, index) => {
-      try {
-        const parsed = new URL(url);
-        if (parsed.protocol !== "https:") return [];
-        return [
-          {
-            id: `external:${index + 1}`,
-            type: "external" as const,
-            title: parsed.hostname,
-            date: null,
-            freshness: "unknown" as const,
-            url,
-          },
-        ];
-      } catch {
-        return [];
-      }
-    });
 }
 
 // ---------------------------------------------------------------------------

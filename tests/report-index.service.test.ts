@@ -199,7 +199,7 @@ describe("report index service", () => {
     expect(
       result.artifacts.find((artifact) => artifact.family === "deep-search")
         ?.destination,
-    ).toContain("reportId=deep-search-artifact");
+    ).toContain("/reports/deep-search/deep-search-artifact");
     expect(
       result.artifacts.find(
         (artifact) => artifact.family === "trial-candidate",
@@ -233,7 +233,7 @@ describe("report index service", () => {
       snapshotFreshness: "current",
     });
     expect(result.artifacts[0]?.destination).toContain(
-      `/dashboard/support/patients/${patientId}/trials`,
+      `/dashboard/support/patients/${patientId}/reports/trial-search/trial-artifact`,
     );
   });
 });

@@ -275,6 +275,11 @@ export const caseRefreshes = sqliteTable(
       .notNull()
       .default("planned"),
     idempotencyKey: text("idempotency_key").notNull(),
+    // Durable append-only requests and the initialization publication boundary.
+    planningCommand: text("planning_command"),
+    planningRevision: integer("planning_revision").notNull().default(1),
+    initializedRevision: integer("initialized_revision").notNull().default(0),
+    language: text("language").notNull().default("en"),
     blockerFingerprint: text("blocker_fingerprint"),
     exclusionFingerprint: text("exclusion_fingerprint"),
     reasonCode: text("reason_code"),
@@ -329,6 +334,8 @@ export const caseRefreshItems = sqliteTable(
     resultArtifactId: text("result_artifact_id"),
     retryGeneration: integer("retry_generation").notNull().default(1),
     paymentRecordId: text("payment_record_id"),
+    initializedAt: integer("initialized_at", { mode: "timestamp" }),
+    planningRevision: integer("planning_revision").notNull().default(1),
     admissionWeight: integer("admission_weight").notNull(),
     status: text("status", { enum: REFRESH_ITEM_STATUS_VALUES })
       .notNull()

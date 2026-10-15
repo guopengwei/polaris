@@ -1,5 +1,5 @@
 import { getWorkerDb } from "@workers/shared/database";
-import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import type {
   CanonicalJobTransitionV2,
@@ -16,15 +16,17 @@ import {
   caseRefreshEvents,
   caseRefreshes,
   caseRefreshItems,
-  jobPaymentRecords,
   llmJobs,
   patientAnalysisState,
   patientContextSnapshots,
   releaseContracts,
-  user,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
-import { requestCaseRefresh } from "~/lib/services/case-refresh.server";
+import {
+  getCaseRefreshFamilyRequest,
+  requestCaseRefresh,
+  resumeCaseRefreshPlanning,
+} from "~/lib/services/case-refresh.server";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { refundPaymentRecord } from "~/lib/services/payment-gate.server";
 import {
@@ -96,7 +98,8 @@ async function updateParentState(
   const refresh = await db.query.caseRefreshes.findFirst({
     where: eq(caseRefreshes.id, refreshId),
   });
-  if (!refresh) return;
+  if (!refresh || refresh.initializedRevision !== refresh.planningRevision)
+    return;
   const items = await db
     .select({ status: caseRefreshItems.status })
     .from(caseRefreshItems)
@@ -164,11 +167,14 @@ export async function admitReadyCaseRefreshItems(
   refreshId: string,
 ): Promise<{ admitted: number; capacityBlocked: number; terminal: number }> {
   const db = getWorkerDb(env);
+  if (!(await resumeCaseRefreshPlanning(refreshId)))
+    return { admitted: 0, capacityBlocked: 0, terminal: 0 };
   const refresh = await db.query.caseRefreshes.findFirst({
     where: eq(caseRefreshes.id, refreshId),
   });
   if (
     !refresh ||
+    refresh.initializedRevision !== refresh.planningRevision ||
     refresh.reasonCode === "operator_paused" ||
     ["completed", "failed", "excluded", "canceled"].includes(refresh.status)
   ) {
@@ -176,21 +182,15 @@ export async function admitReadyCaseRefreshItems(
   }
   await recoverAdmittedItems(db, refresh.id);
   await reconcileDependencies(db, refresh.id, new Date());
-  const [snapshot, actor] = await Promise.all([
-    db.query.patientContextSnapshots.findFirst({
-      where: and(
-        eq(patientContextSnapshots.id, refresh.snapshotId),
-        eq(patientContextSnapshots.patientId, refresh.patientId),
-      ),
-    }),
-    db.query.user.findFirst({
-      columns: { preferredLanguage: true },
-      where: eq(user.id, refresh.actorId ?? refresh.patientId),
-    }),
-  ]);
+  const snapshot = await db.query.patientContextSnapshots.findFirst({
+    where: and(
+      eq(patientContextSnapshots.id, refresh.snapshotId),
+      eq(patientContextSnapshots.patientId, refresh.patientId),
+    ),
+  });
   if (!snapshot) return { admitted: 0, capacityBlocked: 0, terminal: 0 };
-  const language = isLanguageCode(actor?.preferredLanguage)
-    ? actor.preferredLanguage
+  const language = isLanguageCode(refresh.language)
+    ? refresh.language
     : DEFAULT_LANGUAGE;
   await resumeGuidelineSelectionReviews(db, refresh, snapshot, language);
   const items = await db
@@ -207,6 +207,7 @@ export async function admitReadyCaseRefreshItems(
   for (const item of items) {
     const workType = asWorkType(item.workType);
     const definition = getWorkloadDefinition(workType);
+    const intent = getCaseRefreshFamilyRequest(refresh, workType);
     const contract = await db.query.releaseContracts.findFirst({
       where: and(
         eq(releaseContracts.releaseSetId, refresh.releaseSetId),
@@ -267,12 +268,6 @@ export async function admitReadyCaseRefreshItems(
         )
         .returning({ id: caseRefreshItems.id });
       if (!linked) continue;
-      if (item.paymentRecordId) {
-        await db
-          .update(jobPaymentRecords)
-          .set({ jobId: existingJob.id, updatedAt: new Date() })
-          .where(eq(jobPaymentRecords.id, item.paymentRecordId));
-      }
       continue;
     }
     const applicable = await definition.isApplicable({
@@ -283,8 +278,8 @@ export async function admitReadyCaseRefreshItems(
       snapshotHash: snapshot.inputHash,
       snapshotMetadata: snapshot.metadata,
       refreshItemId: item.id,
-      requestedBy: refresh.actorId,
-      billingOwnerId: refresh.billingOwnerId,
+      requestedBy: intent.actorId,
+      billingOwnerId: intent.billingOwnerId,
       releaseSetId: refresh.releaseSetId,
       policyVersion: refresh.policyVersion,
       language,
@@ -317,6 +312,7 @@ export async function admitReadyCaseRefreshItems(
           eq(caseRefreshItems.id, item.id),
           eq(caseRefreshItems.revision, item.revision),
           inArray(caseRefreshItems.status, ["planned", "retrying"]),
+          sql`EXISTS (SELECT 1 FROM case_refreshes r WHERE r.id=${refresh.id} AND r.planning_revision=r.initialized_revision)`,
         ),
       )
       .returning({ id: caseRefreshItems.id });
@@ -339,8 +335,8 @@ export async function admitReadyCaseRefreshItems(
         snapshotMetadata: snapshot.metadata,
         refreshItemId: item.id,
         executionGeneration: item.retryGeneration,
-        requestedBy: refresh.actorId,
-        billingOwnerId: refresh.billingOwnerId,
+        requestedBy: intent.actorId,
+        billingOwnerId: intent.billingOwnerId,
         releaseSetId: refresh.releaseSetId,
         policyVersion: refresh.policyVersion,
         language,
@@ -358,12 +354,6 @@ export async function admitReadyCaseRefreshItems(
           .where(dispatchGuard)
           .returning({ id: caseRefreshItems.id });
         if (!transitioned) continue;
-        if (item.paymentRecordId) {
-          await db
-            .update(jobPaymentRecords)
-            .set({ jobId: dispatched.canonicalJobId, updatedAt: now })
-            .where(eq(jobPaymentRecords.id, item.paymentRecordId));
-        }
         result.admitted += 1;
       } else {
         if (dispatched.status === "not_applicable" && item.paymentRecordId) {

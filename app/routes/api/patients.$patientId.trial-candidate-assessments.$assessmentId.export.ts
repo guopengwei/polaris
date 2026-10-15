@@ -68,6 +68,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       orderingFactors: [],
       criterionFindings: [],
       verifiedConflicts: [],
+      ...(candidate.screeningOutlook
+        ? { screeningOutlook: { ...candidate.screeningOutlook, reasons: [] } }
+        : {}),
     });
     assessment = {
       ...assessment,

@@ -368,14 +368,10 @@ export async function runDeepSearchRoundV3(
 function buildGroundedRoundCollectionPrompt(input: DeepSearchRoundInput) {
   const objective = ROUND_OBJECTIVES[input.intent];
   const brief = buildDeidentifiedResearchBrief({
-    clinicalText: [
-      input.patientContext,
-      input.biomarkerContext,
-      input.guidelineSeed,
-      input.userQuery,
-    ]
-      .filter(Boolean)
-      .join("\n"),
+    clinicalText: input.patientContext,
+    biomarkers: input.biomarkerContext,
+    researchQuestion: input.userQuery,
+    guideline: { clinicalText: input.guidelineSeed },
   });
   return [
     objective.label,

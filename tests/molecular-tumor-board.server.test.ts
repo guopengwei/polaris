@@ -11,6 +11,7 @@ import {
   jobPaymentRecords,
   llmJobs,
   molecularTumorBoardReports,
+  patientContextSnapshots,
   user,
 } from "~/lib/database/schema";
 import {
@@ -233,6 +234,8 @@ describe("molecular tumor board service", () => {
     return {
       pathologyReport: {
         documentId: pathologyId,
+        documentInsightId: pathologyJobId,
+        sourceJobId: pathologyJobId,
         title: "Pathology Report",
         documentType: "Pathology",
         uploadedAt: now.toISOString(),
@@ -243,6 +246,8 @@ describe("molecular tumor board service", () => {
       },
       genomicsReport: {
         documentId: genomicsId,
+        documentInsightId: genomicsJobId,
+        sourceJobId: genomicsJobId,
         title: "Genomics Report",
         documentType: "Genomics",
         uploadedAt: now.toISOString(),
@@ -322,6 +327,112 @@ describe("molecular tumor board service", () => {
       .where(eq(molecularTumorBoardReports.id, taskId))
       .run();
   }
+
+  it("resolves snapshot insight revisions even after a newer report is ingested", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const snapshotId = randomUUID();
+    const now = new Date();
+    await context.db.insert(patientContextSnapshots).values({
+      id: snapshotId,
+      patientId,
+      snapshotLevel: "patient",
+      inputHash: "pinned-snapshot",
+      documentCount: 2,
+      summary: "fixture",
+      metadata: JSON.stringify({
+        sourceInsights: [sources.pathologyReport, sources.genomicsReport].map(
+          (source) => ({
+            documentId: source.documentId,
+            documentInsightId: source.documentInsightId,
+            sourceJobId: source.sourceJobId,
+          }),
+        ),
+      }),
+      generatedAt: now,
+      lastAccessedAt: now,
+      createdAt: now,
+    });
+    const newerJob = randomUUID();
+    await context.db.insert(documentProcessingJobs).values({
+      id: newerJob,
+      documentId: sources.pathologyReport.documentId,
+      patientId,
+      jobType: "ingestion",
+      status: "completed",
+      queuedAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(documentInsights).values({
+      jobId: newerJob,
+      documentId: sources.pathologyReport.documentId,
+      patientId,
+      extractedText: "NEWER PATHOLOGY: Stage IV carcinoma",
+      createdAt: new Date(now.getTime() + 1000),
+      updatedAt: new Date(now.getTime() + 1000),
+    });
+    const retainedJob = randomUUID();
+    const retainedAt = new Date(now.getTime() - 10_000);
+    await context.db.insert(documentProcessingJobs).values({
+      id: retainedJob,
+      documentId: sources.pathologyReport.documentId,
+      patientId,
+      jobType: "ingestion",
+      status: "completed",
+      queuedAt: retainedAt,
+      updatedAt: retainedAt,
+    });
+    await context.db.insert(documentInsights).values({
+      jobId: retainedJob,
+      documentId: sources.pathologyReport.documentId,
+      patientId,
+      extractedText:
+        "OLDER PATHOLOGY: historical finding retained for one timeline row",
+      createdAt: retainedAt,
+      updatedAt: retainedAt,
+    });
+    await context.db
+      .update(patientContextSnapshots)
+      .set({
+        metadata: JSON.stringify({
+          sourceInsights: [
+            ...[sources.pathologyReport, sources.genomicsReport].map(
+              (source) => ({
+                documentId: source.documentId,
+                documentInsightId: source.documentInsightId,
+                sourceJobId: source.sourceJobId,
+              }),
+            ),
+            {
+              documentId: sources.pathologyReport.documentId,
+              documentInsightId: retainedJob,
+              sourceJobId: retainedJob,
+            },
+          ],
+        }),
+      })
+      .where(eq(patientContextSnapshots.id, snapshotId));
+    const pinned = await getTumorBoardSources(patientId, {
+      snapshotId,
+      snapshotHash: "pinned-snapshot",
+    });
+    expect(pinned.pathologyReport?.documentInsightId).toBe(
+      sources.pathologyReport.documentInsightId,
+    );
+    expect(pinned.pathologyReport?.extractedText).toBe(
+      sources.pathologyReport.extractedText,
+    );
+    expect(
+      (await getTumorBoardSources(patientId)).pathologyReport
+        ?.documentInsightId,
+    ).toBe(newerJob);
+    await expect(
+      getTumorBoardSources(patientId, {
+        snapshotId,
+        snapshotHash: "different-snapshot",
+      }),
+    ).rejects.toThrow("MTB_SNAPSHOT_MISMATCH");
+  });
 
   it("starts a new task when none exists", async () => {
     const patientId = await seedPatient();

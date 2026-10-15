@@ -4,6 +4,7 @@ import { toMarkdown } from "@workers/shared/report-markdown";
 import { loadTrialPublicationRows } from "@workers/shared/trial-publication";
 import { and, eq, isNull, or } from "drizzle-orm";
 import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
+import { hasAuditedGrounding } from "~/lib/analysis-report/grounding-status";
 import {
   type AnalysisReportManifestV2,
   analysisReportManifestV2Schema,
@@ -286,6 +287,7 @@ async function loadDeepSearchReport(
       promptVersion: deepSearchReports.promptVersion,
       schemaVersion: deepSearchReports.schemaVersion,
       reportManifest: deepSearchReports.reportManifest,
+      metadata: deepSearchReports.metadata,
     })
     .from(deepSearchReports)
     .where(
@@ -308,7 +310,10 @@ async function loadDeepSearchReport(
 
   const detailMarkdown = toMarkdown(row.fullReport);
   assertMarkdownPresent("deep-search", row.id, detailMarkdown);
-  const localization = resolvePdfLocalization(message.language);
+  const localization = resolveArtifactLocalization(
+    [row.reportManifest, row.metadata],
+    message.language,
+  );
   const presentation = resolvePdfPresentation({
     reportType: "deep-search",
     reportId: row.id,
@@ -352,6 +357,7 @@ async function loadMtbReport(
       promptVersion: molecularTumorBoardReports.promptVersion,
       schemaVersion: molecularTumorBoardReports.schemaVersion,
       reportManifest: molecularTumorBoardReports.reportManifest,
+      metadata: molecularTumorBoardReports.metadata,
     })
     .from(molecularTumorBoardReports)
     .where(
@@ -368,6 +374,11 @@ async function loadMtbReport(
   }
 
   assertCompletedStatus("mtb", row.id, row.status);
+  if (!hasAuditedGrounding(row.metadata))
+    throw new PdfWorkerError(
+      "MTB source evidence has not been audited; regenerate the report",
+      false,
+    );
 
   const detailMarkdown = toMarkdown(row.reportMarkdown);
   assertMarkdownPresent("mtb", row.id, detailMarkdown);
@@ -411,6 +422,7 @@ async function loadPatientEducationReport(
       patientId: llmJobs.patientId,
       status: llmJobs.status,
       resultRef: llmJobs.resultRef,
+      payload: llmJobs.payload,
     })
     .from(llmJobs)
     .where(
@@ -450,7 +462,10 @@ async function loadPatientEducationReport(
 
   const markdown = toMarkdown(await object.text());
   assertMarkdownPresent("patient-education", row.id, markdown);
-  const localization = resolvePdfLocalization(message.language);
+  const localization = resolveArtifactLocalization(
+    [row.payload],
+    message.language,
+  );
   const presentation = resolvePdfPresentation({
     reportType: "patient-education",
     reportId: row.id,
@@ -489,12 +504,11 @@ async function loadTrialSearchReport(
   message: ReportPdfQueueMessage,
 ): Promise<LoadedReportData> {
   const db = getWorkerDb(env);
-  const localization = resolvePdfLocalization(message.language);
-  const { dictionary } = localization;
 
   const job = await db
     .select({
       id: trialMatchingJobs.id,
+      language: trialMatchingJobs.language,
       patientId: trialMatchingJobs.patientId,
       status: trialMatchingJobs.status,
       contextHash: trialMatchingJobs.contextHash,
@@ -522,6 +536,11 @@ async function loadTrialSearchReport(
   }
 
   assertCompletedStatus("trial-search", job.id, job.status);
+  const localization = resolveArtifactLocalization(
+    [job.reportManifest],
+    job.language ?? message.language,
+  );
+  const { dictionary } = localization;
 
   const matches = await loadTrialPublicationRows(db, {
     id: job.id,
@@ -624,19 +643,67 @@ async function loadTrialSearchReport(
   };
 }
 
+function resolveArtifactLocalization(
+  sources: (string | null | undefined)[],
+  legacyLanguage: string,
+) {
+  const records = sources.flatMap((source) => {
+    if (!source) return [];
+    try {
+      const value: unknown = JSON.parse(source);
+      return value && typeof value === "object" && !Array.isArray(value)
+        ? [value as Record<string, unknown>]
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const language =
+    records
+      .map((value) => value.effectiveLanguage ?? value.language)
+      .find(
+        (value): value is string =>
+          typeof value === "string" && Boolean(value.trim()),
+      ) ?? legacyLanguage;
+  const localization = resolvePdfLocalization(language);
+  const provenance = records.find(
+    (value) => typeof value.requestedLanguage === "string",
+  );
+  if (!provenance) return localization;
+  const reason = provenance.fallbackReason;
+  return {
+    ...localization,
+    requestedLanguage: String(provenance.requestedLanguage),
+    fallbackReason:
+      reason === "unsupported_locale" ||
+      reason === "locale_not_released" ||
+      reason === "dictionary_load_failed"
+        ? reason
+        : localization.fallbackReason,
+  };
+}
+
 export function labelOriginalArtifact(
   data: LoadedReportData,
 ): LoadedReportData {
   if (!data.fallbackReason || !data.requestedLanguage) return data;
   const dictionary = resolvePdfLocalization(data.language).dictionary;
-  const metadata = getLanguageMetadata(
-    resolveKnownLanguageCode(data.requestedLanguage) ?? "en",
-  );
+  const knownLanguage = resolveKnownLanguageCode(data.requestedLanguage);
+  const languageName = knownLanguage
+    ? getLanguageMetadata(knownLanguage).nativeName
+    : data.requestedLanguage;
   const notice = formatTranslation(
     dictionary.common.localeAvailability.pdfOriginalArtifactNoticeTemplate,
-    { language: metadata.nativeName },
+    { language: languageName },
   );
-  return { ...data, markdown: `> ${notice}\n\n${data.markdown}` };
+  return {
+    ...data,
+    notices: [
+      dictionary.common.analysisReportWorkspace.clinicianReviewWarning,
+      notice,
+    ],
+    markdown: `> ${notice}\n\n${data.markdown}`,
+  };
 }
 
 export async function loadReportData(
