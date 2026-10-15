@@ -10,10 +10,10 @@ const receipt={environment:env,start:new Date(start).toISOString(),steps:[]};
 function save(){fs.writeFileSync(`${evidence}/${env}-cutover.json.txt`,JSON.stringify(receipt,null,2)+'\n');}
 function run(label,command,args){
  console.log(new Date().toISOString(),label);
- const file=`${evidence}/${env}-${label}.log`,fd=fs.openSync(file,'w');
- try {execFileSync(command,args,{stdio:['ignore',fd,fd],env:{...process.env,PATH:'/tmp/clinical-release-bin:'+process.env.PATH,WRANGLER_LOG_PATH:'.wrangler/logs'}});receipt.steps.push({label,completed:new Date().toISOString(),pass:true});save();}
+ const file=`${evidence}/${env}-${label}.log`,fd=fs.openSync(file,'w'),errfd=fs.openSync(`${evidence}/${env}-${label}.stderr.log`,'w');
+ try {execFileSync(command,args,{stdio:['ignore',fd,errfd],env:{...process.env,PATH:'/tmp/clinical-release-bin:'+process.env.PATH,WRANGLER_LOG_PATH:'.wrangler/logs'}});receipt.steps.push({label,completed:new Date().toISOString(),pass:true});save();}
  catch(e){receipt.steps.push({label,completed:new Date().toISOString(),pass:false});save();throw Error(label+' failed; see '+file);}
- finally{fs.closeSync(fd);}
+ finally{fs.closeSync(fd);fs.closeSync(errfd);}
 }
 save();
 for(const worker of ['guideline','second-opinion'])run('pause-'+worker,'./node_modules/.bin/wrangler',['queues','pause-delivery','polaris-'+worker+suffix,'--config','wrangler.'+worker+'.jsonc',...flags]);
