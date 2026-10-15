@@ -2,3 +2,4 @@
 /pdf-bundle/*
 !/pdf-bundle/README.md
 /pdf-fonts/
+/deployment/pdf-runtime/bundle/

@@ -1,6 +1,6 @@
-import FontStore from "@react-pdf/font";
 import type { Font } from "@react-pdf/textkit";
 import { PdfWorkerError } from "../types";
+import { createPdfFontLoader } from "./pdf-font-adapter";
 
 export const PDF_FONT_KEYS = {
   latin: "system/fonts/NotoSans-Regular.ttf",
@@ -33,20 +33,14 @@ export const containsMyanmarText = (text: string) => SCRIPTS.myanmar.test(text);
 
 /** Request-local font store: never reuse a failed R2 request across tenants/jobs. */
 export async function createPdfFonts(content: string, bytes: PdfFontBytes) {
-  const store = new FontStore();
+  const loader = createPdfFontLoader();
   const fallbacks: Font[] = [];
   for (const script of requiredPdfFonts(content)) {
     const data = bytes[script];
     if (!data?.length)
       throw new PdfWorkerError(`Required PDF font unavailable: ${script}`);
-    const family = `Polaris-${script}`;
-    store.register({
-      family,
-      src: `data:font/ttf;base64,${Buffer.from(data).toString("base64")}`,
-    });
     try {
-      await store.load({ fontFamily: family });
-      const font = store.getFont({ fontFamily: family }).data;
+      const font = loader.custom(data);
       if (!font) throw new Error("Empty font");
       fallbacks.push(font);
     } catch {
@@ -54,12 +48,14 @@ export async function createPdfFonts(content: string, bytes: PdfFontBytes) {
     }
   }
   const fonts = (bold = false, italic = false): Font[] => {
-    const standard = store.getFont({
-      fontFamily: "Helvetica",
-      fontWeight: bold ? 700 : 400,
-      fontStyle: italic ? "italic" : "normal",
-    }).data;
-    if (!standard) throw new PdfWorkerError("PDF base font unavailable");
+    const name = bold
+      ? italic
+        ? "Helvetica-BoldOblique"
+        : "Helvetica-Bold"
+      : italic
+        ? "Helvetica-Oblique"
+        : "Helvetica";
+    const standard = loader.standard(name);
     return [standard, ...fallbacks];
   };
   for (const character of content) {
