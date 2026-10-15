@@ -23,10 +23,13 @@ or a named remote environment.
 ## Prerequisites
 
 - Node.js compatible with the versions resolved by `pnpm-lock.yaml`
-- pnpm
+- the pnpm version declared by `packageManager` in `package.json`
 - a Cloudflare account and Wrangler login for remote operations only
 
 Use the checked-in pnpm lockfile. Do not introduce `package-lock.json`.
+Use Corepack when a globally installed pnpm selects a different major version:
+`corepack pnpm --version` should resolve the repository's declared version.
+For reproducible verification, use `corepack pnpm install --frozen-lockfile`.
 
 ## First run
 
@@ -78,6 +81,13 @@ Browser checks require `PLAYWRIGHT_BASE_URL`. Authenticated persona checks also
 require the patient, caregiver, or admin email/password pairs documented in
 [Testing and quality](testing-and-quality.md); missing persona credentials skip
 only those authenticated cases.
+
+PDF rendering also needs the full pinned font assets in the local R2 bucket;
+the browser's static fonts and committed test subsets are not substitutes.
+Follow [Report PDFs](../operations/report-pdf.md) for local provisioning. A
+successful app build or Worker dry run does not verify runtime initialization
+or multilingual PDF rendering; see
+[Testing and quality](testing-and-quality.md#pdf-runtime-and-visual-verification).
 
 ## Repository map
 

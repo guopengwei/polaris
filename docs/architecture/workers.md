@@ -10,7 +10,7 @@ deployment order.
 | Config | Entrypoint | Role | Trigger/interface |
 | --- | --- | --- | --- |
 | `wrangler.jsonc` | `workers/app.ts` | React Router SSR, APIs, orchestration | HTTP, 1-minute recovery cron, orchestration queue; five service bindings |
-| `wrangler.doc.jsonc` | `workers/doc/index.ts` | document ingestion, extraction, recovery, snapshot refresh | document queue, 1-minute sweeper, internal fetch |
+| `wrangler.doc.jsonc` | `workers/doc/index.ts` | document ingestion, guarded extraction publication, recovery, pending document snapshot refresh | document queue, 1-minute sweeper, internal fetch |
 | `wrangler.ai.jsonc` | `workers/ai/index.ts` | shared AI tasks and clinical summaries | AI queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |
 | `wrangler.guideline.jsonc` | `workers/guideline/index.ts` | guideline analysis and recommendations | guideline queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |
 | `wrangler.second-opinion.jsonc` | `workers/second-opinion/index.ts` | second-opinion reports | queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |
@@ -19,7 +19,7 @@ deployment order.
 | `wrangler.molecular-tumor-board.jsonc` | `workers/molecular-tumor-board/index.ts` | source-selected MTB reports | queue, 1-minute dispatch recovery/stuck-job sweep |
 | `wrangler.pro-reports.jsonc` | `workers/pro-reports/index.ts` | patient education and HIS/EMR drafts | queue, 1-minute dispatch recovery/stuck-job sweep |
 | `wrangler.pdf.jsonc` | `workers/pdf/index.ts` | report PDF rendering and storage | PDF queue |
-| `wrangler.case-refresh.jsonc` | `workers/case-refresh/index.ts` | release-aware case planning, Worker-wide admission, currentness, and revision-aware terminal reconciliation | Case Refresh queue, 1-minute reconciler |
+| `wrangler.case-refresh.jsonc` | `workers/case-refresh/index.ts` | resumable case planning, Worker-wide admission, currentness, terminal reconciliation, and dirty snapshot recovery | Case Refresh queue, 1-minute reconciler |
 | `wrangler.notifications.jsonc` | `workers/notifications/index.ts` | reminders and report email delivery | queue, 15-minute cron |
 | `wrangler.exports.jsonc` | `workers/exports/index.ts` | consented campaign export bundles | queue, 1-minute dispatch recovery |
 | `wrangler.payments.jsonc` | `workers/payments/index.ts` | external reward/payment batch delivery | queue |
@@ -31,6 +31,12 @@ deployment order.
 The main app has service bindings named `DOC_SERVICE`, `AI_SERVICE`,
 `GUIDELINE_SERVICE`, `SECOND_OPINION_SERVICE`, and `DEEP_SEARCH_SERVICE`.
 Production and staging bind them to environment-specific Worker names.
+
+The Guideline and Second Opinion Workers retain authenticated synchronous HTTP
+generation interfaces as well as queue and cron handlers. Pausing queue delivery
+alone does not disable these writers. Schema changes that remove a writer's
+conflict target require the coordinated cutover described in
+[Clinical pipeline rollout](../operations/clinical-pipeline-audit-rollout.md).
 
 ## Analytics target
 
@@ -64,30 +70,25 @@ existing `DOC_WORKER_CONCURRENCY` limit, and acknowledges or retries each
 message independently. Cloudflare Queues can deliver a smaller batch when its
 batch timeout expires before five messages are available.
 
+Snapshot recovery has two owners with distinct inputs. The document cron repairs
+completed processing jobs whose snapshot-refresh stage is pending. The Case
+Refresh cron scans durable dirty patient heads in batches of at most 50, then
+reconciles snapshot drift. Manual profile, fact and task changes therefore do
+not depend on another document job to refresh current context. See
+[Clinical evidence and Patient Snapshots](clinical-evidence.md).
+
 ## Clinical generation boundaries
 
-Guideline and Second Opinion evidence packets keep the patient snapshot,
-reference guideline, and prior machine analysis separately identified. The
-shared packet builder no longer silently clips each source at 16,000 characters.
-Sources exceeding the total packet budget produce a visible omission marker;
-these generation paths stop before model invocation when evidence is incomplete.
-Guideline assessed scalars and rows require report-path bindings, exact source
-excerpts, and registered guideline headings. Unbound scalar content is replaced
-with an insufficient-evidence state. Hereditary classification has an explicit
-`not_assessed` value; missing legacy values never default to sporadic.
+Each analysis Worker owns the evidence and completeness checks required before
+its artifact is published. Patient records, guideline text, prior machine
+analyses and external research retain separate source identities. Guideline and
+Second Opinion executions own immutable result IDs; a cache lookup does not
+permit overwriting a completed generation. MTB retries consume the same pinned
+source package. Patient Education requires its governed record-excerpt and
+completion contract before storage or PDF enqueue.
 
-Second Opinion's record pass has no search tool. External research uses its
-separate validated collection pass. Its manifest assigns provenance only to
-validated field bindings, rather than attributing every model statement to both
-patient and guideline inputs. Research briefs preserve structured field paths,
-array associations, variants, numeric values, units, polarity, and timing;
-identifier-bearing or oversized free text fails closed rather than becoming an
-underspecified vocabulary query.
-
-Patient education currently produces a partial record-excerpt discussion aid
-requiring clinician review. Structured section entries must quote supplied
-snapshot text exactly. It does not generate medication administration advice or
-invent plans, contacts, or appointments, and search is disabled. Provider output
-must finish successfully before storage or PDF enqueue. Reusable artifacts carry
-the education contract version, snapshot identity, completion state, and review
-status; legacy unvalidated fragments are regenerated.
+See [Clinical analysis contracts](clinical-analysis-contracts.md) for per-family
+budgets, source bindings, citation checks, unknown states, completion policies
+and the differences between production and staging grounding flags. The
+[PDF runbook](../operations/report-pdf.md) covers the shared renderer, full font
+assets, actual-runtime validation and versioned presentation derivatives.

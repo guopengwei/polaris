@@ -45,6 +45,7 @@ and provides resend, change-email, and return-to-sign-in actions.
 | Messages | `/dashboard/messages` |
 | Tasks | `/dashboard/tasks` |
 | Reports index | `/dashboard/reports` |
+| Exact report artifact | `/dashboard/reports/:reportType/:reportId` |
 | Research and consent | `/dashboard/research-contribution` |
 | Care circle / access | `/dashboard/caregivers` |
 
@@ -55,17 +56,27 @@ primary navigation. Its URL state is `family`, `from`, `to`, and `page`. The
 index shows the latest state for all five families and keeps completed
 immutable artifacts in a chronological history with Effective Language,
 Patient Snapshot provenance/freshness, and PDF availability.
-`patient_analysis_state` supplies release-aware currentness. Stale history
-remains navigable with warnings and replacement or Clinical Review status.
+`patient_analysis_state` supplies release-aware currentness. A replacement
+execution can be pending or failed while prior completed artifacts remain in
+history. That history does not imply that the active execution has completed.
 
 Patient Reports accepts `family`, `from`, `to`, and `page`. The route loader
-calls the read-only index service directly after enforcing
+calls the index service directly after enforcing
 `clinical-report.read`; there is no report-index API endpoint. Existing family
 links and Deep Search `reportId` selection remain compatible.
 
+History links select the exact immutable report ID, preserve its language and
+reference, and use the same ID for PDF download. The loader rechecks patient
+ownership and the current distribution contract. Blocked or incompatible
+artifacts show an unavailable or upgrade state without substituting a newer
+report. Family cards still open the latest family view. See
+[Reports read models](../architecture/report-and-queue-read-models.md) for
+snapshot provenance, exclusions, and historical availability.
+
 Patients cannot initiate new caregiver-only advanced workflows. Existing
-artifacts remain readable through `clinical-report.read`. Patient-scoped
-review resolution, free recovery and historical regeneration of an already
+artifact access requires `clinical-report.read` and remains subject to report
+compatibility and evidence gates. Patient-scoped review resolution, free
+recovery and historical regeneration of an already
 authorized scope use `review.resolve` and `analysis.recover`; they do not
 expose new paid generation controls or expand the authorized scope.
 
@@ -98,6 +109,12 @@ Patient-scoped work remains nested at
 `/dashboard/support/patients/:patientId`. Opening messages or a thread does not
 discard the patient-workspace shell.
 
+The patient-scoped Reports index is
+`/dashboard/support/patients/:patientId/reports`. Exact history opens
+`/dashboard/support/patients/:patientId/reports/:reportType/:reportId` within
+that same shell, including when reached from aggregate Reports. The artifact
+must belong to the patient in the URL as well as pass `clinical-report.read`.
+
 Needs attention uses `/dashboard/support/patients/:patientId/needs-attention`
 for supported patients and
 `/dashboard/managed-patients/:proxyPatientId/needs-attention` for managed
@@ -123,6 +140,27 @@ The patient workspace groups navigation as:
 
 Deep report URLs stay valid for bookmarks and notifications. The capability
 result, not the presence of a URL, decides whether the route may be used.
+
+## Report artifact actions
+
+Exact-artifact pages support `guideline`, `trial-search`, `second-opinion`,
+`deep-search`, and `mtb`. The PDF APIs also support `patient-education`, which
+is outside the five-family Reports index.
+
+| Purpose | Route | Patient capability |
+| --- | --- | --- |
+| Download the selected report PDF | `GET /api/reports/:reportType/:reportId/pdf` | `clinical-report.read` |
+| Recover its PDF presentation | `POST /api/reports/:reportType/:reportId/pdf/retry` | `analysis.recover` |
+| Request email delivery of its PDF | `POST /api/reports/:reportType/:reportId/email` | `document.write` |
+
+These endpoints resolve the selected report's patient before authorization and
+apply the shared distribution gate. A completed history entry or download
+button is not a substitute for that check. PDF recovery preserves source
+identity and language; it does not rerun clinical analysis. Email delivery pins
+the selected PDF object, and acceptance does not mean delivery has completed.
+The exact-artifact page currently exposes download or PDF status; it does not
+add retry or email controls. See [Report PDFs](../operations/report-pdf.md) for
+recovery semantics, evidence gates, and Effective Language handling.
 
 ## Proxy-managed patients
 

@@ -15,6 +15,8 @@ Start with the [documentation index](docs/README.md). The main paths are:
 
 - [Product overview](docs/product/overview.md)
 - [Architecture overview](docs/architecture/overview.md)
+- [Clinical evidence and Patient Snapshots](docs/architecture/clinical-evidence.md)
+- [Clinical analysis contracts](docs/architecture/clinical-analysis-contracts.md)
 - [Worker topology](docs/architecture/workers.md)
 - [Local development](docs/development/local-development.md)
 - [Deployment](docs/operations/deployment.md)
@@ -54,7 +56,7 @@ and calls five internal Workers through service bindings.
 Specialized Workers own document processing, general AI tasks, guideline
 analysis, second opinion, Deep Search, trial assessment, Molecular Tumor Board,
 professional reports, PDFs, notifications, research exports, payments,
-scheduled maintenance, and analytics. The 18 deployment targets and their
+scheduled maintenance, and analytics. The 19 deployment targets and their
 interfaces are listed in [Worker topology](docs/architecture/workers.md).
 
 Asynchronous work is durable-first and retryable. A request records its job and
@@ -98,3 +100,6 @@ pnpm deploy:all:production
 These commands affect different remote scopes and are not interchangeable.
 Migrations, secrets, release approvals, and post-deploy checks must be handled
 in the documented order. Follow the [deployment runbook](docs/operations/deployment.md).
+The [clinical pipeline release record](docs/validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+records the October 14, 2026 staging and production rollout, including migrations
+0090–0092, immutable versions, fonts and verification limits.

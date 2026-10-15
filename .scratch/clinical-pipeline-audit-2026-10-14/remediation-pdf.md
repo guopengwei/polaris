@@ -1,5 +1,9 @@
 # PDF and report presentation remediation
 
+Historical implementation evidence recorded before deployment. For the final
+status and later runtime fixes, see the [resolution ledger](RESOLUTION.md) and
+[staging/production release record](../../docs/validation/clinical-pipeline-audit-production-release-2026-10-14.md).
+
 Status: RPDF-1 through RPDF-9 implemented and locally verified. No deployment,
 remote font upload, or production regeneration was performed. Original audit
 fixtures are preserved; repaired synthetic outputs are in `pdf-remediated/`.

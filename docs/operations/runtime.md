@@ -25,6 +25,13 @@ See [October 14 recovery procedures](codebase-review-recovery.md) for invalid De
 Search completion intent, interrupted Case Refresh admission, attachment email and
 payment recovery, and professional artifact erasure/auditing.
 
+The [clinical pipeline release](../validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+records the completed staging/production deployment of migrations 0090–0092.
+Use [planning recovery](case-refresh-planning-recovery.md) for interrupted
+initialization and the [historical inventory procedure](clinical-pipeline-audit-rollout.md)
+for retained evidence/report candidates. Deployment does not certify or repair
+historical clinical output.
+
 ## Queue and job triage
 
 For any stuck workflow, capture:
@@ -58,9 +65,10 @@ remains queued with `queue_send_failed` for the next recovery run. Submit a new
 export through the normal consent-checked flow if an invalid request is still
 needed; do not fabricate a payload or reset the failed row to queued.
 
-Generic template email processing excludes report attachments and claims only due `pending` rows and expired
-`processing` leases. Retry counts 1 and 2 remain eligible; a due row already at
-the three-attempt limit is claimed and moved to `failed` without another send.
+Generic template email processing excludes report attachments and claims only
+due `pending` rows and expired `processing` leases. Retry counts 1 and 2 remain
+eligible; a due row already at the three-attempt limit is claimed and moved to
+`failed` without another send.
 Future `scheduled_at` rows remain untouched. If pending email health does not
 drain after the 15-minute notification cron, group rows by `status` and
 `retry_count`, then inspect due time and lease expiry without selecting the
@@ -109,9 +117,10 @@ Start with `patient_analysis_state`, then follow `refresh_id` and
 `refresh_item_id` to the parent, dependency graph, canonical `llm_jobs` row,
 artifact provenance, payment, and admission reservation. Do not infer an owner
 from a Worker name or encoded ID. The revision-aware reconciler runs every
-minute with bounded batches. A terminal canonical job with a nonterminal item is repaired when its batch is
-processed; the cadence is not a one-minute completion guarantee. Inspect the
-active backlog, scan progress and invocation outcomes before escalating.
+minute with bounded batches. A terminal canonical job with a nonterminal item is
+repaired when its batch is processed; the cadence is not a one-minute completion
+guarantee. Inspect the active backlog, scan progress and invocation outcomes
+before escalating.
 
 Capacity is the sum of unexpired active leases by Worker across all release
 sets. An expired row still marked `active` is a sweeper lag, not live capacity.
@@ -119,16 +128,76 @@ Use the query and limits in [Deployment](deployment.md#case-refresh-release-prep
 Automatic release/document refresh payments must be `free_upgrade` with zero
 credits. Deep Search and professional reports are not automatically rerun.
 
-`planned` means durable work is waiting for admission and has no canonical job
-or queue message yet; it is not synonymous with `queued`. The reconciler scans
-up to 50 refreshes per invocation and rotates active parents by scheduling
-timestamp. A parent timestamp that never advances across enough scans to cover
-the active backlog is a scheduler-fairness failure.
+`planned` means an item is waiting for admission; it is not synonymous with
+`queued`. A recovered item can retain a canonical job created before interrupted
+linkage, so inspect its execution generation before creating or replaying work.
+The reconciler scans up to 50 refreshes per invocation and rotates active parents
+by scheduling timestamp. A parent timestamp that never advances across enough
+scans to cover the active backlog is a scheduler-fairness failure.
+
+Before diagnosing a planned item as capacity-blocked, compare the parent's
+`planning_revision` and `initialized_revision`. Admission requires equality
+and initialized item state. A gap means the stored plan is still being rebuilt,
+not that its families have all been accepted for execution. Inspect
+`planning_command_missing` and `planning_resume_failed` under
+[planning recovery](case-refresh-planning-recovery.md); never set revision
+columns by hand. Family extensions preserve existing billing intent and add
+their complete dependency closure before new admission.
 
 Release activation and rollback must use Admin Operations. Never repair
 `release_activations`, currentness, or release status with direct D1 writes.
 See [Case Refresh](../architecture/case-refresh.md) and the
-[production cutover receipt](../validation/production-case-refresh-cutover-2026-09-05.md).
+[original activation receipt](../validation/production-case-refresh-cutover-2026-09-05.md).
+The October deployment preserved that clinical activation pointer; deployed
+Worker versions are recorded separately in its release receipt.
+
+### Dirty Patient Snapshot recovery
+
+Governed mutations mark `patient_snapshot_heads.dirty` and increment its
+revision in D1. Dirty-aware reads rebuild immediately. Case Refresh's minute
+reconciler retries at most 50 dirty heads per pass, rotating by
+`refresh_attempted_at`; failures retain the dirty bit. It runs after earlier
+resolution, planning and terminal-projection work, so an earlier failure can
+prevent a pass from reaching snapshot repair.
+
+Use aggregate-only checks first, with the target selection from
+[database operations](database.md#read-only-verification):
+
+```sql
+SELECT COUNT(*) AS total_heads,
+       SUM(CASE WHEN dirty = 1 THEN 1 ELSE 0 END) AS dirty_heads,
+       SUM(CASE WHEN dirty = 1 AND refresh_attempted_at IS NULL
+                THEN 1 ELSE 0 END) AS dirty_never_attempted,
+       MAX(refresh_attempted_at) AS latest_attempt_utc_epoch
+FROM patient_snapshot_heads;
+
+SELECT strftime('%Y-%m-%dT%H:%M:00Z', refresh_attempted_at, 'unixepoch')
+         AS attempt_utc_minute, COUNT(*) AS heads
+FROM patient_snapshot_heads
+WHERE refresh_attempted_at IS NOT NULL
+GROUP BY attempt_utc_minute
+ORDER BY attempt_utc_minute DESC
+LIMIT 5;
+```
+
+If attempts do not advance, check the deployed Case Refresh version, schedule
+and exceptions before the dirty scan. If attempts advance but heads remain
+dirty, investigate rebuild failures or continuing mutations with authorized
+record-level diagnostics. Empty context can publish a null head and clear dirty
+state through the same revision comparison; never force-clear dirty manually.
+
+Document cron's `repairPendingPatientSnapshots` handles completed document jobs
+marked `snapshot_refresh_pending`: it settles payment, rebuilds their snapshot
+and emits the event before clearing that job marker. It does not scan all dirty
+heads or write the dirty reconciler's attempt timestamp. A successful document
+cron therefore does not establish Case Refresh reconciliation health.
+
+Observe enough bounded passes to cover the backlog. A tail window without events
+is inconclusive; use invocation metadata and durable aggregate progress together.
+The [October deployment evidence](../validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+records 72 production heads clearing in passes of 50 and 22 despite inconclusive
+Case Refresh tail windows. Clean heads establish rebuild progress, not historical
+clinical correctness.
 
 ### Retry failed Case Refresh executions
 
@@ -161,6 +230,14 @@ family table, its Patient Snapshot reference, report manifest/language, and PDF
 key. A pending or failed row belongs in the family card but not completed
 history. Missing snapshot provenance displays unavailable, and a snapshot
 other than the newest patient snapshot displays stale.
+
+For guideline analysis and second opinion, input identity is a cache lookup,
+not a unique report identity after 0092. Each execution owns its report artifact;
+retries of that execution recover the same ID, while replacement executions
+retain previous rows and PDFs. Check `result_ref`/`result_id` and the selected
+artifact's PDF key. Do not choose a newer matching-input row to repair an older
+job, PDF link or second-opinion prerequisite. Case Refresh validates that exact
+prerequisite's patient, snapshot, release/policy, language, model and contract.
 
 For aggregate caregiver Reports, first verify the relationship and
 `clinical-report.read`; unauthorized patients are removed before the read
@@ -472,7 +549,8 @@ authentication, quota and other provider errors retain the normal queue retry
 policy. Successful halves can be reused from cache on a later attempt. No
 partial batch is published as complete.
 
-The batch failure log includes safe provider diagnostics, batch size and a `failureCode`:
+The batch failure log includes safe provider diagnostics, batch size and a
+`failureCode`:
 `assessment_invalid_json`, `assessment_missing_trials`, or
 `assessment_model_failed`. Raw provider errors remain redacted. The code identifies
 the failing boundary; `assessment_model_failed` alone does not establish whether
@@ -617,6 +695,9 @@ local evidence and the remaining environment checks.
   repeat after an enqueue/acknowledgement interruption; provider submission uses
   the stable batch idempotency key. Terminal-parent replay repairs its children.
   Terminal state and an idempotent dead letter precede queue acknowledgement.
+  When batch creation was interrupted, retry the same batch: its already-owned
+  pending members are selected before fresh eligible rewards inside the 200-row
+  bound. Starting a different batch can strand that durable membership.
 - Export execution uses a 15-minute lease and at most five execution attempts.
   Transient failures remain queued with a retry delay; scheduled recovery reclaims
   expired leases. Export, audit, and reward identities derive from the job, and

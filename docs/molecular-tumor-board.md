@@ -4,6 +4,9 @@ The Molecular Tumor Board (MTB) workflow creates an unverified, source-bound
 clinical decision-support report from governed pathology and genomics evidence.
 It supports clinician review and patient/caregiver discussion; it is not a
 diagnosis, treatment directive, or substitute for qualified clinical judgment.
+The shared [clinical analysis contracts](architecture/clinical-analysis-contracts.md)
+define evidence budgets, typed research inputs, citation validation, and the
+limits of the internal grounding status.
 
 ## Access and route model
 
@@ -27,29 +30,52 @@ The principal implementation surfaces are:
 - `workers/molecular-tumor-board/` for queued generation, validation,
   persistence, and terminal settlement.
 
-## Source discovery
+## Source discovery and captured inputs
 
-`getTumorBoardSources` considers at most 80 ready documents ordered newest
-first. For each document it selects the latest non-empty insight revision. An
-insight can use inline legacy text or R2-backed Markdown/extracted-text keys.
+Unpinned `getTumorBoardSources` discovery considers at most 80 ready documents
+ordered newest first. For each document it selects the latest non-empty insight
+revision. An insight can use inline legacy text or R2-backed
+Markdown/extracted-text keys.
+
+Snapshot-based requests, including Case Refresh and Run All, resolve the
+patient-scoped snapshot ID and supplied hash, then use its recorded
+`sourceInsights`. They do not select newer live insights. The first source
+revision for a document is its accepted narrative; later references retained
+for individual historical facts cannot replace it. A missing or mismatched
+snapshot, missing source manifest, or unavailable required source stops
+generation. An empty source manifest produces no available source roles.
 
 Source classification uses document metadata first and report content second.
 It prefers distinct metadata-labelled pathology and genomics documents, but a
 single combined report can satisfy both roles when its evidence supports both.
 Missing or blank insight text is not treated as a source.
 
-Before dispatch, the producer writes the selected text and insight identities to
-an immutable R2 source package. Its digest and evidence-contract identity are
-part of the task input. Every attempt loads and verifies that package; it never
-substitutes a later insight. A missing package or digest mismatch fails with a
-source-unavailable error and requires a new request. Cached external research
-is bound to the source package, extraction, language, and prompt version.
+Before dispatch, the producer writes the selected text, document/insight/job
+identities, patient identity, and optional snapshot identity to an immutable R2
+source package. The evidence input hash includes full selected text, source
+identity, model, language, prompt/schema versions, and the
+`immutable-source-provider-grounding-v2` contract salt. The package reference
+contains its SHA-256 digest and input hash.
+
+Every attempt checks the package namespace, digest, patient, report input hash,
+source roles, nonempty text, and insight/job identities. The report's input hash
+is the evidence identity; task idempotency and generation keys may additionally
+identify a Case Refresh execution or retry. They are not interchangeable.
+There is no live-source fallback after dispatch. Missing or identity/digest-
+mismatched source packages fail closed with `MTB_SOURCE_UNAVAILABLE` or
+`MTB_SOURCE_DIGEST_MISMATCH`. Cached external research is reusable only for the
+same package digest, extraction, language, and prompt version.
 
 Each insight can require two R2 reads. Source resolution therefore processes
 three documents at a time, bounding the loader to at most six simultaneous R2
 reads. Do not replace this with an unbounded `Promise.all`; managed patients can
 have dozens of ready documents and the Worker request has a finite concurrent
 connection budget.
+
+Sources: [source selection](../app/lib/services/molecular-tumor-board.server.ts),
+[snapshot resolution and package creation](../app/lib/services/molecular-tumor-board-source-package.server.ts),
+[Worker verification](../workers/molecular-tumor-board/sources.ts), and
+[snapshot provenance](architecture/clinical-evidence.md).
 
 ## Start, payment, and durable state
 
@@ -71,8 +97,9 @@ identities, attempts, and leases remain authoritative.
 
 ## Retry identities
 
-Active work is idempotent. A duplicate start reuses the active task instead of
-creating another payment or queue message.
+Active work is idempotent. A duplicate start reuses the active task and its
+payment reservation. Queue messages can be delivered again; canonical job
+ownership prevents duplicate publication or settlement.
 
 A failed legacy task is retried in place only while its canonical `llm_jobs`
 row remains claimable. A terminal canonical job is immutable. User retry then
@@ -83,22 +110,44 @@ queue message, and terminal outcome.
 
 ## Report versions and validation
 
-The application and MTB Worker resolve prompt/schema versions from the checked-in
-release flags. Production currently uses analysis-report schema 2 without the
-grounded-evidence path. Prompt 6/schema 2 is the accepted transitional MTB
-contract; prompt 7/schema 2 is the grounded contract. Both publication paths
-now render deterministically. When external grounding is disabled or fails,
-the report is explicitly partial and record-only, with no external citations.
-External claims and references require provider evidence spans; model-authored
-bibliographies are never a publication source. Word or reference quotas do not
-force unsupported material into partial reports. The evidence-contract salt
-prevents new requests from reusing pre-remediation cached generation identities.
+The application and MTB Worker resolve prompt/schema versions from their
+checked-in release flags. Base production configuration uses schema 2 with
+`GROUNDED_EVIDENCE_V1_MTB=false`; staging and preview consumer overrides enable
+grounding. Prompt 6/schema 2 is the accepted transitional MTB contract;
+prompt 7/schema 2 is the grounded contract. The Worker requires both the true
+flag and the grounded prompt version to perform external research.
+
+Both publication paths render deterministically from structured extraction and
+validated external claims. Grounding-disabled output is explicitly partial and
+record-only, with no external citations. A recognized `GroundedEvidenceError`
+also produces partial output and clears external claims; unexpected errors
+propagate to job failure handling. External claims and references require
+provider evidence spans; model-authored bibliographies are never a publication
+source. Word or reference quotas do not force unsupported material into partial
+reports. The evidence-contract salt prevents new requests from reusing
+pre-remediation cached generation identities.
+
+`groundingStatus: verified` means the provider evidence checks passed. It does
+not mean that a clinician verified the extracted facts, source quality, or
+clinical conclusions. Both verified and partial output remain unverified
+clinical discussion drafts.
 
 Completed schema-2 reports must carry a valid `AnalysisReportManifestV2`.
 Completed legacy or unsupported artifacts remain fail-closed in the shared
-versioned workspace. Queued and processing tasks do not have a completed
-manifest yet, so the workspace renders the pending viewer directly until the
-report reaches a terminal state.
+versioned workspace. PDF rendering and distribution also require stored
+`groundingStatus` to be `verified` or `partial`. Historical artifacts without
+that status retain their identity and unavailable state; a version-compatible
+manifest alone does not make them distributable. Queued and processing tasks do
+not have a completed manifest yet, so the workspace renders the pending viewer
+directly until the report reaches a terminal state.
+
+Sources: [generation](../workers/molecular-tumor-board/index.ts),
+[version resolution](../app/lib/analysis-report/versioning.ts),
+[grounding gate](../app/lib/analysis-report/grounding-status.ts), and
+[Report PDF operations](operations/report-pdf.md). The
+[October release record](validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+records deployment checks and their limits. Flags, health responses, and test
+passes are not live clinical-validation evidence.
 
 ## UI and polling
 
@@ -148,6 +197,7 @@ Minimum focused verification for MTB changes includes:
 
 ```bash
 pnpm exec vitest run tests/molecular-tumor-board.server.test.ts
+pnpm exec vitest run tests/clinical-audit-sources.test.ts
 pnpm exec vitest run tests/molecular-tumor-board-generation-card.test.tsx
 pnpm exec vitest run tests/analysis-report-workspace.test.tsx
 pnpm exec vitest run tests/analysis-report-route-defaults.test.ts
@@ -156,8 +206,9 @@ pnpm build
 ```
 
 Source-loading tests must cover more artifact-backed documents than the
-six-connection boundary. Retry tests must preserve terminal history and assert
-that a replacement task, report generation key, canonical job, and queue
+six-connection boundary, exact snapshot revisions, retained historical sources,
+and package identity/digest mismatches. Retry tests must preserve terminal
+history and assert that a replacement task, report generation key, canonical job, and queue
 message are created. UI tests must cover pending-manifest rendering, accessible
 status feedback, managed-route wiring, responsive layout, and completed-report
 actions.

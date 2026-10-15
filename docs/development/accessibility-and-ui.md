@@ -18,6 +18,12 @@ rather than solving accessibility route by route.
   `app/lib/patient-workspace-presentation.ts`; add new segments there before
   wiring route-specific labels.
 
+Caregiver guideline content and exact historical report pages use an `h2`
+under the patient shell. The standalone patient artifact page owns its `h1`.
+The shared artifact component demotes Markdown `h1`/`h2` to `h3`, so source
+report headings cannot introduce another page heading. Keep this distinction
+when reusing report content in an embedded workspace.
+
 Authenticated pathname navigation commits the new route content immediately;
 the transition wrapper never holds the old child tree while a timer expires.
 After a pathname change, the shell focuses `#app-main-content` without
@@ -83,10 +89,45 @@ processing, on both desktop and mobile. Existing dates remain visible.
 After processing ends, a missing date uses the usual “Set date” control when
 metadata editing is permitted.
 
+Report safety notices, PDF action/status labels, and clinical interpretation
+labels come from the locale dictionaries. Map internal enums to those labels;
+do not expose identifiers such as `not_assessed` as patient-facing copy. The
+familial-pattern state “Not assessed” uses a neutral outline badge and does
+not imply low risk or add an assessed-risk counseling recommendation.
+
+Source language and interface language are separate. The exact-artifact page
+shows the report reference and Effective Language, applies `lang` to its body,
+and uses RTL for Arabic source content. Browser navigation or a PDF retry must
+not silently translate or replace that immutable report. Display an explicit
+unavailable/upgrade state when its distribution contract blocks access.
+
+The current direct Trial Candidate Assessment PDF has English clinical labels;
+non-English requests receive an explicit English fallback notice with the
+requested/effective language and reason, while exact protocol text retains its
+source language. This is an export limitation, not permission to ship
+unlocalized application controls. See
+[trial export policy](../operations/report-pdf.md#export-policy-and-evidence-gates).
+
 Do not make unsupported high-accuracy, generalized-availability, eligibility,
 diagnosis, or treatment claims. Feature and pricing surfaces show role and
 prerequisite badges when a capability is not patient-direct or universally
 available.
+
+## Report exports
+
+The shared PDF renderer takes mandatory clinician-review and language notices
+as presentation fields, so a Markdown change cannot remove them. Evidence
+links keep both safe HTTPS annotations and printable destinations. Measured
+text tables repeat headers and split long body cells across pages. Mixed-script
+text uses embedded fonts, shaping, bidirectional ordering, and per-run fallback;
+a locale label alone is insufficient to choose the needed fonts.
+
+These mechanisms preserve readable exported evidence but do not establish
+PDF/UA certification or arbitrary Unicode/layout support. Missing glyphs and
+font failures must stop publication. Verify extracted text, rendered pages,
+links, notices, and long-table continuation for the affected scripts. Follow
+[Report PDFs](../operations/report-pdf.md) for full font assets, runtime checks,
+and unsupported table structures.
 
 ## Performance
 
@@ -118,3 +159,7 @@ axe at 375, 768, 1024, and 1440 pixels. Assert the landmark and heading
 contracts, skip navigation, labels, keyboard completion, dialog focus return,
 touch targets, light/dark contrast, reduced motion, and Arabic RTL overflow.
 See [Testing and quality](testing-and-quality.md) for commands and CI behavior.
+Report changes also require real generated PDF inspection where layout is
+affected. Component tests should retain the caregiver heading hierarchy,
+localized safety and uncertainty labels, and the distinction between
+historical report content and active execution state.

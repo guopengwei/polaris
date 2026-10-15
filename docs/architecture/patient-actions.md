@@ -107,6 +107,15 @@ entries and requires acknowledgement of changed source evidence before applying
 a decision. Save for later retains entries even when the source has changed.
 An unchanged confirmed condition keeps its snapshot and creates no execution.
 
+The extracted-Markdown edit path also allocates a separate source job and text
+artifacts. A failed or incomplete extraction leaves the correction in manual
+review and excludes its evidence; it does not publish readiness or continue
+using a condition selection from the superseded source. Metadata-only document
+date changes preserve individual lab and timeline dates. Source removal archives
+the record while keeping historical references. See
+[Clinical evidence and Patient Snapshots](clinical-evidence.md) for these
+publication boundaries and durable snapshot recovery.
+
 Historical Deep Search regeneration retains the existing query and round count,
 uses current records and links the zero-credit replacement to the immutable
 command. Case Refresh has the existing Deep Search queue producer for durable

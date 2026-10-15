@@ -97,7 +97,9 @@ as its sole execution state. `polaris-case-refresh` owns planning, weighted
 admission, dependency progression, artifact provenance, Clinical Review Tasks,
 and the `patient_analysis_state` projection. The runtime switches through one
 durable release activation pointer after history backfill; persisted v1/v2 work
-continues through compatibility adapters during the seven-day soak.
+continues through retained compatibility adapters. The original cutover's
+seven-day soak is a historical release requirement, not evidence that the soak
+is still running or that compatibility code has been removed.
 Weighted admission is global per Worker across active and compatibility release
 cohorts; release identity never creates an additional capacity allowance.
 
@@ -109,16 +111,29 @@ auditable.
 
 ## Clinical context and report lineage
 
-Document extraction creates versioned insight records and can refresh a
-Patient Snapshot. Analysis workers load a snapshot or explicit source
-selection, write a report, and record the insight inputs used by the run.
+Document extraction publishes source revisions under guarded ownership.
+Corrections remain excluded until validated or explicitly confirmed; removing
+a document archives its current evidence while retaining historical sources.
+Clinical mutations atomically mark the patient head dirty. The shared reader
+and bounded Case Refresh reconciliation rebuild context and publish only
+against the revision they read. Canonical snapshot identity is shared across
+localized views, and withdrawing the last fact publishes an empty context.
+See [Clinical evidence and Patient Snapshots](clinical-evidence.md).
+
+Analysis workers consume a pinned snapshot or explicit immutable source package,
+write an execution-owned report, and record the insight inputs used by the run.
 `contextHash` identifies reusable snapshot context; it is not a substitute for
-the exact `analysis_lineage` rows required for provenance and impact analysis.
+the exact source manifest or `analysis_lineage` rows required for provenance
+and impact analysis. Guideline and Second Opinion cache lookups can find prior
+results, but a new execution does not overwrite a completed report. Second
+Opinion uses its exact completed Guideline Analysis dependency.
 
 Guideline, second-opinion, trial, Deep Search, and Molecular Tumor Board paths
 can reuse eligible fresh context, but each report family owns its result and
 quality rules. Manual insight edits use exact insight lineage to identify
 potentially impacted analyses.
+Evidence budgets, claim/source validation, unknown values and incomplete-output
+handling are specified in [Clinical analysis contracts](clinical-analysis-contracts.md).
 
 The Reports index is discovery and status presentation, not another report
 engine. Pending and failed rows remain family status; only completed rows enter
@@ -170,8 +185,8 @@ failed, or dependency unavailable. A valid empty recommendation skips only
 guideline-dependent analyses with `prerequisite_not_applicable`; Trials and
 Molecular Tumor Board continue from the pinned Patient Snapshot. The parent
 completes when all runnable analyses complete and all remaining skips are
-expected. Legacy v1 retains the historical `no_recommendations` failure while
-the canary is in progress. A rejected duplicate start returns
+expected. Legacy v1 retains the historical `no_recommendations` failure for
+compatibility work. A rejected duplicate start on that legacy path returns
 `active_run_exists` without creating a second durable run.
 
 ## Security model

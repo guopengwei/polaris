@@ -4,6 +4,12 @@ Status: active for authenticated, patient-scoped audiences under explicit
 product-owner authorization. This is not an eligibility determination or a
 claim of independent clinical validation.
 
+The [clinical evidence and snapshot contract](architecture/clinical-evidence.md)
+describes source acceptance and omission metadata before assessment. The
+[clinical analysis contracts](architecture/clinical-analysis-contracts.md)
+describe shared LLM evidence boundaries; this module additionally validates its
+own versioned patient/registry package and criterion references.
+
 ## Queue-backed current generation
 
 Current-assessment HTTP requests only admit work. With
@@ -90,12 +96,14 @@ marker is written only after all criterion events are present and
 digest-verified. Confirmed findings can affect only a later reassessment whose
 registry and Patient Snapshot digests still match.
 
-Patient and non-clinical responses contain candidate study intent, sponsor,
-intervention, locations, assessment coverage, supported count,
-possible-exclusion count, and questions count. They do not serialize protocol
-criteria, patient evidence, provenance, model factors, ordering factors,
-Review Tier, or scores. Oncology clinicians and administrators receive the
-complete clinical presentation through the centralized permission resolver.
+The centralized presentation permission resolver currently enables clinical
+evidence for every authorized patient-scoped audience. Patient, caregiver, and
+clinician views can therefore show exact criteria, patient evidence, provenance,
+and the contract's clinical explanation. Review actions and discovery audit
+access have separate permissions. The presentation layer still supports an
+explicitly restricted projection; its v4 summary mode contains study intent,
+sponsor, interventions, locations, and aggregate assessment counts. That
+restricted mode is not the current default for patients.
 
 The Patient Snapshot module collects the selected disease, profile stage,
 cancer biomarkers and mutations, diagnoses, and treatments; applies
@@ -276,6 +284,18 @@ and malformed, omitted, duplicate, hallucinated, inconsistent, unavailable, or
 timed-out output becomes `unknown`. Model output cannot create a Verified
 Conflict or an enrollment conclusion.
 
+Validation checks the exact `registryVersionId#criterionId` reference, the
+permitted use and contradiction state of referenced patient evidence, and the
+required model/prompt provenance. V4 additionally requires rationale and keeps
+automatic findings unconfirmed. Passing these structural checks is not
+clinician confirmation or proof that a model interpretation follows from the
+source. Missing evidence and snapshot omission notices must not become support
+for a criterion; source coverage and assessment coverage remain explicit.
+
+Sources: [criterion validation](../app/lib/trial-candidate-assessment/assessment.ts),
+[bounded eligibility assessment](../app/lib/trial-candidate-assessment/eligibility-assessment.ts),
+and [patient evidence manifest](../app/lib/trial-candidate-assessment/patient-evidence-manifest.server.ts).
+
 Contracts v1-v4 use three categorical tiers:
 
 1. Review first
@@ -325,11 +345,12 @@ native disclosures, keyboard focus, non-color labels, responsive grids,
 wrapping identifiers, and untruncated criteria support assistive technology,
 small screens, zoom, and long clinical content.
 
-Patients and non-clinical support roles receive no scores, ordering factors,
-raw patient/criterion evidence, discovery audit, or review controls. They
-continue to receive descriptions, sponsor, interventions, sites, and travel
-information. Clinician/admin drawers show every governed fact and the
-candidate-specific scope/discovery audit.
+Authorized audiences share clinical conclusions, candidate ordering, and
+governed evidence under the current resolver. They also receive descriptions,
+sponsor, interventions, sites, and travel information. Discovery audit remains
+clinician/admin-only; review controls require their own permission. The raw
+assessment endpoint remains administrator-only. None of these permissions
+creates a public global score or changes the contract's clinical invariants.
 
 Clinician Review Dispositions and evidence-correction proposals appear in a
 separate append-only history so they cannot be mistaken for machine findings.
@@ -339,9 +360,14 @@ formats retain safety language, source coverage, criterion evidence, sites,
 contact freshness, provenance, and human review history.
 
 Patient, managed-patient, and support deep links all call the same read service
-and React component. Clinician-sensitive evidence is an explicit permission;
+and React component. Evidence visibility is an explicit presentation permission;
 it does not alter the clinical invariants. The conformance harness compares
 patient, managed-patient, support, clinician, print, and export projections.
+
+Sources: [permission resolver](../app/lib/trial-candidate-assessment/access.ts),
+[read service](../app/lib/services/trial-candidate-assessment-read.server.ts),
+[presentation](../app/lib/trial-candidate-assessment/presentation.ts), and
+[export route](../app/routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.export.ts).
 
 All outputs are generated from the same package. Output filenames are sanitized
 and responses use private no-store caching, MIME sniffing protection, and a
@@ -370,9 +396,10 @@ The boundary is governed by:
 Allowed states are `disabled`, `shadow`, `limited`, `active`, `suspended`, and
 `rolled-back`. The explicit owner-activation path enables authenticated,
 patient-scoped presentation and exports for patients and their authorized care
-audiences. Raw evidence remains administrator-only, sensitive evidence and
-review mutations remain clinician/administrator-only, and generation remains
-clinician/administrator-only. Every surface retains the screening-only notice.
+audiences. The raw assessment endpoint remains administrator-only. Governed
+evidence presentation follows the shared resolver above; review mutations and
+generation retain their separate capability and role checks. Every surface
+retains the screening-only notice.
 
 The independent multi-party release path still fails closed unless attributable
 clinical, governance, legal, and operations approvals, benchmark and
@@ -418,8 +445,9 @@ proved the replacement releasable.
 
 ## Operator procedure
 
-1. Apply migrations through `0052_trial_assessment_three_answers.sql` in the
-   target environment.
+1. Apply the complete current migration chain using
+   [Database operations](operations/database.md). Migrations 0039–0052 describe
+   the assessment contracts above, not the latest application schema.
 2. Keep the checked-in owner-authorized `active` flags aligned across the app
    and trial worker. Authentication and patient scoping remain mandatory.
 3. Freeze and run the benchmark and cross-surface conformance seams.
@@ -434,9 +462,11 @@ proved the replacement releasable.
 
 V5 generation remains staging-only. Do not backfill or rewrite earlier
 packages or enable a staging-contract generation flag in production. Current
-production generation stays on the v1 contract and remains subject to the
+production generation stays on the v1 contract. The owner-activation path is
+product authorization; the independent release path additionally requires the
 persisted release-authorization, benchmark, policy, monitoring, and rollback
-checks described above.
+checks described above. Neither path turns machine output into independently
+validated clinical evidence.
 
 Local tests, builds, benchmarks, and health checks are engineering evidence.
 They are not clinical validation, source admission, human approval,
@@ -447,10 +477,15 @@ operational-readiness proof, or public-launch authorization.
 The direct PDF exporter uses the same governed Markdown discussion projection
 and PDF renderer as queued reports. V5 keeps its three-answer summary and the
 authorized screening reasons, verified conflicts, exact criteria, unknowns,
-interventions, sites, and contacts. Patient-role concealment occurs before
-rendering, including screening reason text. Until clinical translation of the
-canonical packet is released, non-English requests carry an explicit whole-
-artifact English fallback notice with requested/effective language. Exact
+interventions, sites, and contacts. The export route applies the same current
+evidence-visibility permission as other formats before rendering; if a
+restricted projection is used, it also removes screening reason text. Current
+authorized patient audiences receive the shared evidence projection. Until
+clinical translation of the canonical packet is released, non-English requests
+carry an explicit English fallback notice for the whole artifact, including
+the requested and effective language. Exact
 source-language protocol text remains labeled and unchanged. See
 [Report PDF operations](operations/report-pdf.md) for font provisioning,
 immutable presentation derivatives, and validation.
+
+Source: [direct PDF exporter](../app/lib/services/trial-candidate-assessment-pdf.server.tsx).

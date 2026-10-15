@@ -17,6 +17,8 @@ migration note, or old design document as current behavior.
 | Understand Reports and caregiver Queue read models | [Report and Queue read models](architecture/report-and-queue-read-models.md) |
 | Find a Worker, queue, schedule, or binding | [Worker topology](architecture/workers.md) |
 | Understand persistence and consistency | [Data and storage](architecture/data-and-storage.md) |
+| Understand accepted sources, corrections and Patient Snapshot identity | [Clinical evidence and Patient Snapshots](architecture/clinical-evidence.md) |
+| Understand LLM evidence, completeness and publication rules | [Clinical analysis contracts](architecture/clinical-analysis-contracts.md) |
 | Understand international clinical-date parsing and review boundaries | [Clinical date handling](reference/clinical-date-handling.md) |
 | Review the trial matching performance rollout | [Trial performance release](validation/trial-matching-performance-2026-10-12.md) |
 | Review the international clinical-date production deployment | [International clinical dates release](validation/international-clinical-date-production-release-2026-10-09.md) |
@@ -42,6 +44,8 @@ migration note, or old design document as current behavior.
 | Deploy staging or production | [Deployment](operations/deployment.md) |
 | Change or operate D1 | [Database operations](operations/database.md) |
 | Recover jobs or operate queues | [Runtime operations](operations/runtime.md) |
+| Recover interrupted Case Refresh planning | [Case Refresh planning recovery](operations/case-refresh-planning-recovery.md) |
+| Coordinate clinical pipeline migrations or inventory retained artifacts | [Clinical pipeline rollout and historical inventory](operations/clinical-pipeline-audit-rollout.md) |
 | Provision report fonts and regenerate PDF presentations | [Report PDFs](operations/report-pdf.md) |
 | Recover October 14 review inconsistencies and audit retained professional artifacts | [Review recovery procedures](operations/codebase-review-recovery.md) |
 | Review October 12 production deployment | [Code review production release](validation/code-review-production-release-2026-10-12.md) |
@@ -102,6 +106,7 @@ configuration. When sources disagree, use this order and correct the docs:
 | Variables and secret inventory | `config/env.manifest.json` |
 | Secret-to-Worker mapping | `scripts/env/push-secrets.mjs` |
 | Runtime behavior | implementation under `app/` and `workers/` |
+| PDF font assets | `config/pdf-fonts.json`, `scripts/pdf/prepare-fonts.mjs`, then the environment's R2 objects |
 | Domain terms | `CONTEXT.md` |
 
 ## Keeping docs current

@@ -127,6 +127,38 @@ in defaults may change independently for general generation, report stages,
 grounding, and Gemini Live. Do not expose internal model identifiers as product
 provenance unless the relevant artifact contract requires it.
 
+## Clinical generation and PDF assets
+
+Report schema and external-grounding switches are independent. The checked-in
+Guideline, Second Opinion, Deep Search and Molecular Tumor Board Worker
+configurations enable their respective `ANALYSIS_REPORT_V2_*` contracts in
+production and staging.
+`GROUNDED_EVIDENCE_V1_DEEP_SEARCH`, `GROUNDED_EVIDENCE_V1_SECOND_OPINION` and
+`GROUNDED_EVIDENCE_V1_MTB` remain `"false"` in production and `"true"` in
+staging/development. Deploying the audit fixes did
+not promote those grounding flags or activate a new clinical release set. See
+[Clinical analysis contracts](../architecture/clinical-analysis-contracts.md)
+for the paths selected by those flags and their publication checks.
+
+Durable planning and snapshot invalidation rely on migrations 0090–0092 and
+existing D1/queue bindings; they do not add an environment secret. Migration
+0092 removes the old GA/SO input uniqueness constraints, so its writer cutover
+and rollback requirements belong to the
+[deployment procedure](../operations/clinical-pipeline-audit-rollout.md), not
+to a feature-flag toggle.
+
+`config/pdf-fonts.json` is a separate pinned asset manifest containing the six
+full font filenames, immutable upstream URLs and SHA-256 hashes. The PDF Worker
+and direct trial exporter load those assets through their environment's `R2`
+binding at `system/fonts/<filename>`. No new font secret or runtime variable is
+required. Provision each environment explicitly and verify checksums; uploading
+test subsets or relying on static browser fonts does not satisfy this contract.
+See [Report PDFs](../operations/report-pdf.md).
+
+These values describe checked-in configuration. Immutable deployment versions,
+binding inventories and font read-back evidence are in the
+[October 14 release record](../validation/clinical-pipeline-audit-production-release-2026-10-14.md).
+
 ## Adding or rotating a secret
 
 1. Add or update the secret declaration in `config/env.manifest.json`.

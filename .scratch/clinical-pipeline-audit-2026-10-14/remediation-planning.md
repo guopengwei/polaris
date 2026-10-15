@@ -1,5 +1,9 @@
 # Planning and prerequisite remediation
 
+Historical implementation evidence recorded before deployment. For the final
+status and later runtime fixes, see the [resolution ledger](RESOLUTION.md) and
+[staging/production release record](../../docs/validation/clinical-pipeline-audit-production-release-2026-10-14.md).
+
 Implemented ORCH-01, ORCH-02 and ORCH-03 in this checkout. No deployment or
 production recovery was performed.
 

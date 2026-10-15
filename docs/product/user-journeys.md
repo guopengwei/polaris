@@ -47,17 +47,48 @@ filtered, paginated history with Effective Language, Patient Snapshot
 freshness, and PDF availability.
 
 When a Patient Snapshot or release contract changes, an existing artifact
-remains readable with a stale warning, reason, generated date, provenance, and
+remains retained and, when its distribution checks pass, readable with a stale
+warning, reason, generated date, provenance, and
 replacement or Clinical Review progress. Previously available standard
 families refresh at zero credits. Deep Search and professional reports expose
 an explicit replacement action instead of rerunning automatically.
+
+Selecting an entry in report history opens that specific artifact, including
+its captured sources and language. Family cards continue to show the latest
+family state. A pending or failed replacement does not erase the last completed
+report. PDF download and retry remain attached to the selected report rather
+than switching to a newer family result.
 
 Patients retain report access allowed by the relevant clinical policy but do
 not directly initiate caregiver-only Second Opinion, Deep Search, or Molecular
 Tumor Board work. The Explore entry explains the restriction and points to care
 guidance and caregiver invitation. Existing artifacts remain readable through
-`clinical-report.read`; advanced-workflow mutations are server-denied before
+`clinical-report.read` and artifact-specific compatibility/evidence checks;
+advanced-workflow mutations are server-denied before
 work can be scheduled or charged.
+
+## Correct or remove a source record
+
+Patients, proxy owners and authorized managing caregivers can correct records
+through their patient workspace. A View relationship does not permit these
+actions.
+
+- Editing a document date updates its metadata and provenance. Existing lab
+  and timeline dates remain unchanged; use the corresponding fact or guided
+  clinical-date review when those dates need correction.
+- Correcting extracted text preserves the original extraction. The correction
+  is excluded from current evidence until structured extraction succeeds or an
+  authorized person confirms the facts. If extraction fails, the record stays
+  in manual review; the saved text is not presented as a ready clinical source.
+- Removing a document archives it from the active case. Its source files and
+  historical report references are retained. This action does not perform
+  physical account erasure.
+
+Accepted changes rebuild the Patient Snapshot and update Analysis Currentness.
+If the immediate rebuild is interrupted, durable recovery retries it. Removing
+the last accepted clinical fact produces an explicit empty context instead of
+leaving the withdrawn facts current. Changing the display language alone does
+not change the clinical snapshot.
 
 ## View caregiver
 
@@ -104,6 +135,13 @@ professional-workflow flag enabled, Professional Tools can produce:
 
 - patient-education reports; and
 - source-bound HIS/EMR drafts that require clinician review.
+
+Patient education presents validated excerpts from the captured record as a
+partial discussion aid. It requires clinician review and does not supply an
+invented medication schedule, care plan, appointment or contact. Incomplete
+provider output is not published or exported as a completed education report.
+Professional Tools shows replacement execution separately from the previously
+published artifact and preserves the artifact's captured sources.
 
 The same Professional Tools module is used in granted-patient and
 proxy-managed workspaces. The clinician is the billing owner for work they

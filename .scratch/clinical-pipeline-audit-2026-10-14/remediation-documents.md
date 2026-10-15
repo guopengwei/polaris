@@ -1,5 +1,9 @@
 # Document, snapshot, and immutable publication remediation
 
+Historical implementation evidence recorded before deployment. For the final
+status and later runtime fixes, see the [resolution ledger](RESOLUTION.md) and
+[staging/production release record](../../docs/validation/clinical-pipeline-audit-production-release-2026-10-14.md).
+
 The original diagnostic fixtures remain as audit evidence. Their behavioral
 assertions were inverted into production regressions; no real patient data or
 provider generation was used.

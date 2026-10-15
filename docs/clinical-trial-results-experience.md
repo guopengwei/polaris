@@ -47,6 +47,15 @@ meaning. CSV output protects cells that could be interpreted as spreadsheet
 formulas. Interactive navigation, filters, and disclosure controls are hidden
 from print.
 
+Canonical V5 discussion exports use the authorized shared projection, including
+conflict reasons, criterion detail and unknowns. Their clinical labels currently
+use English; requests for another language receive an explicit whole-artifact
+fallback notice. Source protocol text retains its original wording. The direct
+PDF path shares the shaped, font-backed renderer used by report PDFs. See
+[Trial Candidate Assessment](trial-candidate-assessment.md) and
+[Report PDFs](operations/report-pdf.md) for the source, language and access
+contracts; enabling this viewer does not change those contracts.
+
 ## Verification and rollback
 
 Before a staging release, run:
@@ -77,6 +86,9 @@ stale-snapshot states. Use synthetic staging data only.
 Rollback is presentation-only: set the staging value to `"false"`, build and
 redeploy the main app using the repository deployment runbook, then verify the
 new immutable version and the restored legacy viewer. If application rollback
-is required, redeploy the last known-good immutable main-app version. Do not
+is required, redeploy a known-good immutable main-app version compatible with
+the current schema and Worker interfaces. The 0092 report-generation boundary
+must follow the [deployment rollback rules](operations/deployment.md#failure-and-rollback).
+Do not
 rewrite D1 rows or deploy production. Production activation requires separate
 explicit approval after staging acceptance.

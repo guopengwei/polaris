@@ -5,6 +5,12 @@ scripts so service-bound Workers exist before the main app and all targets use
 the same build. A deployment mutates remote state; always name the intended
 environment in the release record.
 
+The [clinical pipeline audit release](../validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+records the completed October 15 UTC staging/production rollout, migrations
+0090–0092, font verification, final Worker versions and live-check limits. It
+preserved the clinical release activation pointer. Use dated receipts for what
+actually deployed and the procedures below for subsequent releases.
+
 ## Release prerequisites
 
 - authenticated Wrangler access to the intended Cloudflare account;
@@ -45,6 +51,10 @@ secret; that change must follow the reviewed secret-push procedure.
 
 The dry run validates discovery and order but does not build or contact
 Cloudflare. Review its list against [Worker topology](../architecture/workers.md).
+Individual Wrangler `deploy --dry-run` packaging checks also do not prove module
+startup. When changing runtime dependencies, exercise the bundle in workerd and
+verify actual deployment acceptance; the October PDF startup failure passed
+packaging before its runtime import problem was found.
 
 ## Deployment behavior
 
@@ -60,6 +70,9 @@ Cloudflare. Review its list against [Worker topology](../architecture/workers.md
 Each target is retried up to five times. The script stops at the first target
 that still fails, leaving a partial release that must be assessed before
 resuming. It does not roll back already deployed targets.
+It does not pause queues, suspend direct HTTP or cron writers, apply migrations,
+or change the clinical release activation pointer. Arrange any required schema
+barrier before starting the graph deployment.
 
 The main app is deployed from `build/server/wrangler.json`, not directly from
 the root `wrangler.jsonc`. For a named environment, the script merges the
@@ -102,24 +115,31 @@ pnpm exec wrangler kv namespace create polaris-staging-app-kv
 pnpm exec wrangler r2 bucket create polaris-staging-storage
 
 for queue in \
+  polaris-ai-tasks-dead-letter-staging \
   polaris-ai-tasks-staging \
-  polaris-analysis-orchestration-events-staging \
   polaris-analysis-orchestration-events-dead-letter-staging \
+  polaris-analysis-orchestration-events-staging \
   polaris-campaign-exports-staging \
+  polaris-case-refresh-dead-letter-staging \
+  polaris-case-refresh-staging \
+  polaris-deep-search-tasks-dead-letter-staging \
   polaris-deep-search-tasks-staging \
+  polaris-documents-dead-letter-staging \
   polaris-documents-staging \
-  polaris-guideline-staging \
   polaris-guideline-dead-letter-staging \
-  polaris-molecular-tumor-board-staging \
+  polaris-guideline-staging \
   polaris-molecular-tumor-board-dead-letter-staging \
+  polaris-molecular-tumor-board-staging \
   polaris-notifications-staging \
   polaris-payments-staging \
+  polaris-pro-reports-dead-letter-staging \
   polaris-pro-reports-queue-staging \
+  polaris-report-pdf-dead-letter-staging \
   polaris-report-pdf-staging \
-  polaris-second-opinion-staging \
   polaris-second-opinion-dead-letter-staging \
-  polaris-trial-matching-staging \
-  polaris-trial-matching-dead-letter-staging; do
+  polaris-second-opinion-staging \
+  polaris-trial-matching-dead-letter-staging \
+  polaris-trial-matching-staging; do
   pnpm exec wrangler queues create "$queue"
 done
 ```
@@ -128,6 +148,9 @@ Put the returned D1 and KV IDs in every matching `env.staging` binding. Queue
 and R2 bindings use the checked-in names. The first deployment creates Worker
 services and the staging Analytics Engine dataset used by the configs. Never
 reuse production resource identifiers.
+The list includes producer queues and native DLQs from all current staging
+manifests. Reconcile it with every `env.staging.queues` block when adding a Worker
+or queue; creating only the main application's queue bindings is insufficient.
 
 ### Initialize and deploy staging
 
@@ -147,9 +170,11 @@ docs, issues, and commits. Rerun `pnpm staging:seed-qa-users` after rotating the
 QA password; the operation replaces the test credentials and invalidates their
 sessions.
 
-For an ordinary staging update, apply required migrations before deploying the
-first Worker that depends on them, then run `pnpm deploy:all:staging`. Do not
-reseed unless the release specifically needs the canonical fixtures restored.
+For an ordinary staging update, review pending migrations for compatibility,
+apply compatible migrations before the first Worker that depends on them, then
+run `pnpm deploy:all:staging`. Incompatible changes need the same writer barrier
+as production. Do not reseed unless the release specifically needs the canonical
+fixtures restored.
 
 ## Production
 
@@ -175,6 +200,24 @@ the package command accordingly.
    ```bash
    pnpm deploy:all:production
    ```
+
+### Immutable report generation cutover
+
+Migration 0092 removes the unique input indexes targeted by old GA/SO upserts.
+For environments before that boundary, use the complete
+[clinical pipeline cutover](clinical-pipeline-audit-rollout.md): capture a D1
+bookmark, suspend queue delivery and direct HTTP/scheduled writers, apply
+0090–0092, deploy the matching graph, verify it and resume. Queue pause and zero
+durable job counts do not establish untracked HTTP drain. GA/SO jobs expire ten
+minutes after `queuedAt`, so assess existing job age throughout the pause.
+
+Afterward, verify the nonunique lookup indexes, planning/dirty-head columns,
+foreign-key invariants, active Worker versions, queue delivery, and
+[dirty-head progress](runtime.md#dirty-patient-snapshot-recovery). Migration 0090
+marks existing heads dirty; bounded reconciliation can require multiple passes.
+Provision and read back the pinned [PDF font assets](report-pdf.md) before
+accepting renderer readiness. Deployment does not regenerate historical PDFs
+or adjudicate historical reports.
 
 ### Durable-dispatch releases
 
@@ -221,32 +264,21 @@ schema remain compatible. `deploy:version` and `deploy:promote` expose Wrangler
 version upload/promotion for the main app; they do not version the entire
 multi-Worker graph.
 
-### Run-all v2 canary
+### Legacy run-all v2 compatibility
 
-An initial rollout deploys the guideline and second-opinion Workers before the
-app while the production percentage remains `0`. The checked-in production
-percentage is currently `5`, representing the first monitored canary stage;
-staging is `100`. Verify staging for a positive guideline result, an expected
-empty result, and a provider failure. Then run the read-only production audit:
+These controls describe the retained pre-Case Refresh path, not a new canary
+instruction for the active Case Refresh runtime. Do not change legacy percentages
+as part of an unrelated full-graph deployment. Inspect retained runs with:
 
 ```bash
 pnpm run-all:audit -- --remote
 ```
 
-After review, use `5` for 24 hours, `25` for 24 hours, then `100`. Disable
-`RUN_ALL_ORCHESTRATION_V2` immediately if any duplicate charge occurs, a
-terminal run retains a reservation, more than 1% of runs remain active beyond
-15 minutes, or unexpected failures exceed both 2% and twice the preceding
-seven-day v1 baseline. Preserve v2 rows for forward recovery; do not delete or
-rewrite them during rollback.
-
-For the coordinated analysis remediation release, provision every configured
-production and staging DLQ first, apply migrations 0061 and 0062, then deploy
-all queue consumers (especially trial matcher, professional reports, PDF,
-documents, and analysis workers) before the app/SSR producer. Deploy analytics
-and operations targets last. Roll back by disabling
-`TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1`, retaining the trial consumer until its
-queue drains, and then rolling back code; keep additive migrations and DLQs.
+The original v2 rollout used 0/5/25/100 percent stages, with payment, age and
+failure-rate stop conditions. Any authorized compatibility recovery must preserve
+v2 rows and ledger history. Current standard-family work follows Case Refresh's
+release pointer and admission model. Disabling a legacy producer does not
+cancel durable jobs; keep compatible consumers until those jobs drain.
 
 Monitor `llm_job.terminal_sync_failed`, queue attempts and DLQ depth,
 reserved-payment age, active run-all age, stale documents, PDF failure rate,
@@ -254,11 +286,14 @@ and current-assessment queue-to-publication latency.
 
 ## Case Refresh release preparation and cutover
 
-Run the manually dispatched `Prepare Case Refresh release` workflow. It applies
-only additive target migrations, builds and tests the repository, uploads and
-deploys the exact target Worker versions, creates a signed release manifest,
-and records the release as prepared. Download and retain the manifest artifact
-with the qualification evidence.
+Run the manually dispatched `Prepare Case Refresh release` workflow only after
+reviewing all unapplied target migrations. Its steps are labeled additive, but
+they call the ordinary migration commands and do not enforce compatibility or
+suspend writers. An environment still before 0092 requires the coordinated
+barrier above before those steps may execute. The workflow builds and tests the
+repository, uploads and deploys the exact target Worker versions, creates a
+signed release manifest, and records the release as prepared. Download and retain
+the manifest artifact with the qualification evidence.
 
 The workflow input `target=production` skips every staging step while retaining
 production lint, full tests, build, queue provisioning, migrations, all 19
@@ -304,8 +339,11 @@ Compare the result with `CASE_REFRESH_CAPACITY_GUIDELINE` (10),
 capacity. Any live total above its Worker limit blocks activation and requires
 a compatible forward fix.
 
-The current production release and soak baseline are recorded in
+The original activation and soak baseline are recorded in
 [Production Case Refresh cutover — 2026-09-05](../validation/production-case-refresh-cutover-2026-09-05.md).
+The [October clinical pipeline receipt](../validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+records a later code/schema rollout that preserved that pointer. A newer Worker
+deployment does not itself activate a different clinical release set.
 
 ## Verification
 
@@ -354,6 +392,12 @@ release gate, disabling that exact gate can stop new work without deleting
 durable jobs or artifacts. Database migrations are not automatically rolled
 back; destructive reverse migrations require a separately reviewed recovery
 plan.
+
+After migration 0092, a restored code version must support immutable report
+generations and the nonunique input indexes. Do not deploy an old input-upsert
+writer or recreate input uniqueness after multiple generations exist. A rollback
+of the clinical activation pointer must also leave compatible deployed code and
+the migrated database in place.
 
 The `polaris-analytics` target is the only analytics deployment and
 schedule owner. Its monitor implementations remain separate modules under

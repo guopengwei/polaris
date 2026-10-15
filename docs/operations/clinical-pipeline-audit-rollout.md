@@ -6,11 +6,22 @@ that an environment has received these changes or that historical artifacts are
 clinically correct. No production inventory or repair is part of the local test
 run.
 
+The [completed release receipt](../validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+records staging and production on schema 0092, all 19 final Worker versions,
+resumed queue delivery and zero remaining dirty snapshot heads. It also records
+the unproven legacy HTTP drain and the limits of live validation. The cutover
+below is for environments still before that schema boundary; do not redeploy
+maintenance entrypoints or reapply completed migrations merely to run a
+historical inventory.
+
 ## Release prerequisites
 
 Follow [deployment](deployment.md), [database operations](database.md) and the
 [Case Refresh runtime procedure](runtime.md). Record the target account,
 environment, immutable release identity and UTC cutover time in release evidence.
+Capture migration status, queue settings, deployed versions and a D1 Time Travel
+bookmark first. Prepare the complete matching graph and verify PDF assets before
+starting the bounded writer suspension.
 
 The release includes three ordered migrations, with matching Drizzle snapshots
 and journal entries:
@@ -48,9 +59,9 @@ Use the following sequence, recording each deployment and pause timestamp:
    `wrangler queues pause-delivery`, using the matching target configs. Deploy
    temporary bridge entrypoints to those exact services: non-health fetches
    return `503` with `Retry-After`, scheduled handlers do nothing, and queue
-   handlers call `retryAll()` without writing or acknowledging work. Preserve
-   bindings and record the bridge versions. Pausing retains queued messages
-   subject to retention expiry; it does not cancel executing handlers.
+   handlers call `retryAll({ delaySeconds: 60 })` without writing or acknowledging
+   work. Preserve bindings and record the bridge versions. Pausing retains queued
+   messages subject to retention expiry; it does not cancel executing handlers.
 3. Establish old invocation completion where telemetry permits. HTTP calls
    have [no fixed wall-time drain guarantee](https://developers.cloudflare.com/workers/platform/limits/).
    If telemetry is unavailable, explicitly record that HTTP drain is unproven;
@@ -68,6 +79,45 @@ Use the following sequence, recording each deployment and pause timestamp:
    failures before `wrangler queues resume-delivery` and admission resume.
    Record transient failures and use the authorized recovery workflow.
 
+Use the installed Wrangler with the explicit target. For production:
+
+```sh
+pnpm exec wrangler queues pause-delivery polaris-guideline --config wrangler.guideline.jsonc
+pnpm exec wrangler queues pause-delivery polaris-second-opinion --config wrangler.second-opinion.jsonc
+# After the schema and matching graph are verified:
+pnpm exec wrangler queues resume-delivery polaris-guideline --config wrangler.guideline.jsonc
+pnpm exec wrangler queues resume-delivery polaris-second-opinion --config wrangler.second-opinion.jsonc
+```
+
+For staging, use the `-staging` queue names and append `--env staging` to each
+command. Queue pause retains messages; never substitute purge or consumer
+deletion. A reviewed temporary bridge needs only the following entrypoint,
+deployed at 100% to each exact GA/SO service with its existing configuration and
+bindings. It is a cutover artifact, not the normal application entrypoint:
+
+```js
+export default {
+  fetch(request) {
+    if (new URL(request.url).pathname === "/health") {
+      return Response.json({ status: "maintenance" });
+    }
+    return Response.json({ error: "maintenance", retryable: true }, {
+      status: 503,
+      headers: { "Retry-After": "60", "Cache-Control": "no-store" },
+    });
+  },
+  queue(batch) { batch.retryAll({ delaySeconds: 60 }); },
+  scheduled() {},
+};
+```
+
+Record its version and verify the maintenance response, then restore the
+reviewed workload entrypoints during graph deployment. The deployment script
+does not install this barrier for you. If the graph stops partway through,
+assess the deployed subset and job ages before resuming; use only code compatible
+with the applied schema. Retain the barrier and recovery evidence in the release
+workspace, without clinical logs or secrets.
+
 After 0092, rollback is forward-only at the schema boundary: retain the migrated
 schema and deploy a compatible release or forward repair. Do not restore old
 writers, and do not recreate input uniqueness once duplicate generations exist.
@@ -84,6 +134,11 @@ clear after successful rebuilds, replacement reports retain their predecessors,
 and PDF actions stay on the selected artifact. Verify runtime/version and
 migration evidence before resuming traffic. These checks establish release
 operation, not historical clinical validation.
+Use the [aggregate dirty-head checks](runtime.md#dirty-patient-snapshot-recovery)
+to verify 0090 recovery separately from the document job sweeper. Runtime tail
+observations must be bounded and retain only event time/type, outcome, version
+and exception counts. Do not capture raw request details, logs or exception text;
+a window without events is inconclusive.
 
 ## Read-only inventory
 
@@ -94,6 +149,8 @@ Default execution is local. Its output contains opaque record IDs and fixed
 reason codes, never patient names, emails, dates of clinical events, source
 text, reports, prompts, audit notes or R2 object keys. Treat the record IDs as
 restricted operational references.
+This inventory discovers candidates; it has no clinical review or repair mode.
+It is independent of deployment health checks and the general dirty-head sweep.
 
 Choose one UTC cutoff for a scan and reuse it for every page. The timestamp
 below is an example; use the recorded rollout cutoff. Print the SQL without
@@ -149,8 +206,10 @@ Preserve the original row, artifact identity, source revisions, PDF object and
 recorded uncertainty. In the authorized patient workspace, compare retained
 source evidence with the affected facts, snapshot manifest and report. Use
 Clinical Review Tasks for ambiguous clinical findings; follow the existing
-Admin UI review/recovery workflow rather than writing status or clinical values
-through a script.
+patient-workspace Needs attention or Admin UI review/recovery workflow, according
+to the actor's capabilities, rather than writing status or clinical values
+through a script. Retained artifacts remain subject to current authorization
+and family evidence gates; retention alone does not permit display, PDF or email.
 
 If source inputs can be established, request a new labeled analysis generation
 through the authorized workflow. Record the predecessor and replacement IDs,

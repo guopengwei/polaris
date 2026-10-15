@@ -95,6 +95,17 @@ loader revalidation.
 The date-correction provider-boundary tests cover strict source checks,
 unchanged clinical values, supported-date preservation and correction failure.
 
+## Document metadata edits
+
+Editing the document date updates only the document's date and its provenance.
+It advances the document revision and invalidates context, but does not
+propagate that date to biomarker or timeline rows. Those rows can represent
+different clinical days and retain their own source or confirmation history.
+A metadata edit is therefore distinct from the guided date-only confirmation
+below and from an individual fact correction. See
+[Clinical evidence and Patient Snapshots](../architecture/clinical-evidence.md)
+for source ownership and correction behavior.
+
 ## Date-only confirmation
 
 A missing-date review accepts a valid date and explicit scope confirmation,

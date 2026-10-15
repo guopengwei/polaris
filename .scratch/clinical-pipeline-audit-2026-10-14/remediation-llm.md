@@ -1,5 +1,9 @@
 # LLM audit remediation — 2026-10-14
 
+Historical implementation evidence recorded before deployment. For the final
+status and later runtime fixes, see the [resolution ledger](RESOLUTION.md) and
+[staging/production release record](../../docs/validation/clinical-pipeline-audit-production-release-2026-10-14.md).
+
 Implemented LLM-01 through LLM-10 in the local worktree. No deployment, live
 provider call, or clinical adjudication was performed.
 

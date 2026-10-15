@@ -66,11 +66,10 @@ The locale explicitly requested by a URL, account preference, cookie, header,
 or job. It remains recorded even when that locale cannot currently be served.
 
 **Effective Language**:
-The known locale actually used to render or generate an artifact. Every known
-locale is available without a separate human-approval or release gate. It may
-differ from the Requested Language only when the request is unsupported or a
-runtime dictionary load fails, with an explicit fallback reason and visible
-notice.
+The supported language actually used by a rendered view or artifact, which may
+differ from the Requested Language under an explicit fallback. The fallback
+identifies its reason and preserves the requested language; interface-language
+availability alone does not establish clinical-artifact translation.
 
 **Translated Derivative**:
 A labeled, provenance-bearing translation of an immutable source artifact. It

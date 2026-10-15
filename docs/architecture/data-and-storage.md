@@ -35,9 +35,12 @@ rows, and authorized patient display identity into one serializable result.
 Queue reads accepted caregiver relationships, open attention events, and the
 message/task/document counts needed for global sorting and metrics.
 
-Both services are read-only. Report history never copies report bodies or
-creates a mutable aggregate artifact, and Queue preferences remain browser and
-URL state rather than durable clinical state. See
+These services own no independent write workflow. Report history never copies
+report bodies or creates a mutable aggregate artifact, and Queue preferences
+remain browser and URL state rather than durable clinical state. The Reports
+snapshot fallback can call the shared reader, which may rebuild a dirty head;
+read-model aggregation is not a guarantee that every dependency is side-effect
+free. See
 [Report and Queue read models](report-and-queue-read-models.md).
 
 Caregiver Manage grants include patient-confirmation provenance. Null
@@ -71,7 +74,9 @@ Every workflow must tolerate stopping between statements.
 - Record queue acknowledgement separately from job execution state; a received
   message may confirm acknowledgement if the producer's follow-up write was
   interrupted.
-- Use stable idempotency keys and unique indexes to collapse retries.
+- Use stable execution identities and unique indexes to collapse retries of
+  the same work. Equal clinical inputs do not make separate report generations
+  the same execution.
 - Claim work and advance state with guarded conditional updates.
 - Make terminal writes repeatable.
 - Use a sweeper or bounded repair command when a persisted state can become
@@ -105,6 +110,19 @@ it resolves only three documents concurrently. Each document may read both a
 Markdown and extracted-text object, keeping concurrent R2 reads bounded while
 preserving newest-first source ranking.
 
+Removing a document from a case archives and excludes its current evidence.
+Source files, extraction revisions, annotations, snapshots, and historical
+reports remain retained for authorized historical access. The active document
+list excludes archived sources. This action is not physical erasure; account
+erasure and any graph-aware retention decision use their separate durable
+deletion workflow.
+
+PDFs are presentation derivatives of exact report artifacts. Their versioned
+R2 keys preserve earlier bytes when a presentation is regenerated. Shared Noto
+font objects live under `system/fonts/` in each environment's R2 bucket; they
+are deployed assets, not patient records. The manifest and provisioning steps
+are documented in [Report PDFs](../operations/report-pdf.md).
+
 ## KV
 
 `APP_KV` supports small shared values where relational querying and strong
@@ -118,13 +136,6 @@ production code does not create new KV checkpoints. Missing or corrupt objects
 fail closed and raise an operational alert. The cleanup Worker removes aged R2
 checkpoint objects that are not referenced by D1, covering interrupted and
 concurrent publications without racing active uploads.
-
-Removing a document from a case archives and excludes its current evidence.
-Source files, extraction revisions, annotations, snapshots, and historical
-reports remain readable through their authorized historical references. The
-active document list excludes archived sources. This action is not physical
-erasure; account erasure and any graph-aware retention decision use their
-separate durable deletion workflow.
 
 ## Queues
 
@@ -140,7 +151,7 @@ signals and emits alerts. Logs are for operational identifiers, state,
 duration, attempt counts, and safe error categories—not prompts, report bodies,
 patient names, source excerpts, or raw clinical content.
 
-## Review remediation storage contracts
+## Retention and access provenance
 
 Migrations `0078`–`0085` add recovery and ownership state. Apply them before
 upgrading the app and affected Workers; retain these additive migrations during
@@ -163,41 +174,38 @@ steps still apply. Migration `0084` retires only invitation placeholders without
 credentials, sessions, accepted relationships, managed patients, or clinical
 activity, retaining an inactive principal for audit references.
 
+## Clinical evidence and snapshot publication
+
 `patient_snapshot_heads` distinguishes the current clinical occurrence from
 immutable snapshot content. Publishing uses a revision compare-and-set; a
 publisher that loses the comparison rebuilds its context. Returning from state
 A to B to A points back to A without changing historical snapshot contents.
-Readers use the shared snapshot selection service. Canonical job terminal intent
-is also persisted before owner/payment effects, and a D1 trigger prevents a new
-attempt from taking that intent. Case Refresh artifact promotion requires the
-current item revision, projection ownership, release, and snapshot.
+The shared snapshot reader resolves this head before falling back to retained
+snapshot history.
 
 Migration `0090` makes clinical invalidation durable. Triggers on profile,
 self-report, document, insight, entity, lab, timeline, condition-decision, and
 care-task writes increment the patient's head revision and mark it dirty in
 the same statement. Readers rebuild dirty heads; the Case Refresh scheduled
-handler also processes a bounded batch, rotating failed rows behind unattempted
-ones. Publication clears only the exact revision read before aggregation.
+handler also processes up to 50 dirty heads per pass, rotating failed rows
+behind unattempted ones. Publication clears only the exact revision read before
+aggregation.
 
-Snapshot identity uses canonical English rendering of the accepted facts;
-localized renderings share that identity and do not move the clinical head.
-Source eligibility is evaluated before display budgets. A content-digest manifest
-covers included fact revisions and every eligible source, including sources beyond
-the narrative budget. Safety constraints and flagged labs precede narratives;
-budget omissions are explicit and require abstention where evidence is missing.
-Individual summary, self-report, and timeline fields retain their full text
-until that shared budget is applied.
-Withdrawal of the final fact publishes an explicit empty context.
+Snapshot identity uses canonical English labels and exact source/fact manifests;
+localized views do not move the clinical head. Accepted-source selection occurs
+before narrative limits, and omissions are explicit. Document metadata changes,
+fact confirmation, source correction and archival have separate scopes. The
+complete contract, empty-context behavior, ownership guards and regression map
+are in [Clinical evidence and Patient Snapshots](clinical-evidence.md).
 
-Document metadata date changes do not rewrite individual lab or event dates.
-Fact-level confirmation owns those changes. Structured writes and compensation
-include the document revision, latest source job, and attempt/trace claim in
-each mutation. Markdown correction allocates a new source job and R2 artifacts;
-failed or incomplete extraction remains an excluded draft requiring review,
-with the original extraction retained.
-Record-derived condition selections are eligible only while their exact source
-revision remains ready and current; a failed correction cannot retain the old
-confirmed diagnosis through the selection override.
+## Report generation and execution ownership
+
+Canonical job terminal intent is persisted before owner/payment effects, and a
+D1 trigger prevents a new attempt from taking that intent. Case Refresh artifact
+promotion requires the current item revision, projection ownership, release and
+snapshot. Migration `0091` persists planning commands and revisions so admission
+cannot consume a partially initialized dependency graph; interrupted planning
+resumes from the durable command. See [Case Refresh](case-refresh.md).
 
 Migration `0092` separates report caching from publication: each Guideline
 Analysis and Second Opinion execution owns one immutable result ID. Completed
@@ -208,11 +216,13 @@ versioned presentation derivative so rebuilding does not overwrite earlier bytes
 See [clinical pipeline rollout](../operations/clinical-pipeline-audit-rollout.md)
 for migration, retained-history inventory, and font asset prerequisites.
 
+## Collaboration revisions
+
 Message threads use a database-issued mutation revision for polling. Pagination
 uses `(created_at, id)` cursors, and automatic read marking includes only IDs
 returned to that reader. Read-only caregivers cannot change read state.
 
-## Execution, notification and professional source ownership
+## Professional sources and notification ownership
 
 Migrations `0086`–`0089` extend the review remediation contracts. Legacy generation
 code runs through a database scoped to the canonical job's original attempt and

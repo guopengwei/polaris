@@ -42,15 +42,50 @@ Use the task-oriented documentation before running a remote mutation:
 | `i18n/` | translation generation/review and locale-contract checks |
 | `perf/` | load tests and route budgets |
 | `security/` | repository hygiene checks |
+| `clinical-pipeline-audit-inventory.mjs` | SELECT-only, cursor-paged historical clinical pipeline candidates |
 | top-level audit/backfill scripts | bounded document artifact and provenance maintenance |
 
 Local queue harnesses named `process-*.test.ts` execute through Vitest and are
 exposed as package scripts.
 
-During the Case Refresh compatibility soak, `run-all/` write-capable tools are
-legacy recovery paths only. New Case Refresh cohorts, reviews, exclusions, and
-release changes are operated through fresh-session Admin UI actions. Do not add
-a bearer route or script that bypasses that surface.
+The retained `run-all/` write-capable tools are legacy recovery paths only. New
+Case Refresh cohorts and release changes use fresh-session Admin UI actions;
+patient-scoped reviews and retries use the capability-checked Needs attention
+workflow or its admin adapter. Do not add a bearer route or script that bypasses
+those surfaces. The [clinical pipeline release](../docs/validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+records the completed schema/Worker rollout; it did not activate a new clinical
+release set or perform historical clinical repair.
+
+`deploy-all-workers.mjs` does not apply migrations or suspend writers. An upgrade
+from pre-0092 GA/SO writers needs the
+[coordinated HTTP, cron and queue barrier](../docs/operations/clinical-pipeline-audit-rollout.md)
+before the matching graph deploys. Do not restore old input-upsert writers after
+the immutable-generation schema is active.
+
+## Clinical pipeline historical inventory
+
+This script requires schema 0092 and an explicit UTC cutoff. Print its SQL
+without connecting, then validate against local synthetic data:
+
+```sh
+pnpm exec node scripts/clinical-pipeline-audit-inventory.mjs \
+  --before=2026-10-15T00:00:00Z --limit=25 --print-sql
+pnpm exec node scripts/clinical-pipeline-audit-inventory.mjs \
+  --before=2026-10-15T00:00:00Z --limit=25
+```
+
+The date is an example; use the recorded cutoff for the investigation. Add
+`--remote --env staging` for staging or `--remote` for production after confirming
+the target. Continue with `--after='<nextCursor>'` while preserving cutoff,
+target and optional `--kind=<findingKind>`. The page maximum is 100. Unknown flags,
+including `--write`, are rejected; there is no mutation mode.
+
+Output contains opaque IDs and fixed reason codes, not clinical values or object
+keys. Keep it in the restricted investigation workspace. Candidate counts do not
+establish defects; zero candidates do not certify historical correctness.
+The cutoff limits record creation rather than providing a database snapshot.
+Follow the [review and replacement procedure](../docs/operations/clinical-pipeline-audit-rollout.md#review-and-replacement)
+instead of using inventory output to overwrite, relabel or delete artifacts.
 
 ## Document Insight Artifact Backfill
 
@@ -99,6 +134,10 @@ pnpm run-all:backfill-snapshots -- --remote --write --limit=100 \
   --admin-user-id=<admin-user-id>
 ```
 
+This snapshot-backfill write mode never starts analyses or charges credits. It
+upgrades snapshot schema and condition evidence, records one stable support audit
+entry per source snapshot, and leaves ambiguous conditions for guided review.
+
 Clinical re-resolution and historical rework are dry-run by default:
 
 ```sh
@@ -108,10 +147,6 @@ pnpm run-all:compensate-failed-mtb -- --remote
 
 See `docs/operations/runtime.md` for the ordered write phases, service
 credentials, stop conditions, and verification requirements.
-
-The write mode never starts analyses or charges credits. It upgrades snapshot
-schema and condition evidence only, records one stable support audit entry per
-source snapshot, and leaves ambiguous conditions for caregiver selection.
 
 - A command is local unless its implementation or arguments explicitly select
   `--remote` or a named Wrangler environment.

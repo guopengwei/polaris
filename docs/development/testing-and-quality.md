@@ -44,6 +44,24 @@ broader gate appropriate to the risk.
 | Acute clinical behavior | `pnpm clinical-safety:gate` and feature-specific tests |
 | Deployment or Wrangler binding | deployment-script tests, dry run, and built-config inspection |
 
+The clinical pipeline has additional publication boundaries. Test their failure
+cases through the production services and Workers:
+
+| Boundary | Required cases | Representative suites |
+| --- | --- | --- |
+| Document ownership | superseded attempts, human revision before successor-job creation, stale cleanup, R2 write before guarded pointer publication, and failed correction exclusion | `tests/clinical-pipeline/document-attempts.test.ts`, `tests/document-insights.server.test.ts` |
+| Patient Snapshot | accepted sources before budgets, all-source/fact manifests, late-field preservation, explicit omissions, final withdrawal, language-stable identity, dirty recovery and competing publication | `tests/clinical-pipeline/document-snapshot.test.ts` |
+| Clinical analysis input/output | pinned revisions on retry, exact source bindings and excerpts, unsupported citations, unknown values, incomplete evidence and non-success provider completion | `tests/clinical-audit-sources.test.ts`, `tests/clinical-audit-llm.test.ts`, `tests/clinical-audit-completion.test.ts` |
+| Case Refresh planning | interruption after each durable phase, family-set extension, admission only after initialization, stable billing and exact Second Opinion prerequisite | `tests/clinical-pipeline/planning-recovery.test.ts` |
+| Immutable reports and delivery | repeated equal inputs with distinct result IDs, replay of one execution, completed-content protection, historical-route authorization, effective source language and PDF retry identity | `tests/clinical-pipeline/report-publication.test.ts`, `tests/clinical-pipeline/pdf-recovery-history.test.ts` |
+| PDF presentation | extracted Unicode, mixed scripts, required notices, link annotations, inline emphasis, table pagination and governed trial detail | `tests/clinical-pipeline/pdf-rendering.test.ts`, `tests/pdf.worker.test.ts` |
+
+Run the grouped clinical regressions with:
+
+```bash
+pnpm exec vitest run tests/clinical-pipeline tests/clinical-audit-sources.test.ts tests/clinical-audit-llm.test.ts tests/clinical-audit-completion.test.ts
+```
+
 Vitest runs with globals and a jsdom default environment. It uses a serialized
 fork pool so sql.js-backed D1 fixtures remain isolated from one
 another and do not share WebAssembly/JIT state. Test files normally
@@ -51,6 +69,34 @@ live under `tests/` and use `*.test.ts` or `*.test.tsx`. Test behavior through
 the same module interface used by production callers. Use mocks under
 `tests/mocks/` for actual runtime seams such as D1, R2, queues, time, and
 providers.
+
+The default worker limit comes from `vitest.config.ts`; a release run that
+overrides concurrency or timeouts must record those overrides with its results.
+Do not treat a focused rerun as evidence that a previously failing full suite
+passed. Keep earlier failures and the subsequent complete/focused outcomes
+distinguishable, as in the
+[clinical pipeline release record](../validation/clinical-pipeline-audit-production-release-2026-10-14.md).
+
+## PDF runtime and visual verification
+
+Font and layout unit tests do not prove that the deployed Worker can initialize.
+For font, renderer or dependency changes, verify actual Worker startup and render
+synthetic reports through the real renderer, in addition to packaging. The
+October 14 rollout caught an eager Node-only dependency during staging startup
+even though its dry-run bundle succeeded.
+
+Use the full pinned assets from `config/pdf-fonts.json` for runtime/deployment
+checks. The committed `tests/fixtures/pdf-fonts/` files are test subsets and must
+not be uploaded as production assets. Validate extracted text for missing or
+replacement glyphs, inspect link annotations, and render representative pages
+for mixed-script shaping and long-table layout. Include both the queue renderer
+and direct Trial Candidate Assessment export where affected. Follow
+[Report PDFs](../operations/report-pdf.md) for provisioning and derivative rules.
+
+Software regression tests and synthetic PDF checks establish contract and
+presentation behavior. Clinical quality evaluation requires a separately
+adjudicated corpus and cannot be inferred from word count, citation count,
+successful generation, or a healthy Worker endpoint.
 
 ## Additional gates
 

@@ -15,8 +15,12 @@ provenance, the patient currentness projection, Clinical Review Tasks, and
 weighted admission reservations. Later additive migrations add the atomic
 release pointer, release audit events, resumable history inventory, active
 refresh deduplication, immutable Trial Candidate Assessment manifests, a
-signed legacy runtime baseline, and the Worker-wide admission index. The last
-of these is migration `0071_global_admission_capacity.sql`.
+signed legacy runtime baseline, and the Worker-wide admission index through
+`0071_global_admission_capacity.sql`. Migrations 0090–0092 add durable snapshot
+invalidation, recoverable planning, and immutable GA/SO report generations.
+Migration 0092 changes writer compatibility; its
+[cutover procedure](../operations/clinical-pipeline-audit-rollout.md) is required
+when upgrading from the old input-identity upserts.
 
 `llm_jobs` is execution state for new Case Refresh work. Each row records the
 refresh item, billing owner, release set, policy version, and a structured
@@ -28,7 +32,10 @@ artifact owner from an encoded job identifier.
 `patient_analysis_state` is the read projection. “Current” requires the exact
 newest Patient Snapshot, the active release set and family contract, a
 validated result, and a validated PDF when that family requires one. Historical
-or `legacy_unknown` artifacts remain readable and are presented as stale.
+or `legacy_unknown` artifacts remain retained; reading, PDF and email still
+require current authorization and the family's evidence/version gates. Retained
+unsupported output is not automatically publishable. Eligible historical
+artifacts are presented as stale.
 
 ## Delivery and recovery
 
@@ -52,6 +59,14 @@ retain their original item or retry identity, and Workers settle them through
 the canonical job's current generation. An unfunded extension cancels only new
 items, preserving previously admitted work and its payments.
 
+The initialization boundary covers the union of accepted family selections and
+their dependencies. A subset request does not imply that unrequested families
+were planned. An extension advances `planning_revision`; only after its writes
+and final planning event are durable can `initialized_revision` catch up.
+Receipts count items in the published revision, so a persisted parent or partial
+item set is never a successful receipt for an incomplete plan. Existing running
+work can finish while new admission waits for the extension to initialize.
+
 For pre-upgrade refreshes, the old final `refresh_planned` event is evidence of
 complete initialization. Parents without that receipt remain blocked with
 `planning_command_missing`. Their original missing family set cannot be inferred
@@ -64,11 +79,31 @@ Dispatch validates its patient, snapshot, selected guideline, language, release,
 policy, model and report versions, and carries the prerequisite ID and contract
 versions into the job. A newer unrelated analysis cannot substitute for it.
 
+GA/SO input tuples are nonunique cache lookup keys after migration 0092. A
+canonical execution owns one report ID, and repeated deliveries recover that
+execution's artifact. A new execution, including an explicit replacement after
+failure, receives a new artifact; completed content is not overwritten. Forced
+execution recovery resolves its exact ID, not the newest row with matching
+inputs. PDF lookup, report history, and second-opinion prerequisites stay bound
+to that artifact. Retention does not bypass the authorization or evidence gates,
+and a schema or Worker upgrade does not make legacy artifacts current.
+
 Document ingestion emits `SnapshotChangedV1` after a changed Patient Snapshot
 is durable. Existing projections become stale without losing their artifact,
 and only previously available standard families receive an automatic,
 zero-credit replacement. Deep Search and professional report artifacts remain
 stale until their explicit replacement action is used.
+
+Migration 0090 also invalidates `patient_snapshot_heads` on governed profile,
+self-report, biomarker, timeline, entity, insight, document, condition-decision
+and todo changes. A mutation increments the head revision and marks it dirty.
+Dirty-aware reads rebuild synchronously; the Case Refresh scheduled reconciler
+retries up to 50 dirty heads per pass, ordered by last refresh attempt. Publication
+compares the captured revision before clearing dirty state, preserving changes
+that arrived during aggregation. Empty context can publish a null head; failed
+rebuilds remain dirty. This general repair is separate from the document
+sweeper's completed-job `snapshot_refresh_pending` follow-up. See
+[snapshot recovery](../operations/runtime.md#dirty-patient-snapshot-recovery).
 
 Analysis Workers emit `CanonicalJobTransitionV2`. A completed canonical job is
 not accepted as a completed refresh item until its result and required PDF can
@@ -85,11 +120,12 @@ inside one guarded D1 statement. Guideline-analysis artifact resolution reads
 the PDF key from `guideline_analysis_runs`, the immutable artifact owner, rather
 than the dispatch row.
 
-Terminal reconciliation selects only terminal canonical jobs whose refresh
-item is still nonterminal. Its deterministic event identity includes the item
-revision, allowing a later revision to repair an item even when an earlier
-terminal event was accepted. Admission writes are revision-guarded and cannot
-move an item back from a terminal state.
+Transition reconciliation compares canonical job state with nonterminal items,
+including missed running and retry transitions. Its deterministic event identity
+includes the item revision, allowing a later revision to repair an item even
+when an earlier event was accepted. Separate terminal projection repair keeps
+artifact-backed currentness consistent. Admission writes are revision-guarded
+and cannot move an item back from a terminal state.
 
 The one-minute admission scan is a durable round robin. A scanned refresh that
 remains capacity-blocked advances its scheduling timestamp without changing its
@@ -192,10 +228,13 @@ active pointer without admitting or planning Case Refresh work. This gives the
 first production activation a real compare-and-swap rollback target while the
 seven-day compatibility adapters remain deployed.
 
-Production is active on the revision-4 release recorded in
-[the 2026-09-05 cutover validation](../validation/production-case-refresh-cutover-2026-09-05.md).
-Compatibility code must remain until that record's seven-day soak and deletion
-gates are complete.
+The [2026-09-05 cutover validation](../validation/production-case-refresh-cutover-2026-09-05.md)
+records clinical release activation and its original compatibility gates. The
+[October clinical pipeline deployment](../validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+updated all 19 Workers and applied 0090–0092 while preserving the activation
+pointer. Code deployment and clinical release activation are separate actions.
+Compatibility readers remain in current code; remove them only after their
+documented drain, rollback and historical-review requirements are established.
 
 ## Guided resolution and reconciliation
 

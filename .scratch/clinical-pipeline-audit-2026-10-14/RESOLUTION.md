@@ -48,6 +48,12 @@ nor deployment certify historical clinical output.
 
 ## Detailed evidence
 
+Current system contracts are maintained in [Clinical evidence and Patient Snapshots](../../docs/architecture/clinical-evidence.md),
+[Clinical analysis contracts](../../docs/architecture/clinical-analysis-contracts.md),
+[Case Refresh](../../docs/architecture/case-refresh.md), and
+[Report PDFs](../../docs/operations/report-pdf.md). The implementation records
+below preserve the sequence and scope of their original verification.
+
 - [Document/snapshot and immutable publication changes](remediation-documents.md)
 - [LLM contracts and source provenance](remediation-llm.md)
 - [Planning/recovery and billing](remediation-planning.md)
