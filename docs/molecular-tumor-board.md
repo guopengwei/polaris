@@ -32,6 +32,11 @@ The principal implementation surfaces are:
 
 ## Source discovery and captured inputs
 
+A clinician signature alone does not establish a pathology source. The generic
+“Biomarkers and Mutation Profiling” insight heading does not establish a genomic
+assay; the content beneath it must supply assay or result evidence. Reported
+negative genomic assay findings remain eligible.
+
 Unpinned `getTumorBoardSources` discovery considers at most 80 ready documents
 ordered newest first. For each document it selects the latest non-empty insight
 revision. An insight can use inline legacy text or R2-backed

@@ -8,7 +8,7 @@ export type MolecularTumorBoardSourceClassification = Record<
 >;
 
 const PATHOLOGY_PATTERN =
-  /\b(?:patholog\w*|histopatholog\w*|histolog\w*|surgical pathology|cytolog\w*|biopsy|resection|carcinoma|adenocarcinoma|tumou?r grade|immunohistochem\w*|ihc)\b/iu;
+  /\b(?:patholog(?:y|ical)|histopatholog\w*|histolog\w*|surgical pathology|cytolog\w*|biopsy|resection|carcinoma|adenocarcinoma|tumou?r grade|immunohistochem\w*|ihc)\b/iu;
 
 const GENOMICS_PATTERN =
   /\b(?:genetics?|genomics?|mutations?|molecular|sequenc\w*|ngs|next generation|panel|variant|fusion|copy number|circulating tumor dna|ctdna|foundation|guardant|tempus|caris|signatera)\b/iu;
@@ -35,7 +35,12 @@ export function classifyMolecularTumorBoardSource(input: {
   const metadata = normalize(
     `${input.title ?? ""}\n${input.documentType ?? ""}`,
   );
-  const content = normalize(input.extractedText);
+  // Insight summaries contain this template heading even when no molecular
+  // assay exists. Actual assay/result text below it must establish the role.
+  const content = normalize(input.extractedText).replace(
+    /^\s*#{1,6}\s+biomarkers\s+and\s+mutation\s+profiling\s*$/gimu,
+    "",
+  );
 
   return {
     pathology: classifyRole(metadata, content, PATHOLOGY_PATTERN),

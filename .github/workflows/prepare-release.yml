@@ -19,10 +19,13 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     environment: production
+    env:
+      # Vite chunk rendering exceeds the runner's default Node heap.
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -110,7 +113,7 @@ jobs:
           node scripts/release/record-legacy-baseline.mjs
           .scratch/release-manifest-production.json production
           .scratch/release-manifest-legacy-production.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.target == 'all'
         with:
           name: case-refresh-release-manifest
@@ -121,7 +124,7 @@ jobs:
             .scratch/release-manifest-legacy-production.json
             .scratch/worker-versions-staging.json
             .scratch/worker-versions-production.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.target == 'production'
         with:
           name: case-refresh-release-manifest
