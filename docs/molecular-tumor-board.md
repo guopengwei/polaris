@@ -199,9 +199,9 @@ workspace; the research transformer no longer requests the trial claim topic.
   and MTB Worker configuration because the resolved prompt version participates
   in the input hash. Requires `ANALYSIS_REPORT_V2_MTB=true` and prompt-v5 support.
 - `MTB_STRUCTURED_VIEWER_V1`: exact-true app-only viewer flag.
-- Production enables the structured viewer; generation remains gated during
-  the staged rollout. Staging enables both, and the MTB preview consumer enables
-  generation. Deployment receipts record the active remote versions.
+- Production and staging enable structured generation and the viewer; the MTB
+  preview consumer enables generation. The rollout switches remain available
+  for rollback. Deployment receipts record the active remote versions.
 
 Apply the additive migration before deploying readers/writers. Validate staging
 with both flags, then enable the production viewer, then production generation.
