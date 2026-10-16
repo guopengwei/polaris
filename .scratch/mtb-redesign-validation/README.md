@@ -25,4 +25,11 @@ extracted text and page bounds.
 
 The interactive fixture ran in a temporary Vite server, not an authenticated
 end-to-end application session. Live generation and patient/caregiver/support
-route smoke checks still require local `.dev.vars` and provider credentials.
+route checks require an authenticated session and configured provider access.
+
+The later [production release receipt](../../docs/validation/mtb-structured-result-production-release-2026-10-16.md)
+and [deployment evidence](deployment/) record the October 16 remote migrations,
+flag activation, unauthenticated route checks, and scheduled execution checks.
+Those operations are separate from the synthetic captures above. Authenticated
+generation remains unverified; the release used remote secret-name inventory
+instead of creating a local `.dev.vars` file.

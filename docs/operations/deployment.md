@@ -11,6 +11,13 @@ records the completed October 15 UTC staging/production rollout, migrations
 preserved the clinical release activation pointer. Use dated receipts for what
 actually deployed and the procedures below for subsequent releases.
 
+The subsequent [structured MTB release](../validation/mtb-structured-result-production-release-2026-10-16.md)
+records migration 0093 and the October 16 staging/production deployment. It
+enabled the production viewer before structured generation, retained external
+grounding as disabled in production, and preserved the clinical release pointer.
+Authenticated generation remains an outstanding verification step; the receipt
+distinguishes those limits from successful deployment and runtime checks.
+
 ## Release prerequisites
 
 - authenticated Wrangler access to the intended Cloudflare account;

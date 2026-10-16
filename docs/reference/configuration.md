@@ -140,6 +140,22 @@ not promote those grounding flags or activate a new clinical release set. See
 [Clinical analysis contracts](../architecture/clinical-analysis-contracts.md)
 for the paths selected by those flags and their publication checks.
 
+Structured MTB generation and presentation have separate exact-`"true"` gates:
+
+| Variable | Consumers | Production | Staging |
+| --- | --- | --- | --- |
+| `MTB_STRUCTURED_RESULT_V1` | main app and MTB Worker | `true` | `true` |
+| `MTB_STRUCTURED_VIEWER_V1` | main app | `true` | `true` |
+
+Keep the generation flag identical in the producer and consumer configurations;
+it selects prompt 8 and participates in generation identity. These flags do not
+enable external grounding. Migration 0093 must precede the structured readers
+and writers. The manifest's local defaults remain false, so a generated local
+environment does not automatically enable the deployed feature. See
+[MTB rollout controls](../molecular-tumor-board.md#rollout-controls) and the
+[October 16 deployment receipt](../validation/mtb-structured-result-production-release-2026-10-16.md)
+for active versions, rollback controls, and verification limits.
+
 Durable planning and snapshot invalidation rely on migrations 0090–0092 and
 existing D1/queue bindings; they do not add an environment secret. Migration
 0092 removes the old GA/SO input uniqueness constraints, so its writer cutover

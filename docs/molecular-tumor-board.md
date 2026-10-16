@@ -156,7 +156,7 @@ Sources: [generation](../workers/molecular-tumor-board/index.ts),
 [version resolution](../app/lib/analysis-report/versioning.ts),
 [grounding gate](../app/lib/analysis-report/grounding-status.ts), and
 [Report PDF operations](operations/report-pdf.md). The
-[October release record](validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+[structured MTB release record](validation/mtb-structured-result-production-release-2026-10-16.md)
 records deployment checks and their limits. Flags, health responses, and test
 passes are not live clinical-validation evidence.
 
@@ -207,8 +207,10 @@ workspace; the research transformer no longer requests the trial claim topic.
 
 Apply the additive migration before deploying readers/writers. Validate staging
 with both flags, then enable the production viewer, then production generation.
-Only after that rollout should the current version move to 8 and the temporary
-flags be removed. Keep the migration when disabling a flag.
+This deployment sequence completed on October 16. Authenticated generation
+follow-up remains outstanding before promoting the global current-version
+target to 8 and removing the temporary flags. Keep the migration when disabling
+a flag.
 
 ## UI and polling
 
