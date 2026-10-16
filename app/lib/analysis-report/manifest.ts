@@ -102,6 +102,18 @@ function containsPatientDirectedDose(value: string, language: string): boolean {
   );
 }
 
+export function findClinicalDirectiveIssues(
+  text: string,
+  language: string,
+): string[] {
+  const issues: string[] = [];
+  if (containsPatientDirectedDose(text, language))
+    issues.push("Patient-specific dosing is not permitted in analysis reports");
+  if (treatmentDirectivePattern.test(text))
+    issues.push("Treatment directives are not permitted in analysis reports");
+  return issues;
+}
+
 export const analysisReportFindingV2Schema = z
   .object({
     id: z.string().trim().min(1).max(80),
@@ -270,19 +282,14 @@ export const analysisReportManifestV2Schema = z
       })),
     ];
     for (const entry of assertedClinicalText) {
-      if (containsPatientDirectedDose(entry.value, manifest.language)) {
+      for (const message of findClinicalDirectiveIssues(
+        entry.value,
+        manifest.language,
+      )) {
         context.addIssue({
           code: z.ZodIssueCode.custom,
           path: entry.path,
-          message:
-            "Patient-specific dosing is not permitted in analysis reports",
-        });
-      }
-      if (treatmentDirectivePattern.test(entry.value)) {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: entry.path,
-          message: "Treatment directives are not permitted in analysis reports",
+          message,
         });
       }
     }

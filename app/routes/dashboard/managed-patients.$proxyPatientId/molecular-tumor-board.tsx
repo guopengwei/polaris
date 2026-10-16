@@ -6,6 +6,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { managedPatientRoutes } from "~/lib/routes";
 import {
   getTumorBoardSources,
   listMolecularTumorBoardTasks,
@@ -33,6 +34,8 @@ type LoaderData = {
   tasks: Awaited<ReturnType<typeof listMolecularTumorBoardTasks>>;
   patientName: string | null;
   viewerV2Enabled: boolean;
+  structuredViewerEnabled: boolean;
+  trialMatchingHref: string;
   analysisReportV2Enabled: boolean;
   proxyPatientId: string;
 };
@@ -154,6 +157,9 @@ export async function loader({
     tasks,
     patientName,
     viewerV2Enabled,
+    structuredViewerEnabled:
+      readFeatureFlag(env, "MTB_STRUCTURED_VIEWER_V1") === "true",
+    trialMatchingHref: managedPatientRoutes.trials(proxyPatientId),
     analysisReportV2Enabled: isAnalysisReportV2Enabled(
       env ?? {},
       "molecular_tumor_board",

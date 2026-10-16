@@ -3659,6 +3659,8 @@ export const molecularTumorBoardReports = sqliteTable(
     schemaVersion: integer("schema_version").notNull().default(1),
     generationKey: text("generation_key"),
     reportMarkdown: text("report_markdown"),
+    structuredResult: text("structured_result"),
+    resultSchema: text("result_schema"),
     reportManifest: text("report_manifest"),
     pdfKey: text("pdf_key"),
     lastError: text("last_error"),

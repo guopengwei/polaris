@@ -6,6 +6,7 @@ import {
   zhHantAttention,
   zhHantUserNav,
 } from "../workspace-copy/zh-Hant";
+import { mtbResultCopy } from "./mtb-result/zh-Hant";
 
 export const zh_Hant: TranslationDictionary = {
   attention: zhHantAttention,
@@ -5909,6 +5910,7 @@ export const zh_Hant: TranslationDictionary = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "基因報告解讀",
       pageTitle: "基因報告解讀",
       mobileSummary: {

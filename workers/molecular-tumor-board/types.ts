@@ -1,5 +1,7 @@
 import type { GroundedEvidenceBundleV1 } from "@workers/shared/grounded-evidence";
+import type { MtbExtraction } from "~/lib/analysis-report/mtb-result";
 import type { LanguageCode } from "~/lib/i18n/types";
+import type { MtbInterpretation } from "./interpretation";
 
 export interface MolecularTumorBoardQueueMessage {
   taskId: string;
@@ -13,47 +15,7 @@ export type MolecularTumorBoardTaskWriteGuard = {
   expectedTraceId: string;
 };
 
-export type MolecularTumorBoardStructuredExtraction = {
-  tumorContext: {
-    tumorType: string | null;
-    histology: string | null;
-    stageOrGrade: string | null;
-  };
-  specimen: {
-    type: string | null;
-    collectionDate: string | null;
-  };
-  assay: {
-    platform: string | null;
-  };
-  biomarkers: {
-    msi: string | null;
-    tmb: string | null;
-    pdl1: string | null;
-    er: string | null;
-    pr: string | null;
-    her2: string | null;
-    other: string[];
-  };
-  alterations: {
-    snvIndel: Array<Record<string, string | null>>;
-    cnv: Array<Record<string, string | null>>;
-    fusionRearrangement: Array<Record<string, string | null>>;
-    signatures: Array<Record<string, string | null>>;
-  };
-  notReportedOrNotFound: string[];
-  sourceGaps: string[];
-  factProvenance?: Array<{
-    fact: string;
-    sourceRef: "patient:pathology" | "patient:genomics";
-    locator: string;
-  }>;
-  conflicts?: Array<{
-    topic: string;
-    pathologyValue: string | null;
-    genomicsValue: string | null;
-  }>;
-};
+export type MolecularTumorBoardStructuredExtraction = MtbExtraction;
 
 export type MolecularTumorBoardExtractionOutcome = {
   attempted: boolean;
@@ -68,6 +30,7 @@ export type MolecularTumorBoardWorkerEnv = Env & {
   MTB_MAX_PROCESSING_SECONDS?: string;
   MTB_MAX_TOTAL_SECONDS?: string;
   MTB_PROMPT_V5?: string;
+  MTB_STRUCTURED_RESULT_V1?: string;
   MTB_TWO_PASS_EXTRACTION?: string;
   ANALYSIS_REPORT_V2_MTB?: string;
   GROUNDED_EVIDENCE_V1_MTB?: string;
@@ -90,6 +53,10 @@ export type MolecularTumorBoardPayload = {
     totalChars: number;
   };
   sourcePackage?: { key: string; digest: string; inputHash: string };
+  extractionInputDigest?: string;
+  structuredExtraction?: MtbExtraction;
+  interpretationInputDigest?: string;
+  interpretation?: MtbInterpretation | null;
   groundedEvidenceInputDigest?: string;
   groundedEvidenceBundle?: GroundedEvidenceBundleV1;
 };

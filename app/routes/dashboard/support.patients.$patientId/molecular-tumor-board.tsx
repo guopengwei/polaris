@@ -11,9 +11,9 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-
 import { PageHeader } from "~/components/layout/page-header";
 import { MtbGenerationCard } from "~/components/patient/molecular-tumor-board/MtbGenerationCard";
+import { MtbStructuredReport } from "~/components/patient/molecular-tumor-board/structured/MtbStructuredReport";
 import { DeferredAnalysisReportWorkspace as VersionedAnalysisReportWorkspace } from "~/components/reports/deferred-analysis-report-workspace";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
@@ -38,6 +38,7 @@ import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { redactAiModelNames } from "~/lib/ai/display";
 import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
 import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
+import { renderMtbResultMarkdown } from "~/lib/analysis-report/mtb-result-markdown";
 import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import {
@@ -70,6 +71,8 @@ type LoaderData = {
   tasks: MolecularTumorBoardTaskSummary[];
   canManage: boolean;
   analysisReportV2Enabled: boolean;
+  structuredViewerEnabled: boolean;
+  trialMatchingHref: string;
 };
 
 type ActionResult =
@@ -120,6 +123,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     sources,
     tasks,
     canManage: context.canManage,
+    structuredViewerEnabled:
+      (runtimeEnv as Record<string, unknown> | undefined)
+        ?.MTB_STRUCTURED_VIEWER_V1 === "true",
+    trialMatchingHref: supportPatientRoutes.trials(patientId),
     analysisReportV2Enabled: isAnalysisReportV2Enabled(
       runtimeEnv ?? {},
       "molecular_tumor_board",
@@ -200,8 +207,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function SupportPatientMolecularTumorBoardRoute() {
-  const { sources, tasks, canManage, analysisReportV2Enabled } =
-    useLoaderData<typeof loader>();
+  const {
+    sources,
+    tasks,
+    canManage,
+    analysisReportV2Enabled,
+    structuredViewerEnabled,
+    trialMatchingHref,
+  } = useLoaderData<typeof loader>();
   const { user } = useAuthUser();
   const params = useParams();
   const patientId = params.patientId ?? null;
@@ -284,13 +297,18 @@ export default function SupportPatientMolecularTumorBoardRoute() {
     if (!selectedTask?.reportMarkdown) return;
     try {
       await navigator.clipboard.writeText(
-        currentManifest
-          ? buildAnalysisReportMarkdown({
-              manifest: currentManifest,
-              labels: translations.common.analysisReportWorkspace,
-              clinicalDetail: selectedTask.reportMarkdown,
-            })
-          : selectedTask.reportMarkdown,
+        selectedTask.structuredResult
+          ? renderMtbResultMarkdown(
+              selectedTask.structuredResult,
+              boardT.result,
+            )
+          : currentManifest
+            ? buildAnalysisReportMarkdown({
+                manifest: currentManifest,
+                labels: translations.common.analysisReportWorkspace,
+                clinicalDetail: selectedTask.reportMarkdown,
+              })
+            : selectedTask.reportMarkdown,
       );
       toast.success(boardT.toasts.copied);
     } catch {
@@ -300,6 +318,8 @@ export default function SupportPatientMolecularTumorBoardRoute() {
     boardT.toasts.copied,
     boardT.toasts.failed,
     currentManifest,
+    boardT.result,
+    selectedTask?.structuredResult,
     selectedTask?.reportMarkdown,
     translations.common.analysisReportWorkspace,
   ]);
@@ -467,7 +487,9 @@ export default function SupportPatientMolecularTumorBoardRoute() {
           </div>
         ) : null}
         <CardHeader className="space-y-2 print:hidden">
-          <CardTitle className="text-lg">{t.reportTitle}</CardTitle>
+          <CardTitle asChild className="text-lg">
+            <h2>{t.reportTitle}</h2>
+          </CardTitle>
           <CardDescription>{t.reportDescription}</CardDescription>
           {selectedTask ? (
             <div className="flex flex-wrap items-center gap-2">
@@ -511,7 +533,24 @@ export default function SupportPatientMolecularTumorBoardRoute() {
             embedCurrentReport ? "min-h-0 flex-1 p-0" : "min-h-0 flex-1"
           }
         >
-          {selectedTask ? (
+          {selectedTask &&
+          structuredViewerEnabled &&
+          selectedTask.structuredResult &&
+          reportActionsAllowed ? (
+            <>
+              <MtbStructuredReport
+                result={selectedTask.structuredResult}
+                audience="support"
+                trialMatchingHref={trialMatchingHref}
+              />
+              <details className="m-4 rounded border p-3 print:hidden">
+                <summary className="min-h-11 cursor-pointer">
+                  {boardT.result.markdown.raw}
+                </summary>
+                {reportBody}
+              </details>
+            </>
+          ) : selectedTask ? (
             <VersionedAnalysisReportWorkspace
               headingLevel="h2"
               enabled={analysisReportV2Enabled}

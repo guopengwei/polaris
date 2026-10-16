@@ -154,8 +154,12 @@ The transformer selects registered spans; published claim text must match those
 spans and use their actual source references. A model-written URL or bibliography
 alone is never evidence for an external claim.
 
-MTB renders its final report deterministically from structured extraction and
-validated claims. With grounding disabled or a recognized grounding-contract
+MTB prompts 6/7 render their reports deterministically from structured extraction
+and validated claims. Prompt 8 adds a cached interpretation pass, validates a
+`mtb-result/v1` result with source-checked actionability tiers, and derives
+Markdown for distribution. Invalid interpretation falls back to a partial
+source-bound result; the [MTB contract](../molecular-tumor-board.md#structured-results-and-actionability-tiers)
+defines tier verification, viewer behavior, and rollout flags. With grounding disabled or a recognized grounding-contract
 failure, its output is explicitly partial and has no external claims/citations.
 Unexpected errors still propagate to job failure handling. Report length or
 reference-count expectations do not manufacture evidence. Extraction and provider-grounded text

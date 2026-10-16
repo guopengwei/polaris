@@ -2,6 +2,7 @@ import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { esAccountErrors, esAttention, esUserNav } from "../workspace-copy/es";
+import { mtbResultCopy } from "./mtb-result/es";
 
 export const es: TranslationDictionary = {
   attention: esAttention,
@@ -6282,6 +6283,7 @@ export const es: TranslationDictionary = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "Ayuda con informe genómico",
       pageTitle: "Ayuda con informe genómico",
       mobileSummary: {

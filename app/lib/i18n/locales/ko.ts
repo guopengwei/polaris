@@ -2,6 +2,7 @@ import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { koAccountErrors, koAttention, koUserNav } from "../workspace-copy/ko";
+import { mtbResultCopy } from "./mtb-result/ko";
 
 export const ko: TranslationDictionary = {
   attention: koAttention,
@@ -6087,6 +6088,7 @@ export const ko: TranslationDictionary = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "유전체 보고서 도움말",
       pageTitle: "유전체 보고서 도움말",
       mobileSummary: {

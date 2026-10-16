@@ -2,6 +2,7 @@ import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { jaAccountErrors, jaAttention, jaUserNav } from "../workspace-copy/ja";
+import { mtbResultCopy } from "./mtb-result/ja";
 
 export const ja: TranslationDictionary = {
   attention: jaAttention,
@@ -6143,6 +6144,7 @@ export const ja: TranslationDictionary = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "ゲノムレポートの理解",
       pageTitle: "ゲノムレポートの理解",
       mobileSummary: {

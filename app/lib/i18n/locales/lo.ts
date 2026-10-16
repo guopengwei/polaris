@@ -2,6 +2,7 @@ import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { loAccountErrors, loAttention, loUserNav } from "../workspace-copy/lo";
+import { mtbResultCopy } from "./mtb-result/lo";
 
 export const lo: TranslationDictionary = {
   attention: loAttention,
@@ -6026,6 +6027,7 @@ export const lo: TranslationDictionary = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "ລາຍງານການວິເຄາະພັນທຸກໍາ (Genomics)",
       pageTitle: "ລາຍງານການວິເຄາະພັນທຸກໍາ (Genomics)",
       mobileSummary: {

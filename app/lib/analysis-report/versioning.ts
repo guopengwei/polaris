@@ -88,7 +88,8 @@ export function resolveAnalysisReportCompatibility(
   const compatibility: AnalysisReportCompatibility =
     schemaVersion === target.schemaVersion &&
     (promptVersion === target.promptVersion ||
-      promptVersion === transitionalPromptVersion)
+      promptVersion === transitionalPromptVersion ||
+      (engine === "molecular_tumor_board" && [6, 7, 8].includes(promptVersion)))
       ? "current"
       : promptVersion > target.promptVersion ||
           schemaVersion > target.schemaVersion
@@ -125,6 +126,11 @@ export function getRequestedAnalysisReportVersions(
   if (!isAnalysisReportV2Enabled(env, engine)) {
     return { promptVersion: 1, schemaVersion: 1 };
   }
+  if (
+    engine === "molecular_tumor_board" &&
+    (env as Record<string, unknown>).MTB_STRUCTURED_RESULT_V1 === "true"
+  )
+    return { promptVersion: 8, schemaVersion: 2 };
   if (engine in GROUNDED_EVIDENCE_FLAGS) {
     const groundedEngine = engine as keyof typeof GROUNDED_EVIDENCE_FLAGS;
     const flag = GROUNDED_EVIDENCE_FLAGS[groundedEngine];

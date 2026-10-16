@@ -2,6 +2,7 @@ import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { arAccountErrors, arAttention, arUserNav } from "../workspace-copy/ar";
+import { mtbResultCopy } from "./mtb-result/ar";
 
 export const ar: TranslationDictionary = {
   attention: arAttention,
@@ -6083,6 +6084,7 @@ export const ar: TranslationDictionary = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "مساعدة تقرير الجينوم",
       pageTitle: "مساعدة تقرير الجينوم",
       mobileSummary: {

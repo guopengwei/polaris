@@ -54,6 +54,7 @@ migration note, or old design document as current behavior.
 | Roll out caregiver Manage and professional workflows | [Caregiver Manage rollout](operations/caregiver-manage-rollout.md) |
 | Review the Analytics retirement and production release evidence | [Analytics retirement validation](validation/analytics-worker-retirement-2026-08-28.md) |
 | Understand or operate Molecular Tumor Board reports | [Molecular Tumor Board](molecular-tumor-board.md) |
+| Review the structured MTB local implementation checks and rollout limits | [Structured MTB local validation](validation/mtb-structured-result-local-2026-10-15.md) |
 | Review the August 28–29 stabilization and production evidence | [Two-day stabilization validation](validation/production-stabilization-2026-08-28-29.md) |
 | Review the full UX remediation evidence | [UX remediation validation](validation/ux-remediation-2026-08-30.md) |
 | Review the production UX deployment and hotfix | [Production UX deployment](validation/production-ux-remediation-deployment-2026-08-30.md) |

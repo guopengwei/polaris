@@ -2,6 +2,7 @@ import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { viAccountErrors, viAttention, viUserNav } from "../workspace-copy/vi";
+import { mtbResultCopy } from "./mtb-result/vi";
 
 export const vi: TranslationDictionary = {
   attention: viAttention,
@@ -6200,6 +6201,7 @@ export const vi: TranslationDictionary = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "Hiểu báo cáo gen",
       pageTitle: "Hiểu báo cáo gen",
       mobileSummary: {

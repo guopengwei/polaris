@@ -39,6 +39,12 @@ TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING="replace-with-trial-candidate-assessment-v
 # Exact-true rollout gate for deep-search report schema v2.
 ANALYSIS_REPORT_V2_DEEP_SEARCH="true"
 
+# Exact-true MTB prompt 8 structured generation gate. Keep app and MTB worker values identical.
+MTB_STRUCTURED_RESULT_V1="false"
+
+# Exact-true app-only structured MTB viewer rollout gate.
+MTB_STRUCTURED_VIEWER_V1="false"
+
 # Exact-true rollout gate for molecular tumor board report schema v2.
 ANALYSIS_REPORT_V2_MTB="true"
 

@@ -2,6 +2,7 @@ import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { myAccountErrors, myAttention, myUserNav } from "../workspace-copy/my";
+import { mtbResultCopy } from "./mtb-result/my";
 
 export const my: TranslationDictionary = {
   attention: myAttention,
@@ -6129,6 +6130,7 @@ export const my: TranslationDictionary = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "မျိုးရိုးဗီဇဆိုင်ရာ အစီရင်ခံစာ အကူအညီ",
       pageTitle: "မျိုးရိုးဗီဇဆိုင်ရာ အစီရင်ခံစာ အကူအညီ",
       mobileSummary: {

@@ -2,6 +2,7 @@ import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { swAccountErrors, swAttention, swUserNav } from "../workspace-copy/sw";
+import { mtbResultCopy } from "./mtb-result/sw";
 
 export const sw: TranslationDictionary = {
   attention: swAttention,
@@ -6238,6 +6239,7 @@ export const sw: TranslationDictionary = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "Msaada wa ripoti ya jenomiki",
       pageTitle: "Msaada wa ripoti ya jenomiki",
       mobileSummary: {

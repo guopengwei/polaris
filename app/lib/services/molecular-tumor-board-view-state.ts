@@ -114,3 +114,16 @@ export function resolveMolecularTumorBoardReportUrlUpdate(input: {
 
   return { view: input.viewMode, section };
 }
+
+/** Terminal refreshes must reload the result and manifest before polling stops. */
+export function isMolecularTumorBoardRefreshCompleted(
+  result: unknown,
+): boolean {
+  if (!result || typeof result !== "object") return false;
+  const response = result as Record<string, unknown>;
+  return (
+    response.success === true &&
+    response.refreshed === true &&
+    response.status === "completed"
+  );
+}

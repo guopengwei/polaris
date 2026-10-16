@@ -1,0 +1,28 @@
+[
+  {
+    "width": 375,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "width": 1024,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "language": "ar",
+    "theme": "dark",
+    "overflow": false,
+    "violations": []
+  }
+]

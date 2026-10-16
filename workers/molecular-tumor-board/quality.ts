@@ -1,11 +1,8 @@
-import type { MetricsDispatcher } from "@workers/shared/metrics";
-import { getLanguageName } from "~/lib/i18n/language-names";
-import type { LanguageCode } from "~/lib/i18n/types";
+import {
+  type MtbResult,
+  mtbResultV1Schema,
+} from "~/lib/analysis-report/mtb-result";
 import { PROMPT_VERSION } from "./constants";
-
-type LoggerLike = {
-  warn(message: string, metadata?: Record<string, unknown>): void;
-};
 
 type ReportSectionRequirement = {
   key: string;
@@ -214,13 +211,6 @@ type MolecularTumorBoardQualityAssessment = {
   invalidReferenceUrlCount: number;
   duplicateReferenceCount: number;
   sectionCoverage: ReportSectionCoverage;
-};
-
-type MolecularTumorBoardQualityResolution = {
-  reportMarkdown: string;
-  quality: MolecularTumorBoardQualityAssessment;
-  retryUsed: boolean;
-  selectedAttempt: "initial" | "regenerated";
 };
 
 function normalizeHeadingForMatch(value: string): string {
@@ -511,248 +501,20 @@ export function assessMolecularTumorBoardReportQuality(input: {
   };
 }
 
-function calculateMolecularTumorBoardQualityScore(
-  quality: MolecularTumorBoardQualityAssessment,
-): number {
-  return (
-    quality.sectionCoverage.matched * 1_000 +
-    quality.referenceCount * 100 +
-    quality.inlineCitationCount * 50 +
-    Math.min(quality.wordCount, 3_000) -
-    quality.sectionCoverage.underDepthDetails.length * 200 -
-    quality.unresolvedCitationCount * 2_000 -
-    quality.invalidReferenceUrlCount * 2_000 -
-    quality.duplicateReferenceCount * 2_000
-  );
-}
-
-function buildQualityCorrectionPrompt(input: {
-  language: LanguageCode;
-  originalPrompt: string;
-  currentReport: string;
-  quality: MolecularTumorBoardQualityAssessment;
-  promptVersion: number;
-}): string {
-  const quality = input.quality;
-  const languageName = getLanguageName(input.language);
-  const qualityProfile = resolveQualityProfile(input.promptVersion);
-
-  return [
-    "Your previous molecular tumor board report failed quality checks.",
-    "Regenerate the full report and satisfy every requirement below.",
-    "",
-    "QUALITY FEEDBACK:",
-    `- Word count: ${quality.wordCount} (required >= ${qualityProfile.minWords})`,
-    `- Inline citation count: ${quality.inlineCitationCount} (required >= ${qualityProfile.minInlineCitations})`,
-    `- Reference count: ${quality.referenceCount} (required >= ${qualityProfile.minReferences})`,
-    `- Unresolved inline citations: ${quality.unresolvedCitationCount} (required 0)`,
-    `- References without a safe direct HTTPS URL: ${quality.invalidReferenceUrlCount} (required 0)`,
-    `- Duplicate reference numbers: ${quality.duplicateReferenceCount} (required 0)`,
-    quality.sectionCoverage.missingHeadings.length > 0
-      ? `- Missing required sections: ${quality.sectionCoverage.missingHeadings.join("; ")}`
-      : "- Missing required sections: none",
-    quality.sectionCoverage.underDepthDetails.length > 0
-      ? `- Under-depth sections: ${quality.sectionCoverage.underDepthDetails
-          .map(
-            (section) =>
-              `${section.heading} (${section.actualWords}/${section.minWords} words)`,
-          )
-          .join("; ")}`
-      : "- Under-depth sections: none",
-    "",
-    "REWRITE RULES:",
-    "- Keep all section headings exactly as specified in the original prompt.",
-    `- Keep report body language in ${languageName}.`,
-    "- Keep gene symbols, HGVS, drug names, and trial IDs in English.",
-    "- Cite key therapeutic/guideline claims with inline [n] citations.",
-    "- End with the numbered references section from the original prompt, with direct URLs.",
-    "- Do NOT add any preface. Output markdown report only.",
-    "",
-    "ORIGINAL INSTRUCTIONS AND SOURCE MATERIAL:",
-    input.originalPrompt,
-    "",
-    "PREVIOUS INCOMPLETE REPORT:",
-    input.currentReport,
-  ].join("\n");
-}
-
-function recordReportQualityMetrics(
-  metrics: MetricsDispatcher,
-  input: {
-    taskId: string;
-    requestId: string;
-    stage: "initial" | "regenerated" | "selected";
-    quality: MolecularTumorBoardQualityAssessment;
-    retryUsed: boolean;
-  },
-) {
-  metrics.record("report.quality", {
-    dims: {
-      worker: "molecular-tumor-board",
-      stage: input.stage,
-      retryUsed: input.retryUsed ? "yes" : "no",
-      valid: input.quality.isValid ? "yes" : "no",
-    },
-    values: {
-      sectionCoverage: input.quality.sectionCoverage.matched,
-      requiredSections: input.quality.sectionCoverage.required,
-      missingSections: input.quality.sectionCoverage.missingHeadings.length,
-      underDepthSections:
-        input.quality.sectionCoverage.underDepthDetails.length,
-      inlineCitationCount: input.quality.inlineCitationCount,
-      referenceCount: input.quality.referenceCount,
-      unresolvedCitationCount: input.quality.unresolvedCitationCount,
-      invalidReferenceUrlCount: input.quality.invalidReferenceUrlCount,
-      duplicateReferenceCount: input.quality.duplicateReferenceCount,
-      wordCount: input.quality.wordCount,
-    },
-    traceId: input.taskId,
-    requestId: input.requestId,
-  });
-}
-
-export async function ensureMolecularTumorBoardReportQuality(input: {
-  taskId: string;
-  generateReport: (prompt: string) => Promise<string>;
-  language: LanguageCode;
-  promptVersion: number;
-  originalPrompt: string;
-  initialReport: string;
-  logger: LoggerLike;
-  metrics: MetricsDispatcher;
-  requestId: string;
-}): Promise<MolecularTumorBoardQualityResolution> {
-  const initialQuality = assessMolecularTumorBoardReportQuality({
-    reportMarkdown: input.initialReport,
-    promptVersion: input.promptVersion,
-  });
-
-  recordReportQualityMetrics(input.metrics, {
-    taskId: input.taskId,
-    requestId: input.requestId,
-    stage: "initial",
-    quality: initialQuality,
-    retryUsed: false,
-  });
-
-  if (initialQuality.isValid) {
-    return {
-      reportMarkdown: input.initialReport,
-      quality: initialQuality,
-      retryUsed: false,
-      selectedAttempt: "initial",
-    };
-  }
-
-  input.logger.warn(
-    "Molecular tumor board report failed quality checks; retrying once",
-    {
-      missingSections: initialQuality.sectionCoverage.missingHeadings,
-      underDepthSections: initialQuality.sectionCoverage.underDepthDetails,
-      wordCount: initialQuality.wordCount,
-      inlineCitationCount: initialQuality.inlineCitationCount,
-      referenceCount: initialQuality.referenceCount,
-      unresolvedCitationCount: initialQuality.unresolvedCitationCount,
-      invalidReferenceUrlCount: initialQuality.invalidReferenceUrlCount,
-    },
-  );
-
-  try {
-    const correctionPrompt = buildQualityCorrectionPrompt({
-      language: input.language,
-      promptVersion: input.promptVersion,
-      originalPrompt: input.originalPrompt,
-      currentReport: input.initialReport,
-      quality: initialQuality,
-    });
-
-    const regeneratedReport = await input.generateReport(correctionPrompt);
-
-    const regeneratedQuality = assessMolecularTumorBoardReportQuality({
-      reportMarkdown: regeneratedReport,
-      promptVersion: input.promptVersion,
-    });
-
-    recordReportQualityMetrics(input.metrics, {
-      taskId: input.taskId,
-      requestId: input.requestId,
-      stage: "regenerated",
-      quality: regeneratedQuality,
-      retryUsed: true,
-    });
-
-    const selectRegenerated =
-      calculateMolecularTumorBoardQualityScore(regeneratedQuality) >=
-      calculateMolecularTumorBoardQualityScore(initialQuality);
-
-    const selectedReport = selectRegenerated
-      ? regeneratedReport
-      : input.initialReport;
-    const selectedQuality = selectRegenerated
-      ? regeneratedQuality
-      : initialQuality;
-
-    recordReportQualityMetrics(input.metrics, {
-      taskId: input.taskId,
-      requestId: input.requestId,
-      stage: "selected",
-      quality: selectedQuality,
-      retryUsed: true,
-    });
-
-    if (!selectedQuality.isValid) {
-      input.logger.warn(
-        "Molecular tumor board report remains below quality target",
-        {
-          selectedAttempt: selectRegenerated ? "regenerated" : "initial",
-          missingSections: selectedQuality.sectionCoverage.missingHeadings,
-          underDepthSections: selectedQuality.sectionCoverage.underDepthDetails,
-          wordCount: selectedQuality.wordCount,
-          inlineCitationCount: selectedQuality.inlineCitationCount,
-          referenceCount: selectedQuality.referenceCount,
-          unresolvedCitationCount: selectedQuality.unresolvedCitationCount,
-          invalidReferenceUrlCount: selectedQuality.invalidReferenceUrlCount,
-        },
-      );
-    }
-
-    return {
-      reportMarkdown: selectedReport,
-      quality: selectedQuality,
-      retryUsed: true,
-      selectedAttempt: selectRegenerated ? "regenerated" : "initial",
-    };
-  } catch (error) {
-    const failure = error instanceof Error ? error : new Error(String(error));
-    input.logger.warn(
-      "Molecular tumor board quality regeneration failed; keeping initial report",
-      {
-        error: failure.message,
-      },
-    );
-
-    input.metrics.record("report.quality.retry_failed", {
-      dims: {
-        worker: "molecular-tumor-board",
-      },
-      traceId: input.taskId,
-      requestId: input.requestId,
-      error: failure.message,
-    });
-
-    recordReportQualityMetrics(input.metrics, {
-      taskId: input.taskId,
-      requestId: input.requestId,
-      stage: "selected",
-      quality: initialQuality,
-      retryUsed: true,
-    });
-
-    return {
-      reportMarkdown: input.initialReport,
-      quality: initialQuality,
-      retryUsed: true,
-      selectedAttempt: "initial",
-    };
-  }
+export function assessMtbResultQuality(result: MtbResult) {
+  const findings = [...result.biomarkers, ...result.alterations];
+  const evidenceCovered = findings.filter((f) => f.evidence.length > 0).length;
+  const verifiedTiers = result.alterations.filter(
+    (a) => a.tier.basis !== "none" && a.tier.evidence.length > 0,
+  ).length;
+  return {
+    isValid:
+      mtbResultV1Schema.safeParse(result).success &&
+      (evidenceCovered === findings.length ||
+        (result.summary.assessmentStatus !== "assessed" &&
+          result.dataGaps.length > 0)),
+    evidenceCovered,
+    findingCount: findings.length,
+    verifiedTiers,
+  };
 }

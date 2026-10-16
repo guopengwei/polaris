@@ -113,6 +113,26 @@ describe("analysis report route audience defaults", () => {
     expect(source).toMatch(/id: "tumor-board-report",[\s\S]*?showTitle: false/);
   });
 
+  it("uses one structured MTB view and audience-specific trial links", () => {
+    const source = routeSource(
+      "app/routes/dashboard/molecular-tumor-board.tsx",
+    );
+    expect(source).toContain("<MtbStructuredReport");
+    expect(source).not.toContain("ReportViewModeToggle");
+    expect(source).not.toContain('searchParams.get("view")');
+    expect(source).toContain("patientRoutes.trials()");
+    expect(
+      routeSource(
+        "app/routes/dashboard/managed-patients.$proxyPatientId/molecular-tumor-board.tsx",
+      ),
+    ).toContain("managedPatientRoutes.trials(proxyPatientId)");
+    expect(
+      routeSource(
+        "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
+      ),
+    ).toContain("supportPatientRoutes.trials(patientId)");
+  });
+
   it("gives the molecular tumor board report the full dashboard width", () => {
     const source = routeSource(
       "app/routes/dashboard/molecular-tumor-board.tsx",

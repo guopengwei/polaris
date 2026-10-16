@@ -1,6 +1,7 @@
 import type { getWorkerDb } from "@workers/shared/database";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import { and, eq, inArray } from "drizzle-orm";
+import type { MtbResult } from "~/lib/analysis-report/mtb-result";
 import {
   aiTaskOutputs,
   aiTasks,
@@ -19,6 +20,7 @@ export async function upsertTumorBoardOutput(
   input: {
     taskId: string;
     reportMarkdown: string;
+    structuredResult?: MtbResult | null;
     metadata: Record<string, unknown>;
     extraction: MolecularTumorBoardStructuredExtraction | null;
   },
@@ -30,6 +32,7 @@ export async function upsertTumorBoardOutput(
   const outputResult = {
     reportMarkdown: cleanReport,
     extraction: input.extraction,
+    structuredResult: input.structuredResult ?? null,
   };
 
   await db

@@ -1,11 +1,8 @@
 import { isHttpError } from "@workers/shared/errors";
 import {
-  ENHANCED_PROMPT_VERSION,
-  GROUNDED_PROMPT_VERSION,
-  LEGACY_PROMPT_VERSION,
-  MTB_PROMPT_V5_FLAG,
   MTB_TWO_PASS_EXTRACTION_FLAG,
   PROMPT_VERSION,
+  resolveMolecularTumorBoardReportVersions,
 } from "./constants";
 import type { MolecularTumorBoardWorkerEnv } from "./types";
 
@@ -130,19 +127,14 @@ function isFeatureFlagEnabled(
 export function resolvePromptVersionForTask(
   env: MolecularTumorBoardWorkerEnv,
 ): number {
-  if (!isFeatureFlagEnabled(env[MTB_PROMPT_V5_FLAG], true)) {
-    return LEGACY_PROMPT_VERSION;
-  }
-  if (env.ANALYSIS_REPORT_V2_MTB !== "true") return PROMPT_VERSION;
-  return env.GROUNDED_EVIDENCE_V1_MTB === "true"
-    ? GROUNDED_PROMPT_VERSION
-    : ENHANCED_PROMPT_VERSION;
+  return resolveMolecularTumorBoardReportVersions(env).promptVersion;
 }
 
 export function shouldRunTwoPassExtraction(
   env: MolecularTumorBoardWorkerEnv,
   promptVersion: number,
 ): boolean {
+  if (promptVersion >= 8) return true;
   if (promptVersion < PROMPT_VERSION) return false;
 
   return isFeatureFlagEnabled(env[MTB_TWO_PASS_EXTRACTION_FLAG], true);

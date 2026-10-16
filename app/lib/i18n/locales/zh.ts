@@ -2,6 +2,7 @@ import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { zhAccountErrors, zhAttention, zhUserNav } from "../workspace-copy/zh";
+import { mtbResultCopy } from "./mtb-result/zh";
 
 export const zh: TranslationDictionary = {
   attention: zhAttention,
@@ -5905,6 +5906,7 @@ export const zh: TranslationDictionary = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "基因报告解读",
       pageTitle: "基因报告解读",
       mobileSummary: {

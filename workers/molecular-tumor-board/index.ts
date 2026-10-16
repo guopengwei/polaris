@@ -45,10 +45,16 @@ import {
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, lt } from "drizzle-orm";
+import {
+  type MtbResult,
+  mtbExtractionSchema,
+} from "~/lib/analysis-report/mtb-result";
+import { renderMtbResultMarkdown } from "~/lib/analysis-report/mtb-result-markdown";
 import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { aiTasks, molecularTumorBoardReports } from "~/lib/database/schema";
 import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { completePersistedAnalysisReportUpgradeByJob } from "~/lib/services/analysis-report-upgrade.server";
 import {
@@ -60,7 +66,6 @@ import {
   DEFAULT_MAX_PROCESSING_SECONDS,
   DEFAULT_MAX_TOTAL_SECONDS,
   ENHANCED_PROMPT_VERSION,
-  GOOGLE_SEARCH_TOOL,
   GROUNDED_PROMPT_VERSION,
   getRetryDelaySeconds,
   LEGACY_PROMPT_VERSION,
@@ -71,6 +76,10 @@ import {
   PROMPT_VERSION,
 } from "./constants";
 import {
+  resolveCachedMtbInterpretation,
+  runMtbInterpretation,
+} from "./interpretation";
+import {
   attachTaskWriteGuard,
   buildMolecularTumorBoardTaskWhere,
   markMolecularTumorBoardFailure,
@@ -80,14 +89,16 @@ import {
 import {
   buildDeterministicMolecularTumorBoardReport,
   buildMolecularTumorBoardExtractionPrompt,
-  buildMolecularTumorBoardPrompt,
+  buildMtbInterpretationPrompt,
   runMolecularTumorBoardExtractionPass,
   summarizeStructuredExtraction,
 } from "./prompts";
 import {
   assessMolecularTumorBoardReportQuality,
-  type ensureMolecularTumorBoardReportQuality,
+  assessMtbResultQuality,
 } from "./quality";
+import { finalizeMtbResult } from "./result-assembly";
+import { buildMtbResultManifest } from "./result-manifest";
 import { loadPinnedTumorBoardSources } from "./sources";
 import {
   DEFAULT_MAX_MTB_PROCESSING_SECONDS,
@@ -153,7 +164,7 @@ function resolveTumorBoardModel(agent: unknown): string {
 
 async function generateMolecularTumorBoardReport(
   client: { google: GoogleGenAI },
-  input: { prompt: string; model: string; enableSearch?: boolean },
+  input: { prompt: string; model: string },
 ): Promise<string> {
   let response: GenerateContentResponse;
   try {
@@ -162,9 +173,6 @@ async function generateMolecularTumorBoardReport(
       contents: [{ role: "user", parts: [{ text: input.prompt }] }],
       config: {
         maxOutputTokens: 65536,
-        ...(input.enableSearch === false
-          ? {}
-          : { tools: [GOOGLE_SEARCH_TOOL] }),
         thinkingConfig: {
           thinkingLevel: ThinkingLevel.MEDIUM,
         },
@@ -978,16 +986,18 @@ async function processTask(
       : PROMPT_VERSION;
   const maxAllowedPromptVersion = resolvePromptVersionForTask(context.env);
   const resolvedPromptVersion =
-    requestedPromptVersion >= GROUNDED_PROMPT_VERSION &&
-    maxAllowedPromptVersion >= GROUNDED_PROMPT_VERSION
-      ? GROUNDED_PROMPT_VERSION
-      : requestedPromptVersion >= ENHANCED_PROMPT_VERSION &&
-          maxAllowedPromptVersion >= ENHANCED_PROMPT_VERSION
-        ? ENHANCED_PROMPT_VERSION
-        : requestedPromptVersion >= PROMPT_VERSION &&
-            maxAllowedPromptVersion >= PROMPT_VERSION
-          ? PROMPT_VERSION
-          : LEGACY_PROMPT_VERSION;
+    requestedPromptVersion >= 8 && maxAllowedPromptVersion >= 8
+      ? 8
+      : requestedPromptVersion >= GROUNDED_PROMPT_VERSION &&
+          maxAllowedPromptVersion >= GROUNDED_PROMPT_VERSION
+        ? GROUNDED_PROMPT_VERSION
+        : requestedPromptVersion >= ENHANCED_PROMPT_VERSION &&
+            maxAllowedPromptVersion >= ENHANCED_PROMPT_VERSION
+          ? ENHANCED_PROMPT_VERSION
+          : requestedPromptVersion >= PROMPT_VERSION &&
+              maxAllowedPromptVersion >= PROMPT_VERSION
+            ? PROMPT_VERSION
+            : LEGACY_PROMPT_VERSION;
   const schemaVersion =
     resolvedPromptVersion >= ENHANCED_PROMPT_VERSION ? 2 : 1;
 
@@ -1135,26 +1145,46 @@ async function processTask(
       context.env,
       payload.promptVersion,
     );
-    const extractionOutcome = runExtractionPass
-      ? await runMolecularTumorBoardExtractionPass({
-          promptVersion: payload.promptVersion,
-          language: jobLanguage,
-          pathologyReport: pathology,
-          genomicsReport: genomics,
-          logger,
-          generateReport: (extractionPrompt) =>
-            generateMolecularTumorBoardReport(client, {
-              prompt: extractionPrompt,
-              model,
-              enableSearch: false,
-            }),
-        })
-      : ({
-          attempted: false,
-          succeeded: false,
-          extraction: null,
-          parserError: null,
-        } satisfies MolecularTumorBoardExtractionOutcome);
+    const extractionInputDigest = await sha256Hex(
+      JSON.stringify({
+        source: payload.sourcePackage?.digest,
+        model,
+        language: jobLanguage,
+        promptVersion: payload.promptVersion,
+      }),
+    );
+    const cachedExtraction = mtbExtractionSchema.safeParse(
+      payload.structuredExtraction,
+    );
+    const extractionOutcome =
+      payload.promptVersion >= 8 &&
+      payload.extractionInputDigest === extractionInputDigest &&
+      cachedExtraction.success
+        ? {
+            attempted: true,
+            succeeded: true,
+            extraction: cachedExtraction.data,
+            parserError: null,
+          }
+        : runExtractionPass
+          ? await runMolecularTumorBoardExtractionPass({
+              promptVersion: payload.promptVersion,
+              language: jobLanguage,
+              pathologyReport: pathology,
+              genomicsReport: genomics,
+              logger,
+              generateReport: (extractionPrompt) =>
+                generateMolecularTumorBoardReport(client, {
+                  prompt: extractionPrompt,
+                  model,
+                }),
+            })
+          : ({
+              attempted: false,
+              succeeded: false,
+              extraction: null,
+              parserError: null,
+            } satisfies MolecularTumorBoardExtractionOutcome);
 
     if (extractionOutcome.attempted && !extractionOutcome.succeeded) {
       logger.warn("Molecular tumor board extraction JSON unavailable", {
@@ -1162,14 +1192,13 @@ async function processTask(
       });
     }
 
-    const prompt = buildMolecularTumorBoardPrompt({
-      promptVersion: payload.promptVersion,
-      language: jobLanguage,
-      pathologyReport: pathology,
-      genomicsReport: genomics,
-      extraction: extractionOutcome.extraction,
-    });
-
+    if (payload.promptVersion >= 8 && extractionOutcome.extraction) {
+      payload = {
+        ...payload,
+        extractionInputDigest,
+        structuredExtraction: extractionOutcome.extraction,
+      };
+    }
     const extractionPromptChars = runExtractionPass
       ? buildMolecularTumorBoardExtractionPrompt({
           promptVersion: payload.promptVersion,
@@ -1184,7 +1213,7 @@ async function processTask(
       inputMetrics: {
         pathologyChars: pathology.extractedText.length,
         genomicsChars: genomics.extractedText.length,
-        totalChars: prompt.length + extractionPromptChars,
+        totalChars: extractionPromptChars,
       },
     };
 
@@ -1222,7 +1251,10 @@ async function processTask(
         ? payload.groundedEvidenceBundle
         : null;
     let groundedClaims: GroundedClaimV1[] = [];
-    if (useGroundedEvidenceV1) {
+    if (
+      useGroundedEvidenceV1 &&
+      (payload.promptVersion < 8 || extractionOutcome.extraction)
+    ) {
       try {
         if (!groundedEvidenceBundle) {
           const collector = new GoogleInteractionsGroundedEvidenceCollector({
@@ -1259,7 +1291,6 @@ async function processTask(
           model,
           allowedTopics: [
             "treatment_alternative",
-            "trial",
             "emerging_therapy",
             "immunotherapy",
             "cell_therapy",
@@ -1282,43 +1313,92 @@ async function processTask(
       }
     }
 
-    let reportMarkdown: string;
-    let qualityResolution: Awaited<
-      ReturnType<typeof ensureMolecularTumorBoardReportQuality>
-    >;
-    {
-      reportMarkdown = buildDeterministicMolecularTumorBoardReport({
-        language: jobLanguage,
+    let structuredResult: MtbResult | null = null;
+    let tierDowngrades = 0;
+    if (payload.promptVersion >= 8) {
+      const interpretationInputDigest = await sha256Hex(
+        JSON.stringify({
+          researchInputDigest,
+          groundedClaims,
+          groundingStatus,
+        }),
+      );
+      const interpretation = await resolveCachedMtbInterpretation({
+        digest: interpretationInputDigest,
+        cachedDigest: payload.interpretationInputDigest,
+        cached: payload.interpretation,
+        generate: () =>
+          runMtbInterpretation({
+            prompt: buildMtbInterpretationPrompt({
+              extraction: extractionOutcome.extraction,
+              language: jobLanguage,
+              pathologyReport: pathology,
+              genomicsReport: genomics,
+              claims: groundedClaims,
+            }),
+            generateReport: (prompt) =>
+              generateMolecularTumorBoardReport(client, {
+                prompt,
+                model,
+              }),
+          }),
+      });
+      payload = { ...payload, interpretation, interpretationInputDigest };
+      await db
+        .update(aiTasks)
+        .set({ payload: JSON.stringify(payload), updatedAt: new Date() })
+        .where(
+          buildMolecularTumorBoardTaskWhere({
+            taskId: message.taskId,
+            patientId: message.patientId,
+            statuses: ["processing"],
+            guard: taskWriteGuard,
+          }),
+        );
+      const finalized = finalizeMtbResult({
         extraction: extractionOutcome.extraction,
+        interpretation,
+        language: jobLanguage,
         groundingStatus,
         bundle: groundedEvidenceBundle,
-        claims: groundedClaims,
+        sourceText: {
+          "patient:pathology": pathology.extractedText,
+          "patient:genomics": genomics.extractedText,
+        },
       });
-      const quality = assessMolecularTumorBoardReportQuality({
-        reportMarkdown,
-        promptVersion: payload.promptVersion,
-        groundingStatus,
+      structuredResult = finalized.result;
+      tierDowngrades = finalized.tierDowngrades;
+      _metrics.record("report.tierDowngrades", {
+        dims: { worker: "molecular-tumor-board" },
+        values: { tierDowngrades },
+        traceId: message.taskId,
+        requestId: context.requestId,
       });
-      qualityResolution = {
-        reportMarkdown,
-        quality,
-        retryUsed: false,
-        selectedAttempt: "initial" as const,
-      };
     }
-
+    let reportMarkdown = structuredResult
+      ? renderMtbResultMarkdown(
+          structuredResult,
+          getMergedDictionary(jobLanguage).dashboard.molecularTumorBoard.result,
+        )
+      : buildDeterministicMolecularTumorBoardReport({
+          language: jobLanguage,
+          extraction: extractionOutcome.extraction,
+          groundingStatus,
+          bundle: groundedEvidenceBundle,
+          claims: groundedClaims,
+        });
     reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
-
-    const deliveredQuality = assessMolecularTumorBoardReportQuality({
-      reportMarkdown,
-      promptVersion: payload.promptVersion,
-      ...(groundingStatus ? { groundingStatus } : {}),
-    });
-    if (!deliveredQuality.isValid) {
+    const deliveredQuality = structuredResult
+      ? assessMtbResultQuality(structuredResult)
+      : assessMolecularTumorBoardReportQuality({
+          reportMarkdown,
+          promptVersion: payload.promptVersion,
+          groundingStatus,
+        });
+    if (!deliveredQuality.isValid)
       throw new Error(
-        `Molecular tumor board report failed final quality validation: missing=${deliveredQuality.sectionCoverage.missingKeys.join(",")}; underDepth=${deliveredQuality.sectionCoverage.underDepthKeys.join(",")}`,
+        "Molecular tumor board report failed final quality validation",
       );
-    }
 
     const completedAt = new Date();
     const directReferences = groundedEvidenceBundle
@@ -1359,8 +1439,14 @@ async function processTask(
       certainty: "moderate" as const,
       evidenceRefs: claim.sourceRefs,
     }));
-    const reportManifest =
-      payload.schemaVersion === 2
+    const reportManifest = structuredResult
+      ? await buildMtbResultManifest(structuredResult, {
+          promptVersion: payload.promptVersion,
+          generatedAt: completedAt,
+          inputSnapshotIdentity:
+            task.idempotencyKey ?? `${message.taskId}:${traceId}`,
+        })
+      : payload.schemaVersion === 2
         ? await buildAnalysisReportManifestV2({
             engine: "molecular_tumor_board",
             versions: {
@@ -1461,6 +1547,7 @@ async function processTask(
     await upsertTumorBoardOutput(db, {
       taskId: message.taskId,
       reportMarkdown,
+      structuredResult,
       extraction: extractionOutcome.extraction,
       metadata: {
         model,
@@ -1494,18 +1581,10 @@ async function processTask(
             : null,
         },
         quality: {
-          isValid: qualityResolution.quality.isValid,
-          retryUsed: qualityResolution.retryUsed,
-          selectedAttempt: qualityResolution.selectedAttempt,
-          wordCount: qualityResolution.quality.wordCount,
-          inlineCitationCount: qualityResolution.quality.inlineCitationCount,
-          referenceCount: qualityResolution.quality.referenceCount,
-          sectionCoverage: qualityResolution.quality.sectionCoverage.matched,
-          requiredSections: qualityResolution.quality.sectionCoverage.required,
-          missingSectionKeys:
-            qualityResolution.quality.sectionCoverage.missingKeys,
-          underDepthSectionKeys:
-            qualityResolution.quality.sectionCoverage.underDepthKeys,
+          ...deliveredQuality,
+          tierDowngrades,
+          retryUsed: false,
+          selectedAttempt: "initial",
         },
       },
     });
@@ -1515,6 +1594,10 @@ async function processTask(
       .set({
         status: "completed",
         reportMarkdown,
+        structuredResult: structuredResult
+          ? JSON.stringify(structuredResult)
+          : null,
+        resultSchema: structuredResult?.schema ?? null,
         schemaVersion: payload.schemaVersion,
         reportManifest: reportManifest ? JSON.stringify(reportManifest) : null,
         metadata: groundingStatus
@@ -1638,7 +1721,7 @@ export function buildMolecularTumorBoardExternalEvidencePrompt(
   }
   const brief = buildDeidentifiedResearchBrief(extraction);
   return [
-    "Use Google Search to research current therapy evidence, guidelines, resistance mechanisms, immunotherapy, cell therapy (including CAR-T, CAR-NK, and TCR-T), hereditary or germline implications, and clinical trials for this molecular tumor context.",
+    "Use Google Search to research current therapy evidence, guidelines, resistance mechanisms, immunotherapy, cell therapy (including CAR-T, CAR-NK, and TCR-T), hereditary or germline implications for this molecular tumor context. Do not recommend clinical trials; trial matching is a separate feature.",
     "Search each of immunotherapy, cell therapy, and hereditary or germline implications explicitly rather than assuming a general therapy search covers them.",
     "Include evidence-grounded questions that the patient can discuss with the treating care team.",
     "Answer in natural text and attach a provider citation to every external clinical statement.",

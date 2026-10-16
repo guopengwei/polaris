@@ -100,7 +100,7 @@ describe("AnalysisReportManifestV2", () => {
     );
   });
 
-  it("accepts the MTB prompt-6/schema-2 transitional manifest only", () => {
+  it("accepts MTB prompt 6/7/8 during structured rollout", () => {
     const manifest = {
       ...createManifest(),
       engine: "molecular_tumor_board" as const,
@@ -133,7 +133,7 @@ describe("AnalysisReportManifestV2", () => {
         ...manifest,
         promptVersion: 8,
       }).success,
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("rejects finding references that are not in the source registry", () => {

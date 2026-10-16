@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   countDistinctMolecularTumorBoardSourceDocuments,
+  isMolecularTumorBoardRefreshCompleted,
   resolveMolecularTumorBoardInitialViewMode,
   resolveMolecularTumorBoardReportUrlUpdate,
   resolveMolecularTumorBoardSectionParamUpdate,
@@ -182,4 +183,23 @@ describe("molecular tumor board view state", () => {
       }),
     ).toEqual({ view: "simple", section: null });
   });
+});
+
+it("reloads the structured result and manifest only after a completed refresh", () => {
+  expect(
+    isMolecularTumorBoardRefreshCompleted({
+      success: true,
+      refreshed: true,
+      status: "completed",
+    }),
+  ).toBe(true);
+  for (const response of [
+    null,
+    {},
+    { success: true, refreshed: true, status: "processing" },
+    { success: true, refreshed: true, status: "queued" },
+    { success: false, status: "completed" },
+    { success: true, status: "completed" },
+  ])
+    expect(isMolecularTumorBoardRefreshCompleted(response)).toBe(false);
 });

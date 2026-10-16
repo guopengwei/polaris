@@ -2,6 +2,7 @@ import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { idAccountErrors, idAttention, idUserNav } from "../workspace-copy/id";
+import { mtbResultCopy } from "./mtb-result/id";
 
 export const id: TranslationDictionary = {
   attention: idAttention,
@@ -6209,6 +6210,7 @@ export const id: TranslationDictionary = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "Bantuan laporan genomik",
       pageTitle: "Bantuan laporan genomik",
       mobileSummary: {

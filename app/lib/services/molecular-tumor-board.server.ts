@@ -11,6 +11,10 @@ import {
   parseAnalysisReportGroundingSidecar,
 } from "~/lib/analysis-report/grounding-sidecar";
 import {
+  type MtbResult,
+  parseMtbResult,
+} from "~/lib/analysis-report/mtb-result";
+import {
   type AnalysisReportCompatibility,
   resolveAnalysisReportCompatibility,
 } from "~/lib/analysis-report/versioning";
@@ -93,6 +97,7 @@ export type MolecularTumorBoardTaskSummary =
     completedAt: string | null;
     updatedAt: string;
     reportMarkdown: string | null;
+    structuredResult: MtbResult | null;
     promptVersion?: number;
     schemaVersion?: number;
     compatibility?: AnalysisReportCompatibility;
@@ -448,9 +453,10 @@ export async function listMolecularTumorBoardTasks(
       report?.metadata,
     );
 
-    const outputResult = safeParseJson<{ reportMarkdown?: unknown }>(
-      output?.result,
-    );
+    const outputResult = safeParseJson<{
+      reportMarkdown?: unknown;
+      structuredResult?: unknown;
+    }>(output?.result);
 
     const rawReportMarkdown =
       typeof outputResult?.reportMarkdown === "string"
@@ -476,6 +482,9 @@ export async function listMolecularTumorBoardTasks(
       completedAt:
         toIsoString(task.completedAt) ?? toIsoString(report?.completedAt),
       updatedAt: toIsoString(task.updatedAt) ?? new Date().toISOString(),
+      structuredResult:
+        parseMtbResult(report?.structuredResult) ??
+        parseMtbResult(outputResult?.structuredResult),
       reportMarkdown: rawReportMarkdown
         ? cleanMolecularTumorBoardReportMarkdown(rawReportMarkdown)
         : null,

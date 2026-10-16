@@ -1,6 +1,7 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import { enAccountErrors, enAttention, enUserNav } from "../workspace-copy/en";
+import { mtbResultCopy } from "./mtb-result/en";
 export const en = {
   attention: enAttention,
   languageName: "English",
@@ -6124,6 +6125,7 @@ export const en = {
       },
     },
     molecularTumorBoard: {
+      result: mtbResultCopy,
       breadcrumb: "Genomics report help",
       pageTitle: "Genomics report help",
       mobileSummary: {

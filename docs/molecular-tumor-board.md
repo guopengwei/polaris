@@ -119,11 +119,15 @@ The application and MTB Worker resolve prompt/schema versions from their
 checked-in release flags. Base production configuration uses schema 2 with
 `GROUNDED_EVIDENCE_V1_MTB=false`; staging and preview consumer overrides enable
 grounding. Prompt 6/schema 2 is the accepted transitional MTB contract;
-prompt 7/schema 2 is the grounded contract. The Worker requires both the true
+prompt 7/schema 2 is the grounded contract. Prompt 8/schema 2 adds a persisted
+`mtb-result/v1` result behind `MTB_STRUCTURED_RESULT_V1`. During rollout,
+prompts 6, 7, and 8 remain current-compatible; the release target stays at 7
+until production rollout is complete. The Worker requires both the true
 flag and the grounded prompt version to perform external research.
 
-Both publication paths render deterministically from structured extraction and
-validated external claims. Grounding-disabled output is explicitly partial and
+Prompts 6 and 7 render deterministically from structured extraction and
+validated external claims. Prompt 8 adds an interpretation pass, validates the
+assembled typed result, and derives Markdown for distribution. Grounding-disabled output is explicitly partial and
 record-only, with no external citations. A recognized `GroundedEvidenceError`
 also produces partial output and clears external claims; unexpected errors
 propagate to job failure handling. External claims and references require
@@ -154,6 +158,55 @@ Sources: [generation](../workers/molecular-tumor-board/index.ts),
 records deployment checks and their limits. Flags, health responses, and test
 passes are not live clinical-validation evidence.
 
+## Structured results and actionability tiers
+
+Migration `0093_mtb_structured_result.sql` adds nullable `structured_result` and
+`result_schema` columns. The same typed result is included in `ai_task_outputs`.
+There is no backfill: existing reports retain their original Markdown and
+legacy viewer. The shared contract and safe parser live in
+`app/lib/analysis-report/mtb-result.ts`; Markdown is a derived presentation for
+copy, email, and the existing PDF pipeline.
+
+Prompt 8 validates extraction with Zod and adds one interpretation call using
+the extraction, registered alteration IDs, source-tagged evidence packet, and
+verified external claims when grounding is enabled. Successful extraction and
+interpretation are cached in the task payload against their input digests;
+failed interpretation parses are cached as a deterministic fallback. Invalid or
+unsafe interpretation falls back to source facts, unclassified tiers, standard
+discussion questions, and a partial assessment. It does not fail the run solely
+because interpretation is unavailable.
+
+Tiers preserve the reported system (`amp_asco_cap`, `escat`, `oncokb`, or
+`lab_other`); the application does not convert between systems. A source-reported
+tier requires a quote of at most 300 characters and a locator. Verification
+normalizes OCR whitespace, hyphenation, and case, then checks the quote against
+the specific pinned source. An unmatched quote downgrades the tier to
+`unclassified`, adds a data gap, and increments `tierDowngrades`. This is a
+mechanical attribution check, not proof of clinical correctness. External tiers
+require verified grounding and references that resolve to the evidence bundle.
+Structured `ext:` references map to the existing manifest's `external:` IDs.
+Production grounding remains off, so external tiers are unavailable there.
+
+“No tier in source reports” is a neutral state. All results carry a standing
+clinician-review notice. Summary, tier rationale, notes, and discussion items
+pass the shared directive/dosing checks before publication. Structured results
+replace MTB trial recommendations with a link to the dedicated trial-matching
+workspace; the research transformer no longer requests the trial claim topic.
+
+### Rollout controls
+
+- `MTB_STRUCTURED_RESULT_V1`: exact-true generation flag, kept identical in app
+  and MTB Worker configuration because the resolved prompt version participates
+  in the input hash. Requires `ANALYSIS_REPORT_V2_MTB=true` and prompt-v5 support.
+- `MTB_STRUCTURED_VIEWER_V1`: exact-true app-only viewer flag.
+- Checked-in production values remain false; staging enables both, and the MTB
+  preview consumer enables generation. No deployment is implied by these files.
+
+Apply the additive migration before deploying readers/writers. Validate staging
+with both flags, then enable the production viewer, then production generation.
+Only after that rollout should the current version move to 8 and the temporary
+flags be removed. Keep the migration when disabling a flag.
+
 ## UI and polling
 
 The managed-patient experience is a single-column flow. The compact generation
@@ -173,8 +226,16 @@ states render a visible status surface instead of the completed-report
 workspace. The status surface uses `role="status"` with a polite live region
 and respects reduced-motion preferences.
 
-Completed reports expose copy, PDF, email, print, view-mode, section, source,
-and freshness controls when their version and manifest permit those actions.
+Completed reports expose copy, PDF, email, print, source, and freshness controls
+when their version and manifest permit those actions. MTB uses one clinical
+layout, without a simple/clinical toggle or `?view=` state. With the structured
+viewer flag enabled and a valid result, the page starts with a plain-language
+summary, followed by biomarkers, responsive alteration rows with expandable
+evidence, data gaps, discussion questions, and a trial-matching link. The link
+respects patient, managed-patient, and support routes. The support view retains
+its source card and a raw-Markdown disclosure. Legacy reports keep their
+section navigation and `?section=` links. Task selection remains `tasks[0]`;
+run-history/provenance UI is outside this change.
 
 ## Operational triage
 

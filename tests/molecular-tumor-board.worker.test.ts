@@ -13,6 +13,7 @@ import {
   vi,
 } from "vitest";
 import type { MolecularTumorBoardQueueMessage } from "~/../workers/molecular-tumor-board/types";
+import { parseMtbResult } from "~/lib/analysis-report/mtb-result";
 import {
   aiTaskOutputs,
   aiTasks,
@@ -25,6 +26,7 @@ import {
   molecularTumorBoardReports,
   user,
 } from "~/lib/database/schema";
+import { mtbExtraction, mtbResultFixture } from "./fixtures/mtb-result";
 import { createTestContext } from "./utils/test-env";
 
 type WorkerModule =
@@ -400,6 +402,99 @@ describe("molecular tumor board worker", () => {
     });
     return jobId;
   }
+
+  it.each([false, true])(
+    "persists v8 structured output and completes with interpretation fallback=%s",
+    async (fallback) => {
+      const env = context.env as Env & {
+        MTB_STRUCTURED_RESULT_V1?: string;
+        ANALYSIS_REPORT_V2_MTB?: string;
+        GROUNDED_EVIDENCE_V1_MTB?: string;
+      };
+      const previous = {
+        structured: env.MTB_STRUCTURED_RESULT_V1,
+        v2: env.ANALYSIS_REPORT_V2_MTB,
+        grounding: env.GROUNDED_EVIDENCE_V1_MTB,
+      };
+      env.MTB_STRUCTURED_RESULT_V1 = "true";
+      env.ANALYSIS_REPORT_V2_MTB = "true";
+      env.GROUNDED_EVIDENCE_V1_MTB = "false";
+      try {
+        const patientId = await seedPatient();
+        const sources = await seedDocuments(patientId);
+        const started = await startMolecularTumorBoardTask(env, {
+          patientId,
+          userRole: "patient",
+          sources,
+          language: "en",
+        });
+        const r = mtbResultFixture();
+        const interpretation = {
+          summary: r.summary,
+          alterations: r.alterations.map(({ id, tier, clinicalNotes }) => ({
+            id,
+            tier,
+            clinicalNotes,
+          })),
+          discussionItems: r.discussionItems,
+          limitations: r.limitations,
+        };
+        const response = (text: string) =>
+          new Response(
+            JSON.stringify({
+              candidates: [{ content: { parts: [{ text }] } }],
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        const fetchSpy = vi
+          .spyOn(globalThis, "fetch")
+          .mockResolvedValueOnce(response(JSON.stringify(mtbExtraction)))
+          .mockResolvedValueOnce(
+            response(fallback ? "invalid" : JSON.stringify(interpretation)),
+          );
+        const [message] = context.queues.molecularTumorBoard.drain();
+        const ack = vi.fn();
+        const retry = vi.fn();
+        const execution = createExecutionContext();
+        await molecularTumorBoardWorker.queue(
+          createMessageBatch(message, { attempts: 1, ack, retry }),
+          env,
+          execution,
+        );
+        await execution.flush();
+        const report =
+          await context.db.query.molecularTumorBoardReports.findFirst({
+            where: eq(molecularTumorBoardReports.id, started.taskId),
+          });
+        expect(report?.status).toBe("completed");
+        expect(report?.promptVersion).toBe(8);
+        expect(report?.resultSchema).toBe("mtb-result/v1");
+        expect(
+          parseMtbResult(report?.structuredResult)?.alterations[0]?.gene,
+        ).toBe("KRAS");
+        expect(report?.reportMarkdown).toContain("## Molecular alterations");
+        expect(report?.reportMarkdown).not.toContain("## 10. Clinical Trials");
+        const output = await context.db.query.aiTaskOutputs.findFirst({
+          where: eq(aiTaskOutputs.taskId, started.taskId),
+        });
+        expect(JSON.parse(output?.result ?? "{}").structuredResult.schema).toBe(
+          "mtb-result/v1",
+        );
+        const service = await import(
+          "~/lib/services/molecular-tumor-board.server"
+        );
+        const tasks = await service.listMolecularTumorBoardTasks(patientId);
+        expect(tasks[0]?.structuredResult?.alterations[0]?.gene).toBe("KRAS");
+        expect(fetchSpy).toHaveBeenCalledTimes(2);
+        expect(retry).not.toHaveBeenCalled();
+        expect(ack).toHaveBeenCalled();
+      } finally {
+        env.MTB_STRUCTURED_RESULT_V1 = previous.structured;
+        env.ANALYSIS_REPORT_V2_MTB = previous.v2;
+        env.GROUNDED_EVIDENCE_V1_MTB = previous.grounding;
+      }
+    },
+  );
 
   it("fails and refunds a legacy queued task before R2 or model access when release is unapproved", async () => {
     const patientId = await seedPatient();
