@@ -1,0 +1,105 @@
+[
+  {
+    "path": "/",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/auth/sign-in",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/dashboard",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/dashboard/molecular-tumor-board",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/dashboard/managed-patients/release-smoke/molecular-tumor-board",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/dashboard/support/patients/release-smoke/molecular-tumor-board",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/api/messages",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 401,
+    "pass": true
+  },
+  {
+    "path": "/",
+    "agent": "Googlebot",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/auth/sign-in",
+    "agent": "Googlebot",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/dashboard",
+    "agent": "Googlebot",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/dashboard/molecular-tumor-board",
+    "agent": "Googlebot",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/dashboard/managed-patients/release-smoke/molecular-tumor-board",
+    "agent": "Googlebot",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/dashboard/support/patients/release-smoke/molecular-tumor-board",
+    "agent": "Googlebot",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/api/messages",
+    "agent": "Googlebot",
+    "status": 401,
+    "pass": true
+  },
+  {
+    "worker": "polaris-molecular-tumor-board",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-pdf",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-case-refresh",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "asset": "/assets/entry.client-3Z0eKsGJ.js",
+    "pass": true
+  }
+]

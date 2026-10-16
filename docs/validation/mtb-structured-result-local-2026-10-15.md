@@ -4,6 +4,10 @@ This records local implementation checks, not a deployment or clinical
 validation. The behavior and rollout controls are documented in
 [Molecular Tumor Board](../molecular-tumor-board.md).
 
+The subsequent [October 16 production release](mtb-structured-result-production-release-2026-10-16.md)
+records remote migration, activation and verification. The rollout state below
+describes the earlier local implementation checkpoint.
+
 ## Implemented scope
 
 - Shared Zod extraction/result contracts, source-checked tier evidence, cached

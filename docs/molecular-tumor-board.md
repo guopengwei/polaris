@@ -121,8 +121,10 @@ checked-in release flags. Base production configuration uses schema 2 with
 grounding. Prompt 6/schema 2 is the accepted transitional MTB contract;
 prompt 7/schema 2 is the grounded contract. Prompt 8/schema 2 adds a persisted
 `mtb-result/v1` result behind `MTB_STRUCTURED_RESULT_V1`. During rollout,
-prompts 6, 7, and 8 remain current-compatible; the release target stays at 7
-until production rollout is complete. The Worker requires both the true
+prompts 6, 7, and 8 remain current-compatible; the global current-version target
+stays at 7 pending authenticated generation follow-up after the
+[production deployment](validation/mtb-structured-result-production-release-2026-10-16.md).
+The Worker requires both the true
 flag and the grounded prompt version to perform external research.
 
 Prompts 6 and 7 render deterministically from structured extraction and

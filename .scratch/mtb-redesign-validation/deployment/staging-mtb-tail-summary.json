@@ -1,0 +1,12 @@
+[
+  {
+    "outcome": "ok",
+    "eventType": "fetch",
+    "exceptionCount": 0
+  },
+  {
+    "outcome": "ok",
+    "eventType": "scheduled",
+    "exceptionCount": 0
+  }
+]
