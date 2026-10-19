@@ -151,7 +151,7 @@
     "lefthook": "^2.1.12",
     "sql.js": "^1.13.0",
     "tailwindcss": "^4.3.3",
-    "tsx": "4.23.11",
+    "tsx": "4.23.15",
     "typescript": "^5.9.3",
     "vite": "^7.3.6",
     "vite-tsconfig-paths": "^5.1.4",
