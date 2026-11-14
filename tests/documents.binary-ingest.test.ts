@@ -148,7 +148,7 @@ describe("document worker binary ingest", () => {
       markdown: "# Report\nStable disease noted.",
       summary: "Patient remains stable with current therapy.",
       rawResponse: { id: "mock-response" },
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       latencyMs: 845,
       documentType: "Pathology report",
       documentTypeSource: "inline",
@@ -338,7 +338,7 @@ describe("document worker binary ingest", () => {
       : {};
     expect(extractionMetadata).toMatchObject({
       schemaVersion: 1,
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       latencyMs: 845,
       ingestStrategy: "gemini_pdf",
       dateValidation: {
@@ -385,7 +385,7 @@ describe("document worker binary ingest", () => {
       markdown: "## Imaging\nNo concerning findings.",
       summary: "Scans show no progression.",
       rawResponse: { id: "img-response" },
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       latencyMs: 632,
       documentType: "Radiology report",
       documentTypeSource: "inline",
@@ -640,7 +640,7 @@ describe("document worker binary ingest", () => {
           markdown: "# Result\nFindings noted.",
           summary: "Burst document processed.",
           rawResponse: { id: "burst" },
-          model: "gemini-3.8-flash",
+          model: "gemini-4-hydrogen",
           latencyMs: 120,
         };
       });
@@ -1009,7 +1009,7 @@ describe("document worker binary ingest", () => {
       markdown: "# Result\nRecovered after crash.",
       summary: "Document recovered after stale processing claim.",
       rawResponse: { id: "stale-processing-reclaim" },
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       latencyMs: 120,
     });
 
@@ -1166,7 +1166,7 @@ describe("document worker binary ingest", () => {
       markdown: "# Result\nFindings noted.",
       summary: "Document processed before retryable failure.",
       rawResponse: { id: "retryable-failure" },
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       latencyMs: 120,
     });
     structuredExtractionMock.mockRejectedValueOnce(
@@ -1453,7 +1453,7 @@ describe("document worker binary ingest", () => {
         documentType: "Older superseded report",
         documentTypeSource: "inline",
         rawResponse: { id: "mid-flight-superseded" },
-        model: "gemini-3.8-flash",
+        model: "gemini-4-hydrogen",
         latencyMs: 120,
       };
     });
@@ -1943,7 +1943,7 @@ describe("document worker binary ingest", () => {
         markdown: "# Report\nStable disease noted.",
         summary: "Follow-up generation should fail cleanly.",
         rawResponse: { id: "mock-response" },
-        model: "gemini-3.8-flash",
+        model: "gemini-4-hydrogen",
         latencyMs: 845,
         documentType: "Pathology report",
         documentTypeSource: "inline",
@@ -2109,7 +2109,7 @@ describe("document worker binary ingest", () => {
         markdown: "# Report\nStable disease noted.",
         summary: "Follow-up generation should defer to sweeper.",
         rawResponse: { id: "mock-response" },
-        model: "gemini-3.8-flash",
+        model: "gemini-4-hydrogen",
         latencyMs: 845,
         documentType: "Pathology report",
         documentTypeSource: "inline",

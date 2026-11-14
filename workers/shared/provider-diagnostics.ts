@@ -8,7 +8,7 @@ export async function recordProviderFailure(
   db: DrizzleD1Database<typeof schema>,
   guard: { jobId: string; attempt: number },
   error: unknown,
-  model = "gemini-3.8-flash",
+  model = "gemini-4-hydrogen",
   stage = "generate_content",
 ) {
   const diagnostic = providerDiagnostics(error, model, stage);

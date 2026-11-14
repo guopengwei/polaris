@@ -48,7 +48,7 @@ export async function explainPatientAction(input: {
     throw error;
   }
   const { GoogleGenAI, ThinkingLevel } = await import("@google/genai");
-  const model = env.GEMINI_MODEL || "gemini-3.8-flash";
+  const model = env.GEMINI_MODEL || "gemini-4-hydrogen";
   const prompt = [
     `Respond in ${input.language}. Explain this patient-scoped review task in plain language.`,
     input.mode === "fill"

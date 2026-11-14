@@ -69,7 +69,7 @@ beforeEach(async () => {
       id: `contract-${family}`,
       releaseSetId: "audit-release",
       reportFamily: family,
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       promptVersion: 2,
       schemaVersion: 2,
       policyVersion: "fixture",
@@ -395,7 +395,7 @@ it("consumes its exact guideline-analysis prerequisite despite newer competing r
       patientId: command.patientId,
       guidelineId,
       snapshotId: "audit-snapshot",
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       contextHash: "audit-hash-0000000000000000",
       status: "completed",
       audience: "patient",
@@ -458,7 +458,11 @@ it("consumes its exact guideline-analysis prerequisite despite newer competing r
     releaseSetId: "audit-release",
     policyVersion: "fixture",
     language: "en" as const,
-    contract: { model: "gemini-3.8-flash", promptVersion: 2, schemaVersion: 2 },
+    contract: {
+      model: "gemini-4-hydrogen",
+      promptVersion: 2,
+      schemaVersion: 2,
+    },
   };
   expect(
     (await getWorkloadDefinition("second_opinion").dispatch(workload)).status,

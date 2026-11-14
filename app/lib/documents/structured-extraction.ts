@@ -39,7 +39,7 @@ import {
 } from "./structured-extraction-schema";
 import { tableDateFieldAt } from "./table-date-context";
 
-const MODEL_NAME = "gemini-3.8-flash";
+const MODEL_NAME = "gemini-4-hydrogen";
 const MAX_CONTEXT_LENGTH = 32_000;
 const DATE_SEARCH_WINDOW = 120;
 const DATE_CONTEXT_WINDOW = 48;

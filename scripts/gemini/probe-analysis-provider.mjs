@@ -14,7 +14,7 @@ if (!key) {
   process.exitCode = 2;
 } else {
   for (const variant of ["trial", "genomics"]) {
-    const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+    const model = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
     const started = Date.now();
     try {
       const response = await fetch(

@@ -84,7 +84,7 @@ describe("Case Refresh release activation", () => {
         id: `prepared:${family}`,
         releaseSetId: "release-prepared",
         reportFamily: family,
-        model: "gemini-3.8-flash",
+        model: "gemini-4-hydrogen",
         promptVersion: 1,
         schemaVersion: 1,
         policyVersion: "policy-1",

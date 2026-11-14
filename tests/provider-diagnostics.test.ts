@@ -18,7 +18,7 @@ describe("safe provider diagnostics", () => {
         headers: new Headers({ "retry-after": "30" }),
         body: "private input",
       },
-      "gemini-3.8-flash",
+      "gemini-4-hydrogen",
       "generate_content",
     );
     expect(result).toMatchObject({
@@ -35,7 +35,7 @@ describe("safe provider diagnostics", () => {
         {
           cause: { name: "TimeoutError", requestId: "untrusted clinical text" },
         },
-        "gemini-3.8-flash",
+        "gemini-4-hydrogen",
         "response_body",
       ),
     ).toMatchObject({

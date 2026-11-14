@@ -42,7 +42,7 @@ const serverEnvSchema = z
       .nonnegative()
       .default(5 * 60),
     GEMINI_API_KEY: z.string().default(""),
-    GEMINI_MODEL: z.string().min(1).default("gemini-3.8-flash"),
+    GEMINI_MODEL: z.string().min(1).default("gemini-4-hydrogen"),
     PATIENT_ASSISTANT_AI_RELEASE_APPROVED: z.string().default("false"),
     OPENAI_API_KEY: z.string().optional(),
     OPENAI_BASE_URL: z.string().url().default("https://openrouter.ai/api/v1"),

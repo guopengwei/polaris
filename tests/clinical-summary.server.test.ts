@@ -21,7 +21,7 @@ describe("clinical summary snapshot metadata", () => {
             contextHash: "hash-1",
             promptVersion: 2,
             generatedAt: "2026-06-12T00:00:00.000Z",
-            model: "gemini-3.8-flash",
+            model: "gemini-4-hydrogen",
           },
         }),
       }),

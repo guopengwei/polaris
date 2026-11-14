@@ -72,7 +72,7 @@ describe("self-report draft service", () => {
       language: "en",
       recordedAtFallback: "2026-06-01",
       generateContent,
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
     });
 
     expect(generateContent).toHaveBeenCalledTimes(1);
@@ -104,7 +104,7 @@ describe("self-report draft service", () => {
       language: "en",
       recordedAtFallback: "2026-06-01",
       generateContent,
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
     });
 
     expect(draft.symptom).toBe("Nausea");
@@ -120,7 +120,7 @@ describe("self-report draft service", () => {
         language: "en",
         recordedAtFallback: "2026-06-01",
         generateContent,
-        model: "gemini-3.8-flash",
+        model: "gemini-4-hydrogen",
       }),
     ).rejects.toThrow("Transcript is required.");
     expect(generateContent).not.toHaveBeenCalled();

@@ -7,6 +7,7 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { normalizeProviderCredential } from "~/lib/provider-credentials";
 import { requireUser } from "~/middlewares/auth-guard";
 
+// Gemini 4 Hydrogen does not support the Live API; keep dictation separate.
 const DEFAULT_LIVE_MODEL = "gemini-3.8-flash";
 
 type VoiceEnv = Env & {

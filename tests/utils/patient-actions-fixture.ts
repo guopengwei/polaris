@@ -51,7 +51,7 @@ export async function fixture() {
       id: `contract:${family}`,
       releaseSetId: "release",
       reportFamily: family,
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       promptVersion: 1,
       schemaVersion: 1,
       policyVersion: "test",

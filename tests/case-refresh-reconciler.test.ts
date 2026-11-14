@@ -124,7 +124,7 @@ describe("Case Refresh reconciler", () => {
       id: "contract-reconciler-starvation",
       releaseSetId: "release-reconciler-starvation",
       reportFamily: "guideline_recommendation",
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       promptVersion: 1,
       schemaVersion: 1,
       policyVersion: "policy-reconciler-starvation",

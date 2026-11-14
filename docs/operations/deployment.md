@@ -208,6 +208,26 @@ the package command accordingly.
    pnpm deploy:all:production
    ```
 
+### Gemini 4 Hydrogen rollout
+
+The Hydrogen change updates generation model defaults and family contracts.
+Gemini Live dictation retains its independent model because Hydrogen does not
+support the Live API. No secret rotation or feature-flag change is required.
+
+Apply `0094_update_gemini_models_to_gemini_4_hydrogen.sql` before deploying the
+Workers. It replaces the report model column's default while copying existing
+model values, without rebuilding the parent table or deleting child rows.
+Retain a production D1 Time Travel bookmark before applying it. Verify the new
+default, foreign-key integrity, and preserved report/round/citation counts.
+
+Use `Prepare Case Refresh release` to deploy immutable Worker versions and
+record the signed Hydrogen contracts. A production-only run uses
+`target=production`; it skips staging and must be recorded as such in the
+release receipt. Verify the prepared release and complete the existing Admin
+Operations activation procedure below. Deployment alone does not update the
+active clinical release pointer. Existing reports keep their original model
+provenance; do not bulk-relabel historical artifacts.
+
 ### Immutable report generation cutover
 
 Migration 0092 removes the unique input indexes targeted by old GA/SO upserts.

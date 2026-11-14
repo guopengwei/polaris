@@ -2,49 +2,49 @@
   "policyVersion": "clinical-policy-2026-09",
   "families": {
     "guideline_recommendation": {
-      "model": "gemini-3.8-flash",
+      "model": "gemini-4-hydrogen",
       "promptVersion": 2,
       "schemaVersion": 2,
       "requiresPdf": false
     },
     "guideline_analysis": {
-      "model": "gemini-3.8-flash",
+      "model": "gemini-4-hydrogen",
       "promptVersion": 2,
       "schemaVersion": 2,
       "requiresPdf": true
     },
     "second_opinion": {
-      "model": "gemini-3.8-flash",
+      "model": "gemini-4-hydrogen",
       "promptVersion": 2,
       "schemaVersion": 2,
       "requiresPdf": true
     },
     "trial_candidate_assessment": {
-      "model": "gemini-3.8-flash",
+      "model": "gemini-4-hydrogen",
       "promptVersion": 3,
       "schemaVersion": 2,
       "requiresPdf": true
     },
     "molecular_tumor_board": {
-      "model": "gemini-3.8-flash",
+      "model": "gemini-4-hydrogen",
       "promptVersion": 6,
       "schemaVersion": 2,
       "requiresPdf": true
     },
     "deep_search": {
-      "model": "gemini-3.8-flash",
+      "model": "gemini-4-hydrogen",
       "promptVersion": 2,
       "schemaVersion": 2,
       "requiresPdf": true
     },
     "patient_education": {
-      "model": "gemini-3.8-flash",
+      "model": "gemini-4-hydrogen",
       "promptVersion": 1,
       "schemaVersion": 1,
       "requiresPdf": true
     },
     "his_export": {
-      "model": "gemini-3.8-flash",
+      "model": "gemini-4-hydrogen",
       "promptVersion": 1,
       "schemaVersion": 1,
       "requiresPdf": true

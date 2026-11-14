@@ -42,7 +42,7 @@ describe("GeminiAdapter", () => {
       namespace: "pipeline",
       fingerprint: await import("@workers/shared/llm-cache").then((m) =>
         m.hashFingerprint([
-          "gemini-3.8-flash",
+          "gemini-4-hydrogen",
           "Summarise document",
           "",
           "en",
@@ -102,7 +102,7 @@ describe("GeminiAdapter", () => {
       breaker,
       logger,
       apiKey: "custom-key",
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       maxAttempts: 2,
       backoffBaseMs: 100,
       backoffMaxMs: 1000,
@@ -136,7 +136,7 @@ describe("GeminiAdapter", () => {
           message: { role: "assistant", content: "fallback response" },
         },
       ],
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
     });
 
     const adapter = new GeminiAdapter({
@@ -180,7 +180,7 @@ describe("GeminiAdapter", () => {
       GENAI_PROVIDER_MODE: "openai",
       OPENAI_API_KEY: "openai-key",
       OPENAI_BASE_URL: "https://example.com/v1",
-      OPENAI_MODEL: "gemini-3.8-flash",
+      OPENAI_MODEL: "gemini-4-hydrogen",
     } as unknown as typeof context.env;
 
     const createResponse = vi.fn().mockResolvedValue({
@@ -189,7 +189,7 @@ describe("GeminiAdapter", () => {
           message: { role: "assistant", content: "gemini fallback response" },
         },
       ],
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
     });
 
     const adapter = new GeminiAdapter({
@@ -215,7 +215,7 @@ describe("GeminiAdapter", () => {
     expect(result.text).toBe("gemini fallback response");
     expect(result.provider).toBe("openai");
     expect(createResponse).toHaveBeenCalledWith(
-      expect.objectContaining({ model: "gemini-3.8-flash" }),
+      expect.objectContaining({ model: "gemini-4-hydrogen" }),
     );
   });
 });

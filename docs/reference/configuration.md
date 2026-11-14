@@ -127,6 +127,16 @@ in defaults may change independently for general generation, report stages,
 grounding, and Gemini Live. Do not expose internal model identifiers as product
 provenance unless the relevant artifact contract requires it.
 
+Generation defaults and `config/release-contracts.json` use `gemini-4-hydrogen`.
+The [Google migration guide](https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen)
+describes supported thinking levels and request parameters. Gemini Live voice
+dictation keeps its independent `GEMINI_LIVE_MODEL` setting because Hydrogen
+does not support the Live API. Migration 0094 changes the default for new Deep
+Search reports and preserves existing model provenance. Deploying this change
+also requires activating the corresponding clinical release contracts through
+the normal Case Refresh release procedure; changing the manifest does not
+update an environment's active release pointer.
+
 ## Clinical generation and PDF assets
 
 Report schema and external-grounding switches are independent. The checked-in

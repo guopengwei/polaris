@@ -10,7 +10,7 @@ import type {
 import type { GeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 import { buildLanguageInstruction } from "~/lib/i18n/language-names";
 
-const GOOGLE_MODEL_NAME = "gemini-3.8-flash";
+const GOOGLE_MODEL_NAME = "gemini-4-hydrogen";
 const MAX_GENERATE_ATTEMPTS = 3;
 const BACKOFF_BASE_MS = 750;
 const UPLOAD_POLL_INTERVAL_MS = 1_000;

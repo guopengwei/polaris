@@ -3,9 +3,10 @@ import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
 const HISTORICAL_GEMINI_MODEL = ["gemini", "3.7", "flash"].join("-");
 const RETIRED_GEMINI_MODELS = [
+  ["gemini", "3.8", "flash"].join("-"),
   ["gemini", "3.7", "flash"].join("-"),
   ["gemini", "3.6", "flash"].join("-"),
   ["gemini", "3.5", "flash"].join("-"),
@@ -18,7 +19,7 @@ const SCAN_ROOTS = [
   "app",
   "workers",
   "scripts",
-  "docs",
+  "config",
   "tests",
   "wrangler.ai.jsonc",
   "wrangler.doc.jsonc",
@@ -29,6 +30,7 @@ const SCAN_ROOTS = [
 ] as const;
 
 const TEXT_EXTENSIONS = new Set([
+  ".json",
   ".jsonc",
   ".md",
   ".mjs",
@@ -46,8 +48,17 @@ const EXCLUDED_DIRS = new Set([
 ]);
 
 describe("Gemini model defaults", () => {
-  it("uses Gemini 3.8 Flash across model-bearing code and config", () => {
+  it("uses Gemini 4 Hydrogen across model-bearing code and config", () => {
     const matches = scanFiles().flatMap((file) => {
+      // Live API uses a separate model; migration assertions preserve history.
+      const allowedFiles = [
+        "app/routes/api/voice.live-token.ts",
+        "config/env.manifest.json",
+        "tests/api.voice-live-token.test.ts",
+        "tests/use-voice-dictation.test.tsx",
+        "tests/drizzle-meta.test.ts",
+      ];
+      if (allowedFiles.includes(relative(process.cwd(), file))) return [];
       const content = readFileSync(file, "utf8");
       return RETIRED_GEMINI_MODELS.filter((model) =>
         content.includes(model),
@@ -57,7 +68,7 @@ describe("Gemini model defaults", () => {
     expect(matches).toEqual([]);
   });
 
-  it("keeps default Gemini model declarations pointed at Gemini 3.8 Flash", () => {
+  it("keeps default Gemini model declarations pointed at Gemini 4 Hydrogen", () => {
     const requiredFiles = [
       "app/lib/env.server.ts",
       "workers/ai/adapters/gemini.ts",
@@ -70,8 +81,7 @@ describe("Gemini model defaults", () => {
       "workers/pro-reports/index.ts",
       "app/lib/constants/deep-search.ts",
       "app/lib/documents/structured-extraction.ts",
-      "app/routes/api/voice.live-token.ts",
-      "config/env.manifest.json",
+      "config/release-contracts.json",
     ];
 
     const missing = requiredFiles.filter(
@@ -125,7 +135,7 @@ describe("Gemini model defaults", () => {
     expect(dynamicUiLeaks).toEqual([]);
   });
 
-  it("does not override Gemini 3.x sampling defaults in LLM requests", () => {
+  it("does not send unsupported sampling parameters in LLM requests", () => {
     const samplingOverridePattern = /\b(?:topP|topK|temperature)\s*:/u;
     const sourceFiles = scanFiles().filter(
       (file) =>

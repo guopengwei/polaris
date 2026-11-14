@@ -48,13 +48,13 @@ describe("document metadata contracts", () => {
   it("parses extraction metadata with schema defaults", () => {
     expect(
       extractionMetadataSchema.parse({
-        model: "gemini-3.8-flash",
+        model: "gemini-4-hydrogen",
         latencyMs: 250,
         fallbackUsed: false,
       }),
     ).toMatchObject({
       schemaVersion: 1,
-      model: "gemini-3.8-flash",
+      model: "gemini-4-hydrogen",
       latencyMs: 250,
       fallbackUsed: false,
     });
