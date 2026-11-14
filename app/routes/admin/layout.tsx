@@ -24,7 +24,7 @@ export default function AuthenticatedLayout(_: Route.ComponentProps) {
       }
     >
       <AppSidebar variant="inset" />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <AppHeader />
         <div
           data-authenticated-surface
