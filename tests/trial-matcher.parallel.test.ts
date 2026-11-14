@@ -1,4 +1,4 @@
-import { setImmediate } from "node:timers/promises";
+import { setTimeout as realDelay, setImmediate } from "node:timers/promises";
 import {
   D1R2TrialMatchCheckpointStore,
   type TrialMatchCheckpoint,
@@ -80,6 +80,7 @@ describe("durable parallel trial assessment", () => {
     context = await createTestContext({ seed: false });
   });
   afterEach(async () => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
     await context.dispose();
   });
@@ -107,6 +108,13 @@ describe("durable parallel trial assessment", () => {
   it("assesses 25 batches in nine latency rounds with three slots and scoped reads", async () => {
     const { store, get } = await setup();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    // Keep hashing on the real event loop, with CI-like scheduling delay.
+    // Empty fake-clock ticks must not consume the provider latency budget.
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    vi.spyOn(crypto.subtle, "digest").mockImplementation(async (...args) => {
+      await realDelay(2);
+      return digest(...args);
+    });
     const start = Date.now();
     let active = 0;
     let peak = 0;
@@ -133,9 +141,12 @@ describe("durable parallel trial assessment", () => {
       finishedAt = Date.now();
       return value;
     });
-    // Flush SQL/R2 microtasks before each simulated provider latency round.
-    for (let i = 0; i < 300; i++) {
-      await vi.advanceTimersByTimeAsync(100);
+    // Hashing and persistence are real async work. Start each provider round
+    // only when all available slots have reached the simulated provider.
+    for (let round = 0; round < 9; round++) {
+      const expectedActive = Math.min(3, 25 - round * 3);
+      while (active < expectedActive) await realDelay(1);
+      await vi.advanceTimersByTimeAsync(1000);
     }
     const progress = await pending;
     expect(progress.completed).toBe(25);
