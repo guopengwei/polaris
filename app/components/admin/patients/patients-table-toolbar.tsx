@@ -4,7 +4,6 @@ import { useId, useRef } from "react";
 import { Input } from "~/components/ui/input";
 import { useTranslations } from "~/lib/i18n/context";
 import type { AdminPatientSummary } from "~/lib/services/admin-patients.server";
-import { cn } from "~/lib/utils";
 
 type PatientsTableToolbarProps = {
   table: Table<AdminPatientSummary>;
@@ -19,21 +18,18 @@ export function PatientsTableToolbar({ table }: PatientsTableToolbarProps) {
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="relative w-full sm:w-auto">
+      <div className="relative w-full sm:max-w-sm">
         <Input
           id={`${id}-search`}
           ref={inputRef}
-          className={cn(
-            "peer h-11 w-full min-w-0 bg-background bg-gradient-to-br from-accent/60 to-accent ps-10 sm:min-w-64 md:h-9",
-            filterValue && "pe-9",
-          )}
+          className="peer h-11 w-full min-w-0 bg-background ps-10 pe-11 md:h-10 md:ps-10 md:pe-10"
           value={filterValue}
           onChange={(event) => nameColumn?.setFilterValue(event.target.value)}
           placeholder={t.placeholder}
           type="search"
           aria-label={t.ariaLabel}
         />
-        <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-2 text-muted-foreground/60 peer-disabled:opacity-50">
+        <div className="pointer-events-none absolute inset-y-0 start-0 flex w-10 items-center justify-center text-muted-foreground/60 peer-disabled:opacity-50">
           <SearchIcon size={16} aria-hidden="true" />
         </div>
         {filterValue ? (

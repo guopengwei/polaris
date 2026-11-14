@@ -34,12 +34,13 @@ export function getPatientColumns({
       accessorKey: "name",
       size: 280,
       cell: ({ row }) => (
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1 whitespace-normal [overflow-wrap:anywhere]">
           <div className="font-semibold text-sm">{row.original.name}</div>
           <div className="text-muted-foreground text-xs">
             {row.original.email}
           </div>
-          {row.original.profile.preferredName ? (
+          {row.original.profile.preferredName &&
+          row.original.profile.preferredName !== row.original.name ? (
             <div className="text-muted-foreground text-xs">
               {t.columns.preferredTemplate.replace(
                 "{name}",
@@ -53,9 +54,9 @@ export function getPatientColumns({
     {
       header: t.columns.diagnosis,
       accessorKey: "profile.primaryDiagnosis",
-      size: 180,
+      size: 340,
       cell: ({ row }) => (
-        <span className="text-sm">
+        <span className="block whitespace-normal text-sm leading-relaxed [overflow-wrap:anywhere]">
           {row.original.profile.primaryDiagnosis ?? t.notAvailable}
         </span>
       ),
@@ -63,7 +64,7 @@ export function getPatientColumns({
     {
       header: t.columns.supportTeam,
       accessorKey: "supportTeam",
-      size: 200,
+      size: 160,
       cell: ({ row }) => {
         const { active, pending } = row.original.supportTeam;
         return (
@@ -90,9 +91,9 @@ export function getPatientColumns({
     {
       header: t.columns.createdAt,
       accessorKey: "createdAt",
-      size: 160,
+      size: 140,
       cell: ({ row }) => (
-        <div className="text-muted-foreground text-sm">
+        <div className="whitespace-normal text-muted-foreground text-sm">
           {formatCreatedAt(row.original.createdAt)}
         </div>
       ),
@@ -100,9 +101,9 @@ export function getPatientColumns({
     {
       id: "actions",
       header: "",
-      size: 200,
+      size: 180,
       cell: ({ row }) => (
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button
             variant="outline"
             size="sm"

@@ -171,7 +171,7 @@ export default function AdminPatientsRoute({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <PageHeader
         size="lg"
         title={t.pageTitle}
@@ -189,7 +189,7 @@ export default function AdminPatientsRoute({
           />
         }
       />
-      <Card className="border-border/60 shadow-sm">
+      <Card className="border-border/60 py-0 shadow-sm md:py-0">
         <CardContent className="p-4 sm:p-5">
           <PatientsTable data={patients} onDelete={handleDelete} />
         </CardContent>

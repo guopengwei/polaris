@@ -31,6 +31,12 @@ scrolling and announces the localized `document.title` through a polite,
 atomic live region. Initial render, hash-only changes, query-only changes, and
 same-page form submissions do not move focus.
 
+The admin Patients table reserves independent column space for identity, diagnosis,
+caregivers, dates, and actions. Long identifiers and diagnoses wrap within their
+cells; they must not inherit the shared table's no-wrap behavior. Narrow desktop
+layouts scroll the table horizontally, while mobile uses wrapping record cards.
+Search inputs with leading icons reserve inline padding at every breakpoint.
+
 ## Interaction
 
 - Primary touch targets are at least 44 by 44 CSS pixels on touch layouts.

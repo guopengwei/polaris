@@ -119,9 +119,10 @@ export function PatientsTable({ data, onDelete }: PatientsTableProps) {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <PatientsTableToolbar table={table} />
       <ResponsiveDataTable
+        className="min-w-0 [&_table]:min-w-[1100px] [&_td]:px-4 [&_td]:py-4 [&_th]:px-4"
         columns={columns}
         table={table}
         emptyMessage={t.emptyMessage}
@@ -193,11 +194,11 @@ function PatientMobileRecord({
               {statusLabel}
             </Badge>
           </div>
-          <p className="truncate text-muted-foreground text-xs">
+          <p className="whitespace-normal text-muted-foreground text-xs leading-relaxed [overflow-wrap:anywhere]">
             {patient.email}
           </p>
           {patient.profile.primaryDiagnosis ? (
-            <p className="truncate text-muted-foreground text-xs">
+            <p className="whitespace-normal text-muted-foreground text-xs leading-relaxed [overflow-wrap:anywhere]">
               {patient.profile.primaryDiagnosis}
             </p>
           ) : null}
@@ -236,7 +237,7 @@ function PatientMobileRecord({
         </DropdownMenu>
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-border/60 border-t px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-border/60 border-t px-4 py-3">
         <div className="flex flex-wrap gap-2 text-xs">
           <Badge
             variant="outline"
@@ -254,9 +255,7 @@ function PatientMobileRecord({
             )}
           </Badge>
         </div>
-        <p className="whitespace-nowrap text-muted-foreground text-xs">
-          {lastUpdatedLabel}
-        </p>
+        <p className="text-muted-foreground text-xs">{lastUpdatedLabel}</p>
       </div>
 
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
