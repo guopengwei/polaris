@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { arAccountErrors, arAttention, arUserNav } from "../workspace-copy/ar";
@@ -1775,16 +1776,7 @@ export const ar: TranslationDictionary = {
       settings: "الإعدادات",
       cache: "إدارة الذاكرة المؤقتة",
     },
-    operations: {
-      activeJobs: "المهام النشطة",
-      pendingDispatches: "عمليات الإرسال المعلّقة",
-      failedJobs: "المهام الفاشلة",
-      pendingEmails: "رسائل البريد المعلقة",
-      deadLetters: "الرسائل غير القابلة للمعالجة",
-      activeRuns: "عمليات التشغيل النشطة",
-      releaseState: "حالة الإصدار",
-      unavailable: "غير متاح",
-    },
+    operations: operationsCopy["ar"],
     userMenu: {
       accountSettings: "إعدادات الحساب",
       logout: "تسجيل الخروج",

@@ -136,18 +136,49 @@ export default function AdminOperationsRoute({
   const { language } = useI18n();
   const operations = admin.operations;
   const metrics = [
+    [
+      operations.currentReleaseFailures,
+      health.currentReleaseFailures,
+      "/admin/audit-log",
+    ],
+    [
+      operations.canonicalDivergence,
+      health.invariants.canonicalDivergence,
+      "/admin/audit-log",
+    ],
+    [
+      operations.missingCurrentProvenance,
+      health.invariants.missingCurrentProvenance,
+      "/admin/audit-log",
+    ],
     [operations.activeJobs, health.activeJobs, "/admin/audit-log"],
     [
       operations.pendingDispatches,
       health.pendingDispatches,
       "/admin/audit-log",
     ],
-    [operations.failedJobs, health.failedJobs, "/admin/audit-log"],
+    [operations.historicalFailedJobs, health.failedJobs, "/admin/audit-log"],
     [operations.pendingEmails, health.pendingEmails, "/admin/audit-log"],
     [operations.deadLetters, health.deadLetters, "/admin/audit-log"],
     [operations.activeRuns, health.activeRuns, "/admin/research"],
-    [operations.activeRuns, health.activeRefreshes, "/admin/operations"],
-    [common.status.pending, health.openClinicalReviews, "/admin/operations"],
+    [operations.activeRefreshes, health.activeRefreshes, "/admin/operations"],
+    [
+      operations.openClinicalReviews,
+      health.openClinicalReviews,
+      "/admin/operations",
+    ],
+  ] as const;
+  const healthSignals = [
+    [operations.currentReleaseFailures, health.currentReleaseFailures],
+    [operations.canonicalDivergence, health.invariants.canonicalDivergence],
+    [
+      operations.missingCurrentProvenance,
+      health.invariants.missingCurrentProvenance,
+    ],
+    [operations.pendingDispatches, health.pendingDispatches],
+    [operations.pendingEmails, health.pendingEmails],
+    [operations.deadLetters, health.deadLetters],
+    [operations.openClinicalReviews, health.openClinicalReviews],
   ] as const;
   const healthLabel =
     health.status === "healthy"
@@ -161,7 +192,7 @@ export default function AdminOperationsRoute({
     <div className="space-y-6">
       <PageHeader
         title={admin.nav.operations}
-        description={admin.cache.description}
+        description={operations.description}
       />
       <div
         className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
@@ -178,6 +209,15 @@ export default function AdminOperationsRoute({
         >
           {healthLabel}
         </Badge>
+        <p className="flex-1 text-sm">
+          {healthSignals
+            .filter(([, value]) => value === null || value > 0)
+            .map(
+              ([label, value]) =>
+                `${label}: ${value ?? operations.unavailable}`,
+            )
+            .join(" · ")}
+        </p>
         <span className="text-muted-foreground text-sm">
           {admin.cache.table.headers.lastUpdated}:{" "}
           {formatDateTime(health.refreshedAt, getIntlLocaleTag(language))}
@@ -270,7 +310,7 @@ export default function AdminOperationsRoute({
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>{operations.activeRuns}</CardTitle>
+          <CardTitle>{operations.activeRefreshes}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <Form method="post" className="flex flex-wrap gap-2">

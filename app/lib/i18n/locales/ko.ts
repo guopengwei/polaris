@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { koAccountErrors, koAttention, koUserNav } from "../workspace-copy/ko";
@@ -1769,16 +1770,7 @@ export const ko: TranslationDictionary = {
       settings: "설정",
       cache: "캐시 관리",
     },
-    operations: {
-      activeJobs: "활성 작업",
-      pendingDispatches: "대기 중인 디스패치",
-      failedJobs: "실패한 작업",
-      pendingEmails: "대기 중인 이메일",
-      deadLetters: "데드 레터",
-      activeRuns: "활성 실행",
-      releaseState: "릴리스 상태",
-      unavailable: "사용할 수 없음",
-    },
+    operations: operationsCopy["ko"],
     userMenu: {
       accountSettings: "계정 설정",
       logout: "로그아웃",

@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { msAccountErrors, msAttention, msUserNav } from "../workspace-copy/ms";
@@ -1804,16 +1805,7 @@ export const ms: TranslationDictionary = {
       settings: "Tetapan",
       cache: "Pengurusan cache",
     },
-    operations: {
-      activeJobs: "Kerja aktif",
-      pendingDispatches: "Penghantaran tertunda",
-      failedJobs: "Kerja gagal",
-      pendingEmails: "E-mel tertunda",
-      deadLetters: "Mesej gagal kekal",
-      activeRuns: "Larian aktif",
-      releaseState: "Status keluaran",
-      unavailable: "Tidak tersedia",
-    },
+    operations: operationsCopy["ms"],
     userMenu: {
       accountSettings: "Tetapan akaun",
       logout: "Log keluar",

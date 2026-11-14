@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { idAccountErrors, idAttention, idUserNav } from "../workspace-copy/id";
@@ -1798,16 +1799,7 @@ export const id: TranslationDictionary = {
       settings: "Pengaturan",
       cache: "Manajemen Cache",
     },
-    operations: {
-      activeJobs: "Pekerjaan aktif",
-      pendingDispatches: "Pengiriman tertunda",
-      failedJobs: "Pekerjaan gagal",
-      pendingEmails: "Email tertunda",
-      deadLetters: "Pesan gagal permanen",
-      activeRuns: "Proses aktif",
-      releaseState: "Status rilis",
-      unavailable: "Tidak tersedia",
-    },
+    operations: operationsCopy["id"],
     userMenu: {
       accountSettings: "Pengaturan Akun",
       logout: "Keluar",

@@ -29,6 +29,6 @@ describe("admin operations semantics", () => {
     expect(service).toContain(
       "previousReleaseSetId: activation?.previousReleaseSetId ?? null",
     );
-    expect(service).toContain("status =\n    failedJobs === null");
+    expect(service).toContain("criticalCounts.some");
   });
 });

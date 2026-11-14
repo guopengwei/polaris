@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { viAccountErrors, viAttention, viUserNav } from "../workspace-copy/vi";
@@ -1796,16 +1797,7 @@ export const vi: TranslationDictionary = {
       settings: "Cài đặt",
       cache: "Quản lý bộ nhớ đệm",
     },
-    operations: {
-      activeJobs: "Công việc đang chạy",
-      pendingDispatches: "Lượt điều phối đang chờ",
-      failedJobs: "Công việc thất bại",
-      pendingEmails: "Email đang chờ",
-      deadLetters: "Thông báo lỗi vĩnh viễn",
-      activeRuns: "Lượt chạy đang hoạt động",
-      releaseState: "Trạng thái phát hành",
-      unavailable: "Không khả dụng",
-    },
+    operations: operationsCopy["vi"],
     userMenu: {
       accountSettings: "Cài đặt tài khoản",
       logout: "Đăng xuất",

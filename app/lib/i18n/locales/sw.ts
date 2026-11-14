@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { swAccountErrors, swAttention, swUserNav } from "../workspace-copy/sw";
@@ -1800,16 +1801,7 @@ export const sw: TranslationDictionary = {
       settings: "Mipangilio",
       cache: "Usimamizi wa Kache",
     },
-    operations: {
-      activeJobs: "Kazi zinazoendelea",
-      pendingDispatches: "Utumaji unaosubiri",
-      failedJobs: "Kazi zilizoshindwa",
-      pendingEmails: "Barua pepe zinazosubiri",
-      deadLetters: "Ujumbe ulioshindikana kabisa",
-      activeRuns: "Uendeshaji unaoendelea",
-      releaseState: "Hali ya toleo",
-      unavailable: "Haipatikani",
-    },
+    operations: operationsCopy["sw"],
     userMenu: {
       accountSettings: "Mipangilio ya Akaunti",
       logout: "Ondoka",

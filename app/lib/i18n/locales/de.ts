@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { deAccountErrors, deAttention, deUserNav } from "../workspace-copy/de";
@@ -1826,16 +1827,7 @@ export const de: TranslationDictionary = {
       settings: "Einstellungen",
       cache: "Cache",
     },
-    operations: {
-      activeJobs: "Aktive Aufträge",
-      pendingDispatches: "Ausstehende Auftragszustellungen",
-      failedJobs: "Fehlgeschlagene Aufträge",
-      pendingEmails: "Ausstehende E-Mails",
-      deadLetters: "Nicht zustellbare Nachrichten",
-      activeRuns: "Aktive Läufe",
-      releaseState: "Freigabestatus",
-      unavailable: "Nicht verfügbar",
-    },
+    operations: operationsCopy["de"],
     userMenu: {
       accountSettings: "Einstellungen",
       logout: "Abmelden",

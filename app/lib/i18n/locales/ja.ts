@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { jaAccountErrors, jaAttention, jaUserNav } from "../workspace-copy/ja";
@@ -1788,16 +1789,7 @@ export const ja: TranslationDictionary = {
       settings: "設定",
       cache: "キャッシュ管理",
     },
-    operations: {
-      activeJobs: "実行中のジョブ",
-      pendingDispatches: "保留中のディスパッチ",
-      failedJobs: "失敗したジョブ",
-      pendingEmails: "保留中のメール",
-      deadLetters: "デッドレター",
-      activeRuns: "実行中の処理",
-      releaseState: "リリース状態",
-      unavailable: "利用不可",
-    },
+    operations: operationsCopy["ja"],
     userMenu: {
       accountSettings: "アカウント設定",
       logout: "ログアウト",

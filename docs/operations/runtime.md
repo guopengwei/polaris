@@ -96,10 +96,20 @@ runs, and invariant counts. Each health count is independently recoverable: a
 failed query renders unavailable rather than silently becoming zero. Overall
 state is:
 
-- `critical` when failed jobs or dead letters are non-zero;
-- `warning` when another available count is non-zero;
-- `healthy` when every available count is zero; or
-- `unavailable` when failed-job or dead-letter state cannot be read.
+- `critical` when the active release has failed jobs, terminal job/item state
+  diverges, or current results are missing provenance;
+- `unavailable` when a metric cannot be read and no known critical condition
+  takes precedence;
+- `warning` when dispatches are overdue, emails or dead letters are pending,
+  or clinical reviews are open; and
+- `healthy` otherwise. Normal in-flight jobs, runs, refreshes, and admission
+  reservations do not indicate an incident.
+
+All-time failed jobs remain visible as historical context and do not drive the
+badge. Pending dead letters remain actionable regardless of age; do not delete
+or mark them resolved solely to clear a warning. Admission weight counts only
+unexpired active reservations. Current-release failures and both invariant
+counts are displayed separately from historical totals.
 
 The page records its read time and links to read-only audit or research detail
 surfaces. Admins can start the history cohort, pause/resume/cancel/exclude a

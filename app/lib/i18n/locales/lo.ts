@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { loAccountErrors, loAttention, loUserNav } from "../workspace-copy/lo";
@@ -1751,16 +1752,7 @@ export const lo: TranslationDictionary = {
       settings: "ການຕັ້ງຄ່າ",
       cache: "ການຈັດການແຄຊ໌",
     },
-    operations: {
-      activeJobs: "ວຽກທີ່ກຳລັງເຮັດ",
-      pendingDispatches: "ການສົ່ງວຽກທີ່ລໍຖ້າ",
-      failedJobs: "ວຽກທີ່ລົ້ມເຫຼວ",
-      pendingEmails: "ອີເມວທີ່ລໍຖ້າ",
-      deadLetters: "ຂໍ້ຄວາມທີ່ປະມວນຜົນບໍ່ໄດ້",
-      activeRuns: "ການເຮັດວຽກທີ່ກຳລັງດຳເນີນ",
-      releaseState: "ສະຖານະການເຜີຍແຜ່",
-      unavailable: "ບໍ່ພ້ອມໃຊ້",
-    },
+    operations: operationsCopy["lo"],
     userMenu: {
       accountSettings: "ການຕັ້ງຄ່າບັນຊີ",
       logout: "ອອກຈາກລະບົບ",

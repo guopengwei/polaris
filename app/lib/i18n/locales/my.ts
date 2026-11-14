@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { myAccountErrors, myAttention, myUserNav } from "../workspace-copy/my";
@@ -1781,16 +1782,7 @@ export const my: TranslationDictionary = {
       settings: "ဆက်တင်များ",
       cache: "ကက်ရှ်စီမံခန့်ခွဲမှု",
     },
-    operations: {
-      activeJobs: "လုပ်ဆောင်နေသော အလုပ်များ",
-      pendingDispatches: "ဆိုင်းငံ့ပေးပို့မှုများ",
-      failedJobs: "မအောင်မြင်သော အလုပ်များ",
-      pendingEmails: "စောင့်ဆိုင်းနေသော အီးမေးလ်များ",
-      deadLetters: "အပြီးတိုင် မအောင်မြင်သော စာများ",
-      activeRuns: "လုပ်ဆောင်နေသော အကြိမ်များ",
-      releaseState: "ထုတ်ပြန်မှု အခြေအနေ",
-      unavailable: "မရရှိနိုင်ပါ",
-    },
+    operations: operationsCopy["my"],
     userMenu: {
       accountSettings: "အကောင့်ဆက်တင်များ",
       logout: "အကောင့်မှ ထွက်ရန်",

@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import {
@@ -1730,16 +1731,7 @@ export const zh_Hant: TranslationDictionary = {
       settings: "設定",
       cache: "快取管理",
     },
-    operations: {
-      activeJobs: "活動作業",
-      pendingDispatches: "待分派工作",
-      failedJobs: "失敗作業",
-      pendingEmails: "待傳送郵件",
-      deadLetters: "死信",
-      activeRuns: "活動執行",
-      releaseState: "發布狀態",
-      unavailable: "無法使用",
-    },
+    operations: operationsCopy["zh-Hant"],
     userMenu: {
       accountSettings: "帳戶設定",
       logout: "登出",

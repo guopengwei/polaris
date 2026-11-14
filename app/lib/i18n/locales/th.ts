@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { thAccountErrors, thAttention, thUserNav } from "../workspace-copy/th";
@@ -1742,16 +1743,7 @@ export const th: TranslationDictionary = {
       settings: "การตั้งค่า",
       cache: "จัดการแคช",
     },
-    operations: {
-      activeJobs: "งานที่กำลังทำงาน",
-      pendingDispatches: "การส่งงานที่รอดำเนินการ",
-      failedJobs: "งานที่ล้มเหลว",
-      pendingEmails: "อีเมลที่รอส่ง",
-      deadLetters: "ข้อความที่ประมวลผลไม่สำเร็จ",
-      activeRuns: "การทำงานที่กำลังดำเนินอยู่",
-      releaseState: "สถานะการเผยแพร่",
-      unavailable: "ไม่พร้อมใช้งาน",
-    },
+    operations: operationsCopy["th"],
     userMenu: {
       accountSettings: "ตั้งค่าบัญชี",
       logout: "ออกจากระบบ",

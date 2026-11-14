@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import { enAccountErrors, enAttention, enUserNav } from "../workspace-copy/en";
 import { mtbResultCopy } from "./mtb-result/en";
@@ -1784,16 +1785,7 @@ export const en = {
       settings: "Settings",
       cache: "Cache Management",
     },
-    operations: {
-      activeJobs: "Active jobs",
-      pendingDispatches: "Pending dispatches",
-      failedJobs: "Failed jobs",
-      pendingEmails: "Pending emails",
-      deadLetters: "Dead letters",
-      activeRuns: "Active runs",
-      releaseState: "Release state",
-      unavailable: "Unavailable",
-    },
+    operations: operationsCopy["en"],
     userMenu: {
       accountSettings: "Account Settings",
       logout: "Log out",

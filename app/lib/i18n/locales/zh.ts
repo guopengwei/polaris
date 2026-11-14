@@ -1,4 +1,5 @@
 import { documentExclusionCopy } from "../document-exclusion-copy";
+import { operationsCopy } from "../operations-copy";
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { zhAccountErrors, zhAttention, zhUserNav } from "../workspace-copy/zh";
@@ -1725,16 +1726,7 @@ export const zh: TranslationDictionary = {
       settings: "设置",
       cache: "缓存管理",
     },
-    operations: {
-      activeJobs: "活动作业",
-      pendingDispatches: "待分派任务",
-      failedJobs: "失败作业",
-      pendingEmails: "待发送邮件",
-      deadLetters: "死信",
-      activeRuns: "活动运行",
-      releaseState: "发布状态",
-      unavailable: "不可用",
-    },
+    operations: operationsCopy["zh"],
     userMenu: {
       accountSettings: "账户设置",
       logout: "退出登录",

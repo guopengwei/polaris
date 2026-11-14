@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, count, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, count, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   analysisAdmissionReservations,
@@ -92,7 +92,12 @@ export async function getAdminOperationsHealth() {
         value: sql<number>`coalesce(sum(${analysisAdmissionReservations.weight}), 0)`,
       })
       .from(analysisAdmissionReservations)
-      .where(eq(analysisAdmissionReservations.state, "active")),
+      .where(
+        and(
+          eq(analysisAdmissionReservations.state, "active"),
+          gt(analysisAdmissionReservations.leaseExpiresAt, new Date()),
+        ),
+      ),
   ]);
   const values = results.map((result) =>
     result.status === "fulfilled" ? Number(result.value[0]?.value ?? 0) : null,
@@ -120,11 +125,7 @@ export async function getAdminOperationsHealth() {
       .from(releaseSets)
       .where(eq(releaseSets.status, "prepared")),
   ]);
-  const [
-    currentReleaseFailures,
-    canonicalDivergence,
-    missingCurrentProvenance,
-  ] = await Promise.all([
+  const criticalResults = await Promise.allSettled([
     activation
       ? db
           .select({ value: count() })
@@ -157,17 +158,27 @@ export async function getAdminOperationsHealth() {
       ),
   ]);
   const env = getRuntimeEnv();
-  const availableValues = values.filter(
-    (value): value is number => value !== null,
+  // Historical failures and normal in-flight work are context, not incidents.
+  const criticalCounts = criticalResults.map((result) =>
+    result.status === "fulfilled" ? Number(result.value[0]?.value ?? 0) : null,
   );
-  const status =
-    failedJobs === null || deadLetters === null
+  const [
+    currentReleaseFailures,
+    canonicalDivergence,
+    missingCurrentProvenance,
+  ] = criticalCounts;
+  const status = criticalCounts.some((value) => value !== null && value > 0)
+    ? "critical"
+    : [...values, ...criticalCounts].some((value) => value === null)
       ? "unavailable"
-      : failedJobs > 0 || deadLetters > 0
-        ? "critical"
-        : availableValues.some((value) => value > 0)
-          ? "warning"
-          : "healthy";
+      : [
+            pendingDispatches,
+            pendingEmails,
+            deadLetters,
+            openClinicalReviews,
+          ].some((value) => value !== null && value > 0)
+        ? "warning"
+        : "healthy";
   return {
     activeJobs: activeJobs ?? null,
     failedJobs: failedJobs ?? null,
@@ -178,10 +189,10 @@ export async function getAdminOperationsHealth() {
     activeRefreshes,
     openClinicalReviews,
     admissionWeight,
-    currentReleaseFailures: Number(currentReleaseFailures[0]?.value ?? 0),
+    currentReleaseFailures: currentReleaseFailures ?? null,
     invariants: {
-      canonicalDivergence: Number(canonicalDivergence[0]?.value ?? 0),
-      missingCurrentProvenance: Number(missingCurrentProvenance[0]?.value ?? 0),
+      canonicalDivergence: canonicalDivergence ?? null,
+      missingCurrentProvenance: missingCurrentProvenance ?? null,
     },
     status,
     refreshedAt: new Date().toISOString(),
