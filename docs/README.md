@@ -41,6 +41,7 @@ migration note, or old design document as current behavior.
 | Choose and run verification | [Testing and quality](development/testing-and-quality.md) |
 | Build accessible, localized, RTL-safe UI | [Accessibility and UI contracts](development/accessibility-and-ui.md) |
 | Configure an environment | [Configuration reference](reference/configuration.md) |
+| Review the Gemini 4 Hydrogen production rollout | [Hydrogen production release](validation/gemini-hydrogen-production-release-2026-11-14.md) |
 | Deploy staging or production | [Deployment](operations/deployment.md) |
 | Change or operate D1 | [Database operations](operations/database.md) |
 | Recover jobs or operate queues | [Runtime operations](operations/runtime.md) |
