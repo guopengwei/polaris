@@ -210,6 +210,9 @@ the package command accordingly.
 
 ### Gemini 4 Hydrogen rollout
 
+The [November 14 production receipt](../validation/gemini-hydrogen-production-release-2026-11-14.md)
+records the completed deployment and clinical activation at revision 7.
+
 The Hydrogen change updates generation model defaults and family contracts.
 Gemini Live dictation retains its independent model because Hydrogen does not
 support the Live API. No secret rotation or feature-flag change is required.

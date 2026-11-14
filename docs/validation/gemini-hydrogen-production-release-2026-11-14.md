@@ -2,13 +2,13 @@
 
 Deployed to [polaris.dpath.ai](https://polaris.dpath.ai) using the production-only
 release workflow. All 19 Workers serve the recorded versions at 100% traffic.
-Clinical release activation is pending a fresh Admin Operations session.
+The Hydrogen clinical release is active at activation revision 7.
 
 ## Release identity
 
 - Model migration: `d8be35516e95c20ffec72c10e03e06e33b2f7bc6`.
 - Deployed commit: `0aade3c8a882a90820dc935284eb0a8000cdb5d4`.
-- Prepared release: `release-b1279dce41c9cc81b5feed5ce1f758e8`.
+- Active release: `release-b1279dce41c9cc81b5feed5ce1f758e8`.
 - Manifest digest: `sha256:c57595d1a8b5ec9e800914f9116e07e0b1279dce41c9cc81b5feed5ce1f758e8`.
 - [Production workflow](https://github.com/guopengwei/polaris/actions/runs/43545188774).
 - Migration: `0094_update_gemini_models_to_gemini_4_hydrogen`.
@@ -46,6 +46,21 @@ prepared-release recording succeeded before that failure. The manifest was
 reconstructed from the deployed commit and D1 Worker-member records; its digest
 exactly matches the signed production record, whose signature was retained.
 No redeployment was needed for the artifact-upload failure.
+
+## Clinical release activation
+
+The fresh-session Admin Operations action activated the verified release at
+`2026-11-14T02:48:18+00:00`, advancing revision 6 to 7. D1 read-back confirms all
+eight active family contracts use `gemini-4-hydrogen` and the activation audit
+event records the operator reason. The previous release
+`release-0fa53ff61ae035c9c3e9df533664cdf3` remains the rollback target.
+
+The history cohort had already completed `verify` with two consecutive
+zero-delta scans. Before and immediately after activation, canonical terminal
+state divergence and missing-current-provenance counts were both zero; no
+unexpired admission capacity was in use. No overdue LLM dispatches were present
+in the post-deployment check. Historical failed jobs and clinical review work
+remain separate operational backlogs; this rollout does not resolve them.
 
 ## Immutable Worker versions
 
