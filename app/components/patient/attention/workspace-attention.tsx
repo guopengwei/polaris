@@ -1,6 +1,6 @@
 import { CircleAlertIcon } from "lucide-react";
 import { type ComponentType, useEffect, useRef, useState } from "react";
-import { Link, useFetcher, useLocation, useRevalidator } from "react-router";
+import { Link, useLocation, useRevalidator } from "react-router";
 import { useAttentionCopy } from "~/lib/i18n/attention-copy";
 import type { PatientActions } from "~/lib/patient-actions";
 import { PatientActionList } from "./action-list";
@@ -26,27 +26,50 @@ export function WorkspaceAttention({
       );
     }
   }, [openedIssue, Panel]);
-  const polling = useFetcher<PatientActions>();
-  const load = polling.load;
   const { revalidate } = useRevalidator();
   const handledSignature = useRef(actions.signature);
   useEffect(() => {
-    if (polling.data && polling.data.signature !== handledSignature.current) {
-      handledSignature.current = polling.data.signature;
-      revalidate();
-    }
-  }, [polling.data, revalidate]);
-  useEffect(() => {
     if (!actions.counts.total) return;
-    const timer = setInterval(
-      () =>
-        load(
-          `/api/patients/${encodeURIComponent(actions.patientId)}/actions?returnTo=${returnTo}`,
-        ),
-      15000,
-    );
-    return () => clearInterval(timer);
-  }, [actions.counts.total, actions.patientId, load, returnTo]);
+    const url = `/api/patients/${encodeURIComponent(actions.patientId)}/actions?returnTo=${returnTo}`;
+    let inFlight: AbortController | null = null;
+    // Polling is advisory. Router fetcher transport errors escape to the page
+    // error boundary, so a dropped connection would replace the workspace.
+    const poll = async () => {
+      if (document.hidden || inFlight) return;
+      const controller = new AbortController();
+      inFlight = controller;
+      try {
+        const response = await fetch(url, {
+          headers: { Accept: "application/json" },
+          signal: controller.signal,
+        });
+        if (response.redirected) {
+          const destination = new URL(response.url);
+          if (
+            destination.origin === window.location.origin &&
+            destination.pathname === "/auth/sign-in"
+          )
+            window.location.assign(destination.href);
+          return;
+        }
+        if (!response.ok) return;
+        const latest = (await response.json()) as PatientActions;
+        if (latest.signature !== handledSignature.current) {
+          handledSignature.current = latest.signature;
+          revalidate();
+        }
+      } catch {
+        // The next poll retries after a lost connection.
+      } finally {
+        if (inFlight === controller) inFlight = null;
+      }
+    };
+    const timer = setInterval(() => void poll(), 15000);
+    return () => {
+      clearInterval(timer);
+      inFlight?.abort();
+    };
+  }, [actions.counts.total, actions.patientId, returnTo, revalidate]);
   const current = actions;
   const onIndex = location.pathname.endsWith("/needs-attention");
   return (
