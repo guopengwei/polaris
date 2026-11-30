@@ -9,7 +9,6 @@ import { getGovernedRetryDelaySeconds } from "../shared/retry-policy";
 
 export const MOLECULAR_TUMOR_BOARD_QUEUE_NAME = "polaris-molecular-tumor-board";
 export const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board";
-export const MOLECULAR_TUMOR_BOARD_MODEL = "gemini-4-hydrogen" as const;
 export const PROMPT_VERSION = MTB_PROMPT_VERSIONS.baseline;
 export const ENHANCED_PROMPT_VERSION = MTB_PROMPT_VERSIONS.enhanced;
 export const GROUNDED_PROMPT_VERSION = MTB_PROMPT_VERSIONS.grounded;

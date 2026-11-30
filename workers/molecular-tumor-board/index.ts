@@ -51,6 +51,7 @@ import {
 } from "~/lib/analysis-report/mtb-result";
 import { renderMtbResultMarkdown } from "~/lib/analysis-report/mtb-result-markdown";
 import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
+import { MOLECULAR_TUMOR_BOARD_MODEL } from "~/lib/constants/molecular-tumor-board";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { aiTasks, molecularTumorBoardReports } from "~/lib/database/schema";
 import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
@@ -70,7 +71,6 @@ import {
   getRetryDelaySeconds,
   LEGACY_PROMPT_VERSION,
   MAX_QUEUE_ATTEMPTS,
-  MOLECULAR_TUMOR_BOARD_MODEL,
   MOLECULAR_TUMOR_BOARD_QUEUE_NAME,
   MOLECULAR_TUMOR_BOARD_TASK_TYPE,
   PROMPT_VERSION,

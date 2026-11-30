@@ -19,6 +19,7 @@ import {
   resolveAnalysisReportCompatibility,
 } from "~/lib/analysis-report/versioning";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
+import { MOLECULAR_TUMOR_BOARD_MODEL } from "~/lib/constants/molecular-tumor-board";
 import { db } from "~/lib/database/db.server";
 import {
   aiTaskOutputs,
@@ -55,8 +56,6 @@ import {
 
 export const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board" as const;
 const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
-
-export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL = "gemini-4-hydrogen" as const;
 
 type AiTaskStatus = "queued" | "processing" | "completed" | "failed";
 type MolecularTumorBoardPaymentMode = "charge" | "reserved";
@@ -608,7 +607,7 @@ export async function startMolecularTumorBoardTask(
     );
   }
 
-  const agent = input.agent ?? DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL;
+  const agent = input.agent ?? MOLECULAR_TUMOR_BOARD_MODEL;
   const versions = resolveMolecularTumorBoardReportVersions(env);
   const { promptVersion, schemaVersion } = versions;
   const runtimeV2Enabled = isMtbRuntimeV2Enabled(env);
