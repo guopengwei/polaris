@@ -1,15 +1,16 @@
 import { createAlertDispatcher } from "@workers/shared/alerts";
 import type { Env, SendEmailBinding } from "@workers/shared/bindings";
-import type { WorkerLogger } from "@workers/shared/logger";
 import { describe, expect, it, vi } from "vitest";
+import type { Logger } from "~/lib/observability/logger";
 
-function createLoggerStub(): WorkerLogger {
+function createLoggerStub(): Logger {
   return {
     scope: "test",
     meta: {},
     debug: vi.fn(),
     info: vi.fn(),
     warn: vi.fn(),
+    critical: vi.fn(),
     error: vi.fn(),
     child() {
       return this;

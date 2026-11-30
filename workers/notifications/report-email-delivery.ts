@@ -1,7 +1,6 @@
 import { getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import { sendEmailMessage } from "@workers/shared/email";
-import type { WorkerLogger } from "@workers/shared/logger";
 import {
   assertReportEmailQueueMessage,
   type ReportEmailQueueMessage,
@@ -12,6 +11,7 @@ import {
   integrationDeadLetters,
 } from "~/lib/database/schema";
 import { isLanguageCode } from "~/lib/i18n/config";
+import type { Logger } from "~/lib/observability/logger";
 import {
   buildReportEmailHtml,
   buildReportEmailSubject,
@@ -91,7 +91,7 @@ async function recordNotificationDeadLetter(
 export async function processReportEmailDelivery(
   env: NotificationWorkerEnv,
   message: ReportEmailQueueMessage,
-  logger: WorkerLogger,
+  logger: Logger,
   _deliveryAttempts: number,
 ) {
   const db = getWorkerDb(env);
@@ -293,7 +293,7 @@ export async function processReportEmailDelivery(
 
 export async function recoverReportEmails(
   env: NotificationWorkerEnv,
-  logger: WorkerLogger,
+  logger: Logger,
 ) {
   const db = getWorkerDb(env);
   const now = new Date();

@@ -25,7 +25,6 @@ import {
 } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
-import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
   loadSnapshotByHashFromDb,
@@ -60,6 +59,7 @@ import {
   trialCandidateAssessments,
   trialMatchingJobs,
 } from "~/lib/database/schema";
+import type { Logger } from "~/lib/observability/logger";
 import {
   completePersistedAnalysisReportUpgradeByJob,
   releaseFailedAnalysisReportUpgradeJob,
@@ -1125,7 +1125,7 @@ function boundGuidelineSeedText(seedText: string): string | null {
 async function recordTrialMatchingLineage(
   db: DrizzleD1Database<typeof schema>,
   message: TrialMatchingQueueMessage,
-  logger: WorkerLogger,
+  logger: Logger,
 ) {
   try {
     await recordAnalysisLineage({
@@ -1145,7 +1145,7 @@ async function recordTrialMatchingLineage(
 function createEngine(
   context: WorkerContext<TrialMatcherWorkerEnv>,
   db: ReturnType<typeof getWorkerDb>,
-  logger: WorkerLogger,
+  logger: Logger,
   cache?: EncryptedLlmCache,
   cacheScope?: string,
 ) {
@@ -1726,7 +1726,7 @@ async function publishCurrentAssessmentForTrialRun(
   db: DrizzleD1Database<typeof schema>,
   message: TrialMatchingQueueMessage,
   createdAt: Date,
-  logger: WorkerLogger,
+  logger: Logger,
   canonicalRuntime: CanonicalRuntimeContext | null,
 ): Promise<void> {
   const assertOwned = createCanonicalOwnershipGuard(db, canonicalRuntime);

@@ -7,8 +7,7 @@ afterEach(() => {
 
 it("applies the same policy at all three console boundaries", async () => {
   const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-  const { logger } = await import("~/lib/utils/logger.server");
-  const { createLogger } = await import("@workers/shared/logger");
+  const { createLogger } = await import("~/lib/observability/logger");
   const { reportError } = await import("~/lib/utils/error-reporting.server");
 
   const failure = new Error("PrivateFinding", {
@@ -36,16 +35,16 @@ it("applies the same policy at all three console boundaries", async () => {
     counter: 123n,
   };
   metadata.circular = metadata;
-  logger.error("processing_failed", failure, metadata);
+  createLogger("app").error("processing_failed", metadata, failure);
   createLogger("worker").error("processing_failed", metadata);
   reportError("processing_failed", failure, metadata);
 
   const calls = spy.mock.calls;
-  const app = JSON.parse(calls[0]?.[0]);
+  const app = calls[0]?.[1];
   const worker = calls[1]?.[1];
-  const reporter = JSON.parse(calls[2]?.[1]);
+  const reporter = calls[2]?.[1];
   expect(app.error).toEqual(reporter.error);
-  for (const record of [app.context, worker, reporter.context]) {
+  for (const record of [app, worker, reporter]) {
     expect(record).toMatchObject({
       token: "[REDACTED]",
       url: "https://polaris.test/[REDACTED]",

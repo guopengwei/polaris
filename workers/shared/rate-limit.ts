@@ -1,4 +1,4 @@
-import type { WorkerLogger } from "./logger";
+import type { Logger } from "~/lib/observability/logger";
 
 export interface RateLimiter {
   acquire(): Promise<void>;
@@ -21,7 +21,7 @@ export class GlobalApiRateLimiter implements RateLimiter {
 
   constructor(
     private readonly db: D1Database,
-    private readonly logger: WorkerLogger,
+    private readonly logger: Logger,
     options: GlobalRateLimiterOptions,
   ) {
     if (!options.bucketKey) {

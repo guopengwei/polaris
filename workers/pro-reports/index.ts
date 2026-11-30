@@ -10,7 +10,6 @@ import {
 } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
-import { createLogger } from "@workers/shared/logger";
 import { loadSnapshotByIdFromDb } from "@workers/shared/patient-snapshot";
 import {
   assertLlmJobQueueMessage,
@@ -20,6 +19,7 @@ import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq } from "drizzle-orm";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { getResponseText } from "~/lib/gemini/response";
+import { createLogger } from "~/lib/observability/logger";
 import { hisExportResultSchema } from "~/lib/pro-reports/his-export";
 import { HIS_EXPORT_GENERATION_CONFIG, processHisExport } from "./his-export";
 import {

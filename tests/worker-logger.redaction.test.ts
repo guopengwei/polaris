@@ -8,7 +8,7 @@ describe("worker logger redaction", () => {
 
   it("redacts common PHI-like identifiers before emitting logs", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { createLogger } = await import("@workers/shared/logger");
+    const { createLogger } = await import("~/lib/observability/logger");
 
     const logger = createLogger("worker", {
       requestId: "7f4a8d9c0b1e2f3a-SJC",

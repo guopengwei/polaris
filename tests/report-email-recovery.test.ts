@@ -2,11 +2,11 @@ import {
   persistReportEmailDelivery,
   recoverReportEmails,
 } from "@workers/notifications/report-email-delivery";
-import { createLogger } from "@workers/shared/logger";
 import { createReportEmailQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { emailNotifications } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
 import { createTestContext } from "./utils/test-env";
 
 let context: Awaited<ReturnType<typeof createTestContext>>;

@@ -24,6 +24,7 @@ import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import {
   checkPaymentEligibility,
@@ -32,7 +33,8 @@ import {
   refundPaymentRecord,
 } from "~/lib/services/payment-gate.server";
 import { reportError, reportWarning } from "~/lib/utils/error-reporting.server";
-import { logger } from "~/lib/utils/logger.server";
+
+const logger = createLogger("document-storage");
 
 const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 

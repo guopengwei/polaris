@@ -90,6 +90,7 @@ import { Textarea } from "~/components/ui/textarea";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { patientConsents } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -110,8 +111,9 @@ import {
   toggleCampaignConsent,
 } from "~/lib/services/data-marketplace.server";
 import { MarketplaceActionError } from "~/lib/services/errors";
-import { logger } from "~/lib/utils/logger.server";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = createLogger("research-contribution");
 
 type DashboardLayoutLoaderData = {
   profile?: {
@@ -322,10 +324,14 @@ export async function action({ request, context }: ActionFunctionArgs) {
         );
       }
 
-      logger.error("R&D contribution consent error", error, {
-        campaignId,
-        patientId: user.id,
-      });
+      logger.error(
+        "R&D contribution consent error",
+        {
+          campaignId,
+          patientId: user.id,
+        },
+        error,
+      );
       return data<ActionResponse>(
         {
           intent,
@@ -412,10 +418,14 @@ export async function action({ request, context }: ActionFunctionArgs) {
       );
     }
 
-    logger.error("R&D contribution export request failed", error, {
-      campaignId,
-      patientId: user.id,
-    });
+    logger.error(
+      "R&D contribution export request failed",
+      {
+        campaignId,
+        patientId: user.id,
+      },
+      error,
+    );
     return data<ActionResponse>(
       {
         intent,

@@ -1,4 +1,4 @@
-import type { WorkerLogger } from "./logger";
+import type { Logger } from "~/lib/observability/logger";
 import {
   createReportPdfQueueMessage,
   enqueueReportPdfMessage,
@@ -7,7 +7,7 @@ import {
 
 type EnqueueReportPdfJobInput = {
   queue: Queue | undefined;
-  logger: WorkerLogger;
+  logger: Logger;
   reportType:
     | "guideline"
     | "second-opinion"

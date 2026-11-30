@@ -1,11 +1,14 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
+import { createLogger } from "~/lib/observability/logger";
 
 import {
   redactForLogging,
   redactLogText,
   safeErrorDescriptor,
 } from "~/lib/observability/redaction";
+
+const logger = createLogger("app");
 
 export interface ErrorContext {
   userId?: string;
@@ -102,12 +105,6 @@ export function reportError(
   const safeContext = context && redactForLogging(context);
   const descriptor = safeErrorDescriptor(error);
   const event = redactLogText(message);
-  const errorDetails = {
-    message: event,
-    error: error instanceof Error ? descriptor : descriptor.message,
-    context: safeContext,
-    timestamp: new Date().toISOString(),
-  };
 
   recordTelemetry({
     level: "error",
@@ -118,7 +115,7 @@ export function reportError(
     hasUserId: typeof context?.userId === "string",
   });
 
-  console.error("[CRITICAL ERROR]", JSON.stringify(errorDetails, null, 2));
+  logger.critical(message, context, error);
 }
 
 /**
@@ -127,11 +124,6 @@ export function reportError(
 export function reportWarning(message: string, details?: ErrorContext): void {
   const safeContext = details && redactForLogging(details);
   const event = redactLogText(message);
-  const warningDetails = {
-    message: event,
-    details: safeContext,
-    timestamp: new Date().toISOString(),
-  };
 
   recordTelemetry({
     level: "warning",
@@ -141,5 +133,5 @@ export function reportWarning(message: string, details?: ErrorContext): void {
     hasUserId: typeof details?.userId === "string",
   });
 
-  console.warn("[WARNING]", JSON.stringify(warningDetails, null, 2));
+  logger.warn(message, details);
 }

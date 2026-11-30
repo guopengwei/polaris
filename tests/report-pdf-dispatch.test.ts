@@ -43,8 +43,7 @@ describe("report PDF queue dispatch", () => {
 
     const enqueued = await enqueueReportPdfJob({
       queue,
-      logger:
-        logger as unknown as import("@workers/shared/logger").WorkerLogger,
+      logger: logger as unknown as import("~/lib/observability/logger").Logger,
       reportType: "guideline",
       reportId: "report_12345678",
       patientId: "patient_12345678",
@@ -73,8 +72,7 @@ describe("report PDF queue dispatch", () => {
 
     const enqueued = await enqueueReportPdfJob({
       queue: undefined,
-      logger:
-        logger as unknown as import("@workers/shared/logger").WorkerLogger,
+      logger: logger as unknown as import("~/lib/observability/logger").Logger,
       reportType: "deep-search",
       reportId: "report_12345678",
       patientId: "patient_12345678",

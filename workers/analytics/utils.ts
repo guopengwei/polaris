@@ -1,5 +1,5 @@
 import type { AlertDispatcher, AlertSeverity } from "@workers/shared/alerts";
-import type { WorkerLogger } from "@workers/shared/logger";
+import type { Logger } from "~/lib/observability/logger";
 
 export type FetchLike = (
   input: RequestInfo,
@@ -143,7 +143,7 @@ export function toFiniteNumber(value: unknown): number {
 
 export async function notifyAnalyticsQueryFailure(options: {
   alerts: AlertDispatcher;
-  logger: WorkerLogger;
+  logger: Logger;
   worker: string;
   error: unknown;
   context?: Record<string, unknown>;

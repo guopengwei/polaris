@@ -9,13 +9,15 @@ import {
 import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
 import { db } from "~/lib/database/db.server";
 import { biomarkerResults } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
-import { logger } from "~/lib/utils/logger.server";
 import {
   buildPatientDateDisplay,
   type PatientBiomarkerReading,
   type PatientLabResultReading,
 } from "./types";
+
+const logger = createLogger("labs");
 
 export function parseLabResultReasons(
   value: string | null,

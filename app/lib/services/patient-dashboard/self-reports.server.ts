@@ -1,9 +1,11 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { patientSelfReports } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
-import { logger } from "~/lib/utils/logger.server";
 import type { PatientSelfReport } from "./types";
+
+const logger = createLogger("self-reports");
 
 export async function createSelfReportEntry({
   patientId,

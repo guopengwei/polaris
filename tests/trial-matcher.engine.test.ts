@@ -3,7 +3,6 @@ import { TrialMatchPhaseRunner } from "@workers/trial-matcher/runner";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EncryptedLlmCache } from "~/../workers/shared/llm-cache";
-import type { WorkerLogger } from "~/../workers/shared/logger";
 import { TRIAL_MATCHER_MODEL_TIMEOUT_MS } from "~/../workers/trial-matcher/constants";
 import {
   type ClinicalTrial,
@@ -14,6 +13,7 @@ import {
 } from "~/../workers/trial-matcher/engine";
 import { buildAssessmentBatchPrompt } from "~/../workers/trial-matcher/prompts";
 import { clinicalTrialMatches, user } from "~/lib/database/schema";
+import type { Logger } from "~/lib/observability/logger";
 import type { EligibilityAssessmentTask } from "~/lib/trial-candidate-assessment";
 import { createTestContext } from "./utils/test-env";
 
@@ -37,7 +37,7 @@ const mockLogger = {
   warn: mockLoggerWarn,
   error: mockLoggerError,
   child: () => mockLogger,
-} as unknown as WorkerLogger;
+} as unknown as Logger;
 
 // Mock Fetch
 const globalFetch = global.fetch;

@@ -14,12 +14,14 @@ import {
   retryDbOperation,
 } from "~/lib/database/retry.server";
 import { patientCaregivers, user } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
 import { deleteAccountR2Artifacts } from "~/lib/services/account-data-deletion.server";
 import type {
   CaregiverAccessLevel,
   CaregiverRelationshipStatus,
 } from "~/lib/services/caregiver-access.server";
-import { logger } from "~/lib/utils/logger.server";
+
+const logger = createLogger("admin-caregivers");
 
 const SUPPORT_INVITE_DAYS = 14;
 

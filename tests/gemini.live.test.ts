@@ -1,8 +1,8 @@
 import { GeminiAdapter } from "@workers/ai/adapters/gemini";
 import { CircuitBreaker } from "@workers/shared/circuit-breaker";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
-import { createLogger } from "@workers/shared/logger";
 import { afterAll, describe, expect, it } from "vitest";
+import { createLogger } from "~/lib/observability/logger";
 
 import { createTestContext } from "./utils/test-env";
 

@@ -1,9 +1,7 @@
 import { getQueueBinding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
-import { createLogger } from "@workers/shared/logger";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, isNull, lt } from "drizzle-orm";
-
 import type { ReportPdfType } from "~/lib/constants/report-pdf";
 import {
   deepSearchReports,
@@ -14,6 +12,7 @@ import {
   trialMatchingJobs,
   trialSearchPdfs,
 } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
 
 type StaleReportPdf = {
   id: string;

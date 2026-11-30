@@ -17,6 +17,7 @@ import {
   patientProfiles,
   user,
 } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
 import { deleteAccountR2Artifacts } from "~/lib/services/account-data-deletion.server";
 import type {
   CaregiverAccessLevel,
@@ -24,7 +25,8 @@ import type {
 } from "~/lib/services/caregiver-access.server";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import { selectPrimaryOncologyDiagnosis } from "~/lib/services/patient-diagnosis.server";
-import { logger } from "~/lib/utils/logger.server";
+
+const logger = createLogger("admin-patients");
 
 const SUPPORT_INVITE_DAYS = 14;
 

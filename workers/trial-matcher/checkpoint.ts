@@ -1,7 +1,7 @@
 import { createAlertDispatcher } from "@workers/shared/alerts";
 import type { Env } from "@workers/shared/bindings";
-import type { WorkerLogger } from "@workers/shared/logger";
 import { z } from "zod";
+import type { Logger } from "~/lib/observability/logger";
 import type {
   ClinicalTrial,
   TrialAssessment,
@@ -692,7 +692,7 @@ export class D1R2TrialMatchCheckpointStore
 
 export function createWorkerTrialMatchCheckpointStore(context: {
   env: Env & { DB: D1Database; R2: R2Bucket; APP_KV: KVNamespace };
-  logger: WorkerLogger;
+  logger: Logger;
 }): D1R2TrialMatchCheckpointStore {
   const alerts = createAlertDispatcher(
     context.env,

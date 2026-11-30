@@ -1,5 +1,5 @@
-import type { WorkerLogger } from "@workers/shared/logger";
 import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
+import type { Logger } from "~/lib/observability/logger";
 import { TrialAssessmentOutputError } from "./batch-response";
 import { SEARCH_MODEL } from "./constants";
 
@@ -30,7 +30,7 @@ export async function recoverTimedOutAssessment<T, R>(
 }
 
 export function logAssessmentFailure(
-  logger: WorkerLogger,
+  logger: Logger,
   error: unknown,
   batchSize: number,
 ) {

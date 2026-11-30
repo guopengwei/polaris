@@ -4,9 +4,9 @@ import {
   type EncryptedLlmCache,
   hashFingerprint,
 } from "@workers/shared/llm-cache";
-import type { WorkerLogger } from "@workers/shared/logger";
 import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
 import { getResponseText } from "~/lib/gemini/response";
+import type { Logger } from "~/lib/observability/logger";
 import { SEARCH_MODEL, TRIAL_MATCHER_MODEL_TIMEOUT_MS } from "./constants";
 
 export async function generateTrialModelContent(
@@ -14,7 +14,7 @@ export async function generateTrialModelContent(
     client: GoogleGenAI;
     cache?: EncryptedLlmCache;
     cacheScope?: string;
-    logger: WorkerLogger;
+    logger: Logger;
   },
   prompt: string,
   config: {

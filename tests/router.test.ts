@@ -3,9 +3,9 @@ import type {
   SendEmailBinding,
 } from "@workers/shared/bindings";
 import type { WorkerContext } from "@workers/shared/context";
-import { createLogger } from "@workers/shared/logger";
 import { type RouteContext, Router } from "@workers/shared/router";
 import { describe, expect, it, vi } from "vitest";
+import { createLogger } from "~/lib/observability/logger";
 
 const kvStub = {
   get: vi.fn(),

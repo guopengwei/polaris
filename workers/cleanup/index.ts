@@ -7,10 +7,10 @@ import { runProfessionalArtifactAudit } from "./professional-artifact-audit";
 import { createAlertDispatcher } from "@workers/shared/alerts";
 import type { Env } from "@workers/shared/bindings";
 import { getBindingRegistry } from "@workers/shared/bindings";
-import { createLogger } from "@workers/shared/logger";
 import { and, eq, isNull, lt } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { drizzle } from "drizzle-orm/d1";
+import { createLogger } from "~/lib/observability/logger";
 import { ATTENTION_EVENT_AUTO_CLEAR_DAYS } from "../../app/lib/constants/support-workspace";
 import * as databaseSchema from "../../app/lib/database/schema";
 import {

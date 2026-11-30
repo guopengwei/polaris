@@ -1,7 +1,7 @@
 import type { GoogleGenAI } from "@google/genai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { WorkerLogger } from "~/../workers/shared/logger";
 import { TrialMatcherEngine } from "~/../workers/trial-matcher/engine";
+import type { Logger } from "~/lib/observability/logger";
 import { createTestContext } from "./utils/test-env";
 
 const trials = Array.from({ length: 4 }, (_, index) => ({
@@ -45,13 +45,14 @@ describe("trial assessment provider timeout recovery", () => {
   beforeEach(async () => {
     generateContent.mockReset();
     const context = await createTestContext({ seed: false });
-    const logger: WorkerLogger = {
+    const logger: Logger = {
       scope: "test",
       meta: {},
       debug: vi.fn(),
       info: vi.fn(),
       warn: vi.fn(),
       error: vi.fn(),
+      critical: vi.fn(),
       child: () => logger,
     };
     engine = new TrialMatcherEngine(

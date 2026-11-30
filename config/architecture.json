@@ -227,22 +227,9 @@
     {
       "rule": "console",
       "owner": "observability",
-      "exit": "PL-04A",
-      "reason": "Current structured logger or reporter console transport.",
-      "sites": [
-        "app/lib/utils/error-reporting.server.ts reportError 0cb3801214486712104d",
-        "app/lib/utils/error-reporting.server.ts reportWarning 13cf98152d3865fd5e4d",
-        "app/lib/utils/logger.server.ts log 3cecaf503d3c6f4bb695",
-        "app/lib/utils/logger.server.ts log 629469456f8fdfd12991",
-        "app/lib/utils/logger.server.ts log bc0e2b84d9386f2af33a",
-        "app/lib/utils/logger.server.ts log f4b50efecfab578bcba0",
-        "app/lib/utils/logger.server.ts logError bc0e2b84d9386f2af33a",
-        "workers/shared/logger.ts consoleByLevel 3047f54fe5765840927b",
-        "workers/shared/logger.ts consoleByLevel 8995b9ca53162ae304fb",
-        "workers/shared/logger.ts consoleByLevel b3974684474e035d3e00",
-        "workers/shared/logger.ts consoleByLevel d70d106316a246fae3da",
-        "workers/shared/logger.ts logger 0661bd9af612a5862ae3"
-      ]
+      "exit": "Retire only when replacing the canonical sink.",
+      "reason": "Canonical structured console sink.",
+      "sites": ["app/lib/observability/logger.ts emit 59b7d7da894b41ef71e2"]
     },
     {
       "rule": "console",
@@ -287,6 +274,10 @@
         "app/lib/utils/redaction.server.ts",
         "workers/shared/redaction.ts"
       ]
+    },
+    "logger": {
+      "module": "app/lib/observability/logger.ts",
+      "retired": ["app/lib/utils/logger.server.ts", "workers/shared/logger.ts"]
     }
   }
 }

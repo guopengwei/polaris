@@ -2,9 +2,9 @@ import {
   renderSmokeSql,
   runAnalyticsSmokeCheck,
 } from "@workers/analytics/smoke-check";
-import { createLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { describe, expect, it, vi } from "vitest";
+import { createLogger } from "~/lib/observability/logger";
 
 function createMetricCapture() {
   const points: AnalyticsEngineDataPoint[] = [];

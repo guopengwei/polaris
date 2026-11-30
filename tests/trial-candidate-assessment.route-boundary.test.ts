@@ -14,7 +14,7 @@ vi.mock("@workers/shared/alerts", () => ({
 vi.mock("@workers/shared/bindings", () => ({
   getRuntimeEnv: () => ({ ENVIRONMENT: "test" }),
 }));
-vi.mock("@workers/shared/logger", () => ({ createLogger: () => ({}) }));
+vi.mock("~/lib/observability/logger", () => ({ createLogger: () => ({}) }));
 vi.mock("~/lib/database/db.server", () => ({ db: {} }));
 vi.mock("~/lib/i18n/api-errors.server", () => ({
   trialAssessmentApiError: async (

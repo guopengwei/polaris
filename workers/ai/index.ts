@@ -12,7 +12,6 @@ import type {
   LlmJobDeliveryOutcome,
   LlmJobWriteGuard,
 } from "@workers/shared/llm-jobs/types";
-import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
   composeMiddleware,
@@ -39,6 +38,7 @@ import {
   patientContextSnapshots,
 } from "~/lib/database/schema";
 import { parseInsightMetadata } from "~/lib/documents/metadata-contracts";
+import type { Logger } from "~/lib/observability/logger";
 import { extractClinicalSummaryFromSnapshotMetadata } from "~/lib/services/clinical-summary.server";
 
 import { GeminiAdapter } from "./adapters/gemini";
@@ -121,7 +121,7 @@ function getCachedLlm(env: Env): Promise<EncryptedLlmCache> {
 
 async function createGeminiAdapter(
   env: AiWorkerEnv,
-  logger: WorkerLogger,
+  logger: Logger,
 ): Promise<GeminiAdapter> {
   let cache: EncryptedLlmCache | undefined;
   try {
@@ -438,7 +438,7 @@ function hydrateAiMessageFromCanonicalJob(job: {
 async function processAiMessage(
   env: AiWorkerEnv,
   message: AiQueueMessage,
-  logger: WorkerLogger,
+  logger: Logger,
   guard?: LlmJobWriteGuard,
 ) {
   const db = getWorkerDb(env, guard);

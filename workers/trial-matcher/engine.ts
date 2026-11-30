@@ -5,7 +5,6 @@ import {
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
 import type { EncryptedLlmCache } from "@workers/shared/llm-cache";
-import type { WorkerLogger } from "@workers/shared/logger";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RateLimiter } from "@workers/shared/rate-limit";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
@@ -14,6 +13,7 @@ import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
+import type { Logger } from "~/lib/observability/logger";
 import {
   clampTrialAssessmentLimit,
   DEFAULT_TRIAL_ASSESSMENT_LIMIT,
@@ -122,7 +122,7 @@ export class TrialMatcherEngine {
   constructor(
     private readonly client: GoogleGenAI,
     private readonly db: DrizzleD1Database<typeof schema>,
-    private readonly logger: WorkerLogger,
+    private readonly logger: Logger,
     private readonly globalRateLimiter?: RateLimiter,
     private readonly cache?: EncryptedLlmCache,
     private readonly cacheScope?: string,

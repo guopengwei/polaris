@@ -4,10 +4,10 @@ import {
   parseBoolean,
   parseNumber,
 } from "@workers/analytics/utils";
-import type { WorkerLogger } from "@workers/shared/logger";
 import { describe, expect, it, vi } from "vitest";
+import type { Logger } from "~/lib/observability/logger";
 
-function createLoggerMock(): WorkerLogger {
+function createLoggerMock(): Logger {
   const logger = {
     scope: "test",
     meta: {},
@@ -16,7 +16,7 @@ function createLoggerMock(): WorkerLogger {
     warn: vi.fn(),
     error: vi.fn(),
     child: vi.fn(),
-  } as unknown as WorkerLogger;
+  } as unknown as Logger;
 
   (logger.child as unknown as ReturnType<typeof vi.fn>).mockImplementation(
     () => logger,

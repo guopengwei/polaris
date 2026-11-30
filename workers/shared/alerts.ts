@@ -1,6 +1,6 @@
+import type { Logger } from "~/lib/observability/logger";
 import type { Env } from "./bindings";
 import { hasEmailBinding, sendEmailMessage } from "./email";
-import type { WorkerLogger } from "./logger";
 
 export type AlertSeverity = "info" | "warning" | "critical";
 
@@ -76,7 +76,7 @@ function formatAlertEmail(payload: AlertPayload) {
 
 export function createAlertDispatcher(
   env: Env,
-  logger: WorkerLogger,
+  logger: Logger,
   worker: string,
 ): AlertDispatcher {
   const alertEnv = env as AlertEmailEnv;

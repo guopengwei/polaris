@@ -2,6 +2,7 @@ import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   type AdminCampaignStatus,
   AdminMarketplaceActionError,
@@ -13,8 +14,9 @@ import {
   type CampaignExportQueueEnv,
   CampaignExportScheduleError,
 } from "~/lib/services/campaign-exports.server";
-import { logger } from "~/lib/utils/logger.server";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = createLogger("admin.rnd-contribution");
 
 type AdminMarketplaceIntent =
   | "update-campaign-status"
@@ -214,7 +216,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       );
     }
 
-    logger.error("Admin R&D contribution action failed", error);
+    logger.error("Admin R&D contribution action failed", undefined, error);
     return data<IntentResponse>(
       {
         intent,

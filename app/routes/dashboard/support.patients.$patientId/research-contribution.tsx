@@ -39,6 +39,7 @@ import { patientConsents } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -56,8 +57,9 @@ import {
 } from "~/lib/services/data-marketplace.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
-import { logger } from "~/lib/utils/logger.server";
 import { usePatientWorkspaceContext } from "./_layout";
+
+const logger = createLogger("research-contribution");
 
 type LoaderData = Awaited<ReturnType<typeof getMarketplaceSnapshot>>;
 
@@ -204,11 +206,15 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
       );
     }
 
-    logger.error("Support R&D contribution export error", error, {
-      patientId,
-      campaignId,
-      actorId: user.id,
-    });
+    logger.error(
+      "Support R&D contribution export error",
+      {
+        patientId,
+        campaignId,
+        actorId: user.id,
+      },
+      error,
+    );
     return data<ExportActionResponse>(
       {
         status: "error",

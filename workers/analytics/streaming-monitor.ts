@@ -1,9 +1,9 @@
 import { createAlertDispatcher } from "@workers/shared/alerts";
-import { createLogger } from "@workers/shared/logger";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
 } from "@workers/shared/metrics";
+import { createLogger } from "~/lib/observability/logger";
 import {
   executeAnalyticsQuery,
   type FetchLike,

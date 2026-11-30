@@ -1,6 +1,10 @@
+import {
+  createLogger,
+  type Logger,
+  type LogMeta,
+} from "~/lib/observability/logger";
 import { type BindingRegistry, getBindingRegistry } from "./bindings";
 import type { LlmJobWriteGuard } from "./llm-jobs/types";
-import { createLogger, type LogMeta, type WorkerLogger } from "./logger";
 
 export interface WorkerContext<Env> {
   readonly executionGuard?: LlmJobWriteGuard | null;
@@ -10,10 +14,10 @@ export interface WorkerContext<Env> {
   readonly bindings: BindingRegistry;
   readonly requestId: string;
   readonly traceId: string;
-  readonly logger: WorkerLogger;
+  readonly logger: Logger;
   readonly timestamp: number;
   now(): number;
-  withMeta(meta: LogMeta): WorkerLogger;
+  withMeta(meta: LogMeta): Logger;
 }
 
 const TRACE_ID_PATTERN = /^[0-9a-f]{32}$/i;

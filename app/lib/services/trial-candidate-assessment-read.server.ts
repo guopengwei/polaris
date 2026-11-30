@@ -4,14 +4,13 @@ import {
   getR2Binding,
   getRuntimeEnv,
 } from "@workers/shared/bindings";
-import { createLogger } from "@workers/shared/logger";
 import { and, desc, eq } from "drizzle-orm";
-
 import { db } from "~/lib/database/db.server";
 import {
   clinicalTrialMatches,
   trialCandidateAssessments,
 } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
 import {
   type AssessmentAudience,
   type AssessmentPresentation,

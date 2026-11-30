@@ -2,10 +2,12 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { timelineEvents } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
-import { logger } from "~/lib/utils/logger.server";
 import { getTimelineDisplayText } from "./timeline-language";
 import { buildPatientDateDisplay, type PatientTimelineEvent } from "./types";
+
+const logger = createLogger("timeline");
 
 export async function getPatientTimeline(
   patientId: string,

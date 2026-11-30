@@ -9,9 +9,11 @@ import {
   notificationAudienceMap,
   notificationPriorityMap,
 } from "~/lib/constants/notifications";
+import { createLogger } from "~/lib/observability/logger";
 import { patientRoutes, supportPatientRoutes } from "~/lib/routes";
 import { createEmailService } from "~/lib/services/email-notifications.server";
-import { logger } from "~/lib/utils/logger.server";
+
+const logger = createLogger("caregiver-notifications");
 
 /**
  * Send a caregiver notification email
@@ -57,11 +59,15 @@ export async function sendCaregiverNotification(
         },
       );
     } catch (error) {
-      logger.error(`Failed to send ${payload.event} notification`, error, {
-        event: payload.event,
-        audience,
-        recipient: recipient.email,
-      });
+      logger.error(
+        `Failed to send ${payload.event} notification`,
+        {
+          event: payload.event,
+          audience,
+          recipient: recipient.email,
+        },
+        error,
+      );
     }
   }
 }

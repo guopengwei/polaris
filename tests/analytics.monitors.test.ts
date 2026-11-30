@@ -2,9 +2,9 @@ import { runCostCheck } from "@workers/analytics/cost-monitor";
 import { runDocIngestionCheck } from "@workers/analytics/doc-ingestion-monitor";
 import { runQueueReliabilityCheck } from "@workers/analytics/queue-reliability-monitor";
 import { runStreamingCheck } from "@workers/analytics/streaming-monitor";
-import { createLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createLogger } from "~/lib/observability/logger";
 import { createTestContext } from "./utils/test-env";
 
 describe("analytics monitors", () => {

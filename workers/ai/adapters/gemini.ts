@@ -13,15 +13,15 @@ import {
   hashFingerprint,
   type LlmCacheReadResult,
 } from "@workers/shared/llm-cache";
-import type { WorkerLogger } from "@workers/shared/logger";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import OpenAI from "openai";
+import type { Logger } from "~/lib/observability/logger";
 
 import { AiResponseError, AiTransportError, isRetryableError } from "../errors";
 
 interface GeminiAdapterOptions {
   readonly env: Env;
-  readonly logger: WorkerLogger;
+  readonly logger: Logger;
   readonly cache?: EncryptedLlmCache;
   readonly breaker: CircuitBreaker;
   readonly apiKey?: string;
@@ -63,7 +63,7 @@ const DEFAULT_BACKOFF_MAX_MS = 5_000;
 const BACKOFF_JITTER_MS = 250;
 
 export class GeminiAdapter {
-  private readonly logger: WorkerLogger;
+  private readonly logger: Logger;
   private readonly cache?: EncryptedLlmCache;
   private readonly breaker: CircuitBreaker;
   private readonly googleClient?: GoogleGenAI;

@@ -1,4 +1,4 @@
-import type { WorkerLogger } from "./logger";
+import type { Logger } from "~/lib/observability/logger";
 
 export type MetricScope =
   | "app"
@@ -563,7 +563,7 @@ class AnalyticsMetricsDispatcher implements MetricsDispatcher {
   constructor(
     private readonly dataset: AnalyticsEngineDataset,
     private readonly scope: MetricScope,
-    private readonly logger?: WorkerLogger,
+    private readonly logger?: Logger,
   ) {}
 
   httpRequest(metric: HttpMetricInput): void {
@@ -667,7 +667,7 @@ class AnalyticsMetricsDispatcher implements MetricsDispatcher {
 export function createMetricsDispatcher(options: {
   readonly dataset?: AnalyticsEngineDataset;
   readonly scope?: MetricScope;
-  readonly logger?: WorkerLogger;
+  readonly logger?: Logger;
 }): MetricsDispatcher {
   if (!options.dataset) {
     return new NoopMetricsDispatcher();
