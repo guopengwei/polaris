@@ -62,14 +62,14 @@ describe("trial assessment provider timeout recovery", () => {
     );
   });
   const assess = () =>
-    engine.runAssessBatch(
-      trials,
-      "Synthetic patient context",
-      signals,
-      "en",
-      null,
-      2,
-    );
+    engine.assessment.run({
+      batch: trials,
+      contextSummary: "Synthetic patient context",
+      searchTerms: signals,
+      language: "en",
+      guidelineSeed: null,
+      promptVersion: 2,
+    });
 
   it.each([408, 504, 524])(
     "recovers HTTP %s by assessing both halves with complete evidence",
@@ -138,14 +138,14 @@ describe("trial assessment provider timeout recovery", () => {
     generateContent
       .mockResolvedValueOnce(response(trials))
       .mockResolvedValueOnce(response(additional));
-    const result = await engine.runAssessBatch(
-      [...trials, ...additional],
-      "Synthetic patient context",
-      signals,
-      "en",
-      null,
-      2,
-    );
+    const result = await engine.assessment.run({
+      batch: [...trials, ...additional],
+      contextSummary: "Synthetic patient context",
+      searchTerms: signals,
+      language: "en",
+      guidelineSeed: null,
+      promptVersion: 2,
+    });
     expect(Object.keys(result)).toHaveLength(8);
     expect(generateContent).toHaveBeenCalledTimes(2);
   });

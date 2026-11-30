@@ -3,8 +3,8 @@ import { getWorkerDb } from "@workers/shared/database";
 import type { TrialMatchingQueueMessage } from "@workers/shared/queues";
 import { eq, sql } from "drizzle-orm";
 import { trialMatchingJobs } from "~/lib/database/schema";
+import type { TrialAssessmentBatcher } from "./assessment-batching";
 import { createWorkerTrialMatchCheckpointStore } from "./checkpoint";
-import type { TrialMatcherEngine } from "./engine";
 import type { TrialMatcherWorkerEnv } from "./index";
 import {
   type AssessmentOwner,
@@ -12,13 +12,12 @@ import {
   runParallelAssessments,
 } from "./parallel-assessment";
 import { recordTrialPerformance } from "./performance";
-import { TrialMatchPhaseRunner } from "./runner";
 
 export async function processAssessmentPhase(input: {
   context: WorkerContext<TrialMatcherWorkerEnv>;
   message: TrialMatchingQueueMessage;
   continuation: { assessBatchIndex?: number; totalBatches?: number };
-  engine: TrialMatcherEngine;
+  assessment: TrialAssessmentBatcher;
   owner?: AssessmentOwner;
   assertOwned?: () => Promise<void>;
   queueNext: (
@@ -28,7 +27,7 @@ export async function processAssessmentPhase(input: {
     delayMs?: number,
   ) => Promise<void>;
 }) {
-  const { context, message, engine } = input;
+  const { context, message, assessment } = input;
   const db = getWorkerDb(context.env);
   const parallel = new ParallelTrialAssessmentStore({
     db: context.env.DB,
@@ -60,7 +59,7 @@ export async function processAssessmentPhase(input: {
       budgetMs: 120_000,
       beforePersist: input.assertOwned,
       assess: (batch, search) =>
-        new TrialMatchPhaseRunner(engine).runAssessment({
+        assessment.run({
           batch,
           contextSummary: search.contextSummary,
           searchTerms: search.searchTerms,
@@ -107,7 +106,7 @@ export async function processAssessmentPhase(input: {
   if (batch?.length) {
     Object.assign(
       checkpoint.assessedResults,
-      await new TrialMatchPhaseRunner(engine).runAssessment({
+      await assessment.run({
         batch,
         contextSummary: checkpoint.contextSummary,
         searchTerms: checkpoint.searchTerms,

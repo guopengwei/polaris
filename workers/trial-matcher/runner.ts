@@ -1,4 +1,4 @@
-import { TrialAssessmentBatcher } from "./assessment-batching";
+import type { TrialAssessmentBatcher } from "./assessment-batching";
 import type { TrialMatcherEngine } from "./engine";
 import type { TrialRankingPublication } from "./ranking-publication";
 import { TrialSearchDiscovery } from "./search-discovery";
@@ -11,7 +11,7 @@ export class TrialMatchPhaseRunner {
 
   constructor(engine: TrialMatcherEngine) {
     this.discovery = new TrialSearchDiscovery(engine);
-    this.batcher = new TrialAssessmentBatcher(engine);
+    this.batcher = engine.assessment;
     this.publication = engine.publication;
   }
 

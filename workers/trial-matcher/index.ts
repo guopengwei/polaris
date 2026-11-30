@@ -74,6 +74,7 @@ import {
   resolveTrialCandidateAssessmentStagingVersion,
   TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT,
 } from "~/lib/trial-candidate-assessment";
+import { TrialAssessmentBatcher } from "./assessment-batching";
 import { processAssessmentPhase } from "./assessment-phase";
 import { createWorkerTrialMatchCheckpointStore as createCheckpointStore } from "./checkpoint";
 import { TRIAL_GUIDELINE_SEED_MAX_CHARS } from "./constants";
@@ -1446,18 +1447,17 @@ async function processAssessPhase(
   canonicalRuntime: CanonicalRuntimeContext | null = null,
 ) {
   const db = getWorkerDb(context.env);
-  const engine = createEngine(
-    context,
-    db,
-    context.logger,
-    await resolveCache(context),
-    `${message.patientId}:${message.snapshotId ?? "legacy"}:${message.contextHash}:schema-${message.schemaVersion ?? 1}`,
-  );
+  const assessment = new TrialAssessmentBatcher({
+    client: createGeminiClient(context.env).google,
+    logger: context.logger,
+    cache: await resolveCache(context),
+    cacheScope: `${message.patientId}:${message.snapshotId ?? "legacy"}:${message.contextHash}:schema-${message.schemaVersion ?? 1}`,
+  });
   await processAssessmentPhase({
     context,
     message,
     continuation: cont,
-    engine,
+    assessment,
     owner: canonicalRuntime?.guard,
     assertOwned: createCanonicalOwnershipGuard(db, canonicalRuntime),
     queueNext: async (phase, cursor, total, delayMs) => {

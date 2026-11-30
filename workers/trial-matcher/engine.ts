@@ -1,47 +1,27 @@
 import type { GoogleGenAI } from "@google/genai";
-import { ThinkingLevel } from "@google/genai";
-import {
-  assertGeneratedLanguage,
-  shouldApplyLanguageGuardrail,
-} from "@workers/shared/language-guardrail";
 import type { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RateLimiter } from "@workers/shared/rate-limit";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { formatTranslation } from "~/lib/i18n/format";
-import { resolveLanguagePreference } from "~/lib/i18n/server";
 import type { Logger } from "~/lib/observability/logger";
 import {
   clampTrialAssessmentLimit,
   DEFAULT_TRIAL_ASSESSMENT_LIMIT,
 } from "~/lib/services/trial-matching/constants";
-import type {
-  EligibilityAssessmentExecutor,
-  EligibilityAssessmentTask,
-  ModelFindingOutput,
-} from "~/lib/trial-candidate-assessment";
-import { assessWithCandidateCache } from "./assessment-cache";
-import { assessmentPartition } from "./assessment-partitions";
-import * as assessmentRecovery from "./assessment-timeout";
-import { parseAssessmentBatchResponse } from "./batch-response";
+import { TrialAssessmentBatcher } from "./assessment-batching";
 import {
-  ASSESSMENT_BATCH_CONCURRENCY,
-  ASSESSMENT_BATCH_SIZE,
   BASKET_TRIAL_DISEASE_MATCH_FACTOR,
   BASKET_TRIAL_TERMS,
   BROAD_CONDITION_TERMS,
   COUNTRY_ALIAS_TO_CANONICAL,
   CTGOV_BATCH_SIZE,
-  type DECISION_ORDER,
   DEFAULT_CONTEXT_HASH,
   DEFAULT_LOCATION_FALLBACK,
   INTERVENTIONAL_STUDY_TYPE,
   LOCATION_TIER_SCORE,
   MAX_CONTEXT_CHARS,
-  MAX_CRITERIA_CHARS,
   MAX_ENHANCED_EVIDENCE_SOURCE_CHARS,
   MAX_EXTENDED_RESULTS,
   MAX_LOCATION_SUMMARY_ITEMS,
@@ -54,30 +34,16 @@ import {
   STATUS_FILTER_PARAMS,
   STATUS_SCORE_MAP,
   SUBTYPE_MISSING_MATCH_FACTOR,
-  TARGET_BATCH_CONTEXT_CHARS,
   THERAPY_THEMES,
   TREATMENT_PRIMARY_PURPOSE,
   WEIGHTS,
 } from "./constants";
-import {
-  indexExplicitRegistryCriteria,
-  normalizeRegistryCriterionText,
-  TRIAL_CRITERION_REFERENCE_CONTRACT,
-} from "./criteria";
-import {
-  assessmentResponseSchema,
-  candidateEligibilityResponseSchema,
-  trialSearchTermsResponseSchema,
-} from "./gemini-schemas";
+import { trialSearchTermsResponseSchema } from "./gemini-schemas";
 import { generateTrialModelContent } from "./model-request";
 import {
-  assessmentBatchFitsEvidencePacket,
-  buildAssessmentBatchPrompt,
-  buildBatchLanguageInstruction,
-  buildCandidateEligibilityAssessmentPrompt,
-  buildEligibilityPrompt,
   buildSearchTermsPrompt,
   formatSearchSignals,
+  truncateWithWarning,
 } from "./prompts";
 import {
   computeRankingScore,
@@ -94,7 +60,6 @@ import type {
   ParsedLocation,
   PendingTrialAssessment,
   PreAssessmentOutcome,
-  PreparedTrialAssessment,
   QueryPlan,
   TrialAssessment,
   TrialAssessmentRequest,
@@ -111,6 +76,7 @@ export type {
 } from "./types";
 
 export class TrialMatcherEngine {
+  readonly assessment: TrialAssessmentBatcher;
   readonly publication: TrialRankingPublication;
   private readonly searchTermsCache = new Map<string, TrialSearchTerms>();
   private readonly searchTermsCacheLimit = 32;
@@ -125,6 +91,12 @@ export class TrialMatcherEngine {
     private readonly cache?: EncryptedLlmCache,
     private readonly cacheScope?: string,
   ) {
+    this.assessment = new TrialAssessmentBatcher({
+      client,
+      logger,
+      cache,
+      cacheScope,
+    });
     this.publication = new TrialRankingPublication(db, logger);
   }
 
@@ -154,94 +126,6 @@ export class TrialMatcherEngine {
       clampTrialAssessmentLimit(limit ?? DEFAULT_TRIAL_ASSESSMENT_LIMIT),
       MAX_STORED_TRIALS,
     );
-  }
-
-  private truncateWithWarning(
-    text: string,
-    maxLength: number,
-    label: string,
-  ): string {
-    if (text.length <= maxLength) {
-      return text;
-    }
-    this.logger.warn(`${label} truncated for LLM input`, {
-      originalLength: text.length,
-      truncatedTo: maxLength,
-    });
-    return this.truncateText(text, maxLength);
-  }
-
-  private truncateText(text: string, maxLength: number): string {
-    if (text.length <= maxLength) {
-      return text;
-    }
-    if (maxLength < 512) {
-      return text.substring(0, maxLength);
-    }
-    const marker =
-      "\n\n[...middle omitted; verify against source criteria...]\n\n";
-    const available = maxLength - marker.length;
-    const headLength = Math.ceil(available / 2);
-    const tailLength = Math.floor(available / 2);
-    return `${text.slice(0, headLength)}${marker}${text.slice(-tailLength)}`;
-  }
-
-  private prepareTrialAssessment(
-    trial: TrialAssessmentRequest,
-    safeContext: string,
-    criteriaLimit: number,
-    enhanced: boolean,
-  ): PreparedTrialAssessment {
-    const label = `Eligibility criteria for ${trial.nctId}`;
-    if (!enhanced) {
-      return {
-        ...trial,
-        safeCriteria: this.truncateWithWarning(
-          trial.eligibilityCriteria,
-          criteriaLimit,
-          label,
-        ),
-      };
-    }
-
-    const upperBound = Math.min(
-      trial.eligibilityCriteria.length,
-      criteriaLimit,
-    );
-    let lowerBound = 0;
-    let remainingUpperBound = upperBound;
-    let safeLimit = 0;
-
-    while (lowerBound <= remainingUpperBound) {
-      const candidateLimit = Math.floor((lowerBound + remainingUpperBound) / 2);
-      const candidate: PreparedTrialAssessment = {
-        ...trial,
-        safeCriteria: this.truncateText(
-          trial.eligibilityCriteria,
-          candidateLimit,
-        ),
-      };
-      if (
-        assessmentBatchFitsEvidencePacket({
-          safeContext,
-          trials: [candidate],
-        })
-      ) {
-        safeLimit = candidateLimit;
-        lowerBound = candidateLimit + 1;
-      } else {
-        remainingUpperBound = candidateLimit - 1;
-      }
-    }
-
-    return {
-      ...trial,
-      safeCriteria: this.truncateWithWarning(
-        trial.eligibilityCriteria,
-        safeLimit,
-        label,
-      ),
-    };
   }
 
   private containsClinicalTerm(text: string, term: string): boolean {
@@ -353,13 +237,14 @@ export class TrialMatcherEngine {
     );
 
     const enhanced = (input.promptVersion ?? 1) >= 2;
-    const safeContext = this.truncateWithWarning(
+    const safeContext = truncateWithWarning(
+      this.logger,
       input.contextSummary,
       enhanced ? MAX_ENHANCED_EVIDENCE_SOURCE_CHARS : MAX_CONTEXT_CHARS,
       "Patient context for batch assessments",
     );
     const searchSignalText = formatSearchSignals(searchTerms);
-    const assessmentBatches = this.buildAssessmentBatches(
+    const assessmentBatches = this.assessment.buildAssessmentBatches(
       batchRequests,
       {
         safeContext,
@@ -393,42 +278,6 @@ export class TrialMatcherEngine {
       provisionalCount,
       preAssessmentReasons: reasonsObj,
     };
-  }
-
-  /**
-   * Phase 2: Assess a single batch of trials via LLM.
-   * Returns a map of trialKey → TrialAssessment.
-   */
-  async runAssessBatch(
-    batch: TrialAssessmentRequest[],
-    contextSummary: string,
-    searchTerms: TrialSearchTerms,
-    language?: string,
-    guidelineSeed?: string | null,
-    promptVersion?: number,
-  ): Promise<Record<string, TrialAssessment>> {
-    return assessWithCandidateCache({
-      cache: this.cache,
-      scope: this.cacheScope,
-      batch,
-      context: [
-        contextSummary,
-        JSON.stringify(searchTerms),
-        language ?? "en",
-        guidelineSeed ?? "",
-        `prompt-${promptVersion ?? 1}`,
-        TRIAL_CRITERION_REFERENCE_CONTRACT,
-      ],
-      assess: (candidates) =>
-        this.assessTrialsWithLlm(
-          contextSummary,
-          candidates,
-          searchTerms,
-          language,
-          guidelineSeed,
-          promptVersion,
-        ),
-    });
   }
 
   async assessSingleTrial(input: {
@@ -478,7 +327,7 @@ export class TrialMatcherEngine {
     };
 
     // Perform LLM assessment
-    const assessment = await this.assessEligibility(
+    const assessment = await this.assessment.assessEligibility(
       input.contextSummary,
       trial.title,
       trial.nct_id,
@@ -583,7 +432,8 @@ export class TrialMatcherEngine {
     promptVersion?: number,
   ): Promise<TrialSearchTerms> {
     let raw: string | null = null;
-    const safeContext = this.truncateWithWarning(
+    const safeContext = truncateWithWarning(
+      this.logger,
       patientContext,
       MAX_CONTEXT_CHARS,
       "Patient context (extractSearchTerms)",
@@ -1313,633 +1163,6 @@ export class TrialMatcherEngine {
       include: reasons.length === 0,
       reasons,
     };
-  }
-
-  async assessCandidateEligibilityTasks(input: {
-    tasks: EligibilityAssessmentTask[];
-    modelVersion: string;
-    promptVersion: string;
-    apiKey?: string;
-  }): ReturnType<EligibilityAssessmentExecutor> {
-    const prompt = buildCandidateEligibilityAssessmentPrompt({
-      tasks: input.tasks,
-      promptVersion: input.promptVersion,
-    });
-    const raw = input.apiKey
-      ? await this.callCandidateEligibilityRest(
-          prompt,
-          input.apiKey,
-          input.modelVersion,
-        )
-      : await this.callModelWithFallback(
-          prompt,
-          {
-            maxTokens: 8192,
-            responseMimeType: "application/json",
-            timeoutMs: 45_000,
-            thinkingLevel: ThinkingLevel.LOW,
-          },
-          {
-            namespace: "trial-matcher:candidate-eligibility",
-            fingerprintParts: [
-              JSON.stringify(input.tasks),
-              input.modelVersion,
-              input.promptVersion,
-            ],
-            ttlSeconds: 60 * 60 * 12,
-          },
-        );
-    const parsedResult = candidateEligibilityResponseSchema.safeParse(
-      parseGeminiJson(raw),
-    );
-    const parsed = parsedResult.success ? parsedResult.data : undefined;
-    const candidates = Array.isArray(parsed?.candidates)
-      ? parsed.candidates
-      : [];
-    return Object.fromEntries(
-      input.tasks.map((task) => {
-        const matches = candidates.filter(
-          (candidate) => candidate.candidateId === task.candidateId,
-        );
-        const rawOutputs = matches[0]?.outputs;
-        if (matches.length !== 1 || !Array.isArray(rawOutputs)) {
-          return [
-            task.candidateId,
-            {
-              outputs: null,
-              failureCode: "eligibility-assessment-malformed-output",
-            },
-          ];
-        }
-        const outputs = rawOutputs.filter(
-          (output): output is ModelFindingOutput => {
-            if (!output || typeof output !== "object") return false;
-            const value = output as Record<string, unknown>;
-            return (
-              typeof value.criterionId === "string" &&
-              (value.state === "met" ||
-                value.state === "not_met" ||
-                value.state === "unknown") &&
-              Array.isArray(value.patientEvidenceRefs) &&
-              value.patientEvidenceRefs.every(
-                (reference) => typeof reference === "string",
-              ) &&
-              typeof value.registryEvidenceRef === "string" &&
-              typeof value.rationale === "string"
-            );
-          },
-        );
-        return [
-          task.candidateId,
-          outputs.length === rawOutputs.length
-            ? { outputs }
-            : {
-                outputs: null,
-                failureCode: "eligibility-assessment-malformed-output",
-              },
-        ];
-      }),
-    );
-  }
-
-  private async callCandidateEligibilityRest(
-    prompt: string,
-    apiKey: string,
-    modelVersion: string,
-  ): Promise<string> {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelVersion)}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        signal: AbortSignal.timeout(45_000),
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            maxOutputTokens: 8192,
-            responseMimeType: "application/json",
-            thinkingConfig: { thinkingLevel: "LOW" },
-          },
-        }),
-      },
-    );
-    if (!response.ok) {
-      throw new Error(
-        `Candidate eligibility model returned HTTP ${response.status}`,
-      );
-    }
-    const payload = (await response.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: unknown }> };
-      }>;
-    };
-    const text = payload.candidates?.[0]?.content?.parts
-      ?.flatMap((part) => (typeof part.text === "string" ? [part.text] : []))
-      .join("");
-    if (!text?.trim()) {
-      throw new Error("Candidate eligibility model response was empty");
-    }
-    return text;
-  }
-
-  private async assessEligibility(
-    patientContext: string,
-    trialTitle: string,
-    nctId: string,
-    eligibilityCriteria: string,
-    searchSignals: TrialSearchTerms,
-    language?: string,
-    guidelineSeed?: string | null,
-    promptVersion?: number,
-  ): Promise<TrialAssessment> {
-    let raw: string | null = null;
-    const safeContext = this.truncateWithWarning(
-      patientContext,
-      MAX_CONTEXT_CHARS,
-      "Patient context (assessEligibility)",
-    );
-    const safeCriteria = this.truncateWithWarning(
-      eligibilityCriteria,
-      MAX_CRITERIA_CHARS,
-      "Eligibility criteria",
-    );
-
-    const prompt = buildEligibilityPrompt({
-      safeContext,
-      safeCriteria,
-      trialTitle,
-      nctId,
-      searchSignals,
-      guidelineSeed,
-      language,
-      promptVersion,
-    });
-
-    try {
-      raw = await this.callModelWithFallback(
-        prompt,
-        {
-          maxTokens: 65536,
-          responseMimeType: "application/json",
-        },
-        {
-          namespace: "trial-matcher:eligibility",
-          fingerprintParts: [
-            patientContext,
-            eligibilityCriteria,
-            trialTitle,
-            nctId,
-            JSON.stringify(searchSignals),
-            guidelineSeed ?? "",
-            language ?? "en",
-            `prompt-${promptVersion ?? 1}`,
-            `schema-${(promptVersion ?? 1) >= 2 ? 2 : 1}`,
-            TRIAL_CRITERION_REFERENCE_CONTRACT,
-          ],
-          ttlSeconds: 60 * 60 * 12, // 12h
-        },
-      );
-      const parsedResult = assessmentResponseSchema.safeParse(
-        parseGeminiJson(raw),
-      );
-      const parsed = parsedResult.success ? parsedResult.data : undefined;
-
-      if (parsed) {
-        const decision = this.normalizeDecision(
-          typeof parsed.decision === "string" ? parsed.decision : undefined,
-        );
-        const rationale =
-          typeof parsed.rationale === "string" && parsed.rationale.trim()
-            ? parsed.rationale.trim()
-            : getMergedDictionary(
-                resolveLanguagePreference(language ?? "en", "stored")
-                  .effectiveLanguage,
-              ).common.aiFallbacks.rationaleUnavailable;
-
-        const matchedCriteria = this.toStringArray(
-          parsed.matched_criteria ?? parsed.matchedCriteria,
-        );
-
-        const missing = this.toStringArray(
-          parsed.missing_information ?? parsed.missingInformation,
-        );
-
-        const relevanceScore =
-          typeof parsed.relevance_score === "number"
-            ? parsed.relevance_score
-            : typeof parsed.relevanceScore === "number"
-              ? parsed.relevanceScore
-              : undefined;
-
-        const strictEvidence = (promptVersion ?? 1) >= 2;
-        return {
-          decision,
-          rationale,
-          matched_criteria: matchedCriteria,
-          missing_information: missing,
-          relevanceScore,
-          criteria_assessments: this.normalizeCriteriaAssessments(
-            parsed.criteria_assessments,
-            strictEvidence,
-            new Set(["patient:1"]),
-            safeCriteria,
-            language,
-          ),
-          score_breakdown: this.normalizeScoreBreakdown(
-            parsed.score_breakdown,
-            strictEvidence,
-            new Set(["patient:1", "trial:1"]),
-          ),
-        };
-      }
-
-      this.logger.warn("Eligibility assessment returned no parseable JSON", {
-        trial: nctId,
-        rawLength: raw?.length ?? 0,
-      });
-    } catch (error) {
-      this.logger.warn("Eligibility assessment failed", {
-        trial: nctId,
-        error: error instanceof Error ? error.message : String(error),
-      });
-      if ((promptVersion ?? 1) >= 2) {
-        throw error;
-      }
-    }
-
-    return {
-      decision: "More Information Needed",
-      rationale: getMergedDictionary(
-        resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
-      ).common.aiFallbacks.eligibilityUnavailable,
-      matched_criteria: [],
-      missing_information: [
-        getMergedDictionary(
-          resolveLanguagePreference(language ?? "en", "stored")
-            .effectiveLanguage,
-        ).common.aiFallbacks.manualReviewRequired,
-      ],
-    };
-  }
-
-  private async assessTrialsWithLlm(
-    patientContext: string,
-    trials: TrialAssessmentRequest[],
-    searchSignals: TrialSearchTerms,
-    language?: string,
-    guidelineSeed?: string | null,
-    promptVersion?: number,
-  ): Promise<Map<string, TrialAssessment>> {
-    const results = new Map<string, TrialAssessment>();
-    if (trials.length === 0) {
-      return results;
-    }
-
-    const enhanced = (promptVersion ?? 1) >= 2;
-    const safeContext = this.truncateWithWarning(
-      patientContext,
-      enhanced ? MAX_ENHANCED_EVIDENCE_SOURCE_CHARS : MAX_CONTEXT_CHARS,
-      "Patient context for batch assessments",
-    );
-    const searchSignalText = formatSearchSignals(searchSignals);
-    const languageInstruction = buildBatchLanguageInstruction(language);
-
-    const batches = this.buildAssessmentBatches(
-      trials,
-      {
-        safeContext,
-        searchSignalText,
-      },
-      promptVersion,
-    );
-    if (batches.length === 0) {
-      return results;
-    }
-
-    let cursor = 0;
-    const worker = async () => {
-      while (cursor < batches.length) {
-        const batchIndex = cursor;
-        cursor += 1;
-        const batch = batches[batchIndex];
-        if (!batch) continue;
-        let batchResults = await this.runAssessmentBatch(
-          batch,
-          safeContext,
-          searchSignalText,
-          languageInstruction,
-          searchSignals,
-          language,
-          guidelineSeed,
-          promptVersion,
-        );
-        const expectedLanguage = resolveLanguagePreference(
-          language ?? "en",
-          "stored",
-        ).effectiveLanguage;
-        const rationaleText = [...batchResults.values()]
-          .map(({ rationale }) => rationale)
-          .join("\n\n");
-        const guardrail = shouldApplyLanguageGuardrail(
-          rationaleText,
-          expectedLanguage,
-        );
-        if (guardrail.apply) {
-          batchResults = await this.runAssessmentBatch(
-            batch,
-            safeContext,
-            searchSignalText,
-            `${languageInstruction}\nBefore returning JSON, verify every rationale is in the requested language.`,
-            searchSignals,
-            language,
-            guidelineSeed,
-            promptVersion,
-          );
-          assertGeneratedLanguage(
-            [...batchResults.values()]
-              .map(({ rationale }) => rationale)
-              .join("\n\n"),
-            expectedLanguage,
-            "trial-candidate-rationales",
-          );
-        }
-        for (const [trialKey, assessment] of batchResults) {
-          results.set(trialKey, assessment);
-        }
-      }
-    };
-
-    const concurrency = Math.min(ASSESSMENT_BATCH_CONCURRENCY, batches.length);
-    await Promise.all(Array.from({ length: concurrency }, () => worker()));
-
-    return results;
-  }
-
-  private buildAssessmentBatches(
-    trials: TrialAssessmentRequest[],
-    context: { safeContext: string; searchSignalText: string },
-    promptVersion?: number,
-  ): PreparedTrialAssessment[][] {
-    const batches: PreparedTrialAssessment[][] = [];
-    const enhanced = (promptVersion ?? 1) >= 2;
-    const criteriaLimit = enhanced
-      ? MAX_ENHANCED_EVIDENCE_SOURCE_CHARS
-      : MAX_CRITERIA_CHARS;
-    let offset = 0;
-
-    while (offset < trials.length) {
-      const batch: PreparedTrialAssessment[] = [];
-      let accumulatedChars =
-        context.safeContext.length + context.searchSignalText.length;
-
-      while (offset < trials.length && batch.length < ASSESSMENT_BATCH_SIZE) {
-        const trial = trials[offset];
-        if (!trial) {
-          offset += 1;
-          continue;
-        }
-        const preparedTrial = this.prepareTrialAssessment(
-          trial,
-          context.safeContext,
-          criteriaLimit,
-          enhanced,
-        );
-        const estimatedChars = (trial.eligibilityCriteria?.length ?? 0) + 500;
-        if (
-          batch.length > 0 &&
-          (enhanced
-            ? !assessmentBatchFitsEvidencePacket({
-                safeContext: context.safeContext,
-                trials: [...batch, preparedTrial],
-              })
-            : accumulatedChars + estimatedChars > TARGET_BATCH_CONTEXT_CHARS)
-        ) {
-          break;
-        }
-        batch.push(preparedTrial);
-        accumulatedChars += estimatedChars;
-        offset += 1;
-      }
-
-      if (batch.length === 0) {
-        const fallbackTrial = trials[offset];
-        if (fallbackTrial) {
-          batch.push(
-            this.prepareTrialAssessment(
-              fallbackTrial,
-              context.safeContext,
-              criteriaLimit,
-              enhanced,
-            ),
-          );
-        }
-        offset += 1;
-      }
-
-      if (batch.length > 0) {
-        batches.push(batch);
-      }
-    }
-
-    return batches;
-  }
-
-  private async runAssessmentBatch(
-    batch: PreparedTrialAssessment[],
-    safeContext: string,
-    searchSignalText: string,
-    languageInstruction: string,
-    searchSignals: TrialSearchTerms,
-    language?: string,
-    guidelineSeed?: string | null,
-    promptVersion?: number,
-  ): Promise<Map<string, TrialAssessment>> {
-    const results = new Map<string, TrialAssessment>();
-    const skippedReasons: { notObject: number; missingTrialKey: number } = {
-      notObject: 0,
-      missingTrialKey: 0,
-    };
-    const { prompt, trialsSection } = buildAssessmentBatchPrompt({
-      languageInstruction,
-      safeContext,
-      searchSignalText,
-      trials: batch,
-      guidelineSeed,
-      promptVersion,
-      language,
-    });
-
-    const partition = await assessmentPartition(
-      this.cache,
-      this.cacheScope,
-      prompt,
-    );
-    try {
-      if (
-        batch.length > 1 &&
-        (promptVersion ?? 1) >= 2 &&
-        (await partition.wasSplit())
-      ) {
-        throw new DOMException(
-          "Resume saved assessment partitions",
-          "TimeoutError",
-        );
-      }
-      const raw = await this.callModelWithFallback(
-        prompt,
-        {
-          ...assessmentRecovery.assessmentRequestConfig,
-          validateResponse: (raw) =>
-            parseAssessmentBatchResponse(raw, batch, (promptVersion ?? 1) >= 2),
-        },
-        {
-          namespace: "trial-matcher:eligibility-batch",
-          fingerprintParts: [
-            safeContext,
-            trialsSection,
-            JSON.stringify(batch.map((item) => item.registryVersion ?? "")),
-            JSON.stringify(searchSignals),
-            guidelineSeed ?? "",
-            language ?? "en",
-            `prompt-${promptVersion ?? 1}`,
-            `schema-${(promptVersion ?? 1) >= 2 ? 2 : 1}`,
-            TRIAL_CRITERION_REFERENCE_CONTRACT,
-          ],
-          ttlSeconds: 60 * 60 * 6, // 6h
-        },
-      );
-      const entries = parseAssessmentBatchResponse(
-        raw,
-        batch,
-        (promptVersion ?? 1) >= 2,
-      );
-      const expectedTrials = new Map(
-        batch.map((trial) => [trial.trialKey, trial.nctId.toUpperCase()]),
-      );
-      for (const entry of entries) {
-        if (!entry || typeof entry !== "object") {
-          skippedReasons.notObject += 1;
-          continue;
-        }
-        const trialKeyValue =
-          typeof entry.trialKey === "string" && entry.trialKey.trim()
-            ? entry.trialKey.trim()
-            : typeof entry.key === "string" && entry.key.trim()
-              ? entry.key.trim()
-              : undefined;
-        if (!trialKeyValue) {
-          skippedReasons.missingTrialKey += 1;
-          continue;
-        }
-        const expectedNctId = expectedTrials.get(trialKeyValue);
-        const returnedNctId =
-          typeof entry.nctId === "string" ? entry.nctId.toUpperCase() : null;
-        if (
-          !expectedNctId ||
-          (returnedNctId !== null && returnedNctId !== expectedNctId)
-        ) {
-          skippedReasons.missingTrialKey += 1;
-          continue;
-        }
-
-        const trialIndex = batch.findIndex(
-          (trial) => trial.trialKey === trialKeyValue,
-        );
-        const strictEvidence = (promptVersion ?? 1) >= 2;
-        const mapped: TrialAssessment = {
-          decision: this.normalizeDecision(
-            typeof entry.decision === "string" && entry.decision
-              ? entry.decision
-              : "More Information Needed",
-          ),
-          rationale:
-            typeof entry.rationale === "string" && entry.rationale
-              ? entry.rationale
-              : getMergedDictionary(
-                  resolveLanguagePreference(language ?? "en", "stored")
-                    .effectiveLanguage,
-                ).common.aiFallbacks.rationaleUnavailable,
-          matched_criteria: Array.isArray(entry.matchedCriteria)
-            ? entry.matchedCriteria
-                .map((value) => (typeof value === "string" ? value : ""))
-                .filter(Boolean)
-            : Array.isArray(entry.matched_criteria)
-              ? entry.matched_criteria
-                  .map((value) => (typeof value === "string" ? value : ""))
-                  .filter(Boolean)
-              : [],
-          missing_information: Array.isArray(entry.missingInformation)
-            ? entry.missingInformation
-                .map((value) => (typeof value === "string" ? value : ""))
-                .filter(Boolean)
-            : Array.isArray(entry.missing_information)
-              ? entry.missing_information
-                  .map((value) => (typeof value === "string" ? value : ""))
-                  .filter(Boolean)
-              : [],
-          relevanceScore:
-            typeof entry.relevance_score === "number"
-              ? entry.relevance_score
-              : typeof entry.relevanceScore === "number"
-                ? entry.relevanceScore
-                : undefined,
-          criteria_assessments: this.normalizeCriteriaAssessments(
-            entry.criteria_assessments,
-            strictEvidence,
-            new Set(["patient:1"]),
-            batch[trialIndex]?.safeCriteria ?? "",
-            language,
-          ),
-          score_breakdown: this.normalizeScoreBreakdown(
-            entry.score_breakdown,
-            strictEvidence,
-            new Set(["patient:1", `trial:${trialIndex + 1}`]),
-          ),
-        };
-        results.set(trialKeyValue, mapped);
-      }
-    } catch (error) {
-      assessmentRecovery.logAssessmentFailure(this.logger, error, batch.length);
-      if ((promptVersion ?? 1) >= 2) {
-        if (batch.length > 1) await partition.remember(error);
-        return assessmentRecovery.recoverTimedOutAssessment(
-          error,
-          batch,
-          (subset) =>
-            this.runAssessmentBatch(
-              subset,
-              safeContext,
-              searchSignalText,
-              languageInstruction,
-              searchSignals,
-              language,
-              guidelineSeed,
-              promptVersion,
-            ),
-        );
-      }
-    }
-
-    const missingEntries = batch.length - results.size;
-    if (missingEntries > 0) {
-      const filteredSkipped = Object.fromEntries(
-        Object.entries(skippedReasons).filter(([, count]) => count > 0),
-      );
-      this.logger.warn(
-        "Assessment batch returned fewer results than requested",
-        {
-          requested: batch.length,
-          received: results.size,
-          missingEntries,
-          skipped: filteredSkipped,
-        },
-      );
-    }
-
-    return results;
   }
 
   private normalizeSearchTerms(
@@ -2798,233 +2021,6 @@ export class TrialMatcherEngine {
     if (statusKey === "enrolling by invitation") return 2;
     if (statusKey === "active not recruiting") return 3;
     return 4;
-  }
-
-  private normalizeDecision(
-    decision: string | undefined,
-  ): keyof typeof DECISION_ORDER {
-    if (!decision) return "Unknown";
-    const normalized = decision.trim().toLowerCase();
-    if (normalized.includes("likely eligible")) return "Potential Fit";
-    if (normalized.includes("potential")) return "Potential Fit";
-    if (normalized.includes("more information"))
-      return "More Information Needed";
-    if (normalized.includes("ineligible")) return "Likely Ineligible";
-    if (normalized.includes("not assessed")) return "Not Assessed";
-    return "Unknown";
-  }
-
-  private toStringArray(value: unknown): string[] {
-    if (!value) {
-      return [];
-    }
-    if (Array.isArray(value)) {
-      return value
-        .map((item) => (typeof item === "string" ? item.trim() : ""))
-        .filter((item) => item.length > 0);
-    }
-    if (typeof value === "string") {
-      return value
-        .split(/[\n,]+/)
-        .map((item) => item.trim())
-        .filter((item) => item.length > 0);
-    }
-    return [];
-  }
-
-  private normalizeCriteriaAssessments(
-    value: unknown,
-    strict = false,
-    allowedPatientReferences = new Set<string>(),
-    registryCriteria = "",
-    language?: string,
-  ): NonNullable<TrialAssessment["criteria_assessments"]> {
-    const copy = getMergedDictionary(
-      resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
-    ).common.aiFallbacks;
-    const registryCriterionRecords =
-      indexExplicitRegistryCriteria(registryCriteria);
-    if (!Array.isArray(value) || value.length === 0) {
-      if (strict && registryCriterionRecords.length > 0) {
-        return registryCriterionRecords.map((criterion) => ({
-          criterion: criterion.text,
-          ...(criterion.kind ? { criterion_kind: criterion.kind } : {}),
-          result: "unclear" as const,
-          patient_evidence_refs: [],
-          missing_information: [
-            formatTranslation(copy.trialSiteVerificationTemplate, {
-              criterion: criterion.text,
-            }),
-          ],
-        }));
-      }
-      if (strict) {
-        throw new Error("Enhanced trial output requires criteria assessments");
-      }
-      return [];
-    }
-    const registryCriteriaById = new Map(
-      registryCriterionRecords.map((criterion) => [criterion.id, criterion]),
-    );
-    const registryCriteriaByText = new Map(
-      registryCriterionRecords.map((criterion) => [
-        criterion.normalizedText,
-        criterion,
-      ]),
-    );
-    const assessedCriterionIds = new Set<string>();
-
-    const normalized = value.flatMap((entry) => {
-      if (!entry || typeof entry !== "object") {
-        throw new Error("Trial criterion assessment must be an object");
-      }
-      const record = entry as Record<string, unknown>;
-      const suppliedCriterion =
-        typeof record.criterion === "string" ? record.criterion.trim() : "";
-      const criterionId =
-        typeof record.criterion_id === "string"
-          ? record.criterion_id.trim()
-          : "";
-      const normalizedResult =
-        typeof record.result === "string"
-          ? record.result
-              .trim()
-              .toLowerCase()
-              .replace(/[\s-]+/gu, "_")
-          : "";
-      let result =
-        normalizedResult === "unknown" || normalizedResult === "uncertain"
-          ? "unclear"
-          : normalizedResult;
-      if (result !== "met" && result !== "not_met" && result !== "unclear") {
-        if (!strict) {
-          throw new Error("Trial criterion assessment has an invalid result");
-        }
-        result = "unclear";
-      }
-
-      let criterion = suppliedCriterion;
-      let criterionKind: "inclusion" | "exclusion" | undefined;
-      if (strict && registryCriterionRecords.length > 0) {
-        const resolvedCriterion = criterionId
-          ? registryCriteriaById.get(criterionId)
-          : registryCriteriaByText.get(
-              normalizeRegistryCriterionText(suppliedCriterion),
-            );
-        if (!resolvedCriterion) {
-          return [];
-        }
-        criterion = resolvedCriterion.text;
-        criterionKind = resolvedCriterion.kind;
-        assessedCriterionIds.add(resolvedCriterion.id);
-      } else {
-        if (!criterion) {
-          throw new Error("Trial criterion assessment is missing a criterion");
-        }
-        if (
-          strict &&
-          !normalizeRegistryCriterionText(registryCriteria).includes(
-            normalizeRegistryCriterionText(criterion),
-          )
-        ) {
-          throw new Error(
-            "Trial criterion is not present in registry evidence",
-          );
-        }
-      }
-      const evidenceRefs = this.toStringArray(record.patient_evidence_refs);
-      if (
-        evidenceRefs.some(
-          (reference) => !allowedPatientReferences.has(reference),
-        )
-      ) {
-        throw new Error("Trial criterion uses an unknown patient source ID");
-      }
-      const missingInformation = this.toStringArray(record.missing_information);
-      if (strict && result !== "unclear" && evidenceRefs.length === 0) {
-        result = "unclear";
-        if (missingInformation.length === 0) {
-          missingInformation.push(`Trial site must verify: ${criterion}`);
-        }
-      }
-      if (strict && result === "unclear" && missingInformation.length === 0) {
-        missingInformation.push(`Trial site must verify: ${criterion}`);
-      }
-      return [
-        {
-          criterion,
-          ...(criterionKind ? { criterion_kind: criterionKind } : {}),
-          result: result as "met" | "not_met" | "unclear",
-          patient_evidence_refs: evidenceRefs,
-          missing_information: missingInformation,
-        },
-      ];
-    });
-    if (
-      strict &&
-      (registryCriterionRecords.length > 0
-        ? assessedCriterionIds.size
-        : new Set(normalized.map((entry) => entry.criterion)).size) !==
-        normalized.length
-    ) {
-      throw new Error("Trial criteria assessments contain duplicates");
-    }
-    if (strict) {
-      const missingRegistryCriteria = registryCriterionRecords.filter(
-        (criterion) => !assessedCriterionIds.has(criterion.id),
-      );
-      if (missingRegistryCriteria.length > 0) {
-        normalized.push(
-          ...missingRegistryCriteria.map((criterion) => ({
-            criterion: criterion.text,
-            ...(criterion.kind ? { criterion_kind: criterion.kind } : {}),
-            result: "unclear" as const,
-            patient_evidence_refs: [],
-            missing_information: [
-              formatTranslation(copy.trialSiteVerificationTemplate, {
-                criterion: criterion.text,
-              }),
-            ],
-          })),
-        );
-      }
-    }
-    return normalized;
-  }
-
-  private normalizeScoreBreakdown(
-    value: unknown,
-    strict = false,
-    allowedReferences = new Set<string>(),
-  ): NonNullable<TrialAssessment["score_breakdown"]> {
-    if (!Array.isArray(value) || value.length === 0) return [];
-    return value.map((entry) => {
-      if (!entry || typeof entry !== "object") {
-        throw new Error("Trial score factor must be an object");
-      }
-      const record = entry as Record<string, unknown>;
-      const factor =
-        typeof record.factor === "string" ? record.factor.trim() : "";
-      const score = record.score;
-      if (!factor || typeof score !== "number" || !Number.isFinite(score)) {
-        throw new Error("Trial score factor is malformed");
-      }
-      const evidenceRefs = this.toStringArray(record.evidence_refs);
-      if (
-        evidenceRefs.length === 0 ||
-        evidenceRefs.some((reference) => !allowedReferences.has(reference))
-      ) {
-        throw new Error("Trial score factor uses an unknown source ID");
-      }
-      if (strict && (score < 0 || score > 100)) {
-        throw new Error("Trial score factor is outside the allowed range");
-      }
-      return {
-        factor,
-        score: Math.min(100, Math.max(0, score)),
-        evidence_refs: evidenceRefs,
-      };
-    });
   }
 
   private async delay(ms: number): Promise<void> {

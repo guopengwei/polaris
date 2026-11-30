@@ -45,8 +45,7 @@ describe("trial match phase modules", () => {
   });
 
   it("rejects duplicate assessment keys before model dispatch", async () => {
-    const runAssessBatch = vi.fn();
-    const engine = { runAssessBatch } as unknown as TrialMatcherEngine;
+    const generateContent = vi.fn();
     const request = {
       trialKey: "trial-1",
       trialTitle: "Trial",
@@ -54,13 +53,16 @@ describe("trial match phase modules", () => {
       eligibilityCriteria: "criteria",
     };
     await expect(
-      new TrialAssessmentBatcher(engine).run({
+      new TrialAssessmentBatcher({
+        client: { models: { generateContent } } as never,
+        logger: {} as never,
+      }).run({
         batch: [request, request],
         contextSummary: "summary",
         searchTerms,
       }),
     ).rejects.toThrow("trial-assessment-batch-duplicate-key");
-    expect(runAssessBatch).not.toHaveBeenCalled();
+    expect(generateContent).not.toHaveBeenCalled();
   });
 
   it("rejects publication assessments that were not requested", () => {

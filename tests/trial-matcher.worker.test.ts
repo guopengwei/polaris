@@ -9,6 +9,7 @@ import {
 import trialMatcherWorker, {
   hydrateTrialMatchingMessageFromCanonicalJob,
 } from "@workers/trial-matcher";
+import * as modelRequest from "@workers/trial-matcher/model-request";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -1412,15 +1413,18 @@ describe("trial matcher worker payment settlement", () => {
       preAssessmentReasons: { 0: [] },
     });
 
-    vi.spyOn(TrialMatcherEngine.prototype, "runAssessBatch").mockResolvedValue({
-      "NCT00000001-0": {
-        decision: "Likely Eligible",
-        rationale: "Patient meets criteria",
-        matched_criteria: ["EGFR mutation"],
-        missing_information: [],
-        relevanceScore: 90,
-      },
-    });
+    vi.spyOn(modelRequest, "generateTrialModelContent").mockResolvedValue(
+      JSON.stringify([
+        {
+          trialKey: "NCT00000001-0",
+          decision: "Likely Eligible",
+          rationale: "Patient meets criteria",
+          matched_criteria: ["EGFR mutation"],
+          missing_information: [],
+          relevanceScore: 90,
+        },
+      ]),
+    );
 
     const message = createTrialMatchingQueueMessage({
       jobId,
@@ -1860,17 +1864,17 @@ describe("trial matcher worker payment settlement", () => {
       });
       expect(legacyJob?.status).toBe("processing");
       if (parallelism === "3") {
-        vi.spyOn(
-          TrialMatcherEngine.prototype,
-          "runAssessBatch",
-        ).mockResolvedValue({
-          "NCT00000009-0": {
-            decision: "More Information Needed",
-            rationale: "Synthetic finding",
-            matched_criteria: [],
-            missing_information: ["Age"],
-          },
-        });
+        vi.spyOn(modelRequest, "generateTrialModelContent").mockResolvedValue(
+          JSON.stringify([
+            {
+              trialKey: "NCT00000009-0",
+              decision: "More Information Needed",
+              rationale: "Synthetic finding",
+              matched_criteria: [],
+              missing_information: ["Age"],
+            },
+          ]),
+        );
         const assessAck = vi.fn();
         await trialMatcherWorker.queue(
           createMessageBatch(continuation, {

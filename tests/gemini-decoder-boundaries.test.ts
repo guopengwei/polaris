@@ -2,7 +2,6 @@ import { geminiRoundPayloadSchema } from "@workers/deep-search/gemini-schema";
 import {
   assessmentResponseSchema,
   batchAssessmentResponseSchema,
-  candidateEligibilityResponseSchema,
   trialSearchTermsResponseSchema,
 } from "@workers/trial-matcher/gemini-schemas";
 import { describe, expect, it } from "vitest";
@@ -14,7 +13,6 @@ describe("Gemini decoder boundaries", () => {
     ["structured extraction", geminiStructuredPayloadSchema, []],
     ["deep search", geminiRoundPayloadSchema, "wrong-root"],
     ["trial search terms", trialSearchTermsResponseSchema, []],
-    ["candidate eligibility", candidateEligibilityResponseSchema, []],
     ["single assessment", assessmentResponseSchema, []],
     ["batch assessment", batchAssessmentResponseSchema, "wrong-root"],
   ])("rejects the wrong root type for %s", (_name, schema, value) => {
@@ -27,10 +25,6 @@ describe("Gemini decoder boundaries", () => {
     ).toBe(false);
     expect(
       trialSearchTermsResponseSchema.safeParse({ biomarkers: [42] }).success,
-    ).toBe(false);
-    expect(
-      candidateEligibilityResponseSchema.safeParse({ candidates: [null] })
-        .success,
     ).toBe(false);
   });
 

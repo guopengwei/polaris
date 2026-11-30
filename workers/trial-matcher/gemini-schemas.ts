@@ -20,17 +20,6 @@ export const trialSearchTermsResponseSchema = z.object({
     .optional(),
 });
 
-export const candidateEligibilityResponseSchema = z.object({
-  candidates: z
-    .array(
-      z.object({
-        candidateId: z.unknown().optional(),
-        outputs: z.unknown().optional(),
-      }),
-    )
-    .optional(),
-});
-
 const unknownObjectSchema = z.record(z.string(), z.unknown());
 export const assessmentResponseSchema = unknownObjectSchema;
 export const batchAssessmentResponseSchema = z.union([

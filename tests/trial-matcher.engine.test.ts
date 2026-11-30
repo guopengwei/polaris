@@ -1,4 +1,8 @@
 import type { GoogleGenAI } from "@google/genai";
+import {
+  normalizeCriteriaAssessments,
+  normalizeScoreBreakdown,
+} from "@workers/trial-matcher/batch-response";
 import { TrialMatchPhaseRunner } from "@workers/trial-matcher/runner";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,14 +11,12 @@ import { TRIAL_MATCHER_MODEL_TIMEOUT_MS } from "~/../workers/trial-matcher/const
 import {
   type ClinicalTrial,
   type TrialAssessment,
-  type TrialAssessmentRequest,
   TrialMatcherEngine,
   type TrialSearchTerms,
 } from "~/../workers/trial-matcher/engine";
 import { buildAssessmentBatchPrompt } from "~/../workers/trial-matcher/prompts";
 import { clinicalTrialMatches, user } from "~/lib/database/schema";
 import type { Logger } from "~/lib/observability/logger";
-import type { EligibilityAssessmentTask } from "~/lib/trial-candidate-assessment";
 import { createTestContext } from "./utils/test-env";
 
 // Mock GoogleGenAI
@@ -74,149 +76,6 @@ describe("TrialMatcherEngine", () => {
     ).toBe(true);
   });
 
-  it("returns exact governed findings for candidate eligibility batches", async () => {
-    const task = {
-      baseAssessmentId: "assessment-1",
-      candidateId: "candidate-1",
-      registryVersionId: "registry-1",
-      registryDigest: `sha256:${"a".repeat(64)}`,
-      patientManifestDigest: `sha256:${"b".repeat(64)}`,
-      criteria: [
-        {
-          id: "criterion-1",
-          text: "Confirmed lung cancer",
-          kind: "inclusion",
-          logic: "all",
-          assessmentScope: "assessed",
-        },
-      ],
-      patientEvidence: [
-        {
-          id: "evidence-1",
-          kind: "diagnosis",
-          value: "Lung cancer",
-          verification: "unverified",
-          observedAt: "2026-08-23T00:00:00.000Z",
-          precision: "exact",
-          provenance: "document:1",
-          contradiction: "none",
-          permittedUse: "eligibility-drafting",
-          sourceId: "document-1",
-          sourceDigest: `sha256:${"c".repeat(64)}`,
-        },
-      ],
-    } satisfies EligibilityAssessmentTask;
-    mockGenerateContent.mockResolvedValueOnce({
-      text: JSON.stringify({
-        candidates: [
-          {
-            candidateId: task.candidateId,
-            outputs: [
-              {
-                criterionId: "criterion-1",
-                state: "met",
-                patientEvidenceRefs: ["evidence-1"],
-                registryEvidenceRef: "registry-1#criterion-1",
-                rationale: "The governed diagnosis supports the criterion.",
-              },
-            ],
-          },
-        ],
-      }),
-    });
-
-    const result = await engine.assessCandidateEligibilityTasks({
-      tasks: [task],
-      modelVersion: "gemini-test",
-      promptVersion: "eligibility-prompt/1",
-    });
-
-    expect(result[task.candidateId]).toEqual({
-      outputs: [
-        expect.objectContaining({
-          criterionId: "criterion-1",
-          state: "met",
-          patientEvidenceRefs: ["evidence-1"],
-          registryEvidenceRef: "registry-1#criterion-1",
-        }),
-      ],
-    });
-    const request = mockGenerateContent.mock.calls[0]?.[0] as {
-      config?: Record<string, unknown>;
-    };
-    expect(request.config).not.toHaveProperty("tools");
-  });
-
-  it("uses the abortable Gemini REST path for worker eligibility calls", async () => {
-    const task = {
-      baseAssessmentId: "assessment-1",
-      candidateId: "candidate-1",
-      registryVersionId: "registry-1",
-      registryDigest: `sha256:${"a".repeat(64)}`,
-      patientManifestDigest: `sha256:${"b".repeat(64)}`,
-      criteria: [
-        {
-          id: "criterion-1",
-          text: "Confirmed lung cancer",
-          kind: "inclusion",
-          logic: "all",
-          assessmentScope: "assessed",
-        },
-      ],
-      patientEvidence: [],
-    } satisfies EligibilityAssessmentTask;
-    const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
-    fetchMock.mockResolvedValueOnce(
-      Response.json({
-        candidates: [
-          {
-            content: {
-              parts: [
-                {
-                  text: JSON.stringify({
-                    candidates: [
-                      {
-                        candidateId: task.candidateId,
-                        outputs: [
-                          {
-                            criterionId: "criterion-1",
-                            state: "unknown",
-                            patientEvidenceRefs: [],
-                            registryEvidenceRef: "registry-1#criterion-1",
-                            rationale: "No governed evidence was available.",
-                          },
-                        ],
-                      },
-                    ],
-                  }),
-                },
-              ],
-            },
-          },
-        ],
-      }),
-    );
-
-    const result = await engine.assessCandidateEligibilityTasks({
-      tasks: [task],
-      modelVersion: "gemini-test",
-      promptVersion: "eligibility-prompt/1",
-      apiKey: "test-api-key",
-    });
-
-    expect(result[task.candidateId]?.outputs?.[0]?.state).toBe("unknown");
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining(":generateContent"),
-      expect.objectContaining({
-        headers: expect.objectContaining({
-          "x-goog-api-key": "test-api-key",
-        }),
-        signal: expect.any(AbortSignal),
-      }),
-    );
-    expect(mockGenerateContent).not.toHaveBeenCalled();
-  });
-
   it("preserves pediatric trial ages while bounding patient ages", () => {
     const ageParser = engine as unknown as {
       parseCtgovAge(value: string): number | null;
@@ -228,19 +87,7 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("partitions enhanced assessment batches within the evidence packet bound", () => {
-    const batcher = engine as unknown as {
-      buildAssessmentBatches(
-        trials: TrialAssessmentRequest[],
-        context: { safeContext: string; searchSignalText: string },
-        promptVersion?: number,
-      ): Array<
-        Array<
-          TrialAssessmentRequest & {
-            safeCriteria: string;
-          }
-        >
-      >;
-    };
+    const batcher = engine.assessment;
     const safeContext = "P".repeat(8_234);
     const trials = Array.from({ length: 16 }, (_, index) => ({
       trialKey: `NCT${String(index).padStart(8, "0")}-${index}`,
@@ -275,19 +122,7 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("keeps a line-dense single-trial assessment within the evidence packet bound", () => {
-    const batcher = engine as unknown as {
-      buildAssessmentBatches(
-        trials: TrialAssessmentRequest[],
-        context: { safeContext: string; searchSignalText: string },
-        promptVersion?: number,
-      ): Array<
-        Array<
-          TrialAssessmentRequest & {
-            safeCriteria: string;
-          }
-        >
-      >;
-    };
+    const batcher = engine.assessment;
     const eligibilityCriteria = Array.from(
       { length: 230 },
       (_, index) => `- Inclusion criterion ${index + 1}: ${"C".repeat(28)}`,
@@ -327,16 +162,7 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("resolves enhanced criterion IDs to exact registry wording", () => {
-    const normalizer = engine as unknown as {
-      normalizeCriteriaAssessments(
-        value: unknown,
-        strict: boolean,
-        allowedPatientReferences: Set<string>,
-        registryCriteria: string,
-      ): Array<{ criterion: string; result: string }>;
-    };
-
-    const result = normalizer.normalizeCriteriaAssessments(
+    const result = normalizeCriteriaAssessments(
       [
         {
           criterion_id: "criterion:1",
@@ -356,16 +182,7 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("does not require duplicated criterion text when a registry ID is supplied", () => {
-    const normalizer = engine as unknown as {
-      normalizeCriteriaAssessments(
-        value: unknown,
-        strict: boolean,
-        allowedPatientReferences: Set<string>,
-        registryCriteria: string,
-      ): Array<{ criterion: string; result: string }>;
-    };
-
-    const result = normalizer.normalizeCriteriaAssessments(
+    const result = normalizeCriteriaAssessments(
       [
         {
           criterion_id: "criterion:1",
@@ -390,17 +207,8 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("abstains on enhanced criterion IDs absent from registry evidence", () => {
-    const normalizer = engine as unknown as {
-      normalizeCriteriaAssessments(
-        value: unknown,
-        strict: boolean,
-        allowedPatientReferences: Set<string>,
-        registryCriteria: string,
-      ): Array<{ criterion: string; result: string }>;
-    };
-
     expect(
-      normalizer.normalizeCriteriaAssessments(
+      normalizeCriteriaAssessments(
         [
           {
             criterion_id: "criterion:2",
@@ -447,8 +255,8 @@ describe("TrialMatcherEngine", () => {
     });
 
     await expect(
-      engine.runAssessBatch(
-        [
+      engine.assessment.run({
+        batch: [
           {
             trialKey: "NCT00000001-0",
             trialTitle: "Registry trial",
@@ -456,8 +264,8 @@ describe("TrialMatcherEngine", () => {
             eligibilityCriteria: "- Age 18 years or older",
           },
         ],
-        "Patient context",
-        {
+        contextSummary: "Patient context",
+        searchTerms: {
           condition: "Lung cancer",
           biomarkers: [],
           location: "",
@@ -467,10 +275,10 @@ describe("TrialMatcherEngine", () => {
           negativeKeywords: [],
           demographics: {},
         },
-        "en",
-        null,
-        2,
-      ),
+        language: "en",
+        guidelineSeed: null,
+        promptVersion: 2,
+      }),
     ).resolves.toMatchObject({
       "NCT00000001-0": {
         criteria_assessments: [
@@ -522,8 +330,8 @@ describe("TrialMatcherEngine", () => {
         cache,
       );
       const assess = () =>
-        cachedEngine.runAssessBatch(
-          [
+        cachedEngine.assessment.run({
+          batch: [
             {
               trialKey: "NCT00000001-0",
               trialTitle: "Registry trial",
@@ -531,8 +339,8 @@ describe("TrialMatcherEngine", () => {
               eligibilityCriteria: "- Age 18 years or older",
             },
           ],
-          "Patient context",
-          {
+          contextSummary: "Patient context",
+          searchTerms: {
             condition: "Lung cancer",
             biomarkers: [],
             location: "",
@@ -542,10 +350,10 @@ describe("TrialMatcherEngine", () => {
             negativeKeywords: [],
             demographics: {},
           },
-          "en",
-          null,
-          2,
-        );
+          language: "en",
+          guidelineSeed: null,
+          promptVersion: 2,
+        });
       if (!preexisting) {
         mockGenerateContent.mockResolvedValueOnce({ text: raw });
         await expect(assess()).rejects.toThrow(/Enhanced trial output/);
@@ -594,16 +402,8 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("allows enhanced assessments to omit the optional score breakdown", () => {
-    const normalizer = engine as unknown as {
-      normalizeScoreBreakdown(
-        value: unknown,
-        strict: boolean,
-        allowedReferences: Set<string>,
-      ): Array<{ factor: string; score: number; evidence_refs: string[] }>;
-    };
-
     expect(
-      normalizer.normalizeScoreBreakdown(
+      normalizeScoreBreakdown(
         undefined,
         true,
         new Set(["patient:1", "trial:1"]),
@@ -612,22 +412,8 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("falls back to grounded unclear assessments when criteria output is omitted", () => {
-    const normalizer = engine as unknown as {
-      normalizeCriteriaAssessments(
-        value: unknown,
-        strict: boolean,
-        allowedPatientReferences: Set<string>,
-        registryCriteria: string,
-      ): Array<{
-        criterion: string;
-        result: string;
-        patient_evidence_refs: string[];
-        missing_information: string[];
-      }>;
-    };
-
     expect(
-      normalizer.normalizeCriteriaAssessments(
+      normalizeCriteriaAssessments(
         undefined,
         true,
         new Set(["patient:1"]),
@@ -658,22 +444,8 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("downgrades unsupported assessed criteria to grounded unclear findings", () => {
-    const normalizer = engine as unknown as {
-      normalizeCriteriaAssessments(
-        value: unknown,
-        strict: boolean,
-        allowedPatientReferences: Set<string>,
-        registryCriteria: string,
-      ): Array<{
-        criterion: string;
-        result: string;
-        patient_evidence_refs: string[];
-        missing_information: string[];
-      }>;
-    };
-
     expect(
-      normalizer.normalizeCriteriaAssessments(
+      normalizeCriteriaAssessments(
         [
           {
             criterion_id: "criterion:1",
@@ -697,22 +469,8 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("abstains when an enhanced criterion result uses an unsupported label", () => {
-    const normalizer = engine as unknown as {
-      normalizeCriteriaAssessments(
-        value: unknown,
-        strict: boolean,
-        allowedPatientReferences: Set<string>,
-        registryCriteria: string,
-      ): Array<{
-        criterion: string;
-        result: string;
-        patient_evidence_refs: string[];
-        missing_information: string[];
-      }>;
-    };
-
     expect(
-      normalizer.normalizeCriteriaAssessments(
+      normalizeCriteriaAssessments(
         [
           {
             criterion_id: "criterion:1",
@@ -736,16 +494,7 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("indexes paragraph-style registry criteria for grounded fallback", () => {
-    const normalizer = engine as unknown as {
-      normalizeCriteriaAssessments(
-        value: unknown,
-        strict: boolean,
-        allowedPatientReferences: Set<string>,
-        registryCriteria: string,
-      ): Array<{ criterion: string; result: string }>;
-    };
-
-    const result = normalizer.normalizeCriteriaAssessments(
+    const result = normalizeCriteriaAssessments(
       undefined,
       true,
       new Set(["patient:1"]),
@@ -761,16 +510,7 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("fills omitted registry criteria with grounded unclear assessments", () => {
-    const normalizer = engine as unknown as {
-      normalizeCriteriaAssessments(
-        value: unknown,
-        strict: boolean,
-        allowedPatientReferences: Set<string>,
-        registryCriteria: string,
-      ): Array<{ criterion: string; result: string }>;
-    };
-
-    const result = normalizer.normalizeCriteriaAssessments(
+    const result = normalizeCriteriaAssessments(
       [
         {
           criterion_id: "criterion:1",
@@ -792,20 +532,7 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("preserves registry-authored inclusion and exclusion sections", () => {
-    const normalizer = engine as unknown as {
-      normalizeCriteriaAssessments(
-        value: unknown,
-        strict: boolean,
-        allowedPatientReferences: Set<string>,
-        registryCriteria: string,
-      ): Array<{
-        criterion: string;
-        criterion_kind?: string;
-        result: string;
-      }>;
-    };
-
-    const result = normalizer.normalizeCriteriaAssessments(
+    const result = normalizeCriteriaAssessments(
       undefined,
       true,
       new Set(["patient:1"]),
