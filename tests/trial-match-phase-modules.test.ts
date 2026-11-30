@@ -1,7 +1,6 @@
 import { TrialAssessmentBatcher } from "@workers/trial-matcher/assessment-batching";
-import type { TrialMatcherEngine } from "@workers/trial-matcher/engine";
 import { TrialRankingPublication } from "@workers/trial-matcher/ranking-publication";
-import { TrialSearchDiscovery } from "@workers/trial-matcher/search-discovery";
+import { validateDiscoveryResult } from "@workers/trial-matcher/search-discovery";
 import { describe, expect, it, vi } from "vitest";
 
 const searchTerms = {
@@ -17,8 +16,8 @@ const searchTerms = {
 
 describe("trial match phase modules", () => {
   it("rejects discovery output whose batch is outside the pending set", async () => {
-    const engine = {
-      runSearchPhase: vi.fn().mockResolvedValue({
+    expect(() =>
+      validateDiscoveryResult({
         searchTerms,
         trials: [],
         pendingAssessments: [],
@@ -35,13 +34,7 @@ describe("trial match phase modules", () => {
         provisionalCount: 0,
         preAssessmentReasons: {},
       }),
-    } as unknown as TrialMatcherEngine;
-    await expect(
-      new TrialSearchDiscovery(engine).run({
-        patientId: "patient-1",
-        contextSummary: "summary",
-      }),
-    ).rejects.toThrow("trial-search-batch-contract-invalid");
+    ).toThrow("trial-search-batch-contract-invalid");
   });
 
   it("rejects duplicate assessment keys before model dispatch", async () => {

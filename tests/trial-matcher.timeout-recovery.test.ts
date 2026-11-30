@@ -1,8 +1,7 @@
 import type { GoogleGenAI } from "@google/genai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TrialMatcherEngine } from "~/../workers/trial-matcher/engine";
+import { TrialAssessmentBatcher } from "~/../workers/trial-matcher/assessment-batching";
 import type { Logger } from "~/lib/observability/logger";
-import { createTestContext } from "./utils/test-env";
 
 const trials = Array.from({ length: 4 }, (_, index) => ({
   trialKey: `NCT0000000${index + 1}-${index}`,
@@ -41,10 +40,9 @@ const response = (subset = trials) => ({
 
 describe("trial assessment provider timeout recovery", () => {
   const generateContent = vi.fn();
-  let engine: TrialMatcherEngine;
+  let assessment: TrialAssessmentBatcher;
   beforeEach(async () => {
     generateContent.mockReset();
-    const context = await createTestContext({ seed: false });
     const logger: Logger = {
       scope: "test",
       meta: {},
@@ -55,14 +53,13 @@ describe("trial assessment provider timeout recovery", () => {
       critical: vi.fn(),
       child: () => logger,
     };
-    engine = new TrialMatcherEngine(
-      { models: { generateContent } } as unknown as GoogleGenAI,
-      context.db,
+    assessment = new TrialAssessmentBatcher({
+      client: { models: { generateContent } } as unknown as GoogleGenAI,
       logger,
-    );
+    });
   });
   const assess = () =>
-    engine.assessment.run({
+    assessment.run({
       batch: trials,
       contextSummary: "Synthetic patient context",
       searchTerms: signals,
@@ -138,7 +135,7 @@ describe("trial assessment provider timeout recovery", () => {
     generateContent
       .mockResolvedValueOnce(response(trials))
       .mockResolvedValueOnce(response(additional));
-    const result = await engine.assessment.run({
+    const result = await assessment.run({
       batch: [...trials, ...additional],
       contextSummary: "Synthetic patient context",
       searchTerms: signals,

@@ -7,7 +7,7 @@ import type {
   TrialAssessment,
   TrialAssessmentRequest,
   TrialSearchTerms,
-} from "./engine";
+} from "./types";
 
 const KV_PREFIX = "trial-checkpoint:";
 const KV_TTL_SECONDS = 3600;

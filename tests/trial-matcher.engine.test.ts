@@ -3,18 +3,34 @@ import {
   normalizeCriteriaAssessments,
   normalizeScoreBreakdown,
 } from "@workers/trial-matcher/batch-response";
+import {
+  mapStudyToTrial,
+  parseCtgovAge,
+} from "@workers/trial-matcher/registry-source";
 import { TrialMatchPhaseRunner } from "@workers/trial-matcher/runner";
+import {
+  containsClinicalTerm,
+  evaluatePreAssessment,
+  normalizeAge,
+} from "@workers/trial-matcher/search-criteria";
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { EncryptedLlmCache } from "~/../workers/shared/llm-cache";
 import { TRIAL_MATCHER_MODEL_TIMEOUT_MS } from "~/../workers/trial-matcher/constants";
-import {
-  type ClinicalTrial,
-  type TrialAssessment,
-  TrialMatcherEngine,
-  type TrialSearchTerms,
-} from "~/../workers/trial-matcher/engine";
 import { buildAssessmentBatchPrompt } from "~/../workers/trial-matcher/prompts";
+import type {
+  ClinicalTrial,
+  TrialAssessment,
+  TrialSearchTerms,
+} from "~/../workers/trial-matcher/types";
 import { clinicalTrialMatches, user } from "~/lib/database/schema";
 import type { Logger } from "~/lib/observability/logger";
 import { createTestContext } from "./utils/test-env";
@@ -44,15 +60,13 @@ const mockLogger = {
 // Mock Fetch
 const globalFetch = global.fetch;
 
-describe("TrialMatcherEngine", () => {
+describe("trial match phases", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
-  let engine: TrialMatcherEngine;
   let runner: TrialMatchPhaseRunner;
 
   beforeEach(async () => {
     context = await createTestContext({ seed: false });
-    engine = new TrialMatcherEngine(mockClient, context.db, mockLogger);
-    runner = new TrialMatchPhaseRunner(engine);
+    runner = new TrialMatchPhaseRunner(mockClient, context.db, mockLogger);
 
     // Reset mocks
     mockGenerateContent.mockReset();
@@ -64,30 +78,19 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("matches biomarker tokens without substring collisions", () => {
-    const matcher = engine as unknown as {
-      containsClinicalTerm(text: string, term: string): boolean;
-    };
-
-    expect(matcher.containsClinicalTerm("metastatic lung cancer", "MET")).toBe(
-      false,
+    expect(containsClinicalTerm("metastatic lung cancer", "MET")).toBe(false);
+    expect(containsClinicalTerm("MET exon 14 skipping mutation", "MET")).toBe(
+      true,
     );
-    expect(
-      matcher.containsClinicalTerm("MET exon 14 skipping mutation", "MET"),
-    ).toBe(true);
   });
 
   it("preserves pediatric trial ages while bounding patient ages", () => {
-    const ageParser = engine as unknown as {
-      parseCtgovAge(value: string): number | null;
-      normalizeAge(value: unknown): number | undefined;
-    };
-
-    expect(ageParser.parseCtgovAge("6 Months")).toBeCloseTo(0.5);
-    expect(ageParser.normalizeAge(151)).toBeUndefined();
+    expect(parseCtgovAge("6 Months")).toBeCloseTo(0.5);
+    expect(normalizeAge(151)).toBeUndefined();
   });
 
   it("partitions enhanced assessment batches within the evidence packet bound", () => {
-    const batcher = engine.assessment;
+    const batcher = runner.assessment;
     const safeContext = "P".repeat(8_234);
     const trials = Array.from({ length: 16 }, (_, index) => ({
       trialKey: `NCT${String(index).padStart(8, "0")}-${index}`,
@@ -122,7 +125,7 @@ describe("TrialMatcherEngine", () => {
   });
 
   it("keeps a line-dense single-trial assessment within the evidence packet bound", () => {
-    const batcher = engine.assessment;
+    const batcher = runner.assessment;
     const eligibilityCriteria = Array.from(
       { length: 230 },
       (_, index) => `- Inclusion criterion ${index + 1}: ${"C".repeat(28)}`,
@@ -255,7 +258,7 @@ describe("TrialMatcherEngine", () => {
     });
 
     await expect(
-      engine.assessment.run({
+      runner.assessment.run({
         batch: [
           {
             trialKey: "NCT00000001-0",
@@ -322,7 +325,7 @@ describe("TrialMatcherEngine", () => {
           expiresAt: null,
         });
       }
-      const cachedEngine = new TrialMatcherEngine(
+      const cachedRunner = new TrialMatchPhaseRunner(
         mockClient,
         context.db,
         mockLogger,
@@ -330,7 +333,7 @@ describe("TrialMatcherEngine", () => {
         cache,
       );
       const assess = () =>
-        cachedEngine.assessment.run({
+        cachedRunner.assessment.run({
           batch: [
             {
               trialKey: "NCT00000001-0",
@@ -949,7 +952,7 @@ describe("TrialMatcherEngine", () => {
       language: "en",
       assessmentLimit: 10,
     };
-    const discovery = await runner.runSearch(matchInput);
+    const discovery = await runner.discovery.run(matchInput);
     const readMatches = () =>
       context.db
         .select()
@@ -962,7 +965,7 @@ describe("TrialMatcherEngine", () => {
     for (const batch of discovery.assessmentBatches) {
       Object.assign(
         assessments,
-        await runner.runAssessment({
+        await runner.assessment.run({
           batch,
           contextSummary: matchInput.contextSummary,
           language: matchInput.language,
@@ -978,7 +981,7 @@ describe("TrialMatcherEngine", () => {
       preAssessmentReasons: discovery.preAssessmentReasons,
     };
     await expect(
-      runner.runPublication({
+      runner.publication.run({
         ...publication,
         beforePersist: async () => {
           throw new Error("test-stale-attempt");
@@ -986,7 +989,7 @@ describe("TrialMatcherEngine", () => {
       }),
     ).rejects.toThrow("test-stale-attempt");
     expect(await readMatches()).toEqual(provisional);
-    expect(await runner.runPublication(publication)).toBe(2);
+    expect(await runner.publication.run(publication)).toBe(2);
     const matches = await readMatches();
     expect(matches).toHaveLength(2);
     const withOverlap = matches.find(
@@ -1887,7 +1890,7 @@ describe("TrialMatcherEngine", () => {
       }),
     } as unknown as EncryptedLlmCache;
 
-    const engineWithCache = new TrialMatcherEngine(
+    const runnerWithCache = new TrialMatchPhaseRunner(
       mockClient,
       context.db,
       mockLogger,
@@ -1913,7 +1916,7 @@ describe("TrialMatcherEngine", () => {
     });
 
     await expect(
-      new TrialMatchPhaseRunner(engineWithCache).runCanonical({
+      runnerWithCache.runCanonical({
         patientId,
         contextSummary: "Patient summary",
         language: "en",
@@ -1974,7 +1977,7 @@ describe("TrialMatcherEngine", () => {
       },
     ]);
 
-    await engine.publication.replaceMatches(patientId, [
+    await runner.publication.replaceMatches(patientId, [
       {
         id: "incoming-low-id",
         patientId,
@@ -2084,14 +2087,14 @@ describe("TrialMatcherEngine", () => {
     failingDb.insert = vi.fn(() => {
       throw new Error("simulated insert failure");
     }) as typeof context.db.insert;
-    const engineWithFailingInsert = new TrialMatcherEngine(
+    const runnerWithFailingInsert = new TrialMatchPhaseRunner(
       mockClient,
       failingDb,
       mockLogger,
     );
 
     await expect(
-      engineWithFailingInsert.publication.replaceMatches(patientId, [
+      runnerWithFailingInsert.publication.replaceMatches(patientId, [
         {
           id: "incoming-id",
           patientId,
@@ -2141,39 +2144,18 @@ describe("TrialMatcherEngine", () => {
       demographics: {},
     };
 
-    const evaluatePreAssessment = (
-      engine as unknown as {
-        evaluatePreAssessment: (
-          trial: ClinicalTrial,
-          searchTerms: TrialSearchTerms,
-          strictLocation: boolean,
-        ) => { allowAssessment: boolean; reasons: string[] };
-      }
-    ).evaluatePreAssessment;
-
-    expect(
-      evaluatePreAssessment.call(engine, trial, searchTerms, false),
-    ).toEqual({
+    expect(evaluatePreAssessment(trial, searchTerms, false)).toEqual({
       allowAssessment: true,
       reasons: [],
     });
-    expect(
-      evaluatePreAssessment.call(engine, trial, searchTerms, true),
-    ).toEqual({
+    expect(evaluatePreAssessment(trial, searchTerms, true)).toEqual({
       allowAssessment: false,
       reasons: ["Location preference: Boston, Massachusetts, United States"],
     });
   });
 
   it("maps ClinicalTrials.gov phase, sponsor, and multi-site locations", () => {
-    const mapStudyToTrial = (
-      engine as unknown as {
-        mapStudyToTrial: (study: unknown, originTag?: string) => ClinicalTrial;
-      }
-    ).mapStudyToTrial;
-
-    const trial = mapStudyToTrial.call(
-      engine,
+    const trial = mapStudyToTrial(
       {
         protocolSection: {
           identificationModule: {
@@ -2215,6 +2197,7 @@ describe("TrialMatcherEngine", () => {
       "mapped-fields",
     );
 
+    assert.isNotNull(trial);
     expect(trial.phase).toBe("Phase 1/Phase 2");
     expect(trial.sponsor).toBe("Mapped Sponsor");
     expect(trial.location).toContain("Boston, Massachusetts, United States");
@@ -2265,7 +2248,7 @@ describe("TrialMatcherEngine", () => {
       buildRecord(`new-${index}`, `New Trial ${index}`),
     );
 
-    await engine.publication.replaceMatches(patientId, newRecords);
+    await runner.publication.replaceMatches(patientId, newRecords);
 
     const matches = await context.db
       .select({ id: clinicalTrialMatches.id })

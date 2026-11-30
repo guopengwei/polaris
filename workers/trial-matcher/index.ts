@@ -79,7 +79,6 @@ import { processAssessmentPhase } from "./assessment-phase";
 import { createWorkerTrialMatchCheckpointStore as createCheckpointStore } from "./checkpoint";
 import { TRIAL_GUIDELINE_SEED_MAX_CHARS } from "./constants";
 import { consumeCurrentTrialCandidateAssessment } from "./current-assessment-consumer";
-import { TrialMatcherEngine } from "./engine";
 import { ParallelTrialAssessmentStore } from "./parallel-assessment";
 import { recordTrialPerformance } from "./performance";
 import { TrialRankingPublication } from "./ranking-publication";
@@ -1144,7 +1143,7 @@ async function recordTrialMatchingLineage(
   }
 }
 
-function createEngine(
+function createTrialPhaseRunner(
   context: WorkerContext<TrialMatcherWorkerEnv>,
   db: ReturnType<typeof getWorkerDb>,
   logger: Logger,
@@ -1161,7 +1160,7 @@ function createEngine(
       maxSleepChunkMs: 300,
     },
   );
-  return new TrialMatcherEngine(
+  return new TrialMatchPhaseRunner(
     client.google,
     db,
     logger,
@@ -1298,7 +1297,7 @@ async function processSearchPhase(
     .where(eq(trialMatchingJobs.id, message.jobId));
 
   const cache = await resolveCache(context);
-  const engine = createEngine(
+  const runner = createTrialPhaseRunner(
     context,
     db,
     logger,
@@ -1321,10 +1320,7 @@ async function processSearchPhase(
   );
   const assertOwned = createCanonicalOwnershipGuard(db, canonicalRuntime);
 
-  const result = await new TrialMatchPhaseRunner(engine).runSearch(
-    input,
-    assertOwned,
-  );
+  const result = await runner.discovery.run(input, assertOwned);
   await assertOwned?.();
 
   if (result.trials.length === 0 || result.assessmentBatches.length === 0) {
@@ -1885,7 +1881,7 @@ async function processTrialMatchingLegacy(
     .where(eq(trialMatchingJobs.id, message.jobId));
 
   const cache = await resolveCache(context);
-  const engine = createEngine(
+  const runner = createTrialPhaseRunner(
     context,
     db,
     logger,
@@ -1906,9 +1902,7 @@ async function processTrialMatchingLegacy(
     language,
     guidelineSeed,
   );
-  const matchCount = await new TrialMatchPhaseRunner(engine).runCanonical(
-    input,
-  );
+  const matchCount = await runner.runCanonical(input);
 
   const completedAt = new Date();
   await persistTrialReportManifest(db, message, language, matchCount);
@@ -1971,9 +1965,9 @@ async function processSingleTrialAssessment(
     );
   }
 
-  // Create engine
+  // Create trial phases
   const client = createGeminiClient(context.env);
-  const engine = new TrialMatcherEngine(client.google, db, logger);
+  const runner = new TrialMatchPhaseRunner(client.google, db, logger);
 
   // Run assessment
   const language = normalizeQueueLanguage(message.language);
@@ -1983,7 +1977,7 @@ async function processSingleTrialAssessment(
     contextHash: message.contextHash,
     language,
   });
-  const result = await engine.assessSingleTrial({
+  const result = await runner.assessSingleTrial({
     trialId: message.trialId,
     nctId: message.nctId,
     contextSummary: snapshot.summary,

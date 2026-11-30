@@ -1,39 +1,138 @@
-import type { TrialAssessmentBatcher } from "./assessment-batching";
-import type { TrialMatcherEngine } from "./engine";
-import type { TrialRankingPublication } from "./ranking-publication";
+import type { GoogleGenAI } from "@google/genai";
+import type { EncryptedLlmCache } from "@workers/shared/llm-cache";
+import type { RateLimiter } from "@workers/shared/rate-limit";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+import type * as schema from "~/lib/database/schema";
+import type { Logger } from "~/lib/observability/logger";
+import { TrialAssessmentBatcher } from "./assessment-batching";
+import {
+  computeRankingScore,
+  enrichAssessmentWithSignals,
+  TrialRankingPublication,
+} from "./ranking-publication";
+import { TrialRegistrySource } from "./registry-source";
+import { scoreTrial } from "./search-criteria";
 import { TrialSearchDiscovery } from "./search-discovery";
 import type { MatchTrialsInput, TrialAssessment } from "./types";
 
 export class TrialMatchPhaseRunner {
-  private readonly discovery: TrialSearchDiscovery;
-  private readonly batcher: TrialAssessmentBatcher;
-  private readonly publication: TrialRankingPublication;
-
-  constructor(engine: TrialMatcherEngine) {
-    this.discovery = new TrialSearchDiscovery(engine);
-    this.batcher = engine.assessment;
-    this.publication = engine.publication;
+  private readonly registry: TrialRegistrySource;
+  readonly discovery: TrialSearchDiscovery;
+  readonly assessment: TrialAssessmentBatcher;
+  readonly publication: TrialRankingPublication;
+  constructor(
+    client: GoogleGenAI,
+    db: DrizzleD1Database<typeof schema>,
+    private readonly logger: Logger,
+    limiter?: RateLimiter,
+    cache?: EncryptedLlmCache,
+    cacheScope?: string,
+  ) {
+    this.registry = new TrialRegistrySource(logger, cache);
+    const model = { client, logger, cache, cacheScope };
+    this.assessment = new TrialAssessmentBatcher(model);
+    this.publication = new TrialRankingPublication(db, logger);
+    this.discovery = new TrialSearchDiscovery(
+      model,
+      this.registry,
+      this.assessment,
+      this.publication,
+      limiter,
+    );
   }
+  async assessSingleTrial(input: {
+    trialId: string;
+    nctId: string;
+    contextSummary: string;
+    contextHash: string;
+    language?: string;
+    guidelineSeed?: string | null;
+    promptVersion?: number;
+  }): Promise<{
+    decision: string;
+    rationale: string;
+    matchedCriteria: string[];
+    missingInformation: string[];
+    rankingScore: number;
+    criteriaAssessments?: NonNullable<TrialAssessment["criteria_assessments"]>;
+    scoreBreakdown?: NonNullable<TrialAssessment["score_breakdown"]>;
+  }> {
+    this.logger.info("Starting single trial assessment", {
+      trialId: input.trialId,
+      nctId: input.nctId,
+    });
 
-  runSearch(...args: Parameters<TrialSearchDiscovery["run"]>) {
-    return this.discovery.run(...args);
+    // Fetch trial from ClinicalTrials.gov
+    const trial = await this.registry.fetchTrialByNctId(input.nctId);
+    if (!trial) {
+      throw new Error(`Trial ${input.nctId} not found on ClinicalTrials.gov`);
+    }
+
+    // Extract search terms from patient context
+    const searchTerms = await this.discovery.extractSearchTerms(
+      input.contextSummary,
+      input.language,
+      input.guidelineSeed,
+      input.promptVersion,
+    );
+
+    // Score the trial for fit
+    const scored = scoreTrial(trial, searchTerms);
+    const scoredTrial = {
+      ...trial,
+      fitScore: scored.fitScore,
+      diseaseMatchFactor: scored.diseaseMatchFactor,
+      matchSignals: scored.matchSignals,
+      warningSignals: scored.warningSignals,
+    };
+
+    // Perform LLM assessment
+    const assessment = await this.assessment.assessEligibility(
+      input.contextSummary,
+      trial.title,
+      trial.nct_id,
+      trial.eligibility_criteria,
+      searchTerms,
+      input.language,
+      input.guidelineSeed,
+      input.promptVersion,
+    );
+
+    // Enrich with signals
+    const enriched = enrichAssessmentWithSignals(assessment, scoredTrial);
+
+    // Compute ranking score
+    const rankingScore = computeRankingScore(
+      enriched.decision,
+      scoredTrial.fitScore,
+      enriched.relevanceScore,
+      scoredTrial.diseaseMatchFactor,
+    );
+
+    this.logger.info("Single trial assessment complete", {
+      trialId: input.trialId,
+      nctId: input.nctId,
+      decision: enriched.decision,
+      rankingScore,
+    });
+
+    return {
+      decision: enriched.decision,
+      rationale: enriched.rationale,
+      matchedCriteria: enriched.matched_criteria,
+      missingInformation: enriched.missing_information,
+      rankingScore,
+      criteriaAssessments: enriched.criteria_assessments ?? [],
+      scoreBreakdown: enriched.score_breakdown ?? [],
+    };
   }
-
-  runAssessment(input: Parameters<TrialAssessmentBatcher["run"]>[0]) {
-    return this.batcher.run(input);
-  }
-
-  runPublication(input: Parameters<TrialRankingPublication["run"]>[0]) {
-    return this.publication.run(input);
-  }
-
   async runCanonical(input: MatchTrialsInput): Promise<number> {
-    const discovery = await this.runSearch(input);
+    const discovery = await this.discovery.run(input);
     const assessments: Record<string, TrialAssessment> = {};
     for (const batch of discovery.assessmentBatches) {
       Object.assign(
         assessments,
-        await this.runAssessment({
+        await this.assessment.run({
           batch,
           contextSummary: input.contextSummary,
           searchTerms: discovery.searchTerms,
@@ -43,7 +142,7 @@ export class TrialMatchPhaseRunner {
         }),
       );
     }
-    return this.runPublication({
+    return this.publication.run({
       matchInput: input,
       trials: discovery.trials,
       assessments,

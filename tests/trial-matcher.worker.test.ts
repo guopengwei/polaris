@@ -10,6 +10,8 @@ import trialMatcherWorker, {
   hydrateTrialMatchingMessageFromCanonicalJob,
 } from "@workers/trial-matcher";
 import * as modelRequest from "@workers/trial-matcher/model-request";
+import { TrialMatchPhaseRunner } from "@workers/trial-matcher/runner";
+import { TrialSearchDiscovery } from "@workers/trial-matcher/search-discovery";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -22,7 +24,6 @@ import {
   vi,
 } from "vitest";
 import { TRIAL_GUIDELINE_SEED_MAX_CHARS } from "~/../workers/trial-matcher/constants";
-import { TrialMatcherEngine } from "~/../workers/trial-matcher/engine";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import {
   analysisLineage,
@@ -380,7 +381,7 @@ describe("trial matcher worker payment settlement", () => {
     expect(payment.canProceed).toBe(true);
 
     const assessSpy = vi
-      .spyOn(TrialMatcherEngine.prototype, "assessSingleTrial")
+      .spyOn(TrialMatchPhaseRunner.prototype, "assessSingleTrial")
       .mockResolvedValue({
         decision: "Likely Eligible",
         rationale: "Meets key criteria.",
@@ -450,7 +451,7 @@ describe("trial matcher worker payment settlement", () => {
     expect(payment.canProceed).toBe(true);
 
     vi.spyOn(
-      TrialMatcherEngine.prototype,
+      TrialMatchPhaseRunner.prototype,
       "assessSingleTrial",
     ).mockRejectedValue(new TypeError("fetch failed"));
 
@@ -517,7 +518,7 @@ describe("trial matcher worker payment settlement", () => {
     );
     expect(payment.canProceed).toBe(true);
 
-    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockRejectedValue(
+    vi.spyOn(TrialSearchDiscovery.prototype, "run").mockRejectedValue(
       new TypeError("fetch failed"),
     );
 
@@ -575,7 +576,7 @@ describe("trial matcher worker payment settlement", () => {
     expect(payment.canProceed).toBe(true);
 
     vi.spyOn(
-      TrialMatcherEngine.prototype,
+      TrialMatchPhaseRunner.prototype,
       "assessSingleTrial",
     ).mockRejectedValue(new Error("ClinicalTrials.gov responded with 404"));
 
@@ -632,7 +633,7 @@ describe("trial matcher worker payment settlement", () => {
     expect(payment.canProceed).toBe(true);
 
     vi.spyOn(
-      TrialMatcherEngine.prototype,
+      TrialMatchPhaseRunner.prototype,
       "assessSingleTrial",
     ).mockRejectedValue(
       new Error("Enhanced trial evidence packet exceeded the safe bound"),
@@ -833,7 +834,7 @@ describe("trial matcher worker payment settlement", () => {
     expect(payment.canProceed).toBe(true);
 
     vi.spyOn(
-      TrialMatcherEngine.prototype,
+      TrialMatchPhaseRunner.prototype,
       "assessSingleTrial",
     ).mockRejectedValue(new TypeError("fetch failed"));
 
@@ -921,7 +922,7 @@ describe("trial matcher worker payment settlement", () => {
       preAssessmentReasons: { 0: [] },
     };
 
-    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockResolvedValue(
+    vi.spyOn(TrialSearchDiscovery.prototype, "run").mockResolvedValue(
       mockSearchResult,
     );
 
@@ -988,7 +989,7 @@ describe("trial matcher worker payment settlement", () => {
     );
     expect(payment.canProceed).toBe(true);
 
-    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockResolvedValue({
+    vi.spyOn(TrialSearchDiscovery.prototype, "run").mockResolvedValue({
       searchTerms: {
         condition: "Rare cancer",
         biomarkers: [],
@@ -1074,7 +1075,7 @@ describe("trial matcher worker payment settlement", () => {
     );
     expect(payment.canProceed).toBe(true);
 
-    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockResolvedValue({
+    vi.spyOn(TrialSearchDiscovery.prototype, "run").mockResolvedValue({
       searchTerms: {
         condition: "Rare cancer",
         biomarkers: [],
@@ -1163,7 +1164,7 @@ describe("trial matcher worker payment settlement", () => {
     expect(payment.canProceed).toBe(true);
 
     const searchSpy = vi
-      .spyOn(TrialMatcherEngine.prototype, "runSearchPhase")
+      .spyOn(TrialSearchDiscovery.prototype, "run")
       .mockResolvedValue({
         searchTerms: {
           condition: "Lung Cancer",
@@ -1272,7 +1273,7 @@ describe("trial matcher worker payment settlement", () => {
     expect(payment.canProceed).toBe(true);
 
     const searchSpy = vi
-      .spyOn(TrialMatcherEngine.prototype, "runSearchPhase")
+      .spyOn(TrialSearchDiscovery.prototype, "run")
       .mockResolvedValue({
         searchTerms: {
           condition: "Lung Cancer",
@@ -1774,10 +1775,7 @@ describe("trial matcher worker payment settlement", () => {
       );
       expect(payment.canProceed).toBe(true);
 
-      vi.spyOn(
-        TrialMatcherEngine.prototype,
-        "runSearchPhase",
-      ).mockResolvedValue({
+      vi.spyOn(TrialSearchDiscovery.prototype, "run").mockResolvedValue({
         searchTerms: {
           condition: "Lung Cancer",
           biomarkers: ["EGFR"],
@@ -1935,7 +1933,7 @@ describe("trial matcher worker payment settlement", () => {
       phase: "search",
     });
 
-    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockImplementation(
+    vi.spyOn(TrialSearchDiscovery.prototype, "run").mockImplementation(
       async () => {
         const reclaimedAt = new Date();
         await context.db
@@ -2022,7 +2020,7 @@ describe("trial matcher worker payment settlement", () => {
       maxAttempts: 3,
     });
 
-    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockRejectedValue(
+    vi.spyOn(TrialSearchDiscovery.prototype, "run").mockRejectedValue(
       new TypeError("fetch failed"),
     );
 
@@ -2082,7 +2080,7 @@ describe("trial matcher worker payment settlement", () => {
       maxAttempts: 3,
     });
 
-    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockRejectedValue(
+    vi.spyOn(TrialSearchDiscovery.prototype, "run").mockRejectedValue(
       new TypeError("fetch failed"),
     );
 
@@ -2247,7 +2245,7 @@ describe("trial matcher worker payment settlement", () => {
     await seedSnapshot({ snapshotId, patientId, contextHash });
     await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
     const runSearch = vi
-      .spyOn(TrialMatcherEngine.prototype, "runSearchPhase")
+      .spyOn(TrialSearchDiscovery.prototype, "run")
       .mockResolvedValue({
         searchTerms: {
           condition: "cancer",
