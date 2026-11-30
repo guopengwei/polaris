@@ -1,6 +1,6 @@
 # Compatibility register
 
-Source inventory at 2efb1ab6. Environment counts and last-seen times are unknown. The command below runs the aggregate queries against synthetic in-memory relations. Passing `--sql` prints the read-only queries for a separately authorized inventory. Neither mode connects to Cloudflare. A missing measurement is unknown.
+Source inventory at 2efb1ab6. Environment counts and last-seen times are unknown. The command below runs the aggregate queries against synthetic in-memory relations. Passing `--sql` prints the read-only queries for a separately authorized inventory. Neither mode connects to Cloudflare. A missing measurement is unknown. The jobs.version column is llm_jobs.schema_version (the artifact contract). Only the original writer and envelope establish the queue version, initial phase or replay status. These grouped D1 counts cannot certify queue drain.
 
 ```sh
 node scripts/quality/compatibility-inventory.mjs

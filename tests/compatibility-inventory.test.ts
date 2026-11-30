@@ -30,3 +30,25 @@ it("distinguishes durable pending work, inflight runs and retained versions", ()
     ],
   });
 });
+
+it("executes each inventory query against the repository migrations", async () => {
+  const { createTestContext } = await import("./utils/test-env");
+  const context = await createTestContext({ seed: false });
+  try {
+    const queries = execFileSync(process.execPath, [script, "--sql"], {
+      encoding: "utf8",
+    })
+      .split(";")
+      .map((query) => query.trim())
+      .filter(Boolean);
+    expect(queries).toHaveLength(3);
+    for (const query of queries) {
+      expect(await context.env.DB.prepare(query).all()).toMatchObject({
+        success: true,
+        results: [],
+      });
+    }
+  } finally {
+    context.dispose();
+  }
+});
