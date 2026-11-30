@@ -41,7 +41,7 @@
   "app/routes/dashboard/research-contribution.tsx": 1883,
   "app/routes/dashboard/second-opinion.tsx": 1725,
   "app/routes/dashboard/trials.tsx": 1144,
-  "workers/ai/index.ts": 1142,
+  "workers/ai/index.ts": 1026,
   "workers/deep-search/gemini-grounding.ts": 1092,
   "workers/deep-search/index.ts": 2137,
   "workers/doc/gemini.ts": 1379,

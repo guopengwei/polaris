@@ -6,13 +6,12 @@ import { jsonResponse } from "@workers/shared/http";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
 import { createAiOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
-import {
-  claimLlmJob,
-  rescheduleLlmJob,
-  terminalizeLlmJob,
-} from "@workers/shared/llm-jobs/runtime";
+import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
-import type { LlmJobWriteGuard } from "@workers/shared/llm-jobs/types";
+import type {
+  LlmJobDeliveryOutcome,
+  LlmJobWriteGuard,
+} from "@workers/shared/llm-jobs/types";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
@@ -749,38 +748,19 @@ async function handleQueue(
   });
 
   for (const msg of batch.messages) {
-    const startedAt = Date.now();
-    let payload: AiQueueMessage | null = null;
-    let canonicalGuard: {
-      jobId: string;
-      attempt: number;
-      traceId: string;
-    } | null = null;
-    let jobLogger = context.logger.child({ messageId: msg.id });
-
     const canonical = llmJobQueueMessageSchema.safeParse(msg.body);
     if (
       canonical.success &&
       (runtimeV2Enabled ||
         canonical.data.jobType === ADMIN_CLINICAL_SUMMARY_TASK_TYPE)
     ) {
-      const canonicalMessage = canonical.data;
-      if (canonicalMessage.worker !== "ai") {
-        msg.ack();
-        context.logger.warn("Skipping non-AI canonical queue message", {
-          messageId: msg.id,
-          worker: canonicalMessage.worker,
-          jobId: canonicalMessage.jobId,
-        });
-        continue;
-      }
-
+      // Drain admitted canonical summaries even after the runtime flag is disabled.
       if (
         !runtimeV2Enabled &&
         !(await db.query.llmJobs.findFirst({
           columns: { id: true },
           where: and(
-            eq(llmJobs.id, canonicalMessage.jobId),
+            eq(llmJobs.id, canonical.data.jobId),
             eq(llmJobs.worker, "ai"),
             eq(llmJobs.jobType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
           ),
@@ -789,221 +769,126 @@ async function handleQueue(
         msg.ack();
         continue;
       }
-      const claimed = await claimLlmJob(
+      await consumeLlmJobDelivery(
         db,
+        msg,
+        canonical.data,
         {
-          jobId: canonicalMessage.jobId,
           worker: "ai",
-          traceId: canonicalMessage.traceId,
-          dispatchGeneration: canonicalMessage.dispatchGeneration,
           leaseMs: AI_RUNTIME_V2_LEASE_MS,
-          nowMs: Date.now(),
-          ownerTerminalizer: createAiOwnerTerminalizer(db),
+          retryDelaySeconds: AI_RUNTIME_V2_RETRY_DELAY_SECONDS,
+          owner: createAiOwnerTerminalizer(db),
+          execute: async (job, guard) => {
+            let payload: AiQueueMessage;
+            try {
+              payload = hydrateAiMessageFromCanonicalJob(job);
+            } catch {
+              return { status: "failed", code: "ai_task_payload_invalid" };
+            }
+            return executeTask(msg, payload, guard);
+          },
         },
         {
           metrics,
           logger: context.logger,
           requestId: context.requestId,
-          traceId: canonicalMessage.traceId,
+          traceId: canonical.data.traceId,
         },
       );
-
-      if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
-        metrics.record("llm_job.stale_write_skipped", {
-          dims: {
-            worker: "ai",
-            jobType: canonicalMessage.jobType,
-            phase: canonicalMessage.phase,
-            status: "claim_conflict",
-          },
-          values: { count: 1 },
-          traceId: canonicalMessage.traceId,
-          requestId: context.requestId,
-        });
-        msg.ack();
-        context.logger.info(
-          "Skipping stale canonical AI queue message (claim did not acquire row)",
-          {
-            messageId: msg.id,
-            jobId: canonicalMessage.jobId,
-          },
-        );
-        continue;
-      }
-
-      payload = hydrateAiMessageFromCanonicalJob(claimed.job);
-      canonicalGuard = {
-        jobId: claimed.job.id,
-        attempt: claimed.job.attempt,
-        traceId: claimed.job.traceId,
-      };
-      jobLogger = context.logger.child({
-        taskId: payload.taskId,
-        traceId: payload.traceId,
-        llmJobId: claimed.job.id,
-      });
+      continue;
     }
 
-    if (!payload) {
-      payload = assertAiQueueMessage(msg.body);
-      jobLogger = context.logger.child({
-        taskId: payload.taskId,
-        traceId: payload.traceId,
-      });
-    }
+    const payload = assertAiQueueMessage(msg.body);
+    const outcome = await executeTask(msg, payload);
+    await outcome.afterCommit?.();
+    if (outcome.status === "retry")
+      msg.retry({ delaySeconds: AI_RUNTIME_V2_RETRY_DELAY_SECONDS });
+    else msg.ack();
+  }
 
+  async function executeTask(
+    msg: Message<unknown>,
+    payload: AiQueueMessage,
+    guard?: LlmJobWriteGuard,
+  ): Promise<LlmJobDeliveryOutcome> {
+    const startedAt = Date.now();
+    const jobLogger = context.logger.child({
+      taskId: payload.taskId,
+      traceId: payload.traceId,
+      llmJobId: guard?.jobId,
+    });
     jobLogger.info("Processing AI queue message", {
       messageId: msg.id,
       attempts: msg.attempts,
       patientId: payload.patientId,
       documentCount: payload.documentIds?.length ?? 0,
       priority: payload.priority,
-      runtimeV2Claimed: Boolean(canonicalGuard),
+      runtimeV2Claimed: Boolean(guard),
     });
-
+    const dimensions = {
+      queue: "AI_QUEUE",
+      jobType: payload.taskType,
+      attempts: msg.attempts,
+      traceId: payload.traceId,
+      requestId: context.requestId,
+    };
     try {
-      await processAiMessage(
-        env,
-        payload,
-        jobLogger,
-        canonicalGuard ?? undefined,
-      );
-
-      if (canonicalGuard) {
-        const completed = await terminalizeLlmJob(
-          db,
-          {
-            jobId: canonicalGuard.jobId,
-            attempt: canonicalGuard.attempt,
-            traceId: canonicalGuard.traceId,
-            owner: createAiOwnerTerminalizer(db),
-            outcome: { status: "completed" },
-          },
-          {
-            metrics,
-            logger: jobLogger,
-            requestId: context.requestId,
-            traceId: payload.traceId,
-          },
-        );
-        if (!completed) {
-          jobLogger.warn("Skipped stale canonical completion write", {
-            jobId: canonicalGuard.jobId,
-            attempt: canonicalGuard.attempt,
+      await processAiMessage(env, payload, jobLogger, guard);
+      return {
+        status: "completed",
+        afterCommit: async () => {
+          metrics.queueJob({
+            ...dimensions,
+            status: "succeeded",
+            durationMs: Date.now() - startedAt,
           });
-        }
-      }
-
-      msg.ack();
-      metrics.queueJob({
-        queue: "AI_QUEUE",
-        jobType: payload.taskType,
-        status: "succeeded",
-        durationMs: Date.now() - startedAt,
-        attempts: msg.attempts,
-        traceId: payload.traceId,
-        requestId: context.requestId,
-      });
-      jobLogger.info("AI queue message acknowledged", {
-        messageId: msg.id,
-        taskId: payload.taskId,
-      });
+        },
+      };
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
       const retryable =
         isRetryableError(failure) ||
         (isHttpError(failure) && failure.status >= 500);
-
-      if (canonicalGuard) {
-        if (retryable) {
-          const availableAt = new Date(
-            Date.now() + AI_RUNTIME_V2_RETRY_DELAY_SECONDS * 1000,
-          );
-          const rescheduled = await rescheduleLlmJob(
-            db,
-            {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-              traceId: canonicalGuard.traceId,
-              availableAt,
-              error: failure.message,
-            },
-            {
-              metrics,
-              logger: jobLogger,
-              requestId: context.requestId,
-              traceId: payload.traceId,
-            },
-          );
-
-          if (rescheduled) {
-            const now = new Date();
-            await db
-              .update(aiTasks)
-              .set({
-                status: "queued",
-                lastError: null,
-                traceId: null,
-                queuedAt: now,
-                startedAt: null,
-                completedAt: null,
-                updatedAt: now,
-              })
-              .where(
-                and(
-                  eq(aiTasks.id, canonicalGuard.jobId),
-                  sql`EXISTS (SELECT 1 FROM llm_jobs WHERE id = ${canonicalGuard.jobId} AND status = 'queued' AND attempt = ${canonicalGuard.attempt} AND terminal_outcome IS NULL)`,
-                ),
-              )
-              .run();
-          }
-
-          msg.retry({ delaySeconds: AI_RUNTIME_V2_RETRY_DELAY_SECONDS });
-        } else {
-          await terminalizeLlmJob(
-            db,
-            {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-              traceId: canonicalGuard.traceId,
-              owner: createAiOwnerTerminalizer(db),
-              outcome: { status: "failed", code: failure.message },
-            },
-            {
-              metrics,
-              logger: jobLogger,
-              requestId: context.requestId,
-              traceId: payload.traceId,
-            },
-          );
-          msg.ack();
-        }
-      } else if (retryable) {
-        msg.retry({ delaySeconds: AI_RUNTIME_V2_RETRY_DELAY_SECONDS });
-      } else {
-        msg.ack();
-      }
-
       metrics.queueJob({
-        queue: "AI_QUEUE",
-        jobType: payload.taskType,
+        ...dimensions,
         status: "failed",
         durationMs: Date.now() - startedAt,
-        attempts: msg.attempts,
-        traceId: payload.traceId,
-        requestId: context.requestId,
         error: failure.message,
       });
       jobLogger.error(
         retryable
           ? "Retrying AI task after error"
           : "AI task failed without retry",
-        {
-          messageId: msg.id,
-          error: failure.message,
-          retryable,
-        },
+        { messageId: msg.id, error: failure.message, retryable },
       );
+      if (!retryable) return { status: "failed", code: failure.message };
+      return {
+        status: "retry",
+        code: failure.message,
+        afterCommit: guard
+          ? async () => {
+              const now = new Date();
+              await db
+                .update(aiTasks)
+                .set({
+                  status: "queued",
+                  lastError: null,
+                  traceId: null,
+                  queuedAt: now,
+                  startedAt: null,
+                  completedAt: null,
+                  updatedAt: now,
+                })
+                .where(
+                  and(
+                    eq(aiTasks.id, guard.jobId),
+                    sql`EXISTS (SELECT 1 FROM llm_jobs WHERE id = ${guard.jobId} AND status = 'queued' AND attempt = ${guard.attempt} AND terminal_outcome IS NULL)`,
+                  ),
+                )
+                .run();
+            }
+          : undefined,
+      };
     }
   }
 }
