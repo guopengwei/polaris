@@ -1,45 +1,41 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import {
+  loadManifest,
+  placeholder,
+  projectRoot,
+  readValues,
+  workerCoverage,
+} from "./manifest.mjs";
 
-const __filename = fileURLToPath(import.meta.url);
-const projectRoot = dirname(dirname(dirname(__filename)));
-
-const manifestPath = join(projectRoot, "config/env.manifest.json");
 const devVarsPath = join(projectRoot, ".dev.vars");
-const wranglerConfigSuffix = ".jsonc";
-
-function findWranglerConfigs() {
-  const entries = readdirSync(projectRoot, { withFileTypes: true });
-  return entries
-    .filter(
-      (entry) =>
-        entry.isFile() &&
-        entry.name.startsWith("wrangler") &&
-        entry.name.endsWith(wranglerConfigSuffix) &&
-        !entry.name.endsWith(".jsonc.example"),
-    )
-    .map((entry) => entry.name)
-    .sort();
-}
 
 function parseArgs(argv) {
   const options = {
     env: undefined,
     dryRun: false,
     secretNames: [],
+    targetNames: [],
   };
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--") {
     } else if (arg === "--env" || arg === "-e") {
+      if (!argv[index + 1] || argv[index + 1].startsWith("-"))
+        throw new Error("--env requires an environment name.");
       options.env = argv[index + 1];
       index += 1;
+    } else if (arg === "--target") {
+      const name = argv[++index];
+      if (!name || name.startsWith("-"))
+        throw new Error("--target requires a Wrangler configuration.");
+      options.targetNames.push(name);
     } else if (arg === "--dry-run") {
       options.dryRun = true;
     } else if (arg === "--secret") {
@@ -50,43 +46,11 @@ function parseArgs(argv) {
       options.secretNames.push(secretName);
       index += 1;
     } else {
-      console.warn(`Unknown argument "${arg}"`);
+      throw new Error(`Unknown argument "${arg}"`);
     }
   }
 
   return options;
-}
-
-function parseEnv(content) {
-  const map = new Map();
-  for (const rawLine of content.split("\n")) {
-    const line = rawLine.trim();
-    if (line.length === 0 || line.startsWith("#")) {
-      continue;
-    }
-    const match = line.match(/^([A-Za-z0-9_]+)\s*=\s*(.*)$/);
-    if (!match) {
-      continue;
-    }
-    const [, key, rawValue] = match;
-    let value = rawValue.trim();
-    if (value.startsWith('"') && value.endsWith('"')) {
-      value = value.slice(1, -1);
-    } else if (value.startsWith("'") && value.endsWith("'")) {
-      value = value.slice(1, -1);
-    }
-    map.set(key, value);
-  }
-  return map;
-}
-
-function toPlaceholder(name) {
-  return `replace-with-${name.toLowerCase().replace(/_/g, "-")}`;
-}
-
-async function loadManifest() {
-  const raw = await readFile(manifestPath, "utf8");
-  return JSON.parse(raw);
 }
 
 async function loadDevVars() {
@@ -96,7 +60,7 @@ async function loadDevVars() {
     );
   }
   const raw = await readFile(devVarsPath, "utf8");
-  return parseEnv(raw);
+  return readValues(raw);
 }
 
 /**
@@ -203,86 +167,24 @@ async function pushSecret(secretName, value, envName, configPath, dryRun) {
   );
 }
 
-/**
- * Worker-specific secret mappings
- * Only push secrets that are actually used by each worker
- */
-export const WORKER_SECRETS = {
-  "wrangler.jsonc": [
-    "BETTER_AUTH_SECRET",
-    "GOOGLE_CLIENT_ID",
-    "GOOGLE_CLIENT_SECRET",
-    "GEMINI_API_KEY",
-    "OPENAI_API_KEY",
-    "LLM_CACHE_ENCRYPTION_KEYS",
-    "API_AUTH_TOKEN",
-    "STRIPE_SECRET_KEY",
-    "STRIPE_WEBHOOK_SECRET",
-  ],
-  "wrangler.doc.jsonc": ["GEMINI_API_KEY", "OPENAI_API_KEY"],
-  "wrangler.ai.jsonc": [
-    "GEMINI_API_KEY",
-    "OPENAI_API_KEY",
-    "LLM_CACHE_ENCRYPTION_KEYS",
-  ],
-  "wrangler.gemini-proxy.jsonc": ["GEMINI_API_KEY", "PROXY_API_TOKEN"],
-  "wrangler.deep-search.jsonc": ["GEMINI_API_KEY", "OPENAI_API_KEY"],
-  "wrangler.case-refresh.jsonc": [],
-  "wrangler.guideline.jsonc": [
-    "API_AUTH_TOKEN",
-    "GEMINI_API_KEY",
-    "OPENAI_API_KEY",
-  ],
-  "wrangler.molecular-tumor-board.jsonc": ["GEMINI_API_KEY"],
-  "wrangler.pro-reports.jsonc": ["GEMINI_API_KEY"],
-  "wrangler.notifications.jsonc": [
-    "BETTER_AUTH_SECRET",
-    "GOOGLE_CLIENT_ID",
-    "GOOGLE_CLIENT_SECRET",
-    "GEMINI_API_KEY",
-    "OPENAI_API_KEY",
-    "LLM_CACHE_ENCRYPTION_KEYS",
-  ],
-  "wrangler.payments.jsonc": ["PAYMENT_PROVIDER_API_KEY"],
-  "wrangler.payouts.jsonc": [],
-  "wrangler.exports.jsonc": [],
-  "wrangler.cohorts.jsonc": [],
-  "wrangler.analytics.jsonc": ["ANALYTICS_API_TOKEN"],
-  "wrangler.second-opinion.jsonc": [
-    "API_AUTH_TOKEN",
-    "GEMINI_API_KEY",
-    "OPENAI_API_KEY",
-  ],
-  "wrangler.trials.jsonc": [
-    "GEMINI_API_KEY",
-    "OPENAI_API_KEY",
-    "LLM_CACHE_ENCRYPTION_KEYS",
-  ],
-};
-
-export function getWorkerSecretTargets(secretName) {
-  return Object.entries(WORKER_SECRETS)
-    .filter(([, secretNames]) => secretNames.includes(secretName))
-    .map(([config]) => config)
-    .sort();
-}
-
-async function main() {
-  const { env, dryRun, secretNames } = parseArgs(process.argv.slice(2));
-
-  const manifest = await loadManifest();
-  const devVars = await loadDevVars();
-  const wranglerConfigs = findWranglerConfigs();
-  if (wranglerConfigs.length === 0) {
-    throw new Error("No wrangler*.jsonc files found to receive secrets.");
+/** @param {{env?: string, dryRun: boolean, secretNames: string[], targetNames?: string[]}} options */
+export async function distributeSecrets(
+  manifest,
+  devVars,
+  options,
+  run = pushSecret,
+) {
+  const { env, dryRun, secretNames, targetNames = [] } = options;
+  const allTargets = workerCoverage(manifest);
+  const selectedTargets = new Set(targetNames);
+  for (const target of selectedTargets) {
+    if (!manifest.targets.includes(target))
+      throw new Error(`Unknown secret target: ${target}`);
   }
-
-  const secrets = manifest.secrets ?? [];
-  if (secrets.length === 0) {
-    console.log("No secrets defined in the manifest.");
-    return;
-  }
-
+  const targets = allTargets.filter(
+    ({ target }) => !selectedTargets.size || selectedTargets.has(target),
+  );
+  const secrets = manifest.secrets;
   const selectedSecretNames = new Set(secretNames);
   const selectedSecrets =
     selectedSecretNames.size > 0
@@ -296,29 +198,23 @@ async function main() {
     throw new Error(`Unknown secrets requested: ${unknownSecrets.join(", ")}.`);
   }
 
-  const missing = [];
   for (const entry of selectedSecrets) {
-    if (!devVars.has(entry.name) || devVars.get(entry.name) === "") {
-      missing.push(entry.name);
+    const value = devVars.get(entry.name);
+    if (
+      targets.some(({ secrets }) => secrets.includes(entry.name)) &&
+      (!value || value === placeholder(entry.name))
+    ) {
+      throw new Error(
+        `Missing or placeholder secret ${entry.name} in .dev.vars`,
+      );
     }
   }
 
-  if (missing.length > 0) {
-    throw new Error(
-      `Missing secrets in .dev.vars: ${missing.join(", ")}. Fill them before pushing.`,
-    );
-  }
-
-  console.log("\n🔐 Pushing secrets to workers...\n");
-
   let totalPushed = 0;
-  for (const config of wranglerConfigs) {
-    const configuredSecrets = WORKER_SECRETS[config] ?? [];
-    const workerSecrets =
-      selectedSecretNames.size > 0
-        ? configuredSecrets.filter((name) => selectedSecretNames.has(name))
-        : configuredSecrets;
-
+  for (const { target: config, secrets: configured } of targets) {
+    const workerSecrets = configured.filter(
+      (name) => !selectedSecretNames.size || selectedSecretNames.has(name),
+    );
     if (workerSecrets.length === 0) {
       console.log(`⏭️  Skipping ${config} (no secrets required)\n`);
       continue;
@@ -328,16 +224,7 @@ async function main() {
 
     for (const secretName of workerSecrets) {
       const value = devVars.get(secretName);
-      if (!value) {
-        console.warn(`   ⚠️  Skipping ${secretName} (not found in .dev.vars)`);
-        continue;
-      }
-      if (value === toPlaceholder(secretName)) {
-        throw new Error(
-          `Secret ${secretName} still has a placeholder value in .dev.vars. Update it before pushing.`,
-        );
-      }
-      await pushSecret(secretName, value, env, config, dryRun);
+      await run(secretName, value, env, config, dryRun);
       totalPushed++;
     }
 
@@ -345,13 +232,19 @@ async function main() {
   }
 
   console.log(
-    `\n✅ Successfully pushed ${totalPushed} secret${totalPushed !== 1 ? "s" : ""} across ${wranglerConfigs.length} worker${wranglerConfigs.length !== 1 ? "s" : ""}`,
+    `\n✅ ${dryRun ? "Planned" : "Pushed"} ${totalPushed} secret${totalPushed !== 1 ? "s" : ""} across ${targets.length} worker${targets.length !== 1 ? "s" : ""}`,
   );
 }
 
-if (import.meta.url === new URL(process.argv[1], "file:").href) {
-  main().catch((error) => {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  try {
+    const options = parseArgs(process.argv.slice(2));
+    await distributeSecrets(loadManifest(), await loadDevVars(), options);
+  } catch (error) {
     console.error("Failed to push secrets", error);
     process.exitCode = 1;
-  });
+  }
 }

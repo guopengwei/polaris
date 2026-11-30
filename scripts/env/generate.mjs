@@ -1,107 +1,131 @@
 #!/usr/bin/env node
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { z } from "zod";
+import {
+  loadManifest,
+  manifestSchema,
+  placeholder,
+  projectRoot,
+  workerCoverage,
+} from "./manifest.mjs";
 
-import { readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-/**
- * Generates `.dev.vars.example` from `config/env.manifest.json`.
- * Keeps comments/comments consistent and ensures new keys are surfaced.
- */
-
-const __filename = fileURLToPath(import.meta.url);
-const projectRoot = dirname(dirname(dirname(__filename)));
-const manifestPath = join(projectRoot, "config/env.manifest.json");
-const examplePath = join(projectRoot, ".dev.vars.example");
-
-function toPlaceholder(name) {
-  return `replace-with-${name.toLowerCase().replace(/_/g, "-")}`;
-}
-
-async function loadManifest() {
-  const raw = await readFile(manifestPath, "utf8");
-  return JSON.parse(raw);
-}
-
-function renderSectionHeader(title) {
-  return [`# ${title}`];
-}
-
-function renderVars(entries = []) {
-  if (entries.length === 0) {
-    return [];
-  }
-  const lines = [];
-  lines.push(...renderSectionHeader("Non-secret configuration"));
-  for (const entry of entries) {
-    const value =
-      entry.default !== undefined ? entry.default : toPlaceholder(entry.name);
-    if (entry.description) {
-      lines.push(`# ${entry.description}`);
-    }
-    lines.push(`${entry.name}="${value}"`);
-    lines.push("");
-  }
-  // Remove trailing blank line
-  if (lines.at(-1) === "") {
-    lines.pop();
-  }
-  return lines;
-}
-
-function renderSecrets(entries = []) {
-  if (entries.length === 0) {
-    return [];
-  }
-  const lines = [];
-  lines.push(
-    ...renderSectionHeader(
-      "Secrets – never commit real credentials to source control.",
-    ),
+const require = createRequire(import.meta.url);
+function formatted(path, input) {
+  return execFileSync(
+    process.execPath,
+    [
+      require.resolve("@biomejs/biome/bin/biome"),
+      "format",
+      "--stdin-file-path",
+      path,
+    ],
+    { cwd: projectRoot, input, encoding: "utf8" },
   );
-  for (const entry of entries) {
-    if (entry.description) {
-      lines.push(`# ${entry.description}`);
-    }
-    lines.push(`${entry.name}="${toPlaceholder(entry.name)}"`);
-    lines.push("");
-  }
-  if (lines.at(-1) === "") {
-    lines.pop();
-  }
-  return lines;
 }
 
-async function main() {
-  const manifest = await loadManifest();
-
+function renderExample(manifest) {
   const lines = [
     "# Polaris local development variables",
     "# Generated via `pnpm env:generate` from config/env.manifest.json.",
     '# Copy to ".dev.vars" and update the placeholder values.',
     "",
   ];
-
-  const varsSection = renderVars(manifest.vars);
-  if (varsSection.length > 0) {
-    lines.push(...varsSection, "");
+  for (const [title, entries] of [
+    ["Non-secret configuration", manifest.vars],
+    [
+      "Secrets – never commit real credentials to source control.",
+      manifest.secrets,
+    ],
+  ]) {
+    lines.push(`# ${title}`);
+    for (const entry of entries) {
+      if (entry.description) lines.push(`# ${entry.description}`);
+      const value = entry.default ?? placeholder(entry.name);
+      const prefix =
+        entry.default === undefined && entry.required === false ? "# " : "";
+      lines.push(`${prefix}${entry.name}=${JSON.stringify(value)}`, "");
+    }
   }
-
-  const secretsSection = renderSecrets(manifest.secrets);
-  if (secretsSection.length > 0) {
-    lines.push(...secretsSection, "");
-  }
-
-  // Remove trailing blank line if present.
-  if (lines.at(-1) === "") {
-    lines.pop();
-  }
-
-  await writeFile(examplePath, `${lines.join("\n")}\n`, "utf8");
-  console.log(`✅ Wrote ${examplePath}`);
+  return lines.join("\n");
 }
 
-main().catch((error) => {
-  console.error("Failed to generate .dev.vars.example", error);
-  process.exitCode = 1;
-});
+function renderAppField(entry) {
+  const { app } = entry;
+  const expressions = {
+    string: "z.string()",
+    nonempty: "z.string().min(1)",
+    url: "z.string().url()",
+    enum: `z.enum(${JSON.stringify(app.values)})`,
+    csv: "z.string()",
+    positiveInteger: "z.coerce.number().int().positive()",
+    nonnegativeInteger: "z.coerce.number().int().nonnegative()",
+  };
+  let expression = expressions[app.type];
+  if (app.optional) expression += ".optional()";
+  if (app.emptyDefault) expression += '.default("")';
+  if (app.useDefault) {
+    const value = app.type.endsWith("Integer")
+      ? Number(entry.default)
+      : entry.default;
+    expression += `.default(${JSON.stringify(value)})`;
+  }
+  if (app.type === "csv")
+    expression += '.transform(value => value.split(",").map(id => id.trim()))';
+  return `${entry.name}: ${expression},`;
+}
+
+export function generatedFiles(manifest) {
+  const entries = [...manifest.vars, ...manifest.secrets];
+  const runtime = [
+    "// Generated by pnpm env:generate from config/env.manifest.json.",
+    'import { z } from "zod/v3";',
+    "export const appEnvironmentFields = z.object({",
+    ...entries.filter((entry) => entry.app).map(renderAppField),
+    "});",
+    "export type RawWorkerVariables = {",
+    ...entries.map((entry) => `${entry.name}?: string;`),
+    "};",
+    `export type WorkerSecretName = ${manifest.secrets.map((s) => JSON.stringify(s.name)).join(" | ")};`,
+  ].join("\n");
+  const schema = z.toJSONSchema(manifestSchema);
+  return {
+    ".dev.vars.example": renderExample(manifest),
+    "app/lib/config/env-schema.generated.ts": formatted(
+      "app/lib/config/env-schema.generated.ts",
+      runtime,
+    ),
+    "config/env.manifest.schema.json": formatted(
+      "config/env.manifest.schema.json",
+      JSON.stringify(schema),
+    ),
+  };
+}
+
+export function generate(root = projectRoot, check = false) {
+  const manifest = loadManifest(root);
+  workerCoverage(manifest, root);
+  for (const [name, expected] of Object.entries(generatedFiles(manifest))) {
+    const path = join(root, name);
+    if (check) {
+      if (!existsSync(path) || readFileSync(path, "utf8") !== expected)
+        throw new Error(
+          `Generated file differs: ${name}. Run pnpm env:generate.`,
+        );
+    } else {
+      writeFileSync(path, expected);
+    }
+  }
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  if (process.argv.includes("--coverage"))
+    console.log(JSON.stringify(workerCoverage(loadManifest()), null, 2));
+  else generate(projectRoot, process.argv.includes("--check"));
+}

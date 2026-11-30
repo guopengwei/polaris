@@ -4,9 +4,9 @@ Polaris has three configuration layers. Keep their responsibilities separate.
 
 | Layer | Source | Contains |
 | --- | --- | --- |
-| Inventory | `config/env.manifest.json` | documented variable defaults and required secrets |
+| Inventory | `config/env.manifest.json` | raw variables, app field parsers and defaults, local requirements, Worker secret targets |
 | Deployment | `wrangler*.jsonc` | Worker names, resources, schedules, non-secret vars, environment overrides |
-| Secret distribution | `scripts/env/push-secrets.mjs` | which secrets are pushed to which Worker |
+| Generated runtime contract | `app/lib/config/env-schema.generated.ts` | App field validation and Worker raw scalar types |
 
 Generated types in `worker-configuration.d.ts` describe the resulting main-app
 binding surface. Regenerate them with `pnpm typegen` after configuration
@@ -20,10 +20,12 @@ cp .dev.vars.example .dev.vars
 pnpm env:check
 ```
 
-The manifest generator writes placeholders, never secret material. Validation
-reports missing, placeholder, or unknown values. `.dev.vars` is used both for
+The manifest generator writes placeholders for credentials. Quote values containing whitespace followed by a hash to preserve the hash. Validation
+rejects missing required values, placeholders and invalid typed inputs. Unknown local names produce warnings. An optional descriptor may be absent. App parser defaults apply only to the fields marked `useDefault`. Worker bindings stay raw strings. `.dev.vars` is used both for
 local development and as the explicit input to secret-push scripts; review its
 target before a remote push.
+
+Run `pnpm env:check-generated` to compare the generated example, JSON Schema and runtime declarations with the manifest. CI runs this read-only check through lint. Run `node scripts/env/generate.mjs --coverage` to list all target/environment variable names and secret recipients. The inventory check rejects unknown Wrangler variable names and target drift.
 
 ## Remote environments
 
@@ -188,7 +190,7 @@ binding inventories and font read-back evidence are in the
 ## Adding or rotating a secret
 
 1. Add or update the secret declaration in `config/env.manifest.json`.
-2. Map it only to consumers in `scripts/env/push-secrets.mjs`.
+2. Set its manifest `targets` to the intended Wrangler config filenames. An empty list excludes that secret from bulk distribution.
 3. Update local `.dev.vars` out of band.
 4. Run `pnpm env:generate` and `pnpm env:check`.
 5. Push to the explicit target environment.

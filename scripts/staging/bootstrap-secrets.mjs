@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
+import { loadManifest, workerCoverage } from "../env/manifest.mjs";
 import { createQaPassword } from "./shared.mjs";
 
 const execFileAsync = promisify(execFile);
@@ -14,38 +15,22 @@ const scriptPath = fileURLToPath(import.meta.url);
 const projectRoot = dirname(dirname(dirname(scriptPath)));
 const statePath = join(projectRoot, ".wrangler", "staging-bootstrap.json");
 
-export const STAGING_SECRET_ASSIGNMENTS = Object.freeze({
-  "wrangler.jsonc": [
-    "BETTER_AUTH_SECRET",
-    "GOOGLE_CLIENT_ID",
-    "GOOGLE_CLIENT_SECRET",
-    "LLM_CACHE_ENCRYPTION_KEYS",
-    "API_AUTH_TOKEN",
-  ],
-  "wrangler.ai.jsonc": ["LLM_CACHE_ENCRYPTION_KEYS"],
-  "wrangler.analytics.jsonc": [],
-  "wrangler.case-refresh.jsonc": [],
-  "wrangler.cleanup.jsonc": [],
-  "wrangler.cohorts.jsonc": [],
-  "wrangler.deep-search.jsonc": [],
-  "wrangler.doc.jsonc": [],
-  "wrangler.exports.jsonc": [],
-  "wrangler.gemini-proxy.jsonc": ["PROXY_API_TOKEN"],
-  "wrangler.guideline.jsonc": ["API_AUTH_TOKEN"],
-  "wrangler.molecular-tumor-board.jsonc": [],
-  "wrangler.notifications.jsonc": [
-    "BETTER_AUTH_SECRET",
-    "GOOGLE_CLIENT_ID",
-    "GOOGLE_CLIENT_SECRET",
-    "LLM_CACHE_ENCRYPTION_KEYS",
-  ],
-  "wrangler.payments.jsonc": [],
-  "wrangler.payouts.jsonc": [],
-  "wrangler.pdf.jsonc": [],
-  "wrangler.pro-reports.jsonc": [],
-  "wrangler.second-opinion.jsonc": ["API_AUTH_TOKEN"],
-  "wrangler.trials.jsonc": ["LLM_CACHE_ENCRYPTION_KEYS"],
-});
+const bootstrapSecretNames = new Set([
+  "BETTER_AUTH_SECRET",
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
+  "LLM_CACHE_ENCRYPTION_KEYS",
+  "API_AUTH_TOKEN",
+  "PROXY_API_TOKEN",
+]);
+export const STAGING_SECRET_ASSIGNMENTS = Object.freeze(
+  Object.fromEntries(
+    workerCoverage(loadManifest()).map(({ target, secrets }) => [
+      target,
+      secrets.filter((name) => bootstrapSecretNames.has(name)),
+    ]),
+  ),
+);
 
 export const STAGING_DISABLED_PROVIDER_SECRETS = Object.freeze(
   Object.fromEntries(

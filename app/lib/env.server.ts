@@ -1,87 +1,19 @@
 import { type Env, getRuntimeEnv } from "@workers/shared/bindings";
-import { z } from "zod/v3";
+import type { z } from "zod/v3";
 
+import { appEnvironmentFields } from "~/lib/config/env-schema.generated";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { normalizeProviderCredential } from "~/lib/provider-credentials";
 
-/**
- * Server environment schema definition with validation rules
- */
-const serverEnvSchema = z
-  .object({
-    ENVIRONMENT: z
-      .enum(["development", "staging", "production"])
-      .default("development"),
-
-    // Better Auth
-    BETTER_AUTH_SECRET: z.string().min(1),
-    BETTER_AUTH_URL: z.string().min(1),
-    // Dedicated application base URL (emails/links)
-    APP_BASE_URL: z.string().url().optional(),
-    GOOGLE_CLIENT_ID: z.string().min(1),
-    GOOGLE_CLIENT_SECRET: z.string().min(1),
-
-    SESSION_MAX_AGE_SECONDS: z.coerce
-      .number()
-      .int()
-      .positive()
-      .default(60 * 60 * 24 * 14),
-    SESSION_UPDATE_AGE_SECONDS: z.coerce
-      .number()
-      .int()
-      .positive()
-      .default(60 * 60 * 12),
-    SESSION_FRESH_AGE_SECONDS: z.coerce
-      .number()
-      .int()
-      .nonnegative()
-      .default(5 * 60),
-    SESSION_COOKIE_CACHE_MAX_AGE_SECONDS: z.coerce
-      .number()
-      .int()
-      .nonnegative()
-      .default(5 * 60),
-    GEMINI_API_KEY: z.string().default(""),
-    GEMINI_MODEL: z.string().min(1).default("gemini-4-hydrogen"),
-    PATIENT_ASSISTANT_AI_RELEASE_APPROVED: z.string().default("false"),
-    OPENAI_API_KEY: z.string().optional(),
-    OPENAI_BASE_URL: z.string().url().default("https://openrouter.ai/api/v1"),
-    OPENAI_MODEL: z.string().optional(),
-    GENAI_PROVIDER_MODE: z.enum(["google", "openai"]).default("google"),
-    LLM_CACHE_ENCRYPTION_KEYS: z.string().min(1),
-    LLM_CACHE_ACTIVE_KEY_VERSION: z.coerce.number().int().positive().default(1),
-    LLM_CACHE_DEFAULT_TTL_SECONDS: z.coerce
-      .number()
-      .int()
-      .positive()
-      .default(24 * 60 * 60),
-
-    // Admin configuration
-    ADMIN_USER_IDS: z
-      .string()
-      .optional()
-      .default("admin_user_default")
-      .transform((val) => val.split(",").map((id) => id.trim())),
-
-    // Stripe billing configuration
-    STRIPE_SECRET_KEY: z.string().min(1).optional(),
-    STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
-    STRIPE_PUBLISHABLE_KEY: z.string().min(1).optional(),
-    STRIPE_PRODUCT_ID: z.string().min(1).optional(),
-    CREDIT_PRICE_CENTS: z.coerce.number().int().positive().default(100), // $1 per credit
-    FREE_TRIAL_CREDITS: z.coerce.number().int().nonnegative().default(200), // 200 free credits on signup
-
-    // Add other server-only variables here...
-  })
-  .superRefine((values, context) => {
-    if (values.ENVIRONMENT !== "staging" && !values.GEMINI_API_KEY) {
-      context.addIssue({
-        code: "custom",
-        message: "GEMINI_API_KEY is required outside staging",
-        path: ["GEMINI_API_KEY"],
-      });
-    }
-  });
+const serverEnvSchema = appEnvironmentFields.superRefine((values, context) => {
+  if (values.ENVIRONMENT !== "staging" && !values.GEMINI_API_KEY) {
+    context.addIssue({
+      code: "custom",
+      message: "GEMINI_API_KEY is required outside staging",
+      path: ["GEMINI_API_KEY"],
+    });
+  }
+});
 
 type ServerEnvValues = z.infer<typeof serverEnvSchema>;
 

@@ -1,4 +1,8 @@
 import { env as cloudflareModuleEnv } from "cloudflare:workers";
+import type {
+  RawWorkerVariables,
+  WorkerSecretName,
+} from "~/lib/config/env-schema.generated";
 import { createMetricsDispatcher, type MetricsDispatcher } from "./metrics";
 
 export type SendEmailAddress = string | EmailAddress;
@@ -25,69 +29,30 @@ export type SendEmailBinding = {
   send(builder: SendEmailMessageBuilder): Promise<SendEmailResult>;
 };
 
-type WorkerEnv = Omit<
-  Cloudflare.Env,
-  "BETTER_AUTH_SECRET" | "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET"
-> & {
-  APP_KV: KVNamespace;
-  DB: D1Database;
-  EMAIL?: SendEmailBinding;
-  EMAIL_SENDER_ADDRESS?: string;
-  EMAIL_SENDER_NAME?: string;
-  R2: R2Bucket;
-  APP_BASE_URL?: string;
-  API_AUTH_TOKEN?: string;
-  ANALYTICS_ACCOUNT_ID?: string;
-  ANALYTICS_API_TOKEN?: string;
-  BETTER_AUTH_SECRET?: string;
-  COST_ALERT_THRESHOLD_USD?: string;
-  COST_RATE_D1_PER_MILLION_QUERIES?: string;
-  COST_RATE_GEMINI_PER_1K_TOKENS?: string;
-  COST_RATE_R2_PER_MILLION_OPERATIONS?: string;
-  COST_RATE_WORKER_PER_MILLION_REQUESTS?: string;
-  COST_WINDOW_HOURS?: string;
-  GEMINI_API_KEY?: string;
-  OPENAI_API_KEY?: string;
-  OPENAI_BASE_URL?: string;
-  OPENAI_MODEL?: string;
-  GENAI_PROVIDER_MODE?: string;
-  PHI_AI_PROCESSING_APPROVED?: string;
-  PATIENT_ASSISTANT_AI_RELEASE_APPROVED?: string;
-  CAREGIVER_MANAGE_CAPABILITIES_V1?: string;
-  PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS?: string;
-  RESEARCH_EXPORT_RELEASE_APPROVED?: string;
-  TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING?: string;
-  TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING?: string;
-  TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING?: string;
-  TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING?: string;
-  OPENAI_HTTP_REFERER?: string;
-  OPENAI_HTTP_TITLE?: string;
-  GOOGLE_CLIENT_ID?: string;
-  GOOGLE_CLIENT_SECRET?: string;
-  LLM_CACHE_ENCRYPTION_KEYS?: string;
-  PAYMENT_PROVIDER_BASE_URL?: string;
-  STREAMING_ALERT_MAX_BYTES?: string;
-  STREAMING_ALERT_MAX_DURATION_MS?: string;
-  STRIPE_SECRET_KEY?: string;
-  STRIPE_WEBHOOK_SECRET?: string;
-  METRICS?: AnalyticsEngineDataset;
-  DOCUMENT_QUEUE?: Queue;
-  AI_QUEUE?: Queue;
-  NOTIFICATION_QUEUE?: Queue;
-  PAYMENT_QUEUE?: Queue;
-  GUIDELINE_QUEUE?: Queue;
-  SECOND_OPINION_QUEUE?: Queue;
-  PDF_QUEUE?: Queue;
-  PRO_REPORTS_QUEUE?: Queue;
-  TRIAL_MATCHING_QUEUE?: Queue;
-  CAMPAIGN_EXPORT_QUEUE?: Queue;
-  ANALYSIS_ORCHESTRATION_EVENTS?: Queue;
-  CASE_REFRESH_QUEUE?: Queue;
-  DOC_SERVICE?: Fetcher;
-  AI_SERVICE?: Fetcher;
-  GUIDELINE_SERVICE?: Fetcher;
-  SECOND_OPINION_SERVICE?: Fetcher;
-};
+type WorkerEnv = Omit<Cloudflare.Env, WorkerSecretName> &
+  RawWorkerVariables & {
+    APP_KV: KVNamespace;
+    DB: D1Database;
+    EMAIL?: SendEmailBinding;
+    R2: R2Bucket;
+    METRICS?: AnalyticsEngineDataset;
+    DOCUMENT_QUEUE?: Queue;
+    AI_QUEUE?: Queue;
+    NOTIFICATION_QUEUE?: Queue;
+    PAYMENT_QUEUE?: Queue;
+    GUIDELINE_QUEUE?: Queue;
+    SECOND_OPINION_QUEUE?: Queue;
+    PDF_QUEUE?: Queue;
+    PRO_REPORTS_QUEUE?: Queue;
+    TRIAL_MATCHING_QUEUE?: Queue;
+    CAMPAIGN_EXPORT_QUEUE?: Queue;
+    ANALYSIS_ORCHESTRATION_EVENTS?: Queue;
+    CASE_REFRESH_QUEUE?: Queue;
+    DOC_SERVICE?: Fetcher;
+    AI_SERVICE?: Fetcher;
+    GUIDELINE_SERVICE?: Fetcher;
+    SECOND_OPINION_SERVICE?: Fetcher;
+  };
 
 export type Env = WorkerEnv;
 
