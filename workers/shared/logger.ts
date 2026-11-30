@@ -1,4 +1,4 @@
-import { redactLogMeta } from "./redaction";
+import { redactForLogging, redactLogText } from "~/lib/observability/redaction";
 
 type LogLevel = "debug" | "info" | "warn" | "error";
 
@@ -21,17 +21,6 @@ const consoleByLevel: Record<LogLevel, (...args: unknown[]) => void> = {
   error: console.error.bind(console),
 };
 
-function serialiseMeta(
-  meta: LogMeta | undefined,
-): Record<string, unknown> | undefined {
-  if (!meta) return undefined;
-  try {
-    return JSON.parse(JSON.stringify(meta));
-  } catch {
-    return meta;
-  }
-}
-
 function emitLog(
   level: LogLevel,
   scope: string,
@@ -41,12 +30,7 @@ function emitLog(
 ) {
   const logger = consoleByLevel[level] ?? console.log.bind(console);
   const mergedMeta = { scope, ...base, ...meta };
-  const payload = serialiseMeta(redactLogMeta(mergedMeta));
-  if (payload) {
-    logger(message, payload);
-  } else {
-    logger(message);
-  }
+  logger(redactLogText(message), redactForLogging(mergedMeta));
 }
 
 export function createLogger(

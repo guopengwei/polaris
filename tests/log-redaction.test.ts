@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  redactForLogging,
-  sanitizeUrlForLogging,
-} from "~/lib/utils/redaction.server";
+import { redactForLogging } from "~/lib/observability/redaction";
+
+function sanitizeUrlForLogging(url: string) {
+  return redactForLogging({ url }).url;
+}
 
 describe("telemetry URL redaction", () => {
   it("removes query values and public upload bearer tokens from paths", () => {

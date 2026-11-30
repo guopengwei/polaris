@@ -51,14 +51,22 @@ describe("error reporting", () => {
   it("records critical errors into centralized metrics", async () => {
     const { reportError } = await import("~/lib/utils/error-reporting.server");
 
-    reportError("support_queue_loader_failed", new Error("boom"), {
+    reportError("support_queue_loader_failed", new Error("PrivateDiagnosis"), {
       operation: "support_queue_loader",
       userId: "user-1",
       email: "patient@example.com",
+      traceId: "4bf92f3577b34da6a3ce929d0e0e4736",
+      requestId: "MyPrivateRequestId",
     });
 
     const points = context.metrics.drain();
     expect(points).toHaveLength(1);
+    expect(JSON.stringify(points)).not.toMatch(
+      /PrivateDiagnosis|MyPrivateRequestId|patient@example/,
+    );
+    expect(blobToString(points[0]?.blobs?.[0])).toBe(
+      "4bf92f3577b34da6a3ce929d0e0e4736",
+    );
     expect(points[0]?.indexes).toEqual(["app:error.reported"]);
 
     const dims = JSON.parse(blobToString(points[0]?.blobs?.[3]) || "{}");
@@ -69,7 +77,7 @@ describe("error reporting", () => {
     const values = JSON.parse(blobToString(points[0]?.blobs?.[4]) || "{}");
     expect(values.count).toBe(1);
 
-    expect(blobToString(points[0]?.blobs?.[2])).toContain("boom");
+    expect(blobToString(points[0]?.blobs?.[2])).toContain("Error:");
   });
 
   it("records warnings into centralized metrics", async () => {

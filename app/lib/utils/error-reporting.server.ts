@@ -1,27 +1,17 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 
-import { redactForLogging } from "~/lib/utils/redaction.server";
+import {
+  redactForLogging,
+  redactLogText,
+  safeErrorDescriptor,
+} from "~/lib/observability/redaction";
 
 export interface ErrorContext {
   userId?: string;
   email?: string;
   operation?: string;
   [key: string]: unknown;
-}
-
-function safeErrorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    const message = /^[A-Za-z0-9_.:-]{1,100}$/.test(error.message)
-      ? error.message
-      : "[REDACTED]";
-    return `${error.name}:${message}`;
-  }
-
-  if (typeof error === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(error)) {
-    return error;
-  }
-  return "[REDACTED]";
 }
 
 function resolveTelemetryEnvironment(): string {
@@ -60,8 +50,9 @@ function recordTelemetry(options: {
   level: "error" | "warning";
   severity: "critical" | "warning";
   event: string;
-  error?: unknown;
-  context?: ErrorContext;
+  error?: string;
+  context?: Record<string, unknown>;
+  hasUserId: boolean;
 }): void {
   try {
     const env = getRuntimeEnv();
@@ -89,17 +80,14 @@ function recordTelemetry(options: {
         event: options.event,
         operation,
         environment: resolveTelemetryEnvironment(),
-        hasUserId: typeof options.context?.userId === "string",
+        hasUserId: options.hasUserId,
       },
       values: {
         count: 1,
       },
       traceId,
       requestId,
-      error:
-        options.error === undefined
-          ? undefined
-          : safeErrorMessage(options.error),
+      error: options.error,
     });
   } catch {
     // Logging remains the fallback when runtime bindings are unavailable.
@@ -111,25 +99,23 @@ export function reportError(
   error: unknown,
   context?: ErrorContext,
 ): void {
+  const safeContext = context && redactForLogging(context);
+  const descriptor = safeErrorDescriptor(error);
+  const event = redactLogText(message);
   const errorDetails = {
-    message,
-    error:
-      error instanceof Error
-        ? {
-            name: error.name,
-            message: safeErrorMessage(error),
-          }
-        : safeErrorMessage(error),
-    context: context ? redactForLogging(context) : undefined,
+    message: event,
+    error: error instanceof Error ? descriptor : descriptor.message,
+    context: safeContext,
     timestamp: new Date().toISOString(),
   };
 
   recordTelemetry({
     level: "error",
     severity: "critical",
-    event: message,
-    error,
-    context,
+    event,
+    error: descriptor.name + ":" + descriptor.message,
+    context: safeContext,
+    hasUserId: typeof context?.userId === "string",
   });
 
   console.error("[CRITICAL ERROR]", JSON.stringify(errorDetails, null, 2));
@@ -139,17 +125,20 @@ export function reportError(
  * Reports a warning that should be monitored but isn't critical
  */
 export function reportWarning(message: string, details?: ErrorContext): void {
+  const safeContext = details && redactForLogging(details);
+  const event = redactLogText(message);
   const warningDetails = {
-    message,
-    details: details ? redactForLogging(details) : undefined,
+    message: event,
+    details: safeContext,
     timestamp: new Date().toISOString(),
   };
 
   recordTelemetry({
     level: "warning",
     severity: "warning",
-    event: message,
-    context: details,
+    event,
+    context: safeContext,
+    hasUserId: typeof details?.userId === "string",
   });
 
   console.warn("[WARNING]", JSON.stringify(warningDetails, null, 2));

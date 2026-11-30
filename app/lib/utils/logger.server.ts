@@ -3,7 +3,11 @@
  * Provides consistent, JSON-formatted logs with severity levels
  */
 
-import { redactForLogging } from "~/lib/utils/redaction.server";
+import {
+  redactForLogging,
+  redactLogText,
+  safeErrorDescriptor,
+} from "~/lib/observability/redaction";
 
 export type LogLevel = "debug" | "info" | "warn" | "error" | "critical";
 
@@ -29,11 +33,11 @@ type LogEntry = {
 function log(level: LogLevel, message: string, context?: LogContext): void {
   const safeContext =
     context && Object.keys(context).length > 0
-      ? (redactForLogging(context) as LogContext)
+      ? redactForLogging(context)
       : undefined;
   const entry: LogEntry = {
     level,
-    message,
+    message: redactLogText(message),
     timestamp: new Date().toISOString(),
     ...(safeContext && { context: safeContext }),
   };
@@ -65,47 +69,18 @@ function log(level: LogLevel, message: string, context?: LogContext): void {
 function logError(message: string, error: unknown, context?: LogContext): void {
   const safeContext =
     context && Object.keys(context).length > 0
-      ? (redactForLogging(context) as LogContext)
+      ? redactForLogging(context)
       : undefined;
   const entry: LogEntry = {
     level: "error",
-    message,
+    message: redactLogText(message),
     timestamp: new Date().toISOString(),
     ...(safeContext && { context: safeContext }),
-    error: normalizeError(error),
+    error: safeErrorDescriptor(error),
   };
 
   const output = JSON.stringify(entry);
   console.error(output);
-}
-
-/**
- * Normalize error object for logging
- */
-function normalizeError(error: unknown): {
-  name: string;
-  message: string;
-} {
-  if (error instanceof Error) {
-    return {
-      name: error.name,
-      message: /^[A-Za-z0-9_.:-]{1,100}$/.test(error.message)
-        ? error.message
-        : "[REDACTED]",
-    };
-  }
-
-  if (typeof error === "string") {
-    return {
-      name: "Error",
-      message: /^[A-Za-z0-9_.:-]{1,100}$/.test(error) ? error : "[REDACTED]",
-    };
-  }
-
-  return {
-    name: "UnknownError",
-    message: "[REDACTED]",
-  };
 }
 
 /**

@@ -11,8 +11,8 @@ describe("worker logger redaction", () => {
     const { createLogger } = await import("@workers/shared/logger");
 
     const logger = createLogger("worker", {
-      requestId: "req-1",
-      traceId: "trace-1",
+      requestId: "7f4a8d9c0b1e2f3a-SJC",
+      traceId: "4bf92f3577b34da6a3ce929d0e0e4736",
     });
 
     logger.error("boom", {
@@ -42,8 +42,8 @@ describe("worker logger redaction", () => {
     expect(payload).toEqual(
       expect.objectContaining({
         scope: "worker",
-        requestId: "req-1",
-        traceId: "trace-1",
+        requestId: "7f4a8d9c0b1e2f3a-SJC",
+        traceId: "4bf92f3577b34da6a3ce929d0e0e4736",
         queue: "AI_QUEUE",
         attempts: 2,
       }),
