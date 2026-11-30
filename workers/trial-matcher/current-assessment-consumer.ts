@@ -1,16 +1,11 @@
 import { getR2Binding, type Env as WorkerEnv } from "@workers/shared/bindings";
 import type { getWorkerDb } from "@workers/shared/database";
+import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/delivery";
 import { createTrialMatcherOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
-import {
-  claimLlmJob,
-  rescheduleLlmJob,
-  terminalizeLlmJob,
-} from "@workers/shared/llm-jobs/runtime";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import type { MetricsDispatcher } from "@workers/shared/metrics";
 import type { LlmJobQueueMessage } from "@workers/shared/queues";
 import { getGovernedRetryDelaySeconds } from "@workers/shared/retry-policy";
-import type { llmJobs } from "~/lib/database/schema";
 import { generateCurrentTrialCandidateAssessmentForPatient } from "~/lib/services/trial-candidate-assessment-request.server";
 
 type Database = ReturnType<typeof getWorkerDb>;
@@ -41,121 +36,100 @@ export async function consumeCurrentTrialCandidateAssessment(input: {
 }): Promise<void> {
   const { db, env, message, canonicalMessage, metrics, requestId } = input;
   const owner = createTrialMatcherOwnerTerminalizer(db);
-  let acquired: typeof llmJobs.$inferSelect | null = null;
   try {
-    const claimed = await claimLlmJob(db, {
-      jobId: canonicalMessage.jobId,
-      worker: "trial-matcher",
-      traceId: canonicalMessage.traceId,
-      dispatchGeneration: canonicalMessage.dispatchGeneration,
-      leaseMs: LEASE_MS,
-      ownerTerminalizer: owner,
-    });
-    if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
-      message.ack();
-      return;
-    }
-    acquired = claimed.job;
-    const payload = safeParseObject(claimed.job.payload) ?? {};
-    const expectedSnapshotId =
-      typeof payload.expectedSnapshotId === "string"
-        ? payload.expectedSnapshotId
-        : "";
-    const expectedAdmissionId =
-      typeof payload.admissionId === "string" ? payload.admissionId : "";
-    const expectedAdmissionEvidenceDigest =
-      typeof payload.admissionEvidenceDigest === "string"
-        ? payload.admissionEvidenceDigest
-        : "";
-    const runtime = readRuntime(payload.runtime);
-    if (
-      !expectedSnapshotId ||
-      !expectedAdmissionId ||
-      !expectedAdmissionEvidenceDigest ||
-      !runtime
-    ) {
-      throw new Error("current-trial-assessment-invalid-payload");
-    }
-    await generateCurrentTrialCandidateAssessmentForPatient(
+    await consumeLlmJobDelivery(
       db,
+      message,
+      canonicalMessage,
       {
-        assessmentId: claimed.job.id,
-        patientId: claimed.job.patientId,
-        expectedSnapshotId,
-        expectedAdmissionId,
-        expectedAdmissionEvidenceDigest,
-        createdAt: claimed.job.createdAt,
-        runtime: {
-          environment: runtimeFlag(runtime, "environment"),
-          v2Flag: runtimeFlag(runtime, "v2Flag"),
-          v3Flag: runtimeFlag(runtime, "v3Flag"),
-          v4Flag: runtimeFlag(runtime, "v4Flag"),
-          v5Flag: runtimeFlag(runtime, "v5Flag"),
-        },
-      },
-      { artifacts: getR2Binding(env) },
-    );
-    metrics.record("trial_performance", {
-      dims: { stage: "current_assessment_complete" },
-      values: { durationMs: Date.now() - claimed.job.createdAt.getTime() },
-      traceId: claimed.job.traceId,
-      requestId,
-    });
-    const terminalized = await terminalizeLlmJob(
-      db,
-      {
-        jobId: claimed.job.id,
-        attempt: claimed.job.attempt,
-        traceId: claimed.job.traceId,
+        worker: "trial-matcher",
         owner,
-        outcome: { status: "completed", resultRef: claimed.job.id },
+        leaseMs: LEASE_MS,
+        retryDelaySeconds: getGovernedRetryDelaySeconds(message.attempts),
+        async execute(job) {
+          try {
+            const payload = safeParseObject(job.payload) ?? {};
+            const expectedSnapshotId =
+              typeof payload.expectedSnapshotId === "string"
+                ? payload.expectedSnapshotId
+                : "";
+            const expectedAdmissionId =
+              typeof payload.admissionId === "string"
+                ? payload.admissionId
+                : "";
+            const expectedAdmissionEvidenceDigest =
+              typeof payload.admissionEvidenceDigest === "string"
+                ? payload.admissionEvidenceDigest
+                : "";
+            const runtime = readRuntime(payload.runtime);
+            if (
+              !expectedSnapshotId ||
+              !expectedAdmissionId ||
+              !expectedAdmissionEvidenceDigest ||
+              !runtime
+            ) {
+              throw new Error("current-trial-assessment-invalid-payload");
+            }
+            await generateCurrentTrialCandidateAssessmentForPatient(
+              db,
+              {
+                assessmentId: job.id,
+                patientId: job.patientId,
+                expectedSnapshotId,
+                expectedAdmissionId,
+                expectedAdmissionEvidenceDigest,
+                createdAt: job.createdAt,
+                runtime: {
+                  environment: runtimeFlag(runtime, "environment"),
+                  v2Flag: runtimeFlag(runtime, "v2Flag"),
+                  v3Flag: runtimeFlag(runtime, "v3Flag"),
+                  v4Flag: runtimeFlag(runtime, "v4Flag"),
+                  v5Flag: runtimeFlag(runtime, "v5Flag"),
+                },
+              },
+              { artifacts: getR2Binding(env) },
+            );
+            metrics.record("trial_performance", {
+              dims: { stage: "current_assessment_complete" },
+              values: { durationMs: Date.now() - job.createdAt.getTime() },
+              traceId: job.traceId,
+              requestId,
+            });
+            return { status: "completed", resultRef: job.id };
+          } catch (error) {
+            const failure =
+              error instanceof Error ? error : new Error(String(error));
+            const terminal =
+              /snapshot|admission|contract|invalid-payload|generation-denied|suspended/i.test(
+                failure.message,
+              );
+            if (!terminal && job.attempt < job.maxAttempts) {
+              return {
+                status: "retry",
+                code: "current-trial-assessment-transient-failure",
+                delaySeconds: getGovernedRetryDelaySeconds(
+                  job.attempt,
+                  failure,
+                ),
+              };
+            }
+            return {
+              status: "failed",
+              code: terminal
+                ? "current-trial-assessment-contract-failure"
+                : "current-trial-assessment-retry-exhausted",
+            };
+          }
+        },
       },
       { metrics, requestId },
     );
-    if (terminalized) message.ack();
-    else message.retry();
   } catch (error) {
-    const failure = error instanceof Error ? error : new Error(String(error));
-    const terminal =
-      /snapshot|admission|contract|invalid-payload|generation-denied|suspended/i.test(
-        failure.message,
-      );
-    const current = acquired;
-    if (current?.status !== "processing" || !current.traceId) {
-      message.retry();
-      return;
-    }
-    if (!terminal && current.attempt < current.maxAttempts) {
-      const delaySeconds = getGovernedRetryDelaySeconds(
-        current.attempt,
-        failure,
-      );
-      await rescheduleLlmJob(db, {
-        jobId: current.id,
-        attempt: current.attempt,
-        traceId: current.traceId,
-        availableAt: new Date(Date.now() + delaySeconds * 1000),
-        error: "current-trial-assessment-transient-failure",
-      });
-      message.retry({ delaySeconds });
-      return;
-    }
-    try {
-      await terminalizeLlmJob(db, {
-        jobId: current.id,
-        attempt: current.attempt,
-        traceId: current.traceId,
-        owner,
-        outcome: {
-          status: "failed",
-          code: terminal
-            ? "current-trial-assessment-contract-failure"
-            : "current-trial-assessment-retry-exhausted",
-        },
-      });
-      message.ack();
-    } catch {
-      message.retry();
-    }
+    message.retry({
+      delaySeconds: getGovernedRetryDelaySeconds(
+        message.attempts,
+        error instanceof Error ? error : undefined,
+      ),
+    });
   }
 }

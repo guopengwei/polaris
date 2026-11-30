@@ -30,6 +30,7 @@ export async function consumeLlmJobDelivery(
   input: {
     worker: LlmJobWorker;
     leaseMs: number;
+    consumeAttempt?: boolean;
     retryDelaySeconds: number;
     owner: LlmJobOwnerTerminalizer;
     execute(
@@ -57,6 +58,7 @@ export async function consumeLlmJobDelivery(
         traceId: message.traceId,
         dispatchGeneration: message.dispatchGeneration,
         leaseMs: input.leaseMs,
+        consumeAttempt: input.consumeAttempt,
         ownerTerminalizer: input.owner,
       },
       options,
@@ -111,6 +113,11 @@ export async function consumeLlmJobDelivery(
   );
   try {
     const outcome = await input.execute(claimed.job, guard);
+    // A phased owner released its lease only after recording its continuation.
+    if (outcome.status === "continued") {
+      delivery.ack();
+      return;
+    }
     const delaySeconds =
       outcome.status === "retry"
         ? (outcome.delaySeconds ?? input.retryDelaySeconds)
@@ -123,6 +130,7 @@ export async function consumeLlmJobDelivery(
               ...guard,
               availableAt: new Date(Date.now() + delaySeconds * 1000),
               error: outcome.code,
+              incrementAttempt: outcome.incrementAttempt,
             },
             options,
           )
@@ -133,7 +141,7 @@ export async function consumeLlmJobDelivery(
               owner: input.owner,
               outcome:
                 outcome.status === "completed"
-                  ? { status: "completed" }
+                  ? { status: "completed", resultRef: outcome.resultRef }
                   : { status: "failed", code: outcome.code },
             },
             { ...options, requireNewTransition: true },

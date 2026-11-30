@@ -132,6 +132,7 @@ export type FailLlmJobInput = LlmJobWriteGuard & {
 };
 
 export type RescheduleLlmJobInput = LlmJobWriteGuard & {
+  readonly continuationPhase?: string;
   readonly availableAt: Date;
   readonly error?: string | null;
   readonly incrementAttempt?: boolean;
@@ -140,11 +141,6 @@ export type RescheduleLlmJobInput = LlmJobWriteGuard & {
 
 export type CancelLlmJobInput = LlmJobWriteGuard & {
   readonly reason?: string | null;
-  readonly nowMs?: number;
-};
-
-export type AdvanceLlmJobPhaseInput = LlmJobWriteGuard & {
-  readonly phase: string;
   readonly nowMs?: number;
 };
 
@@ -734,60 +730,6 @@ export async function claimLlmJob(
   return { kind: "claimed", job: claimed };
 }
 
-export async function advanceLlmJobPhase(
-  db: DrizzleD1Database<typeof schema>,
-  input: AdvanceLlmJobPhaseInput,
-  options: RuntimeOptions = {},
-): Promise<boolean> {
-  const now = new Date(input.nowMs ?? Date.now());
-  const next = applyLlmJobTransition(
-    createMachineSnapshot({
-      status: "processing",
-      phase: "default",
-      attempt: input.attempt,
-      traceId: input.traceId,
-    }),
-    {
-      type: "advance_phase",
-      phase: input.phase,
-      now,
-    },
-  );
-
-  const [advanced] = await db
-    .update(llmJobs)
-    .set({
-      phase: next.phase,
-      updatedAt: next.updatedAt,
-    })
-    .where(guardedProcessingWrite(input))
-    .returning();
-
-  if (!advanced) {
-    await recordStaleWriteMetric(db, options, {
-      jobId: input.jobId,
-      traceId: input.traceId,
-    });
-    return false;
-  }
-
-  recordLlmJobMetric(options, {
-    name: "llm_job.phase_advanced",
-    context: {
-      worker: advanced.worker,
-      jobType: advanced.jobType,
-      phase: advanced.phase,
-      status: advanced.status,
-      traceId: advanced.traceId,
-    },
-    values: {
-      attempt: advanced.attempt,
-      sweepAttempts: advanced.sweepAttempts,
-    },
-  });
-  return true;
-}
-
 export async function renewLlmJobLease(
   db: DrizzleD1Database<typeof schema>,
   input: RenewLlmJobLeaseInput,
@@ -921,6 +863,17 @@ export async function failLlmJob(
   return true;
 }
 
+function pendingDispatchFields(now: Date) {
+  return {
+    dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
+    dispatchAttempts: 0,
+    dispatchPendingAt: now,
+    queueEnqueuedAt: null,
+    lastDispatchError: null,
+    updatedAt: now,
+  };
+}
+
 export async function rescheduleLlmJob(
   db: DrizzleD1Database<typeof schema>,
   input: RescheduleLlmJobInput,
@@ -943,6 +896,9 @@ export async function rescheduleLlmJob(
   const [rescheduled] = await db
     .update(llmJobs)
     .set({
+      ...(input.continuationPhase
+        ? { ...pendingDispatchFields(now), phase: input.continuationPhase }
+        : {}),
       status: next.status,
       ...(input.incrementAttempt
         ? { attempt: sql`${llmJobs.attempt} + 1` }
@@ -975,6 +931,22 @@ export async function rescheduleLlmJob(
     return false;
   }
 
+  if (input.continuationPhase) {
+    recordLlmJobMetric(options, {
+      name: "llm_job.phase_advanced",
+      context: {
+        worker: rescheduled.worker,
+        jobType: rescheduled.jobType,
+        phase: rescheduled.phase,
+        status: rescheduled.status,
+        traceId: input.traceId,
+      },
+      values: {
+        attempt: rescheduled.attempt,
+        sweepAttempts: rescheduled.sweepAttempts,
+      },
+    });
+  }
   await runMirrorHook(options, "onRescheduled", rescheduled);
   recordLlmJobMetric(options, {
     name: "llm_job.requeued",

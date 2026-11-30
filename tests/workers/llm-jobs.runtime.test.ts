@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import {
-  advanceLlmJobPhase,
   cancelLlmJob,
   claimLlmJob,
   completeLlmJob,
@@ -425,7 +424,7 @@ describe("shared llm job runtime contract", () => {
     });
   });
 
-  it("advances the phase for the current processing attempt only", async () => {
+  it("queues a new phase and dispatch generation under one attempt fence", async () => {
     const patientId = randomUUID();
     const jobId = randomUUID();
 
@@ -435,24 +434,32 @@ describe("shared llm job runtime contract", () => {
     const claimed = await claimJob(jobId);
     expect(claimed).not.toBeNull();
 
-    const staleAdvance = await advanceLlmJobPhase(context.db, {
+    const staleAdvance = await rescheduleLlmJob(context.db, {
       jobId,
       attempt: (claimed?.job.attempt ?? 0) + 1,
       traceId: claimed?.job.traceId ?? randomUUID(),
-      phase: "stale_phase",
+      availableAt: new Date(),
+      continuationPhase: "stale_phase",
     });
-    const advanced = await advanceLlmJobPhase(context.db, {
+    const advanced = await rescheduleLlmJob(context.db, {
       jobId,
       attempt: claimed?.job.attempt ?? 0,
       traceId: claimed?.job.traceId ?? randomUUID(),
-      phase: "gemini_extraction",
+      availableAt: new Date(),
+      continuationPhase: "gemini_extraction",
     });
     const job = await readJob(jobId);
 
     expect(staleAdvance).toBe(false);
     expect(advanced).toBe(true);
-    expect(job?.status).toBe("processing");
-    expect(job?.phase).toBe("gemini_extraction");
+    expect(job).toMatchObject({
+      status: "queued",
+      phase: "gemini_extraction",
+      dispatchGeneration: (claimed?.job.dispatchGeneration ?? 0) + 1,
+      queueEnqueuedAt: null,
+      dispatchPendingAt: expect.any(Date),
+      traceId: null,
+    });
   });
 
   it("skips stale completion after the job is reclaimed", async () => {

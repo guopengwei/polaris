@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
   dispatchLlmJob,
-  prepareLlmJobDispatch,
   recoverPendingLlmJobDispatches,
 } from "@workers/shared/llm-jobs/dispatch";
 import {
@@ -169,14 +168,9 @@ describe("durable LLM job dispatch", () => {
       traceId: "first-generation-trace",
       availableAt: new Date(createdAt.getTime() + 2_000),
       nowMs: createdAt.getTime() + 2_000,
+      continuationPhase: "next_phase",
       error: "retryable_failure",
     });
-    await prepareLlmJobDispatch(
-      context.db,
-      { jobId, worker: "ai" },
-      { nowMs: createdAt.getTime() + 2_000 },
-    );
-
     const staleClaim = await claimLlmJob(context.db, {
       jobId,
       worker: "ai",

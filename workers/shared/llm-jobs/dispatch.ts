@@ -69,33 +69,6 @@ async function readDispatchJob(
   return job;
 }
 
-export async function prepareLlmJobDispatch(
-  db: DrizzleD1Database<typeof schema>,
-  input: { readonly jobId: string; readonly worker: LlmJobWorker },
-  options: Pick<DispatchOptions, "nowMs"> = {},
-): Promise<LlmJobRow | null> {
-  const now = new Date(options.nowMs ?? Date.now());
-  const [prepared] = await db
-    .update(llmJobs)
-    .set({
-      dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
-      dispatchAttempts: 0,
-      dispatchPendingAt: now,
-      queueEnqueuedAt: null,
-      lastDispatchError: null,
-      updatedAt: now,
-    })
-    .where(
-      and(
-        eq(llmJobs.id, input.jobId),
-        eq(llmJobs.worker, input.worker),
-        eq(llmJobs.status, "queued"),
-      ),
-    )
-    .returning();
-  return prepared ?? null;
-}
-
 export async function dispatchLlmJob(
   db: DrizzleD1Database<typeof schema>,
   queue: Queue,
