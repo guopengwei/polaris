@@ -9,16 +9,13 @@ import { AuthLayout } from "~/components/auth-layout";
 import { InputField, LoadingButton } from "~/components/forms";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
-import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { getRuntimeDictionary } from "~/lib/i18n/runtime.client";
 import type { Route } from "./+types/resend-verification";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title = getMetaDictionary(matches).auth.resendVerification.title;
-  return [{ title: `${title} - ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.auth?.resendVerification?.title, " - ");
 
 function createResendVerificationSchema(invalidEmailMessage: string) {
   return z.object({

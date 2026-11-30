@@ -9,9 +9,8 @@ import {
   useColorScheme,
   useSetColorScheme,
 } from "~/lib/color-scheme/components";
-import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { useSetTextSize, useTextSize } from "~/lib/text-size/components";
 import type { Route } from "./+types/appearance";
 
@@ -40,11 +39,11 @@ const THEME_PREVIEWS: Record<
   },
 };
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title =
-    getMetaDictionary(matches).dashboard.settings.pages.appearance.title;
-  return [{ title: `${title} - ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(
+    getMetaDictionary(matches)?.dashboard?.settings?.pages?.appearance?.title,
+    " - ",
+  );
 
 export default function AppearanceRoute() {
   const setColorScheme = useSetColorScheme();

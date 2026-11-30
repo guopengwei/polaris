@@ -44,7 +44,7 @@ import { handleRovingFocusKey } from "~/lib/accessibility/roving-focus";
 import { useTranslations } from "~/lib/i18n/context";
 import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { cn } from "~/lib/utils";
 
@@ -160,9 +160,8 @@ type ActionResponse = ConsentActionResponse | ExportActionResponse;
 const LAYOUT_ROUTE_ID = "routes/dashboard/layout";
 const RND_CONTRIBUTION_ROUTE = "/dashboard/research-contribution" as const;
 
-export const meta: MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.marketplace.pageTitle },
-];
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.marketplace?.pageTitle);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => [

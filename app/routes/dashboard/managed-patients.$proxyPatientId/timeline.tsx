@@ -1,15 +1,14 @@
 import { data, href } from "react-router";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { getPatientTimeline } from "~/lib/services/patient-dashboard.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/timeline";
 
-export const meta: Route.MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.timeline.pageTitle },
-];
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.timeline?.pageTitle);
 
 export const handle = {
   breadcrumb: (

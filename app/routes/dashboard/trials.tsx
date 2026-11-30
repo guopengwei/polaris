@@ -55,7 +55,7 @@ import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useTrialAssessmentJob } from "~/lib/hooks/use-trial-assessment-job";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import type { TrialMatch } from "~/lib/services/clinical-trials.server";
@@ -75,9 +75,8 @@ import { resolveTrialResultsExecution } from "~/lib/trial-results/execution";
 import { buildLegacyTrialResultsPresentation } from "~/lib/trial-results/presentation";
 
 const TRIALS_ROUTE = "/dashboard/trials" as const;
-export const meta: MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.trials.pageTitle },
-];
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.trials?.pageTitle);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => [

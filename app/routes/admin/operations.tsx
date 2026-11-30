@@ -5,7 +5,7 @@ import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { getAdminOperationsHealth } from "~/lib/services/admin-operations-health.server";
 import { resolveClinicalReview } from "~/lib/services/case-refresh.server";
 import { startCaseRefreshHistoryBackfill } from "~/lib/services/case-refresh-backfill.server";
@@ -22,9 +22,8 @@ import { formatDateTime } from "~/lib/utils";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/operations";
 
-export const meta: Route.MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).admin.nav.operations },
-];
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.admin?.nav?.operations);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

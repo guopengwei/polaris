@@ -24,7 +24,7 @@ import {
 } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { PatientActions } from "~/lib/patient-actions";
 import {
@@ -67,15 +67,17 @@ type PatientWorkspaceContext = LoaderData;
 
 export const meta: Route.MetaFunction = ({ data, matches, location }) => {
   const dictionary = getMetaDictionary(matches);
-  const t = dictionary.supportWorkspace.layout;
+  const heading = dictionary?.supportWorkspace?.layout?.metaTitle;
+  if (!dictionary || typeof heading !== "string") return pageTitle();
   const tab = resolvePatientWorkspaceTab(location.pathname);
   const destination = getPatientWorkspaceTabLabel(dictionary, tab);
+  if (typeof destination !== "string") return pageTitle();
   const suffix = data?.patient?.name
     ? ` – ${data.patient.name}`
     : data?.patient?.id
       ? ` – ${data.patient.id}`
       : "";
-  return [{ title: `${destination} · ${t.metaTitle}${suffix}` }];
+  return [{ title: `${destination} · ${heading}${suffix}` }];
 };
 
 export const handle = {

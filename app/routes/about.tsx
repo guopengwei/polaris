@@ -6,12 +6,16 @@ import { Button } from "~/components/ui/button";
 import { ScrollReveal, StaggerGrid } from "~/components/ui/reveal";
 import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import type { Route } from "./+types/about";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
-  const dictionary = getMetaDictionary(matches);
-  const { meta: pageMeta } = dictionary.staticPages.about;
+  const pageMeta = getMetaDictionary(matches)?.staticPages?.about?.meta;
+  if (
+    typeof pageMeta?.title !== "string" ||
+    typeof pageMeta.description !== "string"
+  )
+    return pageTitle();
   const title = pageMeta.title.replace("{app}", AppInfo.name);
   const description = pageMeta.description;
   const url = "https://polaris.dpath.ai/about";

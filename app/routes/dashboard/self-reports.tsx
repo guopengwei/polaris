@@ -68,7 +68,7 @@ import {
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   capitalize,
@@ -145,9 +145,8 @@ function formatLocalDateInputValue(date: Date): string {
   return new Date(date.getTime() - offsetMs).toISOString().slice(0, 10);
 }
 
-export const meta: Route.MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.selfReports.breadcrumb },
-];
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.selfReports?.breadcrumb);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

@@ -41,7 +41,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import {
   getPatientTrialDetail,
   getPublishedPatientTrialMatchById,
@@ -62,10 +62,12 @@ type TrialDetail = Exclude<
 
 export const meta: Route.MetaFunction = ({ data: loaderData, matches }) => {
   const trial = loaderData as TrialDetail | undefined;
-  const dictionary = getMetaDictionary(matches).dashboard.trials;
+  const dictionary = getMetaDictionary(matches)?.dashboard?.trials;
   const title =
     trial?.title ??
-    (trial?.nctId ? `NCT ${trial.nctId}` : dictionary.detailModal.title);
+    (trial?.nctId ? `NCT ${trial.nctId}` : dictionary?.detailModal?.title);
+  if (typeof title !== "string") return pageTitle();
+  if (typeof dictionary?.breadcrumb !== "string") return pageTitle(title);
   return [{ title: `${title} · ${dictionary.breadcrumb}` }];
 };
 

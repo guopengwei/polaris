@@ -26,7 +26,7 @@ import { db } from "~/lib/database/db.server";
 import { messages as messageRows, messageThreads } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { patientRoutes, supportRoutes, withQuery } from "~/lib/routes";
 import type {
@@ -59,9 +59,8 @@ export type MessagesLoaderData = {
 
 const MESSAGES_ROUTE = "/dashboard/messages" as const;
 
-export const meta: MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.messages.breadcrumb },
-];
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.messages?.breadcrumb);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string, loaderData?: MessagesLoaderData) => {

@@ -70,7 +70,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
 import {
   selectClinicalBiomarkerTrendReadings,
@@ -121,8 +121,8 @@ type DashboardLayoutLoaderData = {
 
 export const meta: Route.MetaFunction = ({ data, matches }) => {
   const fallbackTitle =
-    getMetaDictionary(matches).dashboard.biomarkers.metaTitle;
-  return [{ title: data?.metaTitle ?? fallbackTitle }];
+    getMetaDictionary(matches)?.dashboard?.biomarkers?.metaTitle;
+  return pageTitle(data?.metaTitle ?? fallbackTitle);
 };
 
 export const handle = {

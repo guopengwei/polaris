@@ -1,12 +1,11 @@
 import { parseWithZod } from "@conform-to/zod/v3";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { data } from "react-router";
-import { AppInfo } from "~/lib/config";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { type SelectTodo, todo } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { createTodoSchema } from "~/lib/validations/todo";
@@ -17,10 +16,8 @@ type DashboardTodo = SelectTodo & { patientName?: string };
 
 type PatientOption = { id: string; name: string };
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title = getMetaDictionary(matches).todos.title;
-  return [{ title: `${title} · ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.todos?.title, " · ");
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { user } = await requireUser(request);

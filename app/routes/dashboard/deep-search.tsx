@@ -75,7 +75,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
@@ -162,9 +162,8 @@ type ActionResult =
       freeTrialRemaining: number;
     };
 
-export const meta: MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.deepSearch.pageTitle },
-];
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.deepSearch?.pageTitle);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => [

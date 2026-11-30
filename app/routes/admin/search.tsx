@@ -5,14 +5,13 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { searchAdminDirectory } from "~/lib/services/admin-cross-search.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/search";
 
-export const meta: Route.MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).common.actions.search },
-];
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.common?.actions?.search);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

@@ -52,7 +52,7 @@ import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once"
 import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import {
   type GuidelinesActionData,
   type GuidelinesRouteLoaderContext,
@@ -67,9 +67,8 @@ const GuidelineAnalysisCard = lazy(() =>
   ),
 );
 
-export const meta: MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.guidelines.pageTitle },
-];
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.guidelines?.pageTitle);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => [

@@ -25,15 +25,19 @@ import {
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatCountTranslation, formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import type { Route } from "./+types/pricing";
 
 type RootEnvData = { ENV?: { CREDIT_PRICE_CENTS?: number } };
 type IconComponent = React.ComponentType<{ className?: string }>;
 
 export const meta: Route.MetaFunction = ({ matches }) => {
-  const dictionary = getMetaDictionary(matches);
-  const { meta: pageMeta } = dictionary.staticPages.pricing;
+  const pageMeta = getMetaDictionary(matches)?.staticPages?.pricing?.meta;
+  if (
+    typeof pageMeta?.title !== "string" ||
+    typeof pageMeta.description !== "string"
+  )
+    return pageTitle();
   const title = pageMeta.title.replace("{app}", AppInfo.name);
   const description = pageMeta.description;
   const url = "https://polaris.dpath.ai/pricing";

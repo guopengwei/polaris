@@ -33,7 +33,7 @@ import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { supportRoutes, withQuery } from "~/lib/routes";
 import {
@@ -52,9 +52,8 @@ type QueuePreferences = {
   sort: QueueSortOption;
 };
 
-export const meta: MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).supportWorkspace.queue.metaTitle },
-];
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.supportWorkspace?.queue?.metaTitle);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

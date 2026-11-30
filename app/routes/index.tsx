@@ -20,7 +20,7 @@ import { PublicShell } from "~/components/public-shell";
 import { Button } from "~/components/ui/button";
 import { AppInfo } from "~/lib/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 import { serializeJsonForScript } from "~/lib/security/script";
 import { cn } from "~/lib/utils";
@@ -106,10 +106,18 @@ const SOCIAL_IMAGE_ALT =
   "Two adults reviewing notes during a care planning conversation.";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
-  const metaT = getMetaDictionary(matches).landing.meta;
+  const metaT = getMetaDictionary(matches)?.landing?.meta;
+  if (
+    typeof metaT?.titleTemplate !== "string" ||
+    typeof metaT.description !== "string"
+  )
+    return pageTitle();
   const title = metaT.titleTemplate.replace("{app}", AppInfo.name);
   const description = metaT.description.replace("{app}", AppInfo.name);
-  const keywords = metaT.keywords?.replace("{app}", AppInfo.name) ?? "";
+  const keywords =
+    typeof metaT.keywords === "string"
+      ? metaT.keywords.replace("{app}", AppInfo.name)
+      : "";
   const url = "https://polaris.dpath.ai"; // Should ideally come from config or request
   const ogImage = url + SOCIAL_IMAGE_PATH;
 

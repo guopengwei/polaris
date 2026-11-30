@@ -29,7 +29,7 @@ import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { patientRoutes } from "~/lib/routes";
 import {
@@ -75,8 +75,8 @@ type LoaderData = {
 const CAREGIVERS_ROUTE = patientRoutes.caregivers();
 export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
   const fallbackTitle =
-    getMetaDictionary(matches).dashboard.caregivers.metaTitle;
-  return [{ title: data?.metaTitle ?? fallbackTitle }];
+    getMetaDictionary(matches)?.dashboard?.caregivers?.metaTitle;
+  return pageTitle(data?.metaTitle ?? fallbackTitle);
 };
 
 export const handle = {

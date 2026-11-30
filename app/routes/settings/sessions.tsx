@@ -9,16 +9,15 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { authClient } from "~/lib/auth/auth.client";
 import { serverAuth } from "~/lib/auth/auth.server";
-import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import type { Route } from "./+types/sessions";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title =
-    getMetaDictionary(matches).dashboard.settings.pages.sessions.title;
-  return [{ title: `${title} - ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(
+    getMetaDictionary(matches)?.dashboard?.settings?.pages?.sessions?.title,
+    " - ",
+  );
 
 export async function loader({ request }: Route.LoaderArgs) {
   const listSessions = serverAuth.api.listSessions({

@@ -5,12 +5,10 @@ import { Container } from "~/components/layout/container";
 import { Button } from "~/components/ui/button";
 import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 
-export const meta: MetaFunction = ({ matches }) => {
-  const t = getMetaDictionary(matches).auth.betterError;
-  return [{ title: t.metaTitle }];
-};
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.auth?.betterError?.metaTitle);
 
 export default function BetterError() {
   const t = useTranslations().auth.betterError;

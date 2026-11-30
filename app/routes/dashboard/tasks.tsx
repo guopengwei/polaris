@@ -22,7 +22,6 @@ import {
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
 } from "~/components/ui/responsive-dialog";
-import { AppInfo } from "~/lib/config";
 import { db } from "~/lib/database/db.server";
 import {
   careTeamMembers,
@@ -36,7 +35,7 @@ import { env as appEnv } from "~/lib/env.server";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   managedPatientRoutes,
@@ -74,10 +73,8 @@ function endOfCurrentWeek(date: Date) {
   return weekEnd;
 }
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title = getMetaDictionary(matches).todos.title;
-  return [{ title: `${title} · ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.todos?.title, " · ");
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

@@ -31,7 +31,7 @@ import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import {
   getCreditBalance,
   getTransactionHistory,
@@ -39,11 +39,10 @@ import {
 } from "~/lib/services/credits.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
-export const meta: MetaFunction = ({ matches }) => {
-  const title =
-    getMetaDictionary(matches).dashboard.settings.pages.credits.title;
-  return [{ title }];
-};
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(
+    getMetaDictionary(matches)?.dashboard?.settings?.pages?.credits?.title,
+  );
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);

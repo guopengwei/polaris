@@ -6,18 +6,15 @@ import { data, Form, Link, useActionData } from "react-router";
 import { AuthLayout } from "~/components/auth-layout";
 import { InputField, LoadingButton } from "~/components/forms";
 import { useIsPending } from "~/hooks/use-is-pending";
-import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { createForgetPasswordSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/forget-password";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title = getMetaDictionary(matches).auth.forgotPassword.title;
-  return [{ title: `${title} - ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.auth?.forgotPassword?.title, " - ");
 
 export async function action({ request }: Route.ActionArgs) {
   const { language } = await resolveRequestLanguage(request);

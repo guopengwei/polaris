@@ -95,6 +95,7 @@ type DocumentJobsPollPayload = {
 };
 
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { AppInfo } from "~/lib/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
@@ -104,7 +105,12 @@ import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 
 export const meta: Route.MetaFunction = ({ data: loaderData, matches }) => {
   const detail = loaderData as DocumentDetail | undefined;
-  const metaT = getMetaDictionary(matches).dashboard.documents.detail;
+  const metaT = getMetaDictionary(matches)?.dashboard?.documents?.detail;
+  if (
+    typeof metaT?.metaTitle !== "string" ||
+    typeof metaT.metaTitleDocument !== "string"
+  )
+    return [{ title: detail?.document?.title ?? AppInfo.name }];
   const title = detail?.document?.title ?? metaT.metaTitle;
   return [{ title: `${title} · ${metaT.metaTitleDocument}` }];
 };

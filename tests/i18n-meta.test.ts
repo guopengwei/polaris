@@ -4,10 +4,10 @@ import { es } from "~/lib/i18n/locales/es";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 
 describe("getMetaDictionary", () => {
-  it("falls back to an empty dictionary when the root dictionary is missing", () => {
+  it("returns null when the root dictionary is missing", () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const fallback = getMetaDictionary([]);
-    expect(fallback).toEqual({});
+    expect(fallback).toBeNull();
     warnSpy.mockRestore();
   });
 
@@ -24,7 +24,7 @@ describe("getMetaDictionary", () => {
     ).toBe(es);
   });
 
-  it("falls back to an empty dictionary when the root dictionary is invalid", () => {
+  it("returns null when the root dictionary is invalid", () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(
       getMetaDictionary([
@@ -35,7 +35,7 @@ describe("getMetaDictionary", () => {
           },
         },
       ]),
-    ).toEqual({});
+    ).toBeNull();
     warnSpy.mockRestore();
   });
 });

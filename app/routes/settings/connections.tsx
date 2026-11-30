@@ -3,17 +3,17 @@ import { data } from "react-router";
 import { ConnectionItem } from "~/components/settings/connection-item";
 import { SettingsLayout } from "~/components/settings/settings-layout";
 import { serverAuth } from "~/lib/auth/auth.server";
-import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
+import { SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { formatDate } from "~/lib/utils";
 import type { Route } from "./+types/connections";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title =
-    getMetaDictionary(matches).dashboard.settings.pages.connections.title;
-  return [{ title: `${title} - ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(
+    getMetaDictionary(matches)?.dashboard?.settings?.pages?.connections?.title,
+    " - ",
+  );
 
 export async function loader({ request }: Route.LoaderArgs) {
   const accounts = await serverAuth.api.listUserAccounts({

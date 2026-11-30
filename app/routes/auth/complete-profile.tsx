@@ -34,7 +34,7 @@ import { user } from "~/lib/database/schema";
 import { isLanguageCode, KNOWN_LANGUAGES } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
@@ -70,10 +70,8 @@ type LoaderData = {
   preferredLanguage: LanguageCode | null;
 };
 
-export const meta: MetaFunction = ({ matches }) => {
-  const metaTitle = getMetaDictionary(matches).auth.completeProfile.button;
-  return [{ title: metaTitle }];
-};
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.auth?.completeProfile?.button);
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const session = await serverAuth.api.getSession({ headers: request.headers });

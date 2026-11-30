@@ -1,4 +1,4 @@
-import type { TranslationDictionary } from "~/lib/i18n/types";
+import type { TranslationDictionaryOverride } from "~/lib/i18n/types";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 
 export const PATIENT_WORKSPACE_TAB_SEGMENTS: Record<
@@ -40,14 +40,14 @@ export function resolvePatientWorkspaceTab(pathname: string) {
 }
 
 export function getPatientWorkspaceTabLabel(
-  dictionary: TranslationDictionary,
+  dictionary: TranslationDictionaryOverride,
   tab: PatientWorkspaceTab,
 ) {
   if (tab === "reports") {
-    return dictionary.supportWorkspace.layout.categories.clinical;
+    return dictionary.supportWorkspace?.layout?.categories?.clinical;
   }
   if (tab === "professional-tools") {
-    return dictionary.dashboard.caregiver.professionalTools.title;
+    return dictionary.dashboard?.caregiver?.professionalTools?.title;
   }
-  return dictionary.supportWorkspace.layout.tabs[tab];
+  return dictionary.supportWorkspace?.layout?.tabs?.[tab];
 }

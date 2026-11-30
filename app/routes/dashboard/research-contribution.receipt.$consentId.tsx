@@ -8,7 +8,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -26,8 +26,11 @@ type LoaderData = {
 
 export const meta: MetaFunction = ({ matches }) => {
   const dictionary = getMetaDictionary(matches);
-  const title = dictionary.dashboard.marketplace.pageTitle;
-  const receiptTitle = dictionary.dashboard.marketplace.consent.receipt.title;
+  const title = dictionary?.dashboard?.marketplace?.pageTitle;
+  const receiptTitle =
+    dictionary?.dashboard?.marketplace?.consent?.receipt?.title;
+  if (typeof title !== "string" || typeof receiptTitle !== "string")
+    return pageTitle();
   return [{ title: `${title} – ${receiptTitle}` }];
 };
 

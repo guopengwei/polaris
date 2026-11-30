@@ -6,7 +6,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { supportRoutes } from "~/lib/routes";
 import { getCaregiverPatients } from "~/lib/services/caregiver-access.server";
 import { resolvePatientWorkspaceAccessForActor } from "~/lib/services/patient-workspace-access.server";
@@ -18,12 +18,10 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/support.reports";
 
-export const meta: MetaFunction = ({ matches }) => [
-  {
-    title:
-      getMetaDictionary(matches).supportWorkspace.layout.categories.clinical,
-  },
-];
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(
+    getMetaDictionary(matches)?.supportWorkspace?.layout?.categories?.clinical,
+  );
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

@@ -11,7 +11,7 @@ import { db } from "~/lib/database/db.server";
 import { creditBalances, user as users } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   AUDIT_ACTIONS,
@@ -24,10 +24,8 @@ import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { AdminUserCreditsActionResponse } from "~/types/admin-users";
 import type { Route } from "./+types/index";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const t = getMetaDictionary(matches);
-  return [{ title: t.admin.nav.users }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.admin?.nav?.users);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

@@ -76,7 +76,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
@@ -173,9 +173,10 @@ type ActionResult =
     }
   | { success: false; error: string };
 
-export const meta: MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.molecularTumorBoard.pageTitle },
-];
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(
+    getMetaDictionary(matches)?.dashboard?.molecularTumorBoard?.pageTitle,
+  );
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => [

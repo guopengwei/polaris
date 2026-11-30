@@ -72,7 +72,7 @@ import {
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import { getAdminMarketplaceDashboard } from "~/lib/services/admin-rnd-contribution.server";
@@ -80,8 +80,8 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/dashboard";
 
 export const meta: Route.MetaFunction = ({ data, matches }) => {
-  const fallbackTitle = getMetaDictionary(matches).admin.dashboard.metaTitle;
-  return [{ title: data?.metaTitle ?? fallbackTitle }];
+  const fallbackTitle = getMetaDictionary(matches)?.admin?.dashboard?.metaTitle;
+  return pageTitle(data?.metaTitle ?? fallbackTitle);
 };
 
 export const handle = {

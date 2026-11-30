@@ -37,7 +37,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { getClinicalChronologyPriority } from "~/lib/services/patient-dashboard/chronology";
 import {
   formatPatientDateDisplayText,
@@ -59,9 +59,8 @@ function useTimelineTranslations() {
   return translations;
 }
 
-export const meta: Route.MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.timeline.pageTitle },
-];
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.timeline?.pageTitle);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

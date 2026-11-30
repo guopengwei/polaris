@@ -19,11 +19,10 @@ import {
   isOnboardingIntent,
   serializeOnboardingIntent,
 } from "~/lib/auth/onboarding-intent.server";
-import { AppInfo } from "~/lib/config";
 import { KNOWN_LANGUAGES } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
 import { createSignUpSchema } from "~/lib/validations/auth";
@@ -37,10 +36,8 @@ const SIGN_UP_IMAGE_SRC_SET = [
   `${SIGN_UP_IMAGE_PATH} 1280w`,
 ].join(", ");
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title = getMetaDictionary(matches).auth.pageTitles.signUp;
-  return [{ title: `${title} - ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.auth?.pageTitles?.signUp, " - ");
 
 export async function loader({ request }: Route.LoaderArgs) {
   const intent = new URL(request.url).searchParams.get("intent");

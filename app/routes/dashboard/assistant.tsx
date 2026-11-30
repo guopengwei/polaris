@@ -74,7 +74,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import {
   type AssistantPromptSuggestion,
   type AssistantSnapshotSignals,
@@ -161,8 +161,8 @@ function getAssistantSessionPath(
 
 export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
   const fallbackTitle =
-    getMetaDictionary(matches).dashboard.assistant.metaTitle;
-  return [{ title: data?.metaTitle ?? fallbackTitle }];
+    getMetaDictionary(matches)?.dashboard?.assistant?.metaTitle;
+  return pageTitle(data?.metaTitle ?? fallbackTitle);
 };
 
 export const handle = {

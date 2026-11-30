@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { supportPatientRoutes, supportRoutes, withQuery } from "~/lib/routes";
 
@@ -46,9 +46,8 @@ type LoaderData = {
 
 const PATIENTS_ROUTE = supportRoutes.patients();
 
-export const meta: MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.patients.pageTitle },
-];
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.patients?.pageTitle);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

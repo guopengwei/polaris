@@ -8,7 +8,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { db } from "~/lib/database/db.server";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -28,8 +28,8 @@ type LoaderData = {
 
 export const meta: MetaFunction = ({ matches }) => {
   const dictionary = getMetaDictionary(matches);
-  const title = dictionary.dashboard.marketplace.consent.receipt.title;
-  return [{ title }];
+  const title = dictionary?.dashboard?.marketplace?.consent?.receipt?.title;
+  return pageTitle(title);
 };
 
 export const handle = {

@@ -1,9 +1,8 @@
 import { PageHeader } from "~/components/layout/page-header";
 import { ReportIndex } from "~/components/reports/report-index";
-import { AppInfo } from "~/lib/config";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { patientRoutes } from "~/lib/routes";
 import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import {
@@ -14,11 +13,11 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/reports";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title =
-    getMetaDictionary(matches).supportWorkspace.layout.categories.clinical;
-  return [{ title: `${title} · ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(
+    getMetaDictionary(matches)?.supportWorkspace?.layout?.categories?.clinical,
+    " · ",
+  );
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

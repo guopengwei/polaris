@@ -52,7 +52,7 @@ import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveDashboardAttention } from "~/lib/patient-dashboard/attention";
 import {
   formatBiomarkerDate,
@@ -69,10 +69,8 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/index";
 import type { Route as DashboardLayoutRoute } from "./+types/layout";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title = getMetaDictionary(matches).dashboard.overview.title;
-  return [{ title }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.overview?.title);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

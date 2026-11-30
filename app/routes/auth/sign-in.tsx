@@ -28,20 +28,18 @@ import {
   DEFAULT_SIGN_IN_REDIRECT,
   sanitizeRedirectPath,
 } from "~/lib/auth/redirects";
-import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
+import { SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
 import { env as appEnv } from "~/lib/env.server";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { createSignInSchema } from "~/lib/validations/auth";
 import type { loader as rootLoader } from "~/root";
 import type { Route } from "./+types/sign-in";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title = getMetaDictionary(matches).auth.pageTitles.signIn;
-  return [{ title: `${title} - ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.auth?.pageTitles?.signIn, " - ");
 
 export async function action({ request }: Route.ActionArgs) {
   const { language } = await resolveRequestLanguage(request);

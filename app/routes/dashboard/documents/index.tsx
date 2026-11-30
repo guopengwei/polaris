@@ -8,13 +8,12 @@ import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/index";
 
-export const meta: Route.MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.documents.breadcrumb },
-];
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.documents?.breadcrumb);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

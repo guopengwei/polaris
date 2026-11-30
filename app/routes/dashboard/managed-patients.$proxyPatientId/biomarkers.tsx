@@ -4,7 +4,7 @@ import { data, href } from "react-router";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import {
   createBiomarkerReading,
   getPatientLabResults,
@@ -24,8 +24,8 @@ type BiomarkerActionResponse = {
 
 export const meta: Route.MetaFunction = ({ data, matches }) => {
   const fallbackTitle =
-    getMetaDictionary(matches).dashboard.biomarkers.metaTitle;
-  return [{ title: data?.metaTitle ?? fallbackTitle }];
+    getMetaDictionary(matches)?.dashboard?.biomarkers?.metaTitle;
+  return pageTitle(data?.metaTitle ?? fallbackTitle);
 };
 
 export const handle = {

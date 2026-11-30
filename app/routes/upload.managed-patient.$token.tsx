@@ -15,7 +15,7 @@ import { Checkbox } from "~/components/ui/checkbox";
 import { DEFAULT_LANGUAGE, getLanguageMetadata } from "~/lib/i18n/config";
 import { I18nProvider } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveAcceptLanguageHeader } from "~/lib/i18n/server";
 import { resolveManagedPatientUploadLinkToken } from "~/lib/services/managed-patient-upload-link.server";
 import type { Route } from "./+types/upload.managed-patient.$token";
@@ -59,10 +59,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 }
 
 export function meta({ data: loaderData, matches }: Route.MetaArgs) {
-  const fallbackTitle = getMetaDictionary(matches).publicUpload.metaTitle;
-  return [
-    { title: loaderData?.dictionary.publicUpload.metaTitle ?? fallbackTitle },
-  ];
+  const fallbackTitle = getMetaDictionary(matches)?.publicUpload?.metaTitle;
+  return pageTitle(
+    loaderData?.dictionary?.publicUpload?.metaTitle ?? fallbackTitle,
+  );
 }
 
 export default function ManagedPatientUploadRoute({

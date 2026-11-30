@@ -58,7 +58,7 @@ import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   type AdminCaregiverConnection,
@@ -83,8 +83,8 @@ type LoaderData = {
 
 export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
   const caregiver = data?.caregiver;
-  const dictionary = getMetaDictionary(matches);
-  const caregiversLabel = dictionary.admin.nav.caregivers;
+  const caregiversLabel = getMetaDictionary(matches)?.admin?.nav?.caregivers;
+  if (typeof caregiversLabel !== "string") return pageTitle();
   if (!caregiver) {
     return [{ title: caregiversLabel }];
   }

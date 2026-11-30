@@ -9,7 +9,7 @@ import { Card, CardContent } from "~/components/ui/card";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatCountTranslation } from "~/lib/i18n/format";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   type AdminPatientSummary,
@@ -24,10 +24,8 @@ import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 import type { Route } from "./+types/patients";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const t = getMetaDictionary(matches);
-  return [{ title: t.admin.nav.patients }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.admin?.nav?.patients);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

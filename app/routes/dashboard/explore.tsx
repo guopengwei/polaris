@@ -62,7 +62,7 @@ import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
 import type { AnalysisStatus } from "~/lib/services/explore-status";
 import {
@@ -207,9 +207,8 @@ type ExploreActionData =
       failedTools?: RunAllToolId[];
     };
 
-export const meta: MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.explore.breadcrumb },
-];
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.explore?.breadcrumb);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

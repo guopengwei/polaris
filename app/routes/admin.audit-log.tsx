@@ -41,7 +41,7 @@ import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   type AdminAuditResult,
@@ -72,10 +72,8 @@ type LoaderData = {
   resourceTypes: string[];
 };
 
-export const meta: MetaFunction = ({ matches }) => {
-  const t = getMetaDictionary(matches).admin.auditLog;
-  return [{ title: t.metaTitle }];
-};
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.admin?.auditLog?.metaTitle);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

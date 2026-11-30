@@ -15,7 +15,7 @@ import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once"
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatCountTranslation } from "~/lib/i18n/format";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   createAdminCaregiver,
@@ -33,10 +33,8 @@ type LoaderData = {
   caregivers: Awaited<ReturnType<typeof listAdminCaregivers>>;
 };
 
-export const meta: MetaFunction = ({ matches }) => {
-  const t = getMetaDictionary(matches);
-  return [{ title: t.admin.nav.caregivers }];
-};
+export const meta: MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.admin?.nav?.caregivers);
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({

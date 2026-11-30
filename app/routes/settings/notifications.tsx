@@ -35,7 +35,7 @@ import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   getNotificationPreferencesForUser,
@@ -56,11 +56,11 @@ import { formatDateTime as formatDateTimeValue } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/notifications";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title =
-    getMetaDictionary(matches).dashboard.settings.pages.notifications.title;
-  return [{ title }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(
+    getMetaDictionary(matches)?.dashboard?.settings?.pages?.notifications
+      ?.title,
+  );
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);

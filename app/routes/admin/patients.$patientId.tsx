@@ -53,7 +53,7 @@ import { db } from "~/lib/database/db.server";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import {
@@ -92,8 +92,8 @@ type ClinicalSummaryRegenerateResponse =
 
 export const meta: Route.MetaFunction = ({ data, matches }) => {
   const patient = data?.patient;
-  const dictionary = getMetaDictionary(matches);
-  const patientsLabel = dictionary.admin.nav.patients;
+  const patientsLabel = getMetaDictionary(matches)?.admin?.nav?.patients;
+  if (typeof patientsLabel !== "string") return pageTitle();
   if (!patient) {
     return [{ title: patientsLabel }];
   }

@@ -3,7 +3,7 @@ import { parseWithZod } from "@conform-to/zod/v3";
 import { data, href } from "react-router";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   createSelfReportEntry,
@@ -22,9 +22,8 @@ type SelfReportActionResponse = {
   submission?: SelfReportSubmissionResult;
 };
 
-export const meta: Route.MetaFunction = ({ matches }) => [
-  { title: getMetaDictionary(matches).dashboard.selfReports.breadcrumb },
-];
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(getMetaDictionary(matches)?.dashboard?.selfReports?.breadcrumb);
 
 export const handle = {
   breadcrumb: (

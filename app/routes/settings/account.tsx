@@ -8,21 +8,20 @@ import { SettingRow } from "~/components/settings/setting-row";
 import { SettingsLayout } from "~/components/settings/settings-layout";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { deleteUserImageFromR2, serverAuth } from "~/lib/auth/auth.server";
-import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getAvatarUrl } from "~/lib/utils";
 import { createAccountSchema } from "~/lib/validations/settings";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/account";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const pageTitle =
-    getMetaDictionary(matches).dashboard.settings.pages.account.title;
-  return [{ title: `${pageTitle} - ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(
+    getMetaDictionary(matches)?.dashboard?.settings?.pages?.account?.title,
+    " - ",
+  );
 
 export async function action({ request, context }: Route.ActionArgs) {
   const { user } = await requireUser(request);

@@ -6,21 +6,20 @@ import { SettingRow } from "~/components/settings/setting-row";
 import { SettingsLayout } from "~/components/settings/settings-layout";
 import { buttonVariants } from "~/components/ui/button";
 import { serverAuth } from "~/lib/auth/auth.server";
-import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { cn } from "~/lib/utils";
 import { createChangePasswordSchema } from "~/lib/validations/auth";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/password";
 
-export const meta: Route.MetaFunction = ({ matches }) => {
-  const title =
-    getMetaDictionary(matches).dashboard.settings.pages.password.title;
-  return [{ title: `${title} - ${AppInfo.name}` }];
-};
+export const meta: Route.MetaFunction = ({ matches }) =>
+  pageTitle(
+    getMetaDictionary(matches)?.dashboard?.settings?.pages?.password?.title,
+    " - ",
+  );
 
 type ChangePasswordActionData = {
   status: "success" | "error";
