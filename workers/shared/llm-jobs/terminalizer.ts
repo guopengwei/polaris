@@ -21,6 +21,8 @@ import { sanitizeTransitionError } from "./transition-errors";
 type Database = DrizzleD1Database<typeof schema>;
 
 export type LlmJobTerminalizationOptions = {
+  /** A delivery may publish follow-up work only if it won the terminal write. */
+  readonly requireNewTransition?: boolean;
   readonly mirror?: LlmJobMirror;
   readonly mirrorErrorMode?: LlmJobMirrorErrorMode;
   readonly logger?: Pick<Console, "error" | "warn">;
@@ -222,6 +224,7 @@ export async function terminalizeLlmJob(
   let job = await readJob(db, input.jobId);
   if (!job) return false;
   if (isTerminalLlmJobState(job.status)) {
+    if (options.requireNewTransition) return false;
     if (job.status !== input.outcome.status)
       throw new Error(`llm_job_terminal_state_conflict:${job.id}`);
     return true;
@@ -302,6 +305,7 @@ export async function terminalizeLlmJob(
   }
 
   if (isTerminalLlmJobState(job.status)) {
+    if (options.requireNewTransition) return false;
     if (job.status !== desiredStatus) {
       throw new Error(`llm_job_terminal_state_conflict:${job.id}`);
     }

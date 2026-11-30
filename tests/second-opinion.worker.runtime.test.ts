@@ -6,8 +6,8 @@ import {
   type SecondOpinionRouteContext,
   upsertSecondOpinion,
 } from "@workers/second-opinion/shared";
+import * as alerts from "@workers/shared/alerts";
 import { createWorkerContext } from "@workers/shared/context";
-import * as llmRuntime from "@workers/shared/llm-jobs/runtime";
 import {
   assertLlmJobQueueMessage,
   createLlmJobQueueMessage,
@@ -550,6 +550,79 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
     });
   }
 
+  it.each([true, false])(
+    "publishes permanent failure effects only after fenced settlement (interrupt=%s)",
+    async (interrupt) => {
+      const patientId = randomUUID();
+      const jobId = randomUUID();
+      await seedPatient(patientId);
+      await seedLegacyAndCanonicalJob({
+        jobId,
+        patientId,
+        staleAt: new Date(Date.now() - 20 * 60_000),
+      });
+      context.env.LLM_JOB_RUNTIME_V2_SECOND_OPINION = "true";
+      const reportId = analysisArtifactId("second_opinion", jobId);
+      await context.db
+        .update(secondOpinionReports)
+        .set({ id: reportId })
+        .where(eq(secondOpinionReports.patientId, patientId));
+      const notify = vi.fn(async () => {
+        expect(
+          (
+            await context.db.query.llmJobs.findFirst({
+              where: eq(llmJobs.id, jobId),
+            })
+          )?.status,
+        ).toBe("failed");
+      });
+      const dispatcher = vi
+        .spyOn(alerts, "createAlertDispatcher")
+        .mockReturnValue({ notify });
+      if (interrupt)
+        context.sqlite.exec(
+          `CREATE TRIGGER fail_settlement BEFORE UPDATE OF terminal_outcome ON llm_jobs BEGIN SELECT RAISE(ABORT,'interrupted'); END;`,
+        );
+      const ack = vi.fn();
+      try {
+        const execution = createExecutionContext();
+        const consume = secondOpinionWorker.queue(
+          createMessageBatch(
+            createLlmJobQueueMessage({
+              jobId,
+              worker: "second-opinion",
+              jobType: "second-opinion",
+              phase: "default",
+              attempt: 0,
+            }),
+            { attempts: 1, ack, retry: vi.fn() },
+          ),
+          context.env,
+          execution,
+        );
+        if (interrupt) await expect(consume).rejects.toThrow();
+        else await consume;
+        const job = await context.db.query.llmJobs.findFirst({
+          where: eq(llmJobs.id, jobId),
+        });
+        expect(job?.status).toBe(interrupt ? "processing" : "failed");
+        const report = await context.db.query.secondOpinionReports.findFirst({
+          where: eq(secondOpinionReports.id, reportId),
+        });
+        expect(report?.status).toBe(interrupt ? "pending" : "failed");
+        const letter = await context.db.query.integrationDeadLetters.findFirst({
+          where: (row, { eq }) => eq(row.id, `second-opinion:${jobId}`),
+        });
+        expect(Boolean(letter)).toBe(!interrupt);
+        expect(notify).toHaveBeenCalledTimes(interrupt ? 0 : 1);
+        expect(ack).toHaveBeenCalledTimes(interrupt ? 0 : 1);
+      } finally {
+        context.sqlite.exec("DROP TRIGGER IF EXISTS fail_settlement");
+        dispatcher.mockRestore();
+      }
+    },
+  );
+
   it("retries early canonical deliveries instead of reporting an invalid payload", async () => {
     const patientId = randomUUID();
     const jobId = randomUUID();
@@ -607,9 +680,10 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
           .set({ payload: "{}" })
           .where(eq(llmJobs.id, jobId));
       }
-      const claim = vi.spyOn(llmRuntime, "claimLlmJob");
-      if (scenario === "claim_failure")
-        claim.mockRejectedValueOnce(new Error("D1 unavailable"));
+      if (scenario === "claim_failure") {
+        context.sqlite.exec(`CREATE TRIGGER fail_canonical_claim BEFORE UPDATE OF status ON llm_jobs
+          WHEN NEW.status='processing' BEGIN SELECT RAISE(ABORT, 'D1 unavailable'); END;`);
+      }
       try {
         const ack = vi.fn();
         const retry = vi.fn();
@@ -646,7 +720,7 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
           expect(retry).not.toHaveBeenCalled();
         }
       } finally {
-        claim.mockRestore();
+        context.sqlite.exec("DROP TRIGGER IF EXISTS fail_canonical_claim");
       }
     },
   );

@@ -18,3 +18,11 @@ export type LlmJobWriteGuard = {
   readonly attempt: number;
   readonly traceId: string;
 };
+
+// Family work returns its decision while its execution fence is still active.
+// Post-commit work (for example, dispatching a PDF) runs only after a winning write.
+export type LlmJobDeliveryOutcome = (
+  | { status: "completed" }
+  | { status: "failed"; code: string }
+  | { status: "retry"; code: string; delaySeconds?: number }
+) & { afterCommit?: () => Promise<void> };

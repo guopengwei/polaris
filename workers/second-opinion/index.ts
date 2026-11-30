@@ -19,13 +19,12 @@ import {
 } from "@workers/shared/language-guardrail";
 import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
 import { createSecondOpinionOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
-import {
-  claimLlmJob,
-  LlmJobEarlyDeliveryError,
-  rescheduleLlmJob,
-  terminalizeLlmJob,
-} from "@workers/shared/llm-jobs/runtime";
+import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import type {
+  LlmJobDeliveryOutcome,
+  LlmJobWriteGuard,
+} from "@workers/shared/llm-jobs/types";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import {
   createMetricsDispatcher,
@@ -420,126 +419,77 @@ async function handleQueue(
   const runtimeV2Enabled = isSecondOpinionRuntimeV2Enabled(env);
 
   for (const message of batch.messages) {
-    let payload: SecondOpinionQueueMessage | null = null;
-    let canonicalGuard: {
-      jobId: string;
-      attempt: number;
-      traceId: string;
-    } | null = null;
-
-    const canonicalParse = runtimeV2Enabled
+    const canonical = runtimeV2Enabled
       ? llmJobQueueMessageSchema.safeParse(message.body)
       : null;
-    if (canonicalParse?.success) {
-      const canonicalMessage = canonicalParse.data;
-      try {
-        if (canonicalMessage.worker !== "second-opinion") {
-          message.ack();
-          logger.warn("Skipping non-second-opinion canonical queue message", {
-            messageId: message.id,
-            worker: canonicalMessage.worker,
-            jobId: canonicalMessage.jobId,
-          });
-          continue;
-        }
-
-        const claimed = await claimLlmJob(
-          db,
-          {
-            jobId: canonicalMessage.jobId,
-            worker: "second-opinion",
-            traceId: canonicalMessage.traceId,
-            dispatchGeneration: canonicalMessage.dispatchGeneration,
-            leaseMs: SECOND_OPINION_RUNTIME_V2_LEASE_MS,
-            ownerTerminalizer: createSecondOpinionOwnerTerminalizer(db),
+    if (canonical?.success) {
+      await consumeLlmJobDelivery(
+        db,
+        message,
+        canonical.data,
+        {
+          worker: "second-opinion",
+          leaseMs: SECOND_OPINION_RUNTIME_V2_LEASE_MS,
+          retryDelaySeconds: SECOND_OPINION_RUNTIME_V2_RETRY_DELAY_SECONDS,
+          owner: createSecondOpinionOwnerTerminalizer(db),
+          execute: async (job, guard) => {
+            let payload: SecondOpinionQueueMessage;
+            try {
+              payload = hydrateSecondOpinionMessageFromCanonicalJob(job);
+            } catch {
+              logger.error("Invalid stored second-opinion job payload", {
+                failureCode: "second_opinion_payload_invalid",
+                traceId: guard.traceId,
+              });
+              return {
+                status: "failed",
+                code: "second_opinion_payload_invalid",
+              };
+            }
+            return executeOpinion(message, payload, {
+              ...guard,
+              maxAttempts: job.maxAttempts,
+            });
           },
-          {
-            metrics,
-            logger,
-            requestId: baseContext.requestId,
-            traceId: canonicalMessage.traceId,
-          },
-        );
-
-        if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
-          metrics.record("llm_job.stale_write_skipped", {
-            dims: {
-              worker: "second-opinion",
-              jobType: canonicalMessage.jobType,
-              phase: canonicalMessage.phase,
-              status: "claim_conflict",
-            },
-            values: { count: 1 },
-            traceId: canonicalMessage.traceId,
-            requestId: baseContext.requestId,
-          });
-          message.ack();
-          logger.info(
-            "Skipping stale canonical second-opinion queue message (claim did not acquire row)",
-            {
-              messageId: message.id,
-              jobId: canonicalMessage.jobId,
-            },
-          );
-          continue;
-        }
-
-        canonicalGuard = {
-          jobId: claimed.job.id,
-          attempt: claimed.job.attempt,
-          traceId: claimed.job.traceId,
-        };
-        payload = hydrateSecondOpinionMessageFromCanonicalJob(claimed.job);
-      } catch (error) {
-        if (canonicalGuard) {
-          await terminalizeLlmJob(db, {
-            ...canonicalGuard,
-            owner: createSecondOpinionOwnerTerminalizer(db),
-            outcome: {
-              status: "failed",
-              code: "second_opinion_payload_invalid",
-            },
-          });
-          logger.error("Invalid stored second-opinion job payload", {
-            failureCode: "second_opinion_payload_invalid",
-            traceId: canonicalMessage.traceId,
-          });
-          message.ack();
-        } else {
-          const early = error instanceof LlmJobEarlyDeliveryError;
-          message.retry({
-            delaySeconds: early
-              ? error.retryDelaySeconds
-              : SECOND_OPINION_RUNTIME_V2_RETRY_DELAY_SECONDS,
-          });
-          logger.warn("Retrying canonical second-opinion claim", {
-            failureCode: early ? "early_delivery" : "canonical_claim_failed",
-            traceId: canonicalMessage.traceId,
-          });
-        }
-        continue;
-      }
+        },
+        {
+          metrics,
+          logger,
+          requestId: baseContext.requestId,
+          traceId: canonical.data.traceId,
+        },
+      );
+      continue;
     }
-
-    if (!payload) {
-      try {
-        const parsed = assertSecondOpinionMessage(message.body);
-        payload = {
-          ...parsed,
-          language: normaliseSecondOpinionLanguage(parsed.language),
-        };
-      } catch (error) {
-        const failure =
-          error instanceof Error ? error : new Error(String(error));
-        logger.error("Invalid second opinion queue payload", {
-          messageId: message.id,
-          error: failure.message,
-        });
-        message.ack();
-        continue;
-      }
+    let payload: SecondOpinionQueueMessage;
+    try {
+      const parsed = assertSecondOpinionMessage(message.body);
+      payload = {
+        ...parsed,
+        language: normaliseSecondOpinionLanguage(parsed.language),
+      };
+    } catch (error) {
+      logger.error("Invalid second opinion queue payload", {
+        messageId: message.id,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      message.ack();
+      continue;
     }
+    const outcome = await executeOpinion(message, payload, null);
+    await outcome.afterCommit?.();
+    if (outcome.status === "retry") {
+      if (outcome.delaySeconds)
+        message.retry({ delaySeconds: outcome.delaySeconds });
+      else message.retry();
+    } else message.ack();
+  }
 
+  async function executeOpinion(
+    message: Message<unknown>,
+    payload: SecondOpinionQueueMessage,
+    canonicalGuard: (LlmJobWriteGuard & { maxAttempts: number }) | null,
+  ): Promise<LlmJobDeliveryOutcome> {
     const routeContext = Object.freeze({
       ...baseContext,
       request: new Request(
@@ -568,63 +518,48 @@ async function handleQueue(
         canonicalGuard?.attempt ?? message.attempts,
       );
 
-      if (canonicalGuard) {
-        const completed = await terminalizeLlmJob(
-          db,
-          {
-            jobId: canonicalGuard.jobId,
-            attempt: canonicalGuard.attempt,
-            traceId: canonicalGuard.traceId,
-            owner: createSecondOpinionOwnerTerminalizer(db),
-            outcome: { status: "completed" },
-          },
-          {
-            metrics,
-            logger: jobLogger,
-            requestId: routeContext.requestId,
+      if (canonicalGuard && completedJob.status === "failed") {
+        return {
+          status: "failed",
+          code: completedJob.lastError ?? "second_opinion_owner_failed",
+        };
+      }
+      return {
+        status: "completed",
+        afterCommit: async () => {
+          if (completedJob.resultId) {
+            await enqueueReportPdfJob({
+              queue: routeContext.bindings.queues.pdf,
+              logger: jobLogger,
+              reportType: "second-opinion",
+              reportId: completedJob.resultId,
+              patientId: completedJob.patientId,
+              language: payload.language,
+              traceId: payload.traceId,
+              metadata: {
+                sourceJobId: completedJob.id,
+              },
+            });
+          }
+
+          metrics.queueJob({
+            queue: SECOND_OPINION_QUEUE_NAME,
+            jobType: "second-opinion",
+            status: "succeeded",
+            durationMs:
+              completedJob.completedAt && completedJob.queuedAt
+                ? completedJob.completedAt.getTime() -
+                  completedJob.queuedAt.getTime()
+                : Date.now() - startedAt,
+            attempts: completedJob.attempts,
             traceId: payload.traceId,
-          },
-        );
-        if (!completed) {
-          jobLogger.warn("Skipped stale canonical completion write", {
-            jobId: canonicalGuard.jobId,
-            attempt: canonicalGuard.attempt,
+            requestId: routeContext.requestId,
           });
-        }
-      }
-
-      if (completedJob.resultId) {
-        await enqueueReportPdfJob({
-          queue: routeContext.bindings.queues.pdf,
-          logger: jobLogger,
-          reportType: "second-opinion",
-          reportId: completedJob.resultId,
-          patientId: completedJob.patientId,
-          language: payload.language,
-          traceId: payload.traceId,
-          metadata: {
-            sourceJobId: completedJob.id,
-          },
-        });
-      }
-
-      message.ack();
-      metrics.queueJob({
-        queue: SECOND_OPINION_QUEUE_NAME,
-        jobType: "second-opinion",
-        status: "succeeded",
-        durationMs:
-          completedJob.completedAt && completedJob.queuedAt
-            ? completedJob.completedAt.getTime() -
-              completedJob.queuedAt.getTime()
-            : Date.now() - startedAt,
-        attempts: completedJob.attempts,
-        traceId: payload.traceId,
-        requestId: routeContext.requestId,
-      });
-      jobLogger.info("Second opinion job completed", {
-        durationMs: Date.now() - startedAt,
-      });
+          jobLogger.info("Second opinion job completed", {
+            durationMs: Date.now() - startedAt,
+          });
+        },
+      };
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
       const job = await loadJob(routeContext, payload.jobId);
@@ -632,141 +567,105 @@ async function handleQueue(
         jobLogger.error("Second opinion job missing after failure", {
           error: failure.message,
         });
-        message.ack();
-        continue;
+        return { status: "failed", code: "second_opinion_owner_missing" };
       }
 
-      const retryPlan = determineRetryPlan(job, failure, message.attempts);
-      await markSecondOpinionJobFailure(routeContext, job, failure, retryPlan);
-
-      if (canonicalGuard) {
-        if (retryPlan.retry) {
-          const retryDelaySeconds =
-            retryPlan.delaySeconds ??
-            SECOND_OPINION_RUNTIME_V2_RETRY_DELAY_SECONDS;
-          const availableAt = new Date(Date.now() + retryDelaySeconds * 1000);
-          const rescheduled = await rescheduleLlmJob(
-            db,
-            {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-              traceId: canonicalGuard.traceId,
-              availableAt,
-              error: failure.message,
-            },
-            {
-              metrics,
-              logger: jobLogger,
-              requestId: routeContext.requestId,
-              traceId: payload.traceId,
-            },
-          );
-          if (!rescheduled) {
-            jobLogger.warn("Skipped stale canonical retry write", {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-            });
-          }
-        } else {
-          const failedCanonical = await terminalizeLlmJob(
-            db,
-            {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-              traceId: canonicalGuard.traceId,
-              owner: createSecondOpinionOwnerTerminalizer(db),
-              outcome: { status: "failed", code: failure.message },
-            },
-            {
-              metrics,
-              logger: jobLogger,
-              requestId: routeContext.requestId,
-              traceId: payload.traceId,
-            },
-          );
-          if (!failedCanonical) {
-            jobLogger.warn("Skipped stale canonical failure write", {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-            });
-          }
-        }
-      }
-
-      if (
-        !retryPlan.retry &&
-        job.guidelineId &&
-        job.contextHash &&
-        job.questionHash
-      ) {
-        await markSecondOpinionReportFailure(routeContext, {
-          executionId: job.id,
-          patientId: job.patientId,
-          guidelineId: job.guidelineId,
-          contextHash: job.contextHash,
-          questionHash: job.questionHash,
-          language: job.language,
-          versions: {
-            promptVersion: job.promptVersion,
-            schemaVersion: job.schemaVersion,
-          },
-        });
-      }
-
-      metrics.queueJob({
-        queue: SECOND_OPINION_QUEUE_NAME,
-        jobType: "second-opinion",
-        status: retryPlan.retry ? "processing" : "failed",
-        durationMs: Date.now() - startedAt,
-        attempts: job.attempts,
-        traceId: payload.traceId,
-        requestId: routeContext.requestId,
-        error: failure.message,
-      });
-
-      if (!retryPlan.retry) {
-        await recordSecondOpinionDeadLetter(
+      // The queue delivery count and the legacy projection can diverge after
+      // early delivery or recovery. Canonical jobs use their own attempt budget.
+      const retryPlan = canonicalGuard
+        ? computeSecondOpinionRetryPlan({
+            queuedAt: job.queuedAt,
+            attempts: canonicalGuard.attempt,
+            maxAttempts: canonicalGuard.maxAttempts,
+            error: failure,
+          })
+        : determineRetryPlan(job, failure, message.attempts);
+      if (retryPlan.retry || !canonicalGuard) {
+        await markSecondOpinionJobFailure(
           routeContext,
           job,
-          payload,
           failure,
+          retryPlan,
         );
-        try {
-          await alerts.notify({
-            worker: "second-opinion-worker",
-            severity: "warning",
-            message: "Second opinion job failed permanently",
-            kind: "second_opinion.job_failed",
-            context: {
-              jobId: job.id,
-              attempts: job.attempts,
-              error: failure.message,
-            },
-          });
-        } catch (alertError) {
-          jobLogger.warn("Second-opinion dead-letter alert failed", {
-            error:
-              alertError instanceof Error
-                ? alertError.message
-                : String(alertError),
-          });
-        }
-        message.ack();
-        continue;
       }
 
-      if (retryPlan.delaySeconds && retryPlan.delaySeconds > 0) {
-        message.retry({ delaySeconds: retryPlan.delaySeconds });
-        jobLogger.warn("Retrying second opinion job", {
+      const afterCommit = async () => {
+        // The active execution fence closes on settlement. These writes target
+        // the winning execution's immutable report and deterministic DLQ key.
+        const settledContext = { ...routeContext, executionGuard: null };
+        if (
+          !retryPlan.retry &&
+          job.guidelineId &&
+          job.contextHash &&
+          job.questionHash
+        ) {
+          await markSecondOpinionReportFailure(settledContext, {
+            executionId: job.id,
+            patientId: job.patientId,
+            guidelineId: job.guidelineId,
+            contextHash: job.contextHash,
+            questionHash: job.questionHash,
+            language: job.language,
+            versions: {
+              promptVersion: job.promptVersion,
+              schemaVersion: job.schemaVersion,
+            },
+          });
+        }
+
+        metrics.queueJob({
+          queue: SECOND_OPINION_QUEUE_NAME,
+          jobType: "second-opinion",
+          status: retryPlan.retry ? "processing" : "failed",
+          durationMs: Date.now() - startedAt,
+          attempts: job.attempts,
+          traceId: payload.traceId,
+          requestId: routeContext.requestId,
           error: failure.message,
-          delaySeconds: retryPlan.delaySeconds,
         });
-      } else {
-        message.retry();
-        jobLogger.warn("Retrying second opinion job immediately", {
-          error: failure.message,
-        });
+
+        if (!retryPlan.retry) {
+          await recordSecondOpinionDeadLetter(
+            settledContext,
+            job,
+            payload,
+            failure,
+          );
+          try {
+            await alerts.notify({
+              worker: "second-opinion-worker",
+              severity: "warning",
+              message: "Second opinion job failed permanently",
+              kind: "second_opinion.job_failed",
+              context: {
+                jobId: job.id,
+                attempts: job.attempts,
+                error: failure.message,
+              },
+            });
+          } catch (alertError) {
+            jobLogger.warn("Second-opinion dead-letter alert failed", {
+              error:
+                alertError instanceof Error
+                  ? alertError.message
+                  : String(alertError),
+            });
+          }
+        }
+      };
+      if (!retryPlan.retry) {
+        return { status: "failed", code: failure.message, afterCommit };
       }
+      jobLogger.warn("Retrying second opinion job", {
+        error: failure.message,
+        delaySeconds: retryPlan.delaySeconds,
+      });
+      return {
+        status: "retry",
+        afterCommit,
+        code: failure.message,
+        delaySeconds: retryPlan.delaySeconds,
+      };
     }
   }
 }
