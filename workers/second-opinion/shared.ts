@@ -3,6 +3,7 @@ import { ThinkingLevel } from "@google/genai";
 import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { createGeminiClient } from "@workers/shared/gemini";
+import { generateGeminiContent } from "@workers/shared/gemini-request";
 import type {
   GroundedClaimV1,
   GroundedEvidenceBundleV1,
@@ -447,6 +448,7 @@ export async function performSecondOpinion(
   guidelineContent: string | null,
   language?: string,
   options?: {
+    deadlineAt?: number;
     strictLanguage?: boolean;
     questions?: readonly string[];
     promptVersion?: number;
@@ -826,18 +828,22 @@ Respond ONLY in valid JSON format with this EXACT structure:
 Optional evidenceBindings contain {statement, sourceRef, quote}. Bind only a statement identical to an exact supplied quote, with sourceRef patient:1, guideline:1, or guideline:analysis. Inferences and discussion questions without exact source wording receive no source attribution.
 Generate your second opinion now, following the 5-step reasoning framework above.`;
 
-  const response = await client.google.models.generateContent({
-    model: SECOND_OPINION_MODEL,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      maxOutputTokens: 65536,
-      responseMimeType: "application/json",
-      responseJsonSchema: SECOND_OPINION_RESPONSE_JSON_SCHEMA,
-      thinkingConfig: {
-        thinkingLevel: ThinkingLevel.MEDIUM,
+  const response = await generateGeminiContent(
+    client.google.models,
+    {
+      model: SECOND_OPINION_MODEL,
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        maxOutputTokens: 65536,
+        responseMimeType: "application/json",
+        responseJsonSchema: SECOND_OPINION_RESPONSE_JSON_SCHEMA,
+        thinkingConfig: {
+          thinkingLevel: ThinkingLevel.MEDIUM,
+        },
       },
     },
-  });
+    options?.deadlineAt ?? Date.now() + MAX_JOB_LATENCY_MS,
+  );
 
   const finishReason = response.candidates?.[0]?.finishReason;
   if (

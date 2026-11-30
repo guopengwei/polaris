@@ -1,5 +1,6 @@
 import type { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { ThinkingLevel as Levels } from "@google/genai";
+import { generateGeminiContent } from "@workers/shared/gemini-request";
 import {
   type EncryptedLlmCache,
   hashFingerprint,
@@ -59,36 +60,27 @@ export async function generateTrialModelContent(
   }
 
   const requestTimeoutMs = config.timeoutMs ?? TRIAL_MATCHER_MODEL_TIMEOUT_MS;
-  const controller = new AbortController();
-  const timeout = setTimeout(
-    () =>
-      controller.abort(
-        new DOMException(
-          `Trial matcher model request timed out after ${requestTimeoutMs}ms`,
-          "TimeoutError",
-        ),
-      ),
-    requestTimeoutMs,
-  );
   let requestError: Error | null = null;
   const requestStarted = Date.now();
 
   try {
-    const response = await client.models.generateContent({
-      model: SEARCH_MODEL,
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      config: {
-        abortSignal: controller.signal,
-        httpOptions: { timeout: requestTimeoutMs },
-        maxOutputTokens: config.maxTokens,
-        ...(config.responseMimeType
-          ? { responseMimeType: config.responseMimeType }
-          : {}),
-        thinkingConfig: {
-          thinkingLevel: config.thinkingLevel ?? Levels.MEDIUM,
+    const response = await generateGeminiContent(
+      client.models,
+      {
+        model: SEARCH_MODEL,
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: {
+          maxOutputTokens: config.maxTokens,
+          ...(config.responseMimeType
+            ? { responseMimeType: config.responseMimeType }
+            : {}),
+          thinkingConfig: {
+            thinkingLevel: config.thinkingLevel ?? Levels.MEDIUM,
+          },
         },
       },
-    });
+      requestStarted + requestTimeoutMs,
+    );
     logger.info("trial_provider_timing", {
       durationMs: Date.now() - requestStarted,
       model: SEARCH_MODEL,
@@ -121,13 +113,11 @@ export async function generateTrialModelContent(
       "analysis_provider_failure",
       providerDiagnostics(error, SEARCH_MODEL, "generate_content"),
     );
-    const failure = controller.signal.reason ?? error;
+    const failure = error;
     requestError =
       failure instanceof Error
         ? failure
         : new Error(String(failure), { cause: failure });
-  } finally {
-    clearTimeout(timeout);
   }
 
   throw requestError ?? new Error("LLM response was empty");

@@ -229,7 +229,10 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     guidelineId,
     guidelineContent,
     resolvedLanguage,
-    { questions: questionSet, promptVersion: versions.promptVersion },
+    {
+      questions: questionSet,
+      promptVersion: versions.promptVersion,
+    },
   );
   const latencyMs = Date.now() - startedAt;
 
@@ -1065,7 +1068,11 @@ async function runSecondOpinionJob(
     guidelineId,
     guidelineContent,
     jobLanguage,
-    { questions: questionSet, promptVersion: versions.promptVersion },
+    {
+      questions: questionSet,
+      promptVersion: versions.promptVersion,
+      deadlineAt: job.queuedAt.getTime() + MAX_JOB_LATENCY_MS,
+    },
   );
   let grounding:
     | {
@@ -1168,6 +1175,7 @@ async function runSecondOpinionJob(
       guidelineContent,
       jobLanguage,
       {
+        deadlineAt: job.queuedAt.getTime() + MAX_JOB_LATENCY_MS,
         strictLanguage: true,
         questions: questionSet,
         promptVersion: versions.promptVersion,
