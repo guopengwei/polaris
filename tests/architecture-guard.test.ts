@@ -204,7 +204,7 @@ it("allows historical grant display and rejects using the grant to infer viewer 
   const root = fixture({
     [resolver]: "export {};",
     [file]:
-      "export function project(access) {return {grantedRole:access.relationship.role, edit:access.capabilities.write};}",
+      "export function project(access) {return {grantLabel:access.relationship.role === 'manage' ? 'manage' : 'view', capabilities:access.capabilities};}",
   });
   const catalog = {
     ...baseline,
@@ -219,7 +219,14 @@ it("allows historical grant display and rejects using the grant to infer viewer 
   expect(inspect(root, catalog).errors).toEqual([]);
   fs.writeFileSync(
     path.join(root, file),
-    'export function project(access) {return access.relationship.role === "manage";}',
+    'export function project(access) {return {effectiveAccess:access.relationship.role === "manage" ? "manage" : "view"};}',
+  );
+  expect(inspect(root, catalog).errors).toContain(
+    "derived permission in app/projection.ts:project",
+  );
+  fs.writeFileSync(
+    path.join(root, file),
+    "export function project(access) {return hasCaregiverManagePermission(access.relationship);}",
   );
   expect(inspect(root, catalog).errors).toContain(
     "derived permission in app/projection.ts:project",

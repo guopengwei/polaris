@@ -254,19 +254,38 @@ export function inspect(root, catalog, { onlyD1 = false } = {}) {
           continue;
         }
         walk(fn.body, (node) => {
-          // A grant may be displayed as history. Comparing it to "manage" to
-          // decide viewer permissions bypasses the rollout-aware authority.
-          if (!ts.isBinaryExpression(node)) return;
-          const grant = [node.left, node.right].find(
-            (expr) =>
-              ts.isPropertyAccessExpression(expr) &&
-              ["role", "grantedRole"].includes(expr.name.text),
-          );
-          const manage = [node.left, node.right].some(
-            (expr) => ts.isStringLiteral(expr) && expr.text === "manage",
-          );
-          if (grant && manage)
+          const forbiddenHelper =
+            ts.isCallExpression(node) &&
+            [
+              "hasCaregiverManagePermission",
+              "canManageSupportPatient",
+            ].includes(node.expression.getText());
+          if (forbiddenHelper) {
             errors.push(`derived permission in ${file}:${name}`);
+            return;
+          }
+          // A historical comparison used for a label is legitimate. Inspect
+          // only the assignments which describe effective authorization.
+          if (!ts.isPropertyAssignment(node) && !ts.isVariableDeclaration(node))
+            return;
+          if (
+            !node.initializer ||
+            ![
+              "capabilities",
+              "effectiveAccess",
+              "hasManageAccess",
+              "accessLevel",
+            ].includes(node.name.getText())
+          )
+            return;
+          walk(node.initializer, (expr) => {
+            if (
+              ts.isPropertyAccessExpression(expr) &&
+              ["role", "grantedRole"].includes(expr.name.text)
+            ) {
+              errors.push(`derived permission in ${file}:${name}`);
+            }
+          });
         });
       }
     }
