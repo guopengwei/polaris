@@ -1,20 +1,6 @@
 import type { TrialMatcherEngine } from "./engine";
 import type { TrialAssessmentRequest, TrialSearchTerms } from "./types";
 
-export function runTrialAssessmentBatch(
-  engine: TrialMatcherEngine,
-  input: {
-    batch: TrialAssessmentRequest[];
-    contextSummary: string;
-    searchTerms: TrialSearchTerms;
-    language?: string;
-    guidelineSeed?: string | null;
-    promptVersion?: number;
-  },
-) {
-  return new TrialAssessmentBatcher(engine).run(input);
-}
-
 export class TrialAssessmentBatcher {
   constructor(private readonly engine: TrialMatcherEngine) {}
 

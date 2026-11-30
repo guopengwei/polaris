@@ -1,4 +1,5 @@
 import type { GoogleGenAI } from "@google/genai";
+import { TrialMatchPhaseRunner } from "@workers/trial-matcher/runner";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EncryptedLlmCache } from "~/../workers/shared/llm-cache";
@@ -6,6 +7,7 @@ import type { WorkerLogger } from "~/../workers/shared/logger";
 import { TRIAL_MATCHER_MODEL_TIMEOUT_MS } from "~/../workers/trial-matcher/constants";
 import {
   type ClinicalTrial,
+  type TrialAssessment,
   type TrialAssessmentRequest,
   TrialMatcherEngine,
   type TrialSearchTerms,
@@ -43,10 +45,12 @@ const globalFetch = global.fetch;
 describe("TrialMatcherEngine", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let engine: TrialMatcherEngine;
+  let runner: TrialMatchPhaseRunner;
 
   beforeEach(async () => {
     context = await createTestContext({ seed: false });
     engine = new TrialMatcherEngine(mockClient, context.db, mockLogger);
+    runner = new TrialMatchPhaseRunner(engine);
 
     // Reset mocks
     mockGenerateContent.mockReset();
@@ -866,8 +870,7 @@ describe("TrialMatcherEngine", () => {
       json: async () => ({ studies: [] }),
     });
 
-    // 3. Run matchTrials
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient has Glioblastoma.",
       language: "en",
@@ -965,7 +968,7 @@ describe("TrialMatcherEngine", () => {
       text: "[]",
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient has cholangiocarcinoma.",
       language: "en",
@@ -1060,7 +1063,7 @@ describe("TrialMatcherEngine", () => {
       text: "[]",
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient has cholangiocarcinoma.",
       language: "en",
@@ -1110,7 +1113,7 @@ describe("TrialMatcherEngine", () => {
       json: async () => ({ studies: [] }),
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient summary",
       language: "en",
@@ -1213,24 +1216,52 @@ describe("TrialMatcherEngine", () => {
       text: "[]",
     });
 
-    const storedCount = await engine.matchTrials({
+    const matchInput = {
       patientId,
       contextSummary: "Patient has cholangiocarcinoma with an IDH1 mutation.",
       language: "en",
       assessmentLimit: 10,
-    });
-
-    const matches = await context.db
-      .select()
-      .from(clinicalTrialMatches)
-      .where(eq(clinicalTrialMatches.patientId, patientId));
-
-    const storedLog = mockLoggerInfo.mock.calls.find(
-      (call) => call[0] === "Stored trial matches",
-    );
-
-    expect(storedCount).toBe(2);
-    expect(storedLog?.[1]?.stored).toBe(2);
+    };
+    const discovery = await runner.runSearch(matchInput);
+    const readMatches = () =>
+      context.db
+        .select()
+        .from(clinicalTrialMatches)
+        .where(eq(clinicalTrialMatches.patientId, patientId));
+    const provisional = await readMatches();
+    expect(discovery.provisionalCount).toBe(2);
+    expect(provisional).toHaveLength(2);
+    const assessments: Record<string, TrialAssessment> = {};
+    for (const batch of discovery.assessmentBatches) {
+      Object.assign(
+        assessments,
+        await runner.runAssessment({
+          batch,
+          contextSummary: matchInput.contextSummary,
+          language: matchInput.language,
+          searchTerms: discovery.searchTerms,
+        }),
+      );
+    }
+    const publication = {
+      matchInput,
+      trials: discovery.trials,
+      assessments,
+      pendingAssessments: discovery.pendingAssessments,
+      preAssessmentReasons: discovery.preAssessmentReasons,
+    };
+    await expect(
+      runner.runPublication({
+        ...publication,
+        beforePersist: async () => {
+          throw new Error("test-stale-attempt");
+        },
+      }),
+    ).rejects.toThrow("test-stale-attempt");
+    expect(await readMatches()).toEqual(provisional);
+    expect(await runner.runPublication(publication)).toBe(2);
+    const matches = await readMatches();
+    expect(matches).toHaveLength(2);
     const withOverlap = matches.find(
       (match) => match.nctId === "NCTBASKETMATCH",
     );
@@ -1343,7 +1374,7 @@ describe("TrialMatcherEngine", () => {
       };
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient has lung cancer.",
       language: "en",
@@ -1477,7 +1508,7 @@ describe("TrialMatcherEngine", () => {
       };
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient has intrahepatic cholangiocarcinoma.",
       language: "en",
@@ -1588,7 +1619,7 @@ describe("TrialMatcherEngine", () => {
       }),
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient context",
       language: "en",
@@ -1683,7 +1714,7 @@ describe("TrialMatcherEngine", () => {
       text: "{}",
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient has melanoma with BRAF V600E mutation.",
       language: "en",
@@ -1745,7 +1776,7 @@ describe("TrialMatcherEngine", () => {
       json: async () => ({ studies: [] }),
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: longContext,
     });
@@ -1798,7 +1829,7 @@ describe("TrialMatcherEngine", () => {
       json: async () => ({ studies: [] }),
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient has metastatic lung cancer.",
       contextHash: "ctx-guideline-seed",
@@ -1861,7 +1892,7 @@ describe("TrialMatcherEngine", () => {
       }),
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient prefers New York",
       language: "en",
@@ -1929,7 +1960,7 @@ describe("TrialMatcherEngine", () => {
       }),
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient summary without explicit geography.",
       language: "en",
@@ -2021,7 +2052,7 @@ describe("TrialMatcherEngine", () => {
       }),
     });
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       patientId,
       contextSummary: "Patient summary",
       language: "en",
@@ -2091,15 +2122,15 @@ describe("TrialMatcherEngine", () => {
       language: "en",
     } as const;
 
-    await engine.matchTrials({
+    await runner.runCanonical({
       ...baseInput,
       searchOverrides: { location: "Boston" },
     });
-    await engine.matchTrials({
+    await runner.runCanonical({
       ...baseInput,
       searchOverrides: { location: "Boston" },
     });
-    await engine.matchTrials({
+    await runner.runCanonical({
       ...baseInput,
       searchOverrides: { location: "Seattle" },
     });
@@ -2155,7 +2186,7 @@ describe("TrialMatcherEngine", () => {
     });
 
     await expect(
-      engineWithCache.matchTrials({
+      new TrialMatchPhaseRunner(engineWithCache).runCanonical({
         patientId,
         contextSummary: "Patient summary",
         language: "en",

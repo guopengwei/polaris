@@ -1,20 +1,6 @@
 import type { TrialMatcherEngine } from "./engine";
 import type { ClinicalTrial, MatchTrialsInput, TrialAssessment } from "./types";
 
-export function runTrialRankingPublication(
-  engine: TrialMatcherEngine,
-  input: {
-    matchInput: MatchTrialsInput;
-    trials: ClinicalTrial[];
-    assessments: Record<string, TrialAssessment>;
-    pendingAssessments: { index: number; trialKey: string }[];
-    preAssessmentReasons: Record<number, string[]>;
-    beforePersist?: () => Promise<void>;
-  },
-) {
-  return new TrialRankingPublication(engine).run(input);
-}
-
 export class TrialRankingPublication {
   constructor(private readonly engine: TrialMatcherEngine) {}
 
