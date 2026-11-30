@@ -218,6 +218,15 @@ export async function ensureLatestSnapshot(
     : snapshot;
 }
 
+const MAX_PUBLICATION_ATTEMPTS = 3;
+
+export class SnapshotPublicationConflict extends Error {
+  constructor() {
+    super("snapshot_publication_conflict");
+    this.name = "SnapshotPublicationConflict";
+  }
+}
+
 async function refreshPatientSnapshot(
   db: PolarisDb,
   patientId: string,
@@ -230,7 +239,7 @@ async function refreshPatientSnapshot(
   localizedSummary?: string;
 }> {
   const empty = { hash: "", snapshot: null, changed: false };
-  while (true) {
+  for (let attempt = 0; attempt < MAX_PUBLICATION_ATTEMPTS; attempt++) {
     const publication = await readSnapshotPublication(db, patientId);
     if (!publication) return empty;
     const context = await buildPatientContext(db, patientId, options);
@@ -238,8 +247,8 @@ async function refreshPatientSnapshot(
       options?.logger?.info?.("No patient data available for snapshot", {
         patientId,
       });
-      await publishSnapshotHead(db, publication, null);
-      return empty;
+      if (await publishSnapshotHead(db, publication, null)) return empty;
+      continue;
     }
     let snapshot = await loadSnapshotByHashFromDb(db, patientId, context.hash);
     if (!snapshot) {
@@ -268,6 +277,7 @@ async function refreshPatientSnapshot(
       localizedSummary: context.localizedSummary,
     };
   }
+  throw new SnapshotPublicationConflict();
 }
 
 async function upgradeSnapshotMetadata(
