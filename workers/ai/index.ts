@@ -4,9 +4,9 @@ import { getWorkerDb } from "@workers/shared/database";
 import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
+import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/delivery";
 import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
 import { createAiOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
-import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import type {
   LlmJobDeliveryOutcome,

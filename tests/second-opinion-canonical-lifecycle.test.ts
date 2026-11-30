@@ -1,9 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/delivery";
 import { createSecondOpinionOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
-import {
-  consumeLlmJobDelivery,
-  createLlmJob,
-} from "@workers/shared/llm-jobs/runtime";
+import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import { createLlmJobQueueMessage } from "@workers/shared/queues";

@@ -18,8 +18,8 @@ import {
   LanguageGenerationError,
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
+import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/delivery";
 import { createDeepSearchOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
-import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import type {
   LlmJobDeliveryOutcome,

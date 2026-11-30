@@ -25,9 +25,9 @@ import {
   isGroundedEvidenceBundleV1,
 } from "@workers/shared/grounded-evidence";
 import { jsonResponse } from "@workers/shared/http";
+import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/delivery";
 import { isLlmJobRuntimeV2MtbEnabled } from "@workers/shared/llm-jobs/flags";
 import { createMtbOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
-import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import type {
   LlmJobDeliveryOutcome,
