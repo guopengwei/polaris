@@ -31,7 +31,10 @@ export type LlmJobTerminalizationOptions = {
   readonly traceId?: string;
 };
 
-export type LlmJobOwnerTerminalizerResult = { readonly repaired?: boolean };
+export type LlmJobOwnerTerminalizerResult = {
+  readonly repaired?: boolean;
+  readonly refundOnCompletion?: boolean;
+};
 
 export interface LlmJobOwnerTerminalizer {
   complete(
@@ -280,7 +283,7 @@ export async function terminalizeLlmJob(
         db,
         job.id,
         serviceType,
-        desiredStatus === "completed",
+        desiredStatus === "completed" && !ownerResult?.refundOnCompletion,
       );
     }
     if (desiredStatus === "failed") {

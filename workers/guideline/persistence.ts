@@ -8,6 +8,7 @@ import {
 import { and, eq, sql } from "drizzle-orm";
 import { analysisArtifactId } from "~/lib/analysis-report/artifact-identity";
 import type { AnalysisReportVersions } from "~/lib/analysis-report/versioning";
+import { fenceDatabaseWrites } from "~/lib/database/fenced-writes";
 import {
   guidelineAnalysisRuns,
   guidelineJobs,
@@ -153,6 +154,26 @@ export async function resetFailedGuidelineAnalysisRun(
     );
 }
 
+// Only the failed winning attempt may update its immutable artifact or DLQ
+// record after settlement. Terminalization clears the lease trace ID; the
+// dispatch generation survives and changes on replay.
+function committedFailureDb(
+  context: GuidelineRouteContext,
+  dispatchGeneration: number | undefined,
+) {
+  const db = getWorkerDb(context.env);
+  const guard = context.executionGuard;
+  if (!guard) return db;
+  return fenceDatabaseWrites(
+    db,
+    sql`EXISTS (
+    SELECT 1 FROM llm_jobs AS settled
+    WHERE settled.id = ${guard.jobId} AND settled.status = 'failed'
+      AND settled.attempt = ${guard.attempt} AND settled.dispatch_generation = ${dispatchGeneration}
+  )`,
+  );
+}
+
 export async function markGuidelineAnalysisRunFailure(
   context: GuidelineRouteContext,
   input: {
@@ -165,8 +186,9 @@ export async function markGuidelineAnalysisRunFailure(
     previous: GuidelineAnalysisRow | null;
     versions: AnalysisReportVersions;
   },
+  dispatchGeneration: number | undefined,
 ): Promise<void> {
-  const db = getWorkerDb(context.env, context.executionGuard);
+  const db = committedFailureDb(context, dispatchGeneration);
   const now = new Date();
 
   await db
@@ -361,8 +383,9 @@ export async function recordGuidelineDeadLetter(
   job: GuidelineJobRow,
   payload: GuidelineQueueMessage,
   error: Error,
+  dispatchGeneration: number | undefined,
 ): Promise<void> {
-  const db = getWorkerDb(context.env, context.executionGuard);
+  const db = committedFailureDb(context, dispatchGeneration);
   const now = new Date();
   const id = `guideline:${job.id}`;
   const values = {

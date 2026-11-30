@@ -8,13 +8,13 @@ import {
   LanguageGenerationError,
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
+import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/delivery";
 import { createGuidelineOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
-import {
-  claimLlmJob,
-  rescheduleLlmJob,
-  terminalizeLlmJob,
-} from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import type {
+  LlmJobDeliveryOutcome,
+  LlmJobWriteGuard,
+} from "@workers/shared/llm-jobs/types";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -28,8 +28,8 @@ import {
 import { loadSnapshotByHash } from "@workers/shared/patient-snapshot";
 import {
   assertGuidelineMessage,
-  assertLlmJobQueueMessage,
   type GuidelineQueueMessage,
+  llmJobQueueMessageSchema,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
@@ -124,97 +124,72 @@ async function handleQueue(
   const runtimeV2Enabled = isGuidelineRuntimeV2Enabled(env);
 
   for (const message of batch.messages) {
-    let payload: GuidelineQueueMessage | null = null;
-    let canonicalGuard: {
-      jobId: string;
-      attempt: number;
-      traceId: string;
-    } | null = null;
-
     if (runtimeV2Enabled) {
-      try {
-        const canonicalMessage = assertLlmJobQueueMessage(message.body);
-        if (canonicalMessage.worker !== "guideline") {
-          message.ack();
-          logger.warn("Skipping non-guideline canonical queue message", {
-            messageId: message.id,
-            worker: canonicalMessage.worker,
-            jobId: canonicalMessage.jobId,
-          });
-          continue;
-        }
-
-        const claimed = await claimLlmJob(
+      const canonical = llmJobQueueMessageSchema.safeParse(message.body);
+      if (canonical.success) {
+        await consumeLlmJobDelivery(
           db,
+          message,
+          canonical.data,
           {
-            jobId: canonicalMessage.jobId,
             worker: "guideline",
-            traceId: canonicalMessage.traceId,
-            dispatchGeneration: canonicalMessage.dispatchGeneration,
             leaseMs: GUIDELINE_RUNTIME_V2_LEASE_MS,
-            ownerTerminalizer: createGuidelineOwnerTerminalizer(db),
+            retryDelaySeconds: GUIDELINE_RUNTIME_V2_RETRY_DELAY_SECONDS,
+            owner: createGuidelineOwnerTerminalizer(db),
+            async execute(job, guard) {
+              let payload: GuidelineQueueMessage;
+              try {
+                payload = hydrateGuidelineMessageFromCanonicalJob(job);
+              } catch {
+                return { status: "failed", code: "guideline_payload_invalid" };
+              }
+              return execute(message, payload, {
+                ...guard,
+                dispatchGeneration: job.dispatchGeneration,
+              });
+            },
           },
           {
             metrics,
             logger,
             requestId: baseContext.requestId,
-            traceId: canonicalMessage.traceId,
+            traceId: canonical.data.traceId,
           },
         );
-
-        if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
-          metrics.record("llm_job.stale_write_skipped", {
-            dims: {
-              worker: "guideline",
-              jobType: canonicalMessage.jobType,
-              phase: canonicalMessage.phase,
-              status: "claim_conflict",
-            },
-            values: { count: 1 },
-            traceId: canonicalMessage.traceId,
-            requestId: baseContext.requestId,
-          });
-          message.ack();
-          logger.info(
-            "Skipping stale canonical guideline queue message (claim did not acquire row)",
-            {
-              messageId: message.id,
-              jobId: canonicalMessage.jobId,
-            },
-          );
-          continue;
-        }
-
-        payload = hydrateGuidelineMessageFromCanonicalJob(claimed.job);
-        canonicalGuard = {
-          jobId: claimed.job.id,
-          attempt: claimed.job.attempt,
-          traceId: claimed.job.traceId,
-        };
-      } catch {
-        // Fallback to legacy payload parsing.
-      }
-    }
-
-    if (!payload) {
-      try {
-        const parsed = assertGuidelineMessage(message.body);
-        payload = {
-          ...parsed,
-          language: normalizeQueueLanguage(parsed.language),
-        };
-      } catch (error) {
-        const failure =
-          error instanceof Error ? error : new Error(String(error));
-        logger.error("Invalid guideline queue payload", {
-          messageId: message.id,
-          error: failure.message,
-        });
-        message.ack();
         continue;
       }
     }
+    let payload: GuidelineQueueMessage;
+    try {
+      const parsed = assertGuidelineMessage(message.body);
+      payload = {
+        ...parsed,
+        language: normalizeQueueLanguage(parsed.language),
+      };
+    } catch (error) {
+      logger.error("Invalid guideline queue payload", {
+        messageId: message.id,
+        error,
+      });
+      message.ack();
+      continue;
+    }
+    const outcome = await execute(message, payload, null);
+    await outcome.afterCommit?.();
+    if (outcome.status === "retry") {
+      if (outcome.delaySeconds)
+        message.retry({ delaySeconds: outcome.delaySeconds });
+      else message.retry();
+    } else {
+      message.ack();
+    }
+  }
 
+  async function execute(
+    message: Message<unknown>,
+    payload: GuidelineQueueMessage,
+    canonicalGuard: (LlmJobWriteGuard & { dispatchGeneration: number }) | null,
+  ): Promise<LlmJobDeliveryOutcome> {
     const routeContext = Object.freeze({
       ...baseContext,
       request: new Request(`https://queue.internal/guideline/${payload.jobId}`),
@@ -242,63 +217,45 @@ async function handleQueue(
         canonicalGuard?.attempt ?? message.attempts,
       );
 
-      if (canonicalGuard) {
-        const completed = await terminalizeLlmJob(
-          db,
-          {
-            jobId: canonicalGuard.jobId,
-            attempt: canonicalGuard.attempt,
-            traceId: canonicalGuard.traceId,
-            owner: createGuidelineOwnerTerminalizer(db),
-            outcome: { status: "completed" },
-          },
-          {
-            metrics,
-            logger: jobLogger,
-            requestId: routeContext.requestId,
+      if (canonicalGuard && completedJob.status !== "completed") {
+        return { status: "failed", code: "guideline_owner_not_completed" };
+      }
+      return {
+        status: "completed",
+        afterCommit: async () => {
+          if (payload.type === "analysis" && completedJob.resultId) {
+            await enqueueReportPdfJob({
+              queue: routeContext.bindings.queues.pdf,
+              logger: jobLogger,
+              reportType: "guideline",
+              reportId: completedJob.resultId,
+              patientId: completedJob.patientId,
+              language: payload.language,
+              traceId: payload.traceId,
+              metadata: {
+                sourceJobId: completedJob.id,
+              },
+            });
+          }
+
+          metrics.queueJob({
+            queue: GUIDELINE_QUEUE_NAME,
+            jobType: payload.type,
+            status: "succeeded",
+            durationMs:
+              completedJob.completedAt && completedJob.queuedAt
+                ? completedJob.completedAt.getTime() -
+                  completedJob.queuedAt.getTime()
+                : Date.now() - startedAt,
+            attempts: completedJob.attempts,
             traceId: payload.traceId,
-          },
-        );
-        if (!completed) {
-          jobLogger.warn("Skipped stale canonical completion write", {
-            jobId: canonicalGuard.jobId,
-            attempt: canonicalGuard.attempt,
+            requestId: routeContext.requestId,
           });
-        }
-      }
-
-      if (payload.type === "analysis" && completedJob.resultId) {
-        await enqueueReportPdfJob({
-          queue: routeContext.bindings.queues.pdf,
-          logger: jobLogger,
-          reportType: "guideline",
-          reportId: completedJob.resultId,
-          patientId: completedJob.patientId,
-          language: payload.language,
-          traceId: payload.traceId,
-          metadata: {
-            sourceJobId: completedJob.id,
-          },
-        });
-      }
-
-      message.ack();
-      metrics.queueJob({
-        queue: GUIDELINE_QUEUE_NAME,
-        jobType: payload.type,
-        status: "succeeded",
-        durationMs:
-          completedJob.completedAt && completedJob.queuedAt
-            ? completedJob.completedAt.getTime() -
-              completedJob.queuedAt.getTime()
-            : Date.now() - startedAt,
-        attempts: completedJob.attempts,
-        traceId: payload.traceId,
-        requestId: routeContext.requestId,
-      });
-      jobLogger.info("Guideline job completed", {
-        durationMs: Date.now() - startedAt,
-      });
+          jobLogger.info("Guideline job completed", {
+            durationMs: Date.now() - startedAt,
+          });
+        },
+      };
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
       const job = await loadGuidelineJob(routeContext, payload.jobId);
@@ -306,189 +263,145 @@ async function handleQueue(
         jobLogger.error("Guideline job missing after failure", {
           error: failure.message,
         });
-        message.ack();
-        continue;
+        return { status: "failed", code: "guideline_owner_missing" };
       }
 
       const retryPlan = determineRetryPlan(job, failure);
-      await markGuidelineJobFailure(
-        routeContext,
-        job,
-        failure,
-        retryPlan,
-        payload.type,
-      );
+      if (!canonicalGuard || retryPlan.retry) {
+        await markGuidelineJobFailure(
+          routeContext,
+          job,
+          failure,
+          retryPlan,
+          payload.type,
+        );
+      }
 
-      if (canonicalGuard) {
-        if (retryPlan.retry) {
-          const retryDelaySeconds =
-            retryPlan.delaySeconds ?? GUIDELINE_RUNTIME_V2_RETRY_DELAY_SECONDS;
-          const availableAt = new Date(Date.now() + retryDelaySeconds * 1000);
-          const rescheduled = await rescheduleLlmJob(
-            db,
+      const expectedNoResult = isGuidelineRecommendationNoResult(failure);
+      const afterCommit = async () => {
+        // Only mark the analysis run as failed once the job is permanently failed.
+        // Transient errors should keep the run pending so the UI reflects retries.
+        if (
+          payload.type === "analysis" &&
+          !retryPlan.retry &&
+          job.guidelineId &&
+          job.contextHash
+        ) {
+          const previousRun = await loadAnalysisRun(
+            routeContext,
+            job.patientId,
+            job.guidelineId,
+            job.contextHash,
+            job.language,
+            normalizeGuidelineAudience(payload.audience ?? job.audience),
             {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-              traceId: canonicalGuard.traceId,
-              availableAt,
+              promptVersion: job.promptVersion,
+              schemaVersion: job.schemaVersion,
+            },
+          );
+          await markGuidelineAnalysisRunFailure(
+            routeContext,
+            {
+              executionId: job.id,
+              patientId: job.patientId,
+              guidelineId: job.guidelineId,
+              audience: normalizeGuidelineAudience(
+                payload.audience ?? job.audience,
+              ),
+              contextHash: job.contextHash,
+              language: job.language,
+              previous: previousRun,
+              versions: {
+                promptVersion: job.promptVersion,
+                schemaVersion: job.schemaVersion,
+              },
+            },
+            canonicalGuard?.dispatchGeneration,
+          );
+        }
+
+        if (!retryPlan.retry && !expectedNoResult) {
+          await recordGuidelineDeadLetter(
+            routeContext,
+            job,
+            payload,
+            failure,
+            canonicalGuard?.dispatchGeneration,
+          );
+        }
+
+        metrics.queueJob({
+          queue: GUIDELINE_QUEUE_NAME,
+          jobType: payload.type,
+          status: retryPlan.retry ? "processing" : "failed",
+          durationMs: Date.now() - startedAt,
+          attempts: job.attempts,
+          traceId: payload.traceId,
+          requestId: routeContext.requestId,
+          error: failure.message,
+        });
+        if (!retryPlan.retry && !expectedNoResult) {
+          await alerts.notify({
+            worker: "guideline-worker",
+            severity: "warning",
+            message: "Guideline job failed permanently",
+            kind: "guideline.job_failed",
+            context: {
+              jobId: job.id,
+              type: job.type,
+              attempts: job.attempts,
               error: failure.message,
             },
-            {
-              metrics,
-              logger: jobLogger,
-              requestId: routeContext.requestId,
-              traceId: payload.traceId,
-            },
-          );
-          if (!rescheduled) {
-            jobLogger.warn("Skipped stale canonical retry write", {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-            });
-          }
-        } else {
-          const failedCanonical = await terminalizeLlmJob(
-            db,
-            {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-              traceId: canonicalGuard.traceId,
-              owner: createGuidelineOwnerTerminalizer(db),
-              outcome: { status: "failed", code: failure.message },
-            },
-            {
-              metrics,
-              logger: jobLogger,
-              requestId: routeContext.requestId,
-              traceId: payload.traceId,
-            },
-          );
-          if (!failedCanonical) {
-            jobLogger.warn("Skipped stale canonical failure write", {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-            });
-          }
+          });
         }
-      }
 
-      // Only mark the analysis run as failed once the job is permanently failed.
-      // Transient errors should keep the run pending so the UI reflects retries.
-      if (
-        payload.type === "analysis" &&
-        !retryPlan.retry &&
-        job.guidelineId &&
-        job.contextHash
-      ) {
-        const previousRun = await loadAnalysisRun(
-          routeContext,
-          job.patientId,
-          job.guidelineId,
-          job.contextHash,
-          job.language,
-          normalizeGuidelineAudience(payload.audience ?? job.audience),
-          {
-            promptVersion: job.promptVersion,
-            schemaVersion: job.schemaVersion,
-          },
-        );
-        await markGuidelineAnalysisRunFailure(routeContext, {
-          executionId: job.id,
-          patientId: job.patientId,
-          guidelineId: job.guidelineId,
-          audience: normalizeGuidelineAudience(
-            payload.audience ?? job.audience,
-          ),
-          contextHash: job.contextHash,
-          language: job.language,
-          previous: previousRun,
-          versions: {
-            promptVersion: job.promptVersion,
-            schemaVersion: job.schemaVersion,
-          },
-        });
-      }
-
-      metrics.queueJob({
-        queue: GUIDELINE_QUEUE_NAME,
-        jobType: payload.type,
-        status: retryPlan.retry ? "processing" : "failed",
-        durationMs: Date.now() - startedAt,
-        attempts: job.attempts,
-        traceId: payload.traceId,
-        requestId: routeContext.requestId,
-        error: failure.message,
-      });
-      const expectedNoResult = isGuidelineRecommendationNoResult(failure);
-      if (!retryPlan.retry && !expectedNoResult) {
-        await alerts.notify({
-          worker: "guideline-worker",
-          severity: "warning",
-          message: "Guideline job failed permanently",
-          kind: "guideline.job_failed",
-          context: {
-            jobId: job.id,
-            type: job.type,
-            attempts: job.attempts,
+        if (retryPlan.retry) {
+          jobLogger.warn("Retrying guideline job", {
             error: failure.message,
-          },
-        });
-      }
-
-      if (
-        retryPlan.retry &&
-        retryPlan.delaySeconds &&
-        retryPlan.delaySeconds > 0
-      ) {
-        message.retry({ delaySeconds: retryPlan.delaySeconds });
-        jobLogger.warn("Retrying guideline job", {
-          error: failure.message,
-          delaySeconds: retryPlan.delaySeconds,
-        });
-        continue;
-      }
-
-      if (retryPlan.retry) {
-        message.retry();
-        jobLogger.warn("Retrying guideline job immediately", {
+            delaySeconds: retryPlan.delaySeconds,
+          });
+          return;
+        }
+        if (expectedNoResult) {
+          jobLogger.info(
+            "Guideline recommendation found no applicable result",
+            { code: failure.code },
+          );
+          return;
+        }
+        jobLogger.error("Guideline job moved to dead letter", {
           error: failure.message,
         });
-        continue;
-      }
-
-      if (expectedNoResult) {
-        message.ack();
-        jobLogger.info("Guideline recommendation found no applicable result", {
-          code: failure.code,
-        });
-        continue;
-      }
-      jobLogger.error("Guideline job moved to dead letter", {
-        error: failure.message,
-      });
-      await recordGuidelineDeadLetter(routeContext, job, payload, failure);
-      try {
-        await alerts.notify({
-          worker: "guideline-worker",
-          severity: "critical",
-          message: "Guideline job moved to dead letter",
-          kind: "guideline.dead_letter",
-          context: {
-            jobId: job.id,
-            type: job.type,
-            attempts: job.attempts,
-            error: failure.message,
-          },
-        });
-      } catch (alertError) {
-        jobLogger.warn("Guideline dead-letter alert failed", {
-          error:
-            alertError instanceof Error
-              ? alertError.message
-              : String(alertError),
-        });
-      }
-      message.ack();
+        try {
+          await alerts.notify({
+            worker: "guideline-worker",
+            severity: "critical",
+            message: "Guideline job moved to dead letter",
+            kind: "guideline.dead_letter",
+            context: {
+              jobId: job.id,
+              type: job.type,
+              attempts: job.attempts,
+              error: failure.message,
+            },
+          });
+        } catch (alertError) {
+          jobLogger.warn("Guideline dead-letter alert failed", {
+            error:
+              alertError instanceof Error
+                ? alertError.message
+                : String(alertError),
+          });
+        }
+      };
+      return retryPlan.retry
+        ? {
+            status: "retry",
+            code: failure.message,
+            delaySeconds: retryPlan.delaySeconds,
+            afterCommit,
+          }
+        : { status: "failed", code: failure.message, afterCommit };
     }
   }
 }

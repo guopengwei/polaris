@@ -10,15 +10,14 @@ import {
   trialCandidateAssessments,
   trialMatchingJobs,
 } from "~/lib/database/schema";
-
 import type {
   LlmJobOwnerTerminalizer,
   LlmJobOwnerTerminalizerResult,
 } from "./terminalizer";
 import type { LlmJobWorker } from "./types";
+import { safeParseObject } from "./utils";
 
 type Database = DrizzleD1Database<typeof schema>;
-type OwnerStatus = { status: string } | undefined;
 type Job = Parameters<LlmJobOwnerTerminalizer["fail"]>[0];
 
 export type AnalysisOwnerDefinition = {
@@ -34,21 +33,28 @@ function ownerId(job: Parameters<LlmJobOwnerTerminalizer["fail"]>[0]) {
   return job.legacyJobId ?? job.id;
 }
 
-function assertCompleted(owner: OwnerStatus, jobId: string): void {
+function assertCompleted<T extends { status: string }>(
+  owner: T | undefined,
+  jobId: string,
+): asserts owner is T {
   if (!owner) throw new Error(`llm_job_owner_not_found:${jobId}`);
   if (owner.status !== "completed") {
     throw new Error(`llm_job_owner_not_completed:${jobId}:${owner.status}`);
   }
 }
 
-function standardDefinition(input: {
-  read(db: Database, id: string): Promise<OwnerStatus>;
+function standardDefinition<T extends { status: string }>(input: {
+  read(db: Database, id: string): Promise<T | undefined>;
+  refundOnCompletion?(owner: T, job: Job): boolean;
   markFailed(db: Database, id: string, code: string): Promise<boolean>;
 }): AnalysisOwnerDefinition {
   return {
     async complete(db, job) {
-      assertCompleted(await input.read(db, ownerId(job)), job.id);
-      return { repaired: false };
+      const owner = await input.read(db, ownerId(job));
+      assertCompleted(owner, job.id);
+      return input.refundOnCompletion?.(owner, job)
+        ? { refundOnCompletion: true }
+        : { repaired: false };
     },
     async fail(db, job, code) {
       const id = ownerId(job);
@@ -96,9 +102,18 @@ const aiDefinition = standardDefinition({
 const guidelineDefinition = standardDefinition({
   read: (db, id) =>
     db.query.guidelineJobs.findFirst({
-      columns: { status: true },
+      columns: { status: true, type: true, result: true },
       where: eq(guidelineJobs.id, id),
     }),
+  refundOnCompletion(owner, job) {
+    if (job.jobType !== "recommendation" || owner.type !== "recommendation")
+      return false;
+    const result = safeParseObject(owner.result);
+    return (
+      Array.isArray(result?.recommendations) &&
+      result.recommendations.length === 0
+    );
+  },
   async markFailed(db, id, code) {
     const now = new Date();
     return (

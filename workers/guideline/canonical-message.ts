@@ -9,12 +9,15 @@ import { normalizeGuidelineAudience } from "./utils";
 export function hydrateGuidelineMessageFromCanonicalJob(
   job: typeof llmJobs.$inferSelect,
 ): GuidelineQueueMessage {
-  const payload = safeParseObject(job.payload) ?? {};
-  const typeCandidate =
-    typeof payload.type === "string" ? payload.type : job.jobType;
-  const type = typeCandidate;
-  if (type !== "recommendation" && type !== "analysis") {
-    throw new Error(`Unsupported canonical guideline job type: ${job.jobType}`);
+  // Older canonical jobs derive optional context from their owner row.
+  const payload = job.payload ? safeParseObject(job.payload) : {};
+  const type = job.jobType;
+  if (
+    !payload ||
+    (type !== "recommendation" && type !== "analysis") ||
+    (payload.type !== undefined && payload.type !== type)
+  ) {
+    throw new Error("Invalid canonical guideline job payload");
   }
 
   const guidelineId =
