@@ -4,10 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { markdownAsText } from "./config/markdown-as-text.vite";
-import {
-  pdfKitPackageBrowserEntry,
-  reactPdfKitCloudflareCompat,
-} from "./config/react-pdf-kit-cloudflare.vite";
+import { reactPdfKitCloudflareCompat } from "./config/react-pdf-kit-cloudflare.vite";
 import { clientArchitectureGuard } from "./scripts/quality/check-architecture.mjs";
 
 const INITIAL_SHELL_LUCIDE_ICONS = new Set([
@@ -75,11 +72,6 @@ export default defineConfig(({ command }) => ({
   // `react-router build` uses Vite's Environment API. Keep dependency
   // discovery disabled during build to avoid Cloudflare hot-channel asserts.
   optimizeDeps: command === "build" ? { noDiscovery: true } : undefined,
-  resolve: {
-    alias: {
-      pdfkit: pdfKitPackageBrowserEntry,
-    },
-  },
   environments:
     command === "build"
       ? {

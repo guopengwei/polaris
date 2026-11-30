@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import {
-  pdfKitPackageBrowserEntry,
-  reactPdfKitCloudflareCompat,
-} from "../config/react-pdf-kit-cloudflare.vite";
+import { reactPdfKitCloudflareCompat } from "../config/react-pdf-kit-cloudflare.vite";
 
 describe("Vite production compatibility", () => {
   it("uses PDFKit's browser entry for the Worker build", () => {
-    expect(pdfKitPackageBrowserEntry).toMatch(/pdfkit\.browser\.mjs$/u);
+    expect(
+      reactPdfKitCloudflareCompat().resolveId("@react-pdf/pdfkit"),
+    ).toMatch(/pdfkit\.browser\.js$/u);
   });
 
   it("removes PDFKit's eager ICC asset URL from Worker chunks", () => {

@@ -1,35 +1,19 @@
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const pdfKitBrowserEntry = fileURLToPath(
   import.meta.resolve("@react-pdf/pdfkit"),
 ).replace(/pdfkit\.js$/u, "pdfkit.browser.js");
-const reactPdfRequire = createRequire(
-  import.meta.resolve("@react-pdf/renderer"),
-);
-const reactPdfFontEntry = reactPdfRequire.resolve("@react-pdf/font");
-export const pdfKitPackageBrowserEntry = createRequire(reactPdfFontEntry)
-  .resolve("pdfkit")
-  .replace(/pdfkit\.js$/u, "pdfkit.browser.mjs");
 
 export function reactPdfKitCloudflareCompat() {
   return {
     name: "react-pdf-kit-cloudflare-compat",
     enforce: "pre" as const,
-    resolveId(source: string, importer: string | undefined) {
-      if (source === "@react-pdf/pdfkit") return pdfKitBrowserEntry;
-      if (source !== "pdfkit" || !importer) return null;
-
-      const pdfKitEntry = createRequire(pathToFileURL(importer)).resolve(
-        "pdfkit",
-      );
-      return pdfKitEntry.replace(/pdfkit\.js$/u, "pdfkit.browser.js");
+    resolveId(source: string) {
+      return source === "@react-pdf/pdfkit" ? pdfKitBrowserEntry : null;
     },
     load(id: string) {
-      const isReactPdfKit = id.endsWith("/@react-pdf/pdfkit/lib/pdfkit.js");
-      const isPdfKit = id.endsWith("/pdfkit/js/pdfkit.js");
-      if (!isReactPdfKit && !isPdfKit) return null;
+      if (!id.endsWith("/@react-pdf/pdfkit/lib/pdfkit.js")) return null;
       return readFileSync(
         id.replace(/pdfkit\.js$/u, "pdfkit.browser.js"),
         "utf8",

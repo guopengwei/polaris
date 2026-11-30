@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { PDF_FONT_KEYS, requiredPdfFonts } from "@workers/pdf/utils/fonts";
+import { resolvePdfPresentation } from "@workers/pdf/utils/localization";
 import {
   pdfContentText,
   renderPdfWithPdfKit,
@@ -53,6 +54,51 @@ const base = {
 };
 
 describe("production PDF presentation", () => {
+  const dictionary = getMergedDictionary("en");
+  it.each([
+    ["guideline", dictionary.dashboard.guidelines.printHeader.title],
+    [
+      "second-opinion",
+      dictionary.dashboard.secondOpinionPage.printHeader.title,
+    ],
+    ["deep-search", dictionary.dashboard.deepSearch.reportModal.reportTitle],
+    ["mtb", dictionary.dashboard.molecularTumorBoard.printHeader.title],
+    ["trial-search", dictionary.dashboard.trials.printHeader.title],
+  ] as const)(
+    "prints the %s report content, identity, metadata and disclaimer",
+    async (reportType, title) => {
+      const reportId = `${reportType}-report-id`;
+      const presentation = resolvePdfPresentation({
+        reportType,
+        reportId,
+        language: "en",
+        matchCount: reportType === "trial-search" ? 2 : undefined,
+      });
+      const bytes = await renderPdfWithPdfKit({
+        ...presentation,
+        markdown:
+          "# Summary\n\nThis is a test paragraph.\n\n- item one\n- item two",
+      });
+      const pages = await inspect(bytes);
+      const text = pages
+        .map((page) => page.text)
+        .join(" ")
+        .replace(/\s+/g, " ");
+      for (const expected of [
+        title,
+        reportId,
+        "English",
+        "Summary",
+        "This is a test paragraph.",
+        "item one",
+        "item two",
+        dictionary.common.reports.medicalDisclaimer.label,
+      ])
+        expect(text).toContain(expected);
+      if (reportType === "trial-search")
+        expect(text).toContain(`${dictionary.common.reports.fields.trials}: 2`);
+    },
+  );
   it("preserves mandatory notices, nested quoted warnings, print URLs, inline styles and HTTPS annotations", async () => {
     const bytes = await renderPdfWithPdfKit({
       ...base,
