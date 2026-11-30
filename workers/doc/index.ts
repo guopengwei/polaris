@@ -63,6 +63,7 @@ import {
   resolveStructuredDateFallback,
   type StructuredExtractionResult,
 } from "~/lib/documents/structured-extraction";
+import { runWithConcurrencyLimit } from "~/lib/services/bounded-concurrency";
 import {
   persistStructuredData,
   StructuredPersistenceError,
@@ -311,28 +312,6 @@ function checksumsMatch(
 
 function normaliseContentType(contentType: string): string {
   return contentType.split(";")[0]?.trim().toLowerCase() ?? "";
-}
-
-async function runWithConcurrencyLimit<T>(
-  values: readonly T[],
-  limit: number,
-  runner: (value: T) => Promise<void>,
-): Promise<void> {
-  if (values.length === 0) return;
-  const workerCount = Math.max(1, Math.min(limit, values.length));
-  let index = 0;
-  const workers = Array.from({ length: workerCount }, async () => {
-    while (index < values.length) {
-      const current = index;
-      index += 1;
-      const value = values[current];
-      if (typeof value === "undefined") {
-        continue;
-      }
-      await runner(value);
-    }
-  });
-  await Promise.all(workers);
 }
 
 async function delay(ms: number): Promise<void> {
