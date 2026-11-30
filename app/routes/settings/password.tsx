@@ -1,6 +1,5 @@
 import { parseWithZod } from "@conform-to/zod/v3";
 import { data, href, Link } from "react-router";
-
 import { ChangePassword } from "~/components/settings/password-action";
 import { SettingRow } from "~/components/settings/setting-row";
 import { SettingsLayout } from "~/components/settings/settings-layout";
@@ -10,10 +9,13 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import { cn } from "~/lib/utils";
 import { createChangePasswordSchema } from "~/lib/validations/auth";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/password";
+
+const logger = /* @__PURE__ */ createLogger("settings.password");
 
 export const meta: Route.MetaFunction = ({ matches }) =>
   pageTitle(
@@ -77,7 +79,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       );
     }
 
-    console.error("Change password error:", error);
+    logger.error("Change password error", undefined, error);
     return data<ChangePasswordActionData>({ status: "error" }, { status: 500 });
   }
 }

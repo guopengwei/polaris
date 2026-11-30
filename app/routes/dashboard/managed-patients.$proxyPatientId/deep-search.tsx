@@ -11,6 +11,7 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { createLogger } from "~/lib/observability/logger";
 import {
   type DeepSearchReportSummary,
   type DeepSearchReportView,
@@ -27,6 +28,10 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 import DeepSearchDashboardPage, { meta } from "~/routes/dashboard/deep-search";
 import type { Route } from "./+types/deep-search";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.managed-patients.$proxyPatientId.deep-search",
+);
 
 type RouteContext = {
   cloudflare: {
@@ -182,13 +187,15 @@ export async function action({
       try {
         env = getRuntimeEnv();
       } catch (runtimeError) {
-        console.error("Proxy deep search action missing env context", {
-          hasContext: !!context,
-          hasCloudflare: !!context?.cloudflare,
-          url: request.url,
-          method: request.method,
-          error: runtimeError instanceof Error ? runtimeError.message : null,
-        });
+        logger.error(
+          "Proxy deep search action missing env context",
+          {
+            hasContext: !!context,
+            hasCloudflare: !!context?.cloudflare,
+            method: request.method,
+          },
+          runtimeError,
+        );
         return data<ActionResult>(
           { success: false, error: uiCopy.errors.serverConfiguration },
           { status: 500 },
@@ -249,7 +256,7 @@ export async function action({
             { status: error.statusCode },
           );
         }
-        console.error("Failed to queue proxy deep search job", error);
+        logger.error("Failed to queue proxy deep search job", undefined, error);
         return data<ActionResult>(
           {
             success: false,
@@ -269,7 +276,7 @@ export async function action({
       throw error;
     }
 
-    console.error("Proxy deep search action error:", error);
+    logger.error("Proxy deep search action error", undefined, error);
     return data<ActionResult>(
       { success: false, error: uiCopy.errors.unexpected },
       { status: 500 },

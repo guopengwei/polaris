@@ -71,6 +71,7 @@ import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
+import { createLogger } from "~/lib/observability/logger";
 import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
 import {
   selectClinicalBiomarkerTrendReadings,
@@ -88,6 +89,8 @@ import {
 } from "~/lib/validations/patient-insights";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/biomarkers";
+
+const logger = /* @__PURE__ */ createLogger("dashboard.biomarkers");
 
 const BiomarkerHistoryChart = lazy(async () => {
   const mod = await import("~/components/charts/biomarker-history-chart");
@@ -138,12 +141,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw redirect("/dashboard/support");
   }
   const language = await resolveEffectiveAiLanguage({ request, user });
-  const t = getMergedDictionary(language).dashboard.biomarkers;
-  const metaTitle = t.metaTitle;
-
   return data({
     biomarkersPromise: getPatientLabResults(user.id, { limit: 200 }),
-    metaTitle,
+    metaTitle: getMergedDictionary(language).dashboard.biomarkers.metaTitle,
   });
 }
 
@@ -206,7 +206,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       { status: 200 },
     );
   } catch (error) {
-    console.error("Biomarker entry error", error);
+    logger.error("Biomarker entry error", undefined, error);
     return data<BiomarkerActionResponse>(
       {
         status: "error",

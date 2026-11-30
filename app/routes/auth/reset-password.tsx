@@ -2,7 +2,6 @@ import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
 import { useMemo } from "react";
 import { data, Form, Link, redirect, useActionData } from "react-router";
-
 import { AuthLayout } from "~/components/auth-layout";
 import { LoadingButton, PasswordField } from "~/components/forms";
 import { useIsPending } from "~/hooks/use-is-pending";
@@ -10,8 +9,11 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import { createResetPasswordSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/reset-password";
+
+const logger = /* @__PURE__ */ createLogger("auth.reset-password");
 
 export const meta: Route.MetaFunction = ({ matches }) =>
   pageTitle(getMetaDictionary(matches)?.auth?.resetPassword?.title, " - ");
@@ -46,7 +48,7 @@ export async function action({ request }: Route.ActionArgs) {
     });
     if (!response.ok) throw new Error("password-reset-failed");
   } catch (error) {
-    console.error("Password reset failed", error);
+    logger.error("Password reset failed", undefined, error);
     return data(
       submission.reply({ formErrors: [authCopy.errors.unexpectedError] }),
       { status: 400 },

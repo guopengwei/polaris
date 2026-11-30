@@ -83,6 +83,7 @@ import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { createLogger } from "~/lib/observability/logger";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { patientRoutes } from "~/lib/routes";
 import {
@@ -106,6 +107,8 @@ import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { cn, formatDate } from "~/lib/utils";
 import { trackUxEvent } from "~/lib/ux-analytics/client";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = /* @__PURE__ */ createLogger("dashboard.molecular-tumor-board");
 
 const MOLECULAR_TUMOR_BOARD_ROUTE = "/dashboard/molecular-tumor-board" as const;
 
@@ -308,13 +311,15 @@ export async function action({
       try {
         env = getRuntimeEnv();
       } catch (runtimeError) {
-        console.error("Molecular Tumor Board action missing env context", {
-          hasContext: !!context,
-          hasCloudflare: !!context?.cloudflare,
-          url: request.url,
-          method: request.method,
-          error: runtimeError instanceof Error ? runtimeError.message : null,
-        });
+        logger.error(
+          "Molecular Tumor Board action missing env context",
+          {
+            hasContext: !!context,
+            hasCloudflare: !!context?.cloudflare,
+            method: request.method,
+          },
+          runtimeError,
+        );
         return data<ActionResult>(
           { success: false, error: uiCopy.errors.serverConfiguration },
           { status: 500 },
@@ -404,7 +409,7 @@ export async function action({
     if (error instanceof Response) {
       throw error;
     }
-    console.error("Molecular Tumor Board Action Error:", error);
+    logger.error("Molecular Tumor Board Action Error", undefined, error);
     return data<ActionResult>(
       {
         success: false,

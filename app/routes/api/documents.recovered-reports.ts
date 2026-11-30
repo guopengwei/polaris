@@ -1,10 +1,10 @@
 import { data } from "react-router";
-
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   DocumentRecoveryUploadError,
   uploadRecoveredReport,
@@ -14,6 +14,8 @@ import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
 import type { Route } from "./+types/documents.recovered-reports";
+
+const logger = /* @__PURE__ */ createLogger("api.documents.recovered-reports");
 
 export async function action({ request, context }: Route.ActionArgs) {
   const { user } = await requireUser(request);
@@ -143,8 +145,9 @@ export async function action({ request, context }: Route.ActionArgs) {
         { status: error.statusCode, headers },
       );
     }
-    console.error(
-      "[documents.recovered-reports.action] Unexpected error:",
+    logger.error(
+      "[documents.recovered-reports.action] Unexpected error",
+      undefined,
       error,
     );
     return data<DocumentMutationResponse>(

@@ -60,6 +60,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   type AdminCaregiverConnection,
   type AdminCaregiverDetail,
@@ -76,6 +77,8 @@ import { formatDate } from "~/lib/utils";
 import { createAdminCaregiverSchemas } from "~/lib/validations/admin-caregivers";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { AdminCaregiverActionResponse } from "~/types/admin-caregivers";
+
+const logger = /* @__PURE__ */ createLogger("admin.caregivers.$caregiverId");
 
 type LoaderData = {
   caregiver: AdminCaregiverDetail;
@@ -202,7 +205,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       );
     }
 
-    console.error("Admin caregiver detail action error", error);
+    logger.error("Admin caregiver detail action error", undefined, error);
     return data<AdminCaregiverActionResponse>(
       { status: "error", submission: submission.reply() },
       { status: 500 },

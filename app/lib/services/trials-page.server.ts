@@ -14,6 +14,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   buildTrialShareSummary,
   getPublishedPatientTrialMatchById,
@@ -50,6 +51,8 @@ import {
   type StagingTrialResultsQaView,
 } from "~/lib/trial-results/staging-qa.server";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = /* @__PURE__ */ createLogger("trials-page");
 
 const ASSESSMENT_LIMIT = DEFAULT_TRIAL_ASSESSMENT_LIMIT;
 const SURFACE_TRIAL_LIMIT = 30;
@@ -263,7 +266,7 @@ export async function handleTrialsPageAction({
           ? 400
           : 500;
       if (status === 500) {
-        console.error("Trial summary generation error", error);
+        logger.error("Trial summary generation error", undefined, error);
       }
       return data({ error: message }, { status });
     }
@@ -359,7 +362,7 @@ export async function handleTrialsPageAction({
           freeTrialRemaining: error.freeTrialRemaining,
         });
       }
-      console.error("Failed to enqueue trial matching job", error);
+      logger.error("Failed to enqueue trial matching job", undefined, error);
       return data(
         {
           success: false,
@@ -427,7 +430,11 @@ export async function handleTrialsPageAction({
           freeTrialRemaining: error.freeTrialRemaining,
         });
       }
-      console.error("Failed to trigger single trial assessment", error);
+      logger.error(
+        "Failed to trigger single trial assessment",
+        undefined,
+        error,
+      );
       return data(
         {
           success: false,

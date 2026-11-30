@@ -32,7 +32,6 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
-
 import { ErrorList, LoadingButton } from "~/components/forms";
 import { PageHeader } from "~/components/layout/page-header";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
@@ -70,6 +69,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   capitalize,
   composeSelfReportSummary,
@@ -94,6 +94,8 @@ import {
 } from "~/lib/validations/patient-insights";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/self-reports";
+
+const logger = /* @__PURE__ */ createLogger("dashboard.self-reports");
 
 function useSelfReportTranslations() {
   const translations = useTranslations().dashboard.selfReports;
@@ -227,7 +229,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
           },
         });
       } catch (_error) {
-        console.error("Self report acute-risk audit failed");
+        logger.error("Self report acute-risk audit failed");
       }
 
       return data<SelfReportActionResponse>(
@@ -250,7 +252,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       { status: 200 },
     );
   } catch (error) {
-    console.error("Self report entry error", error);
+    logger.error("Self report entry error", undefined, error);
     return data<SelfReportActionResponse>(
       {
         status: "error",

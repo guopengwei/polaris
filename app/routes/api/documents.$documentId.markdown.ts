@@ -3,10 +3,10 @@ import {
   data,
   type LoaderFunctionArgs,
 } from "react-router";
-
 import { isPatientRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   DocumentInsightError,
   updateDocumentMarkdown,
@@ -15,6 +15,10 @@ import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { getPatientDocumentText } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
+
+const logger = /* @__PURE__ */ createLogger(
+  "api.documents.$documentId.markdown",
+);
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
@@ -105,7 +109,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         { status: error.statusCode },
       );
     }
-    console.error("Failed to update document markdown", error);
+    logger.error("Failed to update document markdown", undefined, error);
     return data<DocumentMutationResponse>(
       {
         status: "error",

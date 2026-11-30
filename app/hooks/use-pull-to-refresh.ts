@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRevalidator } from "react-router";
-
 import { MOBILE_BREAKPOINT } from "~/lib/constants/breakpoints";
+import { createLogger } from "~/lib/observability/logger";
+
+const logger = /* @__PURE__ */ createLogger("use-pull-to-refresh");
 
 interface UsePullToRefreshOptions {
   onRefresh?: () => void | Promise<void>;
@@ -106,7 +108,7 @@ export function usePullToRefresh({
             revalidateRef.current();
           }
         } catch (error) {
-          console.error("Pull-to-refresh failed:", error);
+          logger.error("Pull-to-refresh failed", undefined, error);
         } finally {
           setIsManualRefreshing(false);
         }

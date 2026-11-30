@@ -1,6 +1,9 @@
 import type { Env } from "@workers/shared/bindings";
 import { ParallelTrialAssessmentStore } from "@workers/trial-matcher/parallel-assessment";
+import { createLogger } from "~/lib/observability/logger";
 import type { TrialMatchingJobSummary } from "./trial-matching.worker.server";
+
+const logger = /* @__PURE__ */ createLogger("trial-assessment-preview");
 
 export type TrialAssessmentPreview = {
   assessed: number;
@@ -31,7 +34,7 @@ export async function loadTrialAssessmentPreview(
   } catch {
     // A preview is optional; final reports and the page remain available while
     // a batch object is temporarily unavailable or finalization removes it.
-    console.warn("trial_preview_unavailable", { jobId: job.id });
+    logger.warn("trial_preview_unavailable", { jobId: job.id });
     return null;
   }
 }

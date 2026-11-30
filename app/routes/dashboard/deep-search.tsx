@@ -78,6 +78,7 @@ import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.se
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { createLogger } from "~/lib/observability/logger";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import {
   type DeepSearchReportSummary,
@@ -91,6 +92,8 @@ import { requirePatientWorkspaceCapability } from "~/lib/services/patient-worksp
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { cn, formatDate } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = /* @__PURE__ */ createLogger("dashboard.deep-search");
 
 const DEEP_SEARCH_ROUTE = "/dashboard/deep-search" as const;
 const KNOWN_REPORT_STATUSES = [
@@ -247,13 +250,15 @@ export async function action({
       try {
         env = getRuntimeEnv();
       } catch (runtimeError) {
-        console.error("Deep search action missing env context", {
-          hasContext: !!context,
-          hasCloudflare: !!context?.cloudflare,
-          url: request.url,
-          method: request.method,
-          error: runtimeError instanceof Error ? runtimeError.message : null,
-        });
+        logger.error(
+          "Deep search action missing env context",
+          {
+            hasContext: !!context,
+            hasCloudflare: !!context?.cloudflare,
+            method: request.method,
+          },
+          runtimeError,
+        );
         return data<ActionResult>(
           { success: false, error: uiCopy.errors.serverConfiguration },
           { status: 500 },
@@ -307,14 +312,11 @@ export async function action({
         }
         if (error instanceof DeepSearchTriggerError) {
           return data<ActionResult>(
-            {
-              success: false,
-              error: error.code,
-            },
+            { success: false, error: error.code },
             { status: error.statusCode },
           );
         }
-        console.error("Failed to queue deep search job", error);
+        logger.error("Failed to queue deep search job", undefined, error);
         return data<ActionResult>(
           {
             success: false,
@@ -335,7 +337,7 @@ export async function action({
       throw error;
     }
 
-    console.error("Deep search action error:", error);
+    logger.error("Deep search action error", undefined, error);
     return data<ActionResult>(
       { success: false, error: uiCopy.errors.unexpected },
       { status: 500 },

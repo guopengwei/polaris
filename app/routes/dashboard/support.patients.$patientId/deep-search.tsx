@@ -21,6 +21,7 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { createLogger } from "~/lib/observability/logger";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   type DeepSearchReportSummary,
@@ -33,6 +34,10 @@ import {
   ensureFeatureAccess,
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.support.patients.$patientId.deep-search",
+);
 
 type LoaderData = {
   patientId: string;
@@ -150,7 +155,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         { status: error.statusCode },
       );
     }
-    console.error("Deep search action error:", error);
+    logger.error("Deep search action error", undefined, error);
     return data<ActionResult>(
       {
         success: false,
@@ -363,7 +368,7 @@ function DeepSearchReportViewComponent({
         setShowModal(true);
       }
     } catch (error) {
-      console.error("Failed to load report:", error);
+      logger.error("Failed to load report", undefined, error);
     } finally {
       setIsLoading(false);
     }

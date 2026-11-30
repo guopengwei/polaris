@@ -1,4 +1,7 @@
 import { useEffect, useRef } from "react";
+import { createLogger } from "~/lib/observability/logger";
+
+const logger = /* @__PURE__ */ createLogger("hooks.use-support-queue-stream");
 
 export function useSupportQueueStream(actorId: string, onUpdate: () => void) {
   const update = useRef(onUpdate);
@@ -26,7 +29,7 @@ export function useSupportQueueStream(actorId: string, onUpdate: () => void) {
       try {
         if (JSON.parse(data)?.type === "queue:update") schedule();
       } catch {
-        console.warn("support_queue_stream_parse_failed");
+        logger.warn("support_queue_stream_parse_failed");
       }
     };
     stream.onerror = () => {

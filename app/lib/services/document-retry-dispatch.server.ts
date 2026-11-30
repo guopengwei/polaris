@@ -3,7 +3,6 @@ import {
   enqueueDocumentMessage,
 } from "@workers/shared/queues";
 import { and, eq, sql } from "drizzle-orm";
-
 import { db } from "~/lib/database/db.server";
 import {
   documentAuditEntries,
@@ -15,6 +14,7 @@ import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
 
 type DocumentQueueEnv = {
   DOCUMENT_QUEUE?: Queue;
@@ -74,7 +74,7 @@ export async function prepareDocumentRetry({
   const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
   const messages = uiCopy.dashboard.documents.detail.actionMessages;
   const traceId = crypto.randomUUID();
-  const log = createDocumentRetryLogger(traceId);
+  const log = createLogger("documents.retry", { traceId });
   const queue = env.DOCUMENT_QUEUE;
   if (!queue) {
     log.error("queue_missing", { binding: "DOCUMENT_QUEUE" });
@@ -284,48 +284,17 @@ export async function dispatchDocumentRetry(
       })
       .where(eq(documentProcessingJobs.id, jobId));
 
-    log.error("retry_enqueue_failed", {
-      jobId,
-      messageTraceId: message.traceId,
-      error: failure.message,
-    });
+    log.error(
+      "retry_enqueue_failed",
+      {
+        jobId,
+        messageTraceId: message.traceId,
+      },
+      failure,
+    );
     if (!recoveryJobId)
       throw new DocumentActionError(messages.requestFailed, 502);
   }
 }
 
 export type { DocumentQueueEnv };
-
-function createDocumentRetryLogger(traceId: string) {
-  const scope = "[documents.retry]";
-  return {
-    info(event: string, details?: Record<string, unknown>) {
-      emitDocumentRetryLog("info", scope, traceId, event, details);
-    },
-    warn(event: string, details?: Record<string, unknown>) {
-      emitDocumentRetryLog("warn", scope, traceId, event, details);
-    },
-    error(event: string, details?: Record<string, unknown>) {
-      emitDocumentRetryLog("error", scope, traceId, event, details);
-    },
-  };
-}
-
-function emitDocumentRetryLog(
-  level: "info" | "warn" | "error",
-  scope: string,
-  traceId: string,
-  event: string,
-  details?: Record<string, unknown>,
-) {
-  const payload = { traceId, event, ...(details ?? {}) };
-  if (level === "warn") {
-    console.warn(scope, payload);
-    return;
-  }
-  if (level === "error") {
-    console.error(scope, payload);
-    return;
-  }
-  console.log(scope, payload);
-}

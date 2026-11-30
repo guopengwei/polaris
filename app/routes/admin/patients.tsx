@@ -11,6 +11,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatCountTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   type AdminPatientSummary,
   createAdminPatient,
@@ -23,6 +24,8 @@ import { createAdminPatientSchemas } from "~/lib/validations/admin-patients";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 import type { Route } from "./+types/patients";
+
+const logger = /* @__PURE__ */ createLogger("admin.patients");
 
 export const meta: Route.MetaFunction = ({ matches }) =>
   pageTitle(getMetaDictionary(matches)?.admin?.nav?.patients);
@@ -111,7 +114,7 @@ export async function action({ request, context }: Route.ActionArgs) {
       );
     }
 
-    console.error("Admin patient action error", error);
+    logger.error("Admin patient action error", undefined, error);
     return data<AdminPatientActionResponse>(
       {
         status: "error",

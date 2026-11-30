@@ -1,7 +1,6 @@
 import { parseWithZod } from "@conform-to/zod/v3";
 import { APIError } from "better-auth/api";
 import { dataWithError, dataWithSuccess } from "remix-toast";
-
 import AvatarCropper from "~/components/avatar-cropper";
 import { DeleteAccount, SignOut } from "~/components/settings/account-action";
 import { SettingRow } from "~/components/settings/setting-row";
@@ -12,10 +11,13 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import { getAvatarUrl } from "~/lib/utils";
 import { createAccountSchema } from "~/lib/validations/settings";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/account";
+
+const logger = /* @__PURE__ */ createLogger("settings.account");
 
 export const meta: Route.MetaFunction = ({ matches }) =>
   pageTitle(
@@ -110,7 +112,7 @@ export async function action({ request, context }: Route.ActionArgs) {
       return dataWithError(null, errors.deletionRequiresReview, {
         status: 409,
       });
-    console.error("Account action error:", error);
+    logger.error("Account action error", undefined, error);
     return dataWithError(null, errors.unexpectedError);
   }
 }

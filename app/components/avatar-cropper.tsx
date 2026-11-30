@@ -2,7 +2,6 @@ import { XIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
-
 import { Spinner } from "~/components/spinner";
 import { Button } from "~/components/ui/button";
 import {
@@ -22,10 +21,13 @@ import {
 import { Slider } from "~/components/ui/slider";
 import { useFileUpload } from "~/hooks/use-file-upload";
 import { useTranslations } from "~/lib/i18n/context";
+import { createLogger } from "~/lib/observability/logger";
 import {
   ACCEPTED_IMAGE_TYPES,
   MAX_FILE_SIZE,
 } from "~/lib/validations/settings";
+
+const logger = /* @__PURE__ */ createLogger("avatar-cropper");
 
 // Define type for pixel crop area
 type Area = { x: number; y: number; width: number; height: number };
@@ -79,7 +81,7 @@ async function getCroppedImg(
       }, "image/jpeg"); // Specify format and quality if needed
     });
   } catch (error) {
-    console.error("Error in getCroppedImg:", error);
+    logger.error("Error in getCroppedImg", undefined, error);
     return null;
   }
 }
@@ -137,10 +139,10 @@ export default function AvatarCropper({
   const handleApply = async () => {
     // Check if we have the necessary data
     if (!previewUrl || !fileId || !croppedAreaPixels) {
-      console.error("Missing data for apply:", {
-        previewUrl,
-        fileId,
-        croppedAreaPixels,
+      logger.error("Crop data missing", {
+        hasPreview: Boolean(previewUrl),
+        hasFile: Boolean(fileId),
+        hasCrop: Boolean(croppedAreaPixels),
       });
       // Remove file if apply is clicked without crop data?
       if (fileId) {
@@ -184,7 +186,7 @@ export default function AvatarCropper({
       // 7. Close the dialog
       setIsDialogOpen(false);
     } catch (error) {
-      console.error("Error during apply:", error);
+      logger.error("Error during apply", undefined, error);
       // Close the dialog even if cropping fails
       setIsDialogOpen(false);
     }

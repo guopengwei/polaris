@@ -21,6 +21,7 @@ import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.se
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -38,6 +39,10 @@ import { recordUxEvent } from "~/lib/services/ux-analytics.server";
 import { parseFormString } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/guidelines";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.managed-patients.$proxyPatientId.guidelines",
+);
 
 type GuidelineRecommendation = {
   guidelineId: string;
@@ -260,13 +265,15 @@ export async function action({
       try {
         env = getRuntimeEnv();
       } catch (runtimeError) {
-        console.error("Proxy guidelines action missing env context", {
-          hasContext: !!context,
-          hasCloudflare: !!context?.cloudflare,
-          url: request.url,
-          method: request.method,
-          error: runtimeError instanceof Error ? runtimeError.message : null,
-        });
+        logger.error(
+          "Proxy guidelines action missing env context",
+          {
+            hasContext: !!context,
+            hasCloudflare: !!context?.cloudflare,
+            method: request.method,
+          },
+          runtimeError,
+        );
         return data<ActionData>(
           {
             success: false,
@@ -476,7 +483,7 @@ export async function action({
       throw error;
     }
 
-    console.error("Proxy guidelines action error:", error);
+    logger.error("Proxy guidelines action error", undefined, error);
     return data<ActionData>(
       {
         success: false,

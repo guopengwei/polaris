@@ -13,6 +13,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
 import {
   getTumorBoardSources,
@@ -51,6 +52,10 @@ import ExploreRoute, {
   resolveUpdatedAt,
 } from "~/routes/dashboard/explore";
 import type { Route } from "./+types/explore";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.managed-patients.$proxyPatientId.explore",
+);
 
 type RouteLoaderContext = {
   cloudflare?: {
@@ -273,13 +278,15 @@ export async function action({
       try {
         env = getRuntimeEnv();
       } catch (runtimeError) {
-        console.error("Proxy explore action missing env context", {
-          hasContext: !!context,
-          hasCloudflare: !!context?.cloudflare,
-          url: request.url,
-          method: request.method,
-          error: runtimeError instanceof Error ? runtimeError.message : null,
-        });
+        logger.error(
+          "Proxy explore action missing env context",
+          {
+            hasContext: !!context,
+            hasCloudflare: !!context?.cloudflare,
+            method: request.method,
+          },
+          runtimeError,
+        );
         return data<ProxyExploreActionData>(
           {
             success: false,
@@ -454,13 +461,11 @@ export async function action({
 
     context.cloudflare?.ctx.waitUntil(
       recoverRunAllDispatches(env).catch((recoveryError) => {
-        console.error("Proxy run-all recovery failed", {
-          runAllRunId: runAll.runId,
-          error:
-            recoveryError instanceof Error
-              ? recoveryError.message
-              : String(recoveryError),
-        });
+        logger.error(
+          "Proxy run-all recovery failed",
+          { runAllRunId: runAll.runId },
+          recoveryError,
+        );
       }),
     );
 
@@ -490,7 +495,7 @@ export async function action({
       );
     }
 
-    console.error("Proxy explore action error", error);
+    logger.error("Proxy explore action error", undefined, error);
     return data<ProxyExploreActionData>(
       {
         success: false,

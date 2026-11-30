@@ -27,7 +27,13 @@ export function getMetaDictionary(
 
   if (import.meta.env.DEV && !hasLoggedMetaFallback) {
     hasLoggedMetaFallback = true;
-    console.warn("Root metadata dictionary is unavailable.");
+    void import("~/lib/observability/logger")
+      .then(({ createLogger }) =>
+        createLogger("i18n.meta").warn(
+          "Root metadata dictionary is unavailable.",
+        ),
+      )
+      .catch(() => {});
   }
 
   return null;

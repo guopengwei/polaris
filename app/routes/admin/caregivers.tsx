@@ -17,6 +17,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatCountTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   createAdminCaregiver,
   deleteAdminCaregiver,
@@ -28,6 +29,8 @@ import {
 import { createAdminCaregiverSchemas } from "~/lib/validations/admin-caregivers";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { AdminCaregiverActionResponse } from "~/types/admin-caregivers";
+
+const logger = /* @__PURE__ */ createLogger("admin.caregivers");
 
 type LoaderData = {
   caregivers: Awaited<ReturnType<typeof listAdminCaregivers>>;
@@ -122,7 +125,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       );
     }
 
-    console.error("Admin caregiver action error", error);
+    logger.error("Admin caregiver action error", undefined, error);
     return data<AdminCaregiverActionResponse>(
       { status: "error", submission: submission.reply() },
       { status: 500 },

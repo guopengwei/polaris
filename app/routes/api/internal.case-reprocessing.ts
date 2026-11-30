@@ -1,10 +1,13 @@
 import type { ActionFunctionArgs } from "react-router";
+import { createLogger } from "~/lib/observability/logger";
 
 import {
   retryFailedCurrentCaseTrialsBatch,
   retryFailedDocumentsBatch,
   runCurrentCaseReprocessingBatch,
 } from "~/lib/services/current-case-reprocessing.server";
+
+const logger = /* @__PURE__ */ createLogger("api.internal.case-reprocessing");
 
 type CaseReprocessingEnv = Env & {
   CLINICAL_REPROCESS_TOKEN?: string;
@@ -112,12 +115,7 @@ export async function action({
       ].includes(error.message)
         ? error.message
         : "case_reprocessing_failed";
-    console.error(
-      JSON.stringify({
-        message: "case reprocessing request failed", // i18n-scan-ignore
-        code,
-      }),
-    );
+    logger.error("Case reprocessing request failed", { code });
     return Response.json({ error: code }, { status: 400 });
   }
 }

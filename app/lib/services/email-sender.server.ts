@@ -6,6 +6,9 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
+
+const logger = /* @__PURE__ */ createLogger("email-sender");
 
 type EmailWorkerEnv = Pick<
   Env,
@@ -65,7 +68,7 @@ export async function sendEmail(
       messageId,
     };
   } catch (error) {
-    console.error("Email sending error:", error);
+    logger.error("Email sending error", undefined, error);
     return {
       success: false,
       error:

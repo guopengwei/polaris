@@ -36,6 +36,8 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
+import { safeErrorDescriptor } from "~/lib/observability/redaction";
 import { supportRoutes, withQuery } from "~/lib/routes";
 import {
   getSupportQueue,
@@ -44,6 +46,8 @@ import {
 } from "~/lib/services/support-queue.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = /* @__PURE__ */ createLogger("dashboard.support.queue");
 
 const QUEUE_PREF_KEY = "support_queue_preferences";
 
@@ -592,7 +596,10 @@ function useQueueAnalytics() {
       }),
       keepalive: true,
     }).catch((error) => {
-      console.info("[support-queue]", event, payload, error);
+      logger.info("Support queue analytics request failed", {
+        event,
+        failure: safeErrorDescriptor(error),
+      });
     });
   }, []);
 }

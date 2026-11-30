@@ -98,7 +98,11 @@ export function ColorSchemeScript({ nonce }: { nonce: string }) {
       media.addEventListener("change", check);
       return () => media.removeEventListener("change", check);
     } else {
-      console.error("Impossible color scheme state:", colorScheme);
+      void import("~/lib/observability/logger")
+        .then(({ createLogger }) =>
+          createLogger("color-scheme.components").error("Invalid color scheme"),
+        )
+        .catch(() => {});
     }
   }, [colorScheme]);
 

@@ -5,6 +5,9 @@ import { isValidUserRole } from "~/lib/constants/roles";
 import { env as appEnv } from "~/lib/env.server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
+
+const logger = /* @__PURE__ */ createLogger("auth-guard");
 
 export const authContext = createContext<AuthServerSession>();
 
@@ -41,7 +44,7 @@ export async function getCurrentSession(
     const session = await serverAuth.api.getSession({ headers });
     return session;
   } catch (error) {
-    console.error("Error getting session:", error);
+    logger.error("Error getting session", undefined, error);
     return null;
   }
 }

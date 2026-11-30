@@ -4,6 +4,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   DocumentActionError,
   type DocumentQueueEnv,
@@ -24,6 +25,10 @@ import DocumentDetailRoute, {
   shouldRevalidate,
 } from "~/routes/dashboard/documents.$documentId";
 import type { Route } from "./+types/documents.$documentId";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.managed-patients.$proxyPatientId.documents.$documentId",
+);
 
 type DocumentDetail = Awaited<ReturnType<typeof getPatientDocumentDetail>>;
 type DocumentDetailData = Exclude<DocumentDetail, null>;
@@ -238,7 +243,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       throw error;
     }
 
-    console.error("Proxy document action error", error);
+    logger.error("Proxy document action error", undefined, error);
     return data<DocumentActionResponse>(
       {
         status: "error",

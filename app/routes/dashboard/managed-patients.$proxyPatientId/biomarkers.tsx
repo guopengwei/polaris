@@ -5,6 +5,7 @@ import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
+import { createLogger } from "~/lib/observability/logger";
 import {
   createBiomarkerReading,
   getPatientLabResults,
@@ -13,6 +14,10 @@ import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { createBiomarkerEntrySchema } from "~/lib/validations/patient-insights";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/biomarkers";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.managed-patients.$proxyPatientId.biomarkers",
+);
 
 type BiomarkerSubmissionResult = SubmissionResult<string[]>;
 
@@ -130,7 +135,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       { status: 200 },
     );
   } catch (error) {
-    console.error("Biomarker entry error", error);
+    logger.error("Biomarker entry error", undefined, error);
     return data<BiomarkerActionResponse>(
       {
         status: "error",

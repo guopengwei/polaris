@@ -21,7 +21,6 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-
 import { DateConfidenceBadge } from "~/components/documents/inline-document-date";
 import { DashboardPage } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
@@ -57,6 +56,7 @@ import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signatu
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   DocumentActionError,
   type DocumentQueueEnv,
@@ -102,6 +102,8 @@ import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+
+const logger = /* @__PURE__ */ createLogger("dashboard.documents.$documentId");
 
 export const meta: Route.MetaFunction = ({ data: loaderData, matches }) => {
   const detail = loaderData as DocumentDetail | undefined;
@@ -378,7 +380,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       );
     }
 
-    console.error("Document action error", error);
+    logger.error("Document action error", undefined, error);
     return data<DocumentActionResponse>(
       {
         status: "error",

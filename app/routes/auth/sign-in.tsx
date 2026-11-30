@@ -13,7 +13,6 @@ import {
   useRouteLoaderData,
   useSearchParams,
 } from "react-router";
-
 import { AuthLayout } from "~/components/auth-layout";
 import {
   ErrorList,
@@ -34,9 +33,12 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import { createSignInSchema } from "~/lib/validations/auth";
 import type { loader as rootLoader } from "~/root";
 import type { Route } from "./+types/sign-in";
+
+const logger = /* @__PURE__ */ createLogger("auth.sign-in");
 
 export const meta: Route.MetaFunction = ({ matches }) =>
   pageTitle(getMetaDictionary(matches)?.auth?.pageTitles?.signIn, " - ");
@@ -83,7 +85,7 @@ export async function action({ request }: Route.ActionArgs) {
         });
       }
     } catch (error) {
-      console.error("Google social sign-in failed", error);
+      logger.error("Google social sign-in failed", undefined, error);
     }
     return data(submission.reply({ formErrors: [authErrors.signInFailed] }), {
       status: 400,
@@ -110,7 +112,7 @@ export async function action({ request }: Route.ActionArgs) {
       headers: copyResponseHeaders(response.headers),
     });
   } catch (error) {
-    console.error("Email sign-in failed", error);
+    logger.error("Email sign-in failed", undefined, error);
     return data(submission.reply({ formErrors: [authErrors.signInFailed] }), {
       status: 400,
     });

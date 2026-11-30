@@ -16,7 +16,6 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-
 import { Sparkline } from "~/components/charts/sparkline";
 import { ErrorList, LoadingButton } from "~/components/forms";
 import { PageHeader } from "~/components/layout/page-header";
@@ -68,6 +67,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import { selectClinicalBiomarkerTrendReadings } from "~/lib/services/patient-dashboard/chronology";
@@ -82,6 +82,10 @@ import {
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
 import { createBiomarkerEntrySchema } from "~/lib/validations/patient-insights";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.support.patients.$patientId.biomarkers",
+);
 
 const BiomarkerHistoryChart = lazy(async () => {
   const mod = await import("~/components/charts/biomarker-history-chart");
@@ -217,7 +221,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       { status: 200 },
     );
   } catch (error) {
-    console.error("Biomarker entry error", error);
+    logger.error("Biomarker entry error", undefined, error);
     return data<BiomarkerActionResponse>(
       {
         status: "error",

@@ -4,6 +4,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   getPatientTrialDetail,
   getPublishedPatientTrialMatchById,
@@ -17,6 +18,10 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 import TrialDetailRoute, { meta } from "~/routes/dashboard/trials.$nctId";
 import type { Route } from "./+types/trials.$nctId";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.managed-patients.$proxyPatientId.trials.$nctId",
+);
 
 type TrialDetail = Exclude<
   Awaited<ReturnType<typeof getPatientTrialDetail>>,
@@ -178,7 +183,11 @@ export async function action({
       });
     }
 
-    console.error("Failed to trigger proxy single trial assessment", error);
+    logger.error(
+      "Failed to trigger proxy single trial assessment",
+      undefined,
+      error,
+    );
     return data(
       {
         success: false,

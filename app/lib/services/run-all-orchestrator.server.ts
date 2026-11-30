@@ -22,6 +22,7 @@ import {
 } from "~/lib/documents/metadata-contracts";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
 import { runWithConcurrencyLimit } from "./bounded-concurrency";
 import {
   getLatestCaseRefreshRunAllCompatibility,
@@ -57,6 +58,8 @@ import {
   stringifyRunAllChildPayload,
 } from "./run-all-tool-adapters.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "./trial-matching/constants";
+
+const logger = /* @__PURE__ */ createLogger("run-all-orchestrator");
 
 export {
   RUN_ALL_TOOL_ADAPTERS,
@@ -544,10 +547,7 @@ export async function startProxyPatientRunAll(
       skippedTools: includeMolecularTumorBoard ? [] : ["molecularTumorBoard"],
     };
   } catch (error) {
-    console.error("Failed to start run-all orchestration", {
-      patientId: input.patientId,
-      error: error instanceof Error ? error.message : String(error),
-    });
+    logger.error("Failed to start run-all orchestration", undefined, error);
     return { success: false, error: "server_error" };
   }
 }

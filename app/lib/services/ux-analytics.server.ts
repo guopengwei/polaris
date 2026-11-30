@@ -1,9 +1,12 @@
+import { createLogger } from "~/lib/observability/logger";
 import { reportError } from "~/lib/utils/error-reporting.server";
 import type {
   UxEventName,
   UxFeedbackPage,
   UxFeedbackReason,
 } from "~/lib/ux-analytics/schema";
+
+const logger = /* @__PURE__ */ createLogger("ux-analytics");
 
 type RecordUxEventArgs = {
   event: UxEventName;
@@ -22,10 +25,7 @@ export async function recordUxEvent({
   occurredAt = new Date(),
 }: RecordUxEventArgs): Promise<void> {
   try {
-    console.info("[ux-event]", {
-      event,
-      occurredAt: occurredAt.toISOString(),
-    });
+    logger.info("[ux-event]", { event, occurredAt: occurredAt.toISOString() });
   } catch (error) {
     reportError("ux_event_log_failed", error, {
       event,
@@ -40,7 +40,7 @@ export async function recordUxFeedback({
   occurredAt = new Date(),
 }: RecordUxFeedbackArgs): Promise<void> {
   try {
-    console.info("[ux-feedback]", {
+    logger.info("[ux-feedback]", {
       page,
       helpful,
       reason,

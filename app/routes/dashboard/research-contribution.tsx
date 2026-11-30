@@ -113,7 +113,7 @@ import {
 import { MarketplaceActionError } from "~/lib/services/errors";
 import { requireUser } from "~/middlewares/auth-guard";
 
-const logger = createLogger("research-contribution");
+const logger = /* @__PURE__ */ createLogger("research-contribution");
 
 type DashboardLayoutLoaderData = {
   profile?: {
@@ -782,15 +782,12 @@ export default function RndContributionRoute({
     }
 
     try {
-      if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
-        throw new Error("clipboard_unavailable");
-      }
       await navigator.clipboard.writeText(receiptHash);
       setCopiedReceiptHash(true);
       toast.success(receiptCopy.copied);
       setTimeout(() => setCopiedReceiptHash(false), 2000);
     } catch (error) {
-      console.error("Copy consent receipt hash failed", error);
+      logger.error("Copy consent receipt hash failed", undefined, error);
       toast.error(receiptCopy.copyError);
     }
   }, [receiptCopy.copied, receiptCopy.copyError, receiptHash]);
@@ -800,18 +797,12 @@ export default function RndContributionRoute({
         return;
       }
       try {
-        if (
-          typeof navigator === "undefined" ||
-          !navigator.clipboard?.writeText
-        ) {
-          throw new Error("clipboard_unavailable");
-        }
         await navigator.clipboard.writeText(reference);
         setCopiedReferenceId(entryId);
         toast.success(payoutReferencesCopy.copied);
         setTimeout(() => setCopiedReferenceId(null), 2000);
       } catch (error) {
-        console.error("Copy payout reference failed", error);
+        logger.error("Copy payout reference failed", undefined, error);
         toast.error(payoutReferencesCopy.copyError);
       }
     },

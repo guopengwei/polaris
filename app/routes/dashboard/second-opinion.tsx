@@ -84,6 +84,7 @@ import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { createLogger } from "~/lib/observability/logger";
 import {
   fetchSecondOpinionJobs,
   fetchSecondOpinionReports,
@@ -102,6 +103,8 @@ import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.s
 import { formatDate } from "~/lib/utils";
 import { trackUxEvent } from "~/lib/ux-analytics/client";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = /* @__PURE__ */ createLogger("dashboard.second-opinion");
 
 type LoaderData = {
   patient: { name: string | null };
@@ -323,11 +326,11 @@ export async function action({
       try {
         env = getRuntimeEnv();
       } catch (runtimeError) {
-        console.error("Second opinion action missing env context", {
-          hasContext: !!context,
-          hasCloudflare: !!context?.cloudflare,
-          error: runtimeError instanceof Error ? runtimeError.message : null,
-        });
+        logger.error(
+          "Second opinion action missing env context",
+          { hasContext: !!context, hasCloudflare: !!context?.cloudflare },
+          runtimeError,
+        );
         return data<ActionData>(
           {
             success: false,
@@ -398,7 +401,7 @@ export async function action({
         freeTrialRemaining: error.freeTrialRemaining,
       });
     }
-    console.error("Second opinion action error", error);
+    logger.error("Second opinion action error", undefined, error);
     return data<ActionData>(
       {
         success: false,

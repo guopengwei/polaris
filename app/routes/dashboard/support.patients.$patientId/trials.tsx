@@ -55,6 +55,7 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { createLogger } from "~/lib/observability/logger";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
@@ -93,6 +94,10 @@ import {
   resolveStagingTrialResultsQaView,
   type StagingTrialResultsQaView,
 } from "~/lib/trial-results/staging-qa.server";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.support.patients.$patientId.trials",
+);
 
 type TrialFilters = {
   countries: string[];
@@ -315,7 +320,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
     return data<ActionData>({ success: true, ...result });
   } catch (error) {
-    console.error("Trial assessment action error:", error);
+    logger.error("Trial assessment action error", undefined, error);
     return data<ActionData>(
       {
         success: false,

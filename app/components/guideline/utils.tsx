@@ -11,6 +11,9 @@ import type {
   TreatmentPath,
 } from "~/lib/guideline/contract";
 import { useTranslations } from "~/lib/i18n/context";
+import { createLogger } from "~/lib/observability/logger";
+
+const logger = /* @__PURE__ */ createLogger("guideline.utils");
 
 type BadgeVariantName = "default" | "secondary" | "destructive" | "outline";
 
@@ -46,9 +49,7 @@ function resolveBadgeConfig(
     }
 
     if (normalized && typeof window !== "undefined") {
-      console.warn(
-        `[GuidelineBadge] Unknown ${context} value "${value}". Falling back to outline badge.`,
-      );
+      logger.warn("Unknown guideline badge value", { badgeType: context });
     }
 
     return {
@@ -58,10 +59,10 @@ function resolveBadgeConfig(
   }
 
   if (value != null && typeof window !== "undefined") {
-    console.warn(
-      `[GuidelineBadge] Expected ${context} to be a string, received:`,
-      value,
-    );
+    logger.warn("Unexpected guideline badge value type", {
+      badgeType: context,
+      valueType: typeof value,
+    });
   }
 
   return { variant: "outline", label: fallbackLabel };

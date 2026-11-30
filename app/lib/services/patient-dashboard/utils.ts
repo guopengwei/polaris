@@ -1,3 +1,7 @@
+import { createLogger } from "~/lib/observability/logger";
+import { safeErrorDescriptor } from "~/lib/observability/redaction";
+
+const logger = /* @__PURE__ */ createLogger("patient-dashboard.utils");
 export function toEpochMillis(value: unknown) {
   if (value == null) return null;
   if (typeof value === "number") {
@@ -29,7 +33,9 @@ export function safeParseJson<T>(value: string | null | undefined): T | null {
   try {
     return JSON.parse(value) as T;
   } catch (error) {
-    console.warn("Failed to parse JSON payload", { error });
+    logger.warn("Failed to parse JSON payload", {
+      failure: safeErrorDescriptor(error),
+    });
     return null;
   }
 }

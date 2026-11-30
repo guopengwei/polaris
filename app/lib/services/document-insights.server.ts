@@ -31,6 +31,8 @@ import {
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
+import { safeErrorDescriptor } from "~/lib/observability/redaction";
 import {
   persistStructuredData,
   StructuredPersistenceError,
@@ -47,6 +49,8 @@ import {
   reviewerAuthority,
 } from "./patient-action-commands.server";
 import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
+
+const logger = /* @__PURE__ */ createLogger("document-insights");
 
 export class DocumentInsightError extends Error {
   constructor(
@@ -446,10 +450,10 @@ export async function updateDocumentMarkdown({
     previous: previousArtifactReferences,
     next: artifactReferences,
   }).catch((error) => {
-    console.warn("Failed to delete replaced manual review artifacts", {
+    logger.warn("Failed to delete replaced manual review artifacts", {
       documentId,
       jobId: insight.jobId,
-      error: error instanceof Error ? error.message : String(error),
+      failure: safeErrorDescriptor(error),
     });
   });
 
@@ -531,12 +535,9 @@ async function rebuildStructuredDataFromManualReview({
 }) {
   const apiKey = getRuntimeEnv().GEMINI_API_KEY;
   if (!apiKey) {
-    console.warn(
+    logger.warn(
       "Skipping structured extraction during manual review (Gemini API key missing)",
-      {
-        documentId,
-        jobId,
-      },
+      { documentId, jobId },
     );
     return null;
   }
@@ -555,10 +556,10 @@ async function rebuildStructuredDataFromManualReview({
     });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
-    console.warn("Manual review structured extraction failed", {
+    logger.warn("Manual review structured extraction failed", {
       documentId,
       jobId,
-      error: failure.message,
+      failure: safeErrorDescriptor(failure),
     });
     structured = null;
   }
@@ -589,11 +590,11 @@ async function rebuildStructuredDataFromManualReview({
     });
   } catch (error) {
     if (error instanceof StructuredPersistenceError) {
-      console.error("Failed to persist structured data after manual review", {
-        documentId,
-        jobId,
-        error: error.message,
-      });
+      logger.error(
+        "Failed to persist structured data after manual review",
+        { documentId, jobId },
+        error,
+      );
       throw new DocumentInsightError(
         structuredDataUpdateFailedMessage,
         error.status ?? 500,
@@ -734,10 +735,10 @@ async function finalizeManualReview({
     await updatePatientContextSnapshot(db, patientId);
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
-    console.warn("Failed to refresh patient context after manual review", {
+    logger.warn("Failed to refresh patient context after manual review", {
       documentId,
       patientId,
-      error: failure.message,
+      failure: safeErrorDescriptor(failure),
     });
   }
 }

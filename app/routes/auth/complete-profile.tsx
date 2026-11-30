@@ -9,7 +9,6 @@ import type {
 } from "react-router";
 import { data, Form, redirect } from "react-router";
 import { z } from "zod/v3";
-
 import { AuthLayout } from "~/components/auth-layout";
 import { ErrorList, LoadingButton } from "~/components/forms";
 import { LegalModal } from "~/components/legal/legal-modal";
@@ -38,7 +37,10 @@ import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
+import { createLogger } from "~/lib/observability/logger";
 import { signUpRoleSchema } from "~/lib/validations/roles";
+
+const logger = /* @__PURE__ */ createLogger("auth.complete-profile");
 
 function createCompleteProfileSchema(
   agreementRequiredMessage: string,
@@ -163,7 +165,7 @@ export async function action({ request }: ActionFunctionArgs) {
           ),
         );
     }
-    console.error("Failed to update role", error);
+    logger.error("Failed to update role", undefined, error);
     return data(
       submission.reply({
         formErrors: [completeProfileErrors.saveFailed],

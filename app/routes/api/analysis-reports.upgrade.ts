@@ -1,11 +1,13 @@
 import { type Env, getRuntimeEnv } from "@workers/shared/bindings";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
-
 import { AnalysisReportUpgradeError } from "~/lib/analysis-report/upgrade-grants";
 import { isAnalysisReportEngine } from "~/lib/analysis-report/versioning";
+import { createLogger } from "~/lib/observability/logger";
 import { requestPersistedAnalysisReportUpgrade } from "~/lib/services/analysis-report-upgrade-request.server";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = /* @__PURE__ */ createLogger("api.analysis-reports.upgrade");
 
 export async function action({ request, context }: ActionFunctionArgs) {
   const { user } = await requireUser(request);
@@ -59,10 +61,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
         status,
       );
     }
-    console.error("Analysis report upgrade scheduling failed", {
-      engine,
-      error: error instanceof Error ? error.message : String(error),
-    });
+    logger.error(
+      "Analysis report upgrade scheduling failed",
+      { engine },
+      error,
+    );
     return response({ ok: false, error: "report_upgrade_failed" }, 500);
   }
 }

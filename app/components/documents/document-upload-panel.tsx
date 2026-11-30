@@ -29,8 +29,12 @@ import {
 } from "~/lib/documents/ingest-strategy";
 import { toDocumentUploadReceipt } from "~/lib/documents/upload-receipt";
 import { useTranslations } from "~/lib/i18n/context";
+import { createLogger } from "~/lib/observability/logger";
+import { safeErrorDescriptor } from "~/lib/observability/redaction";
 import type { DocumentMutationResponse } from "~/types/documents";
 import { getAdaptiveUploadConcurrency } from "./upload-concurrency";
+
+const logger = /* @__PURE__ */ createLogger("documents.document-upload-panel");
 
 type UploadStatus = "pending" | "uploading" | "success" | "error" | "duplicate";
 
@@ -268,7 +272,9 @@ function ScopedDocumentUploadPanel({
           const { body: response, parseError } = safeParseDocumentResponse(xhr);
 
           if (!response && parseError) {
-            console.warn("Upload response parse failed", parseError);
+            logger.warn("Upload response parse failed", {
+              failure: safeErrorDescriptor(parseError),
+            });
           }
 
           if (
@@ -348,7 +354,7 @@ function ScopedDocumentUploadPanel({
             fallbackFailed;
           const errorMessage = `${message}${traceSuffix}`;
           if (response?.traceId) {
-            console.error("[documents.upload]", {
+            logger.error("[documents.upload]", {
               traceId: response.traceId,
               status: xhr.status,
             });
@@ -426,7 +432,9 @@ function ScopedDocumentUploadPanel({
         xhr.open("POST", uploadEndpoint);
         xhr.send(formData);
       } catch (error) {
-        console.warn("Upload request failed to start", error);
+        logger.warn("Upload request failed to start", {
+          failure: safeErrorDescriptor(error),
+        });
         mutateUpload(id, (entry) => ({
           ...entry,
           status: "error",
@@ -529,7 +537,9 @@ function ScopedDocumentUploadPanel({
           } catch (error) {
             normalizingUploadIdsRef.current.delete(id);
             if (cancelledUploadIdsRef.current.delete(id)) return;
-            console.warn("HEIC/HEIF normalization failed", error);
+            logger.warn("HEIC/HEIF normalization failed", {
+              failure: safeErrorDescriptor(error),
+            });
             const errorMessage = `${HEIC_NORMALIZATION_LABEL}. ${messages.signatureNotRecognised}`;
             mutateUpload(id, (entry) => ({
               ...entry,
@@ -595,10 +605,9 @@ function ScopedDocumentUploadPanel({
           try {
             acceptedPages.push(await normalizeHeicToJpeg(file));
           } catch (error) {
-            console.warn(
-              "Recovered page HEIC/HEIF normalization failed",
-              error,
-            );
+            logger.warn("Recovered page HEIC/HEIF normalization failed", {
+              failure: safeErrorDescriptor(error),
+            });
             toast.error(
               `${file.name}: ${HEIC_NORMALIZATION_LABEL}. ${messages.signatureNotRecognised}`,
             );
@@ -697,7 +706,9 @@ function ScopedDocumentUploadPanel({
         const { body: response, parseError } = safeParseDocumentResponse(xhr);
 
         if (!response && parseError) {
-          console.warn("Recovered report response parse failed", parseError);
+          logger.warn("Recovered report response parse failed", {
+            failure: safeErrorDescriptor(parseError),
+          });
         }
 
         if (
@@ -746,7 +757,7 @@ function ScopedDocumentUploadPanel({
           messages.uploadFailed;
         const errorMessage = `${message}${traceSuffix}`;
         if (response?.traceId) {
-          console.error("[documents.recovered-report-upload]", {
+          logger.error("[documents.recovered-report-upload]", {
             traceId: response.traceId,
             status: xhr.status,
           });
@@ -803,7 +814,9 @@ function ScopedDocumentUploadPanel({
         xhr.send(formData);
       } catch (error) {
         activeRequestsRef.current.delete(id);
-        console.warn("Recovered report request failed to start", error);
+        logger.warn("Recovered report request failed to start", {
+          failure: safeErrorDescriptor(error),
+        });
         mutateUpload(id, (entry) => ({
           ...entry,
           status: "error",

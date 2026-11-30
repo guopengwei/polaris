@@ -5,6 +5,7 @@ import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   createSelfReportEntry,
   getPatientSelfReports,
@@ -13,6 +14,10 @@ import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { createSelfReportEntrySchema } from "~/lib/validations/patient-insights";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/self-reports";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.managed-patients.$proxyPatientId.self-reports",
+);
 
 type SelfReportSubmissionResult = SubmissionResult<string[]>;
 
@@ -103,7 +108,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       { status: 200 },
     );
   } catch (error) {
-    console.error("Self report entry error", error);
+    logger.error("Self report entry error", undefined, error);
     return data<SelfReportActionResponse>(
       {
         status: "error",

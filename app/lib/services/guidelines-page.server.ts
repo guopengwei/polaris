@@ -24,6 +24,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -43,6 +44,8 @@ import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { recordUxEvent } from "~/lib/services/ux-analytics.server";
 import { parseFormString } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = /* @__PURE__ */ createLogger("guidelines-page");
 
 export type GuidelinesLoaderData = {
   patient: { name: string | null };
@@ -296,13 +299,15 @@ export async function handleGuidelinesPageAction({
       try {
         env = getRuntimeEnv();
       } catch (runtimeError) {
-        console.error("Guidelines action missing env context", {
-          hasContext: !!context,
-          hasCloudflare: !!context?.cloudflare,
-          url: request.url,
-          method: request.method,
-          error: runtimeError instanceof Error ? runtimeError.message : null,
-        });
+        logger.error(
+          "Guidelines action missing env context",
+          {
+            hasContext: !!context,
+            hasCloudflare: !!context?.cloudflare,
+            method: request.method,
+          },
+          runtimeError,
+        );
         return data<GuidelinesActionData>(
           {
             success: false,
@@ -512,7 +517,7 @@ export async function handleGuidelinesPageAction({
       throw error;
     }
 
-    console.error("Guidelines action error:", error);
+    logger.error("Guidelines action error", undefined, error);
     return data<GuidelinesActionData>(
       {
         success: false,

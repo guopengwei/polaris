@@ -1,3 +1,7 @@
+import { createLogger } from "~/lib/observability/logger";
+import { safeErrorDescriptor } from "~/lib/observability/redaction";
+
+const logger = /* @__PURE__ */ createLogger("patient-reminders");
 export const REMINDER_CADENCES = ["daily", "weekly", "monthly"] as const;
 export type ReminderCadence = (typeof REMINDER_CADENCES)[number];
 
@@ -93,7 +97,9 @@ export function parseChannels(
         typeof item === "string" && allowed.has(item as ReminderChannel),
     );
   } catch (error) {
-    console.warn("Failed to parse reminder channels payload", { error });
+    logger.warn("Failed to parse reminder channels payload", {
+      failure: safeErrorDescriptor(error),
+    });
     return [];
   }
 }

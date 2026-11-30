@@ -16,7 +16,6 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-
 import { ErrorList, LoadingButton } from "~/components/forms";
 import { DASHBOARD_COMPACT_FILTER_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
@@ -54,6 +53,7 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   capitalize,
   formatSelfReportRecordedDate,
@@ -72,6 +72,10 @@ import {
   createSelfReportEntrySchema,
   SELF_REPORT_SEVERITY_OPTIONS,
 } from "~/lib/validations/patient-insights";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.support.patients.$patientId.self-reports",
+);
 
 type SelfReportSubmissionResult = SubmissionResult<string[]>;
 
@@ -192,7 +196,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       { status: 200 },
     );
   } catch (error) {
-    console.error("Self-report entry error", error);
+    logger.error("Self-report entry error", undefined, error);
     return data<SelfReportActionResponse>(
       {
         status: "error",

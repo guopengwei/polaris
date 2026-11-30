@@ -1,16 +1,20 @@
 import { type ActionFunctionArgs, data } from "react-router";
-
 import { isPatientRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   DocumentActionError,
   enqueueDocumentRetry,
 } from "~/lib/services/document-actions.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
+
+const logger = /* @__PURE__ */ createLogger(
+  "api.documents.$documentId.reprocess",
+);
 
 type CloudflareActionArgs = ActionFunctionArgs & {
   context: ActionFunctionArgs["context"] & {
@@ -83,7 +87,7 @@ export async function action({
         { status: error.statusCode },
       );
     }
-    console.error("Failed to enqueue document reprocess", error);
+    logger.error("Failed to enqueue document reprocess", undefined, error);
     return data<DocumentMutationResponse>(
       {
         status: "error",

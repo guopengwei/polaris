@@ -56,6 +56,7 @@ import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { createLogger } from "~/lib/observability/logger";
 import {
   type AdminPatientDetail,
   type AdminSupportConnection,
@@ -81,6 +82,8 @@ import { createAdminPatientSchemas } from "~/lib/validations/admin-patients";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 import type { Route } from "./+types/patients.\$patientId";
+
+const logger = /* @__PURE__ */ createLogger("admin.patients.$patientId");
 
 const CLINICAL_SUMMARY_POLL_INTERVAL_MS = 2_000;
 
@@ -227,7 +230,7 @@ export async function action({ request, context }: Route.ActionArgs) {
         taskId: task.taskId,
       });
     } catch (error) {
-      console.error("Admin clinical summary regenerate error", error);
+      logger.error("Admin clinical summary regenerate error", undefined, error);
       return data<ClinicalSummaryRegenerateResponse>(
         { status: "error", message: clinicalSummaryT.regenerateFailed },
         { status: 500 },
@@ -313,7 +316,7 @@ export async function action({ request, context }: Route.ActionArgs) {
       );
     }
 
-    console.error("Admin patient detail action error", error);
+    logger.error("Admin patient detail action error", undefined, error);
     return data<AdminPatientActionResponse>(
       {
         status: "error",

@@ -19,7 +19,6 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-
 import { PurchaseCreditsDialog } from "~/components/billing";
 import { TrialEligibilityNotice } from "~/components/dashboard/trials/TrialsPageSections";
 import { PageHeader } from "~/components/layout/page-header";
@@ -42,6 +41,7 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { formatTranslation } from "~/lib/i18n/format";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
+import { createLogger } from "~/lib/observability/logger";
 import {
   getPatientTrialDetail,
   getPublishedPatientTrialMatchById,
@@ -54,6 +54,8 @@ import {
 import { cn } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/trials.$nctId";
+
+const logger = /* @__PURE__ */ createLogger("dashboard.trials.$nctId");
 
 type TrialDetail = Exclude<
   Awaited<ReturnType<typeof getPatientTrialDetail>>,
@@ -189,7 +191,11 @@ export async function action({
           freeTrialRemaining: error.freeTrialRemaining,
         });
       }
-      console.error("Failed to trigger single trial assessment", error);
+      logger.error(
+        "Failed to trigger single trial assessment",
+        undefined,
+        error,
+      );
       return data(
         {
           success: false,

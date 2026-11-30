@@ -14,6 +14,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   fetchSecondOpinionJobs,
   fetchSecondOpinionReports,
@@ -32,6 +33,10 @@ import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.s
 import { requireUser } from "~/middlewares/auth-guard";
 import SecondOpinionPage, { meta } from "~/routes/dashboard/second-opinion";
 import type { Route } from "./+types/second-opinion";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.managed-patients.$proxyPatientId.second-opinion",
+);
 
 type LoaderData = {
   patient: { name: string | null };
@@ -278,11 +283,11 @@ export async function action({
       try {
         env = getRuntimeEnv();
       } catch (runtimeError) {
-        console.error("Proxy second opinion action missing env context", {
-          hasContext: !!context,
-          hasCloudflare: !!context?.cloudflare,
-          error: runtimeError instanceof Error ? runtimeError.message : null,
-        });
+        logger.error(
+          "Proxy second opinion action missing env context",
+          { hasContext: !!context, hasCloudflare: !!context?.cloudflare },
+          runtimeError,
+        );
         return data<ActionData>(
           {
             success: false,
@@ -353,7 +358,7 @@ export async function action({
         freeTrialRemaining: error.freeTrialRemaining,
       });
     }
-    console.error("Proxy second opinion action error", error);
+    logger.error("Proxy second opinion action error", undefined, error);
     return data<ActionData>(
       {
         success: false,

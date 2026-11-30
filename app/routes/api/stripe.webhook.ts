@@ -1,11 +1,14 @@
 import type { ActionFunctionArgs } from "react-router";
 import type Stripe from "stripe";
+import { createLogger } from "~/lib/observability/logger";
 import {
   fulfillCheckoutSessionPurchase,
   isStripeConfigured,
   markCheckoutSessionExpired,
   verifyWebhookSignature,
 } from "~/lib/services/stripe.server";
+
+const logger = /* @__PURE__ */ createLogger("api.stripe.webhook");
 
 /**
  * Stripe Webhook Handler
@@ -18,7 +21,7 @@ import {
 export async function action({ request }: ActionFunctionArgs) {
   // Check if Stripe is configured
   if (!isStripeConfigured()) {
-    console.error("Stripe webhook received but Stripe is not configured");
+    logger.error("Stripe webhook received but Stripe is not configured");
     return new Response(null, { status: 503 });
   }
 
@@ -32,7 +35,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const signature = request.headers.get("stripe-signature");
 
   if (!signature) {
-    console.error("Missing Stripe signature header");
+    logger.error("Missing Stripe signature header");
     return new Response(null, { status: 400 });
   }
 
@@ -42,7 +45,7 @@ export async function action({ request }: ActionFunctionArgs) {
     event = verifyWebhookSignature(payload, signature);
   } catch (err) {
     const message = err instanceof Error ? err.message : "";
-    console.error("Webhook signature verification failed:", message);
+    logger.error("Webhook signature verification failed", undefined, err);
     return new Response(message, { status: 400 });
   }
 
@@ -63,13 +66,19 @@ export async function action({ request }: ActionFunctionArgs) {
 
       default:
         // Log unhandled events but don't fail
-        console.log(`Unhandled Stripe event type: ${event.type}`);
+        logger.info("Unhandled Stripe webhook event", {
+          eventType: event.type,
+        });
     }
 
     return new Response(null, { status: 200 });
   } catch (err) {
     const message = err instanceof Error ? err.message : "";
-    console.error(`Error handling Stripe event ${event.type}:`, message);
+    logger.error(
+      "Stripe webhook handler failed",
+      { eventType: event.type },
+      err,
+    );
     return new Response(message, { status: 500 });
   }
 }
@@ -86,7 +95,7 @@ async function handleCheckoutSessionCompleted(
     paymentIntentId: session.payment_intent as string | undefined,
   });
 
-  console.log(`Completed checkout fulfillment for session ${session.id}`);
+  logger.info("Checkout fulfillment completed");
 }
 
 /**
@@ -97,7 +106,7 @@ async function handleCheckoutSessionExpired(
   session: Stripe.Checkout.Session,
 ): Promise<void> {
   await markCheckoutSessionExpired(session.id);
-  console.log(`Marked session ${session.id} as expired`);
+  logger.info("Checkout session marked expired");
 }
 
 /**

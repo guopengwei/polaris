@@ -13,6 +13,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -23,6 +24,8 @@ import { createAdminUserSchemas } from "~/lib/validations/admin-users";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { AdminUserCreditsActionResponse } from "~/types/admin-users";
 import type { Route } from "./+types/index";
+
+const logger = /* @__PURE__ */ createLogger("admin.users.index");
 
 export const meta: Route.MetaFunction = ({ matches }) =>
   pageTitle(getMetaDictionary(matches)?.admin?.nav?.users);
@@ -167,7 +170,11 @@ export async function action({ request }: Route.ActionArgs) {
         },
       });
     } catch (error) {
-      console.error("Failed to record credit adjustment audit entry", error);
+      logger.error(
+        "Failed to record credit adjustment audit entry",
+        undefined,
+        error,
+      );
     }
 
     return data<AdminUserCreditsActionResponse>(
@@ -192,7 +199,7 @@ export async function action({ request }: Route.ActionArgs) {
       );
     }
 
-    console.error("Admin user credit adjustment failed", error);
+    logger.error("Admin user credit adjustment failed", undefined, error);
     return data<AdminUserCreditsActionResponse>(
       {
         status: "error",

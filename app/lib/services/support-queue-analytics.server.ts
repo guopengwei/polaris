@@ -1,4 +1,7 @@
+import { createLogger } from "~/lib/observability/logger";
 import { reportError } from "~/lib/utils/error-reporting.server";
+
+const logger = /* @__PURE__ */ createLogger("support-queue-analytics");
 
 type RecordSupportQueueEventArgs = {
   actorId: string;
@@ -14,22 +17,30 @@ export async function recordSupportQueueEvent({
   event,
   payload,
   occurredAt = new Date(),
-  userAgent,
-  referer,
 }: RecordSupportQueueEventArgs): Promise<void> {
+  const knownEvent = [
+    "patient_opened",
+    "filter_change",
+    "manual_refresh",
+    "configure_alerts_clicked",
+  ].includes(event)
+    ? event
+    : "other";
+  const filter = payload?.filter;
   try {
-    console.info("[support-queue-event]", {
-      actorId,
-      event,
-      payload,
+    logger.info("Support queue event", {
+      event: knownEvent,
+      ...(knownEvent === "filter_change" &&
+        typeof filter === "string" &&
+        ["all", "unread", "high", "pending-invite"].includes(filter) && {
+          filter,
+        }),
       occurredAt: occurredAt.toISOString(),
-      userAgent,
-      referer,
     });
   } catch (error) {
     reportError("support_queue_event_log_failed", error, {
       actorId,
-      event,
+      event: knownEvent,
     });
   }
 }

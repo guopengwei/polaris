@@ -59,7 +59,7 @@ import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-ac
 import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 import { usePatientWorkspaceContext } from "./_layout";
 
-const logger = createLogger("research-contribution");
+const logger = /* @__PURE__ */ createLogger("research-contribution");
 
 type LoaderData = Awaited<ReturnType<typeof getMarketplaceSnapshot>>;
 
@@ -313,7 +313,7 @@ export default function SupportMarketplaceRoute() {
         toast.success(t.toasts.referenceCopied);
         setTimeout(() => setCopiedReferenceId(null), 2000);
       } catch (error) {
-        console.error("Support copy payout reference failed", error);
+        logger.error("Support copy payout reference failed", undefined, error);
         toast.error(
           error instanceof Error && error.message === "clipboard_unavailable"
             ? t.toasts.clipboardUnavailable

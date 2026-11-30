@@ -45,6 +45,7 @@ import {
 } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { createLogger } from "~/lib/observability/logger";
 import type {
   SecondOpinionJobView,
   SecondOpinionReportView,
@@ -66,6 +67,10 @@ import {
 } from "~/lib/services/user-language.server";
 import { parseFormString } from "~/lib/utils";
 import type { SupportAiReportTranslationResponse } from "~/routes/api/support.translate-ai-report";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.support.patients.$patientId.second-opinion",
+);
 
 type LoaderData = {
   patientId: string;
@@ -212,9 +217,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
     try {
       env = getRuntimeEnv();
     } catch (runtimeError) {
-      console.error("Second opinion action missing env context", {
-        error: runtimeError instanceof Error ? runtimeError.message : null,
-      });
+      logger.error(
+        "Second opinion action missing env context",
+        undefined,
+        runtimeError,
+      );
       return data<ActionData>(
         {
           success: false,
@@ -308,7 +315,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     if (error instanceof Response) {
       throw error;
     }
-    console.error("Second opinion action error", error);
+    logger.error("Second opinion action error", undefined, error);
     return data<ActionData>(
       {
         success: false,

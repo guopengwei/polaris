@@ -1,6 +1,5 @@
 import type { Env } from "@workers/shared/bindings";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
-
 import {
   hasCaregiverManagePermission,
   isCaregiverRole,
@@ -14,12 +13,15 @@ import {
   supportAuditEntries,
   user as users,
 } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
 import { patientRoutes, supportRoutes } from "~/lib/routes";
 import type {
   CaregiverAccessLevel,
   CaregiverRelationshipStatus,
 } from "~/lib/services/caregiver-access.server";
 import { createEmailService } from "~/lib/services/email-notifications.server";
+
+const logger = /* @__PURE__ */ createLogger("support-patient-access");
 
 type CaregiverSummary = {
   id: string;
@@ -350,7 +352,11 @@ async function notifyPatientManageAccessRequest({
       { recipientUserId: patient.id },
     );
   } catch (error) {
-    console.error("Failed to send manage access request notification:", error);
+    logger.error(
+      "Failed to send manage access request notification",
+      undefined,
+      error,
+    );
   }
 }
 
@@ -391,7 +397,11 @@ async function notifyCaregiverManageAccessDecision({
       { recipientUserId: caregiver.id },
     );
   } catch (error) {
-    console.error("Failed to send manage access decision notification:", error);
+    logger.error(
+      "Failed to send manage access decision notification",
+      undefined,
+      error,
+    );
   }
 }
 

@@ -5,12 +5,15 @@ import { env } from "~/lib/env.server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import { getCreditBalance } from "~/lib/services/credits.server";
 import {
   createCheckoutSession,
   isStripeConfigured,
 } from "~/lib/services/stripe.server";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = /* @__PURE__ */ createLogger("api.stripe.checkout");
 
 /**
  * Stripe Checkout API
@@ -79,7 +82,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
     return data({ sessionId, url: checkoutUrl });
   } catch (error) {
-    console.error("Failed to create checkout session:", error);
+    logger.error("Failed to create checkout session", undefined, error);
     return data({ error: apiErrors.checkoutFailed }, { status: 500 });
   }
 }

@@ -22,6 +22,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import { buildAssistantSupplementalContext } from "~/lib/services/assistant-context.server";
 import {
   AssistantRateLimitError,
@@ -37,6 +38,8 @@ import {
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = /* @__PURE__ */ createLogger("api.chat");
 
 export const maxDuration = 30;
 
@@ -501,7 +504,7 @@ ${supplementalContext}
         error: failure.message,
       });
     }
-    console.error("Chat API error:", failure);
+    logger.error("Chat API error", undefined, failure);
     return data({ error: errorsT.failedToProcessRequest }, { status: 500 });
   }
 }

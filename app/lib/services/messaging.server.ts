@@ -1,5 +1,4 @@
 import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
-
 import { db } from "~/lib/database/db.server";
 import {
   emailNotifications,
@@ -10,6 +9,7 @@ import {
 } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   getNotificationPreferencesForUser,
   resolveNotificationRecipientUser,
@@ -18,6 +18,8 @@ import {
   type PatientWorkspaceCapability,
   resolvePatientWorkspaceAccessForActor,
 } from "~/lib/services/patient-workspace-access.server";
+
+const logger = /* @__PURE__ */ createLogger("messaging");
 
 export type MessageThread = {
   id: string;
@@ -346,7 +348,7 @@ export async function sendMessage({
       senderRole,
     });
   } catch (_error) {
-    console.warn("Secure message notification could not be queued");
+    logger.warn("Secure message notification could not be queued");
   }
 
   const message = await db.query.messages.findFirst({

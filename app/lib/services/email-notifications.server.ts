@@ -17,12 +17,16 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
+import { safeErrorDescriptor } from "~/lib/observability/redaction";
 import { renderCareReminder } from "./care-reminder-template.server";
 import {
   escapeHtml,
   sanitizeEmailTemplateUrl,
   stripControlCharacters,
 } from "./email-template-safety";
+
+const logger = /* @__PURE__ */ createLogger("email-notifications");
 
 type EmailWorkerEnv = Pick<
   Env,
@@ -591,7 +595,9 @@ function parseCategoriesPayload(value: string | null | undefined) {
     > | null;
     return ensureCategories(parsed ?? undefined);
   } catch (error) {
-    console.warn("Failed to parse notification categories", { error });
+    logger.warn("Failed to parse notification categories", {
+      failure: safeErrorDescriptor(error),
+    });
     return DEFAULT_NOTIFICATION_CATEGORIES;
   }
 }
@@ -1060,7 +1066,7 @@ export class EmailNotificationService {
 
       return result as NotificationPreference | null;
     } catch (error) {
-      console.error("Failed to get user preferences:", error);
+      logger.error("Failed to get user preferences", undefined, error);
       return null;
     }
   }
@@ -1085,7 +1091,7 @@ export class EmailNotificationService {
         )
         .run();
     } catch (error) {
-      console.error("Failed to update user preferences:", error);
+      logger.error("Failed to update user preferences", undefined, error);
       throw error;
     }
   }
@@ -1134,7 +1140,7 @@ export class EmailNotificationService {
         )
         .run();
     } catch (error) {
-      console.error("Failed to store notification:", error);
+      logger.error("Failed to store notification", undefined, error);
       throw error;
     }
   }
@@ -1153,7 +1159,7 @@ export class EmailNotificationService {
         data: row.data ? JSON.parse(row.data as string) : undefined,
       })) as EmailNotification[];
     } catch (error) {
-      console.error("Failed to get pending notifications:", error);
+      logger.error("Failed to get pending notifications", undefined, error);
       return [];
     }
   }
@@ -1217,7 +1223,7 @@ export class EmailNotificationService {
         );
       }
     } catch (error) {
-      console.error(`Failed to process notification ${notificationId}:`, error);
+      logger.error("Failed to process notification", undefined, error);
       await this.updateNotificationStatus(
         notificationId,
         "failed",
@@ -1241,7 +1247,7 @@ export class EmailNotificationService {
           } as EmailNotification)
         : null;
     } catch (error) {
-      console.error("Failed to get notification:", error);
+      logger.error("Failed to get notification", undefined, error);
       return null;
     }
   }
@@ -1265,7 +1271,7 @@ export class EmailNotificationService {
         )
         .run();
     } catch (error) {
-      console.error("Failed to update notification status:", error);
+      logger.error("Failed to update notification status", undefined, error);
     }
   }
 

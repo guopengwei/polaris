@@ -28,6 +28,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import { patientRoutes, supportRoutes, withQuery } from "~/lib/routes";
 import type {
   Message,
@@ -44,6 +45,8 @@ import {
 } from "~/lib/services/messaging.server";
 import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import { requireUser } from "~/middlewares/auth-guard";
+
+const logger = /* @__PURE__ */ createLogger("dashboard.messages");
 
 export type MessagesLoaderData = {
   threads: MessageThreadWithParticipants[];
@@ -143,7 +146,7 @@ export async function loader({
         messageIds: messages.map((message) => message.id),
       });
     } catch (error) {
-      console.error("Failed to load thread:", error);
+      logger.error("Failed to load thread", undefined, error);
     }
   } else if (threadId) {
     currentThread = threads.find((t) => t.id === threadId);
@@ -221,7 +224,7 @@ export async function action({
       });
       return data({ status: "success" });
     } catch (error) {
-      console.error("Failed to send message:", error);
+      logger.error("Failed to send message", undefined, error);
       return data(
         { status: "error", error: uiCopy.dashboard.messages.toasts.sendFailed },
         { status: 400 },
@@ -245,7 +248,7 @@ export async function action({
       });
       return data({ status: "success" });
     } catch (error) {
-      console.error("Failed to mark read:", error);
+      logger.error("Failed to mark read", undefined, error);
       return data(
         { status: "error", error: uiCopy.common.messages.pleaseTryAgain },
         { status: 400 },
@@ -271,7 +274,7 @@ export async function action({
       });
       return data({ status: "success" });
     } catch (error) {
-      console.error("Failed to archive thread:", error);
+      logger.error("Failed to archive thread", undefined, error);
       return data(
         { status: "error", error: uiCopy.common.messages.pleaseTryAgain },
         { status: 400 },
@@ -291,7 +294,7 @@ export async function action({
       await deleteMessage({ messageId, userId: user.id });
       return data({ status: "success" });
     } catch (error) {
-      console.error("Failed to delete message:", error);
+      logger.error("Failed to delete message", undefined, error);
       return data(
         { status: "error", error: uiCopy.common.messages.pleaseTryAgain },
         { status: 400 },

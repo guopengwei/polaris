@@ -47,6 +47,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   getLlmCacheStats,
   purgeAllLlmCacheEntries,
@@ -54,6 +55,8 @@ import {
   purgeLlmCacheNamespace,
 } from "~/lib/services/admin-cache.server";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
+
+const logger = /* @__PURE__ */ createLogger("admin.cache");
 
 type CacheNamespace = {
   namespace: string;
@@ -220,7 +223,7 @@ export async function action({ request }: ActionFunctionArgs) {
         );
     }
   } catch (error) {
-    console.error("Admin cache management action failed", error);
+    logger.error("Admin cache management action failed", undefined, error);
     return data<CacheActionResponse>(
       {
         status: "error",

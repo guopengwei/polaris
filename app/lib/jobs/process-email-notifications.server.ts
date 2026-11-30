@@ -1,7 +1,6 @@
 import type { Env } from "@workers/shared/bindings";
 import { and, eq, isNull, lte, ne, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-
 import { db } from "~/lib/database/db.server";
 import type * as schema from "~/lib/database/schema";
 import { emailNotifications } from "~/lib/database/schema";
@@ -14,9 +13,12 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
 import { renderEmailNotification } from "~/lib/services/email-notifications.server";
 import { sendEmail } from "~/lib/services/email-sender.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
+
+const logger = /* @__PURE__ */ createLogger("jobs.process-email-notifications");
 
 function escapeHtml(value: string): string {
   return value
@@ -64,7 +66,7 @@ export async function processEmailNotifications(
     notificationId?: string;
   } = {},
 ) {
-  console.log("[Email Processor] Starting to process pending emails...");
+  logger.info("[Email Processor] Starting to process pending emails...");
 
   const database = options.database ?? db;
   const send = options.send ?? sendEmail;
@@ -99,7 +101,9 @@ export async function processEmailNotifications(
     )
     .limit(50); // Process in batches
 
-  console.log(`[Email Processor] Found ${pendingEmails.length} pending emails`);
+  logger.info("Pending email notifications found", {
+    count: pendingEmails.length,
+  });
 
   let sent = 0;
   let failed = 0;
@@ -175,7 +179,7 @@ export async function processEmailNotifications(
       );
 
       if (!template) {
-        console.error(`Unknown email template: ${notification.template}`);
+        logger.error("Unknown email template");
         await database
           .update(emailNotifications)
           .set({
@@ -254,9 +258,7 @@ export async function processEmailNotifications(
             ),
           );
         failed++;
-        console.error(
-          `[Email Processor] Failed to send email: ${result.error}`,
-        );
+        logger.error("Email delivery failed");
       }
     } catch (error) {
       // Handle unexpected errors
@@ -291,7 +293,7 @@ export async function processEmailNotifications(
     }
   }
 
-  console.log(`[Email Processor] Completed: ${sent} sent, ${failed} failed`);
+  logger.info("Email notification processing completed", { sent, failed });
 
   return { sent, failed, total: pendingEmails.length };
 }

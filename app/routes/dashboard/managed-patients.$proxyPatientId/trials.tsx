@@ -9,6 +9,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   buildTrialShareSummary,
   getPublishedPatientTrialMatchById,
@@ -58,6 +59,10 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 import PatientTrialsRoute, { meta } from "~/routes/dashboard/trials";
 import type { Route } from "./+types/trials";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.managed-patients.$proxyPatientId.trials",
+);
 
 type TrialFilters = {
   countries: string[];
@@ -316,7 +321,7 @@ export async function action({
           ? 400
           : 500;
       if (status === 500) {
-        console.error("Proxy trial summary generation error", error);
+        logger.error("Proxy trial summary generation error", undefined, error);
       }
       return data({ error: message }, { status });
     }
@@ -431,7 +436,11 @@ export async function action({
           freeTrialRemaining: error.freeTrialRemaining,
         });
       }
-      console.error("Failed to request proxy trial assessment", error);
+      logger.error(
+        "Failed to request proxy trial assessment",
+        undefined,
+        error,
+      );
       const currentAssessmentUnavailable =
         error instanceof Error &&
         error.message.startsWith("current-trial-assessment-");
@@ -505,7 +514,11 @@ export async function action({
           freeTrialRemaining: error.freeTrialRemaining,
         });
       }
-      console.error("Failed to trigger proxy single trial assessment", error);
+      logger.error(
+        "Failed to trigger proxy single trial assessment",
+        undefined,
+        error,
+      );
       return data(
         {
           success: false,

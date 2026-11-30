@@ -5,6 +5,7 @@ import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   DocumentStorageError,
   deletePatientDocument,
@@ -14,6 +15,8 @@ import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
 import type { Route } from "./+types/documents.$documentId";
+
+const logger = /* @__PURE__ */ createLogger("api.documents.$documentId");
 
 export async function action({ request, params, context }: Route.ActionArgs) {
   const { user } = await requireUser(request);
@@ -123,7 +126,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
         { status: error.statusCode },
       );
     }
-    console.error("Document mutation failed", error);
+    logger.error("Document mutation failed", undefined, error);
     return data<DocumentMutationResponse>(
       {
         status: "error",

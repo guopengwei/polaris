@@ -2,7 +2,10 @@ import { type Env, getRuntimeEnv } from "@workers/shared/bindings";
 import type { z } from "zod/v3";
 import { billingConfigFields } from "~/lib/config/billing";
 import { appEnvironmentFields } from "~/lib/config/env-schema.generated";
+import { createLogger } from "~/lib/observability/logger";
 import { normalizeProviderCredential } from "~/lib/provider-credentials";
+
+const logger = /* @__PURE__ */ createLogger("env");
 
 const serverEnvSchema = appEnvironmentFields
   .extend(billingConfigFields.shape)
@@ -31,10 +34,9 @@ export const env = (() => {
   const parsed = serverEnvSchema.safeParse(cloudflareEnv);
 
   if (parsed.success === false) {
-    console.error(
-      "❌ Invalid environment variables:",
-      parsed.error.flatten().fieldErrors,
-    );
+    logger.error("Invalid environment variables", {
+      fields: Object.keys(parsed.error.flatten().fieldErrors),
+    });
     throw new Error("Invalid environment variables");
   }
 
@@ -58,7 +60,7 @@ export const env = (() => {
 
   // Only log in development for better production security
   if (validatedData.ENVIRONMENT === "development") {
-    console.log(`✅ Environment: ${validatedData.ENVIRONMENT}`);
+    logger.info("Development environment initialized");
   }
 
   return validatedData;

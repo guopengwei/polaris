@@ -1,5 +1,6 @@
 import { data, redirect } from "react-router";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import { patientActionDiagnostics } from "~/lib/services/patient-action-diagnostics.server";
 import { explainPatientAction } from "~/lib/services/patient-action-guidance.server";
 import {
@@ -10,6 +11,8 @@ import { retryPatientAction } from "~/lib/services/patient-action-recovery.serve
 import { resolvePatientAction } from "~/lib/services/patient-action-resolution.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patient-actions";
+
+const logger = /* @__PURE__ */ createLogger("api.patient-actions");
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { user } = await requireActionUser(request);
@@ -74,9 +77,11 @@ export async function action({ request, params }: Route.ActionArgs) {
           { success: false, error: "guidance_unavailable" },
           { status: 503 },
         );
-      console.error("Patient action service failed", {
-        intent: typeof body.intent === "string" ? body.intent : "invalid",
-        diagnostics: patientActionDiagnostics(error),
+      logger.error("Patient action service failed", {
+        intent: body.intent,
+        codes: patientActionDiagnostics(error).codes.map(
+          (code) => code.split(":")[0],
+        ),
       });
       return data(
         { success: false, error: "service_unavailable" },

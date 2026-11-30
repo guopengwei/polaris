@@ -6,6 +6,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { createLogger } from "~/lib/observability/logger";
 import { managedPatientRoutes } from "~/lib/routes";
 import {
   getTumorBoardSources,
@@ -24,6 +25,10 @@ import MolecularTumorBoardRoute, {
   meta,
 } from "~/routes/dashboard/molecular-tumor-board";
 import type { Route } from "./+types/molecular-tumor-board";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.managed-patients.$proxyPatientId.molecular-tumor-board",
+);
 
 type RouteContext = {
   cloudflare: { env: Env };
@@ -203,15 +208,14 @@ export async function action({
       try {
         env = getRuntimeEnv();
       } catch (runtimeError) {
-        console.error(
+        logger.error(
           "Proxy molecular tumor board action missing env context",
           {
             hasContext: !!context,
             hasCloudflare: !!context?.cloudflare,
-            url: request.url,
             method: request.method,
-            error: runtimeError instanceof Error ? runtimeError.message : null,
           },
+          runtimeError,
         );
         return data<ActionResult>(
           { success: false, error: uiCopy.errors.serverConfiguration },
@@ -305,7 +309,7 @@ export async function action({
     if (error instanceof Response) {
       throw error;
     }
-    console.error("Proxy molecular tumor board action error:", error);
+    logger.error("Proxy molecular tumor board action error", undefined, error);
     return data<ActionResult>(
       {
         success: false,

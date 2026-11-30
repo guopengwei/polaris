@@ -1,6 +1,5 @@
 import type { Env } from "@workers/shared/bindings";
 import { and, eq, gt, isNull, lte } from "drizzle-orm";
-
 import { db } from "~/lib/database/db.server";
 import {
   careTeamMembers,
@@ -13,6 +12,7 @@ import {
 import { env as appEnv } from "~/lib/env.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
 import {
   managedPatientRoutes,
   patientRoutes,
@@ -20,6 +20,8 @@ import {
 } from "~/lib/routes";
 import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
+
+const logger = /* @__PURE__ */ createLogger("jobs.todo-reminders");
 
 interface TodoReminderData {
   todoId: string;
@@ -221,7 +223,7 @@ async function processDueSoonReminders(env?: Env) {
       ),
     );
 
-  console.log(`Found ${dueSoonTodos.length} todos due in 24 hours`);
+  logger.info("Tasks due within 24 hours", { count: dueSoonTodos.length });
 
   let queued = 0;
   let skippedNotificationsDisabled = 0;
@@ -293,9 +295,11 @@ async function processDueSoonReminders(env?: Env) {
     }
   }
 
-  console.log(
-    `[Todo Reminders] Due soon reminders queued=${queued} skipped_notifications_disabled=${skippedNotificationsDisabled} skipped_already_sent=${skippedAlreadySent}`,
-  );
+  logger.info("Due-soon reminders processed", {
+    queued,
+    skippedNotificationsDisabled,
+    skippedAlreadySent,
+  });
 }
 
 /**
@@ -327,7 +331,7 @@ async function processDueUrgentReminders(env?: Env) {
       ),
     );
 
-  console.log(`Found ${dueUrgentTodos.length} todos due in 1 hour`);
+  logger.info("Tasks due within one hour", { count: dueUrgentTodos.length });
 
   let queued = 0;
   let skippedNotificationsDisabled = 0;
@@ -399,9 +403,11 @@ async function processDueUrgentReminders(env?: Env) {
     }
   }
 
-  console.log(
-    `[Todo Reminders] Due urgent reminders queued=${queued} skipped_notifications_disabled=${skippedNotificationsDisabled} skipped_already_sent=${skippedAlreadySent}`,
-  );
+  logger.info("Urgent reminders processed", {
+    queued,
+    skippedNotificationsDisabled,
+    skippedAlreadySent,
+  });
 }
 
 /**
@@ -409,14 +415,14 @@ async function processDueUrgentReminders(env?: Env) {
  * This should be called by a scheduled cron job (every hour)
  */
 export async function processTodoReminders(env?: Env) {
-  console.log("[Todo Reminders] Starting scheduled job...");
+  logger.info("[Todo Reminders] Starting scheduled job...");
 
   try {
     await processDueSoonReminders(env);
     await processDueUrgentReminders(env);
-    console.log("[Todo Reminders] Job completed successfully");
+    logger.info("[Todo Reminders] Job completed successfully");
   } catch (error) {
-    console.error("[Todo Reminders] Job failed:", error);
+    logger.error("[Todo Reminders] Job failed", undefined, error);
     throw error;
   }
 }

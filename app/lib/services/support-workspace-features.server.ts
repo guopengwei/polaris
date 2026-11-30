@@ -1,10 +1,13 @@
 import type { UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { supportAuditEntries } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
 import {
   type PatientWorkspaceCapability,
   requirePatientWorkspaceCapability,
 } from "~/lib/services/patient-workspace-access-request.server";
+
+const logger = /* @__PURE__ */ createLogger("support-workspace-features");
 
 export type FeatureAccessContext = {
   user: {
@@ -105,13 +108,16 @@ async function writeSupportAuditEntry(
   try {
     await db.insert(supportAuditEntries).values(entry);
   } catch (error) {
-    console.error("Failed to write support audit entry", {
-      action: context.action,
-      resourceType: context.resourceType,
-      patientId: context.patientId,
-      actorId: context.actorId,
-      error: error instanceof Error ? error.message : String(error),
-    });
+    logger.error(
+      "Failed to write support audit entry",
+      {
+        action: context.action,
+        resourceType: context.resourceType,
+        patientId: context.patientId,
+        actorId: context.actorId,
+      },
+      error,
+    );
   }
 }
 

@@ -26,6 +26,7 @@ import {
   resolveRequestLanguage,
 } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -46,6 +47,10 @@ import {
   getUserLanguage,
   getUserLanguagePreference,
 } from "~/lib/services/user-language.server";
+
+const logger = /* @__PURE__ */ createLogger(
+  "dashboard.support.patients.$patientId.guidelines",
+);
 
 type LoaderData = {
   patientId: string;
@@ -435,7 +440,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       throw error;
     }
 
-    console.error("Guidelines action error:", error);
+    logger.error("Guidelines action error", undefined, error);
     return data<ActionData>(
       {
         success: false,
