@@ -62,13 +62,25 @@ Run the grouped clinical regressions with:
 pnpm exec vitest run tests/clinical-pipeline tests/clinical-audit-sources.test.ts tests/clinical-audit-llm.test.ts tests/clinical-audit-completion.test.ts
 ```
 
-Vitest runs with globals and a jsdom default environment. It uses a serialized
-fork pool so sql.js-backed D1 fixtures remain isolated from one
-another and do not share WebAssembly/JIT state. Test files normally
-live under `tests/` and use `*.test.ts` or `*.test.tsx`. Test behavior through
-the same module interface used by production callers. Use mocks under
-`tests/mocks/` for actual runtime seams such as D1, R2, queues, time, and
-providers.
+Vitest discovers test files across the repository, including tests beside
+operational scripts. The production notifications route and Playwright E2E
+suite have separate entry points. All Vitest projects inherit the same Markdown
+plugin, path aliases, Cloudflare mocks, fork pool, globals, and per-file
+isolation. A single worker runs across projects.
+
+`config/test-projects.json` assigns verified domain/service suites to
+`node`, database suites to `d1`, and database suites that use browser APIs
+to `d1-jsdom`. The `ui` project picks up every remaining discovered file in
+jsdom, including new tests whose dependencies have yet to be checked. Inspect
+the test and fixture imports, exercise the real suite in Node, and move its
+path into the manifest when the runtime supports it. Keep tests that depend
+on DOM behavior in jsdom. Each call to `createTestContext` still owns a fresh
+database and its disposal, including when the test installs Worker bindings.
+
+`pnpm exec vitest list --filesOnly --json` shows the assigned project for
+each file. The discovery test compares those results with Vitest discovery
+using the repository's original exclusions and detects missing or duplicate
+files. Run a project with `pnpm exec vitest run --project d1`.
 
 The default worker limit comes from `vitest.config.ts`; a release run that
 overrides concurrency or timeouts must record those overrides with its results.
