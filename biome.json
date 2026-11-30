@@ -80,6 +80,7 @@
       "!**/components/ui/**/*",
       "!graft/.cache/**/*",
       "!old_system/**/*",
+      "!architecture-governance-2026-11-29/**/*",
       "!**/app/styles/app.css"
     ]
   }

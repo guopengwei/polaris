@@ -8,6 +8,7 @@ import {
   pdfKitPackageBrowserEntry,
   reactPdfKitCloudflareCompat,
 } from "./config/react-pdf-kit-cloudflare.vite";
+import { clientArchitectureGuard } from "./scripts/quality/check-architecture.mjs";
 
 const INITIAL_SHELL_LUCIDE_ICONS = new Set([
   "activity",
@@ -85,6 +86,7 @@ export default defineConfig(({ command }) => ({
           client: {
             build: {
               rollupOptions: {
+                plugins: [clientArchitectureGuard()],
                 output: {
                   // Co-locate framework modules used together on initial navigation.
                   manualChunks(id) {

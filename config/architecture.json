@@ -2,8 +2,12 @@
   "pureModules": {
     "app/lib/observability/redaction.ts": [],
     "app/lib/llm-jobs/definitions.ts": [],
-    "workers/second-opinion/response-schema.ts": [],
-    "workers/deep-search/gemini-schema.ts": ["zod"]
+    "workers/second-opinion/response-schema.ts": [
+      "app/lib/second-opinion/contract.ts",
+      "zod"
+    ],
+    "workers/deep-search/gemini-schema.ts": ["zod"],
+    "app/lib/second-opinion/contract.ts": ["zod"]
   },
   "clientDenied": [
     "\\.server\\.[cm]?[jt]sx?$",
@@ -89,8 +93,6 @@
         "app/lib/color-scheme/components.tsx ColorSchemeScript a35072fb106b8c39ac01",
         "app/lib/env.server.ts env 685d5547ff5c182924be",
         "app/lib/env.server.ts env 6a87835cbec37fba11f3",
-        "app/lib/env.server.ts normalizeBillingConfig b0fc76e67f4610630d8b",
-        "app/lib/env.server.ts normalizeBillingConfig e9fe17dfca03830d288f",
         "app/lib/hooks/use-support-queue-stream.ts useSupportQueueStream 72bfbfe28d0ce39a0bbb",
         "app/lib/jobs/process-email-notifications.server.ts processEmailNotifications 01c784ecfd5a3c39fd5c",
         "app/lib/jobs/process-email-notifications.server.ts processEmailNotifications 0cfd92322381418b9f28",
