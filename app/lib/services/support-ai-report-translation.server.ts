@@ -1,4 +1,5 @@
 import type { Env } from "@workers/shared/bindings";
+import { generateGeminiContent } from "@workers/shared/gemini-request";
 import { assertGeneratedLanguage } from "@workers/shared/language-guardrail";
 import { EncryptedLlmCache, hashFingerprint } from "@workers/shared/llm-cache";
 import { appEnvironmentFields } from "~/lib/config/env-schema.generated";
@@ -129,27 +130,35 @@ function buildSecondOpinionTranslationPrompt(options: {
   ].join("\n");
 }
 
+// A synchronous translation and its optional language retry share one minute.
+const TRANSLATION_REQUEST_BUDGET_MS = 60_000;
+
 async function translateJsonWithGemini(
   env: Awaited<ReturnType<typeof createTranslationContext>>["env"],
   prompt: string,
+  deadlineAt: number,
 ): Promise<unknown | null> {
   if (!env.GEMINI_API_KEY) {
     return null;
   }
   const { GoogleGenAI, ThinkingLevel } = await import("@google/genai");
   const client = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
-  const response = await client.models.generateContent({
-    model: env.GEMINI_MODEL,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      maxOutputTokens: 65536,
-      responseMimeType: "application/json",
-      tools: [{ googleSearch: {} }],
-      thinkingConfig: {
-        thinkingLevel: ThinkingLevel.HIGH,
+  const response = await generateGeminiContent(
+    client.models,
+    {
+      model: env.GEMINI_MODEL,
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        maxOutputTokens: 65536,
+        responseMimeType: "application/json",
+        tools: [{ googleSearch: {} }],
+        thinkingConfig: {
+          thinkingLevel: ThinkingLevel.HIGH,
+        },
       },
     },
-  });
+    deadlineAt,
+  );
 
   const rawText = getResponseText(response);
   return parseGeminiJson(rawText);
@@ -292,6 +301,7 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
   sourceLanguage: LanguageCode;
   targetLanguage: LanguageCode;
 }): Promise<TranslationResult<GuidelineAnalysisPayload> | null> {
+  const deadlineAt = Date.now() + TRANSLATION_REQUEST_BUDGET_MS;
   const { cache, env } = await createTranslationContext(input.env);
   const sourceJson = JSON.stringify(input.payload);
   const sourceRevisionHash = await hashFingerprint([sourceJson]);
@@ -348,7 +358,11 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
     sourceJson,
     targetLanguage: input.targetLanguage,
   });
-  let translatedCandidate = await translateJsonWithGemini(env, prompt);
+  let translatedCandidate = await translateJsonWithGemini(
+    env,
+    prompt,
+    deadlineAt,
+  );
   let normalized = validateGuidelineAnalysisPayload(translatedCandidate);
   if (!normalized) {
     return null;
@@ -364,6 +378,7 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
     translatedCandidate = await translateJsonWithGemini(
       env,
       `${prompt}\n\nRETRY REQUIREMENT: The prior response used the wrong language. Translate every human-facing value to the requested target language.`,
+      deadlineAt,
     );
     normalized = validateGuidelineAnalysisPayload(translatedCandidate);
     if (!normalized) return null;
@@ -419,6 +434,7 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
   sourceLanguage: LanguageCode;
   targetLanguage: LanguageCode;
 }): Promise<TranslationResult<SecondOpinionPayload> | null> {
+  const deadlineAt = Date.now() + TRANSLATION_REQUEST_BUDGET_MS;
   const { cache, env } = await createTranslationContext(input.env);
   const original = normalizeSecondOpinionPayload(input.payload);
   if (!original) return null;
@@ -481,7 +497,11 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
     sourceJson,
     targetLanguage: input.targetLanguage,
   });
-  let translatedCandidate = await translateJsonWithGemini(env, prompt);
+  let translatedCandidate = await translateJsonWithGemini(
+    env,
+    prompt,
+    deadlineAt,
+  );
   if (!translatedCandidate || typeof translatedCandidate !== "object") {
     return null;
   }
@@ -499,6 +519,7 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
     translatedCandidate = await translateJsonWithGemini(
       env,
       `${prompt}\n\nRETRY REQUIREMENT: The prior response used the wrong language. Translate every human-facing value to the requested target language.`,
+      deadlineAt,
     );
     normalized = normalizeSecondOpinionPayload(translatedCandidate);
     if (!normalized) return null;
