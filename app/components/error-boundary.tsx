@@ -1,5 +1,6 @@
 import { MehIcon } from "lucide-react";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
+import { presentRouteError } from "~/lib/errors/route-error-presentation";
 import { useOptionalTranslations } from "~/lib/i18n/context";
 import { rootFallbackCopy } from "~/lib/i18n/root-fallback-copy";
 import { buttonVariants } from "./ui/button";
@@ -68,85 +69,29 @@ export function ErrorDisplay({
   );
 }
 
-type RouteErrorPayload = {
-  error?: unknown;
-  errorCode?: unknown;
-  message?: unknown;
-};
-
-function resolveRouteErrorDetail(payload: unknown, fallback: string): string {
-  if (typeof payload === "string" && payload.length > 0) {
-    return payload;
-  }
-
-  if (!payload || typeof payload !== "object") {
-    return fallback;
-  }
-
-  const routePayload = payload as RouteErrorPayload;
-  if (typeof routePayload.message === "string" && routePayload.message) {
-    return routePayload.message;
-  }
-  if (typeof routePayload.error === "string" && routePayload.error) {
-    return routePayload.error;
-  }
-  if (
-    typeof routePayload.errorCode === "string" &&
-    routePayload.errorCode.length > 0
-  ) {
-    return fallback;
-  }
-
-  return fallback;
-}
-
 export function GeneralErrorBoundary() {
   const error = useRouteError();
   const translations = useOptionalTranslations() ?? rootFallbackCopy;
-  const boundaryT = translations.errors.boundary;
-  const isDev = import.meta.env.DEV;
-  let message = boundaryT.title;
-  let details = boundaryT.unexpectedDetail;
-  let stack: string | undefined;
-  let actionLabel: string | undefined;
-  let actionTo = "/";
-
-  if (isRouteErrorResponse(error)) {
-    if (error.status === 401) {
-      message = translations.common.messages.unauthorized;
-      details = resolveRouteErrorDetail(
-        error.data,
-        translations.common.messages.unauthorized,
-      );
-      actionLabel = translations.common.actions.signIn;
-      actionTo = "/auth/sign-in";
-    } else if (error.status === 403) {
-      message = translations.common.messages.forbidden;
-      details = resolveRouteErrorDetail(
-        error.data,
-        translations.common.messages.forbidden,
-      );
-    } else if (error.status === 404) {
-      message = boundaryT.notFoundTitle;
-      details = translations.notFound.pageNotFoundDetail;
-    } else {
-      details = error.statusText || details;
-    }
-  } else if (isDev && error && error instanceof Error) {
-    details = error.message;
-    stack = error.stack;
-  }
-
-  if (isDev && stack) {
-    return <DevErrorDisplay message={message} detail={details} stack={stack} />;
-  }
-
+  const view = presentRouteError(
+    isRouteErrorResponse(error) ? { response: error } : { cause: error },
+    translations,
+    import.meta.env.DEV,
+  );
+  if (view.stack)
+    return (
+      <DevErrorDisplay
+        message={view.rootTitle}
+        detail={view.rootDetail}
+        stack={view.stack}
+      />
+    );
+  const signIn = view.status === 401;
   return (
     <ErrorDisplay
-      message={message}
-      detail={details}
-      actionLabel={actionLabel}
-      actionTo={actionTo}
+      message={view.rootTitle}
+      detail={view.rootDetail}
+      actionLabel={signIn ? translations.common.actions.signIn : undefined}
+      actionTo={signIn ? "/auth/sign-in" : "/"}
     />
   );
 }
