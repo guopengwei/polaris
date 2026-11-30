@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useForegroundTask } from "./use-foreground-task";
+
 type TimeLike = string | number | Date | null | undefined;
 
 type PollingOptions<TData, TPending> = {
@@ -116,7 +118,7 @@ export function useTargetedPolling<TData, TPending = unknown>({
       stateRef.current = "loading";
       setState("loading");
 
-      fetch(requestUrl, {
+      return fetch(requestUrl, {
         credentials: "same-origin",
         headers: {
           Accept: "application/json",
@@ -171,53 +173,21 @@ export function useTargetedPolling<TData, TPending = unknown>({
     };
   }, [url, isEnabled]);
 
-  useEffect(() => {
-    if (!isEnabled || !url) {
-      return;
-    }
+  useForegroundTask({
+    scope: isEnabled ? url : null,
+    intervalMs,
+    runImmediately: true,
+    run: () => {
+      // An automatic tick must not supersede a manual load of another href.
+      if (!abortRef.current) return poll();
+    },
+  });
 
-    let timer: ReturnType<typeof setInterval> | null = null;
-
-    const start = () => {
-      if (timer || document.hidden) {
-        return;
-      }
-      timer = setInterval(() => {
-        poll();
-      }, intervalMs);
-    };
-
-    const stop = () => {
-      if (!timer) return;
-      clearInterval(timer);
-      timer = null;
-    };
-
-    const onVisibilityChange = () => {
-      if (document.hidden) {
-        stop();
-        return;
-      }
-      poll();
-      start();
-    };
-
-    poll();
-    start();
-    document.addEventListener("visibilitychange", onVisibilityChange);
-
-    return () => {
-      stop();
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-    };
-  }, [intervalMs, isEnabled, poll, url]);
-
-  return useMemo(
-    () => ({
-      data,
-      state,
-      load: poll,
-    }),
-    [data, poll, state],
+  const load = useCallback(
+    (href?: string) => {
+      void poll(href);
+    },
+    [poll],
   );
+  return useMemo(() => ({ data, state, load }), [data, state, load]);
 }

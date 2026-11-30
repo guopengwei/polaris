@@ -94,3 +94,40 @@ describe("useTargetedPolling", () => {
     expect(revalidate).toHaveBeenCalledTimes(1);
   });
 });
+
+it("keeps an in-flight manual request across automatic ticks and discards it when scope changes", async () => {
+  vi.useFakeTimers();
+  let finish!: (response: Response) => void;
+  const pending = new Promise<Response>((resolve) => {
+    finish = resolve;
+  });
+  const onData = vi.fn();
+  const transport = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(Response.json({ id: "initial" }))
+    .mockImplementationOnce(() => pending)
+    .mockResolvedValue(Response.json({ id: "new" }));
+  try {
+    const { result, rerender, unmount } = renderHook(
+      ({ url }) => useTargetedPolling({ url, onData }),
+      { initialProps: { url: "/first" } },
+    );
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    act(() => result.current.load("/alternate"));
+    act(() => result.current.load("/alternate"));
+    await act(() => vi.advanceTimersByTimeAsync(8000));
+    expect(transport.mock.calls.map(([url]) => url)).toEqual([
+      "/first",
+      "/alternate",
+    ]);
+    rerender({ url: "/next" });
+    expect(transport.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
+    await act(async () => finish(Response.json({ id: "stale" })));
+    expect(onData.mock.calls).toEqual([[{ id: "initial" }], [{ id: "new" }]]);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  }
+});

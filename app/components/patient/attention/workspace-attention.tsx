@@ -1,6 +1,7 @@
 import { CircleAlertIcon } from "lucide-react";
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useRevalidator } from "react-router";
+import { useForegroundTask } from "~/lib/hooks/use-foreground-task";
 import { useAttentionCopy } from "~/lib/i18n/attention-copy";
 import type { PatientActions } from "~/lib/patient-actions";
 import { PatientActionList } from "./action-list";
@@ -28,21 +29,30 @@ export function WorkspaceAttention({
   }, [openedIssue, Panel]);
   const { revalidate } = useRevalidator();
   const handledSignature = useRef(actions.signature);
+  const url = actions.counts.total
+    ? `/api/patients/${encodeURIComponent(actions.patientId)}/actions?returnTo=${returnTo}`
+    : null;
+  const activeRequest = useRef<AbortController | null>(null);
+
   useEffect(() => {
-    if (!actions.counts.total) return;
-    const url = `/api/patients/${encodeURIComponent(actions.patientId)}/actions?returnTo=${returnTo}`;
-    let inFlight: AbortController | null = null;
-    // Polling is advisory. Router fetcher transport errors escape to the page
-    // error boundary, so a dropped connection would replace the workspace.
-    const poll = async () => {
-      if (document.hidden || inFlight) return;
+    handledSignature.current = actions.signature;
+  }, [actions.patientId, actions.signature]);
+
+  useEffect(() => () => activeRequest.current?.abort(), [url]);
+
+  useForegroundTask({
+    scope: url,
+    intervalMs: 15_000,
+    run: async () => {
+      if (!url) return;
       const controller = new AbortController();
-      inFlight = controller;
+      activeRequest.current = controller;
       try {
         const response = await fetch(url, {
           headers: { Accept: "application/json" },
           signal: controller.signal,
         });
+        if (controller.signal.aborted) return;
         if (response.redirected) {
           const destination = new URL(response.url);
           if (
@@ -54,22 +64,20 @@ export function WorkspaceAttention({
         }
         if (!response.ok) return;
         const latest = (await response.json()) as PatientActions;
-        if (latest.signature !== handledSignature.current) {
+        if (
+          !controller.signal.aborted &&
+          latest.signature !== handledSignature.current
+        ) {
           handledSignature.current = latest.signature;
           revalidate();
         }
       } catch {
-        // The next poll retries after a lost connection.
+        // Advisory polling retries after connection and parse failures.
       } finally {
-        if (inFlight === controller) inFlight = null;
+        if (activeRequest.current === controller) activeRequest.current = null;
       }
-    };
-    const timer = setInterval(() => void poll(), 15000);
-    return () => {
-      clearInterval(timer);
-      inFlight?.abort();
-    };
-  }, [actions.counts.total, actions.patientId, returnTo, revalidate]);
+    },
+  });
   const current = actions;
   const onIndex = location.pathname.endsWith("/needs-attention");
   return (

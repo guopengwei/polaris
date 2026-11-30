@@ -153,6 +153,7 @@ it("does not poll while the workspace tab is hidden", async () => {
   expect(transport).not.toHaveBeenCalled();
 
   hidden.mockReturnValue(false);
+  document.dispatchEvent(new Event("visibilitychange"));
   await nextPoll();
   expect(transport).toHaveBeenCalledTimes(1);
 });
