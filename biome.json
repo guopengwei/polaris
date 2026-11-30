@@ -3,7 +3,7 @@
   "vcs": {
     "enabled": true,
     "clientKind": "git",
-    "defaultBranch": "master",
+    "defaultBranch": "main",
     "useIgnoreFile": true
   },
   "formatter": {

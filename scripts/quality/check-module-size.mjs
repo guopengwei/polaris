@@ -1,7 +1,10 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { routeModules } from "./ts-source-graph.mjs";
+
 const root = process.cwd();
+const routes = routeModules(root);
 const baseline = JSON.parse(
   await readFile(path.join(root, "config/module-size-baseline.json"), "utf8"),
 );
@@ -21,8 +24,9 @@ async function visit(relativeDirectory) {
     }
     if (!extensions.has(path.extname(entry.name))) continue;
     if (
-      relativePath.endsWith(".test.ts") ||
-      relativePath.endsWith(".test.tsx")
+      (relativePath.endsWith(".test.ts") ||
+        relativePath.endsWith(".test.tsx")) &&
+      !routes.has(relativePath)
     ) {
       continue;
     }
