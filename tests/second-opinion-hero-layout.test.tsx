@@ -1,22 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-
+import { SecondOpinionHero } from "~/components/second-opinion/second-opinion-workspace";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
-import { SecondOpinionHero } from "~/routes/dashboard/second-opinion";
-
-vi.mock("@workers/shared/bindings", () => ({
-  getRuntimeEnv: vi.fn(() => ({})),
-}));
-
-vi.mock("~/middlewares/auth-guard", () => ({
-  requireUser: vi.fn(),
-}));
-
-vi.mock("~/lib/services/second-opinion-worker.server", () => ({
-  scheduleSecondOpinionJob: vi.fn(),
-}));
 
 describe("second-opinion request layout", () => {
   it("keeps the request state compact without the clinical-question grid", () => {

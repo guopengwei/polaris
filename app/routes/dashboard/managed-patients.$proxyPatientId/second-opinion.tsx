@@ -1,6 +1,7 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
-import { data, href } from "react-router";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { data, href, type MetaFunction, useLoaderData } from "react-router";
+import { SecondOpinionWorkspace } from "~/components/second-opinion/second-opinion-workspace";
 import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -13,15 +14,19 @@ import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { createLogger } from "~/lib/observability/logger";
 import {
   fetchSecondOpinionJobs,
   fetchSecondOpinionReports,
   fetchSelectedGuidelineId,
-  type SecondOpinionJobView,
-  type SecondOpinionReportView,
 } from "~/lib/queries/second-opinion.server";
+import {
+  type SecondOpinionActionData as ActionData,
+  getWorkspacePresentation,
+  type SecondOpinionWorkspaceData,
+} from "~/lib/second-opinion/workspace";
 import { getSnapshotDataHash } from "~/lib/services/patient-context.server";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
@@ -31,63 +36,29 @@ import {
 } from "~/lib/services/proxy-patient.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
-import SecondOpinionPage, { meta } from "~/routes/dashboard/second-opinion";
 import type { Route } from "./+types/second-opinion";
 
 const logger = /* @__PURE__ */ createLogger(
   "dashboard.managed-patients.$proxyPatientId.second-opinion",
 );
 
-type LoaderData = {
-  patient: { name: string | null };
-  reports: SecondOpinionReportView[];
-  jobs: SecondOpinionJobView[];
-  selectedGuidelineId: string | null;
-  hasLanguageMismatchData: boolean;
-  metaTitle: string;
-  latestSnapshotHash: string | null;
-  latestSnapshotDataHash: string | null;
-  snapshotMetaByHash: Record<
-    string,
-    { documentCount: number; dataHash: string | null }
-  >;
-  proxyPatientId: string;
-  analysisReportV2Enabled: boolean;
-};
-
-type ActionData =
-  | {
-      success: true;
-      intent: "second-opinion";
-      guidelineId: string;
-      jobId?: string;
-      cached?: boolean;
-    }
-  | {
-      success: false;
-      intent?: string;
-      error:
-        | "missing_guideline"
-        | "server_configuration_error"
-        | "unexpected_error"
-        | "unknown_intent"
-        | string;
-    }
-  | {
-      success: false;
-      intent: "second-opinion";
-      error: "payment_required";
-      creditBalance: number;
-      freeTrialRemaining: number;
-    };
-
+type LoaderData = SecondOpinionWorkspaceData & { proxyPatientId: string };
 type RouteLoaderContext = {
   cloudflare: {
     env: Env;
   };
 };
 
-export { meta };
+export const meta: MetaFunction = ({ data, matches }) =>
+  pageTitle(
+    (data &&
+    typeof data === "object" &&
+    "metaTitle" in data &&
+    typeof data.metaTitle === "string"
+      ? data.metaTitle
+      : undefined) ??
+      getMetaDictionary(matches)?.dashboard?.secondOpinionPage?.metaTitle,
+  );
 
 export const handle = {
   breadcrumb: (
@@ -373,6 +344,17 @@ function parseString(value: FormDataEntryValue | null): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-export default SecondOpinionPage;
+export default function ProxySecondOpinionPage() {
+  const data = useLoaderData<typeof loader>();
+  return (
+    <SecondOpinionWorkspace
+      data={data}
+      presentation={getWorkspacePresentation({
+        kind: "proxy",
+        patientId: data.proxyPatientId,
+      })}
+    />
+  );
+}
 
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";
