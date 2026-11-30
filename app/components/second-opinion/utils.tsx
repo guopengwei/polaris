@@ -1,3 +1,8 @@
+import { InfoIcon } from "lucide-react";
+import { Badge } from "~/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
+import { useTranslations } from "~/lib/i18n/context";
 import type {
   AlternativeTreatment,
   ClinicalTrialMatch,
@@ -6,12 +11,7 @@ import type {
   Priority,
   RecommendedTest,
   Urgency,
-} from "@workers/second-opinion/types";
-import { InfoIcon } from "lucide-react";
-import { Badge } from "~/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import { Markdown } from "~/components/ui/markdown";
-import { useTranslations } from "~/lib/i18n/context";
+} from "~/lib/second-opinion/contract";
 
 // Priority badge component
 export function PriorityBadge({ priority }: { priority: Priority }) {

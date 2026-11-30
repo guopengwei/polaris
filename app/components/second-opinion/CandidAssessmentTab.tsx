@@ -1,9 +1,9 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { HeartPulseIcon } from "lucide-react";
 import { Markdown } from "~/components/ui/markdown";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import { InfoCallout, SectionCard } from "./utils";
 
 export function CandidAssessmentTab({

@@ -1,7 +1,7 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { BeakerIcon, ClipboardCheckIcon, FlaskConicalIcon } from "lucide-react";
 import { Markdown } from "~/components/ui/markdown";
 import { useTranslations } from "~/lib/i18n/context";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import {
   ConfidenceBadge,
   DifferentialDiagnosisTable,

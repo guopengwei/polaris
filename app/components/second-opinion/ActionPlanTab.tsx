@@ -1,4 +1,3 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import {
   CheckCircle2Icon,
   ClipboardCopyIcon,
@@ -9,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Markdown } from "~/components/ui/markdown";
 import { useTranslations } from "~/lib/i18n/context";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import { InfoCallout, PriorityBadge, SectionCard, UrgencyBadge } from "./utils";
 
 export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {

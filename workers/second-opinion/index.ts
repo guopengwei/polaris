@@ -59,6 +59,7 @@ import {
   secondOpinionReports,
 } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import {
   completePersistedAnalysisReportUpgradeByJob,
   releaseFailedAnalysisReportUpgradeJob,
@@ -1381,10 +1382,10 @@ function buildSecondOpinionExternalEvidencePrompt(input: {
 }
 
 export function applySecondOpinionExternalClaims(
-  payload: import("./types").SecondOpinionPayload,
+  payload: SecondOpinionPayload,
   claims: GroundedClaimV1[],
   input: { queries: string[]; language?: string },
-): import("./types").SecondOpinionPayload {
+): SecondOpinionPayload {
   const notAssessed = getMergedDictionary(
     normaliseSecondOpinionLanguage(input.language),
   ).dashboard.biomarkers.status.notAssessed;
@@ -1430,9 +1431,9 @@ export function applySecondOpinionExternalClaims(
 }
 
 export function applySecondOpinionRecordOnlyPartial(
-  payload: import("./types").SecondOpinionPayload,
+  payload: SecondOpinionPayload,
   language = "en",
-): import("./types").SecondOpinionPayload {
+): SecondOpinionPayload {
   const notAssessed = getMergedDictionary(
     normaliseSecondOpinionLanguage(language),
   ).dashboard.biomarkers.status.notAssessed;

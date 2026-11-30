@@ -1,6 +1,4 @@
 import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
-import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { assertGeneratedLanguage } from "@workers/shared/language-guardrail";
 import { EncryptedLlmCache, hashFingerprint } from "@workers/shared/llm-cache";
@@ -16,6 +14,8 @@ import {
   translatedDerivativeCacheKeyParts,
 } from "~/lib/i18n/translated-derivative";
 import type { LanguageCode } from "~/lib/i18n/types";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
+import { normalizeSecondOpinionPayload } from "~/lib/second-opinion/contract";
 
 const PROMPT_VERSION = "support-ai-report-translation:v1" as const;
 

@@ -1,4 +1,3 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import {
   CheckCircle2Icon,
   FlaskConicalIcon,
@@ -8,6 +7,7 @@ import {
 import { Badge } from "~/components/ui/badge";
 import { Markdown } from "~/components/ui/markdown";
 import { useTranslations } from "~/lib/i18n/context";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import {
   ClinicalTrialCard,
   InfoCallout,

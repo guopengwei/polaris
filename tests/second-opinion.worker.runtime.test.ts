@@ -3,7 +3,6 @@ import {
   createSecondOpinionJobImpl,
   findAnalysisRun,
   loadSecondOpinion,
-  type SecondOpinionPayload,
   type SecondOpinionRouteContext,
   upsertSecondOpinion,
 } from "@workers/second-opinion/shared";
@@ -37,6 +36,7 @@ import {
   secondOpinionReports,
   user,
 } from "~/lib/database/schema";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 
 import {
   seedLineageDocumentWithInsights,

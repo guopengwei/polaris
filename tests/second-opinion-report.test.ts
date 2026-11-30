@@ -1,5 +1,5 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { describe, expect, it } from "vitest";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 
 describe("normalizeSecondOpinionReport", () => {

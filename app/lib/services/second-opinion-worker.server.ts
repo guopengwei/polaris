@@ -1,4 +1,4 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import {
   PaymentRequiredError,
   processJobPayment,

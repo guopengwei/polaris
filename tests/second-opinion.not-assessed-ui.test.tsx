@@ -1,11 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { CriticalIssuesTab } from "~/components/second-opinion/CriticalIssuesTab";
 import { TreatmentOptionsTab } from "~/components/second-opinion/TreatmentOptionsTab";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 
 const report: SecondOpinionPayload = {
   assessmentStatus: "not_assessed",

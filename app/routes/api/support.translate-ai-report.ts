@@ -1,5 +1,4 @@
 import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { LanguageGenerationError } from "@workers/shared/language-guardrail";
 import { and, eq } from "drizzle-orm";
 import type { ActionFunctionArgs } from "react-router";
@@ -15,6 +14,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslatedDerivative } from "~/lib/i18n/translated-derivative";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import {
   translateGuidelineAnalysisPayloadForSupportDisplay,
   translateSecondOpinionPayloadForSupportDisplay,

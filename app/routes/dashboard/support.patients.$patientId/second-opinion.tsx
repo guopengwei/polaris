@@ -1,5 +1,3 @@
-import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { BookOpenCheckIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -57,6 +55,8 @@ import {
   type SecondOpinionReportView,
 } from "~/lib/queries/second-opinion.server";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
+import { normalizeSecondOpinionPayload } from "~/lib/second-opinion/contract";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";

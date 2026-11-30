@@ -1,4 +1,3 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import {
   ArrowRightIcon,
@@ -26,6 +25,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { supportPatientRoutes, withQuery } from "~/lib/routes";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import {
   normalizeSecondOpinionReport,
   type SecondOpinionFallbackCopy,

@@ -26,6 +26,11 @@ import {
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import {
+  classifySecondOpinionPayloadFailure,
+  normalizeSecondOpinionPayload,
+  type SecondOpinionPayload,
+} from "~/lib/second-opinion/contract";
 import { SECOND_OPINION_RESPONSE_JSON_SCHEMA } from "./response-schema";
 import {
   MAX_JOB_LATENCY_MS,
@@ -35,25 +40,8 @@ import {
 } from "./retry";
 import {
   buildSecondOpinionLanguageCandidates,
-  classifySecondOpinionPayloadFailure,
   normaliseSecondOpinionLanguage,
-  normalizeSecondOpinionPayload,
 } from "./serialize";
-import {
-  type AlternativeTreatment,
-  type ClinicalTrialMatch,
-  type Confidence,
-  type DifferentialDiagnosis,
-  type DoctorQuestion,
-  type IdentifiedGap,
-  type PatientAction,
-  type Priority,
-  type RecommendedTest,
-  type RedFlag,
-  SECOND_OPINION_BASELINE_GUIDELINE_ID,
-  type SecondOpinionPayload,
-  type Urgency,
-} from "./types";
 
 export type SecondOpinionWorkerEnv = Env & {
   GEMINI_API_KEY?: string;
@@ -93,24 +81,10 @@ export {
   normaliseSecondOpinionLanguage,
   serializeSecondOpinion,
 } from "./serialize";
-export type {
-  AlternativeTreatment,
-  ClinicalTrialMatch,
-  Confidence,
-  DifferentialDiagnosis,
-  DoctorQuestion,
-  IdentifiedGap,
-  PatientAction,
-  Priority,
-  RecommendedTest,
-  RedFlag,
-  SecondOpinionPayload,
-  Urgency,
-};
+
 export {
   MAX_JOB_LATENCY_MS,
   RETRY_SCHEDULE_SECONDS,
-  SECOND_OPINION_BASELINE_GUIDELINE_ID,
   SECOND_OPINION_MAX_ATTEMPTS,
 };
 

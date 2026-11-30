@@ -1,5 +1,3 @@
-import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   type AnalysisReportGroundingSidecar,
@@ -17,6 +15,8 @@ import {
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
+import { normalizeSecondOpinionPayload } from "~/lib/second-opinion/contract";
 
 export type SecondOpinionReportView =
   Partial<AnalysisReportGroundingSidecar> & {

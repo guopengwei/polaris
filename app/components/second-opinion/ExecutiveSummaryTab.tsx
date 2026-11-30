@@ -1,4 +1,3 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import {
   AlertTriangleIcon,
   BeakerIcon,
@@ -9,6 +8,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
 import { useTranslations } from "~/lib/i18n/context";
+import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import { ConfidenceBadge } from "./utils";
 
 export function ExecutiveSummaryTab({

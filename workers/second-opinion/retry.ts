@@ -1,5 +1,5 @@
+import type { SecondOpinionPayloadFailureCode } from "~/lib/second-opinion/contract";
 import { getGovernedRetryDelaySeconds } from "../shared/retry-policy";
-import type { SecondOpinionPayloadFailureCode } from "./serialize";
 
 export type SecondOpinionOutputFailureCode = SecondOpinionPayloadFailureCode;
 

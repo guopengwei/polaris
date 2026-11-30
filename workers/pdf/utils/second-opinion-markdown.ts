@@ -30,7 +30,7 @@ function parseSecondOpinionPayload(
     try {
       const parsed = JSON.parse(candidate) as unknown;
       const fallback = dictionary.dashboard.secondOpinionPage.report.fallback;
-      return normalizeSecondOpinionReport(parsed as never, {
+      return normalizeSecondOpinionReport(parsed, {
         executiveSummary: fallback.executiveSummary,
         diagnosticCertaintyExplanation: fallback.diagnosticCertaintyExplanation,
         diagnosticQuality: fallback.diagnosticQuality,

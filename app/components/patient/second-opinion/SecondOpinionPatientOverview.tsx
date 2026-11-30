@@ -1,10 +1,4 @@
-import type {
-  DoctorQuestion,
-  PatientAction,
-  SecondOpinionPayload,
-} from "@workers/second-opinion/types";
 import { CheckCircle2Icon, HelpCircleIcon, ListTodoIcon } from "lucide-react";
-
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -15,6 +9,11 @@ import {
 } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
 import { useTranslations } from "~/lib/i18n/context";
+import type {
+  DoctorQuestion,
+  PatientAction,
+  SecondOpinionPayload,
+} from "~/lib/second-opinion/contract";
 
 type SecondOpinionPatientOverviewProps = {
   report: SecondOpinionPayload;
