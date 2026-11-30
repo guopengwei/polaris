@@ -132,10 +132,9 @@ export function DocumentsClient({
     });
 
     if (statusChanged) {
-      refetchDocuments();
       revalidate();
     }
-  }, [patientId, statusSummary, refetchDocuments, revalidate]);
+  }, [patientId, statusSummary, revalidate]);
 
   const handleDocumentsChanged = useCallback(() => {
     refetchDocuments();

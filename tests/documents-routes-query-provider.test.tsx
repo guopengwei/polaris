@@ -87,10 +87,7 @@ vi.mock("~/components/documents/documents-client", () => ({
   },
 }));
 
-import {
-  useDocumentsWithStatusSummary,
-  useInfiniteDocumentsWithStatusSummary,
-} from "~/lib/hooks/use-documents";
+import { useInfiniteDocumentsWithStatusSummary } from "~/lib/hooks/use-documents";
 import DocumentsRoute from "~/routes/dashboard/documents/index";
 import ProxyDocumentsRoute from "~/routes/dashboard/managed-patients.$proxyPatientId/documents";
 
@@ -123,21 +120,6 @@ describe("documents route query provider boundaries", () => {
     );
   });
 });
-
-function DocumentsWithSummaryProbe() {
-  const { data } = useDocumentsWithStatusSummary("patient-1", {
-    status: "ready",
-    limit: 10,
-  });
-
-  return (
-    <div data-testid="documents-with-summary">
-      {data
-        ? `${data.documents.length}:${data.statusSummary?.total ?? "missing"}`
-        : "loading"}
-    </div>
-  );
-}
 
 function InfiniteDocumentsWithSummaryProbe() {
   const { data = [], statusSummary } = useInfiniteDocumentsWithStatusSummary(
@@ -187,29 +169,6 @@ describe("document query hooks", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
-  });
-
-  it("fetches documents and status summary with one request", async () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-
-    render(
-      <QueryClientProvider client={queryClient}>
-        <DocumentsWithSummaryProbe />
-      </QueryClientProvider>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId("documents-with-summary").textContent).toBe(
-        "1:1",
-      );
-    });
-
-    expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith(
-      "/api/patients/patient-1/documents?status=ready&limit=10&includeSummary=1",
-    );
   });
 
   it("fetches infinite documents and status summary with one request", async () => {

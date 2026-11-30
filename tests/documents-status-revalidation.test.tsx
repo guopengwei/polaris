@@ -99,13 +99,13 @@ describe("document processing refreshes workspace state", () => {
       expect(screen.getByText("Needs attention (1)")).toBeDefined(),
     );
     expect(state.loaders).toHaveBeenCalledTimes(2);
-    expect(state.refetch).toHaveBeenCalledTimes(1);
+    expect(state.refetch).not.toHaveBeenCalled();
     act(() => {
       state.summary = { ...state.summary };
       for (const listener of state.listeners) listener();
     });
     expect(state.loaders).toHaveBeenCalledTimes(2);
-    expect(state.refetch).toHaveBeenCalledTimes(1);
+    expect(state.refetch).not.toHaveBeenCalled();
     router.dispose();
   });
 });

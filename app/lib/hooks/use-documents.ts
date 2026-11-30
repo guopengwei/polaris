@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
 import type {
   DocumentStatus,
-  DocumentStatusSummary,
   DocumentsListResponse,
   DocumentsQueryOptions,
-  PatientDocumentSummary,
 } from "~/lib/services/patient-dashboard.server";
 import { useForegroundTask } from "./use-foreground-task";
-import { useInfiniteScroll, usePrefetch, useSmartQuery } from "./use-query";
 
 type DocumentQueryInput =
   | DocumentsQueryOptions
@@ -23,31 +21,8 @@ const ACTIVE_DOCUMENT_STATUSES: DocumentStatus[] = [
   "manual_review",
 ];
 const DOCUMENTS_POLL_INTERVAL_MS = 5_000;
-const STATUS_POLL_INTERVAL_MS = 10_000;
+
 const INFINITE_DOCUMENTS_PAGE_SIZE = 20;
-
-function normalizeDocumentQuery(
-  input: DocumentQueryInput,
-  fallbackLimit?: number,
-): DocumentsQueryOptions | undefined {
-  if (!input) {
-    return fallbackLimit ? { limit: fallbackLimit } : undefined;
-  }
-
-  if (typeof input === "string") {
-    const options: DocumentsQueryOptions = { status: input };
-    if (fallbackLimit) {
-      options.limit = fallbackLimit;
-    }
-    return options;
-  }
-
-  if (fallbackLimit && typeof input.limit === "undefined") {
-    return { ...input, limit: fallbackLimit };
-  }
-
-  return input;
-}
 
 async function fetchJson<T>(path: string): Promise<T> {
   const response = await fetch(path);
@@ -86,10 +61,6 @@ function buildDocumentsUrl(
   return query ? `${base}?${query}` : base;
 }
 
-function buildStatusSummaryUrl(patientId: string): string {
-  return `${DOCUMENTS_ENDPOINT}/${patientId}/documents/status-summary`;
-}
-
 function buildDocumentsWithSummaryUrl(
   patientId: string,
   options?: DocumentsQueryOptions,
@@ -100,14 +71,6 @@ function buildDocumentsWithSummaryUrl(
     : `${url}?includeSummary=1`;
 }
 
-async function requestPatientDocuments(
-  patientId: string,
-  options?: DocumentsQueryOptions,
-) {
-  const url = buildDocumentsUrl(patientId, options);
-  return fetchJson<PatientDocumentSummary[]>(url);
-}
-
 async function requestPatientDocumentsWithStatusSummary(
   patientId: string,
   options?: DocumentsQueryOptions,
@@ -116,131 +79,32 @@ async function requestPatientDocumentsWithStatusSummary(
   return fetchJson<DocumentsListResponse>(url);
 }
 
-async function requestDocumentStatusSummary(patientId: string) {
-  const url = buildStatusSummaryUrl(patientId);
-  return fetchJson<DocumentStatusSummary>(url);
-}
-
-// Hook for fetching documents with smart caching
-export function useDocuments(patientId: string, status?: DocumentQueryInput) {
-  const normalized = normalizeDocumentQuery(status);
-
-  return useSmartQuery<PatientDocumentSummary[]>({
-    key: [
-      "documents",
-      patientId,
-      normalized?.status ?? null,
-      normalized?.limit ?? null,
-    ],
-    fetcher: () => requestPatientDocuments(patientId, normalized),
-    staleTime: 2 * 60 * 1000,
-    cacheTime: 5 * 60 * 1000,
-    retry: 3,
-    refetchIntervalInBackground: false,
-    refetchInterval: (query) => {
-      const data = query.state.data as PatientDocumentSummary[] | undefined;
-      if (!Array.isArray(data)) {
-        return DOCUMENTS_POLL_INTERVAL_MS;
-      }
-      const hasActiveDocuments = data.some((doc) =>
-        ACTIVE_DOCUMENT_STATUSES.includes(doc.status),
-      );
-      return hasActiveDocuments ? DOCUMENTS_POLL_INTERVAL_MS : false;
-    },
-  });
-}
-
-export function useDocumentsWithStatusSummary(
-  patientId: string,
-  status?: DocumentQueryInput,
-) {
-  const normalized = normalizeDocumentQuery(status);
-
-  return useSmartQuery<DocumentsListResponse>({
-    key: [
-      "documents-with-status-summary",
-      patientId,
-      normalized?.status ?? null,
-      normalized?.limit ?? null,
-    ],
-    fetcher: () =>
-      requestPatientDocumentsWithStatusSummary(patientId, normalized),
-    staleTime: 2 * 60 * 1000,
-    cacheTime: 5 * 60 * 1000,
-    retry: 3,
-  });
-}
-
-// Hook for infinite scrolling documents
-export function useInfiniteDocuments(
-  patientId: string,
-  status?: DocumentQueryInput,
-) {
-  const fetcher = async (page: number, pageSize: number) => {
-    const baseOptions = normalizeDocumentQuery(status);
-    const requestedLimit =
-      typeof baseOptions?.limit === "number" && !Number.isNaN(baseOptions.limit)
-        ? baseOptions.limit
-        : undefined;
-    const limit = Math.max(page * pageSize, requestedLimit ?? 0);
-    const options = baseOptions ? { ...baseOptions, limit } : { limit };
-    const documents = await requestPatientDocuments(patientId, options);
-    const startIndex = (page - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-
-    return {
-      data: documents.slice(startIndex, endIndex),
-      hasMore: documents.length === limit,
-      totalCount: documents.length,
-    };
-  };
-
-  const infiniteQuery = useInfiniteScroll({
-    key: ["documents", patientId, status, "infinite"],
-    fetcher,
-    pageSize: 20,
-    staleTime: 2 * 60 * 1000,
-    refetchOnWindowFocus: true,
-  });
-
-  const { data: documents = [], refetch } = infiniteQuery;
-  const shouldPoll = documents.some((doc) =>
-    ACTIVE_DOCUMENT_STATUSES.includes(doc.status),
-  );
-
-  useForegroundTask({
-    scope: shouldPoll ? patientId : null,
-    intervalMs: DOCUMENTS_POLL_INTERVAL_MS,
-    requireOnline: true,
-    intervalFrom: "finish",
-    run: () => Promise.resolve(refetch()).catch(() => undefined),
-  });
-
-  return infiniteQuery;
-}
-
 export function useInfiniteDocumentsWithStatusSummary(
   patientId: string,
   status?: DocumentQueryInput,
 ) {
-  const baseOptions = normalizeDocumentQuery(status);
+  const baseOptions = typeof status === "string" ? { status } : status;
   const baseLimit = Math.max(
     typeof baseOptions?.limit === "number" && !Number.isNaN(baseOptions.limit)
       ? baseOptions.limit
       : 0,
     INFINITE_DOCUMENTS_PAGE_SIZE,
   );
-  const [requestedLimit, setRequestedLimit] = useState(baseLimit);
   const statusKey = baseOptions?.status ?? null;
-  const resetKey = `${patientId}:${statusKey ?? ""}:${baseLimit}`;
-  const previousResetKeyRef = useRef(resetKey);
-
-  useEffect(() => {
-    if (previousResetKeyRef.current !== resetKey) {
-      previousResetKeyRef.current = resetKey;
-      setRequestedLimit(baseLimit);
-    }
-  }, [baseLimit, resetKey]);
+  const [page, setPage] = useState({
+    patientId,
+    statusKey,
+    limit: baseLimit,
+    baseLimit,
+  });
+  const currentScope =
+    page.patientId === patientId &&
+    page.statusKey === statusKey &&
+    page.baseLimit === baseLimit;
+  const requestedLimit = currentScope ? page.limit : baseLimit;
+  if (!currentScope) {
+    setPage({ patientId, statusKey, limit: baseLimit, baseLimit });
+  }
 
   const fetchCurrentLimit = async () => {
     const options = baseOptions
@@ -260,23 +124,18 @@ export function useInfiniteDocumentsWithStatusSummary(
     };
   };
 
-  const infiniteQuery = useSmartQuery<{
-    documents: PatientDocumentSummary[];
-    statusSummary?: DocumentStatusSummary;
-    hasMore: boolean;
-    totalCount: number;
-  }>({
-    key: [
+  const infiniteQuery = useQuery({
+    queryKey: [
       "documents-with-status-summary",
       patientId,
       statusKey,
       requestedLimit,
-      "infinite",
     ],
-    fetcher: fetchCurrentLimit,
+    queryFn: fetchCurrentLimit,
     staleTime: 2 * 60 * 1000,
-    cacheTime: 5 * 60 * 1000,
+    gcTime: 5 * 60 * 1000,
     refetchOnWindowFocus: true,
+    retry: 2,
   });
 
   const documents = infiniteQuery.data?.documents ?? [];
@@ -302,7 +161,10 @@ export function useInfiniteDocumentsWithStatusSummary(
 
   const loadMore = async () => {
     if (!hasMore) return;
-    setRequestedLimit((current) => current + INFINITE_DOCUMENTS_PAGE_SIZE);
+    setPage((current) => ({
+      ...current,
+      limit: current.limit + INFINITE_DOCUMENTS_PAGE_SIZE,
+    }));
   };
 
   return {
@@ -315,61 +177,5 @@ export function useInfiniteDocumentsWithStatusSummary(
     statusSummary,
     isStatusSummaryLoading: infiniteQuery.isLoading && !statusSummary,
     refetchStatusSummary: refetch,
-  };
-}
-
-// Hook for document status summary
-export function useDocumentStatusSummary(patientId: string) {
-  return useSmartQuery<DocumentStatusSummary>({
-    key: ["document-status-summary", patientId],
-    fetcher: () => requestDocumentStatusSummary(patientId),
-    staleTime: 30 * 1000,
-    cacheTime: 2 * 60 * 1000,
-    refetchOnWindowFocus: true,
-    refetchIntervalInBackground: false,
-    refetchInterval: (query) => {
-      const summary = query.state.data as DocumentStatusSummary | undefined;
-      if (!summary) {
-        return STATUS_POLL_INTERVAL_MS;
-      }
-      const pendingCount =
-        (summary.perStatus.pending ?? 0) + (summary.perStatus.processing ?? 0);
-      return pendingCount > 0 ? STATUS_POLL_INTERVAL_MS : false;
-    },
-  });
-}
-
-// Hook for prefetching documents
-export function useDocumentPrefetch() {
-  const { prefetch } = usePrefetch();
-
-  const prefetchDocuments = (
-    patientId: string,
-    status?: DocumentQueryInput,
-  ) => {
-    const normalized = normalizeDocumentQuery(status);
-    prefetch(
-      [
-        "documents",
-        patientId,
-        normalized?.status ?? null,
-        normalized?.limit ?? null,
-      ],
-      () => requestPatientDocuments(patientId, normalized),
-      { staleTime: 2 * 60 * 1000 },
-    );
-  };
-
-  const prefetchStatusSummary = (patientId: string) => {
-    prefetch(
-      ["document-status-summary", patientId],
-      () => requestDocumentStatusSummary(patientId),
-      { staleTime: 30 * 1000 },
-    );
-  };
-
-  return {
-    prefetchDocuments,
-    prefetchStatusSummary,
   };
 }

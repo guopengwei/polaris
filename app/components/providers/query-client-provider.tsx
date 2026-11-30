@@ -30,10 +30,6 @@ export function QueryClientProviderWrapper({
             retryDelay: (attemptIndex) =>
               Math.min(1000 * 2 ** attemptIndex, 30000),
           },
-          mutations: {
-            // Retry mutations once
-            retry: 1,
-          },
         },
       }),
   );
