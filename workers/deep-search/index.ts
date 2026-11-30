@@ -19,12 +19,12 @@ import {
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
 import { createDeepSearchOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
-import {
-  claimLlmJob,
-  rescheduleLlmJob,
-  terminalizeLlmJob,
-} from "@workers/shared/llm-jobs/runtime";
+import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import type {
+  LlmJobDeliveryOutcome,
+  LlmJobWriteGuard,
+} from "@workers/shared/llm-jobs/types";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import {
   createMetricsDispatcher,
@@ -33,8 +33,8 @@ import {
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertDeepSearchMessage,
-  assertLlmJobQueueMessage,
   type DeepSearchQueueMessage,
+  llmJobQueueMessageSchema,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
@@ -167,49 +167,53 @@ export default {
     const db = getWorkerDb(env);
 
     for (const msg of batch.messages) {
-      let payload: DeepSearchQueueMessage;
-      let canonicalGuard: {
-        jobId: string;
-        attempt: number;
-        traceId: string;
-      } | null = null;
-      let canonicalMessage: ReturnType<typeof assertLlmJobQueueMessage> | null =
-        null;
-      try {
-        canonicalMessage = assertLlmJobQueueMessage(msg.body);
-      } catch {
-        // The legacy parser below owns non-canonical payload validation.
+      const canonical = llmJobQueueMessageSchema.safeParse(msg.body);
+      if (canonical.success) {
+        if (canonical.data.jobType !== "deep-search") {
+          msg.ack();
+          continue;
+        }
+        await consumeLlmJobDelivery(
+          db,
+          msg,
+          canonical.data,
+          {
+            worker: "deep-search",
+            leaseMs: ACTIVE_RUN_STALE_MS,
+            retryDelaySeconds: RETRY_DELAY_SECONDS[0],
+            owner: createDeepSearchOwnerTerminalizer(db),
+            execute: (job, guard) =>
+              execute(
+                msg,
+                assertDeepSearchMessage(safeParseObject(job.payload)),
+                guard,
+              ),
+          },
+          {
+            metrics,
+            logger: context.logger,
+            requestId: context.requestId,
+            traceId: canonical.data.traceId,
+          },
+        );
+        continue;
       }
+      const outcome = await execute(
+        msg,
+        assertDeepSearchMessage(msg.body),
+        null,
+      );
+      await outcome.afterCommit?.();
+      if (outcome.status === "retry")
+        msg.retry({ delaySeconds: outcome.delaySeconds });
+      else msg.ack();
+    }
 
-      if (canonicalMessage) {
-        if (
-          canonicalMessage.worker !== "deep-search" ||
-          canonicalMessage.jobType !== "deep-search"
-        ) {
-          msg.ack();
-          continue;
-        }
-        const claimed = await claimLlmJob(db, {
-          jobId: canonicalMessage.jobId,
-          worker: "deep-search",
-          traceId: canonicalMessage.traceId,
-          dispatchGeneration: canonicalMessage.dispatchGeneration,
-          leaseMs: ACTIVE_RUN_STALE_MS,
-          ownerTerminalizer: createDeepSearchOwnerTerminalizer(db),
-        });
-        if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
-          msg.ack();
-          continue;
-        }
-        payload = assertDeepSearchMessage(safeParseObject(claimed.job.payload));
-        canonicalGuard = {
-          jobId: claimed.job.id,
-          attempt: claimed.job.attempt,
-          traceId: claimed.job.traceId,
-        };
-      } else {
-        payload = assertDeepSearchMessage(msg.body);
-      }
+    async function execute(
+      msg: Message<unknown>,
+      payload: DeepSearchQueueMessage,
+      canonicalGuard: LlmJobWriteGuard | null,
+    ): Promise<LlmJobDeliveryOutcome> {
       const startedAt = Date.now();
       try {
         await processDeepSearchTask(
@@ -229,27 +233,20 @@ export default {
               true,
             );
         }
-        if (canonicalGuard) {
-          await terminalizeLlmJob(
-            db,
-            {
-              ...canonicalGuard,
-              owner: createDeepSearchOwnerTerminalizer(db),
-              outcome: { status: "completed" },
-            },
-            { metrics, requestId: context.requestId, traceId: payload.traceId },
-          );
-        }
-        msg.ack();
-        metrics.queueJob({
-          queue: DEEP_SEARCH_QUEUE_NAME,
-          jobType: "deep-search",
-          status: "succeeded",
-          durationMs: Date.now() - startedAt,
-          attempts: msg.attempts,
-          traceId: payload.traceId,
-          requestId: context.requestId,
-        });
+        return {
+          status: "completed",
+          afterCommit: async () => {
+            metrics.queueJob({
+              queue: DEEP_SEARCH_QUEUE_NAME,
+              jobType: "deep-search",
+              status: "succeeded",
+              durationMs: Date.now() - startedAt,
+              attempts: msg.attempts,
+              traceId: payload.traceId,
+              requestId: context.requestId,
+            });
+          },
+        };
       } catch (error) {
         const failure =
           error instanceof Error ? error : new Error(String(error));
@@ -278,14 +275,6 @@ export default {
           (canonicalGuard?.attempt ?? msg.attempts) < MAX_QUEUE_ATTEMPTS
         ) {
           const retryDelaySeconds = computeRetryDelaySeconds(msg.attempts);
-          if (canonicalGuard) {
-            await rescheduleLlmJob(db, {
-              ...canonicalGuard,
-              availableAt: new Date(Date.now() + retryDelaySeconds * 1000),
-              error: failure.message,
-            });
-          }
-          msg.retry({ delaySeconds: retryDelaySeconds });
           context.logger.warn("Retrying deep search task after failure", {
             reportId: payload.reportId,
             patientId: payload.patientId,
@@ -293,17 +282,13 @@ export default {
             retryDelaySeconds,
             error: failure.message,
           });
-          continue;
+          return {
+            status: "retry",
+            code: failure.message,
+            delaySeconds: retryDelaySeconds,
+          };
         }
-
-        if (canonicalGuard) {
-          await terminalizeLlmJob(db, {
-            ...canonicalGuard,
-            owner: createDeepSearchOwnerTerminalizer(db),
-            outcome: { status: "failed", code: failure.message },
-          });
-        }
-        msg.ack();
+        return { status: "failed", code: failure.message };
       }
     }
   },
