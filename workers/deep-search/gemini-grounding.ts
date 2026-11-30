@@ -5,6 +5,7 @@ import type {
   ToolListUnion,
 } from "@google/genai";
 import { ThinkingLevel } from "@google/genai";
+import { generateGeminiContent } from "@workers/shared/gemini-request";
 import {
   buildDeidentifiedResearchBrief,
   GoogleGroundedEvidenceTransformer,
@@ -186,10 +187,12 @@ export type DeepSearchReportInput = {
   }>;
 };
 
+export const DEEP_SEARCH_ATTEMPT_BUDGET_MS = 10 * 60_000;
+
 export async function runDeepSearchRound(
   client: { google: GoogleGenAI },
   input: DeepSearchRoundInput,
-  options?: { model?: string },
+  options?: { model?: string; deadlineAt?: number },
 ): Promise<DeepSearchRoundResult> {
   const prompt = buildRoundPrompt(input);
   const tools: ToolListUnion = [GOOGLE_SEARCH_TOOL];
@@ -198,6 +201,8 @@ export async function runDeepSearchRound(
     maxTokens: 65536,
     tools,
     model: options?.model ?? ROUND_MODEL,
+    deadlineAt:
+      options?.deadlineAt ?? Date.now() + DEEP_SEARCH_ATTEMPT_BUDGET_MS,
   });
 
   if (
@@ -397,23 +402,29 @@ function buildGroundedRoundCollectionPrompt(input: DeepSearchRoundInput) {
 export async function generateDeepSearchReport(
   client: { google: GoogleGenAI },
   input: DeepSearchReportInput,
-  options?: { model?: string },
+  options?: { model?: string; deadlineAt?: number },
 ): Promise<string> {
   const prompt = buildReportPrompt(input);
   let response: GenerateContentResponse;
   try {
-    response = await client.google.models.generateContent({
-      model: options?.model ?? FINAL_REPORT_MODEL,
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      config: {
-        maxOutputTokens: 65536,
-        tools: [GOOGLE_SEARCH_TOOL],
-        thinkingConfig: {
-          thinkingLevel: ThinkingLevel.MEDIUM,
+    response = await generateGeminiContent(
+      client.google.models,
+      {
+        model: options?.model ?? FINAL_REPORT_MODEL,
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: {
+          maxOutputTokens: 65536,
+          tools: [GOOGLE_SEARCH_TOOL],
+          thinkingConfig: {
+            thinkingLevel: ThinkingLevel.MEDIUM,
+          },
         },
       },
-    });
+      options?.deadlineAt ?? Date.now() + DEEP_SEARCH_ATTEMPT_BUDGET_MS,
+    );
   } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError")
+      throw error;
     const message =
       error instanceof Error ? error.message : "Unknown Gemini error";
     throw new Error(`Gemini failed to generate deep search report: ${message}`);
@@ -568,6 +579,7 @@ async function callGeminiGroundedRound(
     google: GoogleGenAI;
     maxTokens: number;
     tools: ToolListUnion;
+    deadlineAt: number;
     model: string;
   },
 ): Promise<{ raw: string; groundingMetadata: GroundingMetadata | undefined }> {
@@ -580,18 +592,24 @@ async function callGeminiGroundedRound(
 
   let response: GenerateContentResponse;
   try {
-    response = await options.google.models.generateContent({
-      model: options.model,
-      contents: prompt as never,
-      config: {
-        maxOutputTokens: options.maxTokens,
-        tools: options.tools,
-        thinkingConfig: {
-          thinkingLevel: ThinkingLevel.MEDIUM,
+    response = await generateGeminiContent(
+      options.google.models,
+      {
+        model: options.model,
+        contents: prompt as never,
+        config: {
+          maxOutputTokens: options.maxTokens,
+          tools: options.tools,
+          thinkingConfig: {
+            thinkingLevel: ThinkingLevel.MEDIUM,
+          },
         },
       },
-    });
+      options.deadlineAt,
+    );
   } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError")
+      throw error;
     const message =
       error instanceof Error ? error.message : "Unknown Google grounding error";
     throw new Error(

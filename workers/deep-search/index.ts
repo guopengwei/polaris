@@ -7,6 +7,7 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { isHttpError } from "@workers/shared/errors";
+import { generateGeminiContent } from "@workers/shared/gemini-request";
 import {
   type GroundedEvidenceBundleV1,
   GroundedEvidenceError,
@@ -63,6 +64,7 @@ import {
   releaseFailedAnalysisReportUpgradeJob,
 } from "~/lib/services/analysis-report-upgrade.server";
 import {
+  DEEP_SEARCH_ATTEMPT_BUDGET_MS,
   DeepSearchEvidenceValidationError,
   DeepSearchGroundingUnavailableError,
   type DeepSearchRoundResult,
@@ -78,7 +80,7 @@ import { resolveD1Changes, safeJson } from "./persistence-utils";
 const DEEP_SEARCH_QUEUE_NAME = "polaris-deep-search-tasks";
 const MAX_QUEUE_ATTEMPTS = 3;
 const RETRY_DELAY_SECONDS = [15, 60] as const;
-const ACTIVE_RUN_STALE_MS = 10 * 60_000;
+const ACTIVE_RUN_STALE_MS = DEEP_SEARCH_ATTEMPT_BUDGET_MS;
 const DEEP_SEARCH_GUIDELINE_SEED_MAX_CHARS = 6_000;
 const INSUFFICIENT_EVIDENCE_MARKER =
   "Not assessed — insufficient verified evidence.";
@@ -187,6 +189,7 @@ export default {
                 msg,
                 assertDeepSearchMessage(safeParseObject(job.payload)),
                 guard,
+                job.leaseExpiresAt?.getTime(),
               ),
           },
           {
@@ -213,6 +216,7 @@ export default {
       msg: Message<unknown>,
       payload: DeepSearchQueueMessage,
       canonicalGuard: LlmJobWriteGuard | null,
+      deadlineAt = Date.now() + ACTIVE_RUN_STALE_MS,
     ): Promise<LlmJobDeliveryOutcome> {
       const startedAt = Date.now();
       try {
@@ -221,6 +225,7 @@ export default {
           payload,
           metrics,
           msg,
+          deadlineAt,
           canonicalGuard?.attempt,
         );
         if (canonicalGuard) {
@@ -344,6 +349,7 @@ async function processDeepSearchTask(
   message: DeepSearchQueueMessage,
   metrics: MetricsDispatcher,
   queueMessage: Message<unknown>,
+  deadlineAt: number,
   canonicalAttempt?: number,
 ) {
   const messageAttempts = canonicalAttempt ?? queueMessage.attempts;
@@ -667,6 +673,7 @@ async function processDeepSearchTask(
                 },
               })
             : await runDeepSearchRound(client, roundInput, {
+                deadlineAt,
                 model: roundModel,
               });
       } catch (error) {
@@ -857,13 +864,14 @@ async function processDeepSearchTask(
       const generatedReport = await generateDeepSearchReport(
         client,
         finalReportInput,
-        { model: finalReportModel },
+        { model: finalReportModel, deadlineAt },
       );
       const translatedReport = await applyFinalReportLanguageGuardrail(
         client,
         {
           traceId: message.traceId,
           expectedLanguage: jobLanguage,
+          deadlineAt,
         },
         generatedReport,
         finalReportModel,
@@ -1313,7 +1321,11 @@ function createGeminiClient(env: DeepSearchWorkerEnv): {
 
 async function applyFinalReportLanguageGuardrail(
   client: { google: GoogleGenAI },
-  input: { traceId: string; expectedLanguage: LanguageCode },
+  input: {
+    traceId: string;
+    expectedLanguage: LanguageCode;
+    deadlineAt: number;
+  },
   report: string,
   model: string,
   logger: WorkerContext<DeepSearchWorkerEnv>["logger"],
@@ -1349,6 +1361,7 @@ async function applyFinalReportLanguageGuardrail(
       report,
       input.expectedLanguage,
       model,
+      input.deadlineAt,
     );
     assertGeneratedLanguage(
       translated,
@@ -1395,11 +1408,12 @@ async function applyFinalReportLanguageGuardrail(
   }
 }
 
-async function translateMarkdownReport(
+export async function translateMarkdownReport(
   client: { google: GoogleGenAI },
   report: string,
   language: LanguageCode,
   model: string,
+  deadlineAt: number,
 ): Promise<string> {
   const languageName = getLanguageName(language);
   const prompt = [
@@ -1416,17 +1430,21 @@ async function translateMarkdownReport(
     report,
   ].join("\n");
 
-  const response = await client.google.models.generateContent({
-    model,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      maxOutputTokens: 65536,
-      tools: [{ googleSearch: {} }],
-      thinkingConfig: {
-        thinkingLevel: ThinkingLevel.MEDIUM,
+  const response = await generateGeminiContent(
+    client.google.models,
+    {
+      model,
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        maxOutputTokens: 65536,
+        tools: [{ googleSearch: {} }],
+        thinkingConfig: {
+          thinkingLevel: ThinkingLevel.MEDIUM,
+        },
       },
     },
-  });
+    deadlineAt,
+  );
 
   const text = getResponseText(response);
   if (text) {
