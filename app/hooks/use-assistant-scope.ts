@@ -1,12 +1,17 @@
 import { useParams } from "react-router";
+import {
+  managedPatientRoutes,
+  patientRoutes,
+  supportPatientRoutes,
+} from "~/lib/routes";
 export function useAssistantScope() {
   const { patientId, proxyPatientId } = useParams();
   return {
     patientId: patientId ?? proxyPatientId,
     basePath: patientId
-      ? `/dashboard/support/patients/${patientId}/assistant`
+      ? supportPatientRoutes.assistant(patientId)
       : proxyPatientId
-        ? `/dashboard/managed-patients/${proxyPatientId}/assistant`
-        : "/dashboard/assistant",
+        ? managedPatientRoutes.assistant(proxyPatientId)
+        : patientRoutes.assistant(),
   };
 }

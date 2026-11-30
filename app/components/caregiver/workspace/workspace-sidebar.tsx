@@ -20,7 +20,7 @@ import {
 import { Link } from "react-router";
 import { Badge } from "~/components/ui/badge";
 import { useTranslations } from "~/lib/i18n/context";
-import { supportPatientRoutes } from "~/lib/routes";
+import { supportWorkspaceTabPath } from "~/lib/patient-workspace-presentation";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 import { cn } from "~/lib/utils";
 import { WorkspaceNavCategory } from "./workspace-nav-category";
@@ -61,31 +61,6 @@ function WorkspaceNavItem({
   unreadCounts?: { messages?: number; tasks?: number };
   onSelect?: () => void;
 }) {
-  const buildPath = (tab: PatientWorkspaceTab) => {
-    const segments: Record<PatientWorkspaceTab, string | null> = {
-      summary: null,
-      documents: "documents",
-      messages: "messages",
-      tasks: "tasks",
-      reports: "reports",
-      "professional-tools": "professional-tools",
-      access: "access",
-      "research-contribution": "research-contribution",
-      guidelines: "guidelines",
-      trials: "trials",
-      biomarkers: "biomarkers",
-      timeline: "timeline",
-      assistant: "assistant",
-      "self-reports": "self-reports",
-      "deep-search": "deep-search",
-      "second-opinion": "second-opinion",
-      "molecular-tumor-board": "molecular-tumor-board",
-    };
-    const segment = segments[tab];
-    const workspacePath = supportPatientRoutes.workspace(patientId);
-    return segment ? `${workspacePath}/${segment}` : workspacePath;
-  };
-
   const Icon = TAB_ICONS[tab];
   const isActive = currentTab === tab;
   const unreadCount =
@@ -98,7 +73,7 @@ function WorkspaceNavItem({
   return (
     <Link
       key={tab}
-      to={buildPath(tab)}
+      to={supportWorkspaceTabPath(patientId, tab)}
       onClick={onSelect}
       aria-current={isActive ? "page" : undefined}
       className={cn(

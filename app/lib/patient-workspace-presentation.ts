@@ -1,4 +1,5 @@
 import type { TranslationDictionaryOverride } from "~/lib/i18n/types";
+import { supportPatientRoutes } from "~/lib/routes";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 
 export const PATIENT_WORKSPACE_TAB_SEGMENTS: Record<
@@ -25,12 +26,7 @@ export const PATIENT_WORKSPACE_TAB_SEGMENTS: Record<
 };
 
 export function resolvePatientWorkspaceTab(pathname: string) {
-  const segments = pathname.split("/").filter(Boolean);
-  const patientsIndex = segments.indexOf("patients");
-  const managedPatientsIndex = segments.indexOf("managed-patients");
-  const collectionIndex = Math.max(patientsIndex, managedPatientsIndex);
-  const tabSegment =
-    collectionIndex >= 0 ? (segments[collectionIndex + 2] ?? null) : null;
+  const tabSegment = workspaceSegment(pathname)?.[1] ?? null;
   const match = (
     Object.entries(PATIENT_WORKSPACE_TAB_SEGMENTS) as Array<
       [PatientWorkspaceTab, string | null]
@@ -50,4 +46,36 @@ export function getPatientWorkspaceTabLabel(
     return dictionary.dashboard?.caregiver?.professionalTools?.title;
   }
   return dictionary.supportWorkspace?.layout?.tabs?.[tab];
+}
+
+function workspaceSegment(pathname: string) {
+  return /^\/dashboard\/(?:support\/patients|managed-patients)\/[^/?#]+(?:\/([^/?#]+))?/u.exec(
+    pathname,
+  );
+}
+
+export function supportWorkspaceTabPath(
+  patientId: string,
+  tab: PatientWorkspaceTab,
+) {
+  const base = supportPatientRoutes.workspace(patientId);
+  const segment = PATIENT_WORKSPACE_TAB_SEGMENTS[tab];
+  return segment ? base + "/" + segment : base;
+}
+
+export function supportWorkspaceHeading(
+  pathname: string,
+  dictionary: TranslationDictionaryOverride,
+) {
+  if (
+    !pathname.startsWith("/dashboard/support/patients/") ||
+    !workspaceSegment(pathname)
+  )
+    return;
+  if (workspaceSegment(pathname)?.[1] === "needs-attention")
+    return dictionary.attention?.title;
+  return getPatientWorkspaceTabLabel(
+    dictionary,
+    resolvePatientWorkspaceTab(pathname),
+  );
 }
