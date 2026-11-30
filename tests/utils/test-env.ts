@@ -12,7 +12,7 @@ import initSqlJs, {
 import adminDefaults from "~/lib/auth/admin-defaults.json";
 import * as schema from "~/lib/database/schema";
 
-import { replayMigrations } from "./migration-runner";
+import { cloneMigratedSqlite } from "./migrated-sqlite";
 
 type SqlJsStatic = Awaited<ReturnType<typeof initSqlJs>>;
 
@@ -468,11 +468,21 @@ type TestContextOptions = {
 };
 
 export async function createTestContext(options: TestContextOptions = {}) {
-  const { seed = true, maxBoundParameters } = options;
   const SQL: SqlJsStatic = await sqlJsPromise;
-  const sqlite = new SQL.Database();
+  const sqlite = await cloneMigratedSqlite(SQL);
+  try {
+    return await initializeTestContext(sqlite, options);
+  } catch (error) {
+    sqlite.close();
+    throw error;
+  }
+}
+
+async function initializeTestContext(
+  sqlite: SqlJsDatabase,
+  { seed = true, maxBoundParameters }: TestContextOptions,
+) {
   const d1 = new SqlJsD1Database(sqlite, maxBoundParameters);
-  await replayMigrations((sql) => d1.exec(sql));
   if (seed) {
     await applySeed(d1);
   }

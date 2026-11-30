@@ -84,6 +84,7 @@
     "tests/gemini-hydrogen-migration.test.ts",
     "tests/gemini.live.test.ts",
     "tests/guideline-automatic-selection.test.ts",
+    "tests/guideline-canonical-delivery-contract.test.ts",
     "tests/guideline-jobs-query.test.ts",
     "tests/guideline-not-applicable-payment.test.ts",
     "tests/guideline-second-opinion-worker.server.test.ts",
@@ -147,6 +148,7 @@
     "tests/second-opinion.worker.runtime.test.ts",
     "tests/services/pro-reports.test.ts",
     "tests/stripe.webhook.route.test.ts",
+    "tests/support-ai-report-translation.server.test.ts",
     "tests/support-patient-access.server.test.ts",
     "tests/support-patient-documents.server.test.ts",
     "tests/support-professional-tools.integration.test.ts",
@@ -154,6 +156,7 @@
     "tests/support-second-opinion-poll-coverage.test.ts",
     "tests/support-summary-refresh-contract.test.ts",
     "tests/support-summary-status-contract.test.ts",
+    "tests/test-env-clone.test.ts",
     "tests/test-environment-isolation.test.ts",
     "tests/trial-candidate-assessment.cleanup.test.ts",
     "tests/trial-candidate-assessment.criterion-review.test.ts",
@@ -271,6 +274,7 @@
     "tests/vite-config.test.ts",
     "tests/worker-context-security.test.ts",
     "tests/worker-logger.redaction.test.ts",
+    "tests/worker-logging-boundary.test.ts",
     "tests/workers/llm-jobs.utils.test.ts",
     "tests/workers/normalise.test.ts"
   ]

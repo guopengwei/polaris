@@ -24,16 +24,36 @@ export async function orderedMigrations(
   return ordered;
 }
 
+export type MigrationFile = { name: string; sql: string };
+
+export async function loadMigrations(
+  directory = join(process.cwd(), "drizzle"),
+) {
+  const names = await orderedMigrations(directory);
+  const files: MigrationFile[] = [];
+  for (const name of names) {
+    files.push({ name, sql: await readFile(join(directory, name), "utf8") });
+  }
+  return files;
+}
+
+export async function replayMigrationFiles(
+  execute: (sql: string) => Promise<unknown> | unknown,
+  files: MigrationFile[],
+) {
+  await execute("PRAGMA foreign_keys = ON;");
+  for (const { name, sql } of files) {
+    try {
+      await execute(sql);
+    } catch (cause) {
+      throw new Error(`Migration failed: ${name}`, { cause });
+    }
+  }
+}
+
 export async function replayMigrations(
   execute: (sql: string) => Promise<unknown> | unknown,
   directory = join(process.cwd(), "drizzle"),
 ) {
-  await execute("PRAGMA foreign_keys = ON;");
-  for (const file of await orderedMigrations(directory)) {
-    try {
-      await execute(await readFile(join(directory, file), "utf8"));
-    } catch (cause) {
-      throw new Error(`Migration failed: ${file}`, { cause });
-    }
-  }
+  await replayMigrationFiles(execute, await loadMigrations(directory));
 }

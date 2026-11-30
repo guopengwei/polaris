@@ -82,6 +82,14 @@ each file. The discovery test compares those results with Vitest discovery
 using the repository's original exclusions and detects missing or duplicate
 files. Run a project with `pnpm exec vitest run --project d1`.
 
+D1 test contexts clone an unseeded sql.js database image after the ordered
+migration replay. The image key includes migration filenames and SQL in journal
+order, the replay implementation, and the installed sql.js version and SQLite
+WebAssembly binary. Changing any input rebuilds the image. Each context owns
+its database connection, foreign-key setting, fixture bindings, optional seed
+rows and default administrator credential. The migration and schema-contract
+tests still run cold against the actual migration history.
+
 The default worker limit comes from `vitest.config.ts`; a release run that
 overrides concurrency or timeouts must record those overrides with its results.
 Do not treat a focused rerun as evidence that a previously failing full suite
