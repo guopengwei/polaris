@@ -10,10 +10,8 @@ import {
   llmJobs,
   patientProfiles,
 } from "~/lib/database/schema";
-import {
-  getPatientActions,
-  resolvePatientAction,
-} from "~/lib/services/patient-actions.server";
+import { getPatientActions } from "~/lib/services/patient-action-queries.server";
+import { resolvePatientAction } from "~/lib/services/patient-action-resolution.server";
 import { dispose, fixture } from "./utils/patient-actions-fixture";
 
 describe("historical patient actions", () => {

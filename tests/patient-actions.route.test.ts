@@ -2,10 +2,14 @@ import { data } from "react-router";
 import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("~/middlewares/auth-guard", () => ({ requireUser: vi.fn() }));
-vi.mock("~/lib/services/patient-actions.server", () => ({
+vi.mock("~/lib/services/patient-action-queries.server", () => ({
   getPatientActions: vi.fn(),
   getPatientActionDetails: vi.fn(),
+}));
+vi.mock("~/lib/services/patient-action-resolution.server", () => ({
   resolvePatientAction: vi.fn(),
+}));
+vi.mock("~/lib/services/patient-action-recovery.server", () => ({
   retryPatientAction: vi.fn(),
 }));
 vi.mock("~/lib/services/patient-action-guidance.server", () => ({

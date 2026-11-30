@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, asc, eq, gt } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
@@ -7,7 +7,10 @@ import {
   patientResolutionPhases,
 } from "~/lib/database/schema";
 import { recordPatientActionMetric } from "./patient-action-metrics.server";
-import { getPatientRecoveryRootIssue } from "./patient-recovery-lineage.server";
+import {
+  getNextPatientRetryTime,
+  getPatientRecoveryRootIssue,
+} from "./patient-recovery-lineage.server";
 import type { PatientWorkspaceAccess } from "./patient-workspace-access.server";
 
 export function reviewerAuthority(access: PatientWorkspaceAccess) {
@@ -48,43 +51,6 @@ export async function getResolutionPhase(
       eq(patientResolutionPhases.phase, phase),
     ),
   });
-}
-
-export async function getNextPatientRetryTime(
-  patientId: string,
-  issueId: string,
-  now = new Date(),
-  providerRetryAt?: Date | null,
-) {
-  const commands = await db
-    .select()
-    .from(patientResolutionCommands)
-    .where(
-      and(
-        eq(patientResolutionCommands.patientId, patientId),
-        eq(patientResolutionCommands.commandKind, "retry"),
-        gt(
-          patientResolutionCommands.createdAt,
-          new Date(now.getTime() - 86_400_000),
-        ),
-      ),
-    )
-    .orderBy(asc(patientResolutionCommands.createdAt));
-  const rootIssueId = await getPatientRecoveryRootIssue(patientId, issueId);
-  const same = commands.filter((command) => {
-    const evidence = JSON.parse(command.evidenceReferences) as {
-      recoveryRootIssueId?: string;
-    };
-    return (evidence.recoveryRootIssueId ?? command.issueId) === rootIssueId;
-  });
-  const times = [now.getTime(), providerRetryAt?.getTime() ?? 0];
-  const last = same.at(-1);
-  if (last) times.push(last.createdAt.getTime() + 300_000);
-  if (same.length >= 3)
-    times.push((same.at(-3)?.createdAt.getTime() ?? 0) + 86_400_000);
-  if (commands.length >= 10)
-    times.push((commands.at(-10)?.createdAt.getTime() ?? 0) + 86_400_000);
-  return new Date(Math.max(...times));
 }
 
 /** One guarded INSERT owns both concurrency and patient-shared recovery quotas. */

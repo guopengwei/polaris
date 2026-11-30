@@ -19,7 +19,7 @@ import { db } from "~/lib/database/db.server";
 import { patientProfiles } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
-import { getPatientActions } from "~/lib/services/patient-actions.server";
+import { getPatientActions } from "~/lib/services/patient-action-queries.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/_layout";

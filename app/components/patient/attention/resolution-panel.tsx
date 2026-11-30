@@ -20,7 +20,7 @@ import {
 import { Textarea } from "~/components/ui/textarea";
 import { useAttentionCopy } from "~/lib/i18n/attention-copy";
 import { useI18n } from "~/lib/i18n/context";
-import type { getPatientActionDetails } from "~/lib/services/patient-actions.server";
+import type { getPatientActionDetails } from "~/lib/services/patient-action-queries.server";
 import { actionLabel, useWorkLabels } from "./action-list";
 import { DocumentReviewGuidance } from "./document-review-guidance";
 import {

@@ -7,9 +7,11 @@ vi.mock("@workers/shared/bindings", () => ({
   getRuntimeEnv: vi.fn(),
 }));
 
-vi.mock("~/lib/services/patient-report-recovery.server", () => ({
+vi.mock("~/lib/services/patient-report-actions-read.server", () => ({
   reportPdfFingerprint: vi.fn(async () => "fingerprint"),
   reportPdfIssueId: vi.fn(() => "pdf:guideline:report-1"),
+}));
+vi.mock("~/lib/services/patient-report-recovery.server", () => ({
   retryReportPdf: vi.fn(async () => ({ state: "resuming" })),
 }));
 

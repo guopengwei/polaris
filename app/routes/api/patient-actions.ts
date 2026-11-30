@@ -5,9 +5,9 @@ import { explainPatientAction } from "~/lib/services/patient-action-guidance.ser
 import {
   getPatientActionDetails,
   getPatientActions,
-  resolvePatientAction,
-  retryPatientAction,
-} from "~/lib/services/patient-actions.server";
+} from "~/lib/services/patient-action-queries.server";
+import { retryPatientAction } from "~/lib/services/patient-action-recovery.server";
+import { resolvePatientAction } from "~/lib/services/patient-action-resolution.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patient-actions";
 

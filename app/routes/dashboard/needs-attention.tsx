@@ -3,7 +3,7 @@ import { PatientActionList } from "~/components/patient/attention/action-list";
 import { useAttentionCopy } from "~/lib/i18n/attention-copy";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { getPatientActions } from "~/lib/services/patient-actions.server";
+import { getPatientActions } from "~/lib/services/patient-action-queries.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/needs-attention";
 export async function loader({ request, params }: LoaderFunctionArgs) {

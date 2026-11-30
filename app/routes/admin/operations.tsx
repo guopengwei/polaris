@@ -7,7 +7,6 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { getAdminOperationsHealth } from "~/lib/services/admin-operations-health.server";
-import { resolveClinicalReview } from "~/lib/services/case-refresh.server";
 import { startCaseRefreshHistoryBackfill } from "~/lib/services/case-refresh-backfill.server";
 import {
   getCaseRefreshOperations,
@@ -18,6 +17,7 @@ import {
   getFailedCaseRefreshItems,
   retryFailedCaseRefreshItem,
 } from "~/lib/services/case-refresh-retry.server";
+import { resolveClinicalReview } from "~/lib/services/patient-action-legacy-review.server";
 import { formatDateTime } from "~/lib/utils";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/operations";

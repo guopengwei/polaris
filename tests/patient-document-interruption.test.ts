@@ -10,11 +10,11 @@ import {
   patientResolutionCommands,
   patientResolutionPhases,
 } from "~/lib/database/schema";
+import { getPatientActions } from "~/lib/services/patient-action-queries.server";
 import {
-  getPatientActions,
   resolvePatientAction,
   resumePatientResolutionCommands,
-} from "~/lib/services/patient-actions.server";
+} from "~/lib/services/patient-action-resolution.server";
 import { dispose, fixture } from "./utils/patient-actions-fixture";
 
 async function record() {

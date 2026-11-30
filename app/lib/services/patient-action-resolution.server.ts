@@ -25,6 +25,7 @@ import {
 } from "~/lib/patient-actions";
 import { requestCaseRefresh } from "./case-refresh.server";
 import { retryFailedCaseRefreshItem } from "./case-refresh-retry.server";
+import { dispatchDocumentRetry } from "./document-retry-dispatch.server";
 import {
   appendResolutionPhase,
   claimResolutionCommand,
@@ -34,7 +35,7 @@ import {
   reviewerAuthority,
 } from "./patient-action-commands.server";
 import { recordPatientActionMetric } from "./patient-action-metrics.server";
-import { getPatientActionDetails } from "./patient-actions.server";
+import { getPatientActionDetails } from "./patient-action-queries.server";
 import {
   getPatientConditionDecision,
   sameConditionDecision,
@@ -271,9 +272,8 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
   if (command.commandKind === "draft") return;
   const decision = patientDecisionSchema.parse(JSON.parse(command.decision));
   if (decision.type === "document_date") {
-    const { enqueueDocumentRetry } = await import("./document-actions.server");
     try {
-      await enqueueDocumentRetry({
+      await dispatchDocumentRetry({
         patientId: command.patientId,
         actorId: command.actorId,
         documentId: command.issueId.slice(9),

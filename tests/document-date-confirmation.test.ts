@@ -10,10 +10,8 @@ import {
 } from "~/lib/database/schema";
 import { __private__ } from "~/lib/documents/structured-extraction";
 import { patientDecisionSchema } from "~/lib/patient-actions";
-import {
-  getPatientActionDetails,
-  resolvePatientAction,
-} from "~/lib/services/patient-actions.server";
+import { getPatientActionDetails } from "~/lib/services/patient-action-queries.server";
+import { resolvePatientAction } from "~/lib/services/patient-action-resolution.server";
 import { dispose, fixture } from "./utils/patient-actions-fixture";
 
 async function seed(context: Awaited<ReturnType<typeof fixture>>) {

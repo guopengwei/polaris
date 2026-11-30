@@ -33,7 +33,7 @@ import {
   resolvePatientWorkspaceTab,
 } from "~/lib/patient-workspace-presentation";
 import { supportPatientRoutes, supportRoutes } from "~/lib/routes";
-import { getPatientActions } from "~/lib/services/patient-actions.server";
+import { getPatientActions } from "~/lib/services/patient-action-queries.server";
 import { resolvePatientWorkspaceAccess } from "~/lib/services/patient-workspace-access-request.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import type { PatientWorkspaceTab } from "~/lib/types/support";

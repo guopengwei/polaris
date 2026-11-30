@@ -25,10 +25,12 @@ import {
 import {
   getPatientActionDetails,
   getPatientActions,
+} from "~/lib/services/patient-action-queries.server";
+import { retryPatientAction } from "~/lib/services/patient-action-recovery.server";
+import {
   resolvePatientAction,
   resumePatientResolutionCommands,
-  retryPatientAction,
-} from "~/lib/services/patient-actions.server";
+} from "~/lib/services/patient-action-resolution.server";
 import { constructPatientEvidenceManifest } from "~/lib/trial-candidate-assessment/patient-evidence-manifest.server";
 import { dispose, fixture } from "./utils/patient-actions-fixture";
 

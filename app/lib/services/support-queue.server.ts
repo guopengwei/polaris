@@ -21,7 +21,7 @@ import type {
   AttentionSummaryEntry,
   PatientQueueItem,
 } from "~/lib/types/support";
-import { getPatientActions } from "./patient-actions.server";
+import { getPatientActions } from "./patient-action-queries.server";
 
 type QueueEvent = {
   id: string;

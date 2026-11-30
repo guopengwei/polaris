@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, gt } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   caseRefreshes,
@@ -40,4 +40,41 @@ export async function getPatientRecoveryRootIssue(
     recoveryRootIssueId?: string;
   };
   return evidence.recoveryRootIssueId ?? command.issueId;
+}
+
+export async function getNextPatientRetryTime(
+  patientId: string,
+  issueId: string,
+  now = new Date(),
+  providerRetryAt?: Date | null,
+) {
+  const commands = await db
+    .select()
+    .from(patientResolutionCommands)
+    .where(
+      and(
+        eq(patientResolutionCommands.patientId, patientId),
+        eq(patientResolutionCommands.commandKind, "retry"),
+        gt(
+          patientResolutionCommands.createdAt,
+          new Date(now.getTime() - 86_400_000),
+        ),
+      ),
+    )
+    .orderBy(asc(patientResolutionCommands.createdAt));
+  const rootIssueId = await getPatientRecoveryRootIssue(patientId, issueId);
+  const same = commands.filter((command) => {
+    const evidence = JSON.parse(command.evidenceReferences) as {
+      recoveryRootIssueId?: string;
+    };
+    return (evidence.recoveryRootIssueId ?? command.issueId) === rootIssueId;
+  });
+  const times = [now.getTime(), providerRetryAt?.getTime() ?? 0];
+  const last = same.at(-1);
+  if (last) times.push(last.createdAt.getTime() + 300_000);
+  if (same.length >= 3)
+    times.push((same.at(-3)?.createdAt.getTime() ?? 0) + 86_400_000);
+  if (commands.length >= 10)
+    times.push((commands.at(-10)?.createdAt.getTime() ?? 0) + 86_400_000);
+  return new Date(Math.max(...times));
 }

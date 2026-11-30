@@ -8,14 +8,10 @@ import {
   patientAnalysisState,
   patientContextSnapshots,
 } from "~/lib/database/schema";
-import {
-  claimResolutionCommand,
-  getNextPatientRetryTime,
-} from "~/lib/services/patient-action-commands.server";
-import {
-  getPatientActions,
-  retryPatientAction,
-} from "~/lib/services/patient-actions.server";
+import { claimResolutionCommand } from "~/lib/services/patient-action-commands.server";
+import { getPatientActions } from "~/lib/services/patient-action-queries.server";
+import { retryPatientAction } from "~/lib/services/patient-action-recovery.server";
+import { getNextPatientRetryTime } from "~/lib/services/patient-recovery-lineage.server";
 import { dispose, fixture } from "./utils/patient-actions-fixture";
 
 it("recovers a failure against changed records with linked free work and keeps the root cooldown", async () => {

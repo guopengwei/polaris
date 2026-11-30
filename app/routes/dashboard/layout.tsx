@@ -23,7 +23,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import { patientRoutes } from "~/lib/routes";
-import { getPatientActions } from "~/lib/services/patient-actions.server";
+import { getPatientActions } from "~/lib/services/patient-action-queries.server";
 import { getAssistantSummary } from "~/lib/services/patient-dashboard.server";
 import { getUserLanguagePreference } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";

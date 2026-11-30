@@ -21,8 +21,8 @@ import {
 import {
   reportPdfFingerprint,
   reportPdfIssueId,
-  retryReportPdf,
-} from "~/lib/services/patient-report-recovery.server";
+} from "~/lib/services/patient-report-actions-read.server";
+import { retryReportPdf } from "~/lib/services/patient-report-recovery.server";
 import { loadReportArtifact } from "~/lib/services/report-artifact.server";
 import { getReportIndex } from "~/lib/services/report-index.server";
 import { resolveReportPdfRecord } from "~/lib/services/report-pdf.server";

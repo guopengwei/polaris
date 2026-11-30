@@ -1,8 +1,6 @@
 import { redirect } from "react-router";
-import {
-  getPatientActionDetails,
-  resolvePatientAction,
-} from "./patient-actions.server";
+import { getPatientActionDetails } from "./patient-action-queries.server";
+import { resolvePatientAction } from "./patient-action-resolution.server";
 
 /** Old text-only submissions retain a draft and open the complete guided form. */
 export async function saveLegacyDocumentReviewDraft(input: {

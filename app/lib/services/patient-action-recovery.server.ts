@@ -5,13 +5,14 @@ import { patientResolutionCommands } from "~/lib/database/schema";
 import { isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { retryFailedCaseRefreshItem } from "./case-refresh-retry.server";
-import { enqueueDocumentRetry } from "./document-actions.server";
+import { dispatchDocumentRetry } from "./document-retry-dispatch.server";
 import {
   appendResolutionPhase,
   claimResolutionCommand,
   getResolutionPhase,
   reviewerAuthority,
 } from "./patient-action-commands.server";
+import { getPatientActionDetails } from "./patient-action-queries.server";
 import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
 
 export async function retryPatientAction(
@@ -82,7 +83,6 @@ async function executePatientRecovery(input: {
       sourceFingerprint: input.sourceFingerprint,
     });
   }
-  const { getPatientActionDetails } = await import("./patient-actions.server");
   const details = await getPatientActionDetails(
     input.patientId,
     input.actorId,
@@ -134,7 +134,7 @@ export async function resumeDocumentRecovery(
   const decision = JSON.parse(command.decision) as {
     languageOverride?: unknown;
   };
-  await enqueueDocumentRetry({
+  await dispatchDocumentRetry({
     patientId: command.patientId,
     actorId: command.actorId,
     documentId: command.issueId.slice(9),

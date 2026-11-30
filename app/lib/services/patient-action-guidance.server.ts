@@ -7,7 +7,7 @@ import {
   enforceAssistantRateLimit,
 } from "./assistant-rate-limit.server";
 import { updateUsageCounters } from "./assistant-workspace.server";
-import { getPatientActionDetails } from "./patient-actions.server";
+import { getPatientActionDetails } from "./patient-action-queries.server";
 import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
 
 export async function explainPatientAction(input: {

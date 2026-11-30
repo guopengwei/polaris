@@ -6,8 +6,8 @@ import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   reportPdfFingerprint,
   reportPdfIssueId,
-  retryReportPdf,
-} from "~/lib/services/patient-report-recovery.server";
+} from "~/lib/services/patient-report-actions-read.server";
+import { retryReportPdf } from "~/lib/services/patient-report-recovery.server";
 import {
   buildAnalysisReportDistributionError,
   getAnalysisReportDistributionBlock,
