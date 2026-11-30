@@ -7,38 +7,10 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { llmJobs, user } from "./schema";
-
-export const patientContextSnapshots = sqliteTable(
-  "patient_context_snapshots",
-  {
-    id: text("id").primaryKey(),
-    patientId: text("patient_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    snapshotLevel: text("snapshot_level").notNull(),
-    schemaVersion: integer("schema_version").notNull().default(1),
-    inputHash: text("input_hash").notNull(),
-    documentIds: text("document_ids"),
-    documentCount: integer("document_count").notNull(),
-    summary: text("summary").notNull(),
-    metadata: text("metadata"),
-    tokenCount: integer("token_count"),
-    generatedAt: integer("generated_at", { mode: "timestamp" }).notNull(),
-    lastAccessedAt: integer("last_accessed_at", {
-      mode: "timestamp",
-    }).notNull(),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [
-    uniqueIndex("patient_context_snapshot_unique").on(
-      table.patientId,
-      table.snapshotLevel,
-      table.inputHash,
-    ),
-    index("patient_context_snapshot_accessed_idx").on(table.lastAccessedAt),
-  ],
-);
+import { user } from "./identity-schema";
+import { llmJobs } from "./job-schema";
+import { releaseSets } from "./release-schema";
+import { patientContextSnapshots } from "./snapshot-schema";
 
 export const llmCacheEntries = sqliteTable(
   "llm_cache_entries",
@@ -54,47 +26,6 @@ export const llmCacheEntries = sqliteTable(
   (table) => [
     index("llm_cache_namespace_idx").on(table.namespace),
     index("llm_cache_expires_idx").on(table.expiresAt),
-  ],
-);
-
-export const RELEASE_SET_STATUS_VALUES = [
-  "prepared",
-  "active",
-  "retired",
-] as const;
-export const RELEASE_RUNTIME_MODE_VALUES = ["legacy", "case_refresh"] as const;
-
-export const releaseSets = sqliteTable(
-  "release_sets",
-  {
-    id: text("id").primaryKey(),
-    gitSha: text("git_sha").notNull(),
-    lockfileDigest: text("lockfile_digest").notNull(),
-    migrationHighWaterMark: text("migration_high_water_mark").notNull(),
-    manifestDigest: text("manifest_digest").notNull(),
-    manifestSignature: text("manifest_signature"),
-    runtimeMode: text("runtime_mode", { enum: RELEASE_RUNTIME_MODE_VALUES })
-      .notNull()
-      .default("case_refresh"),
-    status: text("status", { enum: RELEASE_SET_STATUS_VALUES })
-      .notNull()
-      .default("prepared"),
-    preparedBy: text("prepared_by").references(() => user.id, {
-      onDelete: "set null",
-    }),
-    activatedBy: text("activated_by").references(() => user.id, {
-      onDelete: "set null",
-    }),
-    preparedAt: integer("prepared_at", { mode: "timestamp" }),
-    activatedAt: integer("activated_at", { mode: "timestamp" }),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [
-    uniqueIndex("release_sets_active_unique")
-      .on(table.status)
-      .where(sql`${table.status} = 'active'`),
-    uniqueIndex("release_sets_manifest_digest_unique").on(table.manifestDigest),
   ],
 );
 

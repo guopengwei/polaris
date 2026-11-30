@@ -4,7 +4,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { user } from "./schema";
+import { user } from "./identity-schema";
 export const caregiverEmailInvitations = sqliteTable(
   "caregiver_email_invitations",
   {

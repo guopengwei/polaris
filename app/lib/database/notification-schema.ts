@@ -6,7 +6,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { user } from "./schema";
+import { user } from "./identity-schema";
 export const emailNotifications = sqliteTable(
   "email_notifications",
   {

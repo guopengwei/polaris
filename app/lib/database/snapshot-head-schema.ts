@@ -1,5 +1,6 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { patientContextSnapshots, user } from "./schema";
+import { user } from "./identity-schema";
+import { patientContextSnapshots } from "./snapshot-schema";
 export const patientSnapshotHeads = sqliteTable(
   "patient_snapshot_heads",
   {

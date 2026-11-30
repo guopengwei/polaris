@@ -18,37 +18,6 @@
   ],
   "exceptions": [
     {
-      "rule": "cycle",
-      "owner": "database",
-      "exit": "PL-05",
-      "reason": "Mutual table references via the aggregate schema.",
-      "sites": [
-        "app/lib/database/caregiver-invitation-schema.ts -> app/lib/database/schema.ts [value]",
-        "app/lib/database/case-refresh-schema.ts -> app/lib/database/schema.ts [value]",
-        "app/lib/database/llm-terminal-repair-schema.ts -> app/lib/database/schema.ts [value]",
-        "app/lib/database/notification-schema.ts -> app/lib/database/schema.ts [value]",
-        "app/lib/database/schema.ts -> app/lib/database/caregiver-invitation-schema.ts [value]",
-        "app/lib/database/schema.ts -> app/lib/database/case-refresh-schema.ts [value]",
-        "app/lib/database/schema.ts -> app/lib/database/llm-terminal-repair-schema.ts [value]",
-        "app/lib/database/schema.ts -> app/lib/database/notification-schema.ts [value]",
-        "app/lib/database/schema.ts -> app/lib/database/snapshot-head-schema.ts [value]",
-        "app/lib/database/snapshot-head-schema.ts -> app/lib/database/schema.ts [value]"
-      ]
-    },
-    {
-      "rule": "schema",
-      "owner": "database",
-      "exit": "PL-05",
-      "reason": "Existing schema leaf references a table in the aggregate module.",
-      "sites": [
-        "app/lib/database/caregiver-invitation-schema.ts -> app/lib/database/schema.ts [value]",
-        "app/lib/database/case-refresh-schema.ts -> app/lib/database/schema.ts [value]",
-        "app/lib/database/llm-terminal-repair-schema.ts -> app/lib/database/schema.ts [value]",
-        "app/lib/database/notification-schema.ts -> app/lib/database/schema.ts [value]",
-        "app/lib/database/snapshot-head-schema.ts -> app/lib/database/schema.ts [value]"
-      ]
-    },
-    {
       "rule": "devConsole",
       "owner": "UI primitives",
       "exit": "Remove when asChild no longer requires a DEV child-count diagnostic.",

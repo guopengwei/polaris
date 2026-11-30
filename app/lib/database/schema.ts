@@ -1,7 +1,12 @@
+import { user } from "./identity-schema";
+
+export * from "./identity-schema";
+export * from "./job-schema";
+export * from "./release-schema";
+export * from "./snapshot-schema";
+
 import { sql } from "drizzle-orm";
 import {
-  type AnySQLiteColumn,
-  check,
   index,
   integer,
   real,
@@ -9,8 +14,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { ALL_USER_ROLE_VALUES } from "~/lib/constants/roles";
-import { patientContextSnapshots, releaseSets } from "./case-refresh-schema";
+import { patientContextSnapshots } from "./snapshot-schema";
 
 export * from "./caregiver-invitation-schema";
 export * from "./case-refresh-schema";
@@ -19,120 +23,6 @@ export * from "./snapshot-head-schema";
 // ---------------------------------------------------------------------------
 // Better Auth core tables
 // ---------------------------------------------------------------------------
-
-export const user = sqliteTable(
-  "user",
-  {
-    id: text("id").primaryKey(),
-    name: text("name").notNull(),
-    email: text("email").notNull().unique(),
-    emailVerified: integer("emailVerified", { mode: "boolean" }).notNull(),
-    image: text("image"),
-    role: text("role", { enum: ALL_USER_ROLE_VALUES }).notNull(),
-    // Account-level preference for UI + AI response language.
-    preferredLanguage: text("preferredLanguage"),
-    isProxy: integer("is_proxy", { mode: "boolean" }).notNull().default(false),
-    isProfessional: integer("is_professional", { mode: "boolean" })
-      .notNull()
-      .default(false),
-    professionalGrantedBy: text("professional_granted_by"),
-    professionalGrantedAt: integer("professional_granted_at", {
-      mode: "timestamp",
-    }),
-    proxyOwnerId: text("proxy_owner_id").references(
-      (): AnySQLiteColumn => user.id,
-    ),
-    banned: integer("banned", { mode: "boolean" }).notNull().default(false),
-    banReason: text("banReason"),
-    banExpires: integer("banExpires", { mode: "timestamp" }),
-    createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
-    updatedAt: integer("updatedAt", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [
-    index("user_email_idx").on(table.email),
-    index("user_role_idx").on(table.role),
-    index("user_proxy_owner_idx").on(table.proxyOwnerId),
-    check(
-      "user_email_format_check",
-      sql`
- instr(${table.email}, '@') > 1
- AND instr(substr(${table.email}, instr(${table.email}, '@') + 1), '.') > 1
- `,
-    ),
-  ],
-);
-
-export const session = sqliteTable(
-  "session",
-  {
-    id: text("id").primaryKey(),
-    expiresAt: integer("expiresAt", { mode: "timestamp" }).notNull(),
-    token: text("token").notNull().unique(),
-    ipAddress: text("ipAddress"),
-    userAgent: text("userAgent"),
-    userId: text("userId")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    impersonatedBy: text("impersonatedBy"),
-    createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
-    updatedAt: integer("updatedAt", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [
-    index("session_userId_idx").on(table.userId),
-    index("session_token_idx").on(table.token),
-    index("session_expires_at_idx").on(table.expiresAt),
-    check(
-      "session_expires_after_created",
-      sql`${table.expiresAt} >= ${table.createdAt}`,
-    ),
-  ],
-);
-
-export const account = sqliteTable(
-  "account",
-  {
-    id: text("id").primaryKey(),
-    issuer: text("issuer").notNull(),
-    accountId: text("accountId").notNull(),
-    providerId: text("providerId").notNull(),
-    userId: text("userId")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    accessToken: text("accessToken"),
-    refreshToken: text("refreshToken"),
-    idToken: text("idToken"),
-    accessTokenExpiresAt: integer("accessTokenExpiresAt", {
-      mode: "timestamp",
-    }),
-    refreshTokenExpiresAt: integer("refreshTokenExpiresAt", {
-      mode: "timestamp",
-    }),
-    scope: text("scope"),
-    password: text("password"),
-    createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
-    updatedAt: integer("updatedAt", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [
-    index("account_userId_idx").on(table.userId),
-    uniqueIndex("account_issuer_accountId_uidx").on(
-      table.issuer,
-      table.accountId,
-    ),
-  ],
-);
-
-export const verification = sqliteTable(
-  "verification",
-  {
-    id: text("id").primaryKey(),
-    identifier: text("identifier").notNull(),
-    value: text("value").notNull(),
-    expiresAt: integer("expiresAt", { mode: "timestamp" }).notNull(),
-    createdAt: integer("createdAt", { mode: "timestamp" }),
-    updatedAt: integer("updatedAt", { mode: "timestamp" }),
-  },
-  (table) => [index("verification_identifier_idx").on(table.identifier)],
-);
 
 export const rateLimit = sqliteTable(
   "rateLimit",
@@ -1176,115 +1066,6 @@ export const requestRateLimits = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [index("request_rate_limits_reset_idx").on(table.resetAt)],
-);
-
-export const llmJobs = sqliteTable(
-  "llm_jobs",
-  {
-    id: text("id").primaryKey(),
-    worker: text("worker").notNull(),
-    jobType: text("job_type").notNull(),
-    patientId: text("patient_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    requestedBy: text("requested_by").references(() => user.id, {
-      onDelete: "set null",
-    }),
-    status: text("status", {
-      enum: ["queued", "processing", "completed", "failed", "canceled"],
-    })
-      .notNull()
-      .default("queued"),
-    phase: text("phase").notNull().default("default"),
-    priority: text("priority", { enum: ["background", "interactive"] })
-      .notNull()
-      .default("interactive"),
-    attempt: integer("attempt").notNull().default(0),
-    maxAttempts: integer("max_attempts").notNull().default(5),
-    sweepAttempts: integer("sweep_attempts").notNull().default(0),
-    dispatchGeneration: integer("dispatch_generation").notNull().default(1),
-    dispatchAttempts: integer("dispatch_attempts").notNull().default(0),
-    dispatchPendingAt: integer("dispatch_pending_at", { mode: "timestamp" }),
-    queueEnqueuedAt: integer("queue_enqueued_at", { mode: "timestamp" }),
-    lastDispatchError: text("last_dispatch_error"),
-    traceId: text("trace_id"),
-    requestKey: text("request_key"),
-    idempotencyKey: text("idempotency_key"),
-    payload: text("payload"),
-    promptVersion: integer("prompt_version").notNull().default(1),
-    schemaVersion: integer("schema_version").notNull().default(1),
-    refreshItemId: text("refresh_item_id"),
-    ownerKind: text("owner_kind", {
-      enum: ["patient", "initiating_actor", "system"],
-    }),
-    ownerId: text("owner_id"),
-    releaseSetId: text("release_set_id").references(() => releaseSets.id, {
-      onDelete: "restrict",
-    }),
-    policyVersion: text("policy_version"),
-    terminalOutcome: text("terminal_outcome"),
-    resultRef: text("result_ref"),
-    pdfKey: text("pdf_key"),
-    lastError: text("last_error"),
-    failureCategory: text("failure_category", {
-      enum: [
-        "input",
-        "authorization",
-        "capacity",
-        "provider",
-        "validation",
-        "storage",
-        "dispatch",
-        "orchestration",
-      ],
-    }),
-    failureCode: text("failure_code"),
-    failurePhase: text("failure_phase"),
-    failureRetryable: integer("failure_retryable", { mode: "boolean" }),
-    diagnosticFingerprint: text("diagnostic_fingerprint"),
-    providerDiagnostics: text("provider_diagnostics"),
-    providerRetryAt: integer("provider_retry_at", { mode: "timestamp" }),
-    availableAt: integer("available_at", { mode: "timestamp" }).notNull(),
-    queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
-    claimedAt: integer("claimed_at", { mode: "timestamp" }),
-    leaseExpiresAt: integer("lease_expires_at", { mode: "timestamp" }),
-    completedAt: integer("completed_at", { mode: "timestamp" }),
-    legacyTable: text("legacy_table"),
-    legacyJobId: text("legacy_job_id"),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [
-    index("llm_jobs_worker_status_available_idx").on(
-      table.worker,
-      table.status,
-      table.availableAt,
-    ),
-    index("llm_jobs_worker_dispatch_pending_idx").on(
-      table.worker,
-      table.status,
-      table.queueEnqueuedAt,
-      table.dispatchPendingAt,
-    ),
-    index("llm_jobs_patient_created_idx").on(table.patientId, table.createdAt),
-    index("llm_jobs_refresh_item_idx").on(table.refreshItemId),
-    index("llm_jobs_release_status_idx").on(table.releaseSetId, table.status),
-    index("llm_jobs_request_identity_idx").on(
-      table.worker,
-      table.jobType,
-      table.patientId,
-      table.requestKey,
-      table.createdAt,
-    ),
-    uniqueIndex("llm_jobs_active_request_key_unique")
-      .on(table.worker, table.jobType, table.patientId, table.requestKey)
-      .where(
-        sql`${table.requestKey} IS NOT NULL AND ${table.status} IN ('queued', 'processing')`,
-      ),
-    uniqueIndex("llm_jobs_idempotency_key_unique")
-      .on(table.idempotencyKey)
-      .where(sql`${table.idempotencyKey} IS NOT NULL`),
-  ],
 );
 
 export const aiTasks = sqliteTable(
