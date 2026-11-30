@@ -64,11 +64,8 @@ describe("trial match phase modules", () => {
   });
 
   it("rejects publication assessments that were not requested", () => {
-    const engine = {
-      runFinalizePhase: vi.fn(),
-    } as unknown as TrialMatcherEngine;
     expect(() =>
-      new TrialRankingPublication(engine).run({
+      new TrialRankingPublication({} as never, {} as never).run({
         matchInput: { patientId: "patient-1", contextSummary: "summary" },
         trials: [],
         assessments: { unexpected: {} as never },

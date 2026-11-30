@@ -1,6 +1,6 @@
 import { TrialAssessmentBatcher } from "./assessment-batching";
 import type { TrialMatcherEngine } from "./engine";
-import { TrialRankingPublication } from "./ranking-publication";
+import type { TrialRankingPublication } from "./ranking-publication";
 import { TrialSearchDiscovery } from "./search-discovery";
 import type { MatchTrialsInput, TrialAssessment } from "./types";
 
@@ -12,7 +12,7 @@ export class TrialMatchPhaseRunner {
   constructor(engine: TrialMatcherEngine) {
     this.discovery = new TrialSearchDiscovery(engine);
     this.batcher = new TrialAssessmentBatcher(engine);
-    this.publication = new TrialRankingPublication(engine);
+    this.publication = engine.publication;
   }
 
   runSearch(...args: Parameters<TrialSearchDiscovery["run"]>) {

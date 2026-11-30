@@ -1702,11 +1702,6 @@ describe("trial matcher worker payment settlement", () => {
       preAssessmentReasons: { 0: [] },
     });
 
-    vi.spyOn(
-      TrialMatcherEngine.prototype,
-      "runFinalizePhase",
-    ).mockResolvedValue(1);
-
     const message = createTrialMatchingQueueMessage({
       jobId,
       patientId,
@@ -2266,9 +2261,6 @@ describe("trial matcher worker payment settlement", () => {
         provisionalCount: 0,
         preAssessmentReasons: {},
       });
-    const runPublication = vi
-      .spyOn(TrialMatcherEngine.prototype, "runFinalizePhase")
-      .mockResolvedValue(0);
 
     const message = createTrialMatchingQueueMessage({
       jobId,
@@ -2289,7 +2281,6 @@ describe("trial matcher worker payment settlement", () => {
     );
 
     expect(runSearch).toHaveBeenCalledOnce();
-    expect(runPublication).toHaveBeenCalledOnce();
     expect(ack).toHaveBeenCalledOnce();
     expect(retry).not.toHaveBeenCalled();
 
@@ -2544,11 +2535,6 @@ describe("trial matcher worker payment settlement", () => {
       patientId,
       preAssessmentReasons: { 0: [] },
     });
-
-    vi.spyOn(
-      TrialMatcherEngine.prototype,
-      "runFinalizePhase",
-    ).mockResolvedValue(1);
 
     const message = createLlmJobQueueMessage({
       jobId,

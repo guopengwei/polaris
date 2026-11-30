@@ -35,16 +35,13 @@ import {
   BROAD_CONDITION_TERMS,
   COUNTRY_ALIAS_TO_CANONICAL,
   CTGOV_BATCH_SIZE,
-  DECISION_ORDER,
-  DECISION_SCORE_WEIGHT,
+  type DECISION_ORDER,
   DEFAULT_CONTEXT_HASH,
   DEFAULT_LOCATION_FALLBACK,
-  FIT_SCORE_WEIGHT,
   INTERVENTIONAL_STUDY_TYPE,
   LOCATION_TIER_SCORE,
   MAX_CONTEXT_CHARS,
   MAX_CRITERIA_CHARS,
-  MAX_DECISION_ORDER_VALUE,
   MAX_ENHANCED_EVIDENCE_SOURCE_CHARS,
   MAX_EXTENDED_RESULTS,
   MAX_LOCATION_SUMMARY_ITEMS,
@@ -74,11 +71,6 @@ import {
 } from "./gemini-schemas";
 import { generateTrialModelContent } from "./model-request";
 import {
-  createTrialMatchRecord as createTrialMatchRecordValue,
-  type InsertClinicalTrialMatch,
-  replaceTrialMatches as replaceTrialMatchesValue,
-} from "./persistence";
-import {
   assessmentBatchFitsEvidencePacket,
   buildAssessmentBatchPrompt,
   buildBatchLanguageInstruction,
@@ -87,6 +79,11 @@ import {
   buildSearchTermsPrompt,
   formatSearchSignals,
 } from "./prompts";
+import {
+  computeRankingScore,
+  enrichAssessmentWithSignals,
+  TrialRankingPublication,
+} from "./ranking-publication";
 import { loadRegistryPage } from "./registry-cache";
 import { stableStringify } from "./stable-json";
 import type {
@@ -114,6 +111,7 @@ export type {
 } from "./types";
 
 export class TrialMatcherEngine {
+  readonly publication: TrialRankingPublication;
   private readonly searchTermsCache = new Map<string, TrialSearchTerms>();
   private readonly searchTermsCacheLimit = 32;
   private readonly maxRetries = 3;
@@ -126,7 +124,9 @@ export class TrialMatcherEngine {
     private readonly globalRateLimiter?: RateLimiter,
     private readonly cache?: EncryptedLlmCache,
     private readonly cacheScope?: string,
-  ) {}
+  ) {
+    this.publication = new TrialRankingPublication(db, logger);
+  }
 
   private buildSearchTermsCacheKey(
     contextHash: string,
@@ -297,7 +297,7 @@ export class TrialMatcherEngine {
     );
     if (trials.length === 0) {
       await beforePersist?.();
-      await this.replaceTrialMatches(input.patientId, [], input);
+      await this.publication.replaceMatches(input.patientId, [], input);
       this.logger.warn("Trial search returned no studies", {
         patientId: input.patientId,
       });
@@ -333,41 +333,14 @@ export class TrialMatcherEngine {
       }
     }
 
-    // Store provisional heuristic matches
-    const provisionalRecords: InsertClinicalTrialMatch[] = limitedTrials.map(
-      (trial, index) => {
-        const deferred = this.createDeferredAssessment(
-          trial,
-          preAssessmentReasons.get(index) ?? [],
-          input.language,
-        );
-        const rankingScore = this.computeRankingScore(
-          deferred.decision,
-          trial.fitScore,
-          deferred.relevanceScore,
-          trial.diseaseMatchFactor,
-        );
-        return this.createTrialMatchRecord({
-          patientId: input.patientId,
-          trial,
-          assessment: deferred,
-          rankingScore,
-          contextHash,
-          promptVersion: input.promptVersion ?? 1,
-          schemaVersion: input.schemaVersion ?? 1,
-          resultSetId: input.resultSetId,
-        });
-      },
-    );
-    if (provisionalRecords.length > 0) {
-      await beforePersist?.();
-      await this.replaceTrialMatches(
-        input.patientId,
-        provisionalRecords,
-        input,
-      );
-    }
-
+    const provisionalCount = limitedTrials.length
+      ? await this.publication.publishProvisional(
+          input,
+          limitedTrials,
+          preAssessmentReasons,
+          beforePersist,
+        )
+      : 0;
     // Build assessment batches for pending trials
     const batchRequests: TrialAssessmentRequest[] = pendingAssessments.map(
       (pending) => ({
@@ -417,7 +390,7 @@ export class TrialMatcherEngine {
           registryVersion: item.registryVersion,
         })),
       ),
-      provisionalCount: provisionalRecords.length,
+      provisionalCount,
       preAssessmentReasons: reasonsObj,
     };
   }
@@ -456,106 +429,6 @@ export class TrialMatcherEngine {
           promptVersion,
         ),
     });
-  }
-
-  /**
-   * Phase 3: Build final enriched records and replace trial matches in D1.
-   * Returns the final match count.
-   */
-  async runFinalizePhase(
-    input: MatchTrialsInput,
-    trials: ClinicalTrial[],
-    allAssessments: Record<string, TrialAssessment>,
-    pendingAssessments: { index: number; trialKey: string }[],
-    preAssessmentReasons: Record<number, string[]>,
-    beforePersist?: () => Promise<void>,
-  ): Promise<number> {
-    const contextHash = input.contextHash ?? DEFAULT_CONTEXT_HASH;
-    const assessmentsByIndex = new Map<number, TrialAssessment>();
-
-    // Map deferred assessments for non-pending trials
-    for (let index = 0; index < trials.length; index += 1) {
-      const trial = trials[index];
-      if (!trial) continue;
-      const isPending = pendingAssessments.some((p) => p.index === index);
-      if (!isPending) {
-        assessmentsByIndex.set(
-          index,
-          this.createDeferredAssessment(
-            trial,
-            preAssessmentReasons[index] ?? [],
-            input.language,
-          ),
-        );
-      }
-    }
-
-    // Map LLM assessments for pending trials
-    let fallbackAssessments = 0;
-    for (const pending of pendingAssessments) {
-      const assessment =
-        allAssessments[pending.trialKey] ??
-        this.createAssessmentFallback(input.language);
-      if (!allAssessments[pending.trialKey]) {
-        fallbackAssessments += 1;
-      }
-      assessmentsByIndex.set(pending.index, assessment);
-    }
-
-    if (fallbackAssessments > 0) {
-      this.logger.warn(
-        "Some trials fell back to manual review; LLM results were missing",
-        {
-          patientId: input.patientId,
-          missingAssessments: fallbackAssessments,
-          requestedAssessments: pendingAssessments.length,
-        },
-      );
-    }
-
-    const pendingRecords: InsertClinicalTrialMatch[] = [];
-    for (let index = 0; index < trials.length; index += 1) {
-      const trial = trials[index];
-      if (!trial) continue;
-
-      const assessment =
-        assessmentsByIndex.get(index) ??
-        this.createAssessmentFallback(input.language);
-      const enriched = this.enrichAssessmentWithSignals(
-        assessment,
-        trial,
-        preAssessmentReasons[index] ?? [],
-      );
-      const rankingScore = this.computeRankingScore(
-        enriched.decision,
-        trial.fitScore,
-        enriched.relevanceScore,
-        trial.diseaseMatchFactor,
-      );
-
-      pendingRecords.push(
-        this.createTrialMatchRecord({
-          patientId: input.patientId,
-          trial,
-          assessment: enriched,
-          rankingScore,
-          contextHash,
-          promptVersion: input.promptVersion ?? 1,
-          schemaVersion: input.schemaVersion ?? 1,
-          resultSetId: input.resultSetId,
-        }),
-      );
-    }
-
-    await beforePersist?.();
-    await this.replaceTrialMatches(input.patientId, pendingRecords, input);
-
-    this.logger.info("Stored final trial matches", {
-      patientId: input.patientId,
-      stored: pendingRecords.length,
-    });
-
-    return pendingRecords.length;
   }
 
   async assessSingleTrial(input: {
@@ -617,10 +490,10 @@ export class TrialMatcherEngine {
     );
 
     // Enrich with signals
-    const enriched = this.enrichAssessmentWithSignals(assessment, scoredTrial);
+    const enriched = enrichAssessmentWithSignals(assessment, scoredTrial);
 
     // Compute ranking score
-    const rankingScore = this.computeRankingScore(
+    const rankingScore = computeRankingScore(
       enriched.decision,
       scoredTrial.fitScore,
       enriched.relevanceScore,
@@ -1185,45 +1058,6 @@ export class TrialMatcherEngine {
     return {
       allowAssessment: reasons.length === 0,
       reasons,
-    };
-  }
-
-  private createDeferredAssessment(
-    trial: ClinicalTrial,
-    reasons: string[],
-    language?: string,
-  ): TrialAssessment {
-    const missing = new Set([
-      ...(trial.warningSignals ?? []),
-      ...reasons.filter(Boolean),
-    ]);
-
-    const copy = getMergedDictionary(
-      resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
-    ).common.aiFallbacks;
-
-    return {
-      decision: "More Information Needed",
-      rationale:
-        reasons.length > 0
-          ? formatTranslation(copy.manualReviewRequiredTemplate, {
-              reasons: reasons.join("; "),
-            })
-          : copy.manualReviewRequired,
-      matched_criteria: trial.matchSignals ?? [],
-      missing_information: Array.from(missing),
-    };
-  }
-
-  private createAssessmentFallback(language?: string): TrialAssessment {
-    const copy = getMergedDictionary(
-      resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
-    ).common.aiFallbacks;
-    return {
-      decision: "More Information Needed",
-      rationale: copy.eligibilityUnavailable,
-      matched_criteria: [],
-      missing_information: [copy.manualReviewRequired],
     };
   }
 
@@ -2106,113 +1940,6 @@ export class TrialMatcherEngine {
     }
 
     return results;
-  }
-
-  private enrichAssessmentWithSignals(
-    assessment: TrialAssessment,
-    _trial: ClinicalTrial,
-    additionalWarnings: string[] = [],
-  ): TrialAssessment {
-    const matches = new Set(assessment.matched_criteria ?? []);
-
-    const warnings = new Set([
-      ...(assessment.missing_information ?? []),
-      ...additionalWarnings,
-    ]);
-
-    const matchedCriteria = Array.from(matches).filter(Boolean);
-    const missingInformation = Array.from(warnings).filter(Boolean);
-    const decision = assessment.decision;
-
-    return {
-      ...assessment,
-      decision,
-      matched_criteria: matchedCriteria,
-      missing_information: missingInformation,
-    };
-  }
-
-  private computeRankingScore(
-    decision: keyof typeof DECISION_ORDER,
-    fitScore?: number,
-    _relevanceScore?: number,
-    diseaseMatchFactor?: number,
-  ): number {
-    const diseaseFactor =
-      typeof diseaseMatchFactor === "number" &&
-      Number.isFinite(diseaseMatchFactor)
-        ? Math.min(Math.max(diseaseMatchFactor, 0), 1)
-        : 1;
-
-    const decisionScore = DECISION_ORDER[decision] ?? DECISION_ORDER.Unknown;
-
-    // HEAVY PENALTY for Likely Ineligible to bury them.
-    if (decision === "Likely Ineligible") {
-      return 0;
-    }
-
-    const normalizedDecision =
-      MAX_DECISION_ORDER_VALUE === 0
-        ? 1
-        : 1 - decisionScore / MAX_DECISION_ORDER_VALUE;
-    const normalizedFit =
-      typeof fitScore === "number" && Number.isFinite(fitScore)
-        ? Math.min(Math.max(fitScore, 0), 100) / 100
-        : 0;
-    const compositeScore =
-      normalizedDecision * DECISION_SCORE_WEIGHT +
-      normalizedFit * FIT_SCORE_WEIGHT;
-    return Math.round(compositeScore * 100 * diseaseFactor);
-  }
-
-  private createTrialMatchRecord({
-    patientId,
-    trial,
-    assessment,
-    rankingScore,
-    contextHash,
-    promptVersion,
-    schemaVersion,
-    resultSetId,
-  }: {
-    patientId: string;
-    trial: ClinicalTrial;
-    assessment: TrialAssessment;
-    rankingScore: number;
-    contextHash: string;
-    promptVersion: number;
-    schemaVersion: number;
-    resultSetId?: string;
-  }): InsertClinicalTrialMatch {
-    return createTrialMatchRecordValue({
-      patientId,
-      trial,
-      assessment,
-      rankingScore,
-      contextHash,
-      promptVersion,
-      schemaVersion,
-      resultSetId,
-    });
-  }
-
-  private async replaceTrialMatches(
-    patientId: string,
-    records: InsertClinicalTrialMatch[],
-    versions: {
-      promptVersion?: number;
-      schemaVersion?: number;
-      contextHash?: string;
-      resultSetId?: string;
-    } = {},
-  ): Promise<void> {
-    await replaceTrialMatchesValue(this.db, patientId, records, {
-      promptVersion: versions.promptVersion ?? 1,
-      schemaVersion: versions.schemaVersion ?? 1,
-      contextHash:
-        versions.contextHash ?? records[0]?.contextHash ?? DEFAULT_CONTEXT_HASH,
-      resultSetId: versions.resultSetId,
-    });
   }
 
   private normalizeSearchTerms(

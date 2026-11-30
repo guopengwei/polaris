@@ -81,6 +81,7 @@ import { consumeCurrentTrialCandidateAssessment } from "./current-assessment-con
 import { TrialMatcherEngine } from "./engine";
 import { ParallelTrialAssessmentStore } from "./parallel-assessment";
 import { recordTrialPerformance } from "./performance";
+import { TrialRankingPublication } from "./ranking-publication";
 import { TrialMatchPhaseRunner } from "./runner";
 
 export type TrialMatcherWorkerEnv = WorkerEnv & {
@@ -1636,15 +1637,6 @@ async function processFinalizePhase(
     throw new Error("Trial matching checkpoint not found.");
   }
 
-  const cache = await resolveCache(context);
-  const engine = createEngine(
-    context,
-    db,
-    logger,
-    cache,
-    `${message.patientId}:${message.snapshotId ?? "legacy"}:${message.contextHash}:schema-${message.schemaVersion ?? 1}`,
-  );
-
   const input = buildMatchTrialsInput(
     message,
     checkpoint.contextSummary,
@@ -1653,7 +1645,7 @@ async function processFinalizePhase(
   );
   const assertOwned = createCanonicalOwnershipGuard(db, canonicalRuntime);
 
-  const matchCount = await new TrialMatchPhaseRunner(engine).runPublication({
+  const matchCount = await new TrialRankingPublication(db, logger).run({
     matchInput: input,
     trials: checkpoint.trials,
     assessments: checkpoint.assessedResults,

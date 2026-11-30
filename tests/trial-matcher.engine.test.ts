@@ -2247,16 +2247,7 @@ describe("TrialMatcherEngine", () => {
       },
     ]);
 
-    const replaceMatches = (
-      engine as unknown as {
-        replaceTrialMatches: (
-          patientId: string,
-          records: InsertClinicalTrialMatch[],
-        ) => Promise<void>;
-      }
-    ).replaceTrialMatches;
-
-    await replaceMatches.call(engine, patientId, [
+    await engine.publication.replaceMatches(patientId, [
       {
         id: "incoming-low-id",
         patientId,
@@ -2372,17 +2363,8 @@ describe("TrialMatcherEngine", () => {
       mockLogger,
     );
 
-    const replaceMatches = (
-      engineWithFailingInsert as unknown as {
-        replaceTrialMatches: (
-          patientId: string,
-          records: InsertClinicalTrialMatch[],
-        ) => Promise<void>;
-      }
-    ).replaceTrialMatches;
-
     await expect(
-      replaceMatches.call(engineWithFailingInsert, patientId, [
+      engineWithFailingInsert.publication.replaceMatches(patientId, [
         {
           id: "incoming-id",
           patientId,
@@ -2556,16 +2538,7 @@ describe("TrialMatcherEngine", () => {
       buildRecord(`new-${index}`, `New Trial ${index}`),
     );
 
-    const replaceMatches = (
-      engine as unknown as {
-        replaceTrialMatches: (
-          patientId: string,
-          records: InsertClinicalTrialMatch[],
-        ) => Promise<void>;
-      }
-    ).replaceTrialMatches;
-
-    await replaceMatches.call(engine, patientId, newRecords);
+    await engine.publication.replaceMatches(patientId, newRecords);
 
     const matches = await context.db
       .select({ id: clinicalTrialMatches.id })
