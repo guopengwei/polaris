@@ -3233,6 +3233,7 @@ export const th: TranslationDictionary = {
       permission: {
         title: "ระดับสิทธิ์ของคุณ",
         labels: {
+          limitedManage: "สิทธิ์จัดการแบบจำกัด",
           admin: "ผู้ดูแลระบบ",
           edit: "จัดการได้",
           view: "ดูอย่างเดียว",

@@ -3323,6 +3323,7 @@ export const ja: TranslationDictionary = {
       permission: {
         title: "あなたの権限レベル",
         labels: {
+          limitedManage: "一部の管理操作が可能",
           admin: "管理者",
           edit: "管理可能",
           view: "閲覧のみ",

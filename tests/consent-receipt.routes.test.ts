@@ -120,7 +120,6 @@ describe("consent receipt routes", () => {
 
     const requireUser = vi.fn(() => session);
     vi.doMock("~/middlewares/auth-guard", () => ({
-      requireAuth: vi.fn(),
       requireUser,
     }));
 
@@ -194,7 +193,6 @@ describe("consent receipt routes", () => {
 
     const requireUser = vi.fn(() => session);
     vi.doMock("~/middlewares/auth-guard", () => ({
-      requireAuth: vi.fn(),
       requireUser,
     }));
 

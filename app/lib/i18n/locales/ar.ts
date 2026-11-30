@@ -3287,6 +3287,7 @@ export const ar: TranslationDictionary = {
       permission: {
         title: "مستوى صلاحيتك",
         labels: {
+          limitedManage: "صلاحيات إدارة محدودة",
           admin: "مسؤول",
           edit: "يمكنه الإدارة",
           view: "عرض فقط",

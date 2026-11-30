@@ -3329,6 +3329,7 @@ export const vi: TranslationDictionary = {
       permission: {
         title: "Mức quyền của bạn",
         labels: {
+          limitedManage: "Quyền quản lý hạn chế",
           admin: "Quản trị viên",
           edit: "Có thể quản lý",
           view: "Chỉ xem",

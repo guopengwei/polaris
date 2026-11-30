@@ -1,9 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
-import { data, useFetcher, useLoaderData } from "react-router";
+import { data, useLoaderData } from "react-router";
 import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
-import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import {
   Select,
@@ -12,9 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { Separator } from "~/components/ui/separator";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
-import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -28,7 +25,10 @@ import {
   getSupportPatientAccessSummary,
   type SupportPatientAccessSummary,
 } from "~/lib/services/support-patient-access.server";
-import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
+import {
+  requireSupportWorkspaceAccess,
+  requireSupportWorkspaceUser,
+} from "~/lib/services/support-workspace-access.server";
 
 type LoaderData = SupportPatientAccessSummary;
 
@@ -48,16 +48,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     );
   }
 
-  const user = await requireSupportWorkspaceUser(request, patientId);
-  const summary = await getSupportPatientAccessSummary({
-    patientId,
-    viewerId: user.id,
-    viewerRole: user.role as import("~/lib/constants/roles").UserRole,
-  });
+  const access = await requireSupportWorkspaceAccess(request, patientId);
+  const summary = await getSupportPatientAccessSummary(access);
 
   // Log workspace view
   await logWorkspaceView({
-    actorId: user.id,
+    actorId: access.actor.id,
     patientId,
     tab: "access",
   });
@@ -128,32 +124,19 @@ function PermissionCard({
   viewer: SupportPatientAccessSummary["viewer"];
   t: AccessTranslations;
 }) {
-  const requestFetcher = useFetcher<{
-    status?: string;
-    error?: string;
-    message?: string;
-  }>();
-  const accessLevel = viewer.caregiverAccess?.accessLevel;
-  const hasManageAccess = accessLevel === "edit";
-  const canRequestElevation =
-    viewer.canRequestElevation && !isCaregiverRole(viewer.role);
-  const isRequesting = requestFetcher.state !== "idle";
-  const requestSucceeded = requestFetcher.data?.status === "success";
-  const errorMessageKey = requestFetcher.data?.error;
-  const errorMessage =
-    (errorMessageKey &&
-      t.permission.request.errors[
-        errorMessageKey as keyof typeof t.permission.request.errors
-      ]) ||
-    t.permission.request.errorFallback;
-
+  const hasManageAccess =
+    viewer.effectiveAccess === "manage" || viewer.effectiveAccess === "owner";
   const permissionLabel =
-    viewer.role === "admin"
+    viewer.effectiveAccess === "administrator"
       ? t.permission.labels.admin
       : hasManageAccess
         ? t.permission.labels.edit
-        : accessLevel === "view"
-          ? t.permission.labels.view
+        : viewer.effectiveAccess === "view"
+          ? viewer.capabilities["document.write"] ||
+            viewer.capabilities["review.resolve"] ||
+            viewer.capabilities["analysis.recover"]
+            ? t.permission.labels.limitedManage
+            : t.permission.labels.view
           : t.permission.labels.none;
 
   const statusLabel = viewer.caregiverAccess
@@ -184,49 +167,6 @@ function PermissionCard({
               formatRelative(viewer.caregiverAccess.acceptedAt),
             )}
           </p>
-        ) : null}
-        {canRequestElevation ? (
-          <>
-            <Separator />
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-medium text-sm">
-                  {t.permission.request.title}
-                </p>
-                <p className="text-muted-foreground text-xs">
-                  {t.permission.request.description}
-                </p>
-              </div>
-              <requestFetcher.Form method="post">
-                <input
-                  type="hidden"
-                  name="_intent"
-                  value="request-manage-access"
-                />
-                <Button
-                  type="submit"
-                  size="sm"
-                  variant="outline"
-                  disabled={isRequesting || requestSucceeded}
-                >
-                  {requestSucceeded
-                    ? t.permission.request.buttons.sent
-                    : isRequesting
-                      ? t.permission.request.buttons.requesting
-                      : t.permission.request.buttons.default}
-                </Button>
-              </requestFetcher.Form>
-            </div>
-            <div aria-live="polite">
-              {requestFetcher.data?.error ? (
-                <p className="text-destructive text-xs">{errorMessage}</p>
-              ) : requestSucceeded ? (
-                <p className="text-muted-foreground text-xs">
-                  {t.permission.request.success}
-                </p>
-              ) : null}
-            </div>
-          </>
         ) : null}
       </CardContent>
     </Card>

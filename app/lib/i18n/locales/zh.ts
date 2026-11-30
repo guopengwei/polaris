@@ -3201,6 +3201,7 @@ export const zh: TranslationDictionary = {
       permission: {
         title: "您的权限级别",
         labels: {
+          limitedManage: "部分管理权限",
           admin: "管理员",
           edit: "可管理",
           view: "仅查看",

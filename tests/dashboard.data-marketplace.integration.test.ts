@@ -183,7 +183,6 @@ describe("dashboard R&D contribution loader", () => {
 
     const requireUser = vi.fn(() => session);
     vi.doMock("~/middlewares/auth-guard", () => ({
-      requireAuth: vi.fn(),
       requireUser,
     }));
 

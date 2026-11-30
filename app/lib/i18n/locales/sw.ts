@@ -3357,6 +3357,7 @@ export const sw: TranslationDictionary = {
       permission: {
         title: "Kiwango chako cha ruhusa",
         labels: {
+          limitedManage: "Ruhusa chache za usimamizi",
           admin: "Msimamizi",
           edit: "Anaweza kusimamia",
           view: "Tazama tu",

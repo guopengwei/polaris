@@ -3306,6 +3306,7 @@ export const my: TranslationDictionary = {
       permission: {
         title: "သင်၏ခွင့်ပြုချက်အဆင့်",
         labels: {
+          limitedManage: "ကန့်သတ်ထားသော စီမံခန့်ခွဲခွင့်",
           admin: "စီမံခန့်ခွဲသူ",
           edit: "စီမံခန့်ခွဲခွင့် ရှိသည်",
           view: "ကြည့်ရှုရန်သာ",

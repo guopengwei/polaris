@@ -1,5 +1,4 @@
-import type { MiddlewareFunction, RouterContextProvider } from "react-router";
-import { createContext, data, href, redirect } from "react-router";
+import { data, href, redirect } from "react-router";
 import { type AuthServerSession, serverAuth } from "~/lib/auth/auth.server";
 import { isValidUserRole } from "~/lib/constants/roles";
 import { env as appEnv } from "~/lib/env.server";
@@ -8,8 +7,6 @@ import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { createLogger } from "~/lib/observability/logger";
 
 const logger = /* @__PURE__ */ createLogger("auth-guard");
-
-export const authContext = createContext<AuthServerSession>();
 
 function isReactRouterDataRequest(url: string | null) {
   if (!url) return false;
@@ -171,35 +168,3 @@ export async function ensureFreshSession(
 
   return session;
 }
-
-async function processSession(
-  request: Request,
-  context: Readonly<RouterContextProvider>,
-  requireLogin = false,
-): Promise<AuthServerSession> {
-  const session = await serverAuth.api.getSession({
-    headers: request.headers,
-  });
-
-  if (requireLogin && !session?.user) {
-    const url = new URL(request.url);
-    const pathname = url.pathname || "/";
-    throw redirect(
-      `${href("/auth/sign-in")}?redirectTo=${encodeURIComponent(pathname)}`,
-    );
-  }
-
-  context.set(authContext, session);
-  return session;
-}
-
-// NOTE: Middleware works for loaders but NOT for actions (React Router v7 bug)
-// Actions with middleware enabled don't execute their handler code
-// WORKAROUND: Disable middleware on routes with actions, use manual auth checks
-export const requireAuth: MiddlewareFunction = async (
-  { request, context },
-  next,
-) => {
-  await processSession(request, context, true);
-  return await next();
-};

@@ -3315,6 +3315,7 @@ export const en = {
       permission: {
         title: "Your permission level",
         labels: {
+          limitedManage: "Limited management access",
           admin: "Administrator",
           edit: "Can Manage",
           view: "View Only",

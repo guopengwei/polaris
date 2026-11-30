@@ -3338,6 +3338,7 @@ export const id: TranslationDictionary = {
       permission: {
         title: "Tingkat izin Anda",
         labels: {
+          limitedManage: "Akses pengelolaan terbatas",
           admin: "Administrator",
           edit: "Dapat Mengelola",
           view: "Hanya Lihat",

@@ -10,6 +10,7 @@ import {
   vi,
 } from "vitest";
 import { patientCaregivers, user } from "~/lib/database/schema";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   requirePatientWorkspaceCapability,
   resolvePatientWorkspaceAccess,
@@ -233,6 +234,22 @@ describe("patient workspace access", () => {
     expect(access.capabilities["message.read"]).toBe(false);
     expect(access.capabilities["research.consent"]).toBe(false);
     expect(access.capabilities["professional-report.run"]).toBe(true);
+  });
+
+  it("conceals an unrelated patient from the request adapter", async () => {
+    const patientId = await seedUser("patient");
+    actorState.id = await seedUser("caregiver_support");
+    await expect(
+      requirePatientWorkspaceCapability(request, patientId, "document.read"),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("denies the same unrelated actor at the service boundary", async () => {
+    const patientId = await seedUser("patient");
+    const caregiverId = await seedUser("caregiver_support");
+    await expect(
+      assertPatientCapability(caregiverId, patientId, "document.read"),
+    ).rejects.toMatchObject({ init: { status: 403 } });
   });
 
   it("denies a mutation when the actor lacks its capability", async () => {

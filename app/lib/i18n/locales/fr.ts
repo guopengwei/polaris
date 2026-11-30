@@ -3385,6 +3385,7 @@ export const fr: TranslationDictionary = {
       permission: {
         title: "Votre niveau d’autorisation",
         labels: {
+          limitedManage: "Droits de gestion limités",
           admin: "Administrateur",
           edit: "Gestion",
           view: "Consultation",

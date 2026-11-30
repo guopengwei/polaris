@@ -20,9 +20,7 @@ vi.mock("~/lib/database/schema", () => ({
   supportAuditEntries: {},
 }));
 
-vi.mock("~/lib/services/support-patient-access.server", () => ({
-  canManageSupportPatient: vi.fn(),
-}));
+vi.mock("~/lib/services/support-patient-access.server", () => ({}));
 
 vi.mock("~/lib/services/patient-workspace-access-request.server", () => ({
   requirePatientWorkspaceCapability: vi.fn(),

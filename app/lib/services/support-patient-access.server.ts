@@ -1,8 +1,6 @@
 import type { Env } from "@workers/shared/bindings";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import {
-  hasCaregiverManagePermission,
-  isCaregiverRole,
   mapCaregiverAccessLevelToRole,
   resolveCaregiverAccessLevel,
   type UserRole,
@@ -20,6 +18,8 @@ import type {
   CaregiverRelationshipStatus,
 } from "~/lib/services/caregiver-access.server";
 import { createEmailService } from "~/lib/services/email-notifications.server";
+
+import type { PatientWorkspaceAccess } from "./patient-workspace-access.server";
 
 const logger = /* @__PURE__ */ createLogger("support-patient-access");
 
@@ -71,79 +71,49 @@ export type ManageAccessRequest = {
 export type SupportPatientAccessSummary = {
   viewer: {
     role: UserRole;
+    effectiveAccess: PatientWorkspaceAccess["effectiveAccess"];
+    capabilities: PatientWorkspaceAccess["capabilities"];
     caregiverAccess: {
       id: string;
       accessLevel: CaregiverAccessLevel;
       status: CaregiverRelationshipStatus;
+      grantedRole: "view" | "manage";
       confirmationState: "not-required" | "pending" | "confirmed";
       acceptedAt: string | null;
       invitedAt: string | null;
       revokedAt: string | null;
     } | null;
-    canRequestElevation: boolean;
   };
   caregivers: CaregiverSummary[];
   auditEntries: AuditEntrySummary[];
 };
 
-export async function getSupportPatientAccessSummary({
-  patientId,
-  viewerId,
-  viewerRole,
-}: {
-  patientId: string;
-  viewerId: string;
-  viewerRole: UserRole;
-}): Promise<SupportPatientAccessSummary> {
-  const [viewerRelationship, caregivers, auditEntries] = await Promise.all([
-    isCaregiverRole(viewerRole)
-      ? db.query.patientCaregivers.findFirst({
-          where: and(
-            eq(patientCaregivers.patientId, patientId),
-            eq(patientCaregivers.caregiverId, viewerId),
-            isNull(patientCaregivers.deletedAt),
-          ),
-        })
-      : Promise.resolve(null),
-    fetchCaregivers(patientId),
-    fetchAuditEntries(patientId),
+export async function getSupportPatientAccessSummary(
+  access: PatientWorkspaceAccess,
+): Promise<SupportPatientAccessSummary> {
+  const [caregivers, auditEntries] = await Promise.all([
+    fetchCaregivers(access.patientId),
+    fetchAuditEntries(access.patientId),
   ]);
-
+  const relationship = access.relationship;
+  const history = caregivers.find((entry) => entry.id === relationship?.id);
   return {
     viewer: {
-      role: viewerRole,
-      caregiverAccess: viewerRelationship
+      role: access.actor.role,
+      effectiveAccess: access.effectiveAccess,
+      capabilities: access.capabilities,
+      caregiverAccess: relationship
         ? {
-            id: viewerRelationship.id,
-            accessLevel: resolveCaregiverAccessLevel({
-              role:
-                viewerRelationship.role === "manage" &&
-                viewerRelationship.manageConfirmedAt &&
-                viewerRelationship.manageConfirmedBy === patientId
-                  ? "manage"
-                  : "view",
-              accessLevel: "view",
-            }) as CaregiverAccessLevel,
-            confirmationState:
-              viewerRelationship.role === "manage"
-                ? viewerRelationship.manageConfirmedAt &&
-                  viewerRelationship.manageConfirmedBy === patientId
-                  ? "confirmed"
-                  : "pending"
-                : "not-required",
-            status: viewerRelationship.status as CaregiverRelationshipStatus,
-            acceptedAt: iso(viewerRelationship.acceptedAt),
-            invitedAt: iso(viewerRelationship.invitedAt),
-            revokedAt: iso(viewerRelationship.revokedAt),
+            id: relationship.id,
+            grantedRole: relationship.role,
+            accessLevel: access.effectiveAccess === "manage" ? "edit" : "view",
+            confirmationState: access.confirmationState,
+            status: relationship.status,
+            acceptedAt: iso(history?.acceptedAt),
+            invitedAt: iso(history?.invitedAt),
+            revokedAt: iso(history?.revokedAt),
           }
         : null,
-      canRequestElevation:
-        Boolean(viewerRelationship) &&
-        viewerRelationship?.status === "accepted" &&
-        !hasCaregiverManagePermission({
-          role: viewerRelationship?.role,
-          accessLevel: viewerRelationship?.accessLevel,
-        }),
     },
     caregivers: caregivers.map((caregiver) => ({
       ...caregiver,
@@ -156,42 +126,6 @@ export async function getSupportPatientAccessSummary({
       createdAt: iso(entry.createdAt) ?? new Date().toISOString(),
     })),
   };
-}
-
-export async function canManageSupportPatient({
-  patientId,
-  userId,
-  userRole,
-}: {
-  patientId: string;
-  userId: string;
-  userRole: UserRole;
-}): Promise<boolean> {
-  if (userRole === "admin") {
-    return true;
-  }
-  if (!isCaregiverRole(userRole)) {
-    return false;
-  }
-
-  const relationship = await db.query.patientCaregivers.findFirst({
-    where: and(
-      eq(patientCaregivers.patientId, patientId),
-      eq(patientCaregivers.caregiverId, userId),
-      eq(patientCaregivers.status, "accepted"),
-      isNull(patientCaregivers.deletedAt),
-    ),
-  });
-
-  return hasCaregiverManagePermission({
-    role:
-      relationship?.role === "manage" &&
-      relationship.manageConfirmedAt &&
-      relationship.manageConfirmedBy === patientId
-        ? "manage"
-        : "view",
-    accessLevel: "view",
-  });
 }
 
 async function fetchCaregivers(patientId: string): Promise<

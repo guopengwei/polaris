@@ -2,7 +2,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 
-export async function requireSupportWorkspaceUser(
+export async function requireSupportWorkspaceAccess(
   request: Request,
   patientId: string,
 ) {
@@ -26,5 +26,12 @@ export async function requireSupportWorkspaceUser(
       { status: 404 },
     );
   }
-  return access.actor;
+  return access;
+}
+
+export async function requireSupportWorkspaceUser(
+  request: Request,
+  patientId: string,
+) {
+  return (await requireSupportWorkspaceAccess(request, patientId)).actor;
 }

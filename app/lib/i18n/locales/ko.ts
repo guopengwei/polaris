@@ -3286,6 +3286,7 @@ export const ko: TranslationDictionary = {
       permission: {
         title: "내 권한 수준",
         labels: {
+          limitedManage: "제한된 관리 권한",
           admin: "관리자",
           edit: "관리 가능",
           view: "보기 전용",

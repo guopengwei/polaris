@@ -3348,6 +3348,7 @@ export const ms: TranslationDictionary = {
       permission: {
         title: "Tahap kebenaran anda",
         labels: {
+          limitedManage: "Akses pengurusan terhad",
           admin: "Pentadbir",
           edit: "Boleh urus",
           view: "Lihat sahaja",

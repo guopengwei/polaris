@@ -3259,6 +3259,7 @@ export const lo: TranslationDictionary = {
       permission: {
         title: "ລະດັບການອະນຸຍາດຂອງທ່ານ",
         labels: {
+          limitedManage: "ສິດຈັດການແບບຈຳກັດ",
           admin: "ຜູ້ບໍລິຫານ",
           edit: "ສາມາດຈັດການ",
           view: "ເບິ່ງເທົ່ານັ້ນ",
