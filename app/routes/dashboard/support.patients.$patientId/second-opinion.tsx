@@ -1,6 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { BookOpenCheckIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
@@ -28,6 +28,7 @@ import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
 } from "~/lib/constants/report-pdf";
+import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once";
 import { queuedJobInterval } from "~/lib/hooks/use-foreground-task";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useSupportObservation } from "~/lib/hooks/use-support-observation";
@@ -403,7 +404,9 @@ function SecondOpinionContent({
   canManage: boolean;
   analysisReportV2Enabled: boolean;
 }) {
-  const fetcher = useFetcher<ActionData>();
+  const fetcher = useFetcher<ActionData>({
+    key: `support-second-opinion-${patientId}`,
+  });
   const revalidator = useRevalidator();
   const { language } = useI18n();
   const localeTag = getIntlLocaleTag(language);
@@ -489,26 +492,32 @@ function SecondOpinionContent({
     revalidator.revalidate,
   );
 
+  const lastDataRef = useRef({ current: fetcher.data, scope: patientId });
   useEffect(() => {
-    if (fetcher.state === "idle" && fetcher.data) {
-      if (fetcher.data.success) {
-        if (fetcher.data.cached) {
-          toast.info(t.toasts.alreadyLatest);
-        } else {
-          toast.success(t.toasts.started);
-          revalidator.revalidate();
-        }
-        setQuestion("");
+    const completed = consumeFetcherDataOnce(
+      fetcher.state,
+      fetcher.data,
+      lastDataRef.current,
+      patientId,
+    );
+    if (!completed) return;
+    if (completed.success) {
+      if (completed.cached) {
+        toast.info(t.toasts.alreadyLatest);
       } else {
-        const errorCode = fetcher.data.error;
-        const errorMessage =
-          (errorCode && t.errors[errorCode as keyof typeof t.errors]) ||
-          fetcher.data.message ||
-          t.toasts.failed;
-        toast.error(errorMessage);
+        toast.success(t.toasts.started);
+        revalidator.revalidate();
       }
+      setQuestion("");
+    } else {
+      const errorCode = completed.error;
+      const errorMessage =
+        (errorCode && t.errors[errorCode as keyof typeof t.errors]) ||
+        completed.message ||
+        t.toasts.failed;
+      toast.error(errorMessage);
     }
-  }, [fetcher.state, fetcher.data, revalidator, t]);
+  }, [patientId, fetcher.state, fetcher.data, revalidator, t]);
 
   const handleGenerate = () => {
     if (!targetGuidelineId || !canManage) return;

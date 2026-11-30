@@ -1,6 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { SearchIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import { Card, CardContent } from "~/components/ui/card";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -169,7 +170,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
 export default function SupportPatientDeepSearchRoute() {
   const { patientId, reports, canManage } = useLoaderData<typeof loader>();
-  const fetcher = useFetcher<ActionResult>();
+  const fetcher = useFetcher<ActionResult>({
+    key: `support-deep-search-${patientId}`,
+  });
   const revalidator = useRevalidator();
   const { language } = useI18n();
   const translations = useTranslations();
@@ -184,25 +187,31 @@ export default function SupportPatientDeepSearchRoute() {
     canManage && reports.length === 0,
   );
 
+  const lastDataRef = useRef({ current: fetcher.data, scope: patientId });
   useEffect(() => {
-    if (fetcher.state === "idle" && fetcher.data) {
-      if (fetcher.data.success) {
-        toast.success(t.toasts.started);
-        setShowNewSearch(false);
-        revalidator.revalidate();
-        if (fetcher.data.reportId) {
-          setSelectedReportId(fetcher.data.reportId);
-        }
-      } else {
-        const errorMessage =
-          (fetcher.data.error &&
-            t.errors[fetcher.data.error as keyof typeof t.errors]) ||
-          fetcher.data.message ||
-          t.toasts.failed;
-        toast.error(errorMessage);
+    const completed = consumeFetcherDataOnce(
+      fetcher.state,
+      fetcher.data,
+      lastDataRef.current,
+      patientId,
+    );
+    if (!completed) return;
+    if (completed.success) {
+      toast.success(t.toasts.started);
+      setShowNewSearch(false);
+      revalidator.revalidate();
+      if (completed.reportId) {
+        setSelectedReportId(completed.reportId);
       }
+    } else {
+      const errorMessage =
+        (completed.error &&
+          t.errors[completed.error as keyof typeof t.errors]) ||
+        completed.message ||
+        t.toasts.failed;
+      toast.error(errorMessage);
     }
-  }, [fetcher.state, fetcher.data, revalidator, t]);
+  }, [patientId, fetcher.state, fetcher.data, revalidator, t]);
 
   const handleNewSearch = () => {
     if (!canManage) {

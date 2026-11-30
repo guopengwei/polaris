@@ -36,6 +36,7 @@ import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
 } from "~/lib/constants/report-pdf";
+import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once";
 import type { GuidelineAnalysisPayload } from "~/lib/guideline/contract";
 import type {
   NccnGuidelineSummary,
@@ -127,7 +128,9 @@ export function CaregiverGuidelinesContent({
   analysisReportV2Enabled = false,
 }: CaregiverGuidelinesContentProps) {
   const [showGuidelineSelector, setShowGuidelineSelector] = useState(false);
-  const fetcher = useFetcher<CaregiverGuidelinesActionData>();
+  const fetcher = useFetcher<CaregiverGuidelinesActionData>({
+    key: `support-guidelines-${patientId}`,
+  });
   const revalidator = useRevalidator();
   const translations = useTranslations();
   const t = translations.supportWorkspace.guidelines;
@@ -138,7 +141,7 @@ export function CaregiverGuidelinesContent({
     [guidelineSummaries],
   );
 
-  const lastDataRef = useRef(fetcher.data);
+  const lastDataRef = useRef({ current: fetcher.data, scope: patientId });
   const pendingJobs = useMemo(
     () => jobs.filter((job) => isGuidelineJobPending(job)),
     [jobs],
@@ -152,19 +155,17 @@ export function CaregiverGuidelinesContent({
   )}&audience=all`;
 
   useEffect(() => {
-    if (fetcher.state !== "idle" || !fetcher.data) {
-      return;
-    }
-
-    if (fetcher.data === lastDataRef.current) {
-      return;
-    }
-    lastDataRef.current = fetcher.data;
-
-    if (fetcher.data.success && fetcher.data.intent === "select-guideline") {
+    const completed = consumeFetcherDataOnce(
+      fetcher.state,
+      fetcher.data,
+      lastDataRef.current,
+      patientId,
+    );
+    if (!completed) return;
+    if (completed.success && completed.intent === "select-guideline") {
       const guidelineLabel =
-        guidelineLookup.get(fetcher.data.guidelineId)?.title ??
-        fetcher.data.guidelineId;
+        guidelineLookup.get(completed.guidelineId)?.title ??
+        completed.guidelineId;
       toast.success(
         selectionToasts.guidelineSelectedTemplate.replace(
           "{guideline}",
@@ -173,22 +174,20 @@ export function CaregiverGuidelinesContent({
       );
       revalidator.revalidate();
       setShowGuidelineSelector(false);
-    } else if (
-      fetcher.data.success &&
-      fetcher.data.intent === "get-suggestions"
-    ) {
+    } else if (completed.success && completed.intent === "get-suggestions") {
       revalidator.revalidate();
-    } else if (fetcher.data.success && fetcher.data.intent === "run-analysis") {
+    } else if (completed.success && completed.intent === "run-analysis") {
       toast.success(t.toasts.analysisStarted);
       revalidator.revalidate();
-    } else if (!fetcher.data.success) {
-      toast.error(fetcher.data.error || translations.errors.operationFailed);
+    } else if (!completed.success) {
+      toast.error(completed.error || translations.errors.operationFailed);
     }
   }, [
     fetcher.data,
     fetcher.state,
     revalidator,
     guidelineLookup,
+    patientId,
     selectionToasts.guidelineSelectedTemplate,
     t.toasts.analysisStarted,
     translations.errors.operationFailed,
