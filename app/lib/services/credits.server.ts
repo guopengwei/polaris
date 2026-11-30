@@ -12,7 +12,7 @@ const DEFAULT_FREE_TRIAL_CREDITS = 200;
 
 export function getFreeTrialCreditsLimit(): number {
   const configured = readFreeTrialCreditsFromEnv();
-  if (configured != null && Number.isFinite(configured) && configured > 0) {
+  if (configured != null && Number.isFinite(configured) && configured >= 0) {
     return configured;
   }
   return DEFAULT_FREE_TRIAL_CREDITS;
@@ -30,6 +30,19 @@ export type CreditBalance = {
   freeTrialRemaining: number;
 };
 
+// Keep empty or nonnumeric bindings from coercing to an explicit zero.
+function configuredCredits(raw: unknown): number {
+  const value = Number(raw);
+  if (
+    value === 0 &&
+    typeof raw !== "number" &&
+    (typeof raw !== "string" || raw.trim() === "")
+  ) {
+    return Number.NaN;
+  }
+  return value;
+}
+
 function readFreeTrialCreditsFromEnv(): number | null {
   const globalEnv = (
     globalThis as {
@@ -37,14 +50,14 @@ function readFreeTrialCreditsFromEnv(): number | null {
     }
   ).ENV;
   if (globalEnv?.FREE_TRIAL_CREDITS != null) {
-    return Number(globalEnv.FREE_TRIAL_CREDITS);
+    return configuredCredits(globalEnv.FREE_TRIAL_CREDITS);
   }
 
   const rawProcess = typeof process !== "undefined" ? process.env : undefined;
   const processValue = rawProcess?.FREE_TRIAL_CREDITS;
   if (processValue) {
     const value = Number(processValue);
-    if (Number.isFinite(value)) return value;
+    if (Number.isFinite(value)) return configuredCredits(processValue);
   }
 
   try {
@@ -52,7 +65,7 @@ function readFreeTrialCreditsFromEnv(): number | null {
       .__CLOUDFLARE_ENV__ as { FREE_TRIAL_CREDITS?: unknown } | undefined;
     const runtimeValue = runtimeEnv?.FREE_TRIAL_CREDITS;
     if (runtimeValue != null) {
-      const value = Number(runtimeValue);
+      const value = configuredCredits(runtimeValue);
       if (Number.isFinite(value)) return value;
     }
   } catch {

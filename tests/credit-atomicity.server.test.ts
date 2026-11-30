@@ -47,6 +47,27 @@ describe("credit wallet atomicity", () => {
     context?.dispose();
   });
 
+  it("uses only purchased credits when the free trial limit is zero", async () => {
+    process.env.FREE_TRIAL_CREDITS = "0";
+    const unpaid = await seedUser();
+    expect(await getCreditBalance(unpaid)).toMatchObject({
+      freeTrialRemaining: 0,
+    });
+    await expect(
+      reserveCredits(unpaid, "trial_matcher", "unpaid", 20),
+    ).rejects.toThrow("insufficient_credits");
+
+    const paid = await seedUser({ balance: 20, freeTrialUsed: 1 });
+    expect(
+      await reserveCredits(paid, "trial_matcher", "paid", 20),
+    ).toMatchObject({ type: "paid_credit" });
+    expect(await readWallet(paid)).toMatchObject({
+      balance: 0,
+      reservedBalance: 20,
+      freeTrialUsed: 1,
+    });
+  });
+
   it("creates a single wallet when first balance reads race", async () => {
     const userId = await seedUser();
 
