@@ -1,4 +1,3 @@
-import { getRuntimeEnv } from "@workers/shared/bindings";
 import { LanguageGenerationError } from "@workers/shared/language-guardrail";
 import { and, eq } from "drizzle-orm";
 import type { ActionFunctionArgs } from "react-router";
@@ -53,7 +52,10 @@ export type SupportAiReportTranslationResponse =
         | "translation_failed";
     };
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({
+  request,
+  context: requestContext,
+}: ActionFunctionArgs) {
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
 
@@ -164,7 +166,7 @@ export async function action({ request }: ActionFunctionArgs) {
         },
         async () => {
           return await translateGuidelineAnalysisPayloadForSupportDisplay({
-            env: getRuntimeEnv(),
+            env: requestContext.cloudflare.env,
             runId: artifactId,
             payload: normalized,
             sourceLanguage: resolveKnownLanguageCode(run.language) ?? "en",
@@ -238,7 +240,7 @@ export async function action({ request }: ActionFunctionArgs) {
       },
       async () => {
         return await translateSecondOpinionPayloadForSupportDisplay({
-          env: getRuntimeEnv(),
+          env: requestContext.cloudflare.env,
           reportId: artifactId,
           payload: parsed as SecondOpinionPayload,
           sourceLanguage: resolveKnownLanguageCode(report.language) ?? "en",

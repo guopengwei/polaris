@@ -251,3 +251,5 @@ separate durable delivery processor. See the [recovery procedures](../operations
 for retry budgets, historical-data limits, account erasure and professional source
 artifact auditing. Analytics has no HTTP operations surface; privileged queries
 remain scheduled-only.
+
+Support report translations use the current request's D1 binding and encryption keyring. Guideline analysis and Second Opinion have separate cache namespaces. Their fingerprints include immutable source revision, artifact identity, language pair, translation rule, prompt version and model. A hit returns the original derivative timestamp. New entries have no expiry. An expired or invalid translated report is regenerated. Unreadable encrypted envelopes and missing keys surface a cache error. The next request initializes its own cache, so correcting the keyring permits recovery without restarting the Worker. Keep older decrypt keys during rotation.
