@@ -21,6 +21,9 @@ const INITIAL_SHELL_LUCIDE_ICONS = new Set([
   "circle-check-big",
   "circle-user",
   "circle-x",
+  "check",
+  "chevron-down",
+  "chevron-right",
   "cloud-upload",
   "coins",
   "compass",
@@ -30,23 +33,33 @@ const INITIAL_SHELL_LUCIDE_ICONS = new Set([
   "gift",
   "house",
   "info",
+  "laptop",
   "layout-dashboard",
   "list-todo",
   "menu",
   "message-square",
   "microscope",
+  "moon",
   "notebook-pen",
   "notebook-tabs",
   "plus",
   "refresh-cw",
   "sparkles",
   "square",
+  "sun",
   "trash-2",
   "triangle-alert",
   "user-plus",
   "users",
   "x",
 ]);
+
+function initialShellIconChunk(id: string) {
+  const match = id.match(/lucide-react\/dist\/esm\/icons\/([^/?]+)\.mjs/u);
+  if (match?.[1] && INITIAL_SHELL_LUCIDE_ICONS.has(match[1])) {
+    return "initial-shell-icons";
+  }
+}
 
 export default defineConfig(({ command }) => ({
   plugins: [
@@ -69,6 +82,38 @@ export default defineConfig(({ command }) => ({
   environments:
     command === "build"
       ? {
+          client: {
+            build: {
+              rollupOptions: {
+                output: {
+                  // Co-locate framework modules used together on initial navigation.
+                  manualChunks(id) {
+                    if (
+                      /\/node_modules\/(react|react-dom|scheduler|react-router)\//u.test(
+                        id,
+                      )
+                    )
+                      return "react-runtime";
+                    if (/\/node_modules\/@radix-ui\/react-slot\//u.test(id))
+                      return "slot";
+                    if (
+                      /\/node_modules\/@radix-ui\/react-(dropdown-menu|tooltip)\//u.test(
+                        id,
+                      )
+                    )
+                      return "shell-overlays";
+                    if (
+                      /\/node_modules\/@radix-ui\/react-(alert-dialog|dialog)\//u.test(
+                        id,
+                      )
+                    )
+                      return "dialogs";
+                    return initialShellIconChunk(id);
+                  },
+                },
+              },
+            },
+          },
           ssr: {
             optimizeDeps: { noDiscovery: true },
             build: {
@@ -86,14 +131,7 @@ export default defineConfig(({ command }) => ({
     minify: true,
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          const match = id.match(
-            /lucide-react\/dist\/esm\/icons\/([^/?]+)\.mjs/u,
-          );
-          if (match?.[1] && INITIAL_SHELL_LUCIDE_ICONS.has(match[1])) {
-            return "initial-shell-icons";
-          }
-        },
+        manualChunks: initialShellIconChunk,
       },
     },
   },

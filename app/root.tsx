@@ -14,7 +14,6 @@ import type { Route } from "./+types/root";
 import { GeneralErrorBoundary } from "./components/error-boundary";
 import { LazyToaster } from "./components/lazy-toaster";
 import { ProgressBar } from "./components/progress-bar";
-import { TooltipProvider } from "./components/ui/tooltip";
 import { useNonce } from "./hooks/use-nonce";
 import { serverAuth } from "./lib/auth/auth.server";
 import {
@@ -224,20 +223,18 @@ export function Layout({
           initialLanguage={language}
           initialDictionary={dictionary}
         >
-          <TooltipProvider delayDuration={0}>
-            <ProgressBar />
-            <LocaleAvailabilityNotice
-              dictionary={dictionary}
-              requestedLanguage={
-                data?.languageResolution?.requestedLanguage ?? language
-              }
-              fallbackReason={data?.languageResolution?.fallbackReason ?? null}
-            />
-            <div>{children}</div>
-            <ScrollRestoration nonce={nonce} />
-            <Scripts nonce={nonce} />
-            <LazyToaster position="top-center" theme={colorScheme} />
-          </TooltipProvider>
+          <ProgressBar />
+          <LocaleAvailabilityNotice
+            dictionary={dictionary}
+            requestedLanguage={
+              data?.languageResolution?.requestedLanguage ?? language
+            }
+            fallbackReason={data?.languageResolution?.fallbackReason ?? null}
+          />
+          <div>{children}</div>
+          <ScrollRestoration nonce={nonce} />
+          <Scripts nonce={nonce} />
+          <LazyToaster position="top-center" theme={colorScheme} />
         </I18nProviderWithSync>
       </body>
     </html>

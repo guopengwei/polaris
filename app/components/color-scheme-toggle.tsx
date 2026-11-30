@@ -26,17 +26,6 @@ export function ColorSchemeToggle({ className }: { className?: string }) {
   const colorScheme = useColorScheme();
   const scrollToTopOnOpen = useScrollToTopOnOpen();
 
-  const getIcon = () => {
-    switch (colorScheme) {
-      case "dark":
-        return <MoonIcon className="size-4" />;
-      case "light":
-        return <SunIcon className="size-4" />;
-      default:
-        return <LaptopIcon className="size-4" />;
-    }
-  };
-
   return (
     <DropdownMenu onOpenChange={scrollToTopOnOpen}>
       <DropdownMenuTrigger asChild>
@@ -46,7 +35,7 @@ export function ColorSchemeToggle({ className }: { className?: string }) {
           aria-label={dictionary.common.colorSchemeToggle.toggleLabel}
           className={className}
         >
-          {getIcon()}
+          {THEME_ICONS[colorScheme] ?? THEME_ICONS.system}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

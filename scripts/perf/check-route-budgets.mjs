@@ -1,4 +1,4 @@
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { gzipSync } from "node:zlib";
 
@@ -70,7 +70,10 @@ async function loadReactRouterManifest() {
   if (assignmentIndex < 0 || terminatorIndex <= assignmentIndex) {
     throw new Error("React Router asset manifest has an unexpected format.");
   }
-  return JSON.parse(source.slice(assignmentIndex + 1, terminatorIndex));
+  return {
+    filename: manifestFilename,
+    manifest: JSON.parse(source.slice(assignmentIndex + 1, terminatorIndex)),
+  };
 }
 
 function collectRouteChain(manifest, routeId) {
@@ -104,16 +107,20 @@ async function measureAssets(assetUrls) {
 
   for (const assetUrl of assetUrls) {
     const filename = basename(assetUrl);
-    const path = join(BUILD_ASSET_DIR, filename);
-    await stat(path);
-    const contents = await readFile(path);
-    const gzipBytes = gzipSync(contents).byteLength;
+    if (!assetSizes.has(assetUrl)) {
+      const contents = await readFile(join(BUILD_ASSET_DIR, filename));
+      assetSizes.set(assetUrl, {
+        bytes: contents.byteLength,
+        gzipBytes: gzipSync(contents).byteLength,
+      });
+    }
+    const { bytes, gzipBytes } = assetSizes.get(assetUrl);
     if (filename.endsWith(".js")) {
       result.javascriptFiles += 1;
-      result.javascriptRawBytes += contents.byteLength;
+      result.javascriptRawBytes += bytes;
       result.javascriptGzipBytes += gzipBytes;
     } else if (filename.endsWith(".css")) {
-      result.cssRawBytes += contents.byteLength;
+      result.cssRawBytes += bytes;
       result.cssGzipBytes += gzipBytes;
     }
   }
@@ -125,7 +132,10 @@ function formatKiB(bytes) {
 }
 
 const failures = [];
-const manifest = await loadReactRouterManifest();
+const { filename, manifest } = await loadReactRouterManifest();
+const assetSizes = new Map();
+const routes = {};
+const json = process.argv.includes("--json");
 const stylesheetUrls = new Set();
 for (const filename of await readdir(BUILD_ASSET_DIR)) {
   if (filename.endsWith(".css")) stylesheetUrls.add(`/assets/${filename}`);
@@ -134,14 +144,21 @@ for (const filename of await readdir(BUILD_ASSET_DIR)) {
 async function measureRoute(routeId) {
   const assetUrls = new Set(stylesheetUrls);
   addManifestAssets(assetUrls, manifest.entry);
-  for (const route of collectRouteChain(manifest, routeId)) {
+  const chain = collectRouteChain(manifest, routeId);
+  for (const route of chain) {
     addManifestAssets(assetUrls, route);
   }
-  return measureAssets(assetUrls);
+  const measured = await measureAssets(assetUrls);
+  routes[routeId] = {
+    chain: chain.map((route) => route.id),
+    assets: [...assetUrls],
+    ...measured,
+  };
+  return measured;
 }
 
 const measured = await measureRoute("routes/dashboard/assistant");
-console.log(formatMeasurement("Assistant initial route", measured));
+if (!json) console.log(formatMeasurement("Assistant initial route", measured));
 if (measured.javascriptFiles > BUDGETS.javascriptFiles) {
   failures.push(
     `JavaScript file count ${measured.javascriptFiles} exceeds ${BUDGETS.javascriptFiles}`,
@@ -150,7 +167,10 @@ if (measured.javascriptFiles > BUDGETS.javascriptFiles) {
 
 for (const [name, baseline] of Object.entries(ROUTE_BASELINES)) {
   const routeMeasured = await measureRoute(baseline.routeId);
-  console.log(formatMeasurement(`${name} representative route`, routeMeasured));
+  if (!json)
+    console.log(
+      formatMeasurement(`${name} representative route`, routeMeasured),
+    );
   if (name !== "public") {
     for (const metric of ["javascriptFiles", "javascriptGzipBytes"]) {
       if (routeMeasured[metric] > BUDGETS[metric]) {
@@ -187,6 +207,25 @@ if (measured.javascriptGzipBytes > BUDGETS.javascriptGzipBytes) {
 if (measured.cssGzipBytes > BUDGETS.cssGzipBytes) {
   failures.push(
     `CSS gzip ${formatKiB(measured.cssGzipBytes)} exceeds ${formatKiB(BUDGETS.cssGzipBytes)}`,
+  );
+}
+
+if (json) {
+  const commonAssets = [...assetSizes.keys()].filter((url) =>
+    Object.values(routes).every((route) => route.assets.includes(url)),
+  );
+  console.log(
+    JSON.stringify(
+      {
+        manifest: filename,
+        routes,
+        assets: Object.fromEntries(assetSizes),
+        commonAssets,
+        failures,
+      },
+      null,
+      2,
+    ),
   );
 }
 

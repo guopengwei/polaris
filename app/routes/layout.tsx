@@ -10,6 +10,7 @@ import { NavigationFocusManager } from "~/components/navigation-focus-manager";
 import { Button } from "~/components/ui/button";
 import { MobileBackButton } from "~/components/ui/mobile-back-button";
 import { PageTransition } from "~/components/ui/page-transition";
+import { TooltipProvider } from "~/components/ui/tooltip";
 import { UserNav } from "~/components/user-nav";
 import { isPatientRole, isValidUserRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
@@ -151,82 +152,84 @@ export default function AuthenticatedLayout({
   const todosLabel = dashboardT.bottomNav.items.todos;
 
   return (
-    <div
-      ref={layoutRef}
-      style={
-        {
-          "--app-header-height": defaultHeaderHeight,
-        } as CSSProperties
-      }
-    >
-      {isFullShellRoute ? null : (
-        <AuthenticatedAppBar
-          headerRef={headerRef}
-          desktopPresentation="flat"
-          leading={
-            <>
-              <MobileBackButton
-                className="size-11 md:hidden"
-                fallbackTo={href("/dashboard")}
-              />
-              <Link
-                to={href("/dashboard")}
-                discover="none"
-                className="hidden items-center gap-2 md:flex"
-              >
-                <AppLogo compact />
-              </Link>
-            </>
-          }
-          title={<span className="truncate">{settingsTitle}</span>}
-          actions={
-            <>
-              {showCreditBalance ? (
-                <CreditBalanceBadge
-                  balance={paidCredits}
-                  freeTrialCredits={freeTrialCredits}
-                  className="hidden md:inline-flex"
-                />
-              ) : null}
-              <Button
-                variant="ghost"
-                size="icon"
-                asChild
-                className="hidden md:inline-flex"
-              >
-                <Link
-                  to={patientRoutes.tasks()}
-                  discover="none"
-                  aria-label={todosLabel}
-                >
-                  <CircleFadingPlusIcon />
-                </Link>
-              </Button>
-              <ColorSchemeToggle className="hidden md:inline-flex" />
-            </>
-          }
-          accountAction={<UserNav />}
-        />
-      )}
-      <main
-        id="app-main-content"
-        tabIndex={-1}
-        className="w-full"
-        data-authenticated-surface
+    <TooltipProvider>
+      <div
+        ref={layoutRef}
+        style={
+          {
+            "--app-header-height": defaultHeaderHeight,
+          } as CSSProperties
+        }
       >
-        {isFullShellRoute ? (
-          <PageTransition type="fade" duration={250}>
-            <Outlet />
-          </PageTransition>
-        ) : (
-          <Container maxWidth="120rem" padding="app" className="pb-8">
+        {isFullShellRoute ? null : (
+          <AuthenticatedAppBar
+            headerRef={headerRef}
+            desktopPresentation="flat"
+            leading={
+              <>
+                <MobileBackButton
+                  className="size-11 md:hidden"
+                  fallbackTo={href("/dashboard")}
+                />
+                <Link
+                  to={href("/dashboard")}
+                  discover="none"
+                  className="hidden items-center gap-2 md:flex"
+                >
+                  <AppLogo compact />
+                </Link>
+              </>
+            }
+            title={<span className="truncate">{settingsTitle}</span>}
+            actions={
+              <>
+                {showCreditBalance ? (
+                  <CreditBalanceBadge
+                    balance={paidCredits}
+                    freeTrialCredits={freeTrialCredits}
+                    className="hidden md:inline-flex"
+                  />
+                ) : null}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  asChild
+                  className="hidden md:inline-flex"
+                >
+                  <Link
+                    to={patientRoutes.tasks()}
+                    discover="none"
+                    aria-label={todosLabel}
+                  >
+                    <CircleFadingPlusIcon />
+                  </Link>
+                </Button>
+                <ColorSchemeToggle className="hidden md:inline-flex" />
+              </>
+            }
+            accountAction={<UserNav />}
+          />
+        )}
+        <main
+          id="app-main-content"
+          tabIndex={-1}
+          className="w-full"
+          data-authenticated-surface
+        >
+          {isFullShellRoute ? (
             <PageTransition type="fade" duration={250}>
               <Outlet />
             </PageTransition>
-          </Container>
-        )}
-      </main>
-      <NavigationFocusManager />
-    </div>
+          ) : (
+            <Container maxWidth="120rem" padding="app" className="pb-8">
+              <PageTransition type="fade" duration={250}>
+                <Outlet />
+              </PageTransition>
+            </Container>
+          )}
+        </main>
+        <NavigationFocusManager />
+      </div>
+    </TooltipProvider>
   );
 }
