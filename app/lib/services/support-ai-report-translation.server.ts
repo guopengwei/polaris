@@ -1,7 +1,7 @@
-import { getRuntimeEnv } from "@workers/shared/bindings";
+import type { Env } from "@workers/shared/bindings";
 import { assertGeneratedLanguage } from "@workers/shared/language-guardrail";
 import { EncryptedLlmCache, hashFingerprint } from "@workers/shared/llm-cache";
-import { env } from "~/lib/env.server";
+import { appEnvironmentFields } from "~/lib/config/env-schema.generated";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import type { GuidelineAnalysisPayload } from "~/lib/guideline/contract";
@@ -14,6 +14,7 @@ import {
   translatedDerivativeCacheKeyParts,
 } from "~/lib/i18n/translated-derivative";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { normalizeProviderCredential } from "~/lib/provider-credentials";
 import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import { normalizeSecondOpinionPayload } from "~/lib/second-opinion/contract";
 
@@ -54,12 +55,24 @@ type TranslationResult<T> = {
   cached: boolean;
 };
 
-let cachedCachePromise: Promise<EncryptedLlmCache> | null = null;
-function getTranslationCache(): Promise<EncryptedLlmCache> {
-  if (!cachedCachePromise) {
-    cachedCachePromise = EncryptedLlmCache.fromEnv(getRuntimeEnv());
-  }
-  return cachedCachePromise;
+const translationSettings = appEnvironmentFields.pick({
+  GEMINI_API_KEY: true,
+  GEMINI_MODEL: true,
+  ENVIRONMENT: true,
+});
+
+async function createTranslationContext(bindings: Env) {
+  const settings = translationSettings.parse(bindings);
+  return {
+    cache: await EncryptedLlmCache.fromEnv(bindings),
+    env: {
+      GEMINI_MODEL: settings.GEMINI_MODEL,
+      GEMINI_API_KEY: normalizeProviderCredential(
+        settings.GEMINI_API_KEY,
+        settings.ENVIRONMENT,
+      ),
+    },
+  };
 }
 
 function buildGuidelineAnalysisTranslationPrompt(options: {
@@ -117,6 +130,7 @@ function buildSecondOpinionTranslationPrompt(options: {
 }
 
 async function translateJsonWithGemini(
+  env: Awaited<ReturnType<typeof createTranslationContext>>["env"],
   prompt: string,
 ): Promise<unknown | null> {
   if (!env.GEMINI_API_KEY) {
@@ -272,12 +286,13 @@ function applySecondOpinionEnumOverrides(options: {
 }
 
 export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: {
+  env: Env;
   runId: string;
   payload: GuidelineAnalysisPayload;
   sourceLanguage: LanguageCode;
   targetLanguage: LanguageCode;
 }): Promise<TranslationResult<GuidelineAnalysisPayload> | null> {
-  const cache = await getTranslationCache();
+  const { cache, env } = await createTranslationContext(input.env);
   const sourceJson = JSON.stringify(input.payload);
   const sourceRevisionHash = await hashFingerprint([sourceJson]);
   const fingerprint = await hashFingerprint([
@@ -333,7 +348,7 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
     sourceJson,
     targetLanguage: input.targetLanguage,
   });
-  let translatedCandidate = await translateJsonWithGemini(prompt);
+  let translatedCandidate = await translateJsonWithGemini(env, prompt);
   let normalized = validateGuidelineAnalysisPayload(translatedCandidate);
   if (!normalized) {
     return null;
@@ -347,6 +362,7 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
     );
   } catch {
     translatedCandidate = await translateJsonWithGemini(
+      env,
       `${prompt}\n\nRETRY REQUIREMENT: The prior response used the wrong language. Translate every human-facing value to the requested target language.`,
     );
     normalized = validateGuidelineAnalysisPayload(translatedCandidate);
@@ -397,12 +413,13 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
 }
 
 export async function translateSecondOpinionPayloadForSupportDisplay(input: {
+  env: Env;
   reportId: string;
   payload: SecondOpinionPayload;
   sourceLanguage: LanguageCode;
   targetLanguage: LanguageCode;
 }): Promise<TranslationResult<SecondOpinionPayload> | null> {
-  const cache = await getTranslationCache();
+  const { cache, env } = await createTranslationContext(input.env);
   const original = normalizeSecondOpinionPayload(input.payload);
   if (!original) return null;
   const sourceJson = JSON.stringify(original);
@@ -464,7 +481,7 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
     sourceJson,
     targetLanguage: input.targetLanguage,
   });
-  let translatedCandidate = await translateJsonWithGemini(prompt);
+  let translatedCandidate = await translateJsonWithGemini(env, prompt);
   if (!translatedCandidate || typeof translatedCandidate !== "object") {
     return null;
   }
@@ -480,6 +497,7 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
     );
   } catch {
     translatedCandidate = await translateJsonWithGemini(
+      env,
       `${prompt}\n\nRETRY REQUIREMENT: The prior response used the wrong language. Translate every human-facing value to the requested target language.`,
     );
     normalized = normalizeSecondOpinionPayload(translatedCandidate);

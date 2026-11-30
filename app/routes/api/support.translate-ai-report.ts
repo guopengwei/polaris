@@ -1,3 +1,4 @@
+import { getRuntimeEnv } from "@workers/shared/bindings";
 import { LanguageGenerationError } from "@workers/shared/language-guardrail";
 import { and, eq } from "drizzle-orm";
 import type { ActionFunctionArgs } from "react-router";
@@ -163,6 +164,7 @@ export async function action({ request }: ActionFunctionArgs) {
         },
         async () => {
           return await translateGuidelineAnalysisPayloadForSupportDisplay({
+            env: getRuntimeEnv(),
             runId: artifactId,
             payload: normalized,
             sourceLanguage: resolveKnownLanguageCode(run.language) ?? "en",
@@ -236,6 +238,7 @@ export async function action({ request }: ActionFunctionArgs) {
       },
       async () => {
         return await translateSecondOpinionPayloadForSupportDisplay({
+          env: getRuntimeEnv(),
           reportId: artifactId,
           payload: parsed as SecondOpinionPayload,
           sourceLanguage: resolveKnownLanguageCode(report.language) ?? "en",
