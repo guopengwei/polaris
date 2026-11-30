@@ -53,6 +53,18 @@
     "logger": {
       "module": "app/lib/observability/logger.ts",
       "retired": ["app/lib/utils/logger.server.ts", "workers/shared/logger.ts"]
+    },
+    "patientWorkspaceAccess": {
+      "module": "app/lib/services/patient-workspace-access.server.ts",
+      "retired": [],
+      "projections": {
+        "app/lib/services/support-patient-access.server.ts": [
+          "getSupportPatientAccessSummary"
+        ],
+        "app/routes/dashboard/support.patients.$patientId/access.tsx": [
+          "PermissionCard"
+        ]
+      }
     }
   }
 }

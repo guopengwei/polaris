@@ -197,3 +197,31 @@ it("checks emitted browser code after server-only loader exports are removed", a
     "Server modules in browser chunks: app/db.server.ts",
   );
 });
+
+it("allows historical grant display and rejects using the grant to infer viewer permission", () => {
+  const file = "app/projection.ts";
+  const resolver = "app/access.ts";
+  const root = fixture({
+    [resolver]: "export {};",
+    [file]:
+      "export function project(access) {return {grantedRole:access.relationship.role, edit:access.capabilities.write};}",
+  });
+  const catalog = {
+    ...baseline,
+    authorities: {
+      patientWorkspaceAccess: {
+        module: resolver,
+        retired: [],
+        projections: { [file]: ["project"] },
+      },
+    },
+  };
+  expect(inspect(root, catalog).errors).toEqual([]);
+  fs.writeFileSync(
+    path.join(root, file),
+    'export function project(access) {return access.relationship.role === "manage";}',
+  );
+  expect(inspect(root, catalog).errors).toContain(
+    "derived permission in app/projection.ts:project",
+  );
+});

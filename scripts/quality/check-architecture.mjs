@@ -241,6 +241,35 @@ export function inspect(root, catalog, { onlyD1 = false } = {}) {
         if (data.sources.has(retired))
           errors.push(`retired authority ${retired}`);
     }
+    const projections =
+      catalog.authorities.patientWorkspaceAccess?.projections ?? {};
+    for (const [file, names] of Object.entries(projections)) {
+      const source = data.sources.get(file);
+      for (const name of names) {
+        const fn = source?.statements.find(
+          (node) => ts.isFunctionDeclaration(node) && node.name?.text === name,
+        );
+        if (!fn?.body) {
+          errors.push(`missing permission projection ${file}:${name}`);
+          continue;
+        }
+        walk(fn.body, (node) => {
+          // A grant may be displayed as history. Comparing it to "manage" to
+          // decide viewer permissions bypasses the rollout-aware authority.
+          if (!ts.isBinaryExpression(node)) return;
+          const grant = [node.left, node.right].find(
+            (expr) =>
+              ts.isPropertyAccessExpression(expr) &&
+              ["role", "grantedRole"].includes(expr.name.text),
+          );
+          const manage = [node.left, node.right].some(
+            (expr) => ts.isStringLiteral(expr) && expr.text === "manage",
+          );
+          if (grant && manage)
+            errors.push(`derived permission in ${file}:${name}`);
+        });
+      }
+    }
     for (const e of runtime) {
       if (
         /^app\/lib\/database\/.+-schema\.ts$/.test(e.from) &&
