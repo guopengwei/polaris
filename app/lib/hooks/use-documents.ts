@@ -176,6 +176,5 @@ export function useInfiniteDocumentsWithStatusSummary(
     isLoadingMore: infiniteQuery.isFetching && documents.length > 0,
     statusSummary,
     isStatusSummaryLoading: infiniteQuery.isLoading && !statusSummary,
-    refetchStatusSummary: refetch,
   };
 }

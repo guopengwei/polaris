@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   listeners: new Set<() => void>(),
   refetch: vi.fn(),
   loaders: vi.fn(),
+  error: null as Error | null,
 }));
 vi.mock("~/lib/hooks/use-documents", async () => {
   const { useSyncExternalStore } = await import("react");
@@ -29,7 +30,7 @@ vi.mock("~/lib/hooks/use-documents", async () => {
       return {
         data: [],
         isLoading: false,
-        error: null,
+        error: state.error,
         refetch: state.refetch,
         hasMore: false,
         loadMore: vi.fn(),
@@ -108,4 +109,27 @@ describe("document processing refreshes workspace state", () => {
     expect(state.refetch).not.toHaveBeenCalled();
     router.dispose();
   });
+});
+
+it("keeps failed requests inside the document panel and retries locally", async () => {
+  state.error = new Error("private transport detail");
+  state.refetch.mockClear();
+  const router = createMemoryRouter([
+    {
+      path: "/",
+      element: <DocumentsClient patientId="patient" allowUpload={false} />,
+    },
+  ]);
+  try {
+    render(<RouterProvider router={router} />);
+    const retry = await screen.findByRole("button", {
+      name: /retry|try again/i,
+    });
+    expect(screen.queryByText("private transport detail")).toBeNull();
+    act(() => retry.click());
+    expect(state.refetch).toHaveBeenCalledOnce();
+  } finally {
+    state.error = null;
+    router.dispose();
+  }
 });

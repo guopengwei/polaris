@@ -49,3 +49,38 @@ it("resets the requested page on both patient and status changes", async () => {
     ),
   ).toEqual(["20", "40", "20", "40", "20"]);
 });
+
+it("isolates a late response after switching patients", async () => {
+  let finish!: (response: Response) => void;
+  const pending = new Promise<Response>((resolve) => {
+    finish = resolve;
+  });
+  const response = (id: string) =>
+    Response.json({
+      documents: [{ id, status: "ready" }],
+      statusSummary: { perStatus: { ready: 1 }, total: 1 },
+    });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockReturnValueOnce(pending).mockResolvedValueOnce(response("B")),
+  );
+  const client = new QueryClient();
+  const { result, rerender } = renderHook(
+    (patient: string) => useInfiniteDocumentsWithStatusSummary(patient),
+    {
+      initialProps: "A",
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    },
+  );
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+  rerender("B");
+  await waitFor(() => expect(result.current.data[0]?.id).toBe("B"));
+  await act(async () => {
+    finish(response("A"));
+    await pending;
+  });
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+  expect(result.current.data[0]?.id).toBe("B");
+});
