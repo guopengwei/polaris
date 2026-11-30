@@ -101,7 +101,9 @@ export function useCandidateBrowser(presentation: AssessmentPresentation) {
     key: K,
     value: CandidateBrowseFilterState[K],
   ) {
-    setFilters((current) => ({ ...current, [key]: value }));
+    setFilters((current) =>
+      current[key] === value ? current : { ...current, [key]: value },
+    );
   }
   const [serverPage, setServerPage] =
     useState<CandidatePresentationPage | null>(null);
@@ -125,8 +127,8 @@ export function useCandidateBrowser(presentation: AssessmentPresentation) {
     ([key, value]) =>
       value.trim() !== initialFilters[key as keyof CandidateBrowseFilterState],
   );
-  const url = buildCandidateBrowseUrl({ patientId, assessmentId, filters });
   useEffect(() => {
+    const url = buildCandidateBrowseUrl({ patientId, assessmentId, filters });
     const controller = new AbortController();
     const active = threeAnswerAssessment && filtered;
     request.current = { controller, loading: active };
@@ -151,7 +153,7 @@ export function useCandidateBrowser(presentation: AssessmentPresentation) {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [url, filtered, threeAnswerAssessment]);
+  }, [patientId, assessmentId, filters, filtered, threeAnswerAssessment]);
   const page = serverPage ?? presentation.candidatePage;
   const nextCursor =
     filtered && threeAnswerAssessment && !serverPage ? null : page.nextCursor;

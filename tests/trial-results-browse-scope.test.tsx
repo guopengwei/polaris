@@ -148,3 +148,33 @@ it("starts filtered browsing without the prior cursor and keeps empty search res
   );
   expect(screen.getByRole("heading", { name: "A" })).toBeTruthy();
 });
+
+it("resets pagination when the local criterion filter changes without changing the wire query", async () => {
+  const requests = captureRequests();
+  render(
+    <ClinicalTrialResultsExperience
+      presentation={presentation("A", "assessment")}
+    />,
+  );
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "A" } });
+  await waitFor(() => expect(requests).toHaveLength(1));
+  const first = requests[0];
+  if (!first) throw new Error("Expected filtered page");
+  await act(async () => first.finish(["A"], "cursor-A"));
+  fireEvent.click(screen.getByRole("button", { name: /load more/i }));
+  const more = requests[1];
+  if (!more) throw new Error("Expected pagination request");
+  const select = screen
+    .getAllByRole("combobox")
+    .find((node) => node.querySelector('option[value="clear"]'));
+  if (!select) throw new Error("Expected criterion filter");
+  fireEvent.change(select, { target: { value: "clear" } });
+  expect(more.signal.aborted).toBe(true);
+  await waitFor(() => expect(requests).toHaveLength(3));
+  const reset = requests[2];
+  if (!reset) throw new Error("Expected new first page");
+  expect(reset.url.href).toBe(first.url.href);
+  await act(async () => reset.finish(["A"]));
+  await act(async () => more.finish(["A-obsolete"]));
+  expect(screen.queryByRole("heading", { name: "A-obsolete" })).toBeNull();
+});
