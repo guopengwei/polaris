@@ -30,6 +30,7 @@ import {
 } from "~/components/ui/select";
 import type { AttentionSeverity } from "~/lib/constants/attention";
 import { isCaregiverRole } from "~/lib/constants/roles";
+import { useSupportQueueStream } from "~/lib/hooks/use-support-queue-stream";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -137,7 +138,7 @@ export default function SupportQueueRoute() {
   const hasAppliedPrefsRef = useRef(false);
   const isRevalidating = revalidator.state !== "idle";
 
-  useRealtimeQueueFeed(() => revalidator.revalidate());
+  useSupportQueueStream(caregiver.id, revalidator.revalidate);
 
   const subtitle =
     pagination.total === 0
@@ -565,52 +566,6 @@ export default function SupportQueueRoute() {
       )}
     </div>
   );
-}
-
-function useRealtimeQueueFeed(onUpdate: () => void) {
-  const lastUpdateRef = useRef(0);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const scheduleUpdate = useCallback(() => {
-    const now = Date.now();
-    if (now - lastUpdateRef.current > 1500) {
-      lastUpdateRef.current = now;
-      onUpdate();
-      return;
-    }
-    if (timeoutRef.current) return;
-    timeoutRef.current = setTimeout(() => {
-      timeoutRef.current = null;
-      lastUpdateRef.current = Date.now();
-      onUpdate();
-    }, 800);
-  }, [onUpdate]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof EventSource === "undefined") {
-      return;
-    }
-    const stream = new EventSource("/api/caregiver/queue/stream");
-    stream.onmessage = (event) => {
-      try {
-        const payload = JSON.parse(event.data);
-        if (payload?.type === "queue:update") {
-          scheduleUpdate();
-        }
-      } catch (error) {
-        console.warn("support_queue_stream_parse_failed", error);
-      }
-    };
-    stream.onerror = () => {
-      stream.close();
-    };
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-      stream.close();
-    };
-  }, [scheduleUpdate]);
 }
 
 function useQueueAnalytics() {
