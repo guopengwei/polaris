@@ -69,7 +69,10 @@ import {
   buildReportPdfEmailPath,
 } from "~/lib/constants/report-pdf";
 import { isPatientRole } from "~/lib/constants/roles";
-import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
+import {
+  queuedJobInterval,
+  useForegroundTask,
+} from "~/lib/hooks/use-foreground-task";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -846,10 +849,11 @@ export default function MolecularTumorBoardRoute() {
     credits: MOLECULAR_TUMOR_BOARD_CREDITS,
   });
 
-  useAdaptivePolling({
-    pendingItems: pollingTasks,
-    poll: handleAutoPoll,
-    isEnabled: Boolean(activePendingTaskId),
+  useForegroundTask({
+    scope: activePendingTaskId,
+    intervalMs: queuedJobInterval(pollingTasks),
+    runOnResume: true,
+    run: handleAutoPoll,
   });
 
   const reportStatusLabel = selectedTask?.status

@@ -46,6 +46,7 @@ import {
   buildReportPdfEmailPath,
 } from "~/lib/constants/report-pdf";
 import { db } from "~/lib/database/db.server";
+import { useForegroundTask } from "~/lib/hooks/use-foreground-task";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTrialAssessmentJob } from "~/lib/hooks/use-trial-assessment-job";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
@@ -383,13 +384,14 @@ export default function SupportPatientTrialsRoute() {
     onFailed: onAssessmentFailed,
   });
 
-  useEffect(() => {
-    if (!isRunning) return;
-    const interval = window.setInterval(() => {
-      redesignRevalidator.revalidate();
-    }, 5_000);
-    return () => window.clearInterval(interval);
-  }, [isRunning, redesignRevalidator]);
+  useForegroundTask({
+    scope: isRunning ? patientId : null,
+    intervalMs: 5_000,
+    pauseWhenHidden: false,
+    run: () => {
+      void redesignRevalidator.revalidate();
+    },
+  });
 
   useEffect(() => {
     const submitting = redesignFetcher.state !== "idle";

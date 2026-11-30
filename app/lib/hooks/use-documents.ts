@@ -7,6 +7,7 @@ import type {
   DocumentsQueryOptions,
   PatientDocumentSummary,
 } from "~/lib/services/patient-dashboard.server";
+import { useForegroundTask } from "./use-foreground-task";
 import { useInfiniteScroll, usePrefetch, useSmartQuery } from "./use-query";
 
 type DocumentQueryInput =
@@ -24,57 +25,6 @@ const ACTIVE_DOCUMENT_STATUSES: DocumentStatus[] = [
 const DOCUMENTS_POLL_INTERVAL_MS = 5_000;
 const STATUS_POLL_INTERVAL_MS = 10_000;
 const INFINITE_DOCUMENTS_PAGE_SIZE = 20;
-
-function useForegroundPolling(
-  enabled: boolean,
-  callback: () => unknown,
-  intervalMs: number,
-) {
-  useEffect(() => {
-    if (!enabled) return undefined;
-
-    let timeout: number | undefined;
-    let disposed = false;
-    const canPoll = () =>
-      document.visibilityState === "visible" && navigator.onLine;
-    const clear = () => {
-      if (timeout !== undefined) window.clearTimeout(timeout);
-      timeout = undefined;
-    };
-    const schedule = () => {
-      clear();
-      if (!disposed && canPoll()) {
-        timeout = window.setTimeout(run, intervalMs);
-      }
-    };
-    const run = () => {
-      if (!canPoll()) {
-        schedule();
-        return;
-      }
-      Promise.resolve(callback())
-        .catch(() => undefined)
-        .finally(schedule);
-    };
-    const resume = () => {
-      if (canPoll()) schedule();
-      else clear();
-    };
-
-    schedule();
-    document.addEventListener("visibilitychange", resume);
-    window.addEventListener("online", resume);
-    window.addEventListener("offline", resume);
-
-    return () => {
-      disposed = true;
-      clear();
-      document.removeEventListener("visibilitychange", resume);
-      window.removeEventListener("online", resume);
-      window.removeEventListener("offline", resume);
-    };
-  }, [callback, enabled, intervalMs]);
-}
 
 function normalizeDocumentQuery(
   input: DocumentQueryInput,
@@ -258,7 +208,13 @@ export function useInfiniteDocuments(
     ACTIVE_DOCUMENT_STATUSES.includes(doc.status),
   );
 
-  useForegroundPolling(shouldPoll, refetch, DOCUMENTS_POLL_INTERVAL_MS);
+  useForegroundTask({
+    scope: shouldPoll ? patientId : null,
+    intervalMs: DOCUMENTS_POLL_INTERVAL_MS,
+    requireOnline: true,
+    intervalFrom: "finish",
+    run: () => Promise.resolve(refetch()).catch(() => undefined),
+  });
 
   return infiniteQuery;
 }
@@ -336,7 +292,13 @@ export function useInfiniteDocumentsWithStatusSummary(
     (statusSummary?.perStatus.processing ?? 0);
   const shouldPoll = hasActiveDocuments || pendingCount > 0;
 
-  useForegroundPolling(shouldPoll, refetch, DOCUMENTS_POLL_INTERVAL_MS);
+  useForegroundTask({
+    scope: shouldPoll ? patientId : null,
+    intervalMs: DOCUMENTS_POLL_INTERVAL_MS,
+    requireOnline: true,
+    intervalFrom: "finish",
+    run: () => Promise.resolve(refetch()).catch(() => undefined),
+  });
 
   const loadMore = async () => {
     if (!hasMore) return;

@@ -30,7 +30,10 @@ import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
 } from "~/lib/constants/report-pdf";
-import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
+import {
+  queuedJobInterval,
+  useForegroundTask,
+} from "~/lib/hooks/use-foreground-task";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -477,18 +480,16 @@ function SecondOpinionContent({
     );
   }, [jobs, targetContextHash, targetGuidelineId]);
 
-  const pendingJobs = useMemo(() => {
-    if (!relevantJob) return [];
-    if (!isActiveOrPendingLlmJobStatus(relevantJob.status)) {
-      return [];
-    }
-    return [relevantJob];
-  }, [relevantJob]);
-
-  useAdaptivePolling({
-    pendingItems: pendingJobs,
-    poll: () => revalidator.revalidate(),
-    isEnabled: pendingJobs.length > 0,
+  useForegroundTask({
+    scope:
+      relevantJob && isActiveOrPendingLlmJobStatus(relevantJob.status)
+        ? relevantJob.id
+        : null,
+    intervalMs: relevantJob ? queuedJobInterval([relevantJob]) : null,
+    runOnResume: true,
+    run: () => {
+      void revalidator.revalidate();
+    },
   });
 
   useEffect(() => {

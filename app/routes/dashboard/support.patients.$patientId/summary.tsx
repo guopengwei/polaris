@@ -9,7 +9,7 @@ import {
   SparklesIcon,
   StethoscopeIcon,
 } from "lucide-react";
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, Link, useLoaderData, useRevalidator } from "react-router";
 import { PageHeader } from "~/components/layout/page-header";
@@ -21,6 +21,7 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
+import { useForegroundTask } from "~/lib/hooks/use-foreground-task";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -147,23 +148,19 @@ export default function SupportPatientSummaryRoute() {
   const { summary, clinicalSummary } = useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
 
-  useEffect(() => {
-    if (!clinicalSummary.task) {
-      return;
-    }
-    if (
-      clinicalSummary.task.status !== "queued" &&
-      clinicalSummary.task.status !== "processing"
-    ) {
-      return;
-    }
-
-    const interval = window.setInterval(() => {
-      revalidator.revalidate();
-    }, CLINICAL_SUMMARY_POLL_INTERVAL_MS);
-
-    return () => window.clearInterval(interval);
-  }, [clinicalSummary, revalidator]);
+  const task = clinicalSummary.task;
+  useForegroundTask({
+    scope:
+      task?.status === "queued" || task?.status === "processing"
+        ? task.taskId
+        : null,
+    intervalMs: CLINICAL_SUMMARY_POLL_INTERVAL_MS,
+    // This loader can dispatch queued work even when the tab is hidden.
+    pauseWhenHidden: false,
+    run: () => {
+      void revalidator.revalidate();
+    },
+  });
 
   return <SummaryTab summary={summary} clinicalSummary={clinicalSummary} />;
 }
