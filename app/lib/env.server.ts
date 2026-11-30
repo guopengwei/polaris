@@ -1,80 +1,20 @@
 import { type Env, getRuntimeEnv } from "@workers/shared/bindings";
 import type { z } from "zod/v3";
-
+import { billingConfigFields } from "~/lib/config/billing";
 import { appEnvironmentFields } from "~/lib/config/env-schema.generated";
-import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { normalizeProviderCredential } from "~/lib/provider-credentials";
 
-const serverEnvSchema = appEnvironmentFields.superRefine((values, context) => {
-  if (values.ENVIRONMENT !== "staging" && !values.GEMINI_API_KEY) {
-    context.addIssue({
-      code: "custom",
-      message: "GEMINI_API_KEY is required outside staging",
-      path: ["GEMINI_API_KEY"],
-    });
-  }
-});
-
-type ServerEnvValues = z.infer<typeof serverEnvSchema>;
-
-/**
- * Normalize billing-related env vars so legacy configurations still work
- */
-function normalizeBillingConfig(
-  values: ServerEnvValues,
-  rawEnv: Record<string, unknown>,
-): Pick<ServerEnvValues, "CREDIT_PRICE_CENTS" | "FREE_TRIAL_CREDITS"> {
-  let creditPriceCents = values.CREDIT_PRICE_CENTS;
-  let freeTrialCredits = values.FREE_TRIAL_CREDITS;
-
-  const priceWasExplicit =
-    rawEnv.CREDIT_PRICE_CENTS !== undefined &&
-    rawEnv.CREDIT_PRICE_CENTS !== null &&
-    `${rawEnv.CREDIT_PRICE_CENTS}` !== "";
-
-  // Legacy deployments stored price per analysis rather than per credit (9 credits)
-  const looksLikeLegacyPrice =
-    priceWasExplicit && creditPriceCents >= CREDITS_PER_ANALYSIS * 100;
-
-  if (looksLikeLegacyPrice) {
-    const convertedPrice = Math.max(
-      1,
-      Math.round(creditPriceCents / CREDITS_PER_ANALYSIS),
-    );
-    if (convertedPrice !== creditPriceCents) {
-      const perCreditDollars = (convertedPrice / 100).toFixed(2);
-      console.warn(
-        `[billing] CREDIT_PRICE_CENTS=${creditPriceCents} appears to be a legacy per-analysis price. Auto-converted to ${convertedPrice} cents per credit ($${perCreditDollars}/credit). Update CREDIT_PRICE_CENTS to the per-credit amount to remove this warning.`,
-      );
-      creditPriceCents = convertedPrice;
+const serverEnvSchema = appEnvironmentFields
+  .extend(billingConfigFields.shape)
+  .superRefine((values, context) => {
+    if (values.ENVIRONMENT !== "staging" && !values.GEMINI_API_KEY) {
+      context.addIssue({
+        code: "custom",
+        message: "GEMINI_API_KEY is required outside staging",
+        path: ["GEMINI_API_KEY"],
+      });
     }
-  }
-
-  const trialWasExplicit =
-    rawEnv.FREE_TRIAL_CREDITS !== undefined &&
-    rawEnv.FREE_TRIAL_CREDITS !== null &&
-    `${rawEnv.FREE_TRIAL_CREDITS}` !== "";
-
-  // Legacy deployments set trial count in "runs" instead of raw credits (<= ~20 runs)
-  const looksLikeLegacyTrial =
-    trialWasExplicit &&
-    freeTrialCredits > 0 &&
-    freeTrialCredits <= 20 &&
-    freeTrialCredits % CREDITS_PER_ANALYSIS !== 0;
-
-  if (looksLikeLegacyTrial) {
-    const convertedTrial = freeTrialCredits * CREDITS_PER_ANALYSIS;
-    console.warn(
-      `[billing] FREE_TRIAL_CREDITS=${freeTrialCredits} looks like a legacy run-based config. Auto-converted to ${convertedTrial} credits so free trials stay the same length. Update FREE_TRIAL_CREDITS to ${convertedTrial} to remove this warning.`,
-    );
-    freeTrialCredits = convertedTrial;
-  }
-
-  return {
-    CREDIT_PRICE_CENTS: creditPriceCents,
-    FREE_TRIAL_CREDITS: freeTrialCredits,
-  };
-}
+  });
 
 /**
  * Get the Cloudflare environment (with fallback for tests)
@@ -99,13 +39,8 @@ export const env = (() => {
   }
 
   const base = parsed.data.APP_BASE_URL ?? parsed.data.BETTER_AUTH_URL;
-  const normalizedBilling = normalizeBillingConfig(
-    parsed.data,
-    cloudflareEnv as unknown as Record<string, unknown>,
-  );
   const validatedData = Object.freeze({
     ...parsed.data,
-    ...normalizedBilling,
     APP_BASE_URL: base,
     GOOGLE_CLIENT_ID: normalizeProviderCredential(
       parsed.data.GOOGLE_CLIENT_ID,

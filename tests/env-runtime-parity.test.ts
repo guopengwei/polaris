@@ -39,10 +39,10 @@ it("preserves field errors, coercion, list splitting and unmodified string gates
 });
 it.each([
   ["899", "0", 899, 0],
-  ["900", "2", 100, 18],
-  ["901", "9", 100, 9],
+  ["900", "2", 900, 2],
+  ["901", "9", 901, 9],
 ])(
-  "keeps legacy billing compatibility for raw price %s and credits %s",
+  "preserves cents per credit and literal credits for raw values %s and %s",
   async (price, trial, expectedPrice, expectedCredits) => {
     vi.resetModules();
     vi.doMock("@workers/shared/bindings", () => ({

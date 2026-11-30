@@ -164,18 +164,12 @@ describe("run-all orchestrator", () => {
   const runtime = globalThis as typeof globalThis & {
     __CLOUDFLARE_ENV__?: unknown;
   };
-  const originalFreeTrialCredits = process.env.FREE_TRIAL_CREDITS;
 
   beforeAll(async () => {
     context = await createTestContext({ seed: false });
   });
 
   afterAll(() => {
-    if (originalFreeTrialCredits == null) {
-      Reflect.deleteProperty(process.env, "FREE_TRIAL_CREDITS");
-    } else {
-      process.env.FREE_TRIAL_CREDITS = originalFreeTrialCredits;
-    }
     delete runtime.__CLOUDFLARE_ENV__;
     context?.dispose();
   });
@@ -192,7 +186,7 @@ describe("run-all orchestrator", () => {
       context.env as Env & { RUN_ALL_ORCHESTRATION_V2_PERCENT?: string },
       "RUN_ALL_ORCHESTRATION_V2_PERCENT",
     );
-    process.env.FREE_TRIAL_CREDITS = "200";
+    context.env.FREE_TRIAL_CREDITS = "200";
     context.queues.trialMatching.drain();
     context.queues.molecularTumorBoard.drain();
     await context.db.delete(runAllChildJobs).run();

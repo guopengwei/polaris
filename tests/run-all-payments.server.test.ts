@@ -21,7 +21,6 @@ describe("reserveRunAllPayments", () => {
   const runtime = globalThis as typeof globalThis & {
     __CLOUDFLARE_ENV__?: unknown;
   };
-  const originalFreeTrialCredits = process.env.FREE_TRIAL_CREDITS;
 
   beforeAll(async () => {
     context = await createTestContext({ seed: false });
@@ -29,7 +28,7 @@ describe("reserveRunAllPayments", () => {
 
   beforeEach(async () => {
     runtime.__CLOUDFLARE_ENV__ = context.env;
-    process.env.FREE_TRIAL_CREDITS = "200";
+    context.env.FREE_TRIAL_CREDITS = "200";
     await context.db.delete(creditTransactions).run();
     await context.db.delete(jobPaymentRecords).run();
     await context.db.delete(creditBalances).run();
@@ -37,11 +36,6 @@ describe("reserveRunAllPayments", () => {
   });
 
   afterAll(() => {
-    if (originalFreeTrialCredits == null) {
-      Reflect.deleteProperty(process.env, "FREE_TRIAL_CREDITS");
-    } else {
-      process.env.FREE_TRIAL_CREDITS = originalFreeTrialCredits;
-    }
     delete runtime.__CLOUDFLARE_ENV__;
     context?.dispose();
   });

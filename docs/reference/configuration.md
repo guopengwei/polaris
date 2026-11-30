@@ -101,6 +101,8 @@ requires verified professional membership and the professional flag. Changing
 either production value requires the sequence in
 [Caregiver Manage rollout](../operations/caregiver-manage-rollout.md).
 
+Billing inputs use US cents per credit and a literal credit allowance. See the [billing units and rollback inventory](../operations/billing-config-units.md).
+
 Run-all v2 uses two app variables. `RUN_ALL_ORCHESTRATION_V2` is the immediate
 exact-`"true"` kill switch. `RUN_ALL_ORCHESTRATION_V2_PERCENT` is an integer
 from `0` through `100`; enabled patients are assigned deterministically from

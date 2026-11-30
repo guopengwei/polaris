@@ -84,7 +84,6 @@ describe("document upload saga atomicity", () => {
   const runtime = globalThis as typeof globalThis & {
     __CLOUDFLARE_ENV__?: unknown;
   };
-  const originalFreeTrialCredits = process.env.FREE_TRIAL_CREDITS;
 
   beforeAll(async () => {
     context = await createTestContext({ seed: false });
@@ -96,7 +95,7 @@ describe("document upload saga atomicity", () => {
 
   beforeEach(async () => {
     vi.restoreAllMocks();
-    process.env.FREE_TRIAL_CREDITS = "200";
+    context.env.FREE_TRIAL_CREDITS = "200";
     await dropFaultTriggers();
     await context.db.delete(documentUploadAttempts).run();
     await context.db.delete(jobPaymentRecords).run();
@@ -111,11 +110,6 @@ describe("document upload saga atomicity", () => {
 
   afterAll(async () => {
     await dropFaultTriggers();
-    if (originalFreeTrialCredits == null) {
-      Reflect.deleteProperty(process.env, "FREE_TRIAL_CREDITS");
-    } else {
-      process.env.FREE_TRIAL_CREDITS = originalFreeTrialCredits;
-    }
     delete runtime.__CLOUDFLARE_ENV__;
     context?.dispose();
   });

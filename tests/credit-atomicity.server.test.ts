@@ -22,7 +22,6 @@ describe("credit wallet atomicity", () => {
   const runtime = globalThis as typeof globalThis & {
     __CLOUDFLARE_ENV__?: unknown;
   };
-  const originalFreeTrialCredits = process.env.FREE_TRIAL_CREDITS;
 
   beforeAll(async () => {
     context = await createTestContext({ seed: false });
@@ -30,7 +29,7 @@ describe("credit wallet atomicity", () => {
 
   beforeEach(async () => {
     runtime.__CLOUDFLARE_ENV__ = context.env;
-    process.env.FREE_TRIAL_CREDITS = "200";
+    context.env.FREE_TRIAL_CREDITS = "200";
     await context.db.delete(jobPaymentRecords).run();
     await context.db.delete(creditTransactions).run();
     await context.db.delete(creditBalances).run();
@@ -38,17 +37,12 @@ describe("credit wallet atomicity", () => {
   });
 
   afterAll(() => {
-    if (originalFreeTrialCredits == null) {
-      Reflect.deleteProperty(process.env, "FREE_TRIAL_CREDITS");
-    } else {
-      process.env.FREE_TRIAL_CREDITS = originalFreeTrialCredits;
-    }
     delete runtime.__CLOUDFLARE_ENV__;
     context?.dispose();
   });
 
   it("uses only purchased credits when the free trial limit is zero", async () => {
-    process.env.FREE_TRIAL_CREDITS = "0";
+    context.env.FREE_TRIAL_CREDITS = "0";
     const unpaid = await seedUser();
     expect(await getCreditBalance(unpaid)).toMatchObject({
       freeTrialRemaining: 0,
