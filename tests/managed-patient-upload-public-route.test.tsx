@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -187,4 +187,61 @@ describe("public managed patient upload route", () => {
     expect(screen.getByText("Upload agreement")).toBeTruthy();
     expect(screen.getByLabelText(/does not authorize research/i)).toBeTruthy();
   });
+});
+
+it("keeps agreement and accepted receipts scoped to the token during navigation", () => {
+  const TestRoute = PublicUploadRoute as unknown as ComponentType<{
+    loaderData: unknown;
+  }>;
+  const view = (token: string) => (
+    <TestRoute
+      loaderData={{
+        token,
+        language: "en",
+        direction: "ltr",
+        dictionary: en,
+        caregiverName: "Caregiver",
+        agreementAccepted: false,
+        unavailable: false,
+      }}
+    />
+  );
+  const send = vi
+    .spyOn(XMLHttpRequest.prototype, "send")
+    .mockImplementation(() => {});
+  try {
+    const root = render(view("token-A"));
+    fireEvent.click(screen.getByRole("checkbox"));
+    const input = root.container.querySelector('input[type="file"]');
+    if (!input) throw new Error("Expected upload file selector");
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File(["example"], "A-private.pdf", { type: "application/pdf" }),
+        ],
+      },
+    });
+    expect(send).toHaveBeenCalledOnce();
+    const request = send.mock.contexts[0];
+    if (!(request instanceof XMLHttpRequest))
+      throw new Error("Expected accepted request");
+    root.rerender(view("token-B"));
+    expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe(
+      "false",
+    );
+    Object.defineProperties(request, {
+      status: { value: 201 },
+      responseText: {
+        value: '{"status":"success","submissionReference":"receipt-A"}',
+      },
+    });
+    act(() => request.dispatchEvent(new Event("load")));
+    expect(screen.queryByText("receipt-A")).toBeNull();
+    expect(screen.queryByText("A-private.pdf")).toBeNull();
+    expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe(
+      "false",
+    );
+  } finally {
+    send.mockRestore();
+  }
 });

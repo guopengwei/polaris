@@ -68,6 +68,14 @@ export function meta({ data: loaderData, matches }: Route.MetaArgs) {
 export default function ManagedPatientUploadRoute({
   loaderData,
 }: Route.ComponentProps) {
+  return (
+    <ManagedPatientUploadView key={loaderData.token} loaderData={loaderData} />
+  );
+}
+
+function ManagedPatientUploadView({
+  loaderData,
+}: Pick<Route.ComponentProps, "loaderData">) {
   const [agreementAccepted, setAgreementAccepted] = useState(
     loaderData.agreementAccepted,
   );

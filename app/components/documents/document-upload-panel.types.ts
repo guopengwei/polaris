@@ -15,3 +15,16 @@ export type DocumentUploadPanelProps = {
   singleSubmission?: boolean;
   maxFileSizeMb?: number;
 };
+
+type UploadStatus = "pending" | "uploading" | "success" | "error" | "duplicate";
+
+export type UploadEntry = {
+  id: string;
+  fileName: string;
+  size: number;
+  progress: number;
+  status: UploadStatus;
+  error?: string;
+  warning?: string;
+  existingDocumentId?: string;
+};
