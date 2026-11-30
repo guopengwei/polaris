@@ -1,3 +1,4 @@
+import { createLogger } from "~/lib/observability/logger";
 import { type CostMonitorEnv, runCostCheck } from "./cost-monitor";
 import {
   type DocIngestionMonitorEnv,
@@ -13,6 +14,8 @@ import {
   runStreamingCheck,
   type StreamingMonitorEnv,
 } from "./streaming-monitor";
+
+const diagnostics = createLogger("analytics-worker");
 
 type AnalyticsWorkerEnv = CostMonitorEnv &
   DocIngestionMonitorEnv &
@@ -58,7 +61,7 @@ export async function runAnalyticsCron(
     return;
   }
 
-  console.warn("Unknown analytics cron trigger", { cron });
+  diagnostics.warn("Unknown analytics cron trigger");
 }
 
 export default {

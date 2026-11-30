@@ -71,41 +71,6 @@
       "exit": "Retire only when replacing the canonical sink.",
       "reason": "Canonical structured console sink.",
       "sites": ["app/lib/observability/logger.ts emit 59b7d7da894b41ef71e2"]
-    },
-    {
-      "rule": "console",
-      "owner": "Workers",
-      "exit": "PL-04C",
-      "reason": "Existing Worker console emission awaiting sink migration.",
-      "sites": [
-        "workers/ai/sweeper.ts parseTaskPayload 953aa494c223cef9d5f0",
-        "workers/ai/sweeper.ts parseTaskPayload db66fffd79ff251648cc",
-        "workers/ai/sweeper.ts sweepStuckAiTasks c3941dca7c2a6906b4fa",
-        "workers/analytics/index.ts runAnalyticsCron 71cbeddf4b06fbe5589d",
-        "workers/app.ts fetch c0764bc961560d176a48",
-        "workers/app.ts scheduled 74a6ed0f2cd2cc284e72",
-        "workers/app.ts scheduled 8553d679ecd1ffd3c670",
-        "workers/app.ts scheduled 9846c6469752e43e0bf6",
-        "workers/cleanup/index.ts scheduled 5dc3b18ac93aa0344b51",
-        "workers/cleanup/index.ts scheduled f83a7ed6453bca7031b6",
-        "workers/molecular-tumor-board/index.ts generateMolecularTumorBoardReport 1fcd0ab86d569f7804f0",
-        "workers/molecular-tumor-board/sweeper.ts parseTaskPayload 3a975363490b201b0aed",
-        "workers/molecular-tumor-board/sweeper.ts parseTaskPayload 46686e1349c389146b56",
-        "workers/molecular-tumor-board/sweeper.ts parseTaskPayload 721ba7dc9150fb9e8d6f",
-        "workers/molecular-tumor-board/sweeper.ts parseTaskPayload a8373d6d35f381cc3dc4",
-        "workers/molecular-tumor-board/sweeper.ts parseTaskPayload b4f834fbe05aff102a25",
-        "workers/molecular-tumor-board/sweeper.ts sweepStuckMolecularTumorBoardTasks 5193157ebb3a29d76758",
-        "workers/notifications/index.ts parseMaybeJson 80202fc513c2f2f8fd7c",
-        "workers/payments/index.ts parseBatchMetadata 5575e6ddbac13a942706",
-        "workers/second-opinion/serialize.ts normaliseSecondOpinionLanguage 01fba68328808a158a34",
-        "workers/shared/llm-jobs/mirror.ts logger 93d8874c8c86f0fc893d",
-        "workers/shared/llm-jobs/orchestration-events.ts publishOrchestrationTransition 94bb22e03ceafac4d70c",
-        "workers/shared/llm-jobs/orchestration-events.ts publishOrchestrationTransition e7019559360c5e3a721e",
-        "workers/shared/llm-jobs/sweeper.ts sweepStuckLlmJobs dd1bf04c2adb62fb02b9",
-        "workers/shared/llm-jobs/terminalizer.ts publishTransition 16efaa19fd6f781d9b2a",
-        "workers/shared/llm-jobs/terminalizer.ts publishTransition e7019559360c5e3a721e",
-        "workers/shared/provider-diagnostics.ts recordProviderFailure bdfed7245ee11880769c"
-      ]
     }
   ],
   "authorities": {

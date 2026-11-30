@@ -8,7 +8,10 @@ import {
   llmJobs,
   molecularTumorBoardReports,
 } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
 import { releaseFailedAnalysisReportUpgradeJob } from "~/lib/services/analysis-report-upgrade.server";
+
+const diagnostics = createLogger("molecular-tumor-board-sweeper");
 
 const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board";
 const ACTIVE_STATUSES = ["queued", "processing"] as const;
@@ -61,14 +64,14 @@ function parseTaskPayload(
   payload: string | null,
 ): ParsedTaskPayloadResult {
   if (!payload) {
-    console.warn("MTB task payload missing during sweep", { taskId });
+    diagnostics.warn("MTB task payload missing during sweep", { taskId });
     return { ok: false, error: INVALID_MTB_TASK_PAYLOAD_ERROR };
   }
 
   try {
     const parsed = JSON.parse(payload) as unknown;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      console.warn("MTB task payload must be a JSON object during sweep", {
+      diagnostics.warn("MTB task payload must be a JSON object during sweep", {
         taskId,
       });
       return { ok: false, error: INVALID_MTB_TASK_PAYLOAD_ERROR };
@@ -81,9 +84,12 @@ function parseTaskPayload(
       typeof sourceDocuments !== "object" ||
       Array.isArray(sourceDocuments)
     ) {
-      console.warn("MTB task payload missing sourceDocuments during sweep", {
-        taskId,
-      });
+      diagnostics.warn(
+        "MTB task payload missing sourceDocuments during sweep",
+        {
+          taskId,
+        },
+      );
       return { ok: false, error: INVALID_MTB_TASK_PAYLOAD_ERROR };
     }
 
@@ -98,7 +104,7 @@ function parseTaskPayload(
       typeof genomicsDocumentId !== "string" ||
       genomicsDocumentId.length === 0
     ) {
-      console.warn(
+      diagnostics.warn(
         "MTB task payload sourceDocuments are incomplete during sweep",
         { taskId },
       );
@@ -106,10 +112,9 @@ function parseTaskPayload(
     }
 
     return { ok: true, payload: record };
-  } catch (error) {
-    console.warn("Failed to parse MTB task payload during sweep", {
+  } catch {
+    diagnostics.warn("Failed to parse MTB task payload during sweep", {
       taskId,
-      error: error instanceof Error ? error.message : String(error),
     });
     return { ok: false, error: INVALID_MTB_TASK_PAYLOAD_ERROR };
   }
@@ -391,10 +396,13 @@ export async function sweepStuckMolecularTumorBoardTasks(
         .run();
       requeued += 1;
     } catch (error) {
-      console.error("Failed to re-enqueue swept MTB task", {
-        taskId: task.id,
-        error: error instanceof Error ? error.message : String(error),
-      });
+      diagnostics.error(
+        "Failed to re-enqueue swept MTB task",
+        {
+          taskId: task.id,
+        },
+        error,
+      );
     }
   }
 

@@ -8,6 +8,9 @@ import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { aiTasks, llmJobs, user } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
+
+const diagnostics = createLogger("ai-sweeper");
 
 export const MAX_AI_QUEUED_STALENESS_MS = 5 * 60_000;
 export const MAX_AI_PROCESSING_STALENESS_MS = 10 * 60_000;
@@ -51,14 +54,13 @@ function parseTaskPayload(
       return { ok: true, payload: parsed as ParsedTaskPayload };
     }
 
-    console.warn("AI task payload must be a JSON object during sweep", {
+    diagnostics.warn("AI task payload must be a JSON object during sweep", {
       taskId,
     });
     return { ok: false, error: INVALID_AI_TASK_PAYLOAD_ERROR };
-  } catch (error) {
-    console.warn("Failed to parse AI task payload during sweep", {
+  } catch {
+    diagnostics.warn("Failed to parse AI task payload during sweep", {
       taskId,
-      error: error instanceof Error ? error.message : String(error),
     });
     return { ok: false, error: INVALID_AI_TASK_PAYLOAD_ERROR };
   }
@@ -287,10 +289,13 @@ export async function sweepStuckAiTasks(
         .run();
       requeued += 1;
     } catch (error) {
-      console.error("Failed to re-enqueue swept AI task", {
-        taskId: task.id,
-        error: error instanceof Error ? error.message : String(error),
-      });
+      diagnostics.error(
+        "Failed to re-enqueue swept AI task",
+        {
+          taskId: task.id,
+        },
+        error,
+      );
     }
   }
 

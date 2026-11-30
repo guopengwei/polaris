@@ -17,6 +17,9 @@ import {
   rewardLedgerEntries,
   user,
 } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
+
+const diagnostics = createLogger("payments-worker");
 
 export type PaymentWorkerEnv = Env & {
   PAYMENT_PROVIDER_BASE_URL?: string;
@@ -76,10 +79,8 @@ function parseBatchMetadata(
     if (parsed && typeof parsed === "object") {
       return parsed as Record<string, unknown>;
     }
-  } catch (error) {
-    console.warn("Failed to parse payment batch metadata", {
-      error: error instanceof Error ? error.message : String(error),
-    });
+  } catch {
+    diagnostics.warn("Failed to parse payment batch metadata");
   }
   return {};
 }

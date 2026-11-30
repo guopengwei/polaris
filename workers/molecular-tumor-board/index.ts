@@ -57,6 +57,7 @@ import { aiTasks, molecularTumorBoardReports } from "~/lib/database/schema";
 import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { createLogger } from "~/lib/observability/logger";
 import { completePersistedAnalysisReportUpgradeByJob } from "~/lib/services/analysis-report-upgrade.server";
 import {
   assertMolecularTumorBoardReleaseApproved,
@@ -127,6 +128,8 @@ import {
   toEpochMs,
 } from "./utils";
 
+const diagnostics = createLogger("molecular-tumor-board-worker");
+
 export type { MolecularTumorBoardWorkerEnv } from "./types";
 
 function createGeminiClient(env: MolecularTumorBoardWorkerEnv): {
@@ -179,10 +182,16 @@ async function generateMolecularTumorBoardReport(
       },
     });
   } catch (error) {
-    console.warn(
-      "analysis_provider_failure",
-      providerDiagnostics(error, input.model, "generate_content"),
+    const { httpStatus, timeoutStage, retryAfterMs } = providerDiagnostics(
+      error,
+      input.model,
+      "generate_content",
     );
+    diagnostics.warn("analysis_provider_failure", {
+      httpStatus,
+      timeoutStage,
+      retryAfterMs,
+    });
     if (error instanceof HttpError) {
       throw new HttpError(
         error.status,

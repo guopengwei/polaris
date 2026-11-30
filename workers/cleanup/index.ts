@@ -28,6 +28,8 @@ import {
 } from "../../app/lib/services/artifact-deletion.server";
 import { cleanupOrphanedTrialMatchCheckpointArtifacts } from "../trial-matcher/checkpoint";
 
+const cleanupLogger = createLogger("cleanup-worker");
+
 export default {
   /**
    * Scheduled cron handler
@@ -40,11 +42,7 @@ export default {
   ): Promise<void> {
     const bindings = getBindingRegistry(env);
     const db = drizzle(bindings.db, { schema: databaseSchema });
-    const alerts = createAlertDispatcher(
-      env,
-      createLogger("cleanup-worker"),
-      "cleanup-worker",
-    );
+    const alerts = createAlertDispatcher(env, cleanupLogger, "cleanup-worker");
 
     try {
       // Run cleanup tasks
@@ -88,40 +86,17 @@ export default {
         orphanedTrialMatchCheckpoints,
       ] = results;
 
-      // Log cleanup results
-      console.log(
-        JSON.stringify({
-          level: "info",
-          message: "Cleanup job completed",
-          timestamp: new Date().toISOString(),
-          context: {
-            professionalArtifactAudit,
-            expiredInvitations,
-            clearedAttentionEvents,
-            assessmentOrphans,
-            incompleteCriterionReviews,
-            artifactDeletions,
-            orphanedTrialMatchCheckpoints,
-          },
-        }),
-      );
+      cleanupLogger.info("Cleanup job completed", {
+        professionalArtifactAudit,
+        expiredInvitations,
+        clearedAttentionEvents,
+        assessmentOrphans,
+        incompleteCriterionReviews,
+        artifactDeletions,
+        orphanedTrialMatchCheckpoints,
+      });
     } catch (error) {
-      // Log error
-      console.error(
-        JSON.stringify({
-          level: "error",
-          message: "Cleanup job failed",
-          timestamp: new Date().toISOString(),
-          error:
-            error instanceof Error
-              ? {
-                  name: error.name,
-                  message: error.message,
-                  stack: error.stack,
-                }
-              : { message: String(error) },
-        }),
-      );
+      cleanupLogger.error("Cleanup job failed", undefined, error);
       throw error;
     }
   },

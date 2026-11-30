@@ -1,7 +1,11 @@
 import { getRuntimeBindings } from "@workers/shared/bindings";
+import { isKnownLlmJobWorker } from "~/lib/llm-jobs/definitions";
+import { createLogger } from "~/lib/observability/logger";
 import type { JobTransitionEventV1 } from "~/lib/services/condition-analysis-orchestrator";
 import type { LlmJobRow } from "./mirror";
 import { sanitizeTransitionError } from "./transition-errors";
+
+const diagnostics = createLogger("llm-job-orchestration");
 
 export async function publishOrchestrationTransition(
   job: LlmJobRow,
@@ -28,12 +32,15 @@ export async function publishOrchestrationTransition(
       } satisfies JobTransitionEventV1);
     }
   } catch (error) {
-    console.error("Analysis orchestration transition delivery failed", {
-      jobId: job.id,
-      worker: job.worker,
-      state,
-      error: error instanceof Error ? error.message : String(error),
-    });
+    diagnostics.error(
+      "Analysis orchestration transition delivery failed",
+      {
+        jobId: job.id,
+        worker: isKnownLlmJobWorker(job.worker) ? job.worker : "unknown",
+        state,
+      },
+      error,
+    );
   }
   if (!job.refreshItemId) return;
   try {
@@ -54,8 +61,8 @@ export async function publishOrchestrationTransition(
     });
   } catch {
     // D1 remains authoritative; the Case Refresh reconciler repairs delivery.
-    console.error("Case Refresh transition delivery failed", {
-      worker: job.worker,
+    diagnostics.error("Case Refresh transition delivery failed", {
+      worker: isKnownLlmJobWorker(job.worker) ? job.worker : "unknown",
       state,
     });
   }

@@ -7,7 +7,9 @@ import { mapCaseRefreshFailure } from "~/lib/case-refresh/failures";
 import type { CanonicalJobTransitionV2 } from "~/lib/case-refresh/types";
 import type * as schema from "~/lib/database/schema";
 import { analysisReportUpgradeGrants, llmJobs } from "~/lib/database/schema";
+import { isKnownLlmJobWorker } from "~/lib/llm-jobs/definitions";
 import { isTerminalLlmJobState } from "~/lib/llm-jobs/fsm";
+import { createLogger } from "~/lib/observability/logger";
 import type { JobTransitionEventV1 } from "~/lib/services/condition-analysis-orchestrator";
 
 import {
@@ -17,6 +19,8 @@ import {
   type LlmJobRow,
 } from "./mirror";
 import { sanitizeTransitionError } from "./transition-errors";
+
+const diagnostics = createLogger("llm-job-terminalizer");
 
 type Database = DrizzleD1Database<typeof schema>;
 
@@ -179,12 +183,15 @@ async function publishTransition(
       } satisfies JobTransitionEventV1);
     }
   } catch (error) {
-    console.error("Analysis orchestration transition delivery failed", {
-      jobId: job.id,
-      worker: job.worker,
-      state,
-      error: error instanceof Error ? error.message : String(error),
-    });
+    diagnostics.error(
+      "Analysis orchestration transition delivery failed",
+      {
+        jobId: job.id,
+        worker: isKnownLlmJobWorker(job.worker) ? job.worker : "unknown",
+        state,
+      },
+      error,
+    );
   }
   if (!job.refreshItemId) return;
   try {
@@ -206,12 +213,15 @@ async function publishTransition(
       occurredAt: (job.updatedAt ?? new Date()).getTime(),
     } satisfies CanonicalJobTransitionV2);
   } catch (error) {
-    console.error("Case Refresh transition delivery failed", {
-      jobId: job.id,
-      worker: job.worker,
-      state,
-      error: error instanceof Error ? error.message : String(error),
-    });
+    diagnostics.error(
+      "Case Refresh transition delivery failed",
+      {
+        jobId: job.id,
+        worker: isKnownLlmJobWorker(job.worker) ? job.worker : "unknown",
+        state,
+      },
+      error,
+    );
   }
 }
 

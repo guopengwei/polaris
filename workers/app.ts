@@ -1,12 +1,16 @@
 import type { BindingRegistry } from "@workers/shared/bindings";
 import { getBindingRegistry } from "@workers/shared/bindings";
+import { resolveRequestId, resolveTraceId } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { reconcileTransitionalJobPayments } from "@workers/shared/payment";
 import { createRequestHandler, RouterContextProvider } from "react-router";
+import { createLogger } from "~/lib/observability/logger";
 import { acceptRunAllJobTransitionEvent } from "~/lib/services/condition-analysis-events.server";
 import { recoverStaleReportPdfs } from "~/lib/services/report-pdf-recovery.server";
 import { recoverRunAllDispatches } from "~/lib/services/run-all-orchestrator.server";
+
+const diagnostics = createLogger("app-worker");
 
 declare module "react-router" {
   export interface RouterContextProvider {
@@ -22,42 +26,6 @@ const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
   import.meta.env.MODE,
 );
-
-function normalizeUnknownError(error: unknown) {
-  if (error instanceof Error) {
-    return {
-      name: error.name,
-      message: error.message,
-      stack: error.stack,
-    };
-  }
-
-  if (typeof error === "string") {
-    return {
-      name: "Error",
-      message: error,
-    };
-  }
-
-  if (typeof error === "object" && error !== null) {
-    try {
-      return {
-        name: "NonErrorThrown",
-        message: JSON.stringify(error),
-      };
-    } catch {
-      return {
-        name: "NonErrorThrown",
-        message: String(error),
-      };
-    }
-  }
-
-  return {
-    name: "NonErrorThrown",
-    message: String(error),
-  };
-}
 
 export default {
   async fetch(request, env, ctx) {
@@ -83,14 +51,24 @@ export default {
       });
       return response;
     } catch (error) {
-      const failure = normalizeUnknownError(error);
-      console.error("Unhandled app worker request error", failure);
+      const requestId = resolveRequestId(request, crypto.randomUUID());
+      diagnostics.error(
+        "Unhandled app worker request error",
+        {
+          requestId,
+          traceId: resolveTraceId(
+            request,
+            crypto.randomUUID().replaceAll("-", ""),
+          ),
+        },
+        error,
+      );
       metrics.httpRequest({
         method: request.method,
         path: new URL(request.url).pathname,
         status: 500,
         durationMs: Date.now() - start,
-        error: failure.message,
+        error: "internal_server_error",
       });
       return Response.json({ code: "internal_server_error" }, { status: 500 });
     }
@@ -98,9 +76,10 @@ export default {
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(
       recoverRunAllDispatches(env).catch((error) => {
-        console.error(
+        diagnostics.error(
           "Scheduled run-all dispatch recovery failed",
-          normalizeUnknownError(error),
+          undefined,
+          error,
         );
       }),
     );
@@ -109,17 +88,19 @@ export default {
         getWorkerDb(env),
         new Date(Date.now() - 5 * 60 * 1000),
       ).catch((error) => {
-        console.error(
+        diagnostics.error(
           "Scheduled payment reconciliation failed",
-          normalizeUnknownError(error),
+          undefined,
+          error,
         );
       }),
     );
     ctx.waitUntil(
       recoverStaleReportPdfs(env).catch((error) => {
-        console.error(
+        diagnostics.error(
           "Scheduled stale report PDF recovery failed",
-          normalizeUnknownError(error),
+          undefined,
+          error,
         );
       }),
     );

@@ -7,12 +7,15 @@ import {
   applyLlmJobTransition,
   type LlmJobMachineSnapshot,
 } from "~/lib/llm-jobs/fsm";
+import { createLogger } from "~/lib/observability/logger";
 import { dispatchLlmJob, recoverPendingLlmJobDispatches } from "./dispatch";
 import {
   type LlmJobOwnerTerminalizer,
   terminalizeLlmJob,
 } from "./terminalizer";
 import type { LlmJobWorker } from "./types";
+
+const diagnostics = createLogger("llm-job-sweeper");
 
 export const MAX_LLM_QUEUED_STALENESS_MS = 5 * 60_000;
 export const MAX_LLM_PROCESSING_STALENESS_MS = 10 * 60_000;
@@ -325,11 +328,14 @@ export async function sweepStuckLlmJobs(
         });
       }
     } catch (error) {
-      console.error("LLM job recovery deferred", {
-        jobId: job.id,
-        worker: options.worker,
-        error: error instanceof Error ? error.message : "reconciliation_failed",
-      });
+      diagnostics.error(
+        "LLM job recovery deferred",
+        {
+          jobId: job.id,
+          worker: options.worker,
+        },
+        error,
+      );
       await db
         .update(llmJobs)
         .set({

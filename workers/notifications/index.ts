@@ -14,6 +14,7 @@ import { and, eq, isNotNull, isNull, lte, or } from "drizzle-orm";
 import { reminderDeliveries, reminderSchedules } from "~/lib/database/schema";
 import { processEmailNotifications } from "~/lib/jobs/process-email-notifications.server";
 import { processTodoReminders } from "~/lib/jobs/todo-reminders.server";
+import { createLogger } from "~/lib/observability/logger";
 import {
   calculateNextRun,
   parseChannels,
@@ -28,6 +29,8 @@ import {
   processReportEmailDelivery,
   recoverReportEmails,
 } from "./report-email-delivery";
+
+const diagnostics = createLogger("notifications-worker");
 
 export type NotificationWorkerEnv = Env & {
   NOTIFICATION_QUEUE?: Queue;
@@ -381,8 +384,8 @@ function parseMaybeJson(input: string): Record<string, unknown> | undefined {
     if (parsed && typeof parsed === "object") {
       return parsed as Record<string, unknown>;
     }
-  } catch (error) {
-    console.warn("Failed to parse reminder metadata", { error });
+  } catch {
+    diagnostics.warn("Failed to parse reminder metadata");
   }
   return undefined;
 }

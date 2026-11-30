@@ -3,7 +3,10 @@ import { resolveAnalysisReportCompatibility } from "~/lib/analysis-report/versio
 import type { secondOpinionReports } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { safeParseJson } from "~/lib/json";
+import { createLogger } from "~/lib/observability/logger";
 import { normalizeSecondOpinionPayload } from "~/lib/second-opinion/contract";
+
+const diagnostics = createLogger("second-opinion-worker");
 
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 export function serializeSecondOpinion(row: SecondOpinionRow) {
@@ -43,11 +46,8 @@ export function normaliseSecondOpinionLanguage(
         normalizedInput === "en" || normalizedInput.startsWith("en-");
 
       if (resolved === "en" && !englishish) {
-        console.warn(
+        diagnostics.warn(
           "[second-opinion] Unsupported language, defaulting to en",
-          {
-            language: trimmed,
-          },
         );
       }
     }

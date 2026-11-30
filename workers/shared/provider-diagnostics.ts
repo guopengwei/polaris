@@ -3,6 +3,9 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { llmJobs } from "~/lib/database/schema";
 import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
+import { createLogger } from "~/lib/observability/logger";
+
+const diagnostics = createLogger("provider-diagnostics");
 
 export async function recordProviderFailure(
   db: DrizzleD1Database<typeof schema>,
@@ -28,5 +31,5 @@ export async function recordProviderFailure(
         eq(llmJobs.status, "processing"),
       ),
     )
-    .catch(() => console.warn("provider_diagnostic_persistence_failed"));
+    .catch(() => diagnostics.warn("provider_diagnostic_persistence_failed"));
 }
