@@ -118,45 +118,6 @@ describe("drizzle metadata", () => {
     expect(latest.prevId).toBe(previous.id);
   });
 
-  it("creates the patient document upload link table", () => {
-    const migration = readFileSync(
-      "drizzle/0023_add_patient_document_upload_links.sql",
-      "utf8",
-    );
-
-    expect(migration).toContain("CREATE TABLE `patient_document_upload_links`");
-    expect(migration).toContain("`token_hash` text NOT NULL");
-    expect(migration).toContain(
-      "patient_document_upload_links_token_hash_unique",
-    );
-    expect(migration).toContain(
-      "patient_document_upload_links_active_patient_unique",
-    );
-  });
-
-  it("creates document recovery batch and page tables", () => {
-    const migration = readFileSync(
-      "drizzle/0025_add_document_recovery_tables.sql",
-      "utf8",
-    );
-
-    expect(migration).toContain("CREATE TABLE `document_recovery_batches`");
-    expect(migration).toContain("CREATE TABLE `document_recovery_pages`");
-    expect(migration).toContain("`recovered_document_id` text NOT NULL");
-    expect(migration).toContain("`page_number` integer NOT NULL");
-    expect(migration).toContain("document_recovery_pages_batch_page_unique");
-  });
-
-  it("adds document latest-insight and entity uniqueness indexes", () => {
-    const migration = readFileSync(
-      "drizzle/0029_document_pipeline_foundation_indexes.sql",
-      "utf8",
-    );
-
-    expect(migration).toContain("document_insights_document_updated_idx");
-    expect(migration).toContain("document_entities_document_type_value_unique");
-  });
-
   it("adds guarded document status and upload recovery migration state", () => {
     const migration = readFileSync(
       "drizzle/0030_document_status_upload_reliability.sql",

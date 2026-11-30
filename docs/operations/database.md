@@ -33,6 +33,57 @@ migrations before Workers that depend on them; split incompatible removals into
 a later release after old readers and writers are gone, or use an explicitly
 coordinated cutover. A migration number alone does not establish compatibility.
 
+## Structural parity and local D1
+
+For changes to Drizzle declarations, SQL or trigger-backed writes, run:
+
+```bash
+node scripts/db/check-schema-parity.mjs
+pnpm exec vitest run tests/schema-contract.test.ts tests/migrations-runtime.test.ts tests/drizzle-meta.test.ts tests/credit-trigger-migration.test.ts tests/account-data-deletion.test.ts
+```
+
+The first command creates two independent in-memory SQLite databases. One
+replays journal-ordered SQL. The other executes DDL produced from the live
+Drizzle exports. The JSON report compares names, types, defaults, nullability,
+primary keys, index keys, sort order and predicates, foreign keys and checks.
+It includes the migrated SQL trigger inventory, integrity and foreign-key
+checks after applying the repository seed, and digests for the reviewed
+structures and immutable inputs. Material differences appear under
+`differences`. The command exits nonzero when a reviewed digest or integrity
+check changes. Source-only moves must preserve the normalized digests.
+A new DDL change requires a reviewed structural diff and a deliberate update
+to the gate. Retain the existing migration history.
+
+The second command also replays all migrations on an isolated workerd D1
+binding with persistence and remote bindings disabled. It repeats an actual
+application credit purchase with the same fixture session ID and exercises
+snapshot invalidation, the terminal-intent fence and deletion of an account
+with a managed artifact. The sql.js tests continue to exercise the broader
+application behavior.
+
+### Reviewed differences at migration 0094
+
+Both sides contain 128 tables. Five primary-key columns have an explicit
+`NOT NULL` on the Drizzle side and omit it in their handwritten migrations:
+
+| Column | Migration |
+| --- | --- |
+| `caregiver_email_invitations.id` | 0084 |
+| `cohort_refresh_progress.id` | 0085 |
+| `llm_terminal_repairs.job_id` | 0089 |
+| `message_mutation_clock.id` | 0079 |
+| `patient_snapshot_heads.patient_id` | 0081 |
+
+Four are text primary keys on rowid tables. SQLite can accept NULL there
+unless an explicit constraint prevents it. The message clock uses an integer
+rowid alias and an independent singleton check. The sixth difference is
+`llm_jobs.release_set_id`: migration 0063 uses SQLite's default
+`ON DELETE NO ACTION`, while Drizzle declares `RESTRICT`. Enforcement timing
+can differ for deferred writes. The database maintainer owns the follow-up
+to inventory existing rows and plan compatibility before altering constraints.
+All 54 trigger definitions live in migration SQL. Their normalized text is
+independently fingerprinted.
+
 ## Apply migrations
 
 ```bash

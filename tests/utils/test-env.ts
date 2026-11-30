@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Env } from "@workers/shared/bindings";
 import { hashPassword } from "better-auth/crypto";
@@ -12,10 +12,11 @@ import initSqlJs, {
 import adminDefaults from "~/lib/auth/admin-defaults.json";
 import * as schema from "~/lib/database/schema";
 
+import { replayMigrations } from "./migration-runner";
+
 type SqlJsStatic = Awaited<ReturnType<typeof initSqlJs>>;
 
 const projectRoot = process.cwd();
-const migrationsDir = path.join(projectRoot, "drizzle");
 const seedFile = path.join(projectRoot, "app", "lib", "database", "seed.sql");
 
 const sqlJsPromise = initSqlJs({
@@ -203,54 +204,6 @@ function cleanSql(source: string) {
     .filter((line) => !line.trim().startsWith("--"))
     .map((line) => line.replace(/-->.*$/, ""))
     .join("\n");
-}
-
-async function applyMigrations(db: SqlJsD1Database) {
-  const all = (await readdir(migrationsDir)).filter((file) =>
-    file.endsWith(".sql"),
-  );
-  // Ensure a deterministic order that respects dependencies:
-  // - Run the base 0000_*.sql first
-  // - Then apply ad-hoc schema-updates.sql (adds new tables referenced by later ALTERs)
-  // - Finally, apply the remaining numbered migrations in ascending order
-  const numbered = all
-    .filter((f) => /^\d{4}_.+\.sql$/.test(f))
-    .sort((a, b) => a.localeCompare(b));
-  const others = all.filter((f) => !/^\d{4}_.+\.sql$/.test(f));
-  const schemaUpdatesIndex = others.indexOf("schema-updates.sql");
-
-  const ordered: string[] = [];
-  if (numbered.length > 0) {
-    // 0000 base
-    const [base, ...rest] = numbered; // avoid non-null assertion by destructuring
-    if (base === undefined) {
-      throw new Error("Expected at least one numbered migration");
-    }
-    ordered.push(base);
-    // schema-updates should come right after base to satisfy later ALTER statements
-    if (schemaUpdatesIndex !== -1) {
-      ordered.push("schema-updates.sql");
-      others.splice(schemaUpdatesIndex, 1);
-    }
-    // rest of numbered
-    ordered.push(...rest);
-  } else {
-    // Fallback: no numbered files, just apply others
-    if (schemaUpdatesIndex !== -1) {
-      ordered.push("schema-updates.sql");
-      others.splice(schemaUpdatesIndex, 1);
-    }
-  }
-  // Any remaining non-numbered files last
-  ordered.push(...others.sort((a, b) => a.localeCompare(b)));
-
-  await db.exec("PRAGMA foreign_keys = ON;");
-  for (const file of ordered) {
-    const contents = await readFile(path.join(migrationsDir, file), "utf8");
-    const sql = cleanSql(contents).trim();
-    if (sql.length === 0) continue;
-    await db.exec(sql);
-  }
 }
 
 async function applySeed(db: SqlJsD1Database) {
@@ -519,7 +472,7 @@ export async function createTestContext(options: TestContextOptions = {}) {
   const SQL: SqlJsStatic = await sqlJsPromise;
   const sqlite = new SQL.Database();
   const d1 = new SqlJsD1Database(sqlite, maxBoundParameters);
-  await applyMigrations(d1);
+  await replayMigrations((sql) => d1.exec(sql));
   if (seed) {
     await applySeed(d1);
   }
