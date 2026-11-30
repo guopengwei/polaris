@@ -8,6 +8,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import { loader as poll } from "~/routes/api/poll.second-opinion-jobs";
+import { loader as observe } from "~/routes/api/poll.support-second-opinion";
 import { loader as support } from "~/routes/dashboard/support.patients.$patientId/second-opinion";
 import { createTestContext } from "./utils/test-env";
 
@@ -96,6 +97,9 @@ it.each(["false", "true"])(
     Object.assign(context.env, { LLM_JOB_RUNTIME_V2_SECOND_OPINION: flag });
     const initial = (await support(args())).data;
     expect(initial.canManage).toBe(false);
+    const observed = await observe(args());
+    expect(observed.headers.get("cache-control")).toContain("no-store");
+    expect(await observed.json()).toEqual({ signature: initial.signature });
     expect(initial.jobs.map((job) => job.id).sort()).toEqual([
       "candid",
       "ordinary",
@@ -119,6 +123,11 @@ it.each(["false", "true"])(
       .set({ result: JSON.stringify({ candidAssessment: "Revised fixture" }) })
       .where(eq(guidelineJobs.id, "candid"));
     expect((await poll(args())).data).toEqual(response);
+    const updated = (await support(args())).data;
+    expect(updated.signature).not.toBe(initial.signature);
+    expect(await (await observe(args())).json()).toEqual({
+      signature: updated.signature,
+    });
     expect(
       (await support(args())).data.jobs.find((job) => job.id === "candid")
         ?.result,
@@ -133,6 +142,7 @@ it.each(["false", "true"])(
 it("denies unlinked caregivers on both observation routes", async () => {
   session.id = "unlinked";
   await expect(support(args())).rejects.toMatchObject({ status: 404 });
+  await expect(observe(args())).rejects.toMatchObject({ status: 404 });
   await expect(poll(args())).rejects.toMatchObject({ init: { status: 403 } });
 });
 

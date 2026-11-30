@@ -1,13 +1,18 @@
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
-import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
-import { createAiQueueMessage, enqueueAiMessage } from "@workers/shared/queues";
 import { and, eq, inArray, sql } from "drizzle-orm";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
-import { aiTasks, llmJobs } from "~/lib/database/schema";
+import {
+  aiTasks,
+  llmJobs,
+  patientContextSnapshots,
+} from "~/lib/database/schema";
+import { patientSnapshotHeads } from "~/lib/database/snapshot-head-schema";
 import {
   buildClinicalSummaryIdempotencyKey,
   CLINICAL_SUMMARY_PROMPT_VERSION,
   CLINICAL_SUMMARY_TASK_TYPE,
+  extractClinicalSummaryFromSnapshotMetadata,
 } from "./clinical-summary.server";
 
 /** Terminal attempts stay immutable; only the active request identity is reused. */
@@ -20,7 +25,6 @@ export async function requestClinicalSummary(input: {
 }) {
   const queue = input.env.AI_QUEUE;
   if (!queue) throw new Error("AI_QUEUE binding is not configured");
-  const runtimeV2 = isLlmJobRuntimeV2AiEnabled(input.env);
   const key = buildClinicalSummaryIdempotencyKey({
     patientId: input.patientId,
     snapshotHash: input.snapshot.inputHash,
@@ -35,10 +39,12 @@ export async function requestClinicalSummary(input: {
       ),
     });
   let active = await findActive();
-  if (active && runtimeV2) {
+  let canonicalOwned = true;
+  if (active) {
     const canonical = await db.query.llmJobs.findFirst({
       where: eq(llmJobs.id, active.id),
     });
+    canonicalOwned = Boolean(canonical);
     if (
       canonical &&
       ["completed", "failed", "canceled"].includes(canonical.status)
@@ -83,7 +89,7 @@ export async function requestClinicalSummary(input: {
       snapshotHash: input.snapshot.inputHash,
       promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
       forceRegenerate: input.forceRegenerate ?? false,
-      runtimeV2,
+      runtimeV2: true,
       language: input.language,
     };
     const retire = db
@@ -118,36 +124,18 @@ export async function requestClinicalSummary(input: {
     }
     active = await findActive();
     if (!active) throw new Error("clinical_summary_request_not_persisted");
-    if (!runtimeV2 && active.id === id) {
-      try {
-        await enqueueAiMessage(
-          queue,
-          createAiQueueMessage({
-            taskId: id,
-            patientId: input.patientId,
-            taskType: CLINICAL_SUMMARY_TASK_TYPE,
-            priority: "interactive",
-            traceId,
-            documentIds: [],
-            language: input.language,
-            payload,
-          }),
-        );
-      } catch (error) {
-        await db
-          .update(aiTasks)
-          .set({
-            status: "failed",
-            lastError: "queue_send_failed",
-            updatedAt: new Date(),
-          })
-          .where(eq(aiTasks.id, id));
-        throw error;
-      }
-    }
+    // The unique key may have been won by another producer during rollout.
+    canonicalOwned =
+      active.id === id ||
+      Boolean(
+        await db.query.llmJobs.findFirst({
+          columns: { id: true },
+          where: eq(llmJobs.id, active.id),
+        }),
+      );
   }
   let dispatchPending = false;
-  if (runtimeV2 && active.status === "queued") {
+  if (canonicalOwned && active.status === "queued") {
     const dispatch = await dispatchLlmJob(db, queue, {
       jobId: active.id,
       worker: "ai",
@@ -175,4 +163,90 @@ export async function getActiveClinicalSummaryTask(input: {
     ),
   });
   return task ? { taskId: task.id, status: task.status } : null;
+}
+
+export function summaryObservationSignature(input: {
+  patientId: string;
+  language: string;
+  snapshotHash: string | null;
+  task: { taskId: string; status: string } | null;
+  text: string | null;
+  generatedAt: string | null;
+}) {
+  return sha256Hex(
+    JSON.stringify([
+      input.patientId,
+      input.language,
+      CLINICAL_SUMMARY_PROMPT_VERSION,
+      input.snapshotHash,
+      input.task?.taskId,
+      input.task?.status,
+      input.text,
+      input.generatedAt,
+    ]),
+  );
+}
+
+export async function readSummaryObservation(
+  patientId: string,
+  language: string,
+  canRequest: boolean,
+) {
+  const [current] = await db
+    .select({
+      dirty: patientSnapshotHeads.dirty,
+      hash: patientContextSnapshots.inputHash,
+      metadata: patientContextSnapshots.metadata,
+      hasSummary: sql<number>`length(${patientContextSnapshots.summary}) > 0`,
+    })
+    .from(patientSnapshotHeads)
+    .leftJoin(
+      patientContextSnapshots,
+      and(
+        eq(patientSnapshotHeads.snapshotId, patientContextSnapshots.id),
+        eq(patientContextSnapshots.patientId, patientId),
+      ),
+    )
+    .where(eq(patientSnapshotHeads.patientId, patientId))
+    .limit(1);
+  if (current?.dirty) return "snapshot-dirty";
+  const snapshotHash = current?.hash ?? null;
+  const cached = snapshotHash
+    ? extractClinicalSummaryFromSnapshotMetadata({
+        snapshotHash,
+        snapshotMetadata: current?.metadata ?? null,
+        language,
+        promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+      })
+    : null;
+  const key = snapshotHash
+    ? buildClinicalSummaryIdempotencyKey({
+        patientId,
+        snapshotHash,
+        language,
+        promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+      })
+    : null;
+  const owner =
+    key &&
+    (await db.query.aiTasks.findFirst({
+      columns: { id: true, status: true },
+      where: and(
+        eq(aiTasks.patientId, patientId),
+        eq(aiTasks.idempotencyKey, key),
+      ),
+    }));
+  const visible =
+    owner &&
+    ((canRequest && current?.hasSummary && !cached) ||
+      owner.status === "queued" ||
+      owner.status === "processing");
+  return summaryObservationSignature({
+    patientId,
+    language,
+    snapshotHash,
+    task: visible && owner ? { taskId: owner.id, status: owner.status } : null,
+    text: cached?.text ?? null,
+    generatedAt: cached?.generatedAt ?? null,
+  });
 }

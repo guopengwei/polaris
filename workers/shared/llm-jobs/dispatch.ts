@@ -238,6 +238,7 @@ export async function recoverPendingLlmJobDispatches(
   queue: Queue,
   options: DispatchOptions & {
     readonly worker: LlmJobWorker;
+    readonly jobType?: string;
     readonly maxPendingMs?: number;
     readonly limit?: number;
   },
@@ -253,6 +254,7 @@ export async function recoverPendingLlmJobDispatches(
     .where(
       and(
         eq(llmJobs.worker, options.worker),
+        options.jobType ? eq(llmJobs.jobType, options.jobType) : undefined,
         eq(llmJobs.status, "queued"),
         isNull(llmJobs.queueEnqueuedAt),
         lte(llmJobs.availableAt, now),

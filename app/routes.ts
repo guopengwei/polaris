@@ -414,6 +414,11 @@ const apiRoutes = prefix("api", [
   ),
   route("admin/marketplace", "routes/api/admin.marketplace.ts"),
   route("poll/messages", "routes/api/poll.messages.ts"),
+  route("poll/support-summary", "routes/api/poll.support-summary.ts"),
+  route(
+    "poll/support-second-opinion",
+    "routes/api/poll.support-second-opinion.ts",
+  ),
   route("poll/document-jobs", "routes/api/poll.document-jobs.ts"),
   route("poll/explore-jobs", "routes/api/poll.explore-jobs.ts"),
   route("poll/guideline-jobs", "routes/api/poll.guideline-jobs.ts"),

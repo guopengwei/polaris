@@ -1,6 +1,8 @@
 # Foreground refresh for support Summary and Second Opinion
 
-## Decision
+## Characterized baseline before FE-01D
+
+The following matrices describe the fixtures at commit 9576cfe3. The accepted migration at the end updates the recovery and observation contracts.
 
 Keep the Summary command loader and the Support Second Opinion loader revalidation. A browser can close after the first failed Summary send. The configured v2 scheduler can recover that dispatch, but the legacy path records a terminal failure. The existing Second Opinion polling resource also misses changes to candid content. FE-01D requires a separate decision on legacy recovery and an authorized observation contract before removing either loader's existing responsibilities.
 
@@ -33,6 +35,22 @@ Both GET routes evaluate clinical-report.read. The Support route reads patient-l
 | Are their job sets always equal with a canonical-only job present? | No | “adds canonical-only work” enables the reader flag and observes the additional canonical ID only in the poll signature. |
 | Can the existing poll resource replace Support revalidation while preserving all changes observable in the loader? | No | The candid-content fixture is a counterexample. The poll response carries no content revision for that update. |
 
-## FE-01D decision gate
+## Original FE-01D decision gate
 
 An implementation must identify the command that admits first or changed snapshot/language work, retain explicit regeneration after terminal failure and preserve cached variant selection. Any periodic Summary observation must bind to the authorized patient, request language, snapshot hash, prompt version and attempt ID. Decide which actor handles first-send failure in remaining v1 and mixed-release modes and when those modes may be retired. For Second Opinion, a replacement must preserve existing caregiver capability checks, patient-language and candid visibility, and detect report changes even when job status fields stay fixed. Keep FE-01D in needs-info until these decisions and evidence are recorded.
+
+## Accepted local migration
+
+The authorized Summary loader owns admission on navigation and relevant data changes. The same request service handles manual regeneration. Every new clinical summary owner sets the pre-existing canonical outbox marker so the insert creates its dispatch intent atomically. A failed send is recovered by the AI schedule with the browser closed. The Worker drains previously admitted clinical-summary canonical messages under either runtime flag. A flag-off sweep is limited to that canonical job type. Historical queued owner-only rows keep the bounded legacy sweeper, which preserves the saved request language. Failed terminal owners still require explicit retry. Existing report selection, model generation and charging rules are unchanged.
+
+The Summary observer reads the patient snapshot head, language variant, prompt version, owner ID and status. Its token changes when source data dirties the head, a snapshot or task changes, or a matching summary arrives. GET /api/poll/support-summary requires a named patient, the support workspace document-read capability and a support actor. It returns only a signature. The patient and effective request language scope it to the displayed view. The client revalidates the authenticated loader when the signature changes. Opening the workspace again runs the normal command loader. Hidden, offline or closed clients own no delivery work.
+
+GET /api/poll/support-second-opinion uses the same clinical-report.read decision, patient language and support queries as its page, including candid assessment. The response contains an opaque digest with private, no-store caching. Its input includes reports, job results, selected guideline and management capability. The existing ordinary poll API remains available to its original consumers. Both observers use the foreground scheduler, pause offline or hidden, and discard responses for replaced patient or language scopes. Idle views check every 15 seconds for new inputs, including candid-only edits.
+
+### Rollout and rollback
+
+1. Roll out the AI reader and scheduler first. Confirm every active version on the AI queue accepts the existing canonical clinical-summary envelope with both runtime flag values. An older flag-off binary cannot consume it. Keep both web and AI v2 flags enabled through any mixed-binary rollout. Do not enable unconditional admission while an incompatible reader still receives traffic.
+2. Deploy the web producer and observation routes together after AI reader readiness. Validate a synthetic first-send failure reaches terminal completion through a scheduled recovery, plus the patient-language and capability checks. No queue or schema change is required.
+3. Roll back the web producer and observation UI first. Keep a compatible AI reader until canonical Summary intents and in-flight deliveries drain, including retry/DLQ work. Verify the effective v2 flags before rolling back to an older AI reader. Keep the owner-only adapter until the operator has evidence no retained legacy Summary work can replay.
+
+The local synthetic fixture runs dispatch failure, scheduled recovery, actual Worker consumption, duplicate delivery and reopening the result under all four producer/worker flag combinations. Only the provider output and transport are synthetic. It also seeds historical owner-only jobs and confirms browserless recovery with either flag. This verifies local behavior. Rollout, deployment and remote queue drain remain operator steps.

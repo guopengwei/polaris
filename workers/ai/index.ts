@@ -24,8 +24,8 @@ import {
 import {
   type AiQueueMessage,
   assertAiQueueMessage,
-  assertLlmJobQueueMessage,
   createAiQueueMessage,
+  llmJobQueueMessageSchema,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
@@ -36,6 +36,7 @@ import {
   aiTasks,
   documentInsights,
   documents,
+  llmJobs,
   patientContextSnapshots,
 } from "~/lib/database/schema";
 import { parseInsightMetadata } from "~/lib/documents/metadata-contracts";
@@ -757,75 +758,90 @@ async function handleQueue(
     } | null = null;
     let jobLogger = context.logger.child({ messageId: msg.id });
 
-    if (runtimeV2Enabled) {
-      try {
-        const canonicalMessage = assertLlmJobQueueMessage(msg.body);
-        if (canonicalMessage.worker !== "ai") {
-          msg.ack();
-          context.logger.warn("Skipping non-AI canonical queue message", {
-            messageId: msg.id,
-            worker: canonicalMessage.worker,
-            jobId: canonicalMessage.jobId,
-          });
-          continue;
-        }
+    const canonical = llmJobQueueMessageSchema.safeParse(msg.body);
+    if (
+      canonical.success &&
+      (runtimeV2Enabled ||
+        canonical.data.jobType === ADMIN_CLINICAL_SUMMARY_TASK_TYPE)
+    ) {
+      const canonicalMessage = canonical.data;
+      if (canonicalMessage.worker !== "ai") {
+        msg.ack();
+        context.logger.warn("Skipping non-AI canonical queue message", {
+          messageId: msg.id,
+          worker: canonicalMessage.worker,
+          jobId: canonicalMessage.jobId,
+        });
+        continue;
+      }
 
-        const claimed = await claimLlmJob(
-          db,
-          {
-            jobId: canonicalMessage.jobId,
+      if (
+        !runtimeV2Enabled &&
+        !(await db.query.llmJobs.findFirst({
+          columns: { id: true },
+          where: and(
+            eq(llmJobs.id, canonicalMessage.jobId),
+            eq(llmJobs.worker, "ai"),
+            eq(llmJobs.jobType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
+          ),
+        }))
+      ) {
+        msg.ack();
+        continue;
+      }
+      const claimed = await claimLlmJob(
+        db,
+        {
+          jobId: canonicalMessage.jobId,
+          worker: "ai",
+          traceId: canonicalMessage.traceId,
+          dispatchGeneration: canonicalMessage.dispatchGeneration,
+          leaseMs: AI_RUNTIME_V2_LEASE_MS,
+          nowMs: Date.now(),
+          ownerTerminalizer: createAiOwnerTerminalizer(db),
+        },
+        {
+          metrics,
+          logger: context.logger,
+          requestId: context.requestId,
+          traceId: canonicalMessage.traceId,
+        },
+      );
+
+      if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
+        metrics.record("llm_job.stale_write_skipped", {
+          dims: {
             worker: "ai",
-            traceId: canonicalMessage.traceId,
-            dispatchGeneration: canonicalMessage.dispatchGeneration,
-            leaseMs: AI_RUNTIME_V2_LEASE_MS,
-            nowMs: Date.now(),
-            ownerTerminalizer: createAiOwnerTerminalizer(db),
+            jobType: canonicalMessage.jobType,
+            phase: canonicalMessage.phase,
+            status: "claim_conflict",
           },
+          values: { count: 1 },
+          traceId: canonicalMessage.traceId,
+          requestId: context.requestId,
+        });
+        msg.ack();
+        context.logger.info(
+          "Skipping stale canonical AI queue message (claim did not acquire row)",
           {
-            metrics,
-            logger: context.logger,
-            requestId: context.requestId,
-            traceId: canonicalMessage.traceId,
+            messageId: msg.id,
+            jobId: canonicalMessage.jobId,
           },
         );
-
-        if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
-          metrics.record("llm_job.stale_write_skipped", {
-            dims: {
-              worker: "ai",
-              jobType: canonicalMessage.jobType,
-              phase: canonicalMessage.phase,
-              status: "claim_conflict",
-            },
-            values: { count: 1 },
-            traceId: canonicalMessage.traceId,
-            requestId: context.requestId,
-          });
-          msg.ack();
-          context.logger.info(
-            "Skipping stale canonical AI queue message (claim did not acquire row)",
-            {
-              messageId: msg.id,
-              jobId: canonicalMessage.jobId,
-            },
-          );
-          continue;
-        }
-
-        payload = hydrateAiMessageFromCanonicalJob(claimed.job);
-        canonicalGuard = {
-          jobId: claimed.job.id,
-          attempt: claimed.job.attempt,
-          traceId: claimed.job.traceId,
-        };
-        jobLogger = context.logger.child({
-          taskId: payload.taskId,
-          traceId: payload.traceId,
-          llmJobId: claimed.job.id,
-        });
-      } catch {
-        // Fall through to legacy message parsing.
+        continue;
       }
+
+      payload = hydrateAiMessageFromCanonicalJob(claimed.job);
+      canonicalGuard = {
+        jobId: claimed.job.id,
+        attempt: claimed.job.attempt,
+        traceId: claimed.job.traceId,
+      };
+      jobLogger = context.logger.child({
+        taskId: payload.taskId,
+        traceId: payload.traceId,
+        llmJobId: claimed.job.id,
+      });
     }
 
     if (!payload) {
@@ -1033,32 +1049,26 @@ async function handleScheduled(
 
   try {
     const db = getWorkerDb(context.env);
-    const sweep = runtimeV2Enabled
-      ? await (async () => {
-          const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
-            worker: "ai",
-            ownerTerminalizer: createAiOwnerTerminalizer(db),
-            nowMs: event.scheduledTime,
-            maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,
-            maxProcessingStalenessMs: MAX_AI_PROCESSING_STALENESS_MS,
-            maxSweepAttempts: MAX_AI_SWEEP_ATTEMPTS,
-            metrics,
-            requestId: context.requestId,
-            traceId: context.traceId,
-          });
-          const legacySweep = await sweepStuckAiTasks(db, queue, {
-            nowMs: event.scheduledTime,
-            skipCanonicalOwned: true,
-          });
-          return {
-            requeued: canonicalSweep.requeued + legacySweep.requeued,
-            markedFailed:
-              canonicalSweep.markedFailed + legacySweep.markedFailed,
-          };
-        })()
-      : await sweepStuckAiTasks(db, queue, {
-          nowMs: event.scheduledTime,
-        });
+    const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
+      worker: "ai",
+      jobType: runtimeV2Enabled ? undefined : ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+      ownerTerminalizer: createAiOwnerTerminalizer(db),
+      nowMs: event.scheduledTime,
+      maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,
+      maxProcessingStalenessMs: MAX_AI_PROCESSING_STALENESS_MS,
+      maxSweepAttempts: MAX_AI_SWEEP_ATTEMPTS,
+      metrics,
+      requestId: context.requestId,
+      traceId: context.traceId,
+    });
+    const legacySweep = await sweepStuckAiTasks(db, queue, {
+      nowMs: event.scheduledTime,
+      skipCanonicalOwned: runtimeV2Enabled,
+    });
+    const sweep = {
+      requeued: canonicalSweep.requeued + legacySweep.requeued,
+      markedFailed: canonicalSweep.markedFailed + legacySweep.markedFailed,
+    };
 
     metrics.record("ai.stuck_task_sweep", {
       dims: { status: "succeeded" },

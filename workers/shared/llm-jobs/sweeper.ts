@@ -23,6 +23,7 @@ export const STALE_LLM_JOB_ERROR =
 
 type SweepOptions = {
   readonly worker: LlmJobWorker;
+  readonly jobType?: string;
   readonly ownerTerminalizer: LlmJobOwnerTerminalizer;
   readonly nowMs?: number;
   readonly maxQueuedStalenessMs?: number;
@@ -146,6 +147,7 @@ export async function sweepStuckLlmJobs(
     .where(
       and(
         eq(llmJobs.worker, options.worker),
+        options.jobType ? eq(llmJobs.jobType, options.jobType) : undefined,
         or(isNull(llmJobs.terminalOutcome), lte(llmJobs.availableAt, now)),
         or(
           and(
@@ -368,6 +370,7 @@ export async function recoverAndSweepLlmJobs(
 ): Promise<{ requeued: number; markedFailed: number }> {
   const recovered = await recoverPendingLlmJobDispatches(db, queue, {
     worker: options.worker,
+    jobType: options.jobType,
     nowMs: options.nowMs,
     metrics: options.metrics,
     requestId: options.requestId,

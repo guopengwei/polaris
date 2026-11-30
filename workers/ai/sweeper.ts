@@ -146,9 +146,13 @@ export async function sweepStuckAiTasks(
     );
 
   const canonicalOwnedTaskIds = new Set<string>();
-  if (options.skipCanonicalOwned && stuckTasks.length > 0) {
+  // A canonical Summary outbox can outlive the flag setting that created it.
+  const possibleCanonical = options.skipCanonicalOwned
+    ? stuckTasks
+    : stuckTasks.filter((task) => task.taskType === "admin_clinical_summary");
+  if (possibleCanonical.length > 0) {
     const rows = await queryInBatches(
-      stuckTasks.map((task) => task.id),
+      possibleCanonical.map((task) => task.id),
       (batch) =>
         db
           .select({ id: llmJobs.id })
@@ -258,7 +262,11 @@ export async function sweepStuckAiTasks(
       payload: nextPayload,
       traceId: task.traceId ?? undefined,
       queuedAt: nowMs,
-      language: await resolveTaskLanguage(db, task.patientId),
+      language:
+        task.taskType === "admin_clinical_summary" &&
+        typeof payload.language === "string"
+          ? normalizeQueueLanguage(payload.language)
+          : await resolveTaskLanguage(db, task.patientId),
     });
 
     try {

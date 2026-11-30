@@ -1,4 +1,5 @@
 import aiWorker from "@workers/ai";
+import { GeminiAdapter } from "@workers/ai/adapters/gemini";
 import { eq } from "drizzle-orm";
 import { RouterContextProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -9,6 +10,8 @@ import {
   patientProfiles,
   user,
 } from "~/lib/database/schema";
+import { buildClinicalSummaryIdempotencyKey } from "~/lib/services/clinical-summary.server";
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { loader } from "~/routes/dashboard/support.patients.$patientId/summary";
 import { createTestContext } from "./utils/test-env";
 
@@ -45,6 +48,7 @@ beforeEach(async () => {
   });
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   context.dispose();
 });
@@ -174,42 +178,122 @@ it.each(["loader", "schedule"])(
     });
   },
 );
-it.each(["false", "true"])(
-  "leaves a v1 first-send failure terminal across a browserless schedule (v2 scheduler %s)",
-  async (schedulerFlag) => {
-    Object.assign(context.env, { LLM_JOB_RUNTIME_V2_AI: "false" });
-    send.mockRejectedValueOnce(new Error("synthetic transport failure"));
-    await expect(read()).rejects.toThrow("synthetic transport failure");
-    Object.assign(context.env, { LLM_JOB_RUNTIME_V2_AI: schedulerFlag });
+
+async function deliver(body: unknown) {
+  const ack = vi.fn();
+  await aiWorker.queue(
+    {
+      queue: "ai",
+      messages: [
+        {
+          id: "fixture",
+          attempts: 1,
+          timestamp: new Date(),
+          body,
+          ack,
+          retry: vi.fn(),
+        },
+      ],
+      ackAll: vi.fn(),
+      retryAll: vi.fn(),
+    } as unknown as MessageBatch,
+    context.env,
+    {
+      waitUntil: vi.fn(),
+      passThroughOnException: vi.fn(),
+    } as unknown as ExecutionContext,
+  );
+  expect(ack).toHaveBeenCalledOnce();
+}
+it.each([
+  ["false", "false"],
+  ["false", "true"],
+  ["true", "false"],
+  ["true", "true"],
+])(
+  "recovers and completes new work without a browser (producer %s, worker %s)",
+  async (producer, worker) => {
+    Object.assign(context.env, { LLM_JOB_RUNTIME_V2_AI: producer });
+    send.mockRejectedValueOnce(new Error("transport unavailable"));
+    const { taskId, dispatchPending } = await readTask("es");
+    expect(dispatchPending).toBe(true);
+    Object.assign(context.env, { LLM_JOB_RUNTIME_V2_AI: worker });
     await tick(6 * 60_000);
-    const [owner] = await context.db.select().from(aiTasks);
-    if (!owner) throw new Error("Expected a failed owner");
-    expect(owner).toMatchObject({
-      status: "failed",
-      lastError: "queue_send_failed",
+    expect(send).toHaveBeenCalledTimes(2);
+    const body = send.mock.calls[1]?.[0];
+    expect(body).toMatchObject({
+      jobId: taskId,
+      worker: "ai",
+      jobType: "admin_clinical_summary",
     });
-    expect(await context.db.select().from(llmJobs)).toHaveLength(0);
-    expect((await read()).task).toMatchObject({
-      taskId: owner.id,
-      status: "failed",
+    const provider = vi
+      .spyOn(GeminiAdapter.prototype, "generateText")
+      .mockResolvedValue({
+        text: "Synthetic result",
+        model: "fixture",
+        cached: false,
+        provider: "google",
+        cacheKey: "fixture",
+        metadata: {},
+      });
+    await deliver(body);
+    await deliver(body);
+    expect(provider).toHaveBeenCalledTimes(1);
+    expect(await context.db.query.llmJobs.findFirst()).toMatchObject({
+      id: taskId,
+      status: "completed",
+      dispatchAttempts: 2,
     });
-    expect(send).toHaveBeenCalledTimes(1);
+    expect(await read("es")).toMatchObject({
+      text: "Synthetic result",
+      task: null,
+    });
   },
 );
-
-it("a legacy scheduler resends a stale v2 owner without acknowledging canonical dispatch", async () => {
-  send.mockRejectedValueOnce(new Error("synthetic transport failure"));
-  const { taskId } = await readTask();
-  Object.assign(context.env, { LLM_JOB_RUNTIME_V2_AI: "false" });
-  await tick(6 * 60_000);
-  expect(send).toHaveBeenCalledTimes(2);
-  expect(send.mock.calls[1]?.[0]).toMatchObject({
-    taskId,
-    taskType: "admin_clinical_summary",
-  });
-  expect(await context.db.query.llmJobs.findFirst()).toMatchObject({
-    id: taskId,
-    queueEnqueuedAt: null,
-    dispatchAttempts: 1,
-  });
-});
+it.each(["false", "true"])(
+  "recovers a retained owner-only queued task in its original request language (flag %s)",
+  async (flag) => {
+    const patientId = "patient-fixture";
+    const snapshot = await ensureLatestSnapshot(context.db, patientId);
+    if (!snapshot) throw new Error("Expected snapshot");
+    const id = "historical-task";
+    const payload = {
+      runtimeV2: false,
+      snapshotId: snapshot.id,
+      snapshotHash: snapshot.inputHash,
+      promptVersion: 2,
+      language: "es",
+    };
+    const now = new Date();
+    await context.db.insert(aiTasks).values({
+      id,
+      taskType: "admin_clinical_summary",
+      patientId,
+      priority: "interactive",
+      status: "queued",
+      idempotencyKey: buildClinicalSummaryIdempotencyKey({
+        patientId,
+        snapshotHash: snapshot.inputHash,
+        promptVersion: 2,
+        language: "es",
+      }),
+      payload: JSON.stringify(payload),
+      traceId: crypto.randomUUID(),
+      queuedAt: now,
+      updatedAt: now,
+    });
+    Object.assign(context.env, { LLM_JOB_RUNTIME_V2_AI: flag });
+    expect(await readTask("es")).toMatchObject({
+      taskId: id,
+      status: "queued",
+    });
+    expect(send).not.toHaveBeenCalled();
+    await tick(6 * 60_000);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0]).toMatchObject({
+      taskId: id,
+      language: "es",
+    });
+    expect(await context.db.select().from(llmJobs)).toHaveLength(0);
+  },
+);

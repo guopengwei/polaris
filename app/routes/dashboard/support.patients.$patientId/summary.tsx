@@ -20,7 +20,7 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
-import { useForegroundTask } from "~/lib/hooks/use-foreground-task";
+import { useSupportObservation } from "~/lib/hooks/use-support-observation";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -38,6 +38,7 @@ import {
 import {
   getActiveClinicalSummaryTask,
   requestClinicalSummary,
+  summaryObservationSignature,
 } from "~/lib/services/clinical-summary-request.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import {
@@ -52,6 +53,7 @@ type ClinicalSummaryStatus = "queued" | "processing" | "completed" | "failed";
 
 type LoaderData = {
   summary: SupportPatientSummary;
+  observation: { url: string; signature: string };
   clinicalSummary: {
     text: string | null;
     generatedAt: string | null;
@@ -133,8 +135,20 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     tab: "summary",
   });
 
+  const signature = await summaryObservationSignature({
+    patientId,
+    language,
+    snapshotHash: snapshot?.inputHash ?? null,
+    task: clinicalSummaryTask,
+    text: clinicalSummary?.text ?? null,
+    generatedAt: clinicalSummary?.generatedAt ?? null,
+  });
+  const url =
+    "/api/poll/support-summary?" +
+    new URLSearchParams({ patientId, lang: language });
   return data<LoaderData>({
     summary,
+    observation: { url, signature },
     clinicalSummary: {
       text: clinicalSummary?.text ?? null,
       generatedAt: clinicalSummary?.generatedAt ?? null,
@@ -145,22 +159,19 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 }
 
 export default function SupportPatientSummaryRoute() {
-  const { summary, clinicalSummary } = useLoaderData<typeof loader>();
+  const { summary, clinicalSummary, observation } =
+    useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
 
   const task = clinicalSummary.task;
-  useForegroundTask({
-    scope:
-      task?.status === "queued" || task?.status === "processing"
-        ? task.taskId
-        : null,
-    intervalMs: CLINICAL_SUMMARY_POLL_INTERVAL_MS,
-    // This loader can dispatch queued work even when the tab is hidden.
-    pauseWhenHidden: false,
-    run: () => {
-      void revalidator.revalidate();
-    },
-  });
+  useSupportObservation(
+    observation.url,
+    observation.signature,
+    task?.status === "queued" || task?.status === "processing"
+      ? CLINICAL_SUMMARY_POLL_INTERVAL_MS
+      : 15_000,
+    revalidator.revalidate,
+  );
 
   return <SummaryTab summary={summary} clinicalSummary={clinicalSummary} />;
 }

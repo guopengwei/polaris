@@ -28,11 +28,9 @@ import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
 } from "~/lib/constants/report-pdf";
-import {
-  queuedJobInterval,
-  useForegroundTask,
-} from "~/lib/hooks/use-foreground-task";
+import { queuedJobInterval } from "~/lib/hooks/use-foreground-task";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
+import { useSupportObservation } from "~/lib/hooks/use-support-observation";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import {
@@ -47,12 +45,9 @@ import {
 } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
-import {
-  fetchSecondOpinionJobs,
-  fetchSecondOpinionReports,
-  fetchSelectedGuidelineId,
-  type SecondOpinionJobView,
-  type SecondOpinionReportView,
+import type {
+  SecondOpinionJobView,
+  SecondOpinionReportView,
 } from "~/lib/queries/second-opinion.server";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
@@ -60,6 +55,7 @@ import { normalizeSecondOpinionPayload } from "~/lib/second-opinion/contract";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
+import { getSupportSecondOpinionView } from "~/lib/services/support-second-opinion-observation.server";
 import {
   ensureFeatureAccess,
   withAuditLog,
@@ -78,6 +74,7 @@ type LoaderData = {
   reports: SecondOpinionReportView[];
   jobs: SecondOpinionJobView[];
   selectedGuidelineId: string | null;
+  signature: string;
   canManage: boolean;
   analysisReportV2Enabled: boolean;
 };
@@ -137,25 +134,17 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     runtimeEnv = undefined;
   }
 
-  const [reports, jobs, selectedGuidelineId] = await Promise.all([
-    fetchSecondOpinionReports(patientId, {
-      language: patientAiLanguage,
-      includeCandidAssessment: true,
-    }),
-    fetchSecondOpinionJobs(patientId, {
-      language: patientAiLanguage,
-      includeCandidAssessment: true,
-    }),
-    fetchSelectedGuidelineId(patientId),
-  ]);
+  const view = await getSupportSecondOpinionView(
+    patientId,
+    patientAiLanguage,
+    context.canManage,
+  );
 
   return data<LoaderData>({
     patientId,
     patientAiLanguage,
     supportAiLanguage,
-    reports,
-    jobs,
-    selectedGuidelineId,
+    ...view,
     canManage: context.canManage,
     analysisReportV2Enabled: isAnalysisReportV2Enabled(
       runtimeEnv ?? {},
@@ -341,6 +330,7 @@ export default function SupportPatientSecondOpinionRoute() {
     patientAiLanguage,
     supportAiLanguage,
     analysisReportV2Enabled,
+    signature,
   } = useLoaderData<typeof loader>();
   const translations = useTranslations();
   const t = translations.supportWorkspace.secondOpinion;
@@ -375,6 +365,7 @@ export default function SupportPatientSecondOpinionRoute() {
             reports={reports}
             jobs={jobs}
             selectedGuidelineId={selectedGuidelineId}
+            signature={signature}
             canManage={canManage}
             analysisReportV2Enabled={analysisReportV2Enabled}
           />
@@ -393,6 +384,7 @@ function SecondOpinionContent({
   selectedGuidelineId,
   canManage,
   analysisReportV2Enabled,
+  signature,
 }: {
   patientId: string;
   patientAiLanguage: LanguageCode;
@@ -400,6 +392,7 @@ function SecondOpinionContent({
   reports: SecondOpinionReportView[];
   jobs: SecondOpinionJobView[];
   selectedGuidelineId: string | null;
+  signature: string;
   canManage: boolean;
   analysisReportV2Enabled: boolean;
 }) {
@@ -480,17 +473,14 @@ function SecondOpinionContent({
     );
   }, [jobs, targetContextHash, targetGuidelineId]);
 
-  useForegroundTask({
-    scope:
-      relevantJob && isActiveOrPendingLlmJobStatus(relevantJob.status)
-        ? relevantJob.id
-        : null,
-    intervalMs: relevantJob ? queuedJobInterval([relevantJob]) : null,
-    runOnResume: true,
-    run: () => {
-      void revalidator.revalidate();
-    },
-  });
+  useSupportObservation(
+    "/api/poll/support-second-opinion?" + new URLSearchParams({ patientId }),
+    signature,
+    relevantJob && isActiveOrPendingLlmJobStatus(relevantJob.status)
+      ? (queuedJobInterval([relevantJob]) ?? 8000)
+      : 15000,
+    revalidator.revalidate,
+  );
 
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {

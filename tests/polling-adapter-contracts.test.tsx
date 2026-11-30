@@ -48,6 +48,10 @@ vi.mock("react-router", async (load) => ({
       },
     ],
     summary: {},
+    observation: {
+      url: "/api/poll/support-summary?patientId=fixture",
+      signature: "fixture",
+    },
     clinicalSummary: { task: { taskId: "summary", status: "queued" } },
   }),
   useRevalidator: () => ({ state: "idle", revalidate }),
@@ -62,16 +66,16 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it("retains the two-second hidden-tab summary dispatch trigger", async () => {
+it("pauses summary observation while hidden without running the command loader", async () => {
   vi.useFakeTimers();
   vi.spyOn(document, "hidden", "get").mockReturnValue(true);
   revalidate.mockImplementationOnce(() => new Promise<void>(() => {}));
   const { unmount } = renderHook(() => SupportPatientSummaryRoute());
   await act(() => vi.advanceTimersByTimeAsync(6000));
-  expect(revalidate).toHaveBeenCalledTimes(3);
+  expect(revalidate).not.toHaveBeenCalled();
   unmount();
   await act(() => vi.advanceTimersByTimeAsync(2000));
-  expect(revalidate).toHaveBeenCalledTimes(3);
+  expect(revalidate).not.toHaveBeenCalled();
 });
 
 it("documents wait until online and schedule one refetch five seconds after the prior request finishes", async () => {
