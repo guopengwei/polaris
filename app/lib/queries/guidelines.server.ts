@@ -1,7 +1,3 @@
-import type {
-  GuidelineAnalysisAudience,
-  GuidelineAnalysisPayload,
-} from "@workers/guideline/types";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   type AnalysisReportCompatibility,
@@ -9,6 +5,10 @@ import {
 } from "~/lib/analysis-report/versioning";
 import { db } from "~/lib/database/db.server";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
+import type {
+  GuidelineAnalysisAudience,
+  GuidelineAnalysisPayload,
+} from "~/lib/guideline/contract";
 import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";

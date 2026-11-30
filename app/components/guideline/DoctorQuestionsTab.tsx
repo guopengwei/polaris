@@ -1,10 +1,10 @@
-import type { DoctorQuestion } from "@workers/guideline/types";
 import { ClipboardCopyIcon, MessageCircleQuestionIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Markdown } from "~/components/ui/markdown";
 import { Separator } from "~/components/ui/separator";
+import type { DoctorQuestion } from "~/lib/guideline/contract";
 import { useTranslations } from "~/lib/i18n/context";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 

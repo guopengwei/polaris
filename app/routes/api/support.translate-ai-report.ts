@@ -1,4 +1,3 @@
-import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import { LanguageGenerationError } from "@workers/shared/language-guardrail";
 import { and, eq } from "drizzle-orm";
 import type { ActionFunctionArgs } from "react-router";
@@ -8,6 +7,7 @@ import {
   guidelineAnalysisRuns,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import type { GuidelineAnalysisPayload } from "~/lib/guideline/contract";
 import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { resolveKnownLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";

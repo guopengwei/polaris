@@ -1,13 +1,13 @@
-import type {
-  GuidelineAnalysisAudience,
-  GuidelineAnalysisPayload,
-} from "@workers/guideline/types";
 import {
   formatMarkdownLabel as formatLabel,
   hasMarkdownText as hasText,
   markdownTable,
   normalizeMarkdownText as normalizeText,
 } from "@workers/shared/report-markdown";
+import type {
+  GuidelineAnalysisAudience,
+  GuidelineAnalysisPayload,
+} from "~/lib/guideline/contract";
 import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import {
   fallbackDictionary,

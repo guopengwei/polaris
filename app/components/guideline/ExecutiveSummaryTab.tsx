@@ -1,4 +1,3 @@
-import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import {
   ActivityIcon,
   AlertTriangleIcon,
@@ -12,6 +11,7 @@ import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
 import { Progress } from "~/components/ui/progress";
+import type { GuidelineAnalysisPayload } from "~/lib/guideline/contract";
 import { useTranslations } from "~/lib/i18n/context";
 
 export function ExecutiveSummaryTab({

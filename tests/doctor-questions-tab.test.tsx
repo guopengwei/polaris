@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import type { DoctorQuestion } from "@workers/guideline/types";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import type { DoctorQuestion } from "~/lib/guideline/contract";
 
 vi.mock("sonner", () => ({
   toast: {

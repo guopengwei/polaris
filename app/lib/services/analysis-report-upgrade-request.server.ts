@@ -1,6 +1,4 @@
-import type { GuidelineAnalysisAudience } from "@workers/guideline/types";
 import { and, desc, eq } from "drizzle-orm";
-
 import {
   type AnalysisReportUpgradeDependencyResult,
   AnalysisReportUpgradeError,
@@ -22,6 +20,7 @@ import {
   trialMatchingJobs,
   userGuidelineSelections,
 } from "~/lib/database/schema";
+import type { GuidelineAnalysisAudience } from "~/lib/guideline/contract";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { hasCaregiverCapability } from "~/lib/services/caregiver-access.server";

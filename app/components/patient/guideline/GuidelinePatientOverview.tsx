@@ -1,9 +1,4 @@
-import type {
-  DoctorQuestion,
-  GuidelineAnalysisPayload,
-} from "@workers/guideline/types";
 import { CheckCircle2Icon, HelpCircleIcon, ListTodoIcon } from "lucide-react";
-
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -13,6 +8,10 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
+import type {
+  DoctorQuestion,
+  GuidelineAnalysisPayload,
+} from "~/lib/guideline/contract";
 import { useTranslations } from "~/lib/i18n/context";
 
 type GuidelinePatientOverviewProps = {

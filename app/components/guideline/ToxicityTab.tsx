@@ -1,5 +1,5 @@
-import type { ToxicitySection } from "@workers/guideline/types";
 import { AlertTriangleIcon, ShieldCheckIcon } from "lucide-react";
+import type { ToxicitySection } from "~/lib/guideline/contract";
 import { useTranslations } from "~/lib/i18n/context";
 
 import {

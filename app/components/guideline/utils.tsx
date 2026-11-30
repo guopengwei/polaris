@@ -1,3 +1,7 @@
+import { AlertCircle, CheckCircle2, InfoIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { Badge } from "~/components/ui/badge";
+import { Markdown } from "~/components/ui/markdown";
 import type {
   DataGap,
   MolecularMarker,
@@ -5,11 +9,7 @@ import type {
   SideEffectProfile,
   TimelinePhase,
   TreatmentPath,
-} from "@workers/guideline/types";
-import { AlertCircle, CheckCircle2, InfoIcon } from "lucide-react";
-import type { ReactNode } from "react";
-import { Badge } from "~/components/ui/badge";
-import { Markdown } from "~/components/ui/markdown";
+} from "~/lib/guideline/contract";
 import { useTranslations } from "~/lib/i18n/context";
 
 type BadgeVariantName = "default" | "secondary" | "destructive" | "outline";

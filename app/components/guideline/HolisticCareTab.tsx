@@ -1,4 +1,3 @@
-import type { HolisticSection } from "@workers/guideline/types";
 import {
   AlertCircle,
   AppleIcon,
@@ -8,6 +7,7 @@ import {
 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
 import { Markdown } from "~/components/ui/markdown";
+import type { HolisticSection } from "~/lib/guideline/contract";
 import { useTranslations } from "~/lib/i18n/context";
 
 import { InfoCallout, SectionCard } from "./utils";

@@ -15,65 +15,30 @@ import type {
   ToxicitySection,
   TreatmentPath,
   TreatmentStrategySection,
-} from "@workers/guideline/types";
+} from "~/lib/guideline/contract";
+import { guidelineCoreSchema, storedEvidenceSchema } from "./contract";
 
 type UnknownRecord = Record<string, unknown>;
 
 function normaliseEvidenceAssessment(
   value: unknown,
 ): GuidelineEvidenceAssessment | null {
-  if (!isRecord(value) || !Array.isArray(value.findings)) return null;
-  if (!isRecord(value.scoreRationale)) return null;
-  const findings = value.findings.flatMap((entry) => {
-    if (!isRecord(entry)) return [];
-    if (
-      !requiredString(entry.statement) ||
-      !exactString(entry.priority, ["urgent", "high", "standard"]) ||
-      !exactString(entry.certainty, ["high", "moderate", "low", "unknown"]) ||
-      !stringArray(entry.evidenceRefs) ||
-      !stringArray(entry.guidelineSections) ||
-      !requiredString(entry.scoreRationale)
-    ) {
-      return [];
-    }
-    return [
-      {
-        statement: entry.statement.trim(),
-        priority: entry.priority as "urgent" | "high" | "standard",
-        certainty: entry.certainty as "high" | "moderate" | "low" | "unknown",
-        evidenceRefs: entry.evidenceRefs.map((item) => item.trim()),
-        guidelineSections: entry.guidelineSections.map((item) => item.trim()),
-        scoreRationale: entry.scoreRationale.trim(),
-        reportPaths: normaliseStringArray(entry.reportPaths),
-        sourceExcerpts: Array.isArray(entry.sourceExcerpts)
-          ? entry.sourceExcerpts.filter(
-              (item): item is { sourceRef: string; quote: string } =>
-                isRecord(item) &&
-                typeof item.sourceRef === "string" &&
-                typeof item.quote === "string",
-            )
-          : [],
-      } satisfies GuidelineEvidenceAssessment["findings"][number],
-    ];
-  });
-  if (findings.length !== value.findings.length) return null;
-  const scoreRationale = value.scoreRationale;
-  if (
-    !requiredString(scoreRationale.explanation) ||
-    !stringArray(scoreRationale.evidenceRefs) ||
-    !stringArray(scoreRationale.guidelineSections)
-  ) {
-    return null;
-  }
+  const parsed = storedEvidenceSchema.safeParse(value);
+  if (!parsed.success) return null;
   return {
-    findings,
-    scoreRationale: {
-      explanation: scoreRationale.explanation.trim(),
-      evidenceRefs: scoreRationale.evidenceRefs.map((item) => item.trim()),
-      guidelineSections: scoreRationale.guidelineSections.map((item) =>
-        item.trim(),
-      ),
-    },
+    scoreRationale: parsed.data.scoreRationale,
+    findings: parsed.data.findings.map((entry) => ({
+      ...entry,
+      reportPaths: normaliseStringArray(entry.reportPaths),
+      sourceExcerpts: Array.isArray(entry.sourceExcerpts)
+        ? entry.sourceExcerpts.filter(
+            (item): item is { sourceRef: string; quote: string } =>
+              isRecord(item) &&
+              typeof item.sourceRef === "string" &&
+              typeof item.quote === "string",
+          )
+        : [],
+    })),
   };
 }
 
@@ -520,162 +485,20 @@ export function normalizeGuidelineAnalysisPayload(
 export function validateGuidelineAnalysisPayload(
   value: unknown,
 ): GuidelineAnalysisPayload | null {
+  // Generated rows must satisfy the structural contract before any historical
+  // alias, default or score coercion can be applied.
+  if (!isRecord(value) || !guidelineCoreSchema.safeParse(value).success) {
+    return null;
+  }
   const normalized = normalizeGuidelineAnalysisPayload(value);
-  if (!normalized || !isRecord(value)) return null;
   if (
-    value.overallAssessment !== normalized.overallAssessment ||
-    (normalized.complianceScore === null
-      ? value.complianceScore !== null
-      : typeof value.complianceScore !== "number" ||
-        value.complianceScore !== normalized.complianceScore)
+    !normalized ||
+    value.complianceScore !== normalized.complianceScore ||
+    (value.evidenceAssessment !== undefined && !normalized.evidenceAssessment)
   ) {
     return null;
   }
-  if (
-    value.evidenceAssessment !== undefined &&
-    !normalized.evidenceAssessment
-  ) {
-    return null;
-  }
-
-  const diagnosis = value.diagnosis;
-  const treatment = value.treatmentStrategy;
-  const toxicity = value.toxicityManagement;
-  const holistic = value.holisticCare;
-  if (
-    !isRecord(diagnosis) ||
-    !requiredString(diagnosis.oneLineSummary) ||
-    !Array.isArray(diagnosis.molecularProfile) ||
-    !Array.isArray(diagnosis.criticalDataGaps) ||
-    !isRecord(treatment) ||
-    !Array.isArray(treatment.decisionTree) ||
-    !Array.isArray(treatment.visualTimeline) ||
-    !Array.isArray(treatment.clinicalTrialKeywords) ||
-    !isRecord(toxicity) ||
-    !Array.isArray(toxicity.sideEffectMatrix) ||
-    !Array.isArray(toxicity.prehabilitationPlan) ||
-    !isRecord(holistic) ||
-    !isRecord(holistic.nutritionalStrategy) ||
-    !isRecord(holistic.psychosocial) ||
-    !requiredString(holistic.nutritionalStrategy.dietaryApproach) ||
-    !Array.isArray(holistic.nutritionalStrategy.specificRecommendations) ||
-    !Array.isArray(holistic.nutritionalStrategy.supplementInteractions) ||
-    !requiredString(holistic.psychosocial.heritableRiskAnalysis) ||
-    !requiredString(holistic.psychosocial.familialPattern) ||
-    !requiredString(holistic.psychosocial.caregiverGuidance) ||
-    !Array.isArray(value.questionsForDoctor)
-  ) {
-    return null;
-  }
-
-  if (
-    !validTnmStaging(diagnosis.tnmStaging) ||
-    !recordArray(diagnosis.molecularProfile, (entry) =>
-      Boolean(
-        requiredString(entry.biomarker) &&
-          requiredString(entry.result) &&
-          requiredString(entry.significance) &&
-          exactString(entry.markerType, ["prognostic", "predictive", "both"]),
-      ),
-    ) ||
-    !recordArray(diagnosis.criticalDataGaps, (entry) =>
-      Boolean(
-        requiredString(entry.missingTest) &&
-          requiredString(entry.rationale) &&
-          exactString(entry.urgency, ["immediate", "high", "moderate"]),
-      ),
-    ) ||
-    !recordArray(treatment.decisionTree, (entry) =>
-      Boolean(
-        requiredString(entry.pathName) &&
-          stringArray(entry.protocol) &&
-          requiredString(entry.mechanism) &&
-          requiredString(entry.evidenceLevel) &&
-          exactString(entry.nccnCategory, ["1", "2A", "2B", "3"]) &&
-          stringArray(entry.contraindicationWarnings),
-      ),
-    ) ||
-    !recordArray(treatment.visualTimeline, (entry) =>
-      Boolean(
-        requiredString(entry.phase) &&
-          requiredString(entry.description) &&
-          requiredString(entry.estimatedDuration) &&
-          typeof entry.sequence === "number" &&
-          Number.isFinite(entry.sequence),
-      ),
-    ) ||
-    !recordArray(treatment.clinicalTrialKeywords, (entry) =>
-      Boolean(
-        requiredString(entry.mutation) &&
-          requiredString(entry.phase) &&
-          stringArray(entry.keywords),
-      ),
-    ) ||
-    !recordArray(toxicity.sideEffectMatrix, (entry) =>
-      Boolean(
-        requiredString(entry.drug) &&
-          stringArray(entry.acute) &&
-          stringArray(entry.cumulative) &&
-          stringArray(entry.longTerm),
-      ),
-    ) ||
-    !recordArray(toxicity.prehabilitationPlan, (entry) =>
-      Boolean(
-        requiredString(entry.action) &&
-          requiredString(entry.rationale) &&
-          requiredString(entry.timing),
-      ),
-    ) ||
-    !stringArray(holistic.nutritionalStrategy.specificRecommendations) ||
-    !recordArray(holistic.nutritionalStrategy.supplementInteractions, (entry) =>
-      Boolean(
-        requiredString(entry.supplement) &&
-          requiredString(entry.interaction) &&
-          exactString(entry.recommendation, [
-            "avoid",
-            "use_with_caution",
-            "acceptable",
-          ]),
-      ),
-    ) ||
-    !exactString(holistic.psychosocial.familialPattern, [
-      "likely_familial",
-      "possibly_familial",
-      "likely_sporadic",
-      "not_assessed",
-    ]) ||
-    !recordArray(value.questionsForDoctor, (entry) =>
-      Boolean(
-        requiredString(entry.question) &&
-          requiredString(entry.context) &&
-          exactString(entry.priority, ["critical", "important", "helpful"]),
-      ),
-    )
-  ) {
-    return null;
-  }
-
-  const lengthsMatch =
-    diagnosis.molecularProfile.length ===
-      normalized.diagnosis.molecularProfile.length &&
-    diagnosis.criticalDataGaps.length ===
-      normalized.diagnosis.criticalDataGaps.length &&
-    treatment.decisionTree.length ===
-      normalized.treatmentStrategy.decisionTree.length &&
-    treatment.visualTimeline.length ===
-      normalized.treatmentStrategy.visualTimeline.length &&
-    treatment.clinicalTrialKeywords.length ===
-      normalized.treatmentStrategy.clinicalTrialKeywords.length &&
-    toxicity.sideEffectMatrix.length ===
-      normalized.toxicityManagement.sideEffectMatrix.length &&
-    toxicity.prehabilitationPlan.length ===
-      normalized.toxicityManagement.prehabilitationPlan.length &&
-    holistic.nutritionalStrategy.supplementInteractions.length ===
-      normalized.holisticCare.nutritionalStrategy.supplementInteractions
-        .length &&
-    value.questionsForDoctor.length === normalized.questionsForDoctor.length;
-
-  return lengthsMatch ? normalized : null;
+  return normalized;
 }
 
 export type GuidelineValidationIssue = Readonly<{
@@ -809,60 +632,13 @@ export function getGuidelineValidationIssues(
   if (!assessed && value.complianceScore !== null) {
     return [{ path: "$.complianceScore", code: "null_score_required" }];
   }
-  const required = [
-    "diagnosis",
-    "treatmentStrategy",
-    "toxicityManagement",
-    "holisticCare",
-    "questionsForDoctor",
-    "overallAssessment",
-    "complianceScore",
-    "executiveSummary",
-  ];
+  const required = Object.keys(guidelineCoreSchema.shape);
   const missing = required
     .filter((key) => !(key in value))
     .map((key) => ({ path: `$.${key}`, code: "required" }));
   return missing.length > 0
     ? missing
     : [{ path: "$", code: "report_contract_invalid" }];
-}
-
-function requiredString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
-
-function stringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every(requiredString);
-}
-
-function recordArray(
-  value: unknown,
-  validate: (entry: UnknownRecord) => boolean,
-): boolean {
-  return (
-    Array.isArray(value) &&
-    value.every((entry) => isRecord(entry) && validate(entry))
-  );
-}
-
-function exactString(value: unknown, values: readonly string[]): boolean {
-  return typeof value === "string" && values.includes(value);
-}
-
-function validTnmStaging(value: unknown): boolean {
-  if (value === null) return true;
-  if (!isRecord(value)) return false;
-  if (!isRecord(value.tumor) || !isRecord(value.nodes)) return false;
-  if (!isRecord(value.metastasis)) return false;
-  return Boolean(
-    requiredString(value.tumor.description) &&
-      requiredString(value.tumor.visualImplication) &&
-      requiredString(value.nodes.description) &&
-      requiredString(value.nodes.prognosticImplication) &&
-      requiredString(value.metastasis.description) &&
-      requiredString(value.clinicalStage) &&
-      requiredString(value.stageExplanation),
-  );
 }
 
 export function coerceGuidelineAnalysisPayload(

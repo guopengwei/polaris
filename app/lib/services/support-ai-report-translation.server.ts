@@ -1,10 +1,10 @@
-import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { assertGeneratedLanguage } from "@workers/shared/language-guardrail";
 import { EncryptedLlmCache, hashFingerprint } from "@workers/shared/llm-cache";
 import { env } from "~/lib/env.server";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import type { GuidelineAnalysisPayload } from "~/lib/guideline/contract";
 import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import {

@@ -1,6 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
-  type GuidelineAnalysisPayload,
   type GuidelineRouteContext,
   loadAnalysisRun,
   MODEL_NAME,
@@ -39,6 +38,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import { serializePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import type { GuidelineAnalysisPayload } from "~/lib/guideline/contract";
 
 import {
   seedLineageDocumentWithInsights,

@@ -1,7 +1,7 @@
 import { normalizeQueueLanguage } from "@workers/shared/queues";
+import type { GuidelineAnalysisPayload } from "~/lib/guideline/contract";
 import type { getGuidelineValidationIssues } from "~/lib/guideline/report";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import type { GuidelineAnalysisPayload } from "./types";
 
 export function isValidEnhancedGuidelineEvidence(
   payload: GuidelineAnalysisPayload,

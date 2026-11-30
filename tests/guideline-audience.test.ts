@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { performGuidelineAnalysis } from "@workers/guideline/shared";
-import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import {
   resolveCaregiverGuideContent,
   resolveGuidelineContent,
 } from "@workers/shared/guideline-content";
 import { createGuidelineQueueMessage } from "@workers/shared/queues";
 import { describe, expect, it, vi } from "vitest";
+import type { GuidelineAnalysisPayload } from "~/lib/guideline/contract";
 
 vi.mock("~/lib/guidelines/nccn-data.server", () => ({
   resolveGuidelinePromptContext: vi.fn(() => {

@@ -1,10 +1,10 @@
-import type { TreatmentStrategySection } from "@workers/guideline/types";
 import {
   CalendarClockIcon,
   FlaskConicalIcon,
   GitBranchIcon,
 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
+import type { TreatmentStrategySection } from "~/lib/guideline/contract";
 import { useTranslations } from "~/lib/i18n/context";
 
 import {

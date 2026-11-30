@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   coerceGuidelineAnalysisPayload,
   normalizeGuidelineAnalysisPayload,
+  validateGuidelineAnalysisPayload,
 } from "~/lib/guideline/report";
 
 describe("normalizeGuidelineAnalysisPayload", () => {
@@ -88,6 +89,7 @@ describe("normalizeGuidelineAnalysisPayload", () => {
       executiveSummary: "Executive summary",
     };
 
+    expect(validateGuidelineAnalysisPayload(raw)).toBeNull();
     const normalized = normalizeGuidelineAnalysisPayload(raw);
     expect(normalized).not.toBeNull();
 
@@ -147,6 +149,7 @@ describe("normalizeGuidelineAnalysisPayload", () => {
       executiveSummary: "The supplied evidence is insufficient to assess care.",
     };
 
+    expect(validateGuidelineAnalysisPayload(payload)).toEqual(payload);
     expect(normalizeGuidelineAnalysisPayload(payload)).toEqual(payload);
     for (const familialPattern of [
       "unknown",
@@ -165,6 +168,7 @@ describe("normalizeGuidelineAnalysisPayload", () => {
           },
         },
       };
+      expect(validateGuidelineAnalysisPayload(legacy)).toBeNull();
       expect(
         normalizeGuidelineAnalysisPayload(legacy)?.holisticCare.psychosocial
           .familialPattern,

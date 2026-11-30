@@ -1,8 +1,8 @@
-import type { GuidelineAnalysisAudience } from "@workers/guideline/types";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import type { GuidelineAnalysisAudience } from "~/lib/guideline/contract";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import {

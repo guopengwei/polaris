@@ -26,6 +26,7 @@ import {
   resolveAnalysisReportCompatibility,
 } from "~/lib/analysis-report/versioning";
 import { guidelineJobs } from "~/lib/database/schema";
+import type { GuidelineAnalysisAudience } from "~/lib/guideline/contract";
 import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { resolveCanonicalNccnGuidelineId } from "~/lib/guidelines/nccn-data.server";
 import { resolveGuidelineSchedulingOutcome } from "~/lib/services/run-all-outcome";
@@ -39,7 +40,6 @@ import {
 } from "./recommendation-contract";
 import { GUIDELINE_MAX_JOB_LATENCY_MS } from "./retry";
 import {
-  type GuidelineAnalysisAudience,
   type GuidelineAnalysisRow,
   type GuidelineRouteContext,
   loadAnalysisRun,

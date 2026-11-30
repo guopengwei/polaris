@@ -1,4 +1,3 @@
-import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import {
   AlertTriangleIcon,
   BookOpenCheckIcon,
@@ -37,6 +36,7 @@ import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
 } from "~/lib/constants/report-pdf";
+import type { GuidelineAnalysisPayload } from "~/lib/guideline/contract";
 import type {
   NccnGuidelineSummary,
   NccnGuidelineView,

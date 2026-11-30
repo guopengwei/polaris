@@ -1,4 +1,3 @@
-import type { GuidelineAnalysisAudience } from "@workers/guideline/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import {
   isLlmJobRuntimeV2GuidelineEnabled,
@@ -17,6 +16,7 @@ import {
   trialMatchingJobs,
   trialSearchPdfs,
 } from "~/lib/database/schema";
+import type { GuidelineAnalysisAudience } from "~/lib/guideline/contract";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {

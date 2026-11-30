@@ -13,13 +13,13 @@ import {
   guidelineJobs,
   integrationDeadLetters,
 } from "~/lib/database/schema";
+import type { GuidelineAnalysisAudience } from "~/lib/guideline/contract";
 import {
   completePersistedAnalysisReportUpgradeByJob,
   releaseFailedAnalysisReportUpgradeJob,
 } from "~/lib/services/analysis-report-upgrade.server";
 import { computeGuidelineRetryPlan } from "./retry";
 import {
-  type GuidelineAnalysisAudience,
   type GuidelineAnalysisRow,
   type GuidelineRouteContext,
   MODEL_NAME,
