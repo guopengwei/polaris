@@ -275,3 +275,6 @@ running marks the old projection stale and requests a successor. The scheduled
 drift scan reads the authoritative snapshot head and recovers a missed request,
 including first-generation work without a published artifact. A stale completion
 cannot claim a newer item's projection.
+
+The [compatibility register](compatibility-register.md) tracks Run All projections,
+canonical and family queue envelopes, recovery paths and historical readers.
