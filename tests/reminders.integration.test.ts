@@ -356,7 +356,15 @@ describe("notification worker integration", () => {
     expect(deliveries).toHaveLength(1);
   });
 
-  it("re-enqueues pending reminder deliveries after a prior scheduling failure", async () => {
+  it("re-enqueues pending reminder deliveries after a prior scheduling failure", async ({
+    onTestFinished,
+  }) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // Recover the 08:00 UTC delivery while the next daily run is still in the future.
+    vi.setSystemTime(new Date("2026-11-30T08:05:00Z"));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const { db } = context;
     const worker = notificationWorkerModule.default;
     const scheduleId = "rem_sched_recovery";
