@@ -1,5 +1,6 @@
 import type { Row, Table } from "@tanstack/react-table";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -122,6 +123,18 @@ describe("authenticated mobile content primitives", () => {
     expect(
       screen.getByText("Documents").closest('[role="listitem"]')?.className,
     ).toContain("border-border");
+  });
+
+  it("activates clickable mobile records using Enter and Space", async () => {
+    const activate = vi.fn();
+    const user = userEvent.setup();
+    render(<MobileRecord onClick={activate}>Open record</MobileRecord>);
+    await user.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Open record" }),
+    );
+    await user.keyboard("{Enter} ");
+    expect(activate).toHaveBeenCalledTimes(2);
   });
 
   it("renders mobile records and fields as divided content rows", () => {

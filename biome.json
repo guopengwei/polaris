@@ -78,6 +78,8 @@
       "!**/.react-router/**/*",
       "!**/worker-configuration.d.ts",
       "!**/components/ui/**/*",
+      "app/components/ui/table.tsx",
+      "app/components/ui/data-table.tsx",
       "!graft/.cache/**/*",
       "!old_system/**/*",
       "!architecture-governance-2026-11-29/**/*",

@@ -22,17 +22,17 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import {
-  DataTable,
-  DataTableBody,
-  DataTableCell,
-  DataTableHead,
-  DataTableHeader,
-  DataTableRow,
-} from "~/components/ui/data-table";
-import {
   StatusBadge,
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { db } from "~/lib/database/db.server";
 import { patientConsents } from "~/lib/database/schema";
@@ -237,7 +237,8 @@ export default function SupportMarketplaceRoute() {
   const [copiedReferenceId, setCopiedReferenceId] = useState<string | null>(
     null,
   );
-  const tableHeadClassName = "normal-case tracking-normal text-sm";
+  const tableHeadClassName =
+    "h-auto whitespace-normal px-4 py-3 text-start text-muted-foreground text-sm normal-case tracking-normal";
 
   const consentByCampaign = useMemo(() => {
     return new Map<string, CampaignConsent>(
@@ -366,39 +367,42 @@ export default function SupportMarketplaceRoute() {
           {snapshot.matches.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t.matches.empty}</p>
           ) : (
-            <DataTable>
-              <DataTableHeader>
-                <DataTableRow>
-                  <DataTableHead className={tableHeadClassName}>
+            <Table
+              containerClassName="rounded-md border"
+              className="border-collapse [&_td]:whitespace-normal [&_td]:px-4 [&_td]:py-3 [&_tr:hover]:bg-transparent"
+            >
+              <TableHeader className="bg-muted/50">
+                <TableRow>
+                  <TableHead className={tableHeadClassName}>
                     {t.matches.headers.campaign}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.matches.headers.reason}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.matches.headers.matched}
-                  </DataTableHead>
-                </DataTableRow>
-              </DataTableHeader>
-              <DataTableBody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {snapshot.matches.map((match) => (
-                  <DataTableRow key={match.id}>
-                    <DataTableCell className="font-medium text-foreground">
+                  <TableRow key={match.id}>
+                    <TableCell className="font-medium text-foreground">
                       {resolveSupportCampaignName(
                         match.campaignId,
                         campaignMap,
                       )}
-                    </DataTableCell>
-                    <DataTableCell className="text-xs">
+                    </TableCell>
+                    <TableCell className="text-xs">
                       {match.matchReason ?? t.matches.reasonFallback}
-                    </DataTableCell>
-                    <DataTableCell className="text-xs">
+                    </TableCell>
+                    <TableCell className="text-xs">
                       {new Date(match.matchedAt).toLocaleDateString()}
-                    </DataTableCell>
-                  </DataTableRow>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </DataTableBody>
-            </DataTable>
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>
@@ -412,61 +416,64 @@ export default function SupportMarketplaceRoute() {
           {snapshot.campaigns.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t.campaigns.empty}</p>
           ) : (
-            <DataTable>
-              <DataTableHeader>
-                <DataTableRow>
-                  <DataTableHead className={tableHeadClassName}>
+            <Table
+              containerClassName="rounded-md border"
+              className="border-collapse [&_td]:whitespace-normal [&_td]:px-4 [&_td]:py-3 [&_tr:hover]:bg-transparent"
+            >
+              <TableHeader className="bg-muted/50">
+                <TableRow>
+                  <TableHead className={tableHeadClassName}>
                     {t.campaigns.headers.campaign}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.campaigns.headers.organization}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.campaigns.headers.consent}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.campaigns.headers.reward}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.campaigns.headers.updated}
-                  </DataTableHead>
-                  <DataTableHead className={`${tableHeadClassName} text-right`}>
+                  </TableHead>
+                  <TableHead className={`${tableHeadClassName} text-right`}>
                     {t.campaigns.headers.actions}
-                  </DataTableHead>
-                </DataTableRow>
-              </DataTableHeader>
-              <DataTableBody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {snapshot.campaigns.map((campaign) => {
                   const consent = consentByCampaign.get(campaign.id);
                   const isPending =
                     exportPendingId === campaign.id &&
                     exportFetcher.state !== "idle";
                   return (
-                    <DataTableRow key={campaign.id}>
-                      <DataTableCell className="font-medium text-foreground">
+                    <TableRow key={campaign.id}>
+                      <TableCell className="font-medium text-foreground">
                         {campaign.title}
                         <p className="text-muted-foreground text-xs">
                           {campaign.description ?? t.campaigns.invitePending}
                         </p>
-                      </DataTableCell>
-                      <DataTableCell>
+                      </TableCell>
+                      <TableCell>
                         {campaign.organizationName ?? t.campaigns.independent}
-                      </DataTableCell>
-                      <DataTableCell>
+                      </TableCell>
+                      <TableCell>
                         <ConsentBadge
                           consent={consent ?? null}
                           labels={t.consentStatus}
                         />
-                      </DataTableCell>
-                      <DataTableCell>
+                      </TableCell>
+                      <TableCell>
                         {campaign.rewardValue
                           ? `$${(campaign.rewardValue / 100).toFixed(2)}`
                           : t.common.na}
-                      </DataTableCell>
-                      <DataTableCell>
+                      </TableCell>
+                      <TableCell>
                         {formatRelativeTime(campaign.createdAt)}
-                      </DataTableCell>
-                      <DataTableCell className="text-right">
+                      </TableCell>
+                      <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
                           {consent ? (
                             <Button asChild variant="outline" size="sm">
@@ -484,12 +491,12 @@ export default function SupportMarketplaceRoute() {
                             {isPending ? t.actions.exporting : t.actions.export}
                           </Button>
                         </div>
-                      </DataTableCell>
-                    </DataTableRow>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </DataTableBody>
-            </DataTable>
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>
@@ -503,51 +510,52 @@ export default function SupportMarketplaceRoute() {
           {snapshot.exports.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t.exports.empty}</p>
           ) : (
-            <DataTable>
-              <DataTableHeader>
-                <DataTableRow>
-                  <DataTableHead className={tableHeadClassName}>
+            <Table
+              containerClassName="rounded-md border"
+              className="border-collapse [&_td]:whitespace-normal [&_td]:px-4 [&_td]:py-3 [&_tr:hover]:bg-transparent"
+            >
+              <TableHeader className="bg-muted/50">
+                <TableRow>
+                  <TableHead className={tableHeadClassName}>
                     {t.exports.headers.campaign}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.exports.headers.exported}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.exports.headers.sections}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.exports.headers.records}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.exports.headers.payment}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.exports.headers.reference}
-                  </DataTableHead>
-                  <DataTableHead className={tableHeadClassName}>
+                  </TableHead>
+                  <TableHead className={tableHeadClassName}>
                     {t.exports.headers.download}
-                  </DataTableHead>
-                </DataTableRow>
-              </DataTableHeader>
-              <DataTableBody>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {snapshot.exports.map((entry) => {
                   const campaign = snapshot.campaigns.find(
                     (c) => c.id === entry.campaignId,
                   );
                   const downloadState = getDownloadState(entry);
                   return (
-                    <DataTableRow key={entry.id}>
-                      <DataTableCell className="font-medium text-foreground">
+                    <TableRow key={entry.id}>
+                      <TableCell className="font-medium text-foreground">
                         {campaign?.title ?? entry.campaignId}
-                      </DataTableCell>
-                      <DataTableCell>
+                      </TableCell>
+                      <TableCell>
                         {new Date(entry.exportDate).toLocaleString()}
-                      </DataTableCell>
-                      <DataTableCell>
-                        {entry.dataTypes.join(", ")}
-                      </DataTableCell>
-                      <DataTableCell>{entry.recordCount}</DataTableCell>
-                      <DataTableCell>
+                      </TableCell>
+                      <TableCell>{entry.dataTypes.join(", ")}</TableCell>
+                      <TableCell>{entry.recordCount}</TableCell>
+                      <TableCell>
                         <StatusBadge
                           status={resolveStatusBadge(entry.paymentStatus)}
                         >
@@ -555,8 +563,8 @@ export default function SupportMarketplaceRoute() {
                             entry.paymentStatus as keyof typeof t.exports.paymentStatus
                           ] ?? entry.paymentStatus}
                         </StatusBadge>
-                      </DataTableCell>
-                      <DataTableCell>
+                      </TableCell>
+                      <TableCell>
                         {entry.paymentReference ? (
                           <div className="flex items-center gap-2">
                             <span>{entry.paymentReference}</span>
@@ -589,8 +597,8 @@ export default function SupportMarketplaceRoute() {
                             {t.common.notAvailable}
                           </span>
                         )}
-                      </DataTableCell>
-                      <DataTableCell>
+                      </TableCell>
+                      <TableCell>
                         {downloadState.canDownload ? (
                           <div className="flex flex-col gap-1">
                             <Button
@@ -627,12 +635,12 @@ export default function SupportMarketplaceRoute() {
                               : t.common.notAvailable}
                           </div>
                         )}
-                      </DataTableCell>
-                    </DataTableRow>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </DataTableBody>
-            </DataTable>
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>

@@ -73,19 +73,18 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
-import {
-  DataTable,
-  DataTableBody,
-  DataTableCell,
-  DataTableHead,
-  DataTableHeader,
-  DataTableRow,
-  MobileRecord,
-  MobileRecordField,
-} from "~/components/ui/data-table";
+import { MobileRecord, MobileRecordField } from "~/components/ui/data-table";
 import { Label } from "~/components/ui/label";
 import type { StatusBadgeProps } from "~/components/ui/status-badge";
 import { StatusBadge } from "~/components/ui/status-badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import { Textarea } from "~/components/ui/textarea";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -504,7 +503,8 @@ export default function RndContributionRoute({
     null,
   );
   const [copiedReceiptHash, setCopiedReceiptHash] = useState(false);
-  const patientTableHeadClassName = "normal-case tracking-normal text-sm";
+  const patientTableHeadClassName =
+    "h-auto whitespace-normal px-4 py-3 text-start text-muted-foreground text-sm normal-case tracking-normal";
   const campaignMap = useMemo(
     () => new Map(campaigns.map((campaign) => [campaign.id, campaign])),
     [campaigns],
@@ -1163,41 +1163,44 @@ export default function RndContributionRoute({
                       </MobileRecord>
                     ))}
                   </div>
-                  <DataTable className="hidden md:block">
-                    <DataTableHeader>
-                      <DataTableRow>
-                        <DataTableHead className={patientTableHeadClassName}>
+                  <Table
+                    containerClassName="hidden rounded-md border md:block"
+                    className="border-collapse [&_td]:whitespace-normal [&_td]:px-4 [&_td]:py-3 [&_tr:hover]:bg-transparent"
+                  >
+                    <TableHeader className="bg-muted/50">
+                      <TableRow>
+                        <TableHead className={patientTableHeadClassName}>
                           {t.cohortMatches.table.campaign}
-                        </DataTableHead>
-                        <DataTableHead className={patientTableHeadClassName}>
+                        </TableHead>
+                        <TableHead className={patientTableHeadClassName}>
                           {t.cohortMatches.table.reason}
-                        </DataTableHead>
-                        <DataTableHead className={patientTableHeadClassName}>
+                        </TableHead>
+                        <TableHead className={patientTableHeadClassName}>
                           {t.cohortMatches.table.matchedAt}
-                        </DataTableHead>
-                      </DataTableRow>
-                    </DataTableHeader>
-                    <DataTableBody>
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {matches.map((match) => (
-                        <DataTableRow key={match.id}>
-                          <DataTableCell className="font-medium text-foreground">
+                        <TableRow key={match.id}>
+                          <TableCell className="font-medium text-foreground">
                             {resolveCampaignName(
                               match.campaignId,
                               campaignMap,
                               t.cohortMatches.unknownCampaign,
                             )}
-                          </DataTableCell>
-                          <DataTableCell className="text-xs">
+                          </TableCell>
+                          <TableCell className="text-xs">
                             {match.matchReason ??
                               t.cohortMatches.reasonFallback}
-                          </DataTableCell>
-                          <DataTableCell className="text-xs">
+                          </TableCell>
+                          <TableCell className="text-xs">
                             {new Date(match.matchedAt).toLocaleDateString()}
-                          </DataTableCell>
-                        </DataTableRow>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </DataTableBody>
-                  </DataTable>
+                    </TableBody>
+                  </Table>
                 </>
               )}
             </CardContent>
@@ -1360,56 +1363,51 @@ export default function RndContributionRoute({
                           ))}
                         </div>
                         {/* Desktop: Table layout */}
-                        <DataTable className="hidden md:block">
+                        <Table
+                          containerClassName="hidden rounded-md border md:block"
+                          className="border-collapse [&_td]:whitespace-normal [&_td]:px-4 [&_td]:py-3 [&_tr:hover]:bg-transparent"
+                        >
                           <caption className="sr-only">
                             {t.consent.rewardLedger.title}
                           </caption>
-                          <DataTableHeader>
-                            <DataTableRow>
-                              <DataTableHead
-                                className={patientTableHeadClassName}
-                              >
+                          <TableHeader className="bg-muted/50">
+                            <TableRow>
+                              <TableHead className={patientTableHeadClassName}>
                                 {t.consent.rewardLedger.table.amount}
-                              </DataTableHead>
-                              <DataTableHead
-                                className={patientTableHeadClassName}
-                              >
+                              </TableHead>
+                              <TableHead className={patientTableHeadClassName}>
                                 {t.consent.rewardLedger.table.type}
-                              </DataTableHead>
-                              <DataTableHead
-                                className={patientTableHeadClassName}
-                              >
+                              </TableHead>
+                              <TableHead className={patientTableHeadClassName}>
                                 {t.consent.rewardLedger.table.status}
-                              </DataTableHead>
-                              <DataTableHead
-                                className={patientTableHeadClassName}
-                              >
+                              </TableHead>
+                              <TableHead className={patientTableHeadClassName}>
                                 {t.consent.rewardLedger.table.notes}
-                              </DataTableHead>
-                            </DataTableRow>
-                          </DataTableHeader>
-                          <DataTableBody>
+                              </TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
                             {selectedRewards.map((entry) => (
-                              <DataTableRow key={entry.id}>
-                                <DataTableCell className="font-medium text-foreground">
+                              <TableRow key={entry.id}>
+                                <TableCell className="font-medium text-foreground">
                                   ${(entry.amountCents / 100).toFixed(2)}{" "}
                                   {entry.currency}
-                                </DataTableCell>
-                                <DataTableCell className="capitalize">
+                                </TableCell>
+                                <TableCell className="capitalize">
                                   {entry.entryType}
-                                </DataTableCell>
-                                <DataTableCell>
+                                </TableCell>
+                                <TableCell>
                                   <StatusBadge
                                     status={resolveStatusBadge(entry.status)}
                                   />
-                                </DataTableCell>
-                                <DataTableCell className="text-xs">
+                                </TableCell>
+                                <TableCell className="text-xs">
                                   {entry.notes ?? "—"}
-                                </DataTableCell>
-                              </DataTableRow>
+                                </TableCell>
+                              </TableRow>
                             ))}
-                          </DataTableBody>
-                        </DataTable>
+                          </TableBody>
+                        </Table>
                       </>
                     )}
                   </div>
@@ -1480,71 +1478,60 @@ export default function RndContributionRoute({
                           ))}
                         </div>
                         {/* Desktop: Table layout */}
-                        <DataTable className="hidden md:block">
+                        <Table
+                          containerClassName="hidden rounded-md border md:block"
+                          className="border-collapse [&_td]:whitespace-normal [&_td]:px-4 [&_td]:py-3 [&_tr:hover]:bg-transparent"
+                        >
                           <caption className="sr-only">
                             {exportCopy.caption}
                           </caption>
-                          <DataTableHeader>
-                            <DataTableRow>
-                              <DataTableHead
-                                className={patientTableHeadClassName}
-                              >
+                          <TableHeader className="bg-muted/50">
+                            <TableRow>
+                              <TableHead className={patientTableHeadClassName}>
                                 {t.consent.exports.table.exported}
-                              </DataTableHead>
-                              <DataTableHead
-                                className={patientTableHeadClassName}
-                              >
+                              </TableHead>
+                              <TableHead className={patientTableHeadClassName}>
                                 {t.consent.exports.table.dataTypes}
-                              </DataTableHead>
-                              <DataTableHead
-                                className={patientTableHeadClassName}
-                              >
+                              </TableHead>
+                              <TableHead className={patientTableHeadClassName}>
                                 {t.consent.exports.table.records}
-                              </DataTableHead>
-                              <DataTableHead
-                                className={patientTableHeadClassName}
-                              >
+                              </TableHead>
+                              <TableHead className={patientTableHeadClassName}>
                                 {t.consent.exports.table.paymentStatus}
-                              </DataTableHead>
-                              <DataTableHead
-                                className={patientTableHeadClassName}
-                              >
+                              </TableHead>
+                              <TableHead className={patientTableHeadClassName}>
                                 {exportCopy.table.reference}
-                              </DataTableHead>
-                              <DataTableHead
-                                className={patientTableHeadClassName}
-                              >
+                              </TableHead>
+                              <TableHead className={patientTableHeadClassName}>
                                 {exportCopy.table.download}
-                              </DataTableHead>
-                            </DataTableRow>
-                          </DataTableHeader>
-                          <DataTableBody>
+                              </TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
                             {selectedExports.map((entry) => (
-                              <DataTableRow key={entry.id}>
-                                <DataTableCell>
+                              <TableRow key={entry.id}>
+                                <TableCell>
                                   {new Date(
                                     entry.exportDate,
                                   ).toLocaleDateString()}
-                                </DataTableCell>
-                                <DataTableCell>
+                                </TableCell>
+                                <TableCell>
                                   {entry.dataTypes.join(", ")}
-                                </DataTableCell>
-                                <DataTableCell>
-                                  {entry.recordCount}
-                                </DataTableCell>
-                                <DataTableCell className="capitalize">
+                                </TableCell>
+                                <TableCell>{entry.recordCount}</TableCell>
+                                <TableCell className="capitalize">
                                   {entry.paymentStatus}
-                                </DataTableCell>
-                                <DataTableCell>
+                                </TableCell>
+                                <TableCell>
                                   {entry.paymentReference ?? "—"}
-                                </DataTableCell>
-                                <DataTableCell>
+                                </TableCell>
+                                <TableCell>
                                   {renderDownloadAction(entry)}
-                                </DataTableCell>
-                              </DataTableRow>
+                                </TableCell>
+                              </TableRow>
                             ))}
-                          </DataTableBody>
-                        </DataTable>
+                          </TableBody>
+                        </Table>
                       </>
                     )}
                   </div>
@@ -1684,51 +1671,54 @@ export default function RndContributionRoute({
                   ))}
                 </div>
                 {/* Desktop: Table layout */}
-                <DataTable className="hidden md:block">
+                <Table
+                  containerClassName="hidden rounded-md border md:block"
+                  className="border-collapse [&_td]:whitespace-normal [&_td]:px-4 [&_td]:py-3 [&_tr:hover]:bg-transparent"
+                >
                   <caption className="sr-only">
                     {t.consent.batches.caption}
                   </caption>
-                  <DataTableHeader>
-                    <DataTableRow>
-                      <DataTableHead className={patientTableHeadClassName}>
+                  <TableHeader className="bg-muted/50">
+                    <TableRow>
+                      <TableHead className={patientTableHeadClassName}>
                         {t.consent.batches.table.batch}
-                      </DataTableHead>
-                      <DataTableHead className={patientTableHeadClassName}>
+                      </TableHead>
+                      <TableHead className={patientTableHeadClassName}>
                         {t.consent.batches.table.processor}
-                      </DataTableHead>
-                      <DataTableHead className={patientTableHeadClassName}>
+                      </TableHead>
+                      <TableHead className={patientTableHeadClassName}>
                         {t.consent.batches.table.items}
-                      </DataTableHead>
-                      <DataTableHead className={patientTableHeadClassName}>
+                      </TableHead>
+                      <TableHead className={patientTableHeadClassName}>
                         {t.consent.batches.table.submitted}
-                      </DataTableHead>
-                      <DataTableHead className={patientTableHeadClassName}>
+                      </TableHead>
+                      <TableHead className={patientTableHeadClassName}>
                         {t.consent.batches.table.status}
-                      </DataTableHead>
-                    </DataTableRow>
-                  </DataTableHeader>
-                  <DataTableBody>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {paymentBatches.map((batch) => (
-                      <DataTableRow key={batch.id}>
-                        <DataTableCell className="font-medium text-foreground">
+                      <TableRow key={batch.id}>
+                        <TableCell className="font-medium text-foreground">
                           {batch.id}
-                        </DataTableCell>
-                        <DataTableCell>{batch.processor}</DataTableCell>
-                        <DataTableCell>{batch.itemCount}</DataTableCell>
-                        <DataTableCell>
+                        </TableCell>
+                        <TableCell>{batch.processor}</TableCell>
+                        <TableCell>{batch.itemCount}</TableCell>
+                        <TableCell>
                           {batch.submittedAt
                             ? new Date(batch.submittedAt).toLocaleDateString()
                             : "—"}
-                        </DataTableCell>
-                        <DataTableCell>
+                        </TableCell>
+                        <TableCell>
                           <StatusBadge
                             status={resolveStatusBadge(batch.status)}
                           />
-                        </DataTableCell>
-                      </DataTableRow>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </DataTableBody>
-                </DataTable>
+                  </TableBody>
+                </Table>
               </>
             )}
           </CardContent>
