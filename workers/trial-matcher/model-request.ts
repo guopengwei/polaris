@@ -79,7 +79,7 @@ export async function generateTrialModelContent(
           },
         },
       },
-      requestStarted + requestTimeoutMs,
+      { timeoutMs: requestTimeoutMs },
     );
     logger.info("trial_provider_timing", {
       durationMs: Date.now() - requestStarted,

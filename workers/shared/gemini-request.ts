@@ -4,9 +4,12 @@ import type { GenerateContentParameters, GoogleGenAI } from "@google/genai";
 export async function generateGeminiContent(
   models: Pick<GoogleGenAI["models"], "generateContent">,
   request: GenerateContentParameters,
-  deadlineAt: number,
+  budget: number | { timeoutMs: number },
 ) {
-  const remaining = Math.ceil(deadlineAt - Date.now());
+  const now = Date.now();
+  const deadlineAt =
+    typeof budget === "number" ? budget : now + budget.timeoutMs;
+  const remaining = Math.ceil(deadlineAt - now);
   const timeout = new DOMException("Gemini request timed out", "TimeoutError");
   if (!Number.isFinite(remaining) || remaining <= 0) throw timeout;
   const controller = new AbortController();
