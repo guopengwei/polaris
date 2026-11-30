@@ -108,7 +108,7 @@ configuration. When sources disagree, use this order and correct the docs:
 | Worker names, bindings, queues, schedules, and environment overrides | `wrangler*.jsonc` |
 | Deployment order | `scripts/deploy-all-workers.mjs` |
 | Variables and secret inventory | `config/env.manifest.json` |
-| Secret-to-Worker mapping | `scripts/env/push-secrets.mjs` |
+| Secret-to-Worker mapping | `secrets[].targets` in `config/env.manifest.json` |
 | Runtime behavior | implementation under `app/` and `workers/` |
 | PDF font assets | `config/pdf-fonts.json`, `scripts/pdf/prepare-fonts.mjs`, then the environment's R2 objects |
 | Domain terms | `CONTEXT.md` |
