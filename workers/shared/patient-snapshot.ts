@@ -6,6 +6,10 @@ import type * as schema from "~/lib/database/schema";
 import { patientContextSnapshots } from "~/lib/database/schema";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 
+import { loadSnapshotByHashFromDb } from "~/lib/services/patient-snapshot-storage.server";
+
+export { loadSnapshotByHashFromDb };
+
 export type SnapshotRecord = typeof patientContextSnapshots.$inferSelect;
 type WorkerDb = DrizzleD1Database<typeof schema>;
 
@@ -38,25 +42,6 @@ export async function loadSnapshotByIdFromDb(
       and(
         eq(patientContextSnapshots.id, snapshotId),
         eq(patientContextSnapshots.patientId, patientId),
-      ),
-    )
-    .limit(1);
-
-  return records[0] ?? null;
-}
-
-export async function loadSnapshotByHashFromDb(
-  db: WorkerDb,
-  patientId: string,
-  contextHash: string,
-): Promise<SnapshotRecord | null> {
-  const records = await db
-    .select()
-    .from(patientContextSnapshots)
-    .where(
-      and(
-        eq(patientContextSnapshots.patientId, patientId),
-        eq(patientContextSnapshots.inputHash, contextHash),
       ),
     )
     .limit(1);

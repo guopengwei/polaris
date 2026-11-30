@@ -44,13 +44,10 @@ import {
   smartTruncateSummary,
 } from "./patient-context-formatters";
 import {
-  findPatientContextSnapshotId,
-  snapshotUpdateResult,
-} from "./patient-context-snapshot-result";
-import {
+  loadSnapshotByHashFromDb,
   publishSnapshotHead,
   readSnapshotPublication,
-} from "./patient-snapshot-read.server";
+} from "./patient-snapshot-storage.server";
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
 
@@ -194,231 +191,141 @@ export async function updatePatientContextSnapshot(
   patientId: string,
   options?: PatientContextOptions,
 ): Promise<{ hash: string; updated: boolean; snapshotId: string | null }> {
-  const logger = options?.logger;
-  const publication = await readSnapshotPublication(db, patientId);
-  if (!publication) return snapshotUpdateResult("", false, null);
-
-  const context = await buildPatientContext(db, patientId, options);
-  if (!context) {
-    logger?.info?.(
-      "Skipping context snapshot update; no patient data available",
-      { patientId },
-    );
-    await publishSnapshotHead(db, publication, null);
-    return snapshotUpdateResult("", false, null);
-  }
-
-  // Check if snapshot already exists with same hash
-  const existing = await db
-    .select({
-      id: patientContextSnapshots.id,
-      metadata: patientContextSnapshots.metadata,
-    })
-    .from(patientContextSnapshots)
-    .where(
-      and(
-        eq(patientContextSnapshots.patientId, patientId),
-        eq(patientContextSnapshots.inputHash, context.hash),
-      ),
-    )
-    .limit(1);
-
-  if (existing.length > 0) {
-    const existingSnapshot = existing[0];
-    if (!existingSnapshot) {
-      return snapshotUpdateResult(context.hash, false, null);
-    }
-    logger?.info?.("Patient context snapshot already up to date", {
-      patientId,
-      hash: context.hash,
-    });
-    if (!(await publishSnapshotHead(db, publication, existingSnapshot.id)))
-      return updatePatientContextSnapshot(db, patientId, options);
-    return snapshotUpdateResult(
-      context.hash,
-      publication.snapshotId !== existingSnapshot.id,
-      existingSnapshot.id,
-    );
-  }
-
-  const now = new Date();
-  await upsertContextSnapshot(db, patientId, context, now);
-
-  logger?.info?.("Patient context snapshot updated", {
-    patientId,
-    hash: context.hash,
-    documentCount: context.documentIds.length,
-  });
-
-  const snapshotId = await findPatientContextSnapshotId(
+  const { hash, changed, snapshot } = await refreshPatientSnapshot(
     db,
     patientId,
-    context.hash,
+    "update",
+    options,
   );
-  if (snapshotId && !(await publishSnapshotHead(db, publication, snapshotId)))
-    return updatePatientContextSnapshot(db, patientId, options);
-  return snapshotUpdateResult(
-    context.hash,
-    publication.snapshotId !== snapshotId,
-    snapshotId,
-  );
+  return { hash, updated: changed, snapshotId: snapshot?.id ?? null };
 }
+
+type SnapshotRow = typeof patientContextSnapshots.$inferSelect;
 
 export async function ensureLatestSnapshot(
   db: PolarisDb,
   patientId: string,
   options?: PatientContextOptions,
-): Promise<typeof patientContextSnapshots.$inferSelect | null> {
-  const logger = options?.logger;
-  const publication = await readSnapshotPublication(db, patientId);
-  if (!publication) return null;
+): Promise<SnapshotRow | null> {
+  const { snapshot, localizedSummary } = await refreshPatientSnapshot(
+    db,
+    patientId,
+    "ensure",
+    options,
+  );
+  return snapshot && localizedSummary !== undefined
+    ? { ...snapshot, summary: localizedSummary }
+    : snapshot;
+}
 
-  // Build current context (includes all data types)
-  const context = await buildPatientContext(db, patientId, options);
-  if (!context) {
-    logger?.info?.("No patient data available for snapshot", { patientId });
-    await publishSnapshotHead(db, publication, null);
-    return null;
-  }
-
-  // Check if snapshot with this hash already exists
-  const existing = await db
-    .select()
-    .from(patientContextSnapshots)
-    .where(
-      and(
-        eq(patientContextSnapshots.patientId, patientId),
-        eq(patientContextSnapshots.inputHash, context.hash),
-      ),
-    )
-    .limit(1);
-
-  if (existing.length > 0 && existing[0]) {
-    let existingSnapshot = existing[0];
-    const existingMetadata = parsePatientSnapshotMetadata(
-      existingSnapshot.metadata,
-    );
-    const existingCondition = existingMetadata?.condition;
-    const needsCondition =
-      !isCanonicalConditionEvidence(existingCondition) &&
-      (isCanonicalConditionEvidence(context.condition) ||
-        existingCondition !== undefined);
-    const needsCandidates =
-      context.conditionCandidates.length > 1 &&
-      !existingMetadata?.conditionCandidates?.length;
-    const needsSchemaUpgrade =
-      existingSnapshot.schemaVersion !==
-        PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION ||
-      existingMetadata?.schemaVersion !==
-        PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION;
-    if (needsCondition || needsCandidates || needsSchemaUpgrade) {
-      const metadata = buildSnapshotMetadata(
-        existingSnapshot.metadata,
-        context.dataHash,
-        context.documentIds,
-        isCanonicalConditionEvidence(existingCondition)
-          ? existingCondition
-          : context.condition,
-        existingMetadata?.conditionCandidates ?? context.conditionCandidates,
-        context.sourceInsights,
-        context.evidenceManifest,
-        context.summary.includes("omitted"),
-      );
-      await db
-        .update(patientContextSnapshots)
-        .set({
-          metadata,
-          schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
-        })
-        .where(
-          and(
-            eq(patientContextSnapshots.id, existingSnapshot.id),
-            existingSnapshot.metadata === null
-              ? isNull(patientContextSnapshots.metadata)
-              : eq(patientContextSnapshots.metadata, existingSnapshot.metadata),
-          ),
-        );
-      const [canonicalSnapshot] = await db
-        .select()
-        .from(patientContextSnapshots)
-        .where(eq(patientContextSnapshots.id, existingSnapshot.id))
-        .limit(1);
-      existingSnapshot = canonicalSnapshot ?? existingSnapshot;
+async function refreshPatientSnapshot(
+  db: PolarisDb,
+  patientId: string,
+  mode: "update" | "ensure",
+  options?: PatientContextOptions,
+): Promise<{
+  snapshot: SnapshotRow | null;
+  changed: boolean;
+  hash: string;
+  localizedSummary?: string;
+}> {
+  const empty = { hash: "", snapshot: null, changed: false };
+  while (true) {
+    const publication = await readSnapshotPublication(db, patientId);
+    if (!publication) return empty;
+    const context = await buildPatientContext(db, patientId, options);
+    if (!context) {
+      options?.logger?.info?.("No patient data available for snapshot", {
+        patientId,
+      });
+      await publishSnapshotHead(db, publication, null);
+      return empty;
     }
-    logger?.info?.("Using existing snapshot (hash unchanged)", {
-      patientId,
-      hash: context.hash,
-    });
-    if (!(await publishSnapshotHead(db, publication, existingSnapshot.id)))
-      return ensureLatestSnapshot(db, patientId, options);
+    let snapshot = await loadSnapshotByHashFromDb(db, patientId, context.hash);
+    if (!snapshot) {
+      await insertContextSnapshot(db, patientId, context, mode);
+      snapshot = await loadSnapshotByHashFromDb(db, patientId, context.hash);
+      options?.logger?.info?.("Patient context snapshot updated", {
+        patientId,
+        hash: context.hash,
+        documentCount: context.documentIds.length,
+      });
+    } else {
+      if (mode === "ensure")
+        snapshot = await upgradeSnapshotMetadata(db, snapshot, context);
+      options?.logger?.info?.("Patient context snapshot already up to date", {
+        patientId,
+        hash: context.hash,
+      });
+    }
+    const snapshotId = snapshot?.id ?? null;
+    if (snapshotId && !(await publishSnapshotHead(db, publication, snapshotId)))
+      continue;
     return {
-      ...existingSnapshot,
-      summary: context.localizedSummary ?? existingSnapshot.summary,
+      hash: context.hash,
+      changed: publication.snapshotId !== snapshotId,
+      snapshot,
+      localizedSummary: context.localizedSummary,
     };
   }
+}
 
-  // Hash changed or no snapshot exists - create new one
-  const now = new Date();
-  const snapshotId = crypto.randomUUID();
-  const metadata = buildSnapshotMetadata(
-    null,
-    context.dataHash,
-    context.documentIds,
-    context.condition,
-    context.conditionCandidates,
-    context.sourceInsights,
-    context.evidenceManifest,
-    context.summary.includes("omitted"),
+async function upgradeSnapshotMetadata(
+  db: PolarisDb,
+  existingSnapshot: SnapshotRow,
+  context: ContextSnapshot,
+) {
+  const existingMetadata = parsePatientSnapshotMetadata(
+    existingSnapshot.metadata,
   );
-
-  await db
-    .insert(patientContextSnapshots)
-    .values({
-      id: snapshotId,
-      patientId,
-      snapshotLevel: "patient",
-      schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
-      summary: context.summary,
-      documentIds: JSON.stringify(context.documentIds),
-      documentCount: context.documentIds.length,
-      inputHash: context.hash,
-      metadata,
-      tokenCount: null,
-      generatedAt: now,
-      lastAccessedAt: now,
-      createdAt: now,
-    })
-    .onConflictDoNothing({
-      target: [
-        patientContextSnapshots.patientId,
-        patientContextSnapshots.snapshotLevel,
-        patientContextSnapshots.inputHash,
-      ],
-    });
-
-  logger?.info?.("Created new snapshot (content changed)", {
-    patientId,
-    hash: context.hash,
-    documentCount: context.documentIds.length,
-  });
-
-  // Fetch and return the canonical snapshot, including one created by a race.
-  const [snapshot] = await db
-    .select()
-    .from(patientContextSnapshots)
-    .where(
-      and(
-        eq(patientContextSnapshots.patientId, patientId),
-        eq(patientContextSnapshots.inputHash, context.hash),
-      ),
-    )
-    .limit(1);
-
-  if (snapshot && !(await publishSnapshotHead(db, publication, snapshot.id)))
-    return ensureLatestSnapshot(db, patientId, options);
-  return snapshot
-    ? { ...snapshot, summary: context.localizedSummary ?? snapshot.summary }
-    : null;
+  const existingCondition = existingMetadata?.condition;
+  const needsCondition =
+    !isCanonicalConditionEvidence(existingCondition) &&
+    (isCanonicalConditionEvidence(context.condition) ||
+      existingCondition !== undefined);
+  const needsCandidates =
+    context.conditionCandidates.length > 1 &&
+    !existingMetadata?.conditionCandidates?.length;
+  const needsSchemaUpgrade =
+    existingSnapshot.schemaVersion !==
+      PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION ||
+    existingMetadata?.schemaVersion !==
+      PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION;
+  if (needsCondition || needsCandidates || needsSchemaUpgrade) {
+    const metadata = buildSnapshotMetadata(
+      existingSnapshot.metadata,
+      context.dataHash,
+      context.documentIds,
+      isCanonicalConditionEvidence(existingCondition)
+        ? existingCondition
+        : context.condition,
+      existingMetadata?.conditionCandidates ?? context.conditionCandidates,
+      context.sourceInsights,
+      context.evidenceManifest,
+      context.summary.includes("omitted"),
+    );
+    await db
+      .update(patientContextSnapshots)
+      .set({
+        metadata,
+        schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
+      })
+      .where(
+        and(
+          eq(patientContextSnapshots.id, existingSnapshot.id),
+          existingSnapshot.metadata === null
+            ? isNull(patientContextSnapshots.metadata)
+            : eq(patientContextSnapshots.metadata, existingSnapshot.metadata),
+        ),
+      );
+    const [canonicalSnapshot] = await db
+      .select()
+      .from(patientContextSnapshots)
+      .where(eq(patientContextSnapshots.id, existingSnapshot.id))
+      .limit(1);
+    return canonicalSnapshot ?? existingSnapshot;
+  }
+  return existingSnapshot;
 }
 
 async function buildPatientContext(
@@ -911,12 +818,13 @@ function aggregateClinicalEntities(
   };
 }
 
-async function upsertContextSnapshot(
+async function insertContextSnapshot(
   db: PolarisDb,
   patientId: string,
   context: ContextSnapshot,
-  timestamp: Date,
+  mode: "update" | "ensure",
 ): Promise<void> {
+  const timestamp = new Date();
   const metadata = buildSnapshotMetadata(
     null,
     context.dataHash,
@@ -944,7 +852,16 @@ async function upsertContextSnapshot(
       lastAccessedAt: timestamp,
       createdAt: timestamp,
     })
-    .onConflictDoNothing();
+    .onConflictDoNothing({
+      target:
+        mode === "ensure"
+          ? [
+              patientContextSnapshots.patientId,
+              patientContextSnapshots.snapshotLevel,
+              patientContextSnapshots.inputHash,
+            ]
+          : undefined,
+    });
 }
 
 function parseSnapshotMetadata(
