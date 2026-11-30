@@ -2,19 +2,10 @@ import {
   type EncryptedLlmCache,
   hashFingerprint,
 } from "@workers/shared/llm-cache";
+import { isRegistryPage } from "~/lib/clinical-trials-gov-client";
 import type { ClinicalTrialsApiResponse } from "./types";
 
 const namespace = "trial-matcher:registry-page-v1";
-function valid(value: unknown): value is ClinicalTrialsApiResponse {
-  if (!value || typeof value !== "object") return false;
-  const record = value as Record<string, unknown>;
-  return (
-    Array.isArray(record.studies) &&
-    record.studies.every((item) => item && typeof item === "object") &&
-    (record.nextPageToken === undefined ||
-      typeof record.nextPageToken === "string")
-  );
-}
 /** Only public registry payloads; patient scoring always runs after retrieval. */
 export async function loadRegistryPage(
   cache: Pick<EncryptedLlmCache, "read" | "write"> | undefined,
@@ -27,7 +18,7 @@ export async function loadRegistryPage(
       const hit = await cache.read(namespace, fingerprint);
       if (hit) {
         const parsed: unknown = JSON.parse(hit.response);
-        if (valid(parsed)) return parsed;
+        if (isRegistryPage(parsed)) return parsed;
       }
     } catch {
       /* Refetch invalid, expired or unavailable cache entries. */
@@ -37,7 +28,7 @@ export async function loadRegistryPage(
   const response = JSON.stringify(page);
   if (
     cache &&
-    valid(page) &&
+    isRegistryPage(page) &&
     new TextEncoder().encode(response).length <= 128_000
   ) {
     try {

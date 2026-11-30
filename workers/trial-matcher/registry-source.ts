@@ -1,8 +1,13 @@
 import type { EncryptedLlmCache } from "@workers/shared/llm-cache";
+import {
+  fetchRegistryPage,
+  registryPageUrl,
+  registryStudiesUrl,
+} from "~/lib/clinical-trials-gov-client";
 import type { Logger } from "~/lib/observability/logger";
 import { MAX_LOCATION_SUMMARY_ITEMS } from "./constants";
 import { loadRegistryPage } from "./registry-cache";
-import type { ClinicalTrial, ClinicalTrialsApiResponse } from "./types";
+import type { ClinicalTrial } from "./types";
 
 function formatLocation(locations: any[] | undefined): string {
   if (!Array.isArray(locations) || locations.length === 0) {
@@ -227,19 +232,17 @@ export function mapStudyToTrial(
   };
 }
 export class TrialRegistrySource {
-  private readonly maxRetries = 3;
-  private readonly requestTimeout = 30000;
+  private readonly userAgent =
+    "Polaris-TrialMatcher/1.0 (+https://polaris.dpath.ai)";
   constructor(
     private readonly logger: Logger,
     private readonly cache?: EncryptedLlmCache,
   ) {}
   async fetchTrialByNctId(nctId: string): Promise<ClinicalTrial | null> {
-    const url = new URL("https://clinicaltrials.gov/api/v2/studies");
-    url.searchParams.set("format", "json");
-    url.searchParams.set("query.id", nctId);
-    url.searchParams.set(
-      "fields",
-      [
+    const url = registryPageUrl(registryStudiesUrl, {
+      format: "json",
+      "query.id": nctId,
+      fields: [
         "protocolSection.identificationModule",
         "protocolSection.statusModule",
         "protocolSection.designModule",
@@ -249,31 +252,12 @@ export class TrialRegistrySource {
         "protocolSection.contactsLocationsModule",
         "protocolSection.conditionsModule",
       ].join(","),
-    );
-
+    });
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), this.requestTimeout);
-      const response = await fetch(url.toString(), {
-        signal: controller.signal,
-        headers: {
-          "User-Agent": "Polaris-TrialMatcher/1.0 (+https://polaris.dpath.ai)",
-          Accept: "application/json",
-        },
+      const data = await fetchRegistryPage(url, {
+        userAgent: this.userAgent,
+        attempts: 1,
       });
-      clearTimeout(timeout);
-
-      if (!response.ok) {
-        this.logger.warn("ClinicalTrials.gov fetch failed", {
-          nctId,
-          status: response.status,
-        });
-        return null;
-      }
-
-      const data = (await response.json()) as {
-        studies?: Array<Record<string, unknown>>;
-      };
       const study = data.studies?.[0];
       if (!study) {
         return null;
@@ -292,58 +276,19 @@ export class TrialRegistrySource {
     url: string,
     options?: { pageToken?: string; originTag?: string },
   ): Promise<{ trials: ClinicalTrial[]; nextPageToken?: string }> {
-    let lastError: Error | null = null;
-    for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
-      try {
-        const urlObject = new URL(url);
-        if (options?.pageToken) {
-          urlObject.searchParams.set("pageToken", options.pageToken);
-        } else {
-          urlObject.searchParams.delete("pageToken");
-        }
-
-        const data = await loadRegistryPage(
-          this.cache,
-          urlObject.toString(),
-          async () => {
-            const controller = new AbortController();
-            const timeout = setTimeout(
-              () => controller.abort(),
-              this.requestTimeout,
-            );
-            const response = await fetch(urlObject.toString(), {
-              signal: controller.signal,
-              headers: {
-                "User-Agent":
-                  "Polaris-TrialMatcher/1.0 (+https://polaris.dpath.ai)",
-                Accept: "application/json",
-              },
-            });
-            clearTimeout(timeout);
-
-            if (!response.ok) {
-              throw new Error(
-                `ClinicalTrials.gov responded with ${response.status}`,
-              );
-            }
-
-            return (await response.json()) as ClinicalTrialsApiResponse;
-          },
-        );
-        const trials = (data.studies ?? []).flatMap((study) => {
-          const trial = mapStudyToTrial(study, options?.originTag);
-          return trial ? [trial] : [];
-        });
-        return { trials, nextPageToken: data.nextPageToken };
-      } catch (error) {
-        lastError = error instanceof Error ? error : new Error(String(error));
-        await this.delay((attempt + 1) * 500);
-      }
-    }
-
-    throw lastError ?? new Error("ClinicalTrials.gov fetch failed");
-  }
-  private async delay(ms: number): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve, ms));
+    const pageUrl = registryPageUrl(url, { pageToken: options?.pageToken });
+    const data = await loadRegistryPage(this.cache, pageUrl, () =>
+      fetchRegistryPage(pageUrl, {
+        userAgent: this.userAgent,
+        attempts: 3,
+        onRetry: (attempt) =>
+          new Promise((resolve) => setTimeout(resolve, attempt * 500)),
+      }),
+    );
+    const trials = (data.studies ?? []).flatMap((study) => {
+      const trial = mapStudyToTrial(study, options?.originTag);
+      return trial ? [trial] : [];
+    });
+    return { trials, nextPageToken: data.nextPageToken };
   }
 }

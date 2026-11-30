@@ -1,9 +1,13 @@
+import {
+  fetchRegistryPage,
+  registryPageUrl,
+  registryStudiesUrl,
+} from "~/lib/clinical-trials-gov-client";
 import type {
   RegistryVersion,
   RetrievalLaneResult,
 } from "~/lib/trial-candidate-assessment";
 
-const API_URL = "https://clinicaltrials.gov/api/v2/studies";
 const FIELDS = [
   "protocolSection.identificationModule",
   "protocolSection.descriptionModule",
@@ -408,39 +412,24 @@ export async function retrieveClinicalTrialsGovLanes(input: {
       "source-exhausted";
     try {
       do {
-        const url = new URL(API_URL);
-        url.searchParams.set("format", "json");
-        url.searchParams.set("pageSize", String(pageSize));
-        url.searchParams.set("fields", FIELDS);
-        url.searchParams.set("query.cond", lane.condition);
-        if (lane.term) url.searchParams.set("query.term", lane.term);
-        if (pageToken) url.searchParams.set("pageToken", pageToken);
-        let response: Response | undefined;
-        let lastError: Error | undefined;
-        for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-          try {
-            response = await fetcher(url, {
-              headers: {
-                Accept: "application/json",
-                "User-Agent": "Polaris-TrialCandidateAssessment/1.0",
-              },
-            });
-            if (!response.ok) {
-              throw new Error(`upstream-http-${response.status}`);
-            }
-            break;
-          } catch (error) {
-            lastError =
-              error instanceof Error ? error : new Error("upstream-failure");
-            if (attempt < maxRetries) retries += 1;
-          }
-        }
-        if (!response?.ok) throw lastError ?? new Error("upstream-failure");
-        const payload = object(await response.json());
+        const url = registryPageUrl(registryStudiesUrl, {
+          format: "json",
+          pageSize: String(pageSize),
+          fields: FIELDS,
+          "query.cond": lane.condition,
+          "query.term": lane.term || undefined,
+          pageToken,
+        });
+        const payload = await fetchRegistryPage(url, {
+          fetcher,
+          userAgent: "Polaris-TrialCandidateAssessment/1.0",
+          attempts: maxRetries + 1,
+          onRetry: () => {
+            retries += 1;
+          },
+        });
         pagesFetched += 1;
-        for (const study of Array.isArray(payload.studies)
-          ? payload.studies
-          : []) {
+        for (const study of payload.studies) {
           const version = await mapStudy(study, input.retrievedAt);
           if (version) records.push(version);
         }
