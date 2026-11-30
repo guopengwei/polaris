@@ -27,12 +27,12 @@ import {
 import { jsonResponse } from "@workers/shared/http";
 import { isLlmJobRuntimeV2MtbEnabled } from "@workers/shared/llm-jobs/flags";
 import { createMtbOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
-import {
-  claimLlmJob,
-  rescheduleLlmJob,
-  terminalizeLlmJob,
-} from "@workers/shared/llm-jobs/runtime";
+import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import type {
+  LlmJobDeliveryOutcome,
+  LlmJobWriteGuard,
+} from "@workers/shared/llm-jobs/types";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -40,7 +40,7 @@ import {
 import { finalizeJobPayment } from "@workers/shared/payment";
 import { recordProviderFailure } from "@workers/shared/provider-diagnostics";
 import {
-  assertLlmJobQueueMessage,
+  llmJobQueueMessageSchema,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
@@ -260,147 +260,79 @@ export default {
     const leaseMs = maxProcessingSeconds * 1000 + MAX_MTB_SWEEP_GRACE_MS;
 
     for (const msg of batch.messages) {
-      let payload: MolecularTumorBoardQueueMessage;
-      let canonicalGuard: {
-        jobId: string;
-        attempt: number;
-        traceId: string;
-      } | null = null;
-      const startedAt = Date.now();
-
-      if (runtimeV2Enabled) {
-        try {
-          const canonicalMessage = assertLlmJobQueueMessage(msg.body);
-          if (canonicalMessage.worker !== "molecular-tumor-board") {
-            msg.ack();
-            context.logger.warn("Skipping non-MTB canonical queue message", {
-              messageId: msg.id,
-              worker: canonicalMessage.worker,
-              jobId: canonicalMessage.jobId,
-            });
-            continue;
-          }
-
-          const claimed = await claimLlmJob(
-            db,
-            {
-              jobId: canonicalMessage.jobId,
-              worker: "molecular-tumor-board",
-              traceId: canonicalMessage.traceId,
-              dispatchGeneration: canonicalMessage.dispatchGeneration,
-              leaseMs,
-              nowMs: Date.now(),
-              ownerTerminalizer: createMtbOwnerTerminalizer(db),
-            },
-            {
-              metrics,
-              logger: context.logger,
-              requestId: context.requestId,
-              traceId: canonicalMessage.traceId,
-            },
-          );
-
-          if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
-            metrics.record("llm_job.stale_write_skipped", {
-              dims: {
-                worker: "molecular-tumor-board",
-                jobType: canonicalMessage.jobType,
-                phase: canonicalMessage.phase,
-                status: "claim_conflict",
-              },
-              values: { count: 1 },
-              traceId: canonicalMessage.traceId,
-              requestId: context.requestId,
-            });
-            msg.ack();
-            context.logger.info(
-              "Skipping stale canonical MTB queue message (claim did not acquire row)",
-              {
-                messageId: msg.id,
-                jobId: canonicalMessage.jobId,
-              },
-            );
-            continue;
-          }
-
-          payload = hydrateMtbMessageFromCanonicalJob(claimed.job);
-          canonicalGuard = {
-            jobId: claimed.job.id,
-            attempt: claimed.job.attempt,
-            traceId: claimed.job.traceId,
-          };
-        } catch {
-          try {
-            payload = parseMtbQueueMessage(msg.body);
-          } catch (error) {
-            msg.ack();
-            context.logger.error("Invalid MTB queue message", {
-              messageId: msg.id,
-              error: error instanceof Error ? error.message : String(error),
-            });
-            continue;
-          }
-        }
-      } else {
-        try {
-          payload = parseMtbQueueMessage(msg.body);
-        } catch (error) {
-          msg.ack();
-          context.logger.error("Invalid MTB queue message", {
-            messageId: msg.id,
-            error: error instanceof Error ? error.message : String(error),
-          });
-          continue;
-        }
+      const canonical = runtimeV2Enabled
+        ? llmJobQueueMessageSchema.safeParse(msg.body)
+        : null;
+      if (canonical?.success) {
+        await consumeLlmJobDelivery(
+          db,
+          msg,
+          canonical.data,
+          {
+            worker: "molecular-tumor-board",
+            leaseMs,
+            retryDelaySeconds: getRetryDelaySeconds(1),
+            owner: mtbDeliveryOwner(db),
+            execute: (job, guard) =>
+              execute(msg, hydrateMtbMessageFromCanonicalJob(job), guard),
+          },
+          {
+            metrics,
+            logger: context.logger,
+            requestId: context.requestId,
+            traceId: canonical.data.traceId,
+          },
+        );
+        continue;
       }
-
+      let payload: MolecularTumorBoardQueueMessage;
       try {
-        await processTask(
-          context,
+        payload = parseMtbQueueMessage(msg.body);
+      } catch (error) {
+        context.logger.error("Invalid MTB queue message", {
+          messageId: msg.id,
+          error: error instanceof Error ? error.message : String(error),
+        });
+        msg.ack();
+        continue;
+      }
+      const outcome = await execute(msg, payload, null);
+      await outcome.afterCommit?.();
+      if (outcome.status === "retry")
+        msg.retry({ delaySeconds: outcome.delaySeconds });
+      else msg.ack();
+    }
+
+    async function execute(
+      msg: Message<unknown>,
+      payload: MolecularTumorBoardQueueMessage,
+      canonicalGuard: LlmJobWriteGuard | null,
+    ): Promise<LlmJobDeliveryOutcome> {
+      const startedAt = Date.now();
+      try {
+        const failureCode = await processTask(
+          { ...context, executionGuard: canonicalGuard },
           payload,
           metrics,
           canonicalGuard?.attempt ?? msg.attempts,
         );
 
-        if (canonicalGuard) {
-          const completed = await terminalizeLlmJob(
-            db,
-            {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-              traceId: canonicalGuard.traceId,
-              owner: createMtbOwnerTerminalizer(db),
-              outcome: { status: "completed" },
-            },
-            {
-              metrics,
-              logger: context.logger,
-              requestId: context.requestId,
+        if (canonicalGuard && failureCode)
+          return { status: "failed", code: failureCode };
+        return {
+          status: "completed",
+          afterCommit: async () => {
+            metrics.queueJob({
+              queue: MOLECULAR_TUMOR_BOARD_QUEUE_NAME,
+              jobType: "molecular-tumor-board",
+              status: "succeeded",
+              durationMs: Date.now() - startedAt,
+              attempts: msg.attempts,
               traceId: payload.taskId,
-            },
-          );
-          if (!completed) {
-            context.logger.warn(
-              "Skipping stale canonical completion write for MTB job",
-              {
-                taskId: payload.taskId,
-                jobId: canonicalGuard.jobId,
-                attempt: canonicalGuard.attempt,
-              },
-            );
-          }
-        }
-
-        msg.ack();
-        metrics.queueJob({
-          queue: MOLECULAR_TUMOR_BOARD_QUEUE_NAME,
-          jobType: "molecular-tumor-board",
-          status: "succeeded",
-          durationMs: Date.now() - startedAt,
-          attempts: msg.attempts,
-          traceId: payload.taskId,
-          requestId: context.requestId,
-        });
+              requestId: context.requestId,
+            });
+          },
+        };
       } catch (error) {
         const failure =
           error instanceof Error ? error : new Error(String(error));
@@ -428,152 +360,20 @@ export default {
           error: failure.message,
         });
 
-        if (canonicalGuard) {
-          if (retryable) {
-            const availableAt = new Date(Date.now() + retryDelaySeconds * 1000);
-            const rescheduled = await rescheduleLlmJob(
-              db,
-              {
-                jobId: canonicalGuard.jobId,
-                attempt: canonicalGuard.attempt,
-                traceId: canonicalGuard.traceId,
-                availableAt,
-                error: failure.message,
-              },
-              {
-                metrics,
-                logger: context.logger,
-                requestId: context.requestId,
-                traceId: payload.taskId,
-              },
-            );
-
-            if (rescheduled) {
-              const now = new Date();
-              const retriedTask = await db
-                .update(aiTasks)
-                .set({
-                  status: "queued",
-                  lastError: null,
-                  startedAt: null,
-                  updatedAt: now,
-                })
-                .where(
-                  buildMolecularTumorBoardTaskWhere({
-                    taskId: payload.taskId,
-                    patientId: payload.patientId,
-                    statuses: ["queued", "processing"],
-                    guard: taskWriteGuard,
-                  }),
-                )
-                .returning({ id: aiTasks.id });
-              if (retriedTask.length > 0) {
-                await db
-                  .update(molecularTumorBoardReports)
-                  .set({
-                    status: "queued",
-                    lastError: null,
-                    startedAt: null,
-                    updatedAt: now,
-                  })
-                  .where(
-                    and(
-                      eq(molecularTumorBoardReports.id, payload.taskId),
-                      eq(
-                        molecularTumorBoardReports.patientId,
-                        payload.patientId,
-                      ),
-                      inArray(molecularTumorBoardReports.status, [
-                        "queued",
-                        "processing",
-                      ]),
-                    ),
-                  );
-              }
-            }
-
-            msg.retry({ delaySeconds: retryDelaySeconds });
-            context.logger.warn(
-              "Retrying Molecular Tumor Board task after failure",
-              {
-                taskId: payload.taskId,
-                patientId: payload.patientId,
-                attempts: msg.attempts,
-                retryDelaySeconds,
-              },
-            );
-            continue;
-          }
-
-          const failureCode = classifyMolecularTumorBoardFailure(failure);
-          const markedFailed = await markMolecularTumorBoardFailure(db, {
-            taskId: payload.taskId,
-            patientId: payload.patientId,
-            error: failureCode,
-            expectedAttempts: taskWriteGuard?.expectedAttempts,
-            expectedTraceId: taskWriteGuard?.expectedTraceId,
-          });
-          const failedCanonical = await terminalizeLlmJob(
-            db,
-            {
-              jobId: canonicalGuard.jobId,
-              attempt: canonicalGuard.attempt,
-              traceId: canonicalGuard.traceId,
-              owner: createMtbOwnerTerminalizer(db),
-              outcome: { status: "failed", code: failureCode },
-            },
-            {
-              metrics,
-              logger: context.logger,
-              requestId: context.requestId,
-              traceId: payload.taskId,
-            },
-          );
-          if (!failedCanonical) {
-            context.logger.warn(
-              "Skipping stale canonical failure write for MTB job",
-              {
-                taskId: payload.taskId,
-                jobId: canonicalGuard.jobId,
-                attempt: canonicalGuard.attempt,
-              },
-            );
-          }
-          if (!markedFailed && taskWriteGuard) {
-            context.logger.warn(
-              "Skipping stale failure write for reclaimed MTB attempt",
-              {
-                taskId: payload.taskId,
-                patientId: payload.patientId,
-                attempts: msg.attempts,
-              },
-            );
-          }
-          msg.ack();
-          continue;
-        }
-
         if (retryable) {
-          const now = new Date();
-          const retriedTask = await db
-            .update(aiTasks)
-            .set({
-              status: "queued",
-              lastError: null,
-              startedAt: null,
-              updatedAt: now,
-            })
-            .where(
-              buildMolecularTumorBoardTaskWhere({
-                taskId: payload.taskId,
-                patientId: payload.patientId,
-                statuses: ["queued", "processing"],
-                guard: taskWriteGuard,
-              }),
-            )
-            .returning({ id: aiTasks.id });
-          if (retriedTask.length === 0) {
-            msg.ack();
+          const reset = () =>
+            resetMtbRetryProjection(db, payload, taskWriteGuard);
+          if (canonicalGuard) {
+            return {
+              status: "retry",
+              code: failure.message,
+              delaySeconds: retryDelaySeconds,
+              afterCommit: async () => {
+                await reset();
+              },
+            };
+          }
+          if (!(await reset())) {
             context.logger.warn(
               "Skipping retry reset for stale reclaimed MTB attempt",
               {
@@ -582,42 +382,20 @@ export default {
                 attempts: msg.attempts,
               },
             );
-            continue;
+            return { status: "completed" };
           }
-          await db
-            .update(molecularTumorBoardReports)
-            .set({
-              status: "queued",
-              lastError: null,
-              startedAt: null,
-              updatedAt: now,
-            })
-            .where(
-              and(
-                eq(molecularTumorBoardReports.id, payload.taskId),
-                eq(molecularTumorBoardReports.patientId, payload.patientId),
-                inArray(molecularTumorBoardReports.status, [
-                  "queued",
-                  "processing",
-                ]),
-              ),
-            );
-          msg.retry({ delaySeconds: retryDelaySeconds });
-          context.logger.warn(
-            "Retrying Molecular Tumor Board task after failure",
-            {
-              taskId: payload.taskId,
-              patientId: payload.patientId,
-              attempts: msg.attempts,
-              retryDelaySeconds,
-            },
-          );
-          continue;
+          return {
+            status: "retry",
+            code: failure.message,
+            delaySeconds: retryDelaySeconds,
+          };
         }
+        const failureCode = classifyMolecularTumorBoardFailure(failure);
+        if (canonicalGuard) return { status: "failed", code: failureCode };
         const markedFailed = await markMolecularTumorBoardFailure(db, {
           taskId: payload.taskId,
           patientId: payload.patientId,
-          error: classifyMolecularTumorBoardFailure(failure),
+          error: failureCode,
           expectedAttempts: taskWriteGuard?.expectedAttempts,
           expectedTraceId: taskWriteGuard?.expectedTraceId,
         });
@@ -631,7 +409,7 @@ export default {
             },
           );
         }
-        msg.ack();
+        return { status: "failed", code: failureCode };
       }
     }
   },
@@ -644,6 +422,62 @@ export default {
     await handleScheduled(event, env, execution);
   },
 };
+
+// Canonical diagnostics are intentionally coarser than the four public MTB
+// report codes. Restore only those known codes to the family projection.
+function mtbDeliveryOwner(
+  db: ReturnType<typeof getWorkerDb>,
+): ReturnType<typeof createMtbOwnerTerminalizer> {
+  const owner = createMtbOwnerTerminalizer(db);
+  return {
+    ...owner,
+    fail: (job, safeCode) => {
+      const intent = safeParseJson<{ code?: unknown }>(job.terminalOutcome);
+      const code = intent?.code;
+      return owner.fail(
+        job,
+        code === "mtb_manifest_version_mismatch" ||
+          code === "mtb_structured_output_invalid" ||
+          code === "mtb_source_unavailable" ||
+          code === "mtb_provider_error"
+          ? code
+          : safeCode,
+      );
+    },
+  };
+}
+
+async function resetMtbRetryProjection(
+  db: ReturnType<typeof getWorkerDb>,
+  payload: MolecularTumorBoardQueueMessage,
+  guard: MolecularTumorBoardTaskWriteGuard | null | undefined,
+) {
+  const now = new Date();
+  const retried = await db
+    .update(aiTasks)
+    .set({ status: "queued", lastError: null, startedAt: null, updatedAt: now })
+    .where(
+      buildMolecularTumorBoardTaskWhere({
+        taskId: payload.taskId,
+        patientId: payload.patientId,
+        statuses: ["queued", "processing"],
+        guard,
+      }),
+    )
+    .returning({ id: aiTasks.id });
+  if (!retried.length) return false;
+  await db
+    .update(molecularTumorBoardReports)
+    .set({ status: "queued", lastError: null, startedAt: null, updatedAt: now })
+    .where(
+      and(
+        eq(molecularTumorBoardReports.id, payload.taskId),
+        eq(molecularTumorBoardReports.patientId, payload.patientId),
+        inArray(molecularTumorBoardReports.status, ["queued", "processing"]),
+      ),
+    );
+  return true;
+}
 
 async function handleScheduled(
   event: ScheduledEvent,
@@ -699,7 +533,7 @@ async function handleScheduled(
       ? await (async () => {
           const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
             worker: "molecular-tumor-board",
-            ownerTerminalizer: createMtbOwnerTerminalizer(db),
+            ownerTerminalizer: mtbDeliveryOwner(db),
             nowMs: event.scheduledTime,
             maxQueuedStalenessMs: MAX_MTB_QUEUED_STALENESS_MS,
             maxProcessingStalenessMs:
@@ -859,7 +693,7 @@ async function processTask(
   _metrics: MetricsDispatcher,
   messageAttempts: number,
 ) {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const logger = context.logger.child({
     taskId: message.taskId,
     patientId: message.patientId,
@@ -888,7 +722,9 @@ async function processTask(
       taskStatus: task.status,
       taskLastError: task.status === "failed" ? task.lastError : undefined,
     });
-    return;
+    return task.status === "failed"
+      ? (task.lastError ?? "mtb_provider_error")
+      : undefined;
   }
 
   // Release approval is deliberately checked after locating a legacy task so
@@ -932,6 +768,7 @@ async function processTask(
         maxProcessingSeconds,
         processingAgeSeconds: Math.round(processingAgeMs / 1000),
       });
+      if (context.executionGuard) return error;
       await markMolecularTumorBoardFailure(db, {
         taskId: message.taskId,
         patientId: message.patientId,
@@ -949,6 +786,7 @@ async function processTask(
         maxTotalSeconds,
         totalAgeSeconds: Math.round(totalAgeMs / 1000),
       });
+      if (context.executionGuard) return error;
       await markMolecularTumorBoardFailure(db, {
         taskId: message.taskId,
         patientId: message.patientId,
@@ -1659,7 +1497,13 @@ async function processTask(
       },
       completedAt: completedAt.toISOString(),
     });
-    await finalizeJobPayment(db, message.taskId, "molecular_tumor_board", true);
+    if (!context.executionGuard)
+      await finalizeJobPayment(
+        db,
+        message.taskId,
+        "molecular_tumor_board",
+        true,
+      );
 
     await enqueueReportPdfJob({
       queue: context.bindings.queues.pdf,

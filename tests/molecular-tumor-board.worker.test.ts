@@ -496,126 +496,141 @@ describe("molecular tumor board worker", () => {
     },
   );
 
-  it("fails and refunds a legacy queued task before R2 or model access when release is unapproved", async () => {
-    const patientId = await seedPatient();
-    const sources = await seedDocuments(patientId);
-    const started = await startMolecularTumorBoardTask(context.env, {
-      patientId,
-      userRole: "patient",
-      sources,
-      language: "en",
-    });
-    const [queueMessage] = context.queues.molecularTumorBoard.drain();
-    expect(queueMessage).toBeTruthy();
+  it.each(["legacy", "canonical"])(
+    "fails and refunds a queued task before R2 or model access when release is unapproved (%s)",
+    async (delivery) => {
+      Object.assign(context.env, {
+        LLM_JOB_RUNTIME_V2_MTB: String(delivery === "canonical"),
+      });
+      const patientId = await seedPatient();
+      const sources = await seedDocuments(patientId);
+      const started = await startMolecularTumorBoardTask(context.env, {
+        patientId,
+        userRole: "patient",
+        sources,
+        language: "en",
+      });
+      const [queueMessage] = context.queues.molecularTumorBoard.drain();
+      expect(queueMessage).toBeTruthy();
 
-    const paymentBefore = await context.db.query.jobPaymentRecords.findFirst({
-      where: eq(jobPaymentRecords.jobId, started.taskId),
-    });
-    expect(["free_trial", "reserved"]).toContain(paymentBefore?.paymentStatus);
+      const paymentBefore = await context.db.query.jobPaymentRecords.findFirst({
+        where: eq(jobPaymentRecords.jobId, started.taskId),
+      });
+      expect(["free_trial", "reserved"]).toContain(
+        paymentBefore?.paymentStatus,
+      );
 
-    context.env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED = "false";
-    const r2GetSpy = vi.spyOn(context.env.R2, "get");
-    const fetchSpy = vi.spyOn(globalThis, "fetch");
-    const ack = vi.fn();
-    const retry = vi.fn();
-    const batch = createMessageBatch(
-      queueMessage as MolecularTumorBoardQueueMessage,
-      { attempts: 1, ack, retry },
-    );
+      context.env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED = "false";
+      const r2GetSpy = vi.spyOn(context.env.R2, "get");
+      const fetchSpy = vi.spyOn(globalThis, "fetch");
+      const ack = vi.fn();
+      const retry = vi.fn();
+      const batch = createMessageBatch(
+        queueMessage as MolecularTumorBoardQueueMessage,
+        { attempts: 1, ack, retry },
+      );
 
-    const execution = createExecutionContext();
-    await molecularTumorBoardWorker.queue(batch, context.env, execution);
-    await execution.flush();
+      const execution = createExecutionContext();
+      await molecularTumorBoardWorker.queue(batch, context.env, execution);
+      await execution.flush();
 
-    expect(ack).toHaveBeenCalledTimes(1);
-    expect(retry).not.toHaveBeenCalled();
-    expect(r2GetSpy).not.toHaveBeenCalled();
-    expect(fetchSpy).not.toHaveBeenCalled();
+      expect(ack).toHaveBeenCalledTimes(1);
+      expect(retry).not.toHaveBeenCalled();
+      expect(r2GetSpy).not.toHaveBeenCalled();
+      expect(fetchSpy).not.toHaveBeenCalled();
 
-    const task = await context.db.query.aiTasks.findFirst({
-      where: eq(aiTasks.id, started.taskId),
-    });
-    const report = await context.db.query.molecularTumorBoardReports.findFirst({
-      where: eq(molecularTumorBoardReports.id, started.taskId),
-    });
-    const paymentAfter = await context.db.query.jobPaymentRecords.findFirst({
-      where: eq(jobPaymentRecords.jobId, started.taskId),
-    });
+      const task = await context.db.query.aiTasks.findFirst({
+        where: eq(aiTasks.id, started.taskId),
+      });
+      const report =
+        await context.db.query.molecularTumorBoardReports.findFirst({
+          where: eq(molecularTumorBoardReports.id, started.taskId),
+        });
+      const paymentAfter = await context.db.query.jobPaymentRecords.findFirst({
+        where: eq(jobPaymentRecords.jobId, started.taskId),
+      });
 
-    expect(task).toMatchObject({
-      status: "failed",
-      lastError: "mtb_provider_error",
-    });
-    expect(report).toMatchObject({
-      status: "failed",
-      lastError: "mtb_provider_error",
-    });
-    expect(paymentAfter?.paymentStatus).toBe("refunded");
-  });
+      expect(task).toMatchObject({
+        status: "failed",
+        lastError: "mtb_provider_error",
+      });
+      expect(report).toMatchObject({
+        status: "failed",
+        lastError: "mtb_provider_error",
+      });
+      expect(paymentAfter?.paymentStatus).toBe("refunded");
+    },
+  );
 
-  it("retries and clears startedAt/status on Gemini 429", async () => {
-    const patientId = await seedPatient();
-    const sources = await seedDocuments(patientId);
+  it.each(["legacy", "canonical"])(
+    "retries and clears startedAt/status on Gemini 429 (%s)",
+    async (delivery) => {
+      Object.assign(context.env, {
+        LLM_JOB_RUNTIME_V2_MTB: String(delivery === "canonical"),
+      });
+      const patientId = await seedPatient();
+      const sources = await seedDocuments(patientId);
 
-    const started = await startMolecularTumorBoardTask(context.env, {
-      patientId,
-      userRole: "patient",
-      sources,
-      language: "en",
-    });
+      const started = await startMolecularTumorBoardTask(context.env, {
+        patientId,
+        userRole: "patient",
+        sources,
+        language: "en",
+      });
 
-    expect(started.status).toBe("queued");
-    const [queueMessage] = context.queues.molecularTumorBoard.drain();
-    expect(queueMessage).toBeTruthy();
+      expect(started.status).toBe("queued");
+      const [queueMessage] = context.queues.molecularTumorBoard.drain();
+      expect(queueMessage).toBeTruthy();
 
-    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
-    vi.spyOn(fetchHost, "fetch").mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          error: {
-            message: "Over quota",
-            code: 429,
-            status: "RESOURCE_EXHAUSTED",
-          },
-        }),
-        { status: 429, headers: { "content-type": "application/json" } },
-      ),
-    );
+      const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+      vi.spyOn(fetchHost, "fetch").mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: {
+              message: "Over quota",
+              code: 429,
+              status: "RESOURCE_EXHAUSTED",
+            },
+          }),
+          { status: 429, headers: { "content-type": "application/json" } },
+        ),
+      );
 
-    const ack = vi.fn();
-    const retry = vi.fn();
-    const batch = createMessageBatch(
-      queueMessage as MolecularTumorBoardQueueMessage,
-      {
-        attempts: 1,
-        ack,
-        retry,
-      },
-    );
+      const ack = vi.fn();
+      const retry = vi.fn();
+      const batch = createMessageBatch(
+        queueMessage as MolecularTumorBoardQueueMessage,
+        {
+          attempts: 1,
+          ack,
+          retry,
+        },
+      );
 
-    const execution = createExecutionContext();
-    await molecularTumorBoardWorker.queue(batch, context.env, execution);
-    await execution.flush();
+      const execution = createExecutionContext();
+      await molecularTumorBoardWorker.queue(batch, context.env, execution);
+      await execution.flush();
 
-    expect(retry).toHaveBeenCalledWith({ delaySeconds: 15 });
-    expect(ack).not.toHaveBeenCalled();
+      expect(retry).toHaveBeenCalledWith({ delaySeconds: 15 });
+      expect(ack).not.toHaveBeenCalled();
 
-    const [task] = await context.db
-      .select()
-      .from(aiTasks)
-      .where(eq(aiTasks.id, started.taskId))
-      .limit(1);
-    expect(task?.status).toBe("queued");
-    expect(task?.startedAt).toBeNull();
+      const [task] = await context.db
+        .select()
+        .from(aiTasks)
+        .where(eq(aiTasks.id, started.taskId))
+        .limit(1);
+      expect(task?.status).toBe("queued");
+      expect(task?.startedAt).toBeNull();
 
-    const [report] = await context.db
-      .select()
-      .from(molecularTumorBoardReports)
-      .where(eq(molecularTumorBoardReports.id, started.taskId))
-      .limit(1);
-    expect(report?.status).toBe("queued");
-    expect(report?.startedAt).toBeNull();
-  });
+      const [report] = await context.db
+        .select()
+        .from(molecularTumorBoardReports)
+        .where(eq(molecularTumorBoardReports.id, started.taskId))
+        .limit(1);
+      expect(report?.status).toBe("queued");
+      expect(report?.startedAt).toBeNull();
+    },
+  );
 
   it("processes canonical llm queue jobs when runtime-v2 is on", async () => {
     (
@@ -1127,208 +1142,234 @@ describe("molecular tumor board worker", () => {
     expect(report?.reportMarkdown).toContain("Patient-Friendly Bottom Line");
   });
 
-  it("ignores stale completion from an attempt reclaimed by the sweeper", async () => {
-    const patientId = await seedPatient();
-    const sources = await seedDocuments(patientId);
+  it.each(["legacy", "canonical"])(
+    "ignores stale completion from an attempt reclaimed by the sweeper (%s)",
+    async (delivery) => {
+      Object.assign(context.env, {
+        LLM_JOB_RUNTIME_V2_MTB: String(delivery === "canonical"),
+      });
+      const patientId = await seedPatient();
+      const sources = await seedDocuments(patientId);
 
-    const started = await startMolecularTumorBoardTask(context.env, {
-      patientId,
-      userRole: "patient",
-      sources,
-      language: "en",
-    });
+      const started = await startMolecularTumorBoardTask(context.env, {
+        patientId,
+        userRole: "patient",
+        sources,
+        language: "en",
+      });
 
-    const [queueMessage] = context.queues.molecularTumorBoard.drain();
-    expect(queueMessage).toBeTruthy();
+      const [queueMessage] = context.queues.molecularTumorBoard.drain();
+      expect(queueMessage).toBeTruthy();
 
-    const fetchStarted = createDeferred<void>();
-    const fetchResponse = createDeferred<Response>();
-    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
-    vi.spyOn(fetchHost, "fetch").mockImplementationOnce(() => {
-      fetchStarted.resolve();
-      return fetchResponse.promise;
-    });
+      const fetchStarted = createDeferred<void>();
+      const fetchResponse = createDeferred<Response>();
+      const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+      vi.spyOn(fetchHost, "fetch").mockImplementationOnce(() => {
+        fetchStarted.resolve();
+        return fetchResponse.promise;
+      });
 
-    const ack = vi.fn();
-    const retry = vi.fn();
-    const batch = createMessageBatch(
-      queueMessage as MolecularTumorBoardQueueMessage,
-      {
-        attempts: 1,
-        ack,
-        retry,
-      },
-    );
+      const ack = vi.fn();
+      const retry = vi.fn();
+      const batch = createMessageBatch(
+        queueMessage as MolecularTumorBoardQueueMessage,
+        {
+          attempts: 1,
+          ack,
+          retry,
+        },
+      );
 
-    const execution = createExecutionContext();
-    const processing = molecularTumorBoardWorker.queue(
-      batch,
-      context.env,
-      execution,
-    );
+      const execution = createExecutionContext();
+      const processing = molecularTumorBoardWorker.queue(
+        batch,
+        context.env,
+        execution,
+      );
 
-    await fetchStarted.promise;
+      await fetchStarted.promise;
 
-    const reclaimedAt = new Date();
-    await context.db
-      .update(aiTasks)
-      .set({
-        status: "queued",
-        attempts: 0,
-        traceId: null,
-        startedAt: null,
-        completedAt: null,
-        queuedAt: reclaimedAt,
-        updatedAt: reclaimedAt,
-      })
-      .where(eq(aiTasks.id, started.taskId));
-    await context.db
-      .update(molecularTumorBoardReports)
-      .set({
-        status: "queued",
-        startedAt: null,
-        completedAt: null,
-        updatedAt: reclaimedAt,
-      })
-      .where(eq(molecularTumorBoardReports.id, started.taskId));
+      const reclaimedAt = new Date();
+      if (delivery === "canonical") {
+        await context.db
+          .update(llmJobs)
+          .set({ status: "queued", traceId: null, leaseExpiresAt: null })
+          .where(eq(llmJobs.id, started.taskId));
+      }
 
-    fetchResponse.resolve(
-      new Response(
-        JSON.stringify({
-          candidates: [
-            {
-              content: {
-                parts: [{ text: buildComprehensiveMockReport() }],
+      await context.db
+        .update(aiTasks)
+        .set({
+          status: "queued",
+          attempts: 0,
+          traceId: null,
+          startedAt: null,
+          completedAt: null,
+          queuedAt: reclaimedAt,
+          updatedAt: reclaimedAt,
+        })
+        .where(eq(aiTasks.id, started.taskId));
+      await context.db
+        .update(molecularTumorBoardReports)
+        .set({
+          status: "queued",
+          startedAt: null,
+          completedAt: null,
+          updatedAt: reclaimedAt,
+        })
+        .where(eq(molecularTumorBoardReports.id, started.taskId));
+
+      fetchResponse.resolve(
+        new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [{ text: buildComprehensiveMockReport() }],
+                },
               },
+            ],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      );
+
+      await processing;
+      await execution.flush();
+
+      const [task] = await context.db
+        .select()
+        .from(aiTasks)
+        .where(eq(aiTasks.id, started.taskId))
+        .limit(1);
+      const [report] = await context.db
+        .select()
+        .from(molecularTumorBoardReports)
+        .where(eq(molecularTumorBoardReports.id, started.taskId))
+        .limit(1);
+
+      expect(ack).toHaveBeenCalledTimes(1);
+      expect(retry).not.toHaveBeenCalled();
+      expect(task?.status).toBe("queued");
+      expect(task?.attempts).toBe(0);
+      expect(task?.traceId).toBeNull();
+      expect(report?.status).toBe("queued");
+      expect(context.queues.pdf.drain()).toHaveLength(0);
+    },
+  );
+
+  it.each(["legacy", "canonical"])(
+    "ignores stale permanent failure from an attempt reclaimed by the sweeper (%s)",
+    async (delivery) => {
+      Object.assign(context.env, {
+        LLM_JOB_RUNTIME_V2_MTB: String(delivery === "canonical"),
+      });
+      const patientId = await seedPatient();
+      const sources = await seedDocuments(patientId);
+
+      const started = await startMolecularTumorBoardTask(context.env, {
+        patientId,
+        userRole: "patient",
+        sources,
+        language: "en",
+      });
+
+      const [queueMessage] = context.queues.molecularTumorBoard.drain();
+      expect(queueMessage).toBeTruthy();
+
+      const fetchStarted = createDeferred<void>();
+      const fetchResponse = createDeferred<Response>();
+      const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+      vi.spyOn(fetchHost, "fetch").mockImplementationOnce(() => {
+        fetchStarted.resolve();
+        return fetchResponse.promise;
+      });
+
+      const ack = vi.fn();
+      const retry = vi.fn();
+      const batch = createMessageBatch(
+        queueMessage as MolecularTumorBoardQueueMessage,
+        {
+          attempts: 1,
+          ack,
+          retry,
+        },
+      );
+
+      const execution = createExecutionContext();
+      const processing = molecularTumorBoardWorker.queue(
+        batch,
+        context.env,
+        execution,
+      );
+
+      await fetchStarted.promise;
+
+      const reclaimedAt = new Date();
+      if (delivery === "canonical") {
+        await context.db
+          .update(llmJobs)
+          .set({ status: "queued", traceId: null, leaseExpiresAt: null })
+          .where(eq(llmJobs.id, started.taskId));
+      }
+
+      await context.db
+        .update(aiTasks)
+        .set({
+          status: "queued",
+          attempts: 0,
+          traceId: null,
+          startedAt: null,
+          completedAt: null,
+          queuedAt: reclaimedAt,
+          updatedAt: reclaimedAt,
+        })
+        .where(eq(aiTasks.id, started.taskId));
+      await context.db
+        .update(molecularTumorBoardReports)
+        .set({
+          status: "queued",
+          startedAt: null,
+          completedAt: null,
+          updatedAt: reclaimedAt,
+        })
+        .where(eq(molecularTumorBoardReports.id, started.taskId));
+
+      fetchResponse.resolve(
+        new Response(
+          JSON.stringify({
+            error: {
+              message: "Bad request",
+              code: 400,
+              status: "INVALID_ARGUMENT",
             },
-          ],
-        }),
-        { status: 200, headers: { "content-type": "application/json" } },
-      ),
-    );
+          }),
+          { status: 400, headers: { "content-type": "application/json" } },
+        ),
+      );
 
-    await processing;
-    await execution.flush();
+      await processing;
+      await execution.flush();
 
-    const [task] = await context.db
-      .select()
-      .from(aiTasks)
-      .where(eq(aiTasks.id, started.taskId))
-      .limit(1);
-    const [report] = await context.db
-      .select()
-      .from(molecularTumorBoardReports)
-      .where(eq(molecularTumorBoardReports.id, started.taskId))
-      .limit(1);
+      const [task] = await context.db
+        .select()
+        .from(aiTasks)
+        .where(eq(aiTasks.id, started.taskId))
+        .limit(1);
+      const [report] = await context.db
+        .select()
+        .from(molecularTumorBoardReports)
+        .where(eq(molecularTumorBoardReports.id, started.taskId))
+        .limit(1);
 
-    expect(ack).toHaveBeenCalledTimes(1);
-    expect(retry).not.toHaveBeenCalled();
-    expect(task?.status).toBe("queued");
-    expect(task?.attempts).toBe(0);
-    expect(task?.traceId).toBeNull();
-    expect(report?.status).toBe("queued");
-    expect(context.queues.pdf.drain()).toHaveLength(0);
-  });
-
-  it("ignores stale permanent failure from an attempt reclaimed by the sweeper", async () => {
-    const patientId = await seedPatient();
-    const sources = await seedDocuments(patientId);
-
-    const started = await startMolecularTumorBoardTask(context.env, {
-      patientId,
-      userRole: "patient",
-      sources,
-      language: "en",
-    });
-
-    const [queueMessage] = context.queues.molecularTumorBoard.drain();
-    expect(queueMessage).toBeTruthy();
-
-    const fetchStarted = createDeferred<void>();
-    const fetchResponse = createDeferred<Response>();
-    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
-    vi.spyOn(fetchHost, "fetch").mockImplementationOnce(() => {
-      fetchStarted.resolve();
-      return fetchResponse.promise;
-    });
-
-    const ack = vi.fn();
-    const retry = vi.fn();
-    const batch = createMessageBatch(
-      queueMessage as MolecularTumorBoardQueueMessage,
-      {
-        attempts: 1,
-        ack,
-        retry,
-      },
-    );
-
-    const execution = createExecutionContext();
-    const processing = molecularTumorBoardWorker.queue(
-      batch,
-      context.env,
-      execution,
-    );
-
-    await fetchStarted.promise;
-
-    const reclaimedAt = new Date();
-    await context.db
-      .update(aiTasks)
-      .set({
-        status: "queued",
-        attempts: 0,
-        traceId: null,
-        startedAt: null,
-        completedAt: null,
-        queuedAt: reclaimedAt,
-        updatedAt: reclaimedAt,
-      })
-      .where(eq(aiTasks.id, started.taskId));
-    await context.db
-      .update(molecularTumorBoardReports)
-      .set({
-        status: "queued",
-        startedAt: null,
-        completedAt: null,
-        updatedAt: reclaimedAt,
-      })
-      .where(eq(molecularTumorBoardReports.id, started.taskId));
-
-    fetchResponse.resolve(
-      new Response(
-        JSON.stringify({
-          error: {
-            message: "Bad request",
-            code: 400,
-            status: "INVALID_ARGUMENT",
-          },
-        }),
-        { status: 400, headers: { "content-type": "application/json" } },
-      ),
-    );
-
-    await processing;
-    await execution.flush();
-
-    const [task] = await context.db
-      .select()
-      .from(aiTasks)
-      .where(eq(aiTasks.id, started.taskId))
-      .limit(1);
-    const [report] = await context.db
-      .select()
-      .from(molecularTumorBoardReports)
-      .where(eq(molecularTumorBoardReports.id, started.taskId))
-      .limit(1);
-
-    expect(ack).toHaveBeenCalledTimes(1);
-    expect(retry).not.toHaveBeenCalled();
-    expect(task?.status).toBe("queued");
-    expect(task?.attempts).toBe(0);
-    expect(task?.traceId).toBeNull();
-    expect(report?.status).toBe("queued");
-  });
+      expect(ack).toHaveBeenCalledTimes(1);
+      expect(retry).not.toHaveBeenCalled();
+      expect(task?.status).toBe("queued");
+      expect(task?.attempts).toBe(0);
+      expect(task?.traceId).toBeNull();
+      expect(report?.status).toBe("queued");
+    },
+  );
 
   it("publishes an explicitly partial report when extraction has no usable facts", async () => {
     const patientId = await seedPatient();
