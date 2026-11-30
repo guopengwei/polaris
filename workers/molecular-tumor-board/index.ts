@@ -15,6 +15,7 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
+import { generateGeminiContent } from "@workers/shared/gemini-request";
 import {
   buildDeidentifiedResearchBrief,
   GoogleGroundedEvidenceTransformer,
@@ -167,20 +168,24 @@ function resolveTumorBoardModel(agent: unknown): string {
 
 async function generateMolecularTumorBoardReport(
   client: { google: GoogleGenAI },
-  input: { prompt: string; model: string },
+  input: { prompt: string; model: string; deadlineAt: number },
 ): Promise<string> {
   let response: GenerateContentResponse;
   try {
-    response = await client.google.models.generateContent({
-      model: input.model,
-      contents: [{ role: "user", parts: [{ text: input.prompt }] }],
-      config: {
-        maxOutputTokens: 65536,
-        thinkingConfig: {
-          thinkingLevel: ThinkingLevel.MEDIUM,
+    response = await generateGeminiContent(
+      client.google.models,
+      {
+        model: input.model,
+        contents: [{ role: "user", parts: [{ text: input.prompt }] }],
+        config: {
+          maxOutputTokens: 65536,
+          thinkingConfig: {
+            thinkingLevel: ThinkingLevel.MEDIUM,
+          },
         },
       },
-    });
+      input.deadlineAt,
+    );
   } catch (error) {
     const { httpStatus, timeoutStage, retryAfterMs } = providerDiagnostics(
       error,
@@ -192,6 +197,8 @@ async function generateMolecularTumorBoardReport(
       timeoutStage,
       retryAfterMs,
     });
+    if (error instanceof DOMException && error.name === "TimeoutError")
+      throw error;
     if (error instanceof HttpError) {
       throw new HttpError(
         error.status,
@@ -283,7 +290,12 @@ export default {
             retryDelaySeconds: getRetryDelaySeconds(1),
             owner: mtbDeliveryOwner(db),
             execute: (job, guard) =>
-              execute(msg, hydrateMtbMessageFromCanonicalJob(job), guard),
+              execute(
+                msg,
+                hydrateMtbMessageFromCanonicalJob(job),
+                guard,
+                job.leaseExpiresAt?.getTime(),
+              ),
           },
           {
             metrics,
@@ -316,6 +328,7 @@ export default {
       msg: Message<unknown>,
       payload: MolecularTumorBoardQueueMessage,
       canonicalGuard: LlmJobWriteGuard | null,
+      leaseDeadlineAt?: number,
     ): Promise<LlmJobDeliveryOutcome> {
       const startedAt = Date.now();
       try {
@@ -324,6 +337,7 @@ export default {
           payload,
           metrics,
           canonicalGuard?.attempt ?? msg.attempts,
+          leaseDeadlineAt,
         );
 
         if (canonicalGuard && failureCode)
@@ -701,6 +715,7 @@ async function processTask(
   message: MolecularTumorBoardQueueMessage,
   _metrics: MetricsDispatcher,
   messageAttempts: number,
+  leaseDeadlineAt?: number,
 ) {
   const db = getWorkerDb(context.env, context.executionGuard);
   const logger = context.logger.child({
@@ -763,8 +778,14 @@ async function processTask(
     parsePositiveInt(context.env.MTB_MAX_TOTAL_SECONDS) ??
     DEFAULT_MAX_TOTAL_SECONDS;
 
+  const queuedAtMs = toEpochMs(task.queuedAt) ?? nowMs;
+  // Both paid generation passes share the claimed attempt and total task budgets.
+  const deadlineAt = Math.min(
+    nowMs + maxProcessingSeconds * 1000,
+    queuedAtMs + maxTotalSeconds * 1000,
+    leaseDeadlineAt ?? Number.POSITIVE_INFINITY,
+  );
   if (task.status === "processing") {
-    const queuedAtMs = toEpochMs(task.queuedAt) ?? nowMs;
     const startedAtMs = toEpochMs(task.startedAt);
     const totalAgeMs = nowMs - queuedAtMs;
     const processingAgeMs = startedAtMs ? nowMs - startedAtMs : null;
@@ -1024,6 +1045,7 @@ async function processTask(
                 generateMolecularTumorBoardReport(client, {
                   prompt: extractionPrompt,
                   model,
+                  deadlineAt,
                 }),
             })
           : ({
@@ -1187,6 +1209,7 @@ async function processTask(
               generateMolecularTumorBoardReport(client, {
                 prompt,
                 model,
+                deadlineAt,
               }),
           }),
       });
@@ -1560,7 +1583,14 @@ async function processTask(
       model,
     });
   } catch (error) {
-    const failure = error instanceof Error ? error : new Error(String(error));
+    const failure =
+      error instanceof DOMException && error.name === "TimeoutError"
+        ? new HttpError(408, "Molecular tumor board generation timed out", {
+            cause: error,
+          })
+        : error instanceof Error
+          ? error
+          : new Error(String(error));
     throw attachTaskWriteGuard(failure, taskWriteGuard);
   }
 }

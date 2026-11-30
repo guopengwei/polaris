@@ -36,7 +36,9 @@ export async function runMtbInterpretation(input: {
       .replace(/\s*```$/, "");
     const parsed = mtbInterpretationSchema.safeParse(JSON.parse(response));
     return parsed.success ? parsed.data : null;
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError")
+      throw error;
     // Interpretation is optional; the source-bound extraction can still publish.
     return null;
   }

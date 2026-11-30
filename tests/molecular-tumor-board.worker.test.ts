@@ -1040,36 +1040,49 @@ describe("molecular tumor board worker", () => {
     ]);
   });
 
-  it("completes successfully after a retry", async () => {
-    const patientId = await seedPatient();
-    const sources = await seedDocuments(patientId);
+  it.each(["rate-limit", "deadline"])(
+    "completes successfully after a %s retry",
+    async (failure) => {
+      const patientId = await seedPatient();
+      const sources = await seedDocuments(patientId);
 
-    const started = await startMolecularTumorBoardTask(context.env, {
-      patientId,
-      userRole: "patient",
-      sources,
-      language: "en",
-    });
+      const started = await startMolecularTumorBoardTask(context.env, {
+        patientId,
+        userRole: "patient",
+        sources,
+        language: "en",
+      });
 
-    expect(started.status).toBe("queued");
-    const [queueMessage] = context.queues.molecularTumorBoard.drain();
-    expect(queueMessage).toBeTruthy();
+      expect(started.status).toBe("queued");
+      const [queueMessage] = context.queues.molecularTumorBoard.drain();
+      expect(queueMessage).toBeTruthy();
 
-    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
-    vi.spyOn(fetchHost, "fetch")
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            error: {
-              message: "Over quota",
-              code: 429,
-              status: "RESOURCE_EXHAUSTED",
+      const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+      const fetchSpy = vi.spyOn(fetchHost, "fetch");
+      let signal: AbortSignal | null = null;
+      const stale = createDeferred<Response>();
+      if (failure === "deadline") {
+        Object.assign(context.env, { MTB_MAX_PROCESSING_SECONDS: "1" });
+        fetchSpy.mockImplementationOnce((input, init) => {
+          signal =
+            init?.signal ?? (input instanceof Request ? input.signal : null);
+          return stale.promise;
+        });
+      } else {
+        fetchSpy.mockResolvedValueOnce(
+          Response.json(
+            {
+              error: {
+                message: "Over quota",
+                code: 429,
+                status: "RESOURCE_EXHAUSTED",
+              },
             },
-          }),
-          { status: 429, headers: { "content-type": "application/json" } },
-        ),
-      )
-      .mockResolvedValueOnce(
+            { status: 429 },
+          ),
+        );
+      }
+      fetchSpy.mockResolvedValueOnce(
         new Response(
           JSON.stringify({
             candidates: [
@@ -1088,59 +1101,82 @@ describe("molecular tumor board worker", () => {
         ),
       );
 
-    const firstAck = vi.fn();
-    const firstRetry = vi.fn();
-    const firstBatch = createMessageBatch(
-      queueMessage as MolecularTumorBoardQueueMessage,
-      {
-        attempts: 1,
-        ack: firstAck,
-        retry: firstRetry,
-      },
-    );
+      const firstAck = vi.fn();
+      const firstRetry = vi.fn();
+      const firstBatch = createMessageBatch(
+        queueMessage as MolecularTumorBoardQueueMessage,
+        {
+          attempts: 1,
+          ack: firstAck,
+          retry: firstRetry,
+        },
+      );
 
-    const execution = createExecutionContext();
-    await molecularTumorBoardWorker.queue(firstBatch, context.env, execution);
-    await execution.flush();
+      const execution = createExecutionContext();
+      await molecularTumorBoardWorker.queue(firstBatch, context.env, execution);
+      await execution.flush();
 
-    expect(firstRetry).toHaveBeenCalledWith({ delaySeconds: 15 });
-    expect(firstAck).not.toHaveBeenCalled();
+      expect(firstRetry).toHaveBeenCalledWith({ delaySeconds: 15 });
+      expect(firstAck).not.toHaveBeenCalled();
 
-    const secondAck = vi.fn();
-    const secondRetry = vi.fn();
-    const secondBatch = createMessageBatch(
-      queueMessage as MolecularTumorBoardQueueMessage,
-      {
-        attempts: 2,
-        ack: secondAck,
-        retry: secondRetry,
-      },
-    );
+      if (failure === "deadline") {
+        expect(signal).toMatchObject({ aborted: true });
+        stale.resolve(
+          Response.json({
+            candidates: [{ content: { parts: [{ text: "late report" }] } }],
+          }),
+        );
+        const [beforeRetry] = await context.db
+          .select()
+          .from(molecularTumorBoardReports)
+          .where(eq(molecularTumorBoardReports.id, started.taskId))
+          .limit(1);
+        expect(beforeRetry?.status).toBe("queued");
+        expect(beforeRetry?.reportMarkdown).toBeNull();
+        delete (context.env as { MTB_MAX_PROCESSING_SECONDS?: string })
+          .MTB_MAX_PROCESSING_SECONDS;
+      }
 
-    const execution2 = createExecutionContext();
-    await molecularTumorBoardWorker.queue(secondBatch, context.env, execution2);
-    await execution2.flush();
+      const secondAck = vi.fn();
+      const secondRetry = vi.fn();
+      const secondBatch = createMessageBatch(
+        queueMessage as MolecularTumorBoardQueueMessage,
+        {
+          attempts: 2,
+          ack: secondAck,
+          retry: secondRetry,
+        },
+      );
 
-    expect(secondRetry).not.toHaveBeenCalled();
-    expect(secondAck).toHaveBeenCalled();
+      const execution2 = createExecutionContext();
+      await molecularTumorBoardWorker.queue(
+        secondBatch,
+        context.env,
+        execution2,
+      );
+      await execution2.flush();
 
-    const [task] = await context.db
-      .select()
-      .from(aiTasks)
-      .where(eq(aiTasks.id, started.taskId))
-      .limit(1);
-    expect(task?.status).toBe("completed");
-    expect(task?.startedAt).not.toBeNull();
-    expect(task?.completedAt).not.toBeNull();
+      expect(secondRetry).not.toHaveBeenCalled();
+      expect(secondAck).toHaveBeenCalled();
 
-    const [report] = await context.db
-      .select()
-      .from(molecularTumorBoardReports)
-      .where(eq(molecularTumorBoardReports.id, started.taskId))
-      .limit(1);
-    expect(report?.status).toBe("completed");
-    expect(report?.reportMarkdown).toContain("Patient-Friendly Bottom Line");
-  });
+      const [task] = await context.db
+        .select()
+        .from(aiTasks)
+        .where(eq(aiTasks.id, started.taskId))
+        .limit(1);
+      expect(task?.status).toBe("completed");
+      expect(task?.startedAt).not.toBeNull();
+      expect(task?.completedAt).not.toBeNull();
+
+      const [report] = await context.db
+        .select()
+        .from(molecularTumorBoardReports)
+        .where(eq(molecularTumorBoardReports.id, started.taskId))
+        .limit(1);
+      expect(report?.status).toBe("completed");
+      expect(report?.reportMarkdown).toContain("Patient-Friendly Bottom Line");
+    },
+  );
 
   it.each(["legacy", "canonical"])(
     "ignores stale completion from an attempt reclaimed by the sweeper (%s)",
