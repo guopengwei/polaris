@@ -52,48 +52,37 @@ export function useTargetedPolling<TData, TPending = unknown>({
   const mediumIntervalMs = intervals?.mediumMs ?? 4_000;
   const longIntervalMs = intervals?.longMs ?? 8_000;
 
-  const intervalMs = useMemo(() => {
-    if (pendingItems.length === 0) {
-      return longIntervalMs;
+  const oldestQueuedAt = useMemo(() => {
+    let oldest = Number.POSITIVE_INFINITY;
+    for (const item of pendingItems) {
+      const queuedAt = getQueuedAt
+        ? getQueuedAt(item)
+        : (item as { queuedAt?: TimeLike } | null)?.queuedAt;
+      if (!queuedAt) continue;
+      const timestamp = new Date(queuedAt).getTime();
+      if (Number.isFinite(timestamp)) oldest = Math.min(oldest, timestamp);
     }
+    return oldest;
+  }, [getQueuedAt, pendingItems]);
 
-    const now = Date.now();
-    const durations = pendingItems
-      .map((item) => {
-        const queuedAt = (
-          getQueuedAt ??
-          ((value: unknown) =>
-            (value as { queuedAt?: TimeLike } | null)?.queuedAt)
-        )(item);
-
-        if (!queuedAt) return null;
-
-        const timestamp = new Date(queuedAt).getTime();
-        return Number.isFinite(timestamp) ? now - timestamp : null;
-      })
-      .filter((value): value is number => value !== null);
-
-    if (durations.length === 0) {
-      return mediumIntervalMs;
-    }
-
-    const longestRunningMs = Math.max(...durations);
-    if (longestRunningMs < shortThresholdMs) {
-      return shortIntervalMs;
-    }
-    if (longestRunningMs < mediumThresholdMs) {
-      return mediumIntervalMs;
-    }
+  const getIntervalMs = useCallback(() => {
+    const age = Date.now() - oldestQueuedAt;
+    if (age < shortThresholdMs) return shortIntervalMs;
+    if (age < mediumThresholdMs) return mediumIntervalMs;
     return longIntervalMs;
   }, [
-    getQueuedAt,
-    longIntervalMs,
-    mediumIntervalMs,
-    mediumThresholdMs,
-    pendingItems,
-    shortIntervalMs,
+    oldestQueuedAt,
     shortThresholdMs,
+    shortIntervalMs,
+    mediumThresholdMs,
+    mediumIntervalMs,
+    longIntervalMs,
   ]);
+  const intervalMs = !pendingItems.length
+    ? longIntervalMs
+    : Number.isFinite(oldestQueuedAt)
+      ? getIntervalMs
+      : mediumIntervalMs;
 
   const poll = useCallback(
     (href?: string) => {

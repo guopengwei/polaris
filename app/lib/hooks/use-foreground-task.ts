@@ -15,10 +15,6 @@ export function useForegroundTask({
 }: ForegroundTask) {
   const task = useRef(run);
   task.current = run;
-  const delay = useRef(intervalMs);
-  delay.current = intervalMs;
-  const fixedInterval = typeof intervalMs === "number" ? intervalMs : null;
-
   useEffect(() => {
     if (scope === null) return;
     let timer: ReturnType<typeof setTimeout>;
@@ -35,13 +31,12 @@ export function useForegroundTask({
     };
 
     const schedule = () => {
-      const next = fixedInterval ?? delay.current;
       timer = setTimeout(
         () => {
           schedule();
           void tick();
         },
-        typeof next === "number" ? next : next(),
+        typeof intervalMs === "number" ? intervalMs : intervalMs(),
       );
     };
     const visibilityChanged = () => {
@@ -60,5 +55,5 @@ export function useForegroundTask({
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", visibilityChanged);
     };
-  }, [scope, fixedInterval, runImmediately]);
+  }, [scope, intervalMs, runImmediately]);
 }

@@ -32,16 +32,16 @@ function PollingProbe({
   return <div>alive</div>;
 }
 
-describe("useTargetedPolling", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    vi.stubGlobal("fetch", vi.fn());
-    Object.defineProperty(document, "hidden", {
-      configurable: true,
-      value: false,
-    });
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubGlobal("fetch", vi.fn());
+  Object.defineProperty(document, "hidden", {
+    configurable: true,
+    value: false,
   });
+});
 
+describe("useTargetedPolling", () => {
   it("uses background fetch so non-ok polling responses do not route to error boundaries", async () => {
     vi.mocked(fetch).mockResolvedValue(
       new Response(JSON.stringify({ error: "forbidden" }), { status: 403 }),
@@ -131,3 +131,55 @@ it("keeps an in-flight manual request across automatic ticks and discards it whe
     vi.useRealTimers();
   }
 });
+
+it("ages a stable queue from two to four to eight second polling", async () => {
+  vi.useFakeTimers();
+  const start = new Date("2026-01-01T00:00:00Z");
+  vi.setSystemTime(start);
+  const pendingItems = [{ queuedAt: start }];
+  const times: number[] = [];
+  vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
+    times.push((Date.now() - start.getTime()) / 1000);
+    return Response.json({});
+  });
+  try {
+    const { unmount } = renderHook(() =>
+      useTargetedPolling({ url: "/progress", pendingItems }),
+    );
+    await act(() => vi.advanceTimersByTimeAsync(98_000));
+    expect(times).toEqual([
+      0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 34, 38, 42, 46,
+      50, 54, 58, 62, 66, 70, 74, 78, 82, 86, 90, 98,
+    ]);
+    unmount();
+  } finally {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  }
+});
+
+it.each([
+  { pendingItems: [{}], expectedMs: 4000 },
+  { pendingItems: [], expectedMs: 8000 },
+])(
+  "uses the documented $expectedMs interval without a known queue time",
+  async ({ pendingItems, expectedMs }) => {
+    vi.useFakeTimers();
+    const transport = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => Response.json({}));
+    try {
+      const { unmount } = renderHook(() =>
+        useTargetedPolling({ url: "/queue", pendingItems }),
+      );
+      await act(() => vi.advanceTimersByTimeAsync(expectedMs - 1));
+      expect(transport).toHaveBeenCalledTimes(1);
+      await act(() => vi.advanceTimersByTimeAsync(1));
+      expect(transport).toHaveBeenCalledTimes(2);
+      unmount();
+    } finally {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    }
+  },
+);

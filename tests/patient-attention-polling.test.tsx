@@ -77,9 +77,9 @@ async function renderWorkspace(poll: () => Promise<Response>) {
     ],
     { initialEntries: [workspacePath] },
   );
-  render(<RouterProvider router={router} />);
+  const { unmount } = render(<RouterProvider router={router} />);
   expect(await screen.findByText(/Needs attention \(1\)/)).toBeDefined();
-  return { transport, workspaceLoader };
+  return { transport, workspaceLoader, unmount };
 }
 
 const nextPoll = () => act(() => vi.advanceTimersByTimeAsync(15_000));
@@ -156,4 +156,23 @@ it("does not poll while the workspace tab is hidden", async () => {
   document.dispatchEvent(new Event("visibilitychange"));
   await nextPoll();
   expect(transport).toHaveBeenCalledTimes(1);
+});
+
+it("discards a late signature response after the workspace unmounts", async () => {
+  let finish!: (response: Response) => void;
+  const { workspaceLoader, transport, unmount } = await renderWorkspace(
+    () =>
+      new Promise<Response>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  await nextPoll();
+  await nextPoll();
+  expect(transport).toHaveBeenCalledTimes(1);
+  unmount();
+  expect(transport.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+  await act(async () =>
+    finish(Response.json({ ...actions, signature: "stale" })),
+  );
+  expect(workspaceLoader).toHaveBeenCalledTimes(1);
 });
