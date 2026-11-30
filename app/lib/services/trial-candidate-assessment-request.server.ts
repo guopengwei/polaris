@@ -5,7 +5,7 @@ import {
   getRuntimeEnv,
 } from "@workers/shared/bindings";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
-import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { sha256Hex } from "~/lib/crypto/hash";
@@ -442,14 +442,12 @@ export async function scheduleCurrentTrialCandidateAssessment(
   const traceId = crypto.randomUUID();
   const now = new Date();
   try {
-    await createLlmJob(db, {
+    await createNewLlmJob(db, {
       id: jobId,
       worker: "trial-matcher",
       jobType: "trial-candidate-assessment",
       patientId: input.patientId,
       requestedBy: input.actorId,
-      phase: "assess",
-      maxAttempts: 3,
       requestKey,
       idempotencyKey: `trial-candidate-assessment-attempt:${jobId}`,
       traceId,

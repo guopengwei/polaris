@@ -3,6 +3,7 @@ import { and, eq, lte, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { llmJobs } from "~/lib/database/schema";
+import { resolveNewLlmJobContract } from "~/lib/llm-jobs/definitions";
 import {
   applyLlmJobTransition,
   isTerminalLlmJobState,
@@ -371,6 +372,20 @@ function isLlmJobIdConflictError(error: unknown): boolean {
   );
 }
 
+export function createNewLlmJob(
+  db: DrizzleD1Database<typeof schema>,
+  input: Omit<CreateLlmJobInput, "maxAttempts">,
+  options: RuntimeOptions = {},
+): Promise<LlmJobRow> {
+  const contract = resolveNewLlmJobContract(
+    input.worker,
+    input.jobType,
+    input.phase,
+  );
+  return createLlmJob(db, { ...input, ...contract }, options);
+}
+
+// Also used to reconstruct already accepted owner records, which may have historical phases.
 export async function createLlmJob(
   db: DrizzleD1Database<typeof schema>,
   input: CreateLlmJobInput,

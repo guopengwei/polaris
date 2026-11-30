@@ -5,7 +5,7 @@ import { resolveGuidelineContent } from "@workers/shared/guideline-content";
 import { jsonResponse } from "@workers/shared/http";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import {
-  createLlmJob,
+  createNewLlmJob,
   ensureClaimableLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import {
@@ -898,7 +898,7 @@ async function createGuidelineJob(
   }
 
   if (runtimeV2Enabled) {
-    await createLlmJob(db, {
+    await createNewLlmJob(db, {
       id: jobId,
       worker: "guideline",
       jobType: input.type,
@@ -906,7 +906,6 @@ async function createGuidelineJob(
       requestedBy: input.patientId,
       phase: "default",
       priority: "interactive",
-      maxAttempts: 3,
       ...versions,
       payload: {
         type: input.type,

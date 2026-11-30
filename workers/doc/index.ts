@@ -14,7 +14,7 @@ import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
-import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -773,15 +773,13 @@ async function enqueueAiFollowUp(
       .limit(1);
 
     if (!existingCanonicalJob) {
-      await createLlmJob(db, {
+      await createNewLlmJob(db, {
         id: resolvedTaskId,
         worker: "ai",
         jobType: task.taskType,
         patientId: message.patientId,
         requestedBy: message.patientId,
-        phase: "default",
         priority: taskPriority,
-        maxAttempts: 5,
         idempotencyKey,
         payload: canonicalPayload,
         availableAt: now,

@@ -2,7 +2,7 @@ import { getR2Binding } from "@workers/shared/bindings";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2MtbEnabled } from "@workers/shared/llm-jobs/flags";
 import {
-  createLlmJob,
+  createNewLlmJob,
   ensureClaimableLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -938,15 +938,13 @@ export async function startMolecularTumorBoardTask(
     for (const statement of creationStatements) await statement;
 
     if (runtimeV2Enabled) {
-      await createLlmJob(db, {
+      await createNewLlmJob(db, {
         id: taskId,
         worker: "molecular-tumor-board",
         jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
         patientId: input.patientId,
         requestedBy: input.patientId,
-        phase: "default",
         priority: "interactive",
-        maxAttempts: 3,
         ...versions,
         idempotencyKey,
         payload,

@@ -1,5 +1,5 @@
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
-import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { createDeepSearchQueueMessage } from "@workers/shared/queues";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { parseAnalysisReportGroundingSidecar } from "~/lib/analysis-report/grounding-sidecar";
@@ -449,15 +449,13 @@ export async function triggerDeepSearch(
       ...versions,
     });
 
-    await createLlmJob(db, {
+    await createNewLlmJob(db, {
       id: reportId,
       worker: "deep-search",
       jobType: "deep-search",
       patientId: input.patientId,
       requestedBy: input.requestedBy,
-      phase: "researching",
       priority: "interactive",
-      maxAttempts: 3,
       ...versions,
       idempotencyKey: generationKey,
       payload: message,

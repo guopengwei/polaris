@@ -2,11 +2,11 @@ import { z } from "zod/v3";
 import { MAX_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
 import { normalizeLanguage } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { LLM_JOB_WORKERS } from "~/lib/llm-jobs/definitions";
 import {
   reportPdfQueueMessageSchema,
   reportPdfTypeSchema,
 } from "~/lib/validations/report-pdf";
-import { LLM_JOB_WORKERS, type LlmJobMessage } from "./llm-jobs/types";
 
 export const documentQueueMessageSchema = z.object({
   version: z.literal(1),
@@ -70,13 +70,7 @@ export const aiQueueMessageSchema = z.object({
 
 export type AiQueueMessage = z.infer<typeof aiQueueMessageSchema>;
 
-export const llmJobQueueMessageSchema: z.ZodType<
-  LlmJobMessage,
-  z.ZodTypeDef,
-  Omit<LlmJobMessage, "dispatchGeneration"> & {
-    dispatchGeneration?: number;
-  }
-> = z.object({
+export const llmJobQueueMessageSchema = z.object({
   version: z.literal(1),
   jobId: z.string().min(8),
   worker: z.enum(LLM_JOB_WORKERS),
@@ -323,10 +317,12 @@ export type SingleTrialAssessmentQueueMessage = z.infer<
 const QUEUE_MESSAGE_VERSION = 1 as const;
 
 type CreateLlmJobQueueMessageInput = Omit<
-  LlmJobMessage,
+  LlmJobQueueMessage,
   "version" | "traceId" | "enqueuedAt" | "dispatchGeneration"
 > &
-  Partial<Pick<LlmJobMessage, "traceId" | "enqueuedAt" | "dispatchGeneration">>;
+  Partial<
+    Pick<LlmJobQueueMessage, "traceId" | "enqueuedAt" | "dispatchGeneration">
+  >;
 
 export function normalizeQueueLanguage(language: unknown): LanguageCode {
   return normalizeLanguage(language);

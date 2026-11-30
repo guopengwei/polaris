@@ -11,17 +11,7 @@ export const LLM_JOB_PRIORITIES = ["background", "interactive"] as const;
 
 export type LlmJobPriority = (typeof LLM_JOB_PRIORITIES)[number];
 
-export type LlmJobMessage = {
-  readonly version: 1;
-  readonly jobId: string;
-  readonly worker: LlmJobWorker;
-  readonly jobType: string;
-  readonly phase: string;
-  readonly attempt: number;
-  readonly dispatchGeneration: number;
-  readonly traceId: string;
-  readonly enqueuedAt: number;
-};
+export type { LlmJobQueueMessage as LlmJobMessage } from "../queues";
 
 export type LlmJobWriteGuard = {
   readonly jobId: string;

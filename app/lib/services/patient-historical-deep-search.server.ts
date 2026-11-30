@@ -1,6 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
-import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { createDeepSearchQueueMessage } from "@workers/shared/queues";
 import { and, eq } from "drizzle-orm";
 import { getRequestedAnalysisReportVersions } from "~/lib/analysis-report/versioning";
@@ -132,15 +132,13 @@ export async function regenerateHistoricalDeepSearch(
     ...versions,
     metadata: { resolutionCommandId: command.id, sourceReportId: source.id },
   });
-  await createLlmJob(db, {
+  await createNewLlmJob(db, {
     id: command.id,
     worker: "deep-search",
     jobType: "deep-search",
     patientId: command.patientId,
     requestedBy: command.actorId,
-    phase: "researching",
     priority: "interactive",
-    maxAttempts: 3,
     ...versions,
     requestKey: command.id,
     idempotencyKey: `patient-resolution:${command.id}`,

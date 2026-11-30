@@ -19,14 +19,12 @@ export type LlmJobTypeDefinition = {
 
 export type LlmJobWorkerDefinition = {
   readonly worker: LlmJobWorker;
-  readonly queue: string;
   readonly jobTypes: Record<string, LlmJobTypeDefinition>;
 };
 
 export const LLM_JOB_DEFINITIONS = {
   ai: {
     worker: "ai",
-    queue: "polaris-ai-tasks",
     jobTypes: {
       document_summary: {
         defaultPhase: "default",
@@ -42,7 +40,6 @@ export const LLM_JOB_DEFINITIONS = {
   },
   document: {
     worker: "document",
-    queue: "polaris-documents",
     jobTypes: {
       ingest: {
         defaultPhase: "queued",
@@ -63,7 +60,6 @@ export const LLM_JOB_DEFINITIONS = {
   },
   "deep-search": {
     worker: "deep-search",
-    queue: "polaris-deep-search-tasks",
     jobTypes: {
       "deep-search": {
         defaultPhase: "researching",
@@ -81,7 +77,6 @@ export const LLM_JOB_DEFINITIONS = {
   },
   "molecular-tumor-board": {
     worker: "molecular-tumor-board",
-    queue: "polaris-molecular-tumor-board",
     jobTypes: {
       molecular_tumor_board: {
         defaultPhase: "default",
@@ -98,11 +93,11 @@ export const LLM_JOB_DEFINITIONS = {
   },
   guideline: {
     worker: "guideline",
-    queue: "polaris-guideline",
     jobTypes: {
       recommendation: {
         defaultPhase: "initializing",
         phases: [
+          "default",
           "initializing",
           "loading_context",
           "analyzing_recommendations",
@@ -113,6 +108,7 @@ export const LLM_JOB_DEFINITIONS = {
       analysis: {
         defaultPhase: "initializing",
         phases: [
+          "default",
           "initializing",
           "loading_context",
           "analyzing_compliance",
@@ -124,11 +120,11 @@ export const LLM_JOB_DEFINITIONS = {
   },
   "second-opinion": {
     worker: "second-opinion",
-    queue: "polaris-second-opinion",
     jobTypes: {
       "second-opinion": {
         defaultPhase: "initializing",
         phases: [
+          "default",
           "initializing",
           "loading_analysis",
           "generating_opinion",
@@ -140,7 +136,6 @@ export const LLM_JOB_DEFINITIONS = {
   },
   "trial-matcher": {
     worker: "trial-matcher",
-    queue: "polaris-trial-matching",
     jobTypes: {
       "trial-matching": {
         defaultPhase: "search",
@@ -161,7 +156,6 @@ export const LLM_JOB_DEFINITIONS = {
   },
   "pro-reports": {
     worker: "pro-reports",
-    queue: "polaris-pro-reports-queue",
     jobTypes: {
       his_export: {
         defaultPhase: "default",
@@ -190,6 +184,22 @@ export function getLlmJobDefinition(
     return null;
   }
   return LLM_JOB_DEFINITIONS[worker];
+}
+
+export function resolveNewLlmJobContract(
+  worker: LlmJobWorker,
+  jobType: string,
+  requestedPhase?: string,
+) {
+  const definition = getLlmJobDefinition(worker);
+  const contract =
+    definition && Object.hasOwn(definition.jobTypes, jobType)
+      ? definition.jobTypes[jobType]
+      : undefined;
+  if (!contract) throw new Error(`Unknown LLM job type: ${worker}/${jobType}`);
+  const phase = requestedPhase ?? contract.defaultPhase;
+  assertKnownLlmJobPhase(worker, jobType, phase);
+  return { phase, maxAttempts: contract.maxAttempts };
 }
 
 export function assertKnownLlmJobPhase(

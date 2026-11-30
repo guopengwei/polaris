@@ -9,6 +9,7 @@ import {
   createLlmJob,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { llmJobs, user } from "~/lib/database/schema";
 
@@ -62,6 +63,27 @@ describe("durable LLM job dispatch", () => {
     });
     return { jobId, patientId };
   }
+
+  it("dispatches the original phase of a previously accepted row", async () => {
+    const now = new Date();
+    const { jobId } = await createPatientAndJob(now);
+    await context.db
+      .update(llmJobs)
+      .set({ phase: "historical-phase" })
+      .where(eq(llmJobs.id, jobId));
+    await dispatchLlmJob(
+      context.db,
+      context.queues.ai,
+      { jobId, worker: "ai" },
+      { nowMs: now.getTime() },
+    );
+    expect(context.queues.ai.drain()).toEqual([
+      expect.objectContaining({
+        phase: "historical-phase",
+        dispatchGeneration: 1,
+      }),
+    ]);
+  });
 
   it("recovers a job when execution stops after persistence but before queue delivery", async () => {
     const createdAt = new Date("2026-08-30T09:08:00.000Z");

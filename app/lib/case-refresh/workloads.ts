@@ -1,6 +1,6 @@
 import { DEFAULT_SECOND_OPINION_HASH } from "@workers/second-opinion/queue-payload";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
-import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { and, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 
@@ -114,21 +114,13 @@ async function createCanonicalJob(
   const queue = definition.resolveQueue(context.env);
   if (!queue) throw new Error("case_refresh_workload_queue_missing");
   const now = new Date();
-  await createLlmJob(context.db, {
+  await createNewLlmJob(context.db, {
     id: input.id,
     worker: definition.worker,
     jobType: definition.jobType,
     patientId: context.patientId,
     requestedBy: context.requestedBy,
-    phase:
-      definition.worker === "trial-matcher"
-        ? "search"
-        : definition.worker === "guideline" ||
-            definition.worker === "second-opinion"
-          ? "initializing"
-          : "default",
     priority: "background",
-    maxAttempts: 3,
     traceId: crypto.randomUUID(),
     idempotencyKey: generationKey(context),
     requestKey: context.refreshItemId,

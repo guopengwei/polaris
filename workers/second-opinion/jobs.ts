@@ -3,7 +3,7 @@ import { HttpError } from "@workers/shared/errors";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
 import {
-  createLlmJob,
+  createNewLlmJob,
   ensureClaimableLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import {
@@ -344,7 +344,7 @@ export async function createSecondOpinionJobImpl(
   }
 
   if (runtimeV2Enabled) {
-    await createLlmJob(db, {
+    await createNewLlmJob(db, {
       id: jobId,
       worker: "second-opinion",
       jobType: "second-opinion",
@@ -352,7 +352,6 @@ export async function createSecondOpinionJobImpl(
       requestedBy: input.patientId,
       phase: "default",
       priority: "interactive",
-      maxAttempts: SECOND_OPINION_MAX_ATTEMPTS,
       ...versions,
       payload: {
         guidelineId: input.guidelineId,

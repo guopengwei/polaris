@@ -1,7 +1,7 @@
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2TrialMatcherEnabled } from "@workers/shared/llm-jobs/flags";
 import {
-  createLlmJob,
+  createNewLlmJob,
   ensureClaimableLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import {
@@ -348,15 +348,13 @@ export async function triggerTrialMatchingJob(
     }
 
     if (runtimeV2Enabled) {
-      await createLlmJob(db, {
+      await createNewLlmJob(db, {
         id: jobId,
         worker: "trial-matcher",
         jobType: "trial-matching",
         patientId: input.patientId,
         requestedBy: input.requestedBy,
-        phase: "search",
         priority: "interactive",
-        maxAttempts: 3,
         ...versions,
         payload: {
           patientId: input.patientId,
@@ -521,15 +519,13 @@ export async function triggerSingleTrialAssessment(
     });
 
     try {
-      await createLlmJob(db, {
+      await createNewLlmJob(db, {
         id: jobId,
         worker: "trial-matcher",
         jobType: SINGLE_TRIAL_ASSESSMENT_JOB_TYPE,
         patientId: input.patientId,
         requestedBy: input.requestedBy,
-        phase: "assess",
         priority: "interactive",
-        maxAttempts: 3,
         traceId,
         idempotencyKey,
         ...versions,

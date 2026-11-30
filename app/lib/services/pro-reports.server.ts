@@ -1,6 +1,6 @@
 import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
-import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   HIS_EXPORT_CREDITS,
@@ -407,15 +407,13 @@ async function scheduleProReportJob(
 
     paymentRecordId = paymentResult.paymentRecordId;
 
-    await createLlmJob(db, {
+    await createNewLlmJob(db, {
       id: jobId,
       worker: "pro-reports",
       jobType: input.jobType,
       patientId: input.patientId,
       requestedBy: input.userId,
-      phase: "default",
       priority: "interactive",
-      maxAttempts: 5,
       traceId,
       requestKey: input.requestKey,
       idempotencyKey,
