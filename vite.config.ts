@@ -91,6 +91,22 @@ export default defineConfig(({ command }) => ({
                   // Co-locate framework modules used together on initial navigation.
                   manualChunks(id) {
                     if (
+                      id.endsWith("/app/lib/errors/route-error-presentation.ts")
+                    )
+                      return "i18n-runtime";
+                    if (
+                      /\/app\/lib\/(color-scheme|text-size)\/components\.tsx$/u.test(
+                        id,
+                      )
+                    )
+                      return "display-preferences";
+                    if (
+                      /\/app\/lib\/i18n\/(config|context|format|intl|meta|root-fallback-copy)\.tsx?$/u.test(
+                        id,
+                      )
+                    )
+                      return "i18n-runtime";
+                    if (
                       /\/node_modules\/(react|react-dom|scheduler|react-router)\//u.test(
                         id,
                       )

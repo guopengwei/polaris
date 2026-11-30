@@ -13,6 +13,7 @@
     "\\.server\\.[cm]?[jt]sx?$",
     "(^|/)\\.server/",
     "^app/lib/database/",
+    "^app/lib/i18n/locales/",
     "^workers/[^/]+/index\\.[jt]s$"
   ],
   "exceptions": [

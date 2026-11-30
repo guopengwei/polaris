@@ -42,10 +42,10 @@ import { toast } from "sonner";
 import { DASHBOARD_SPLIT_PANE_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { handleRovingFocusKey } from "~/lib/accessibility/roving-focus";
 import { useTranslations } from "~/lib/i18n/context";
-import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 import { cn } from "~/lib/utils";
 
 function useRnDContributionTranslations(): NonNullable<

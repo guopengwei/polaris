@@ -13,7 +13,7 @@ import {
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
-import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 import { getAvatarUrl } from "~/lib/utils";
 import type { UserItem } from "./users-table";
 

@@ -19,7 +19,6 @@ import {
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { en } from "~/lib/i18n/locales/en";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import type {
   AssessmentPresentation,
@@ -102,10 +101,7 @@ function formatCopy(template: string, values: Record<string, string | number>) {
 }
 
 function useResultsCopy(): ResultsCopy {
-  return (
-    useTranslations().dashboard?.trials?.resultsExperience ??
-    en.dashboard.trials.resultsExperience
-  );
+  return useTranslations().dashboard.trials.resultsExperience;
 }
 
 function formatDistanceKm(distance: number, locale: string): string {

@@ -13,7 +13,7 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
-import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 import type { AdminPatientSummary } from "~/lib/services/admin-patients.server";
 import { cn } from "~/lib/utils";
 

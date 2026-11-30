@@ -1,7 +1,15 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render as renderTree,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
 import { TrialCandidateAssessmentView } from "~/components/dashboard/trials/trial-candidate-assessment-view";
+import { I18nProvider } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type {
   AssessmentPresentation,
   CandidatePresentation,
@@ -633,3 +641,39 @@ describe("Trial Candidate Assessment view", () => {
     ).not.toBeNull();
   });
 });
+
+it.each([
+  "trial-candidate-assessment/4",
+  "trial-candidate-assessment/5",
+] as const)(
+  "reads updated provider controls and keeps the English artifact notice for %s",
+  (contractVersion) => {
+    function trialView(language: "en" | "es") {
+      return (
+        <I18nProvider
+          language={language}
+          dictionary={getMergedDictionary(language)}
+        >
+          <ClinicalTrialResultsExperience
+            presentation={{ ...presentation, contractVersion }}
+          />
+        </I18nProvider>
+      );
+    }
+    const english =
+      getMergedDictionary("en").dashboard.trials.resultsExperience;
+    const spanish =
+      getMergedDictionary("es").dashboard.trials.resultsExperience;
+    const view = renderTree(trialView("en"));
+    expect(screen.getByRole("heading", { name: english.title })).toBeTruthy();
+    expect(
+      screen.queryByText(english.threeAnswer.englishFallbackNotice),
+    ).toBeNull();
+    view.rerender(trialView("es"));
+    expect(screen.getByRole("heading", { name: spanish.title })).toBeTruthy();
+    expect(
+      screen.getByText(spanish.threeAnswer.englishFallbackNotice),
+    ).toBeTruthy();
+    expect(screen.getByText(presentation.safetyNotice)).toBeTruthy();
+  },
+);
