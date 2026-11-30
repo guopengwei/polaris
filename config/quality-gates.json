@@ -1,0 +1,3 @@
+{
+  "requiredCore": ["lint", "test", "build-budget", "hygiene", "dependencies"]
+}

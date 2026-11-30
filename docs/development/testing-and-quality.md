@@ -156,3 +156,7 @@ durable state transition, queue retry behavior, source/provenance display,
 authorization failure, payment failure where applicable, and translated or RTL
 presentation. Deployment checks are listed in
 [Deployment](../operations/deployment.md).
+
+## CI gate results
+
+The reusable quality workflow runs lint, tests, build and route budgets, repository hygiene, and dependency audit in independent jobs. The required summary fails if a core job is missing, skipped, cancelled or unsuccessful. Pull requests run the core checks. Pushes and manual verification also run browser tests when the repository variable PLAYWRIGHT_BASE_URL is configured. The browser job uses credentials from the staging environment and checks the deployed revision before and after the suite.

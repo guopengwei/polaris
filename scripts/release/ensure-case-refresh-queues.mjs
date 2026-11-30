@@ -10,12 +10,16 @@ const requiredQueues = [
   "polaris-case-refresh-staging",
   "polaris-case-refresh-dead-letter-staging",
 ];
+const target = process.argv[2];
+if (target && !["production", "staging"].includes(target))
+  throw new Error("Unknown queue environment");
 const listed = execFileSync("pnpm", ["exec", "wrangler", "queues", "list"], {
   cwd: projectRoot,
   encoding: "utf8",
   stdio: ["ignore", "pipe", "inherit"],
 });
 for (const queue of requiredQueues) {
+  if (target && queue.endsWith("-staging") !== (target === "staging")) continue;
   const exists = listed
     .split(/\r?\n/u)
     .some((line) => line.split(/\s+/u).includes(queue));

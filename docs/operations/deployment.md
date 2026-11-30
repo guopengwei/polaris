@@ -433,3 +433,5 @@ The `polaris-analytics` target is the only analytics deployment and
 schedule owner. Its monitor implementations remain separate modules under
 `workers/analytics/`, but they are deployed together through
 `wrangler.analytics.jsonc`.
+
+Release preparation consumes the required checks for its own commit and checks the commit again before the first remote write. Preparing all environments requires the synthetic staging browser suite against that revision. A production-only preparation retains the production Worker qualification steps. The staging website serves the build commit in polaris-revision.json from the Workers asset directory. Read-only GitHub checks on 2026-11-29 returned no production environment protection rules, no branch protection for main, and no active branch rules for main. The workflow declares the production environment.

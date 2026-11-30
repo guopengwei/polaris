@@ -16,7 +16,13 @@ permissions:
   contents: read
 
 jobs:
-  prepare:
+  quality:
+    uses: ./.github/workflows/quality-gates.yml
+    with:
+      mode: release-core
+  staging:
+    if: inputs.target == 'all'
+    needs: quality
     runs-on: ubuntu-latest
     environment: production
     env:
@@ -27,30 +33,27 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm test
+      - name: Verify release commit before remote writes
+        env:
+          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
+        run: node scripts/quality/check-required-gates.mjs release
       - run: pnpm build
+        env:
+          CLOUDFLARE_ENV: staging
       - name: Ensure Case Refresh queues exist
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/release/ensure-case-refresh-queues.mjs
+        run: node scripts/release/ensure-case-refresh-queues.mjs staging
       - name: Apply additive staging migrations
-        if: inputs.target == 'all'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm db:apply:staging
-      - name: Apply additive production migrations
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm db:apply-prod
       - name: Upload and qualify immutable staging Worker versions
-        if: inputs.target == 'all'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -58,7 +61,6 @@ jobs:
           node scripts/release/upload-worker-versions.mjs staging
           .scratch/worker-versions-staging.json --deploy
       - name: Create signed staging release manifest
-        if: inputs.target == 'all'
         env:
           RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
         run: >-
@@ -66,7 +68,6 @@ jobs:
           --versions .scratch/worker-versions-staging.json
           --output .scratch/release-manifest-staging.json
       - name: Record prepared staging release set
-        if: inputs.target == 'all'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -74,7 +75,6 @@ jobs:
           node scripts/release/record-prepared-release.mjs
           .scratch/release-manifest-staging.json staging
       - name: Record staging legacy rollback baseline
-        if: inputs.target == 'all'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -83,6 +83,53 @@ jobs:
           node scripts/release/record-legacy-baseline.mjs
           .scratch/release-manifest-staging.json staging
           .scratch/release-manifest-legacy-staging.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prepared-staging-inputs
+          include-hidden-files: true
+          path: |
+            .scratch/worker-versions-staging.json
+            .scratch/release-manifest-staging.json
+            .scratch/release-manifest-legacy-staging.json
+  browser:
+    needs: staging
+    uses: ./.github/workflows/staging-browser.yml
+  prepare:
+    needs: [quality, staging, browser]
+    if: always() && needs.quality.result == 'success' && (inputs.target == 'production' || (needs.staging.result == 'success' && needs.browser.result == 'success'))
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      # Vite chunk rendering exceeds the runner's default Node heap.
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify release commit before remote writes
+        env:
+          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
+        run: node scripts/quality/check-required-gates.mjs release
+      - run: pnpm build
+      - uses: actions/download-artifact@v7
+        if: inputs.target == 'all'
+        with:
+          name: prepared-staging-inputs
+          path: .scratch
+      - name: Ensure Case Refresh queues exist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/release/ensure-case-refresh-queues.mjs production
+      - name: Apply additive production migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm db:apply-prod
       - name: Deploy dormant immutable production Worker versions
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -116,6 +163,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: inputs.target == 'all'
         with:
+          include-hidden-files: true
           name: case-refresh-release-manifest
           path: |
             .scratch/release-manifest-staging.json
@@ -127,6 +175,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: inputs.target == 'production'
         with:
+          include-hidden-files: true
           name: case-refresh-release-manifest
           path: |
             .scratch/release-manifest-production.json

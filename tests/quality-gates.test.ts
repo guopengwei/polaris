@@ -1,0 +1,60 @@
+// @vitest-environment node
+
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+import matrix from "../config/quality-gates.json";
+import {
+  assertResults,
+  assertRevision,
+} from "../scripts/quality/check-required-gates.mjs";
+
+const results = (browser: string) =>
+  Object.fromEntries([
+    ...matrix.requiredCore.map((name) => [name, { result: "success" }]),
+    ["staging-browser", { result: browser }],
+  ]);
+
+it.each([
+  ["verify", "pull_request", "https://staging.test", "skipped"],
+  ["verify", "push", "", "skipped"],
+  ["verify", "workflow_dispatch", "https://staging.test", "success"],
+  ["release-core", "workflow_dispatch", "https://staging.test", "skipped"],
+])("checks %s for %s with staging %s", (mode, event, stagingUrl, browser) => {
+  const input = { mode, event, stagingUrl, results: results(browser) };
+  expect(() => assertResults(input)).not.toThrow();
+  for (const name of matrix.requiredCore) {
+    for (const result of ["skipped", "cancelled", "failure", undefined]) {
+      expect(() =>
+        assertResults({
+          ...input,
+          results: { ...input.results, [name]: { result } },
+        }),
+      ).toThrow(name);
+    }
+  }
+  expect(() =>
+    assertResults({ ...input, results: results("failure") }),
+  ).toThrow();
+});
+it("rejects a staging revision or release result for a different commit", () => {
+  const sha = "a".repeat(40);
+  expect(() => assertRevision(sha, sha)).not.toThrow();
+  expect(() => assertRevision(sha, "b".repeat(40))).toThrow();
+  expect(() => assertRevision("", "")).toThrow();
+});
+it("runs both security jobs independently of a failed build and checks the same SHA before remote writes", () => {
+  const policy = readFileSync(".github/workflows/quality-gates.yml", "utf8");
+  for (const name of ["dependencies", "hygiene"]) {
+    const section = policy
+      .split("\n  " + name + ":\n")[1]
+      ?.split(/\n {2}[\w-]+:\n/u)[0];
+    expect(section).not.toContain("needs:");
+    expect(section).toContain("pnpm security:");
+  }
+  const release = readFileSync(".github/workflows/prepare-release.yml", "utf8");
+  expect(release).toContain("needs: [quality, staging, browser]");
+  expect(release).toContain("needs.browser.result == 'success'");
+  expect(release.indexOf("check-required-gates.mjs release")).toBeLessThan(
+    release.indexOf("ensure-case-refresh-queues"),
+  );
+});

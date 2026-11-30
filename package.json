@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "WRANGLER_LOG_PATH=.wrangler/logs react-router build",
+    "build": "WRANGLER_LOG_PATH=.wrangler/logs react-router build && node scripts/quality/check-required-gates.mjs stamp",
     "dev": "WRANGLER_LOG_PATH=.wrangler/logs react-router dev",
     "preview": "npm run build && vite preview",
     "deploy": "node scripts/deploy.mjs",
@@ -10,7 +10,7 @@
     "deploy:all:staging": "node ./scripts/deploy-all-workers.mjs --env staging",
     "deploy:all:production": "node ./scripts/deploy-all-workers.mjs",
     "deploy:all:dry-run": "node ./scripts/deploy-all-workers.mjs --dry-run",
-    "deploy:version": "WRANGLER_LOG_PATH=.wrangler/logs react-router build && WRANGLER_LOG_PATH=.wrangler/logs wrangler versions upload",
+    "deploy:version": "pnpm build && WRANGLER_LOG_PATH=.wrangler/logs wrangler versions upload",
     "deploy:promote": "WRANGLER_LOG_PATH=.wrangler/logs wrangler versions deploy",
     "start": "WRANGLER_LOG_PATH=.wrangler/logs wrangler dev --test-scheduled",
     "typecheck": "WRANGLER_LOG_PATH=.wrangler/logs react-router typegen && tsc",
