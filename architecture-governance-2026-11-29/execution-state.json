@@ -1043,23 +1043,26 @@
       "decision_evidence": null
     },
     "SEC-01": {
-      "state": "blocked-decision",
+      "state": "done",
       "owner": "deps",
       "locks_held": false,
       "worktree": "../polaris-sec01",
       "branch": "codex/sec-01",
       "commits": [
         "ef231db8d4be89a0f54ee51692c8601e6966cf97",
-        "3428604356ece124d1203ed0d89c8edbe313411b"
+        "3428604356ece124d1203ed0d89c8edbe313411b",
+        "2bcd10f07c161e9647ba2455c7a0bfb46dbf4bc1",
+        "f3cc1856b043dc13d91569f82792020fd892e7f5"
       ],
-      "integrated_sha": null,
+      "integrated_sha": "2bcd10f07c161e9647ba2455c7a0bfb46dbf4bc1",
       "result": "results/SEC-01.md",
       "reviewer": "integrator",
       "acceptance_evidence": [
         "Compatible subset integrated at bbd145ef36b903eeb7fe4f32f311fdd651816bc0. Audit 29 → 6. User approved separate local account migration design and testing. Rollout not authorized.",
-        "User-approved local design integrated at 174385a1c75c0045e670d14bdbc1d0a4f1552c2f. Five migration tests passed against both versions, 24 auth/provider tests passed on patched candidate. Production pin requires separate coordinated identity cutover."
+        "User-approved local design integrated at 174385a1c75c0045e670d14bdbc1d0a4f1552c2f. Five migration tests passed against both versions, 24 auth/provider tests passed on patched candidate. Production pin requires separate coordinated identity cutover.",
+        "Better Auth 1.7.7 and gaxios 7.3.1 cleared every production registry finding. Hosted release quality passed all core jobs. Migration 0095 retained both account keys. Remote staging verified sign-in and session revocation for three synthetic personas. See docs/validation/architecture-governance-release-2026-11-30.md for rollout evidence."
       ],
-      "decision_evidence": null
+      "decision_evidence": "The owner approved the live account migration and temporary pause on November 30. See the dated release receipt."
     }
   }
 }
