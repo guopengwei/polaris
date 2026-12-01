@@ -132,9 +132,15 @@ describe("trial assessment provider timeout recovery", () => {
       trialKey: `NCT0000000${index + 5}-${index + 4}`,
       nctId: `NCT0000000${index + 5}`,
     }));
-    generateContent
-      .mockResolvedValueOnce(response(trials))
-      .mockResolvedValueOnce(response(additional));
+    const candidates = [...trials, ...additional];
+    generateContent.mockImplementation(async ({ contents }) => {
+      const prompt: string = contents[0].parts[0].text;
+      const requested = candidates.filter(({ trialKey }) =>
+        prompt.includes(trialKey),
+      );
+      expect(requested).toHaveLength(4);
+      return response(requested);
+    });
     const result = await assessment.run({
       batch: [...trials, ...additional],
       contextSummary: "Synthetic patient context",
