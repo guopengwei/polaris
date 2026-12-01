@@ -1,4 +1,9 @@
+import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
+import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
+import { db } from "~/lib/database/db.server";
 import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
+import { ensureLatestSnapshot } from "./patient-context.server";
+import { loadSnapshotByHashFromDb } from "./patient-snapshot-storage.server";
 import {
   PaymentRequiredError,
   processJobPayment,
@@ -111,6 +116,14 @@ export async function scheduleSecondOpinionJob(
     language?: string;
   },
 ): Promise<SecondOpinionJobWithPaymentResponse> {
+  let contextHash = input.contextHash;
+  if (isLlmJobRuntimeV2SecondOpinionEnabled(env)) {
+    const snapshot = contextHash
+      ? await loadSnapshotByHashFromDb(db, input.patientId, contextHash)
+      : await ensureLatestSnapshot(db, input.patientId);
+    if (!snapshot) throw new Error("analysis_source_manifest_required");
+    contextHash = requireSnapshotLineage(input.patientId, snapshot).contextHash;
+  }
   const jobId = crypto.randomUUID();
   let paymentRecordId: string | null = null;
   try {
@@ -135,7 +148,7 @@ export async function scheduleSecondOpinionJob(
       jobId,
       patientId: input.patientId,
       guidelineId: input.guidelineId,
-      contextHash: input.contextHash,
+      contextHash,
       questions: input.questions,
       force: input.force,
       language: input.language,

@@ -1,3 +1,4 @@
+import { assertCanonicalLineagePayload } from "@workers/shared/analysis-lineage";
 import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { and, eq, lte, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
@@ -378,7 +379,26 @@ export function createNewLlmJob(
     input.jobType,
     input.phase,
   );
+  assertCanonicalLineagePayload(
+    input.worker,
+    input.jobType,
+    input.patientId,
+    input.payload,
+  );
   return createLlmJob(db, { ...input, ...contract }, options);
+}
+
+/** A pre-manifest Case Refresh has already accepted its work and payment. */
+export function resumeLegacyCaseRefreshJob(
+  db: DrizzleD1Database<typeof schema>,
+  input: Omit<CreateLlmJobInput, "maxAttempts"> & { refreshItemId: string },
+): Promise<LlmJobRow> {
+  const contract = resolveNewLlmJobContract(
+    input.worker,
+    input.jobType,
+    input.phase,
+  );
+  return createLlmJob(db, { ...input, ...contract });
 }
 
 // Also used to reconstruct already accepted owner records, which may have historical phases.

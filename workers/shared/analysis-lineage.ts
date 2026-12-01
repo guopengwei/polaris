@@ -1,193 +1,157 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import { z } from "zod";
 import type * as schema from "~/lib/database/schema";
-
 import {
   analysisLineage,
-  documentInsights,
+  llmJobs,
   patientContextSnapshots,
 } from "~/lib/database/schema";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import { createLogger } from "~/lib/observability/logger";
 
 type WorkerDb = DrizzleD1Database<typeof schema>;
-
 export type AnalysisLineageType =
   (typeof schema.ANALYSIS_LINEAGE_TYPES)[number];
-
-export type AnalysisLineageSourceInsight = {
-  documentId: string;
-  documentInsightId: string;
-  sourceJobId: string;
-};
-
-type LatestInsight = AnalysisLineageSourceInsight & {
-  updatedAt: Date;
-};
-
-export function parseSnapshotDocumentIds(
-  legacyDocumentIds: string | null | undefined,
-  metadata?: unknown,
-): string[] {
-  const structuredDocumentIds = resolveMetadataDocumentIds(metadata);
-  if (structuredDocumentIds && structuredDocumentIds.length > 0) {
-    return uniqueNonEmptyStrings(structuredDocumentIds);
-  }
-
-  if (!legacyDocumentIds) return [];
-
-  try {
-    const parsed = JSON.parse(legacyDocumentIds) as unknown;
-    if (Array.isArray(parsed)) {
-      return uniqueNonEmptyStrings(parsed);
+const id = z.string().trim().min(1);
+const source = z.object({
+  documentId: id,
+  documentInsightId: id,
+  sourceJobId: id,
+});
+const pinSchema = z.object({
+  patientId: id,
+  contextHash: id,
+  sources: z.array(source).refine((sources) => {
+    // Different jobs for one insight cannot both identify its execution.
+    const references = new Map<string, string>();
+    for (const row of sources) {
+      const identity = JSON.stringify([row.documentId, row.sourceJobId]);
+      const prior = references.get(row.documentInsightId);
+      if (prior !== undefined && prior !== identity) return false;
+      references.set(row.documentInsightId, identity);
     }
-  } catch {
-    // Legacy snapshots may be comma-separated text.
-  }
 
-  return uniqueNonEmptyStrings(legacyDocumentIds.split(","));
+    return true;
+  }, "Conflicting insight source identity"),
+});
+export type LineagePin = z.infer<typeof pinSchema>;
+export type AnalysisLineageSourceInsight = z.infer<typeof source>;
+const logger = createLogger("analysis-lineage");
+
+export function snapshotPin(
+  patientId: string,
+  inputHash: string,
+  metadata: string | null,
+) {
+  const pin = pinSchema.safeParse({
+    patientId,
+    contextHash: inputHash,
+    sources: parsePatientSnapshotMetadata(metadata)?.sourceInsights,
+  });
+  return pin.success ? pin.data : null;
 }
 
-export async function resolveLatestInsightIdsForContext(input: {
+export function requireSnapshotLineage(
+  patientId: string,
+  snapshot: { inputHash: string; metadata: string | null },
+) {
+  const pin = snapshotPin(patientId, snapshot.inputHash, snapshot.metadata);
+  if (!pin) throw new Error("analysis_source_manifest_required");
+  return pin;
+}
+
+export function assertCanonicalLineagePayload(
+  worker: string,
+  jobType: string,
+  patientId: string,
+  payload: unknown,
+) {
+  if (
+    !(
+      (worker === "guideline" && jobType === "analysis") ||
+      worker === "second-opinion" ||
+      worker === "deep-search" ||
+      (worker === "trial-matcher" && jobType === "trial-matching")
+    )
+  )
+    return;
+  const record =
+    payload && typeof payload === "object"
+      ? (payload as Record<string, unknown>)
+      : {};
+  const pin = pinSchema.safeParse(record.analysisLineage);
+  if (
+    !pin.success ||
+    pin.data.patientId !== patientId ||
+    (typeof record.contextHash === "string" &&
+      pin.data.contextHash !== record.contextHash)
+  )
+    throw new Error("analysis_source_manifest_required");
+}
+
+export async function recordExecutionAnalysisLineage(input: {
   db: WorkerDb;
   patientId: string;
   contextHash: string;
-}): Promise<LatestInsight[]> {
-  const [snapshot] = await input.db
-    .select()
-    .from(patientContextSnapshots)
-    .where(
-      and(
+  analysisType: AnalysisLineageType;
+  analysisRunId: string;
+  executionId?: string;
+  completedRedelivery?: boolean;
+}) {
+  const row = input.executionId
+    ? await input.db.query.llmJobs.findFirst({
+        columns: { payload: true },
+        where: and(
+          eq(llmJobs.id, input.executionId),
+          eq(llmJobs.patientId, input.patientId),
+        ),
+      })
+    : undefined;
+  let pin: LineagePin | null = null;
+  let hasPin = false;
+  if (row?.payload) {
+    try {
+      const stored = JSON.parse(row.payload)?.analysisLineage;
+      if (stored !== undefined) {
+        hasPin = true;
+        const parsed = pinSchema.safeParse(stored);
+        if (parsed.success) pin = parsed.data;
+      }
+    } catch {
+      hasPin = true;
+    }
+  }
+  if (!hasPin && !input.completedRedelivery) {
+    const snapshot = await input.db.query.patientContextSnapshots.findFirst({
+      columns: { metadata: true },
+      where: and(
         eq(patientContextSnapshots.patientId, input.patientId),
         eq(patientContextSnapshots.inputHash, input.contextHash),
+        eq(patientContextSnapshots.snapshotLevel, "patient"),
       ),
-    )
-    .limit(1);
-
-  if (!snapshot) return [];
-
-  const snapshotMetadata = parsePatientSnapshotMetadata(snapshot.metadata);
-  if (snapshotMetadata?.sourceInsights?.length) {
-    return snapshotMetadata.sourceInsights.map((insight) => ({
-      ...insight,
-      updatedAt: snapshot.generatedAt,
-    }));
+    });
+    if (snapshot)
+      pin = snapshotPin(input.patientId, input.contextHash, snapshot.metadata);
   }
-
-  const documentIds = parseSnapshotDocumentIds(
-    snapshot.documentIds,
-    snapshot.metadata,
-  );
-  if (documentIds.length === 0) return [];
-
-  const rows = await input.db
-    .select({
-      documentId: documentInsights.documentId,
-      documentInsightId: documentInsights.jobId,
-      sourceJobId: documentInsights.jobId,
-      updatedAt: documentInsights.updatedAt,
-    })
-    .from(documentInsights)
-    .where(
-      and(
-        eq(documentInsights.patientId, input.patientId),
-        inArray(documentInsights.documentId, documentIds),
-      ),
-    )
-    .orderBy(
-      desc(documentInsights.updatedAt),
-      desc(documentInsights.createdAt),
-      desc(documentInsights.jobId),
-    );
-
-  const latestByDocument = new Map<string, LatestInsight>();
-  for (const row of rows) {
-    if (!latestByDocument.has(row.documentId)) {
-      latestByDocument.set(row.documentId, row);
-    }
+  if (
+    !pin ||
+    pin.patientId !== input.patientId ||
+    pin.contextHash !== input.contextHash
+  ) {
+    logger.warn("Analysis source manifest unavailable", {
+      analysisType: input.analysisType,
+    });
+    return { status: "unknown" as const, inserted: 0 };
   }
-
-  return documentIds.flatMap((documentId) => {
-    const insight = latestByDocument.get(documentId);
-    return insight ? [insight] : [];
+  const result = await recordAnalysisLineageForInsights({
+    ...input,
+    insights: pin.sources,
   });
-}
-
-export async function resolveLatestInsightIdsForDocuments(input: {
-  db: WorkerDb;
-  patientId: string;
-  documentIds: string[];
-}): Promise<LatestInsight[]> {
-  const documentIds = uniqueNonEmptyStrings(input.documentIds);
-  if (documentIds.length === 0) return [];
-
-  const rows = await input.db
-    .select({
-      documentId: documentInsights.documentId,
-      documentInsightId: documentInsights.jobId,
-      sourceJobId: documentInsights.jobId,
-      updatedAt: documentInsights.updatedAt,
-    })
-    .from(documentInsights)
-    .where(
-      and(
-        eq(documentInsights.patientId, input.patientId),
-        inArray(documentInsights.documentId, documentIds),
-      ),
-    )
-    .orderBy(
-      desc(documentInsights.updatedAt),
-      desc(documentInsights.createdAt),
-      desc(documentInsights.jobId),
-    );
-
-  const latestByDocument = new Map<string, LatestInsight>();
-  for (const row of rows) {
-    if (!latestByDocument.has(row.documentId)) {
-      latestByDocument.set(row.documentId, row);
-    }
-  }
-
-  return documentIds.flatMap((documentId) => {
-    const insight = latestByDocument.get(documentId);
-    return insight ? [insight] : [];
-  });
-}
-
-export async function recordAnalysisLineage(input: {
-  db: WorkerDb;
-  patientId: string;
-  contextHash: string;
-  analysisType: AnalysisLineageType;
-  analysisRunId: string;
-}) {
-  const insights = await resolveLatestInsightIdsForContext(input);
-  return insertAnalysisLineageRows({ ...input, insights });
-}
-
-export async function recordAnalysisLineageForDocuments(input: {
-  db: WorkerDb;
-  patientId: string;
-  contextHash: string;
-  analysisType: AnalysisLineageType;
-  analysisRunId: string;
-  documentIds: string[];
-}) {
-  const insights = await resolveLatestInsightIdsForDocuments(input);
-  return insertAnalysisLineageRows({ ...input, insights });
+  return { status: "exact" as const, ...result };
 }
 
 export async function recordAnalysisLineageForInsights(input: {
-  db: WorkerDb;
-  patientId: string;
-  contextHash: string;
-  analysisType: AnalysisLineageType;
-  analysisRunId: string;
-  insights: AnalysisLineageSourceInsight[];
-}) {
-  return insertAnalysisLineageRows(input);
-}
-
-async function insertAnalysisLineageRows(input: {
   db: WorkerDb;
   patientId: string;
   contextHash: string;
@@ -241,32 +205,4 @@ function uniqueSourceInsights(
   }
 
   return unique;
-}
-
-function uniqueNonEmptyStrings(values: unknown[]): string[] {
-  return [
-    ...new Set(
-      values
-        .filter((value): value is string => typeof value === "string")
-        .map((value) => value.trim())
-        .filter(Boolean),
-    ),
-  ];
-}
-
-function resolveMetadataDocumentIds(metadata: unknown): unknown[] | null {
-  if (!metadata) return null;
-
-  if (typeof metadata === "string") {
-    return parsePatientSnapshotMetadata(metadata)?.documentIds ?? null;
-  }
-
-  if (
-    typeof metadata === "object" &&
-    Array.isArray((metadata as { documentIds?: unknown }).documentIds)
-  ) {
-    return (metadata as { documentIds: unknown[] }).documentIds;
-  }
-
-  return null;
 }

@@ -365,6 +365,13 @@ describe("deep search worker runtime", () => {
       at,
       summary: "Patient has EGFR-mutated NSCLC after osimertinib.",
       documentIds: [documentId],
+      sourceInsights: [
+        {
+          documentId,
+          documentInsightId: olderInsightJobId,
+          sourceJobId: olderInsightJobId,
+        },
+      ],
     });
     await seedLineageDocumentWithInsights(context.db, {
       patientId,
@@ -490,7 +497,7 @@ describe("deep search worker runtime", () => {
         ),
       );
     expect(lineage).toHaveLength(1);
-    expect(lineage[0]?.documentInsightId).toBe(latestInsightJobId);
+    expect(lineage[0]?.documentInsightId).toBe(olderInsightJobId);
     expect(context.queues.pdf.drain()).toHaveLength(1);
   });
 
@@ -793,7 +800,7 @@ describe("deep search worker runtime", () => {
     },
   );
 
-  it("backfills lineage on completed queue redelivery without rerunning Gemini", async () => {
+  it("retains unknown lineage on completed legacy redelivery without rerunning Gemini", async () => {
     const at = new Date("2026-06-12T00:00:00.000Z");
     const patientId = randomUUID();
     const snapshotId = randomUUID();
@@ -864,8 +871,7 @@ describe("deep search worker runtime", () => {
           eq(analysisLineage.analysisRunId, reportId),
         ),
       );
-    expect(lineage).toHaveLength(1);
-    expect(lineage[0]?.documentInsightId).toBe(latestInsightJobId);
+    expect(lineage).toEqual([]);
 
     const [report] = await context.db
       .select()

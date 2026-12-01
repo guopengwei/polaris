@@ -1,7 +1,8 @@
+import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { createDeepSearchQueueMessage } from "@workers/shared/queues";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { parseAnalysisReportGroundingSidecar } from "~/lib/analysis-report/grounding-sidecar";
 import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
 import {
@@ -395,6 +396,7 @@ export async function triggerDeepSearch(
     generationKey = `${generationKey}:retry-${reportId}`;
   }
 
+  const analysisLineage = requireSnapshotLineage(input.patientId, snapshot);
   try {
     // Payment gate: Check and process payment only after confirming data exists
     if (paymentMode === "charge") {
@@ -458,7 +460,7 @@ export async function triggerDeepSearch(
       priority: "interactive",
       ...versions,
       idempotencyKey: generationKey,
-      payload: message,
+      payload: { ...message, analysisLineage },
       availableAt: now,
       queuedAt: now,
       legacyTable: "deep_search_reports",

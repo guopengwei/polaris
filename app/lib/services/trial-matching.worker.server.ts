@@ -1,3 +1,4 @@
+import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2TrialMatcherEnabled } from "@workers/shared/llm-jobs/flags";
 import {
@@ -269,6 +270,9 @@ export async function triggerTrialMatchingJob(
   }
   let paymentRecordId: string | null = null;
 
+  const analysisLineage = runtimeV2Enabled
+    ? requireSnapshotLineage(input.patientId, snapshot)
+    : undefined;
   try {
     if (paymentMode === "charge") {
       // Payment gate: Check and process payment before creating job
@@ -357,6 +361,7 @@ export async function triggerTrialMatchingJob(
         priority: "interactive",
         ...versions,
         payload: {
+          analysisLineage,
           patientId: input.patientId,
           requestedBy: input.requestedBy,
           snapshotId: snapshot.id ?? undefined,

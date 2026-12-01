@@ -1,6 +1,13 @@
 import { DEFAULT_SECOND_OPINION_HASH } from "@workers/second-opinion/queue-payload";
+import {
+  type LineagePin,
+  requireSnapshotLineage,
+} from "@workers/shared/analysis-lineage";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
-import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
+import {
+  createNewLlmJob,
+  resumeLegacyCaseRefreshJob,
+} from "@workers/shared/llm-jobs/runtime";
 import { and, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 
@@ -45,6 +52,8 @@ export type WorkloadContext = {
   snapshotId: string;
   snapshotHash: string;
   snapshotMetadata: string | null;
+  /** Null identifies a pre-manifest accepted planning command with unknown sources. */
+  analysisLineage?: LineagePin | null;
   refreshItemId: string;
   executionGeneration?: number;
   requestedBy: string | null;
@@ -95,6 +104,14 @@ export type WorkloadDefinition = {
   }): Promise<PhiSafeFailure>;
 };
 
+function workloadLineage(context: WorkloadContext) {
+  if (context.analysisLineage !== undefined) return context.analysisLineage;
+  return requireSnapshotLineage(context.patientId, {
+    inputHash: context.snapshotHash,
+    metadata: context.snapshotMetadata,
+  });
+}
+
 function generationKey(context: WorkloadContext): string {
   const base = `case-refresh-item:${context.refreshItemId}`;
   return (context.executionGeneration ?? 1) > 1
@@ -114,7 +131,11 @@ async function createCanonicalJob(
   const queue = definition.resolveQueue(context.env);
   if (!queue) throw new Error("case_refresh_workload_queue_missing");
   const now = new Date();
-  await createNewLlmJob(context.db, {
+  const createJob =
+    context.analysisLineage === null && input.payload.analysisLineage === null
+      ? resumeLegacyCaseRefreshJob
+      : createNewLlmJob;
+  await createJob(context.db, {
     id: input.id,
     worker: definition.worker,
     jobType: definition.jobType,
@@ -215,6 +236,7 @@ async function dispatchGuidelineAnalysis(
   const jobId = crypto.randomUUID();
   const now = new Date();
   const payload = {
+    analysisLineage: workloadLineage(context),
     type: "analysis",
     patientId: context.patientId,
     guidelineId: selection.guidelineId,
@@ -333,6 +355,7 @@ async function dispatchSecondOpinion(
   const jobId = crypto.randomUUID();
   const now = new Date();
   const payload = {
+    analysisLineage: workloadLineage(context),
     patientId: context.patientId,
     guidelineId: analysis.guidelineId,
     analysisRunId: analysis.id,
@@ -382,6 +405,7 @@ async function dispatchTrialAssessment(
   const jobId = crypto.randomUUID();
   const now = new Date();
   const payload = {
+    analysisLineage: workloadLineage(context),
     patientId: context.patientId,
     requestedBy: context.billingOwnerId,
     snapshotId: context.snapshotId,

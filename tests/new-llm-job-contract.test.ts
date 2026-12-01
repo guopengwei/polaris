@@ -24,6 +24,9 @@ it("checks new job phases before insertion and uses family defaults", async () =
     const job = {
       id: randomUUID(),
       patientId,
+      payload: {
+        analysisLineage: { patientId, contextHash: "fixture", sources: [] },
+      },
       worker: "trial-matcher" as const,
       jobType: "trial-matching",
     };

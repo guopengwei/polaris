@@ -1,3 +1,5 @@
+import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
+import { isLlmJobRuntimeV2GuidelineEnabled } from "@workers/shared/llm-jobs/flags";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
@@ -467,6 +469,8 @@ export async function scheduleGuidelineAnalysisJob(
     }
   }
 
+  const canonical = isLlmJobRuntimeV2GuidelineEnabled(env);
+  if (canonical) requireSnapshotLineage(input.patientId, snapshot);
   const jobId = crypto.randomUUID();
   let paymentRecordId: string | null = null;
   try {
@@ -489,6 +493,10 @@ export async function scheduleGuidelineAnalysisJob(
 
     const result = await enqueueGuidelineAnalysisJobWithReservedPayment(env, {
       jobId,
+      ...(canonical && {
+        snapshotId: snapshot.id,
+        snapshotHash: snapshot.inputHash,
+      }),
       patientId: input.patientId,
       guidelineId: input.guidelineId,
       audience: requestedAudience,

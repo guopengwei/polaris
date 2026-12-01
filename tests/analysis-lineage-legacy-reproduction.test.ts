@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
+import { recordExecutionAnalysisLineage } from "@workers/shared/analysis-lineage";
 import { eq } from "drizzle-orm";
 import { expect, it } from "vitest";
 import {
@@ -16,7 +16,7 @@ import {
 } from "./utils/analysis-lineage-fixtures";
 import { createTestContext } from "./utils/test-env";
 
-it("characterizes historical lineage after a document receives a corrected insight", async () => {
+it("retains only pinned historical lineage after a document receives a corrected insight", async () => {
   const context = await createTestContext({ seed: false });
   const { db } = context;
   const patientId = randomUUID();
@@ -53,11 +53,11 @@ it("characterizes historical lineage after a document receives a corrected insig
     if (!laterInsight) throw new Error("Missing synthetic correction");
     const documentIds = [documentId];
     const variants = [
-      { hash: "legacy-csv", metadata: null, expected: correction },
+      { hash: "legacy-csv", metadata: null, expected: undefined },
       {
         hash: "missing-manifest",
         metadata: serializePatientSnapshotMetadata({ documentIds }),
-        expected: correction,
+        expected: undefined,
       },
       {
         hash: "explicit-empty",
@@ -65,7 +65,7 @@ it("characterizes historical lineage after a document receives a corrected insig
           documentIds,
           sourceInsights: [],
         }),
-        expected: correction,
+        expected: undefined,
       },
       {
         hash: "pinned",
@@ -89,25 +89,28 @@ it("characterizes historical lineage after a document receives a corrected insig
       });
       await db
         .update(patientContextSnapshots)
-        .set({ metadata, ...(!metadata && { documentIds: documentId + "," }) })
+        .set({ metadata, ...(!metadata && { documentIds: `${documentId},` }) })
         .where(eq(patientContextSnapshots.id, hash));
     }
     await db.insert(documentInsights).values(laterInsight);
     for (const { hash, expected } of variants) {
-      await recordAnalysisLineage({
+      const outcome = await recordExecutionAnalysisLineage({
         db,
         patientId,
         contextHash: hash,
         analysisType: "deep_search_report",
         analysisRunId: hash,
       });
+      expect(outcome.status).toBe(
+        hash === "pinned" || hash === "explicit-empty" ? "exact" : "unknown",
+      );
       expect(
         await db
           .select({ source: analysisLineage.sourceJobId })
           .from(analysisLineage)
           .where(eq(analysisLineage.analysisRunId, hash)),
         hash,
-      ).toEqual([{ source: expected }]);
+      ).toEqual(expected ? [{ source: expected }] : []);
     }
   } finally {
     context.dispose();

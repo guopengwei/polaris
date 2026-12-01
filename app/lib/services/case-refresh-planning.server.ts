@@ -1,3 +1,4 @@
+import type { LineagePin } from "@workers/shared/analysis-lineage";
 import { and, eq, sql } from "drizzle-orm";
 import {
   CASE_REFRESH_WORK_TYPES,
@@ -248,7 +249,7 @@ function resolveConditionReview(metadataValue: string | null) {
 
 export type PlanningRequest = {
   key: string;
-  command: RequestCaseRefreshCommand;
+  command: RequestCaseRefreshCommand & { analysisLineage?: LineagePin };
   families: CaseRefreshWorkType[];
   actorRole: string | null;
 };
@@ -263,6 +264,14 @@ function readPlanningCommand(value: string | null): PlanningCommand | null {
   return plan;
 }
 
+export function requiresCaseRefreshLineage(family: string) {
+  return [
+    "guideline_analysis",
+    "second_opinion",
+    "trial_candidate_assessment",
+  ].includes(family);
+}
+
 export function getCaseRefreshFamilyRequest(
   refresh: typeof caseRefreshes.$inferSelect,
   family: CaseRefreshWorkType,
@@ -270,7 +279,7 @@ export function getCaseRefreshFamilyRequest(
   return (
     readPlanningCommand(refresh.planningCommand)?.requests.find((request) =>
       request.families.includes(family),
-    )?.command ?? refresh
+    )?.command ?? { ...refresh, analysisLineage: undefined }
   );
 }
 

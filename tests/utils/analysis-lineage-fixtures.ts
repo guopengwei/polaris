@@ -19,6 +19,11 @@ export async function seedLineageSnapshot(
     at: Date;
     summary: string;
     documentIds?: string[];
+    sourceInsights?: Array<{
+      documentId: string;
+      documentInsightId: string;
+      sourceJobId: string;
+    }>;
   },
 ) {
   const documentIds = input.documentIds ?? [];
@@ -31,7 +36,11 @@ export async function seedLineageSnapshot(
     documentIds: JSON.stringify(documentIds),
     documentCount: documentIds.length,
     inputHash: input.contextHash,
-    metadata: serializePatientSnapshotMetadata({ documentIds }),
+    metadata: serializePatientSnapshotMetadata({
+      documentIds,
+      sourceInsights:
+        input.sourceInsights ?? (documentIds.length === 0 ? [] : undefined),
+    }),
     tokenCount: null,
     generatedAt: input.at,
     lastAccessedAt: input.at,

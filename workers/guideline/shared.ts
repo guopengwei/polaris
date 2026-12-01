@@ -1,5 +1,5 @@
 import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
-import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
+import { recordExecutionAnalysisLineage } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { createGeminiClient } from "@workers/shared/gemini";
 import { generateGeminiContent } from "@workers/shared/gemini-request";
@@ -746,7 +746,7 @@ export async function upsertAnalysisRun(
     updatedAt: now,
   };
 
-  await db
+  const write = await db
     .insert(guidelineAnalysisRuns)
     .values(record)
     .onConflictDoUpdate({
@@ -763,12 +763,14 @@ export async function upsertAnalysisRun(
   if (!stored) {
     throw new Error("Failed to load guideline analysis after upsert");
   }
-  await recordAnalysisLineage({
+  await recordExecutionAnalysisLineage({
     db,
     patientId: stored.patientId,
     contextHash: stored.contextHash,
     analysisType: "guideline_analysis",
     analysisRunId: stored.id,
+    executionId: input.executionId ?? context.executionGuard?.jobId,
+    completedRedelivery: write.meta.changes === 0,
   });
   return stored;
 }

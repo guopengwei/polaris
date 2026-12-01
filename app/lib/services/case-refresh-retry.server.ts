@@ -1,3 +1,7 @@
+import {
+  type LineagePin,
+  requireSnapshotLineage,
+} from "@workers/shared/analysis-lineage";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { CASE_REFRESH_WORK_TYPES } from "~/lib/case-refresh/types";
@@ -10,9 +14,14 @@ import {
   jobPaymentRecords,
   llmJobs,
   patientAnalysisState,
+  patientContextSnapshots,
   patientResolutionCommands,
 } from "~/lib/database/schema";
 import { recoverFailedDependencies } from "./case-refresh-dependency-recovery.server";
+import {
+  getCaseRefreshFamilyRequest,
+  requiresCaseRefreshLineage,
+} from "./case-refresh-planning.server";
 import {
   appendResolutionPhase,
   claimResolutionCommand,
@@ -151,7 +160,10 @@ export async function retryFailedCaseRefreshItem(input: {
   }
   const latestSnapshot = await getLatestPatientSnapshot(db, refresh.patientId);
   const recoveryEvidence = accepted
-    ? (JSON.parse(accepted.evidenceReferences) as { snapshotId?: string })
+    ? (JSON.parse(accepted.evidenceReferences) as {
+        snapshotId?: string;
+        analysisLineage?: LineagePin;
+      })
     : null;
   const snapshotId =
     recoveryEvidence?.snapshotId ?? latestSnapshot?.id ?? refresh.snapshotId;
@@ -162,6 +174,32 @@ export async function retryFailedCaseRefreshItem(input: {
       `${refresh.snapshotId}:${item.id}:${input.expectedRevision}:${latestSnapshot?.id ?? ""}`
   )
     throw new Response("stale_evidence", { status: 409 });
+  let retryLineage = recoveryEvidence?.analysisLineage;
+  if (
+    !accepted &&
+    item.paymentRecordId !== retryId &&
+    requiresCaseRefreshLineage(item.workType)
+  ) {
+    const original = getCaseRefreshFamilyRequest(
+      refresh,
+      item.workType as (typeof CASE_REFRESH_WORK_TYPES)[number],
+    ).analysisLineage;
+    if (original && snapshotId === refresh.snapshotId) {
+      retryLineage = original;
+    } else {
+      const selected =
+        latestSnapshot?.id === snapshotId
+          ? latestSnapshot
+          : await db.query.patientContextSnapshots.findFirst({
+              where: and(
+                eq(patientContextSnapshots.id, snapshotId),
+                eq(patientContextSnapshots.patientId, refresh.patientId),
+              ),
+            });
+      if (!selected) throw new Error("case_refresh_snapshot_not_found");
+      retryLineage = requireSnapshotLineage(refresh.patientId, selected);
+    }
+  }
   const recoveryCommand = await claimResolutionCommand(
     {
       patientId: refresh.patientId,
@@ -174,6 +212,7 @@ export async function retryFailedCaseRefreshItem(input: {
         accepted?.evidenceReferences ??
         JSON.stringify({
           snapshotId,
+          analysisLineage: retryLineage,
           recoveryRootIssueId: await getPatientRecoveryRootIssue(
             refresh.patientId,
             `failure:${item.id}`,
@@ -256,6 +295,7 @@ export async function retryFailedCaseRefreshItem(input: {
         metadata: JSON.stringify({
           caseRefreshId: refresh.id,
           caseRefreshItemId: item.id,
+          analysisLineage: retryLineage,
           sourceJobId: job.id,
           sourcePaymentRecordId: item.paymentRecordId,
           actorId: input.actorId,

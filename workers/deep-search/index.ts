@@ -1,5 +1,5 @@
 import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
-import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
+import { recordExecutionAnalysisLineage } from "@workers/shared/analysis-lineage";
 import { loadGuidelineContextSeed } from "@workers/shared/clinical-context-reuse";
 import {
   createWorkerContext,
@@ -436,6 +436,7 @@ async function processDeepSearchTask(
       lastCompletedTraceId,
     });
     await recordDeepSearchReportLineage({
+      completedRedelivery: true,
       db,
       patientId: message.patientId,
       contextHash: snapshot?.inputHash,
@@ -1283,19 +1284,25 @@ async function recordDeepSearchReportLineage(input: {
   patientId: string;
   contextHash: string | null | undefined;
   reportId: string;
+  completedRedelivery?: boolean;
   logger: WorkerContext<DeepSearchWorkerEnv>["logger"];
 }): Promise<void> {
   if (!input.contextHash) {
+    input.logger.warn("Analysis source manifest unavailable", {
+      analysisType: "deep_search_report",
+    });
     return;
   }
 
   try {
-    await recordAnalysisLineage({
+    await recordExecutionAnalysisLineage({
       db: input.db,
       patientId: input.patientId,
       contextHash: input.contextHash,
       analysisType: "deep_search_report",
       analysisRunId: input.reportId,
+      executionId: input.reportId,
+      completedRedelivery: input.completedRedelivery,
     });
   } catch (error) {
     const lineageError =

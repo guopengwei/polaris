@@ -1,3 +1,4 @@
+import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
@@ -62,6 +63,7 @@ export async function regenerateHistoricalDeepSearch(
   });
   if (!source || !snapshot?.summary)
     throw new Error("historical_search_source_unavailable");
+  const analysisLineage = requireSnapshotLineage(command.patientId, snapshot);
   const env = getRuntimeEnv();
   if (!env.DEEP_SEARCH_QUEUE) throw new Error("deep_search_queue_unavailable");
   let language = DEFAULT_LANGUAGE;
@@ -142,7 +144,7 @@ export async function regenerateHistoricalDeepSearch(
     ...versions,
     requestKey: command.id,
     idempotencyKey: `patient-resolution:${command.id}`,
-    payload,
+    payload: { ...payload, analysisLineage },
     availableAt: now,
     queuedAt: now,
     legacyTable: "deep_search_reports",

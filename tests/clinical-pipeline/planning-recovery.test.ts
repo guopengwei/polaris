@@ -85,6 +85,7 @@ beforeEach(async () => {
     documentCount: 1,
     summary: "Synthetic fixture",
     metadata: serializePatientSnapshotMetadata({
+      sourceInsights: [],
       condition: {
         label: "fixture",
         source: "profile",
@@ -196,8 +197,56 @@ it("durably extends trials to second opinion and preserves payment identity thro
   ).toBe(first.refreshId);
 });
 
-it("merges overlapping concurrent requests and keeps review prerequisites blocking their children", async () => {
+it("rejects new work with unknown sources before recording a plan or payment", async () => {
   await context.db.update(patientContextSnapshots).set({ metadata: null });
+  await expect(
+    requestCaseRefresh({ ...command, requestedFamilies: ["second_opinion"] }),
+  ).rejects.toThrow("analysis_source_manifest_required");
+  expect(await context.db.select().from(caseRefreshes)).toHaveLength(0);
+  expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(0);
+});
+
+it.each([true, false])(
+  "dispatches the stored plan despite a later missing snapshot manifest (legacy %s)",
+  async (legacy) => {
+    const receipt = await requestCaseRefresh({
+      ...command,
+      requestedFamilies: ["trial_candidate_assessment"],
+    });
+    const refresh = await context.db.query.caseRefreshes.findFirst({
+      where: eq(caseRefreshes.id, receipt.refreshId),
+    });
+    if (!refresh?.planningCommand) throw new Error("missing plan");
+    if (legacy) {
+      const plan = JSON.parse(refresh.planningCommand);
+      delete plan.requests[0].command.analysisLineage;
+      await context.db
+        .update(caseRefreshes)
+        .set({ planningCommand: JSON.stringify(plan) })
+        .where(eq(caseRefreshes.id, refresh.id));
+    }
+    await context.db.update(patientContextSnapshots).set({ metadata: null });
+    await expect(
+      admitReadyCaseRefreshItems(context.env, receipt.refreshId),
+    ).resolves.toMatchObject({ admitted: 1 });
+    const job = await context.db.query.llmJobs.findFirst();
+    expect(JSON.parse(job?.payload ?? "{}").analysisLineage).toEqual(
+      legacy
+        ? null
+        : {
+            patientId: command.patientId,
+            contextHash: "audit-hash-0000000000000000",
+            sources: [],
+          },
+    );
+    expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(1);
+  },
+);
+
+it("merges overlapping concurrent requests and keeps review prerequisites blocking their children", async () => {
+  await context.db.update(patientContextSnapshots).set({
+    metadata: serializePatientSnapshotMetadata({ sourceInsights: [] }),
+  });
   const receipts = await Promise.all([
     requestCaseRefresh({
       ...command,
@@ -451,7 +500,7 @@ it("consumes its exact guideline-analysis prerequisite despite newer competing r
     patientId: command.patientId,
     snapshotId: "audit-snapshot",
     snapshotHash: "audit-hash-0000000000000000",
-    snapshotMetadata: null,
+    snapshotMetadata: serializePatientSnapshotMetadata({ sourceInsights: [] }),
     refreshItemId: item.id,
     requestedBy: null,
     billingOwnerId: command.billingOwnerId,

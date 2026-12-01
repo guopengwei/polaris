@@ -95,6 +95,7 @@ describe("failed Case Refresh execution recovery", () => {
     await context.db.insert(patientContextSnapshots).values({
       id,
       patientId: id,
+      metadata: JSON.stringify({ sourceInsights: [] }),
       snapshotLevel: "patient",
       inputHash: id,
       documentCount: 1,
@@ -259,6 +260,11 @@ describe("failed Case Refresh execution recovery", () => {
       expect(replacement?.idempotencyKey).toBe(
         `case-refresh-item:${command.itemId}:generation:2`,
       );
+      expect(JSON.parse(replacement?.payload ?? "{}").analysisLineage).toEqual({
+        patientId: command.itemId,
+        contextHash: command.itemId,
+        sources: [],
+      });
       if (family === "second_opinion")
         expect(JSON.parse(replacement?.payload ?? "{}")).toMatchObject({
           questionHash: "default-no-questions",
@@ -322,6 +328,48 @@ describe("failed Case Refresh execution recovery", () => {
       ).toMatchObject({ paymentStatus: "free_upgrade", creditsCharged: 0 });
     },
   );
+
+  it("requires sources for a fresh operator retry and delivers its earlier accepted replacement with unknown lineage", async () => {
+    const command = await fixture();
+    const match = eq(patientContextSnapshots.id, command.itemId);
+    await context.db
+      .update(patientContextSnapshots)
+      .set({ metadata: null })
+      .where(match);
+    await expect(retryFailedCaseRefreshItem(command)).rejects.toThrow(
+      "analysis_source_manifest_required",
+    );
+    expect(
+      await context.db.query.jobPaymentRecords.findFirst({
+        where: eq(jobPaymentRecords.id, `operator-retry:${command.itemId}:7`),
+      }),
+    ).toBeUndefined();
+    await context.db
+      .update(patientContextSnapshots)
+      .set({ metadata: JSON.stringify({ sourceInsights: [] }) })
+      .where(match);
+    const receipt = await retryFailedCaseRefreshItem(command);
+    // Simulate a pre-manifest accepted retry, with its existing replacement payment.
+    await context.db
+      .update(jobPaymentRecords)
+      .set({ metadata: JSON.stringify({ sourceJobId: command.itemId }) })
+      .where(eq(jobPaymentRecords.id, receipt.retryId));
+    await context.db
+      .update(patientContextSnapshots)
+      .set({ metadata: null })
+      .where(match);
+    expect(await retryFailedCaseRefreshItem(command)).toEqual(receipt);
+    expect(
+      await admitReadyCaseRefreshItems(context.env, command.itemId),
+    ).toMatchObject({ admitted: 1 });
+    const replacement = await context.db.query.llmJobs.findFirst({
+      where: eq(
+        llmJobs.idempotencyKey,
+        `case-refresh-item:${command.itemId}:generation:2`,
+      ),
+    });
+    expect(JSON.parse(replacement?.payload ?? "{}").analysisLineage).toBeNull();
+  });
 
   it("links the replacement payment after workload queue delivery fails", async () => {
     const command = await fixture();

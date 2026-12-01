@@ -1670,7 +1670,7 @@ describe("trial matcher worker payment settlement", () => {
     });
   });
 
-  it("finalize phase records latest document insight lineage", async () => {
+  it("finalize phase records the pinned document insight lineage", async () => {
     const patientId = await seedPatient();
     const snapshotId = randomUUID();
     const contextHash = "ctx-multiphase-lineage";
@@ -1687,6 +1687,13 @@ describe("trial matcher worker payment settlement", () => {
       at: now,
       summary: "Patient with EGFR mutation",
       documentIds: [documentId],
+      sourceInsights: [
+        {
+          documentId,
+          documentInsightId: olderInsightJobId,
+          sourceJobId: olderInsightJobId,
+        },
+      ],
     });
     await seedLineageDocumentWithInsights(context.db, {
       patientId,
@@ -1794,7 +1801,7 @@ describe("trial matcher worker payment settlement", () => {
         analysisType: "trial_matching_job",
         analysisRunId: jobId,
         documentId,
-        documentInsightId: latestInsightJobId,
+        documentInsightId: olderInsightJobId,
       }),
     ]);
   });

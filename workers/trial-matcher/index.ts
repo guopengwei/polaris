@@ -1,5 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
+import { recordExecutionAnalysisLineage } from "@workers/shared/analysis-lineage";
 import type { Env as WorkerEnv } from "@workers/shared/bindings";
 import { loadGuidelineContextSeed } from "@workers/shared/clinical-context-reuse";
 import {
@@ -967,12 +967,13 @@ async function recordTrialMatchingLineage(
   logger: Logger,
 ) {
   try {
-    await recordAnalysisLineage({
+    await recordExecutionAnalysisLineage({
       db,
       patientId: message.patientId,
       contextHash: message.contextHash,
       analysisType: "trial_matching_job",
       analysisRunId: message.jobId,
+      executionId: message.jobId,
     });
   } catch (error) {
     logger.warn("Failed to record trial matching lineage", {

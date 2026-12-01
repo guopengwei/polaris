@@ -1,6 +1,6 @@
 # Historical analysis lineage
 
-The source manifest pins each document, insight and processing job used by a Patient Snapshot. A synthetic D1 test records lineage after a later correction to the same document. The table describes the persisted source job observed in that test. No production counts have been collected.
+The WF-13-A baseline characterized the previous writer. The source manifest pins each document, insight and processing job used by a Patient Snapshot. A synthetic D1 test records lineage after a later correction to the same document. The table describes the persisted source job observed in that test. No production counts have been collected.
 
 | Snapshot stored before correction | Source recorded after correction |
 | --- | --- |
@@ -9,11 +9,11 @@ The source manifest pins each document, insight and processing job used by a Pat
 | Explicit empty sourceInsights with a document ID | Later job |
 | Nonempty manifest naming the original insight | Original job |
 
-The fallback in workers/shared/analysis-lineage.ts orders current insight rows by update time, creation time and job ID. It does not bound that search by the snapshot timestamp. A snapshot without any document IDs yields no sources. The test distinguishes an explicit empty list from a missing manifest even though the current writer treats both alike.
+The previous fallback ordered current insight rows by update time, creation time and job ID. It allowed rows newer than the snapshot timestamp. A snapshot without document IDs yielded no sources. The baseline treated an empty list and a missing manifest alike.
 
 ## Callers and historical records
 
-Guideline and Second Opinion upserts record sources using the saved report context hash. Deep Search attempts the same lookup after completion and when it receives an already completed report. Trial Matching attempts it on completion of its supported result paths. Reprocessing a historical hash at any of these sites can encounter the fallback. Molecular Tumor Board passes explicit insights through a different entry point. Document corrections read persisted lineage through app/lib/services/document-insights.server.ts to summarize impacted analyses. Searching scripts for analysisLineage and analysis_lineage found no direct administrative backfill writer. Replaying a queue through an operational script still invokes the corresponding Worker.
+Guideline and Second Opinion upserts record sources using the saved report context hash. Deep Search attempts the same lookup after completion and when it receives an already completed report. Trial Matching attempts it on completion of its supported result paths. These publication sites now resolve the execution manifest. Molecular Tumor Board passes explicit insights through a different entry point. Document corrections read persisted lineage through app/lib/services/document-insights.server.ts to summarize impacted analyses. Searching scripts for analysisLineage and analysis_lineage found no direct administrative backfill writer. Replaying a queue through an operational script still invokes the corresponding Worker.
 
 ## Aggregate inventory
 
@@ -32,12 +32,8 @@ FROM patient_context_snapshots
 GROUP BY manifest_shape;
 ```
 
-## Options for WF-13-B
+## Publication policy
 
-| Policy | Consequences |
-| --- | --- |
-| Require an exact manifest for new canonical generation | Validate before dispatch or charging. Existing queued jobs require a compatibility decision. |
-| Continue queued legacy work with unknown sources | Preserve the job's normal completion and payment rules. Leave missing provenance explicitly unknown on completion and redelivery. |
-| Hold ambiguous queued work for review | Maintain a recoverable job and define payment reservation expiry/release before enabling the hold. |
+New canonical Guideline Analysis, Second Opinion, Deep Search and Trial Matching report jobs require the selected Patient Snapshot's explicit source manifest before charging or queueing. The execution payload stores its patient ID, context hash and document/insight/source-job triples. A present empty array records a known empty set. Missing or malformed manifests and conflicting identities for one insight reject admission. Case Refresh persists the manifest with its planning request so delayed dispatch uses the selection made before payment. A new same-snapshot operator retry retains the original plan manifest when available and persists its selection before its replacement payment.
 
-All three options preserve historical report access and existing ledger and lineage rows. A completed redelivery can replay an exact pinned manifest idempotently. Reconstructing missing sources from today's latest insight would repeat the reproduced error. The production prevalence, treatment of queued legacy jobs and policy for completed deliveries remain open until WF-13-B.
+Previously accepted work continues with its original completion and payment behavior. On first publication it can use an explicit manifest on the matching patient-level snapshot. An absent or invalid manifest records an unknown-source warning and writes zero lineage rows. A completed delivery repairs rows only from an exact execution manifest. Replays preserve historical reports, ledger entries and existing lineage. Snapshot metadata upgrades preserve missing source manifests, and writers never query current insights to fill them. Molecular Tumor Board continues to pass its own pinned inputs. No historical backfill or remote inventory has run.

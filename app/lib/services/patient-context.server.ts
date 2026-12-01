@@ -302,18 +302,18 @@ async function upgradeSnapshotMetadata(
     existingMetadata?.schemaVersion !==
       PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION;
   if (needsCondition || needsCandidates || needsSchemaUpgrade) {
-    const metadata = buildSnapshotMetadata(
-      existingSnapshot.metadata,
-      context.dataHash,
-      context.documentIds,
-      isCanonicalConditionEvidence(existingCondition)
-        ? existingCondition
-        : context.condition,
-      existingMetadata?.conditionCandidates ?? context.conditionCandidates,
-      context.sourceInsights,
-      context.evidenceManifest,
-      context.summary.includes("omitted"),
-    );
+    // Upgrading condition/schema metadata must not reconstruct historical sources.
+    const metadata = serializePatientSnapshotMetadata({
+      ...existingMetadata,
+      dataHash: existingMetadata?.dataHash ?? context.dataHash,
+      documentIds: existingMetadata?.documentIds ?? context.documentIds,
+      condition:
+        (isCanonicalConditionEvidence(existingCondition)
+          ? existingCondition
+          : context.condition) ?? undefined,
+      conditionCandidates:
+        existingMetadata?.conditionCandidates ?? context.conditionCandidates,
+    });
     await db
       .update(patientContextSnapshots)
       .set({

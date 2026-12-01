@@ -210,6 +210,7 @@ describe("patient context latest-extraction inclusion", () => {
     expect(upgradedMetadata?.schemaVersion).toBe(
       PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
     );
+    expect(upgradedMetadata?.sourceInsights).toBeUndefined();
     expect(upgradedMetadata?.condition).toMatchObject({
       label: "Breast cancer",
       resolverVersion: 3,

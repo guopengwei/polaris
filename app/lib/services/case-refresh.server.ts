@@ -1,3 +1,4 @@
+import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
@@ -32,6 +33,7 @@ import {
   isCaseRefreshWorkType,
   type PlanningCommand,
   type PlanningRequest,
+  requiresCaseRefreshLineage,
   resumeCaseRefreshPlanning,
 } from "./case-refresh-planning.server";
 
@@ -338,6 +340,10 @@ export async function requestCaseRefresh(
     key: scopedIdempotencyKey,
     command: {
       ...command,
+      analysisLineage:
+        !existing && families.some(requiresCaseRefreshLineage)
+          ? requireSnapshotLineage(command.patientId, snapshot)
+          : undefined,
       snapshotId: snapshot.id,
       releaseSetId: release.release.id,
       requestedFamilies: families,

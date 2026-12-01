@@ -220,6 +220,9 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
     contextHash: string;
     at: Date;
     documentIds?: string[];
+    sourceInsights?: Parameters<
+      typeof seedLineageSnapshot
+    >[1]["sourceInsights"];
   }) {
     await seedLineageSnapshot(context.db, {
       ...input,
@@ -410,6 +413,13 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
       contextHash,
       at: now,
       documentIds: [documentId],
+      sourceInsights: [
+        {
+          documentId,
+          documentInsightId: olderInsightJobId,
+          sourceJobId: olderInsightJobId,
+        },
+      ],
     });
 
     const routeContext = createRouteContext();
@@ -437,8 +447,8 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
         analysisRunId: stored.id,
         contextHash,
         documentId,
-        documentInsightId: latestInsightJobId,
-        sourceJobId: latestInsightJobId,
+        documentInsightId: olderInsightJobId,
+        sourceJobId: olderInsightJobId,
       }),
     ]);
   });

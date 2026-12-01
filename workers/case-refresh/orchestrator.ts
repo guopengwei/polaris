@@ -1,3 +1,4 @@
+import { snapshotPin } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
@@ -16,6 +17,7 @@ import {
   caseRefreshEvents,
   caseRefreshes,
   caseRefreshItems,
+  jobPaymentRecords,
   llmJobs,
   patientAnalysisState,
   patientContextSnapshots,
@@ -326,7 +328,21 @@ export async function admitReadyCaseRefreshItems(
       eq(caseRefreshItems.retryGeneration, item.retryGeneration),
     );
     try {
+      const retryPayment =
+        item.retryGeneration > 1 && item.paymentRecordId
+          ? await db.query.jobPaymentRecords.findFirst({
+              columns: { metadata: true },
+              where: eq(jobPaymentRecords.id, item.paymentRecordId),
+            })
+          : undefined;
+      const retryLineage = retryPayment?.metadata
+        ? JSON.parse(retryPayment.metadata).analysisLineage
+        : undefined;
       const dispatched = await definition.dispatch({
+        analysisLineage:
+          retryLineage ??
+          intent.analysisLineage ??
+          snapshotPin(refresh.patientId, snapshot.inputHash, snapshot.metadata),
         db,
         env,
         patientId: refresh.patientId,

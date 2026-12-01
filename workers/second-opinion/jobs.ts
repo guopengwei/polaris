@@ -1,3 +1,4 @@
+import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
@@ -277,6 +278,9 @@ export async function createSecondOpinionJobImpl(
   }
 
   const jobId = suppliedJobId ?? crypto.randomUUID();
+  const analysisLineage = runtimeV2Enabled
+    ? requireSnapshotLineage(input.patientId, snapshot)
+    : undefined;
   const now = new Date();
   const recovery =
     input.recoveryDeadLetterId && input.recoveryOriginalJobId
@@ -354,6 +358,7 @@ export async function createSecondOpinionJobImpl(
       priority: "interactive",
       ...versions,
       payload: {
+        analysisLineage,
         guidelineId: input.guidelineId,
         analysisRunId: guidelineDependency?.id,
         contextHash: snapshot.inputHash,

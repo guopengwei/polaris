@@ -80,6 +80,7 @@ describe("document-driven Case Refresh", () => {
         patientId: "document-refresh-patient",
         snapshotLevel: "patient",
         inputHash: "new-snapshot-hash",
+        metadata: JSON.stringify({ sourceInsights: [] }),
         documentCount: 2,
         summary: "new",
         generatedAt: now,

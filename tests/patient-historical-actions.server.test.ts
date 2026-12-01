@@ -95,11 +95,14 @@ describe("historical patient actions", () => {
           where: eq(jobPaymentRecords.jobId, result.commandId),
         }),
       ).toMatchObject({ creditsCharged: 0, paymentStatus: "free_upgrade" });
-      expect(
-        await context.db.query.llmJobs.findFirst({
-          where: eq(llmJobs.id, result.commandId),
-        }),
-      ).toMatchObject({ worker: "deep-search", status: "queued" });
+      const job = await context.db.query.llmJobs.findFirst({
+        where: eq(llmJobs.id, result.commandId),
+      });
+      expect(job).toMatchObject({ worker: "deep-search", status: "queued" });
+      expect(JSON.parse(job?.payload ?? "{}").analysisLineage).toMatchObject({
+        patientId: "patient-fixture",
+        sources: [],
+      });
       expect(
         await context.db.query.clinicalReviewTasks.findFirst({
           where: eq(clinicalReviewTasks.id, "legacy-review"),

@@ -109,7 +109,7 @@ it("dispatches Case Refresh second opinions with the worker's default question i
       patientId,
       snapshotId,
       snapshotHash: "fixture-context-hash",
-      snapshotMetadata: null,
+      snapshotMetadata: JSON.stringify({ sourceInsights: [] }),
       refreshItemId,
       requestedBy: null,
       billingOwnerId: patientId,

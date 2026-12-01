@@ -1,11 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
-  parseSnapshotDocumentIds,
-  recordAnalysisLineage,
-  recordAnalysisLineageForDocuments,
   recordAnalysisLineageForInsights,
-  resolveLatestInsightIdsForContext,
-  resolveLatestInsightIdsForDocuments,
+  recordExecutionAnalysisLineage,
+  requireSnapshotLineage,
 } from "@workers/shared/analysis-lineage";
 import {
   loadGuidelineContextSeed,
@@ -35,344 +32,46 @@ describe("analysis lineage helpers", () => {
     context.dispose();
   });
 
-  it("parses legacy comma-separated snapshot document ids", () => {
-    expect(parseSnapshotDocumentIds("doc-1, doc-2,,doc-3")).toEqual([
-      "doc-1",
-      "doc-2",
-      "doc-3",
-    ]);
-  });
-
-  it("parses legacy JSON snapshot document ids", () => {
-    expect(
-      parseSnapshotDocumentIds(JSON.stringify(["doc-1", "doc-2"])),
-    ).toEqual(["doc-1", "doc-2"]);
-  });
-
-  it("parses structured metadata document ids before legacy text", () => {
-    expect(
-      parseSnapshotDocumentIds("legacy-1", {
-        documentIds: ["doc-1", "doc-2"],
+  it("requires an exact manifest before new work can use a historical snapshot", () => {
+    for (const metadata of [
+      null,
+      '{"documentIds":["doc"]}',
+      "{",
+      JSON.stringify({
+        sourceInsights: [
+          { documentId: "doc", documentInsightId: "", sourceJobId: "job" },
+        ],
       }),
-    ).toEqual(["doc-1", "doc-2"]);
-  });
-
-  it("parses serialized structured metadata document ids before legacy text", () => {
+    ]) {
+      expect(() =>
+        requireSnapshotLineage("patient", { inputHash: "s1", metadata }),
+      ).toThrow("analysis_source_manifest_required");
+    }
     expect(
-      parseSnapshotDocumentIds(
-        "legacy-1",
-        serializePatientSnapshotMetadata({
-          documentIds: ["doc-1", "doc-2"],
-        }),
-      ),
-    ).toEqual(["doc-1", "doc-2"]);
+      requireSnapshotLineage("patient", {
+        inputHash: "s1",
+        metadata: serializePatientSnapshotMetadata({ sourceInsights: [] }),
+      }),
+    ).toEqual({ patientId: "patient", contextHash: "s1", sources: [] });
   });
-
-  it("resolves latest document insights for a context hash", async () => {
+  it("scopes a historical manifest lookup by both patient and hash", async () => {
     const patientId = randomUUID();
-    const oldDocumentId = randomUUID();
-    const newDocumentId = randomUUID();
-    const olderInsightJobId = randomUUID();
-    const latestInsightJobId = randomUUID();
-    const secondInsightJobId = randomUUID();
-    const now = new Date("2026-06-12T00:00:00.000Z");
-
-    await seedPatient(patientId, now);
-    await seedInsightFixture({
-      patientId,
-      documentId: oldDocumentId,
-      jobId: olderInsightJobId,
-      updatedAt: new Date("2026-06-11T00:00:00.000Z"),
-    });
-    await seedInsightFixture({
-      patientId,
-      documentId: oldDocumentId,
-      jobId: latestInsightJobId,
-      updatedAt: new Date("2026-06-12T00:00:00.000Z"),
-    });
-    await seedInsightFixture({
-      patientId,
-      documentId: newDocumentId,
-      jobId: secondInsightJobId,
-      updatedAt: new Date("2026-06-10T00:00:00.000Z"),
-    });
+    await seedPatient(patientId, new Date());
     await seedSnapshot({
       patientId,
-      contextHash: "ctx-lineage",
-      documentIds: [oldDocumentId, newDocumentId],
-      at: now,
-    });
-
-    const insights = await resolveLatestInsightIdsForContext({
-      db: context.db,
-      patientId,
-      contextHash: "ctx-lineage",
-    });
-
-    expect(insights).toEqual([
-      expect.objectContaining({
-        documentId: oldDocumentId,
-        documentInsightId: latestInsightJobId,
-      }),
-      expect.objectContaining({
-        documentId: newDocumentId,
-        documentInsightId: secondInsightJobId,
-      }),
-    ]);
-  });
-
-  it("resolves latest document insights for explicit document ids", async () => {
-    const patientId = randomUUID();
-    const documentId = randomUUID();
-    const olderInsightJobId = randomUUID();
-    const latestInsightJobId = randomUUID();
-    const now = new Date("2026-06-12T00:00:00.000Z");
-
-    await seedPatient(patientId, now);
-    await seedInsightFixture({
-      patientId,
-      documentId,
-      jobId: olderInsightJobId,
-      updatedAt: new Date("2026-06-11T00:00:00.000Z"),
-    });
-    await seedInsightFixture({
-      patientId,
-      documentId,
-      jobId: latestInsightJobId,
-      updatedAt: now,
-    });
-
-    await expect(
-      resolveLatestInsightIdsForDocuments({
-        db: context.db,
-        patientId,
-        documentIds: [documentId, documentId],
-      }),
-    ).resolves.toEqual([
-      expect.objectContaining({
-        documentId,
-        documentInsightId: latestInsightJobId,
-      }),
-    ]);
-  });
-
-  it("resolves snapshots by patient and context hash together", async () => {
-    const otherPatientId = randomUUID();
-    const patientId = randomUUID();
-    const documentId = randomUUID();
-    const insightJobId = randomUUID();
-    const now = new Date("2026-06-12T00:00:00.000Z");
-
-    await seedPatient(otherPatientId, now);
-    await seedPatient(patientId, now);
-    await seedSnapshot({
-      patientId: otherPatientId,
-      contextHash: "ctx-shared",
+      contextHash: "same-hash",
       documentIds: [],
-      at: now,
+      at: new Date(),
     });
-    await seedInsightFixture({
-      patientId,
-      documentId,
-      jobId: insightJobId,
-      updatedAt: now,
-    });
-    await seedSnapshot({
-      patientId,
-      contextHash: "ctx-shared",
-      documentIds: [documentId],
-      at: now,
-    });
-
-    await expect(
-      resolveLatestInsightIdsForContext({
-        db: context.db,
-        patientId,
-        contextHash: "ctx-shared",
-      }),
-    ).resolves.toEqual([
-      expect.objectContaining({
-        documentId,
-        documentInsightId: insightJobId,
-      }),
-    ]);
-  });
-
-  it("does not resolve foreign document insights from snapshot metadata", async () => {
-    const patientId = randomUUID();
-    const otherPatientId = randomUUID();
-    const foreignDocumentId = randomUUID();
-    const foreignInsightJobId = randomUUID();
-    const now = new Date("2026-06-12T00:00:00.000Z");
-
-    await seedPatient(patientId, now);
-    await seedPatient(otherPatientId, now);
-    await seedInsightFixture({
-      patientId: otherPatientId,
-      documentId: foreignDocumentId,
-      jobId: foreignInsightJobId,
-      updatedAt: now,
-    });
-    await seedSnapshot({
-      patientId,
-      contextHash: "ctx-foreign-document",
-      documentIds: [foreignDocumentId],
-      at: now,
-    });
-
-    await expect(
-      resolveLatestInsightIdsForContext({
-        db: context.db,
-        patientId,
-        contextHash: "ctx-foreign-document",
-      }),
-    ).resolves.toEqual([]);
-  });
-
-  it("uses stable tie-breakers when insight timestamps match", async () => {
-    const patientId = randomUUID();
-    const documentId = randomUUID();
-    const now = new Date("2026-06-12T00:00:00.000Z");
-
-    await seedPatient(patientId, now);
-    await seedInsightFixture({
-      patientId,
-      documentId,
-      jobId: "job-z",
-      createdAt: now,
-      updatedAt: now,
-    });
-    await seedInsightFixture({
-      patientId,
-      documentId,
-      jobId: "job-a",
-      createdAt: now,
-      updatedAt: now,
-    });
-    await seedSnapshot({
-      patientId,
-      contextHash: "ctx-tie-breaker",
-      documentIds: [documentId],
-      at: now,
-    });
-
-    await expect(
-      resolveLatestInsightIdsForContext({
-        db: context.db,
-        patientId,
-        contextHash: "ctx-tie-breaker",
-      }),
-    ).resolves.toEqual([
-      expect.objectContaining({
-        documentId,
-        documentInsightId: "job-z",
-      }),
-    ]);
-  });
-
-  it("records lineage idempotently for the latest insights", async () => {
-    const patientId = randomUUID();
-    const documentId = randomUUID();
-    const olderInsightJobId = randomUUID();
-    const latestInsightJobId = randomUUID();
-    const now = new Date("2026-06-12T00:00:00.000Z");
-
-    await seedPatient(patientId, now);
-    await seedInsightFixture({
-      patientId,
-      documentId,
-      jobId: olderInsightJobId,
-      updatedAt: new Date("2026-06-11T00:00:00.000Z"),
-    });
-    await seedInsightFixture({
-      patientId,
-      documentId,
-      jobId: latestInsightJobId,
-      updatedAt: now,
-    });
-    await seedSnapshot({
-      patientId,
-      contextHash: "ctx-lineage",
-      documentIds: [documentId],
-      at: now,
-    });
-
-    await recordAnalysisLineage({
+    const outcome = await recordExecutionAnalysisLineage({
       db: context.db,
-      patientId,
-      contextHash: "ctx-lineage",
+      patientId: "different-patient",
+      contextHash: "same-hash",
       analysisType: "guideline_analysis",
-      analysisRunId: "run-1",
+      analysisRunId: "report",
     });
-    await recordAnalysisLineage({
-      db: context.db,
-      patientId,
-      contextHash: "ctx-lineage",
-      analysisType: "guideline_analysis",
-      analysisRunId: "run-1",
-    });
-
-    const rows = await context.db.query.analysisLineage.findMany();
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({
-      patientId,
-      analysisType: "guideline_analysis",
-      analysisRunId: "run-1",
-      contextHash: "ctx-lineage",
-      documentId,
-      documentInsightId: latestInsightJobId,
-      sourceJobId: latestInsightJobId,
-    });
+    expect(outcome).toEqual({ status: "unknown", inserted: 0 });
   });
-
-  it("records explicit-document lineage idempotently", async () => {
-    const patientId = randomUUID();
-    const documentId = randomUUID();
-    const latestInsightJobId = randomUUID();
-    const now = new Date("2026-06-12T00:00:00.000Z");
-
-    await seedPatient(patientId, now);
-    await seedInsightFixture({
-      patientId,
-      documentId,
-      jobId: latestInsightJobId,
-      updatedAt: now,
-    });
-
-    await expect(
-      recordAnalysisLineageForDocuments({
-        db: context.db,
-        patientId,
-        contextHash: "mtb-input-hash",
-        analysisType: "molecular_tumor_board",
-        analysisRunId: "mtb-run",
-        documentIds: [documentId],
-      }),
-    ).resolves.toEqual({ inserted: 1 });
-    await expect(
-      recordAnalysisLineageForDocuments({
-        db: context.db,
-        patientId,
-        contextHash: "mtb-input-hash",
-        analysisType: "molecular_tumor_board",
-        analysisRunId: "mtb-run",
-        documentIds: [documentId],
-      }),
-    ).resolves.toEqual({ inserted: 0 });
-
-    const rows = await context.db.query.analysisLineage.findMany();
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({
-      patientId,
-      contextHash: "mtb-input-hash",
-      analysisType: "molecular_tumor_board",
-      analysisRunId: "mtb-run",
-      documentId,
-      documentInsightId: latestInsightJobId,
-      sourceJobId: latestInsightJobId,
-    });
-  });
-
   it("records exact source insights idempotently", async () => {
     const patientId = randomUUID();
     const documentId = randomUUID();

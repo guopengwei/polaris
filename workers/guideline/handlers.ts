@@ -1,3 +1,4 @@
+import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { createGeminiClient } from "@workers/shared/gemini";
@@ -797,6 +798,10 @@ async function createGuidelineJob(
   }
   const suppliedJobId = normalizeSuppliedJobId(input.jobId);
   const jobId = suppliedJobId ?? crypto.randomUUID();
+  const analysisLineage =
+    runtimeV2Enabled && input.type === "analysis"
+      ? requireSnapshotLineage(input.patientId, snapshot)
+      : undefined;
   const now = new Date();
   const language = normalizeQueueLanguage(input.language);
   const audience = input.audience ?? "patient";
@@ -908,6 +913,7 @@ async function createGuidelineJob(
       priority: "interactive",
       ...versions,
       payload: {
+        analysisLineage,
         type: input.type,
         audience,
         guidelineId: "guidelineId" in input ? input.guidelineId : undefined,
