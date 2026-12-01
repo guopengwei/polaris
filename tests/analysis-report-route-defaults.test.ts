@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { getWorkspacePresentation } from "~/lib/second-opinion/workspace";
+
 function routeSource(path: string): string {
   return readFileSync(join(process.cwd(), path), "utf8");
 }
@@ -28,7 +30,7 @@ describe("analysis report route audience defaults", () => {
   it("routes governed analysis surfaces through the shared report workspace", () => {
     const reportSurfaceSources = [
       "app/routes/dashboard/guidelines.tsx",
-      "app/routes/dashboard/second-opinion.tsx",
+      "app/components/second-opinion/second-opinion-workspace.tsx",
       "app/routes/dashboard/molecular-tumor-board.tsx",
       "app/components/guideline/CaregiverGuidelinesContent.tsx",
       "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
@@ -80,12 +82,16 @@ describe("analysis report route audience defaults", () => {
     expect(routeSource("app/routes/dashboard/guidelines.tsx")).toContain(
       'defaultView="simple"',
     );
-    expect(routeSource("app/routes/dashboard/second-opinion.tsx")).toContain(
-      'defaultView={proxyPatientId ? "clinical" : "simple"}',
+    expect(getWorkspacePresentation({ kind: "patient" }).defaultView).toBe(
+      "simple",
     );
   });
 
   it("defaults managed and support report workspaces to clinical view", () => {
+    expect(
+      getWorkspacePresentation({ kind: "proxy", patientId: "fixture" })
+        .defaultView,
+    ).toBe("clinical");
     const caregiverWorkspaceSources = [
       "app/components/guideline/CaregiverGuidelinesContent.tsx",
       "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",

@@ -101,7 +101,7 @@ describe("authenticated mobile surface policy", () => {
       "app/components/dashboard/guidelines/GuidelineAnalysisCard.tsx",
       "app/routes/dashboard/trials.tsx",
       "app/routes/dashboard/deep-search.tsx",
-      "app/routes/dashboard/second-opinion.tsx",
+      "app/components/second-opinion/second-opinion-report.tsx",
       "app/routes/dashboard/molecular-tumor-board.tsx",
     ];
 
