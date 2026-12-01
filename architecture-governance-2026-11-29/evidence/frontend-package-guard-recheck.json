@@ -1,0 +1,109 @@
+{
+  "method": "runpy imports and deepcopy mutations only; no render, source edits, claims, worktrees, remote actions or product tests",
+  "checks": [
+    {
+      "check": "catalog acceptance edit is detected as stale issue text",
+      "passed": true,
+      "matched_errors": [
+        "FE-04A: stale rendered specification: rerun render"
+      ]
+    },
+    {
+      "check": "unsafe output path rejected in preflight",
+      "passed": true,
+      "matched_errors": [
+        "FE-04A: spec_path must be a flat issues/NN-id.md path"
+      ]
+    },
+    {
+      "check": "duplicate generated output path rejected in preflight",
+      "passed": true,
+      "matched_errors": [
+        "duplicate spec paths"
+      ]
+    },
+    {
+      "check": "noncanonical exact file scope rejected",
+      "passed": true,
+      "matched_errors": [
+        "FE-04A: scope path must be exact canonical relative POSIX: app/./root.tsx"
+      ]
+    },
+    {
+      "check": "dependency-created path requires ancestor producer",
+      "passed": true,
+      "matched_errors": [
+        "FE-01B: dependency-created path has no ancestor producer: app/lib/hooks/unowned-scheduler.ts"
+      ]
+    },
+    {
+      "check": "held locks survive rework and environment blocking",
+      "passed": true,
+      "matched_errors": [
+        "held write conflict FE-02/FE-04A: app/routes/dashboard/support.queue.tsx"
+      ]
+    },
+    {
+      "check": "active state requires explicit held-lock declaration",
+      "passed": true,
+      "matched_errors": [
+        "FE-04A: active ticket must explicitly hold locks"
+      ]
+    },
+    {
+      "check": "done requires implementer identity",
+      "passed": true,
+      "matched_errors": [
+        "FE-04A: done without owner"
+      ]
+    },
+    {
+      "check": "done requires integration SHA",
+      "passed": true,
+      "matched_errors": [
+        "FE-04A: done without integrated_sha"
+      ]
+    },
+    {
+      "check": "done requires independent reviewer",
+      "passed": true,
+      "matched_errors": [
+        "FE-04A: reviewer must differ from implementer"
+      ]
+    },
+    {
+      "check": "next retains rework lock and blocks overlapping candidate",
+      "passed": true,
+      "evidence": {
+        "id": "FE-02",
+        "reasons": [
+          "write lock: app/routes/dashboard/support.queue.tsx"
+        ]
+      }
+    },
+    {
+      "check": "initial proposed batch exact scopes are disjoint",
+      "passed": true,
+      "evidence": [
+        {
+          "a": "SEC-01",
+          "b": "PL-03",
+          "write_write": [],
+          "write_read": []
+        },
+        {
+          "a": "SEC-01",
+          "b": "FE-04A",
+          "write_write": [],
+          "write_read": []
+        },
+        {
+          "a": "PL-03",
+          "b": "FE-04A",
+          "write_write": [],
+          "write_read": []
+        }
+      ]
+    }
+  ]
+}

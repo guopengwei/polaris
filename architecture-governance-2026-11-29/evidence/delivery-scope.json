@@ -1,0 +1,8 @@
+{
+  "base_commit": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+  "planning_commit": "b7f0cc175c7577d8d68b4951ec2c3090bbe5ed2b",
+  "review_branch": "review/architecture-20261129",
+  "product_diff_paths": [],
+  "tickets_sha256": "0e771098dd17f997b2028ee354936ad74a66b176b5bfbebcbc61d6a04ce658b7",
+  "scope": "Review, architecture design, and implementation ticket package only; no product refactor implemented."
+}

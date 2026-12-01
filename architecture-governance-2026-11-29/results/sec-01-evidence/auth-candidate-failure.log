@@ -1,0 +1,14 @@
+  Required columns Better Auth never writes
+    account.issuer
+
+  Inserts into account will fail.
+
+  help: Make the listed columns nullable in your Drizzle schema, give them defaults, or remove them.
+        Run `npx auth generate` to refresh the Drizzle schema, then apply it with your migration tool.
+
+  note: If this column came from Better Auth 1.7.0 through 1.7.2,
+        follow the upgrade guide before removing it:
+        https://www.better-auth.com/docs/guides/1-7-upgrade-guide
+
+ ❯ tests/auth-http-security.test.ts (4 tests | 4 failed) 998ms
+--

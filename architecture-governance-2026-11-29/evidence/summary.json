@@ -1,0 +1,522 @@
+{
+  "commit": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+  "git_tree": "c2bbe76499bc4ac27e4dba3f0163fb18f5e61615",
+  "scoped_tracked_changes": [],
+  "source_digest_sha256": "de97f80a4b4181b91b413fae7e89586796198a9637b7e86dc1bdce9533173566",
+  "method": "TypeScript AST import/export/require and literal dynamic imports; production app/workers plus config/types TS. Value imports are syntactic: unused imports may be tree-shaken. Type-only edges are separate. Nonliteral runtime resolution, framework route discovery and remote call graphs are not inferred.",
+  "tracked_files": 3178,
+  "root_counts": {
+    ".agents": 74,
+    ".assets": 4,
+    ".claude": 25,
+    ".codex": 33,
+    ".dev.vars.example": 1,
+    ".gemini": 31,
+    ".github": 3,
+    ".gitignore": 1,
+    ".ignore": 1,
+    ".impeccable.md": 1,
+    ".scratch": 925,
+    ".vscode": 3,
+    "AGENTS.md": 1,
+    "CONTEXT.md": 1,
+    "README.md": 1,
+    "app": 888,
+    "biome.json": 1,
+    "chisel": 8,
+    "commitlint.config.cjs": 1,
+    "components.json": 1,
+    "config": 78,
+    "docs": 93,
+    "drizzle.config.ts": 1,
+    "drizzle": 172,
+    "e2e": 3,
+    "lefthook.yml": 1,
+    "package.json": 1,
+    "playwright.config.ts": 1,
+    "pnpm-lock.yaml": 1,
+    "pnpm-workspace.yaml": 1,
+    "public": 46,
+    "react-router.config.ts": 1,
+    "scripts": 55,
+    "skills-lock.json": 1,
+    "tests": 509,
+    "tsconfig.e2e.json": 1,
+    "tsconfig.json": 1,
+    "types": 3,
+    "vite.config.ts": 1,
+    "vitest.config.ts": 1,
+    "worker-configuration.d.ts": 1,
+    "workers": 183,
+    "wrangler.ai.jsonc": 1,
+    "wrangler.analytics.jsonc": 1,
+    "wrangler.case-refresh.jsonc": 1,
+    "wrangler.cleanup.jsonc": 1,
+    "wrangler.cohorts.jsonc": 1,
+    "wrangler.deep-search.jsonc": 1,
+    "wrangler.doc.jsonc": 1,
+    "wrangler.exports.jsonc": 1,
+    "wrangler.gemini-proxy.jsonc": 1,
+    "wrangler.guideline.jsonc": 1,
+    "wrangler.jsonc": 1,
+    "wrangler.molecular-tumor-board.jsonc": 1,
+    "wrangler.notifications.jsonc": 1,
+    "wrangler.payments.jsonc": 1,
+    "wrangler.payouts.jsonc": 1,
+    "wrangler.pdf.jsonc": 1,
+    "wrangler.pro-reports.jsonc": 1,
+    "wrangler.second-opinion.jsonc": 1,
+    "wrangler.trials.jsonc": 1
+  },
+  "production_ts_files": 1066,
+  "production_ts_lines": 380083,
+  "locale_ts_lines": 132530,
+  "test_files": 495,
+  "registered_routes_with_test_suffix": [
+    "app/routes/api/notifications.test.ts"
+  ],
+  "route_modules": 180,
+  "migrations": 95,
+  "wrangler_configs": 19,
+  "schema_tables": 128,
+  "graph": {
+    "files": 1072,
+    "edges": 5756,
+    "by_kind": {
+      "static": 5028,
+      "dynamic": 71,
+      "type": 657,
+      "require": 0
+    },
+    "static_sccs": 2,
+    "runtime_sccs": 3,
+    "all_sccs": 16
+  },
+  "cross_layer": {
+    "app_to_workers": 138,
+    "workers_to_app": 267,
+    "route_to_database": 65,
+    "worker_entrypoint_imports": []
+  },
+  "top_fan_in": [
+    {
+      "file": "app/lib/i18n/context.tsx",
+      "count": 240
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "count": 208
+    },
+    {
+      "file": "app/components/ui/button.tsx",
+      "count": 157
+    },
+    {
+      "file": "app/lib/utils.ts",
+      "count": 140
+    },
+    {
+      "file": "app/lib/database/db.server.ts",
+      "count": 134
+    },
+    {
+      "file": "app/lib/i18n/dictionaries.sync.server.ts",
+      "count": 133
+    },
+    {
+      "file": "app/middlewares/auth-guard.ts",
+      "count": 116
+    },
+    {
+      "file": "app/lib/i18n/server.ts",
+      "count": 115
+    },
+    {
+      "file": "app/lib/constants/roles.ts",
+      "count": 98
+    },
+    {
+      "file": "app/components/ui/card.tsx",
+      "count": 87
+    },
+    {
+      "file": "workers/shared/bindings.ts",
+      "count": 84
+    },
+    {
+      "file": "app/components/ui/badge.tsx",
+      "count": 69
+    },
+    {
+      "file": "app/lib/i18n/meta.ts",
+      "count": 67
+    },
+    {
+      "file": "app/lib/i18n/config.ts",
+      "count": 56
+    },
+    {
+      "file": "app/components/layout/page-header.tsx",
+      "count": 53
+    },
+    {
+      "file": "app/lib/i18n/format.ts",
+      "count": 52
+    },
+    {
+      "file": "workers/shared/queues.ts",
+      "count": 44
+    },
+    {
+      "file": "app/components/ui/input.tsx",
+      "count": 42
+    },
+    {
+      "file": "app/lib/i18n/effective-language.server.ts",
+      "count": 42
+    },
+    {
+      "file": "app/hooks/use-relative-time.ts",
+      "count": 41
+    },
+    {
+      "file": "app/components/ui/label.tsx",
+      "count": 39
+    },
+    {
+      "file": "app/components/ui/markdown.tsx",
+      "count": 39
+    },
+    {
+      "file": "app/lib/routes.ts",
+      "count": 38
+    },
+    {
+      "file": "app/lib/analysis-report/versioning.ts",
+      "count": 35
+    },
+    {
+      "file": "workers/shared/database.ts",
+      "count": 34
+    },
+    {
+      "file": "app/lib/services/payment-gate.server.ts",
+      "count": 33
+    },
+    {
+      "file": "app/lib/i18n/intl.ts",
+      "count": 30
+    },
+    {
+      "file": "workers/shared/metrics.ts",
+      "count": 30
+    },
+    {
+      "file": "app/lib/services/patient-context.server.ts",
+      "count": 29
+    },
+    {
+      "file": "app/components/forms.tsx",
+      "count": 25
+    }
+  ],
+  "top_fan_out": [
+    {
+      "file": "app/routes/dashboard/second-opinion.tsx",
+      "count": 60
+    },
+    {
+      "file": "app/routes/dashboard/molecular-tumor-board.tsx",
+      "count": 48
+    },
+    {
+      "file": "app/routes/dashboard/deep-search.tsx",
+      "count": 45
+    },
+    {
+      "file": "app/routes/dashboard/support.patients.$patientId/trials.tsx",
+      "count": 41
+    },
+    {
+      "file": "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+      "count": 40
+    },
+    {
+      "file": "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
+      "count": 39
+    },
+    {
+      "file": "workers/molecular-tumor-board/index.ts",
+      "count": 36
+    },
+    {
+      "file": "app/routes/dashboard/biomarkers.tsx",
+      "count": 35
+    },
+    {
+      "file": "app/routes/dashboard/trials.tsx",
+      "count": 34
+    },
+    {
+      "file": "workers/trial-matcher/index.ts",
+      "count": 34
+    },
+    {
+      "file": "app/routes/dashboard/explore.tsx",
+      "count": 33
+    },
+    {
+      "file": "app/routes/dashboard/support.tsx",
+      "count": 33
+    },
+    {
+      "file": "app/routes/dashboard/documents.$documentId.tsx",
+      "count": 31
+    },
+    {
+      "file": "app/routes/dashboard/support.patients.$patientId/biomarkers.tsx",
+      "count": 30
+    },
+    {
+      "file": "workers/second-opinion/index.ts",
+      "count": 30
+    },
+    {
+      "file": "app/components/dashboard/guidelines/GuidelineAnalysisCard.tsx",
+      "count": 29
+    },
+    {
+      "file": "workers/doc/index.ts",
+      "count": 29
+    },
+    {
+      "file": "app/routes/dashboard/research-contribution.tsx",
+      "count": 28
+    },
+    {
+      "file": "app/routes/dashboard/assistant.tsx",
+      "count": 27
+    },
+    {
+      "file": "app/routes/dashboard/index.tsx",
+      "count": 27
+    },
+    {
+      "file": "workers/deep-search/index.ts",
+      "count": 27
+    },
+    {
+      "file": "app/routes/admin/patients.$patientId.tsx",
+      "count": 26
+    },
+    {
+      "file": "app/routes/dashboard/self-reports.tsx",
+      "count": 26
+    },
+    {
+      "file": "app/routes/dashboard/managed-patients.$proxyPatientId/trials.tsx",
+      "count": 25
+    },
+    {
+      "file": "workers/guideline/index.ts",
+      "count": 25
+    },
+    {
+      "file": "app/routes/dashboard/managed-patients.$proxyPatientId/guidelines.tsx",
+      "count": 24
+    },
+    {
+      "file": "app/routes/dashboard/timeline.tsx",
+      "count": 24
+    },
+    {
+      "file": "app/components/guideline/CaregiverGuidelinesContent.tsx",
+      "count": 22
+    },
+    {
+      "file": "app/lib/services/patient-action-resolution.server.ts",
+      "count": 22
+    },
+    {
+      "file": "app/root.tsx",
+      "count": 22
+    }
+  ],
+  "largest_non_locale": [
+    {
+      "path": "app/lib/database/schema.ts",
+      "group": "app/lib/database",
+      "lines": 3703,
+      "bytes": 132806,
+      "sha256": "57d01e46af79ed49af7ba9401874687816cad88d33334599a6bc1df625e51f82"
+    },
+    {
+      "path": "workers/trial-matcher/engine.ts",
+      "group": "workers/trial-matcher",
+      "lines": 3540,
+      "bytes": 108820,
+      "sha256": "09aec67201d74c185da99ef0c099bbafd787f9740e3cbff569bfe98d03d646de"
+    },
+    {
+      "path": "app/components/dashboard/trials/clinical-trial-results-experience.tsx",
+      "group": "app/components",
+      "lines": 2291,
+      "bytes": 85004,
+      "sha256": "94e30cd288df7dcf33031b2d4b01cc13a76b5c0950d0c8bd70e37ffc4de3e762"
+    },
+    {
+      "path": "workers/trial-matcher/index.ts",
+      "group": "workers/trial-matcher",
+      "lines": 2164,
+      "bytes": 68277,
+      "sha256": "a93bd35e21b8618f79bd07a33ebd5ced2110e22d3330a9c5885779bf8fe825ab"
+    },
+    {
+      "path": "workers/deep-search/index.ts",
+      "group": "workers/deep-search",
+      "lines": 2125,
+      "bytes": 67027,
+      "sha256": "eaacc27e34f1f7ba33ae9ddfc422d34aa596a1065788eed1d2af1383eda2faad"
+    },
+    {
+      "path": "workers/doc/index.ts",
+      "group": "workers/doc",
+      "lines": 2041,
+      "bytes": 62128,
+      "sha256": "81cf680bd63237df7a431111cfe38fe232671c4e5907dbd4339eebd31718ee99"
+    },
+    {
+      "path": "app/lib/documents/structured-extraction.ts",
+      "group": "app/lib/documents",
+      "lines": 1990,
+      "bytes": 65805,
+      "sha256": "f79403de179c50b62cbf67f08d7a9f2c6e2e913d574410a5acc1d41d75f51bc7"
+    },
+    {
+      "path": "app/routes/dashboard/research-contribution.tsx",
+      "group": "app/routes",
+      "lines": 1883,
+      "bytes": 70404,
+      "sha256": "adfc742456a31504ab339f7bda2473d305e519b7b5f6c1614d21953c999c7202"
+    },
+    {
+      "path": "workers/second-opinion/index.ts",
+      "group": "workers/second-opinion",
+      "lines": 1842,
+      "bytes": 54120,
+      "sha256": "9abb8d628d4591b7983dc2795029760a0158d5a0cfbd4aa683a6eee0948ccc00"
+    },
+    {
+      "path": "workers/molecular-tumor-board/index.ts",
+      "group": "workers/molecular-tumor-board",
+      "lines": 1736,
+      "bytes": 57521,
+      "sha256": "22354e155f1699e32542d51837c8aa5e755dd23230fc5cdd58532599eae33424"
+    },
+    {
+      "path": "app/routes/dashboard/second-opinion.tsx",
+      "group": "app/routes",
+      "lines": 1716,
+      "bytes": 59383,
+      "sha256": "4c8a1b4f1645b778a89d1407975dfce70866480e3771ecfc6bc9becdcf097347"
+    },
+    {
+      "path": "app/lib/assistant/prompts.ts",
+      "group": "app/lib/assistant",
+      "lines": 1629,
+      "bytes": 76717,
+      "sha256": "8feb77557bae5d91b7071d86801da6e12fbc3cfa1ba96f4e5d134ea51cb6b2ea"
+    },
+    {
+      "path": "app/lib/services/run-all-orchestrator.server.ts",
+      "group": "app/lib/services",
+      "lines": 1616,
+      "bytes": 46808,
+      "sha256": "745b086d375baaec551578ad6005ee069b12ee340c2d8606965206089956ff23"
+    },
+    {
+      "path": "app/routes/dashboard/assistant.tsx",
+      "group": "app/routes",
+      "lines": 1570,
+      "bytes": 52052,
+      "sha256": "ab223849d29eea2a22af10e1e9d4c2c82c775248b406a883ce56989ee0633ade"
+    },
+    {
+      "path": "app/lib/trial-candidate-assessment/assessment.ts",
+      "group": "app/lib/trial-candidate-assessment",
+      "lines": 1545,
+      "bytes": 55528,
+      "sha256": "c62a642e8682de974caa66bdc3a50968247b54de28a25d1c95123696dcb67d60"
+    },
+    {
+      "path": "app/lib/services/document-storage.server.ts",
+      "group": "app/lib/services",
+      "lines": 1513,
+      "bytes": 42035,
+      "sha256": "10d30fc6ae31dd009b9d11cf596d9c358d2038ae82f17dad50a308689ed9a1cc"
+    },
+    {
+      "path": "app/components/documents/document-upload-panel.tsx",
+      "group": "app/components",
+      "lines": 1417,
+      "bytes": 45454,
+      "sha256": "de454e08f6727d582edd8ceadc20987dca5ad3aad0f434c46c47c59a8f0ee663"
+    },
+    {
+      "path": "workers/doc/gemini.ts",
+      "group": "workers/doc",
+      "lines": 1367,
+      "bytes": 40013,
+      "sha256": "f3aaebba5d6ecfc96942221be9d68e2ab25f750931379621480841477e97e76b"
+    },
+    {
+      "path": "app/lib/services/patient-context.server.ts",
+      "group": "app/lib/services",
+      "lines": 1360,
+      "bytes": 40828,
+      "sha256": "1fd428855fec6544f44664ab0efea5ad16b7900f527845d2d78f9f9fce7fd359"
+    },
+    {
+      "path": "app/routes/dashboard/biomarkers.tsx",
+      "group": "app/routes",
+      "lines": 1344,
+      "bytes": 41951,
+      "sha256": "5e315ad7c73f4b2c02dc50a63089f7c4068c846a9afcb8f23fc35761032e94fb"
+    },
+    {
+      "path": "workers/guideline/handlers.ts",
+      "group": "workers/guideline",
+      "lines": 1338,
+      "bytes": 38381,
+      "sha256": "a5d078634a27517682565c5f3dff428811109ccd8158b219b4b8f4b60cab70b8"
+    },
+    {
+      "path": "app/lib/services/email-notifications.server.ts",
+      "group": "app/lib/services",
+      "lines": 1303,
+      "bytes": 35199,
+      "sha256": "50c4828cda050c316e1845bb21e6cf7ad853c3e1203138ddde8ec416a07a3e1e"
+    },
+    {
+      "path": "app/routes/admin/dashboard.tsx",
+      "group": "app/routes",
+      "lines": 1284,
+      "bytes": 50708,
+      "sha256": "7694daaea99d612ae892b66bcff3ed139964c14701b7dde72f552fd23121c4e3"
+    },
+    {
+      "path": "workers/guideline/shared.ts",
+      "group": "workers/guideline",
+      "lines": 1277,
+      "bytes": 52349,
+      "sha256": "a2ce661bf7d7d2748cb72ba97989388b304b14390d6a944266fa0ec61532fefe"
+    },
+    {
+      "path": "app/routes/dashboard/molecular-tumor-board.tsx",
+      "group": "app/routes",
+      "lines": 1207,
+      "bytes": 41906,
+      "sha256": "b6199029079d7ec2d861bd848ba7e57e53db362bcc5da3b4244f9074c51bd7d4"
+    }
+  ]
+}

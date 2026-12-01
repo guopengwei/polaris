@@ -1,0 +1,73 @@
+{
+  "review_date": "2026-11-29",
+  "base_sha": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+  "node": "24.22.3",
+  "pnpm": "10.17.1 via corepack",
+  "checks": [
+    {
+      "command": "CI=true corepack pnpm install --frozen-lockfile --ignore-scripts",
+      "result": "pass",
+      "note": "No lockfile change. Lifecycle scripts suppressed to avoid modifying Git hook state."
+    },
+    {
+      "command": "corepack pnpm lint",
+      "result": "environment-blocked",
+      "note": "Biome passed: 1720 files,150 warnings,31 infos. i18n string scan passed. tsx CLI IPC socket failed EPERM; original composed command did not pass."
+    },
+    {
+      "command": "node --import tsx scripts/i18n/audit-locale-coverage.ts",
+      "result": "pass",
+      "note": "15 non-English dictionaries each have5220/5220owned leaves; no translation audit issues."
+    },
+    {
+      "command": "node scripts/db/check-d1-write-model.mjs",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/quality/check-module-size.mjs",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/security/check-repository-hygiene.mjs",
+      "result": "pass",
+      "note": "3178tracked files scanned; not a comprehensive security audit."
+    },
+    {
+      "command": "corepack pnpm typecheck",
+      "result": "pass"
+    },
+    {
+      "command": "corepack pnpm build",
+      "result": "pass"
+    },
+    {
+      "command": "corepack pnpm perf:route-budgets",
+      "result": "fail-existing",
+      "note": "Exact same budget values as pinned GitHub CI."
+    },
+    {
+      "command": "corepack pnpm exec vitest run tests/patient-attention-polling.test.tsx tests/use-targeted-polling.test.tsx tests/i18n-meta.test.ts tests/error-boundary.test.tsx tests/env.server.test.ts tests/llm-jobs.definitions.test.ts",
+      "result": "pass",
+      "files": 6,
+      "tests": 18
+    },
+    {
+      "command": "corepack pnpm audit --prod --audit-level high --json",
+      "result": "fail-existing-advisory-match",
+      "records": 29,
+      "distinct_advisories": 20,
+      "critical": 1,
+      "high": 10,
+      "moderate": 15,
+      "low": 3,
+      "note": "Dependency version matches, not evidence of exploitation. Current Better Auth server plugins empty; Magic Link condition is not met by source configuration."
+    }
+  ],
+  "not_executed": [
+    "local complete Vitest suite (exact-SHA CI already available)",
+    "staging/production deployment",
+    "remote D1 or real patient data",
+    "real provider generation or payment",
+    "authenticated browser E2E"
+  ]
+}

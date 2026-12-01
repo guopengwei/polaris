@@ -1,0 +1,4307 @@
+{
+  "base_sha": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+  "status": "proposed logical ownership, not yet enforced",
+  "method": "All128Drizzle table declarations assigned explicitly. Candidate write sites are lexical .insert/.update/.delete(symbol) matches only; aliased symbols, raw SQL, triggers and cross-runtime calls require ticket-level caller closure. A table owner is a responsibility, not permission for arbitrary writes.",
+  "groups": {
+    "identity-access": "Better Auth / Patient Workspace capability / relationship commands",
+    "clinical-evidence": "Document publication + patient fact mutation owners",
+    "patient-snapshot": "Snapshot builder/store/publication; trigger-backed head invalidation",
+    "case-refresh": "Case Refresh planner/admission/currentness projection",
+    "release-governance": "Explicit release administration and activation protocol",
+    "patient-attention": "Needs attention queries; separate resolution/recovery commands",
+    "llm-execution": "Canonical llm_jobs runtime; named legacy adapters",
+    "analysis-cache": "EncryptedLlmCache mechanism plus owning family cache policy",
+    "guideline": "Guideline generation/publication and selection commands",
+    "second-opinion": "Second Opinion generation/publication; exact prerequisite artifact",
+    "deep-search": "Deep Search generation/publication and retained deep research readers",
+    "molecular-tumor-board": "MTB source package and immutable family publication",
+    "trial-assessment": "Trial phase runner / versioned assessment / append-only human review",
+    "assistant": "Assistant scoped session and usage policy",
+    "collaboration": "Messaging and task services with patient-scoped authorization",
+    "notifications": "Durable email/reminder delivery with receipt and lease semantics",
+    "research": "Consent/campaign/cohort/export commands",
+    "research-payments": "Reward ledger and idempotent external payout processor",
+    "billing": "Credit ledger / payment gate / Stripe checkout; no historical repricing",
+    "retention": "Account erasure durable manifest and protected Clinical Rework operations",
+    "integration-recovery": "Shared dead-letter schema, family-owned append; operations read/replay policy",
+    "platform-rate-limits": "External API and request rate-limit policy"
+  },
+  "tables": [
+    {
+      "file": "app/lib/database/caregiver-invitation-schema.ts",
+      "line": 8,
+      "table": "caregiver_email_invitations",
+      "symbol": "caregiverEmailInvitations",
+      "proposed_owner": "identity-access",
+      "authority": "Better Auth / Patient Workspace capability / relationship commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/caregiver-email-invitations.server.ts",
+          "line": 24,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/caregiver-email-invitations.server.ts",
+          "line": 114,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 12,
+      "table": "patient_context_snapshots",
+      "symbol": "patientContextSnapshots",
+      "proposed_owner": "patient-snapshot",
+      "authority": "Snapshot builder/store/publication; trigger-backed head invalidation",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/patient-context.server.ts",
+          "line": 328,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-context.server.ts",
+          "line": 375,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/patient-context.server.ts",
+          "line": 931,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 446,
+          "operation": "update"
+        },
+        {
+          "file": "workers/ai/index.ts",
+          "line": 593,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 43,
+      "table": "llm_cache_entries",
+      "symbol": "llmCacheEntries",
+      "proposed_owner": "analysis-cache",
+      "authority": "EncryptedLlmCache mechanism plus owning family cache policy",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/admin-cache.server.ts",
+          "line": 100,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/admin-cache.server.ts",
+          "line": 114,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/admin-cache.server.ts",
+          "line": 124,
+          "operation": "delete"
+        },
+        {
+          "file": "workers/shared/llm-cache.ts",
+          "line": 176,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 67,
+      "table": "release_sets",
+      "symbol": "releaseSets",
+      "proposed_owner": "release-governance",
+      "authority": "Explicit release administration and activation protocol",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-release.server.ts",
+          "line": 139,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-release.server.ts",
+          "line": 144,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 101,
+      "table": "release_set_members",
+      "symbol": "releaseSetMembers",
+      "proposed_owner": "release-governance",
+      "authority": "Explicit release administration and activation protocol",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 143,
+      "table": "release_contracts",
+      "symbol": "releaseContracts",
+      "proposed_owner": "release-governance",
+      "authority": "Explicit release administration and activation protocol",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 171,
+      "table": "release_activations",
+      "symbol": "releaseActivations",
+      "proposed_owner": "release-governance",
+      "authority": "Explicit release administration and activation protocol",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-release.server.ts",
+          "line": 97,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh-release.server.ts",
+          "line": 113,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 188,
+      "table": "release_set_events",
+      "symbol": "releaseSetEvents",
+      "proposed_owner": "release-governance",
+      "authority": "Explicit release administration and activation protocol",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-release.server.ts",
+          "line": 152,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 252,
+      "table": "case_refreshes",
+      "symbol": "caseRefreshes",
+      "proposed_owner": "case-refresh",
+      "authority": "Case Refresh planner/admission/currentness projection",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-operations.server.ts",
+          "line": 56,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 118,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 293,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 495,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 590,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-retry.server.ts",
+          "line": 340,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh.server.ts",
+          "line": 252,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh.server.ts",
+          "line": 275,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh.server.ts",
+          "line": 290,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh.server.ts",
+          "line": 373,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh.server.ts",
+          "line": 654,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 549,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/index.ts",
+          "line": 201,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/index.ts",
+          "line": 206,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 150,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 315,
+      "table": "case_refresh_items",
+      "symbol": "caseRefreshItems",
+      "proposed_owner": "case-refresh",
+      "authority": "Case Refresh planner/admission/currentness projection",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-dependency-recovery.server.ts",
+          "line": 65,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-operations.server.ts",
+          "line": 79,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 108,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 328,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 398,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 450,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-retry.server.ts",
+          "line": 298,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh.server.ts",
+          "line": 624,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 429,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 532,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/guideline-selection.ts",
+          "line": 80,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 248,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 304,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 347,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 366,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 397,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 444,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 468,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 732,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 759,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 787,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/recovery.ts",
+          "line": 11,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 365,
+      "table": "case_refresh_dependencies",
+      "symbol": "caseRefreshDependencies",
+      "proposed_owner": "case-refresh",
+      "authority": "Case Refresh planner/admission/currentness projection",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 467,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 389,
+      "table": "case_refresh_events",
+      "symbol": "caseRefreshEvents",
+      "proposed_owner": "case-refresh",
+      "authority": "Case Refresh planner/admission/currentness projection",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-operations.server.ts",
+          "line": 133,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 481,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh-retry.server.ts",
+          "line": 269,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/case-refresh/events.ts",
+          "line": 22,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 421,
+      "table": "analysis_artifact_provenance",
+      "symbol": "analysisArtifactProvenance",
+      "proposed_owner": "case-refresh",
+      "authority": "Case Refresh planner/admission/currentness projection",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-backfill.server.ts",
+          "line": 166,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 604,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 485,
+      "table": "patient_analysis_state",
+      "symbol": "patientAnalysisState",
+      "proposed_owner": "case-refresh",
+      "authority": "Case Refresh planner/admission/currentness projection",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-backfill.server.ts",
+          "line": 222,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh-dependency-recovery.server.ts",
+          "line": 90,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 99,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 409,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh-release.server.ts",
+          "line": 166,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-retry.server.ts",
+          "line": 355,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh.server.ts",
+          "line": 639,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 466,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 604,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 523,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 643,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/recovery.ts",
+          "line": 62,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/snapshot-refresh.ts",
+          "line": 41,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 544,
+      "table": "clinical_review_tasks",
+      "symbol": "clinicalReviewTasks",
+      "proposed_owner": "patient-attention",
+      "authority": "Needs attention queries; separate resolution/recovery commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-backfill.server.ts",
+          "line": 197,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 367,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh.server.ts",
+          "line": 586,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-insights.server.ts",
+          "line": 715,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 452,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 578,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 624,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 671,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 775,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/admission.ts",
+          "line": 133,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/case-refresh/guideline-selection.ts",
+          "line": 50,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/manual-review.ts",
+          "line": 68,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 598,
+      "table": "clinical_review_events",
+      "symbol": "clinicalReviewEvents",
+      "proposed_owner": "patient-attention",
+      "authority": "Needs attention queries; separate resolution/recovery commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh.server.ts",
+          "line": 609,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 620,
+      "table": "analysis_admission_reservations",
+      "symbol": "analysisAdmissionReservations",
+      "proposed_owner": "case-refresh",
+      "authority": "Case Refresh planner/admission/currentness projection",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-operations.server.ts",
+          "line": 102,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-retry.server.ts",
+          "line": 286,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/admission.ts",
+          "line": 57,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/admission.ts",
+          "line": 160,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/guideline-selection.ts",
+          "line": 70,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/index.ts",
+          "line": 98,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 661,
+      "table": "case_refresh_migration_cohorts",
+      "symbol": "caseRefreshMigrationCohorts",
+      "proposed_owner": "case-refresh",
+      "authority": "Case Refresh planner/admission/currentness projection",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-backfill.server.ts",
+          "line": 275,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh-backfill.server.ts",
+          "line": 320,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-backfill.server.ts",
+          "line": 413,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 701,
+      "table": "case_refresh_history_inventory",
+      "symbol": "caseRefreshHistoryInventory",
+      "proposed_owner": "case-refresh",
+      "authority": "Case Refresh planner/admission/currentness projection",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-backfill.server.ts",
+          "line": 358,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 736,
+      "table": "trial_match_manifests",
+      "symbol": "trialMatchManifests",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 762,
+      "table": "trial_match_assessment_batches",
+      "symbol": "trialMatchAssessmentBatches",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 821,
+      "table": "patient_resolution_commands",
+      "symbol": "patientResolutionCommands",
+      "proposed_owner": "patient-attention",
+      "authority": "Needs attention queries; separate resolution/recovery commands",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 860,
+      "table": "patient_resolution_phases",
+      "symbol": "patientResolutionPhases",
+      "proposed_owner": "patient-attention",
+      "authority": "Needs attention queries; separate resolution/recovery commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/patient-action-commands.server.ts",
+          "line": 30,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/case-refresh-schema.ts",
+      "line": 889,
+      "table": "patient_condition_decisions",
+      "symbol": "patientConditionDecisions",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 709,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/cohort-refresh-schema.ts",
+      "line": 2,
+      "table": "cohort_refresh_progress",
+      "symbol": "cohortRefreshProgress",
+      "proposed_owner": "research",
+      "authority": "Consent/campaign/cohort/export commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/cohort-matcher.server.ts",
+          "line": 708,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/cohort-matcher.server.ts",
+          "line": 760,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/durable-artifact-schema.ts",
+      "line": 9,
+      "table": "trial_match_checkpoints",
+      "symbol": "trialMatchCheckpoints",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/durable-artifact-schema.ts",
+      "line": 38,
+      "table": "artifact_deletion_jobs",
+      "symbol": "artifactDeletionJobs",
+      "proposed_owner": "retention",
+      "authority": "Account erasure durable manifest and protected Clinical Rework operations",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/artifact-deletion.server.ts",
+          "line": 103,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/artifact-deletion.server.ts",
+          "line": 165,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/artifact-deletion.server.ts",
+          "line": 202,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/artifact-deletion.server.ts",
+          "line": 213,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/artifact-deletion.server.ts",
+          "line": 279,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/artifact-deletion.server.ts",
+          "line": 292,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/durable-artifact-schema.ts",
+      "line": 68,
+      "table": "artifact_deletion_items",
+      "symbol": "artifactDeletionItems",
+      "proposed_owner": "retention",
+      "authority": "Account erasure durable manifest and protected Clinical Rework operations",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/artifact-deletion.server.ts",
+          "line": 125,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/artifact-deletion.server.ts",
+          "line": 249,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/artifact-deletion.server.ts",
+          "line": 262,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/llm-terminal-repair-schema.ts",
+      "line": 3,
+      "table": "llm_terminal_repairs",
+      "symbol": "llmTerminalRepairs",
+      "proposed_owner": "llm-execution",
+      "authority": "Canonical llm_jobs runtime; named legacy adapters",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/message-clock-schema.ts",
+      "line": 3,
+      "table": "message_mutation_clock",
+      "symbol": "messageMutationClock",
+      "proposed_owner": "collaboration",
+      "authority": "Messaging and task services with patient-scoped authorization",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/notification-schema.ts",
+      "line": 10,
+      "table": "email_notifications",
+      "symbol": "emailNotifications",
+      "proposed_owner": "notifications",
+      "authority": "Durable email/reminder delivery with receipt and lease semantics",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/jobs/process-email-notifications.server.ts",
+          "line": 111,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/jobs/process-email-notifications.server.ts",
+          "line": 139,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/jobs/process-email-notifications.server.ts",
+          "line": 180,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/jobs/process-email-notifications.server.ts",
+          "line": 220,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/jobs/process-email-notifications.server.ts",
+          "line": 239,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/jobs/process-email-notifications.server.ts",
+          "line": 267,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/jobs/todo-reminders.server.ts",
+          "line": 176,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/email-notifications.server.ts",
+          "line": 929,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/messaging.server.ts",
+          "line": 837,
+          "operation": "insert"
+        },
+        {
+          "file": "app/routes/api/patients.$patientId.todos.ts",
+          "line": 244,
+          "operation": "insert"
+        },
+        {
+          "file": "app/routes/dashboard/tasks.tsx",
+          "line": 249,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/notifications/reminder-email-delivery.ts",
+          "line": 84,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/notifications/report-email-delivery.ts",
+          "line": 110,
+          "operation": "update"
+        },
+        {
+          "file": "workers/notifications/report-email-delivery.ts",
+          "line": 237,
+          "operation": "update"
+        },
+        {
+          "file": "workers/notifications/report-email-delivery.ts",
+          "line": 262,
+          "operation": "update"
+        },
+        {
+          "file": "workers/notifications/report-email-delivery.ts",
+          "line": 279,
+          "operation": "update"
+        },
+        {
+          "file": "workers/notifications/report-email-delivery.ts",
+          "line": 342,
+          "operation": "update"
+        },
+        {
+          "file": "workers/notifications/report-email-delivery.ts",
+          "line": 387,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 23,
+      "table": "user",
+      "symbol": "user",
+      "proposed_owner": "identity-access",
+      "authority": "Better Auth / Patient Workspace capability / relationship commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/admin-caregivers.server.ts",
+          "line": 245,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/admin-caregivers.server.ts",
+          "line": 314,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/admin-caregivers.server.ts",
+          "line": 340,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/admin-patients.server.ts",
+          "line": 242,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/admin-patients.server.ts",
+          "line": 312,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/admin-patients.server.ts",
+          "line": 398,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/admin-patients.server.ts",
+          "line": 439,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/proxy-patient.server.ts",
+          "line": 166,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/proxy-patient.server.ts",
+          "line": 210,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/proxy-patient.server.ts",
+          "line": 226,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/proxy-patient.server.ts",
+          "line": 250,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/proxy-patient.server.ts",
+          "line": 284,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/user-language.server.ts",
+          "line": 60,
+          "operation": "update"
+        },
+        {
+          "file": "app/routes/auth/complete-profile.tsx",
+          "line": 132,
+          "operation": "update"
+        },
+        {
+          "file": "app/routes/auth/complete-profile.tsx",
+          "line": 159,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 65,
+      "table": "session",
+      "symbol": "session",
+      "proposed_owner": "identity-access",
+      "authority": "Better Auth / Patient Workspace capability / relationship commands",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 91,
+      "table": "account",
+      "symbol": "account",
+      "proposed_owner": "identity-access",
+      "authority": "Better Auth / Patient Workspace capability / relationship commands",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 124,
+      "table": "verification",
+      "symbol": "verification",
+      "proposed_owner": "identity-access",
+      "authority": "Better Auth / Patient Workspace capability / relationship commands",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 137,
+      "table": "rateLimit",
+      "symbol": "rateLimit",
+      "proposed_owner": "identity-access",
+      "authority": "Better Auth / Patient Workspace capability / relationship commands",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 156,
+      "table": "patient_profiles",
+      "symbol": "patientProfiles",
+      "proposed_owner": "identity-access",
+      "authority": "Better Auth / Patient Workspace capability / relationship commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/admin-patients.server.ts",
+          "line": 257,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/admin-patients.server.ts",
+          "line": 342,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/admin-patients.server.ts",
+          "line": 349,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/proxy-patient.server.ts",
+          "line": 182,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/proxy-patient.server.ts",
+          "line": 257,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 180,
+      "table": "care_team_members",
+      "symbol": "careTeamMembers",
+      "proposed_owner": "identity-access",
+      "authority": "Better Auth / Patient Workspace capability / relationship commands",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 216,
+      "table": "patient_caregivers",
+      "symbol": "patientCaregivers",
+      "proposed_owner": "identity-access",
+      "authority": "Better Auth / Patient Workspace capability / relationship commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/admin-caregivers.server.ts",
+          "line": 417,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/admin-caregivers.server.ts",
+          "line": 421,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/admin-caregivers.server.ts",
+          "line": 489,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/admin-caregivers.server.ts",
+          "line": 515,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/admin-patients.server.ts",
+          "line": 496,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/admin-patients.server.ts",
+          "line": 500,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/admin-patients.server.ts",
+          "line": 566,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/admin-patients.server.ts",
+          "line": 591,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/caregiver-access.server.ts",
+          "line": 142,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/caregiver-access.server.ts",
+          "line": 166,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/caregiver-access.server.ts",
+          "line": 221,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/caregiver-access.server.ts",
+          "line": 263,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/caregiver-access.server.ts",
+          "line": 306,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/caregiver-access.server.ts",
+          "line": 542,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/support-patient-access.server.ts",
+          "line": 474,
+          "operation": "update"
+        },
+        {
+          "file": "workers/cleanup/index.ts",
+          "line": 161,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 278,
+      "table": "caregiver_role_events",
+      "symbol": "caregiverRoleEvents",
+      "proposed_owner": "identity-access",
+      "authority": "Better Auth / Patient Workspace capability / relationship commands",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 299,
+      "table": "patient_attention_events",
+      "symbol": "patientAttentionEvents",
+      "proposed_owner": "patient-attention",
+      "authority": "Needs attention queries; separate resolution/recovery commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "workers/cleanup/index.ts",
+          "line": 270,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 342,
+      "table": "message_threads",
+      "symbol": "messageThreads",
+      "proposed_owner": "collaboration",
+      "authority": "Messaging and task services with patient-scoped authorization",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/messaging.server.ts",
+          "line": 126,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/messaging.server.ts",
+          "line": 142,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/messaging.server.ts",
+          "line": 195,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/messaging.server.ts",
+          "line": 644,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/messaging.server.ts",
+          "line": 652,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 379,
+      "table": "messages",
+      "symbol": "messages",
+      "proposed_owner": "collaboration",
+      "authority": "Messaging and task services with patient-scoped authorization",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/messaging.server.ts",
+          "line": 318,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/messaging.server.ts",
+          "line": 487,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/messaging.server.ts",
+          "line": 701,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 424,
+      "table": "message_attachments",
+      "symbol": "messageAttachments",
+      "proposed_owner": "collaboration",
+      "authority": "Messaging and task services with patient-scoped authorization",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 447,
+      "table": "documents",
+      "symbol": "documents",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/artifact-deletion.server.ts",
+          "line": 152,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/document-actions.server.ts",
+          "line": 91,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-actions.server.ts",
+          "line": 210,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-actions.server.ts",
+          "line": 281,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-actions.server.ts",
+          "line": 302,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-insights.server.ts",
+          "line": 197,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-insights.server.ts",
+          "line": 630,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-recovery.server.ts",
+          "line": 169,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-review-noop.server.ts",
+          "line": 65,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 620,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 723,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 634,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 760,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/support-patient-documents.server.ts",
+          "line": 101,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/status.ts",
+          "line": 53,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/status.ts",
+          "line": 110,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 518,
+      "table": "document_processing_jobs",
+      "symbol": "documentProcessingJobs",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/document-actions.server.ts",
+          "line": 100,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-actions.server.ts",
+          "line": 242,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-actions.server.ts",
+          "line": 356,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-insights.server.ts",
+          "line": 221,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-insights.server.ts",
+          "line": 458,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-insights.server.ts",
+          "line": 680,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-recovery.server.ts",
+          "line": 197,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 499,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 518,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/attempt.ts",
+          "line": 66,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 579,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 652,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 1129,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 1139,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 1155,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 1316,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 1607,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 1784,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 1825,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 1863,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/job-claim.ts",
+          "line": 40,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/manual-review.ts",
+          "line": 45,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/recovery.ts",
+          "line": 187,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/recovery.ts",
+          "line": 318,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/recovery.ts",
+          "line": 392,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/recovery.ts",
+          "line": 611,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/snapshot-refresh.ts",
+          "line": 34,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/snapshot-refresh.ts",
+          "line": 51,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/snapshot-refresh.ts",
+          "line": 109,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 585,
+      "table": "document_upload_attempts",
+      "symbol": "documentUploadAttempts",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 342,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 432,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 507,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 526,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 1151,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 1327,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 1344,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 1369,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 628,
+      "table": "document_insights",
+      "symbol": "documentInsights",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/document-insights.server.ts",
+          "line": 233,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-insights.server.ts",
+          "line": 408,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-insights.server.ts",
+          "line": 656,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-insights.server.ts",
+          "line": 672,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 595,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/support-patient-documents.server.ts",
+          "line": 171,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/insight-publication.ts",
+          "line": 88,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 678,
+      "table": "analysis_lineage",
+      "symbol": "analysisLineage",
+      "proposed_owner": "patient-snapshot",
+      "authority": "Snapshot builder/store/publication; trigger-backed head invalidation",
+      "named_symbol_write_candidates": [
+        {
+          "file": "workers/shared/analysis-lineage.ts",
+          "line": 206,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 717,
+      "table": "document_recovery_batches",
+      "symbol": "documentRecoveryBatches",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/document-recovery.server.ts",
+          "line": 214,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/doc/recovery.ts",
+          "line": 150,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/recovery.ts",
+          "line": 198,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/recovery.ts",
+          "line": 411,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/recovery.ts",
+          "line": 458,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/recovery.ts",
+          "line": 629,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 765,
+      "table": "document_recovery_pages",
+      "symbol": "documentRecoveryPages",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/document-recovery.server.ts",
+          "line": 236,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 796,
+      "table": "document_entities",
+      "symbol": "documentEntities",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 544,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 552,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 841,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 880,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 828,
+      "table": "document_audit_entries",
+      "symbol": "documentAuditEntries",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/document-actions.server.ts",
+          "line": 112,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-actions.server.ts",
+          "line": 312,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-annotations.server.ts",
+          "line": 94,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-insights.server.ts",
+          "line": 699,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-recovery.server.ts",
+          "line": 251,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-storage.server.ts",
+          "line": 658,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/support-patient-documents.server.ts",
+          "line": 106,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/support-patient-documents.server.ts",
+          "line": 179,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 845,
+      "table": "document_attachments",
+      "symbol": "documentAttachments",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 872,
+      "table": "support_audit_entries",
+      "symbol": "supportAuditEntries",
+      "proposed_owner": "identity-access",
+      "authority": "Better Auth / Patient Workspace capability / relationship commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/audit-log.server.ts",
+          "line": 151,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/audit-log.server.ts",
+          "line": 182,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/patient-data-export.server.ts",
+          "line": 301,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/run-all-snapshot-backfill.server.ts",
+          "line": 134,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/support-patient-access.server.ts",
+          "line": 431,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/support-patient-access.server.ts",
+          "line": 729,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/support-workspace-features.server.ts",
+          "line": 106,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 898,
+      "table": "document_annotations",
+      "symbol": "documentAnnotations",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/document-annotations.server.ts",
+          "line": 84,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 922,
+      "table": "patient_document_upload_links",
+      "symbol": "patientDocumentUploadLinks",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/managed-patient-upload-link.server.ts",
+          "line": 105,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/managed-patient-upload-link.server.ts",
+          "line": 278,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/managed-patient-upload-link.server.ts",
+          "line": 481,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/managed-patient-upload-link.server.ts",
+          "line": 486,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/managed-patient-upload-link.server.ts",
+          "line": 545,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 983,
+      "table": "patient_document_upload_submissions",
+      "symbol": "patientDocumentUploadSubmissions",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/managed-patient-upload-link.server.ts",
+          "line": 255,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/managed-patient-upload-link.server.ts",
+          "line": 311,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/managed-patient-upload-link.server.ts",
+          "line": 323,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/managed-patient-upload-link.server.ts",
+          "line": 340,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/managed-patient-upload-link.server.ts",
+          "line": 362,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1039,
+      "table": "assistant_sessions",
+      "symbol": "assistantSessions",
+      "proposed_owner": "assistant",
+      "authority": "Assistant scoped session and usage policy",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/assistant-workspace.server.ts",
+          "line": 288,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/assistant-workspace.server.ts",
+          "line": 369,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/assistant-workspace.server.ts",
+          "line": 390,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/assistant-workspace.server.ts",
+          "line": 407,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/assistant-workspace.server.ts",
+          "line": 516,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1081,
+      "table": "assistant_messages",
+      "symbol": "assistantMessages",
+      "proposed_owner": "assistant",
+      "authority": "Assistant scoped session and usage policy",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/assistant-workspace.server.ts",
+          "line": 332,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/assistant-workspace.server.ts",
+          "line": 508,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1114,
+      "table": "assistant_usage_daily",
+      "symbol": "assistantUsageDaily",
+      "proposed_owner": "assistant",
+      "authority": "Assistant scoped session and usage policy",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/assistant-workspace.server.ts",
+          "line": 545,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1138,
+      "table": "assistant_rate_limits",
+      "symbol": "assistantRateLimits",
+      "proposed_owner": "assistant",
+      "authority": "Assistant scoped session and usage policy",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/assistant-rate-limit.server.ts",
+          "line": 39,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/assistant-rate-limit.server.ts",
+          "line": 69,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1160,
+      "table": "external_api_rate_limits",
+      "symbol": "externalApiRateLimits",
+      "proposed_owner": "platform-rate-limits",
+      "authority": "External API and request rate-limit policy",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1169,
+      "table": "request_rate_limits",
+      "symbol": "requestRateLimits",
+      "proposed_owner": "platform-rate-limits",
+      "authority": "External API and request rate-limit policy",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/utils/rate-limit.server.ts",
+          "line": 44,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/utils/rate-limit.server.ts",
+          "line": 136,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/utils/rate-limit.server.ts",
+          "line": 163,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/utils/rate-limit.server.ts",
+          "line": 191,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1181,
+      "table": "llm_jobs",
+      "symbol": "llmJobs",
+      "proposed_owner": "llm-execution",
+      "authority": "Canonical llm_jobs runtime; named legacy adapters",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/case-refresh-operations.server.ts",
+          "line": 113,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/trial-matching.worker.server.ts",
+          "line": 868,
+          "operation": "update"
+        },
+        {
+          "file": "workers/case-refresh/orchestrator.ts",
+          "line": 591,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 815,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 906,
+          "operation": "update"
+        },
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 797,
+          "operation": "update"
+        },
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 911,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/dispatch.ts",
+          "line": 79,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/dispatch.ts",
+          "line": 122,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/dispatch.ts",
+          "line": 165,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/dispatch.ts",
+          "line": 199,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/runtime.ts",
+          "line": 388,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/shared/llm-jobs/runtime.ts",
+          "line": 525,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/runtime.ts",
+          "line": 640,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/runtime.ts",
+          "line": 743,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/runtime.ts",
+          "line": 783,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/runtime.ts",
+          "line": 813,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/runtime.ts",
+          "line": 871,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/runtime.ts",
+          "line": 929,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/runtime.ts",
+          "line": 1004,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/supersession.ts",
+          "line": 23,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/sweeper.ts",
+          "line": 243,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/sweeper.ts",
+          "line": 332,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/terminalizer.ts",
+          "line": 236,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/terminalizer.ts",
+          "line": 322,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/provider-diagnostics.ts",
+          "line": 16,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 2053,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 2080,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 2104,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1290,
+      "table": "ai_tasks",
+      "symbol": "aiTasks",
+      "proposed_owner": "llm-execution",
+      "authority": "Canonical llm_jobs runtime; named legacy adapters",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/case-refresh/workloads.ts",
+          "line": 475,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/clinical-summary-request.server.ts",
+          "line": 49,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/clinical-summary-request.server.ts",
+          "line": 90,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/clinical-summary-request.server.ts",
+          "line": 100,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/clinical-summary-request.server.ts",
+          "line": 138,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/molecular-tumor-board.server.ts",
+          "line": 705,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/molecular-tumor-board.server.ts",
+          "line": 725,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/molecular-tumor-board.server.ts",
+          "line": 810,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/molecular-tumor-board.server.ts",
+          "line": 908,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/ai/index.ts",
+          "line": 168,
+          "operation": "update"
+        },
+        {
+          "file": "workers/ai/index.ts",
+          "line": 449,
+          "operation": "update"
+        },
+        {
+          "file": "workers/ai/index.ts",
+          "line": 698,
+          "operation": "update"
+        },
+        {
+          "file": "workers/ai/index.ts",
+          "line": 926,
+          "operation": "update"
+        },
+        {
+          "file": "workers/ai/sweeper.ts",
+          "line": 174,
+          "operation": "update"
+        },
+        {
+          "file": "workers/ai/sweeper.ts",
+          "line": 201,
+          "operation": "update"
+        },
+        {
+          "file": "workers/ai/sweeper.ts",
+          "line": 230,
+          "operation": "update"
+        },
+        {
+          "file": "workers/ai/sweeper.ts",
+          "line": 267,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 756,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 893,
+          "operation": "update"
+        },
+        {
+          "file": "workers/doc/index.ts",
+          "line": 959,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 454,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 559,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 964,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 1023,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 1046,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 1221,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 1276,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 1348,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 1526,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 1626,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/persistence.ts",
+          "line": 74,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/sweeper.ts",
+          "line": 133,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/sweeper.ts",
+          "line": 322,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/sweeper.ts",
+          "line": 379,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/owner-terminalizers.ts",
+          "line": 77,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/owner-terminalizers.ts",
+          "line": 278,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1323,
+      "table": "ai_task_outputs",
+      "symbol": "aiTaskOutputs",
+      "proposed_owner": "llm-execution",
+      "authority": "Canonical llm_jobs runtime; named legacy adapters",
+      "named_symbol_write_candidates": [
+        {
+          "file": "workers/ai/index.ts",
+          "line": 548,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/ai/index.ts",
+          "line": 623,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/ai/index.ts",
+          "line": 684,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/molecular-tumor-board/persistence.ts",
+          "line": 39,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1339,
+      "table": "deep_search_reports",
+      "symbol": "deepSearchReports",
+      "proposed_owner": "deep-search",
+      "authority": "Deep Search generation/publication and retained deep research readers",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/deep-search-worker.server.ts",
+          "line": 418,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/deep-search-worker.server.ts",
+          "line": 489,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-historical-deep-search.server.ts",
+          "line": 101,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 563,
+          "operation": "update"
+        },
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 628,
+          "operation": "update"
+        },
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 667,
+          "operation": "update"
+        },
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 739,
+          "operation": "update"
+        },
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 761,
+          "operation": "update"
+        },
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 1085,
+          "operation": "update"
+        },
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 1195,
+          "operation": "update"
+        },
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 775,
+          "operation": "update"
+        },
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 887,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/owner-terminalizers.ts",
+          "line": 171,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1387,
+      "table": "deep_search_rounds",
+      "symbol": "deepSearchRounds",
+      "proposed_owner": "deep-search",
+      "authority": "Deep Search generation/publication and retained deep research readers",
+      "named_symbol_write_candidates": [
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 598,
+          "operation": "delete"
+        },
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 1625,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1413,
+      "table": "deep_search_citations",
+      "symbol": "deepSearchCitations",
+      "proposed_owner": "deep-search",
+      "authority": "Deep Search generation/publication and retained deep research readers",
+      "named_symbol_write_candidates": [
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 601,
+          "operation": "delete"
+        },
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 1650,
+          "operation": "delete"
+        },
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 1670,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/deep-search/index.ts",
+          "line": 1688,
+          "operation": "delete"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1442,
+      "table": "timeline_events",
+      "symbol": "timelineEvents",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 482,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 495,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 835,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 854,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/patient-dashboard/timeline.server.ts",
+          "line": 62,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/patient-dashboard/timeline.server.ts",
+          "line": 110,
+          "operation": "delete"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1484,
+      "table": "biomarker_results",
+      "symbol": "biomarkerResults",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 501,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 515,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 838,
+          "operation": "delete"
+        },
+        {
+          "file": "app/lib/services/document-structured-data.server.ts",
+          "line": 868,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/patient-dashboard/labs.server.ts",
+          "line": 240,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/patient-dashboard/labs.server.ts",
+          "line": 378,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-dashboard/labs.server.ts",
+          "line": 422,
+          "operation": "delete"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1541,
+      "table": "patient_self_reports",
+      "symbol": "patientSelfReports",
+      "proposed_owner": "clinical-evidence",
+      "authority": "Document publication + patient fact mutation owners",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/patient-dashboard/self-reports.server.ts",
+          "line": 33,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/patient-dashboard/self-reports.server.ts",
+          "line": 91,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-dashboard/self-reports.server.ts",
+          "line": 126,
+          "operation": "delete"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1567,
+      "table": "reminder_schedules",
+      "symbol": "reminderSchedules",
+      "proposed_owner": "notifications",
+      "authority": "Durable email/reminder delivery with receipt and lease semantics",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/patient-reminders.server.ts",
+          "line": 161,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/notifications/index.ts",
+          "line": 112,
+          "operation": "update"
+        },
+        {
+          "file": "workers/notifications/index.ts",
+          "line": 160,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1596,
+      "table": "reminder_deliveries",
+      "symbol": "reminderDeliveries",
+      "proposed_owner": "notifications",
+      "authority": "Durable email/reminder delivery with receipt and lease semantics",
+      "named_symbol_write_candidates": [
+        {
+          "file": "workers/notifications/index.ts",
+          "line": 133,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/notifications/index.ts",
+          "line": 263,
+          "operation": "update"
+        },
+        {
+          "file": "workers/notifications/index.ts",
+          "line": 302,
+          "operation": "update"
+        },
+        {
+          "file": "workers/notifications/index.ts",
+          "line": 334,
+          "operation": "update"
+        },
+        {
+          "file": "workers/notifications/reminder-email-delivery.ts",
+          "line": 34,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1643,
+      "table": "clinical_trial_matches",
+      "symbol": "clinicalTrialMatches",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 2006,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/persistence.ts",
+          "line": 116,
+          "operation": "delete"
+        },
+        {
+          "file": "workers/trial-matcher/persistence.ts",
+          "line": 131,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/trial-matcher/persistence.ts",
+          "line": 183,
+          "operation": "delete"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1702,
+      "table": "trial_matching_jobs",
+      "symbol": "trialMatchingJobs",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/case-refresh/workloads.ts",
+          "line": 401,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/trial-matching.worker.server.ts",
+          "line": 294,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/shared/llm-jobs/owner-terminalizers.ts",
+          "line": 196,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/assessment-phase.ts",
+          "line": 40,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 148,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 817,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 1288,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 1346,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 1598,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 1682,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 1885,
+          "operation": "update"
+        },
+        {
+          "file": "workers/trial-matcher/index.ts",
+          "line": 1924,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1754,
+      "table": "trial_candidate_assessments",
+      "symbol": "trialCandidateAssessments",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/trial-candidate-assessment/persistence.server.ts",
+          "line": 67,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/trial-candidate-assessment/store.server.ts",
+          "line": 825,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1793,
+      "table": "trial_candidate_assessment_packages",
+      "symbol": "trialCandidateAssessmentPackages",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/trial-candidate-assessment/store.server.ts",
+          "line": 731,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/cleanup/index.ts",
+          "line": 251,
+          "operation": "delete"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1828,
+      "table": "trial_candidate_assessment_candidate_index",
+      "symbol": "trialCandidateAssessmentCandidateIndex",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/trial-candidate-assessment/store.server.ts",
+          "line": 775,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1918,
+      "table": "trial_candidate_assessment_discovery_decisions",
+      "symbol": "trialCandidateAssessmentDiscoveryDecisions",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/trial-candidate-assessment/store.server.ts",
+          "line": 783,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 1964,
+      "table": "patient_evidence_review_events",
+      "symbol": "patientEvidenceReviewEvents",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.evidence-reviews.ts",
+          "line": 174,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2005,
+      "table": "trial_criterion_review_events",
+      "symbol": "trialCriterionReviewEvents",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/trial-candidate-assessment/criterion-review.server.ts",
+          "line": 258,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/cleanup/index.ts",
+          "line": 201,
+          "operation": "delete"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2056,
+      "table": "trial_criterion_review_batch_publications",
+      "symbol": "trialCriterionReviewBatchPublications",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/trial-candidate-assessment/criterion-review.server.ts",
+          "line": 199,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/trial-candidate-assessment/criterion-review.server.ts",
+          "line": 286,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/trial-candidate-assessment/criterion-review.server.ts",
+          "line": 301,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2083,
+      "table": "trial_registry_source_admissions",
+      "symbol": "trialRegistrySourceAdmissions",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2110,
+      "table": "trial_candidate_shadow_runs",
+      "symbol": "trialCandidateShadowRuns",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/trial-candidate-assessment-generation.server.ts",
+          "line": 357,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/trial-candidate-assessment-generation.server.ts",
+          "line": 467,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2147,
+      "table": "trial_assessment_release_authorizations",
+      "symbol": "trialAssessmentReleaseAuthorizations",
+      "proposed_owner": "release-governance",
+      "authority": "Explicit release administration and activation protocol",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2186,
+      "table": "trial_candidate_review_dispositions",
+      "symbol": "trialCandidateReviewDispositions",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/trial-candidate-assessment/persistence.server.ts",
+          "line": 264,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2219,
+      "table": "trial_search_pdfs",
+      "symbol": "trialSearchPdfs",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": [
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 820,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 948,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2236,
+      "table": "guideline_analysis_runs",
+      "symbol": "guidelineAnalysisRuns",
+      "proposed_owner": "guideline",
+      "authority": "Guideline generation/publication and selection commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "workers/guideline/persistence.ts",
+          "line": 46,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/guideline/persistence.ts",
+          "line": 90,
+          "operation": "update"
+        },
+        {
+          "file": "workers/guideline/persistence.ts",
+          "line": 128,
+          "operation": "update"
+        },
+        {
+          "file": "workers/guideline/persistence.ts",
+          "line": 173,
+          "operation": "update"
+        },
+        {
+          "file": "workers/guideline/shared.ts",
+          "line": 1152,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/guideline/shared.ts",
+          "line": 1197,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/guideline/shared.ts",
+          "line": 1221,
+          "operation": "update"
+        },
+        {
+          "file": "workers/guideline/shared.ts",
+          "line": 1234,
+          "operation": "update"
+        },
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 753,
+          "operation": "update"
+        },
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 863,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2304,
+      "table": "second_opinion_reports",
+      "symbol": "secondOpinionReports",
+      "proposed_owner": "second-opinion",
+      "authority": "Second Opinion generation/publication; exact prerequisite artifact",
+      "named_symbol_write_candidates": [
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 764,
+          "operation": "update"
+        },
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 875,
+          "operation": "update"
+        },
+        {
+          "file": "workers/second-opinion/index.ts",
+          "line": 1048,
+          "operation": "update"
+        },
+        {
+          "file": "workers/second-opinion/shared.ts",
+          "line": 442,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/second-opinion/shared.ts",
+          "line": 922,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/second-opinion/sweeper.ts",
+          "line": 96,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2368,
+      "table": "user_guideline_selections",
+      "symbol": "userGuidelineSelections",
+      "proposed_owner": "guideline",
+      "authority": "Guideline generation/publication and selection commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/guidelines-page.server.ts",
+          "line": 408,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/patient-action-resolution.server.ts",
+          "line": 741,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1147,
+          "operation": "insert"
+        },
+        {
+          "file": "app/routes/dashboard/managed-patients.$proxyPatientId/guidelines.tsx",
+          "line": 373,
+          "operation": "insert"
+        },
+        {
+          "file": "app/routes/dashboard/support.patients.$patientId/guidelines.tsx",
+          "line": 336,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2383,
+      "table": "guideline_jobs",
+      "symbol": "guidelineJobs",
+      "proposed_owner": "guideline",
+      "authority": "Guideline generation/publication and selection commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/case-refresh/workloads.ts",
+          "line": 180,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/case-refresh/workloads.ts",
+          "line": 241,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/case-refresh/workloads.ts",
+          "line": 359,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/guideline/handlers.ts",
+          "line": 836,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/guideline/persistence.ts",
+          "line": 229,
+          "operation": "update"
+        },
+        {
+          "file": "workers/guideline/persistence.ts",
+          "line": 269,
+          "operation": "update"
+        },
+        {
+          "file": "workers/guideline/persistence.ts",
+          "line": 328,
+          "operation": "update"
+        },
+        {
+          "file": "workers/second-opinion/index.ts",
+          "line": 1206,
+          "operation": "update"
+        },
+        {
+          "file": "workers/second-opinion/index.ts",
+          "line": 1487,
+          "operation": "update"
+        },
+        {
+          "file": "workers/second-opinion/index.ts",
+          "line": 1525,
+          "operation": "update"
+        },
+        {
+          "file": "workers/second-opinion/index.ts",
+          "line": 1572,
+          "operation": "update"
+        },
+        {
+          "file": "workers/second-opinion/jobs.ts",
+          "line": 297,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/second-opinion/sweeper.ts",
+          "line": 73,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/owner-terminalizers.ts",
+          "line": 107,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/owner-terminalizers.ts",
+          "line": 140,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2433,
+      "table": "deep_research_requests",
+      "symbol": "deepResearchRequests",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2471,
+      "table": "deep_research_sections",
+      "symbol": "deepResearchSections",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2491,
+      "table": "deep_research_trials",
+      "symbol": "deepResearchTrials",
+      "proposed_owner": "trial-assessment",
+      "authority": "Trial phase runner / versioned assessment / append-only human review",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2519,
+      "table": "data_campaigns",
+      "symbol": "dataCampaigns",
+      "proposed_owner": "research",
+      "authority": "Consent/campaign/cohort/export commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/admin-rnd-contribution.server.ts",
+          "line": 353,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2566,
+      "table": "patient_consents",
+      "symbol": "patientConsents",
+      "proposed_owner": "research",
+      "authority": "Consent/campaign/cohort/export commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/data-marketplace.server.ts",
+          "line": 279,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/data-marketplace.server.ts",
+          "line": 297,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2597,
+      "table": "consent_events",
+      "symbol": "consentEvents",
+      "proposed_owner": "research",
+      "authority": "Consent/campaign/cohort/export commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/data-marketplace.server.ts",
+          "line": 331,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2611,
+      "table": "reward_ledger_entries",
+      "symbol": "rewardLedgerEntries",
+      "proposed_owner": "research-payments",
+      "authority": "Reward ledger and idempotent external payout processor",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/patient-data-export.server.ts",
+          "line": 319,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2642,
+      "table": "payment_batches",
+      "symbol": "paymentBatches",
+      "proposed_owner": "research-payments",
+      "authority": "Reward ledger and idempotent external payout processor",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/payment-batches.server.ts",
+          "line": 217,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/payment-batches.server.ts",
+          "line": 254,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/payment-batches.server.ts",
+          "line": 302,
+          "operation": "update"
+        },
+        {
+          "file": "workers/payments/index.ts",
+          "line": 291,
+          "operation": "update"
+        },
+        {
+          "file": "workers/payments/index.ts",
+          "line": 379,
+          "operation": "update"
+        },
+        {
+          "file": "workers/payments/index.ts",
+          "line": 438,
+          "operation": "update"
+        },
+        {
+          "file": "workers/payments/index.ts",
+          "line": 614,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2683,
+      "table": "payment_batch_items",
+      "symbol": "paymentBatchItems",
+      "proposed_owner": "research-payments",
+      "authority": "Reward ledger and idempotent external payout processor",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/payment-batches.server.ts",
+          "line": 234,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/payments/index.ts",
+          "line": 232,
+          "operation": "update"
+        },
+        {
+          "file": "workers/payments/index.ts",
+          "line": 403,
+          "operation": "update"
+        },
+        {
+          "file": "workers/payments/index.ts",
+          "line": 459,
+          "operation": "update"
+        },
+        {
+          "file": "workers/payments/index.ts",
+          "line": 641,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2713,
+      "table": "payment_records",
+      "symbol": "paymentRecords",
+      "proposed_owner": "research-payments",
+      "authority": "Reward ledger and idempotent external payout processor",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/payment-batches.server.ts",
+          "line": 237,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2758,
+      "table": "data_exports",
+      "symbol": "dataExports",
+      "proposed_owner": "research",
+      "authority": "Consent/campaign/cohort/export commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/patient-data-export.server.ts",
+          "line": 257,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2792,
+      "table": "campaign_documents",
+      "symbol": "campaignDocuments",
+      "proposed_owner": "research",
+      "authority": "Consent/campaign/cohort/export commands",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2810,
+      "table": "campaign_cohort_filters",
+      "symbol": "campaignCohortFilters",
+      "proposed_owner": "research",
+      "authority": "Consent/campaign/cohort/export commands",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2829,
+      "table": "campaign_matches",
+      "symbol": "campaignMatches",
+      "proposed_owner": "research",
+      "authority": "Consent/campaign/cohort/export commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/cohort-matcher.server.ts",
+          "line": 259,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/cohort-matcher.server.ts",
+          "line": 273,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/cohort-matcher.server.ts",
+          "line": 283,
+          "operation": "delete"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2853,
+      "table": "campaign_export_jobs",
+      "symbol": "campaignExportJobs",
+      "proposed_owner": "research",
+      "authority": "Consent/campaign/cohort/export commands",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/campaign-exports.server.ts",
+          "line": 85,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/campaign-exports.server.ts",
+          "line": 110,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/campaign-exports.server.ts",
+          "line": 160,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/campaign-exports.server.ts",
+          "line": 183,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/campaign-exports.server.ts",
+          "line": 193,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/campaign-exports.server.ts",
+          "line": 203,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/campaign-exports.server.ts",
+          "line": 241,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/data-marketplace.server.ts",
+          "line": 319,
+          "operation": "update"
+        },
+        {
+          "file": "workers/exports/index.ts",
+          "line": 122,
+          "operation": "update"
+        },
+        {
+          "file": "workers/exports/index.ts",
+          "line": 204,
+          "operation": "update"
+        },
+        {
+          "file": "workers/exports/index.ts",
+          "line": 224,
+          "operation": "update"
+        },
+        {
+          "file": "workers/exports/index.ts",
+          "line": 292,
+          "operation": "update"
+        },
+        {
+          "file": "workers/exports/index.ts",
+          "line": 324,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2900,
+      "table": "campaign_export_results",
+      "symbol": "campaignExportResults",
+      "proposed_owner": "research",
+      "authority": "Consent/campaign/cohort/export commands",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2915,
+      "table": "integration_dead_letters",
+      "symbol": "integrationDeadLetters",
+      "proposed_owner": "integration-recovery",
+      "authority": "Shared dead-letter schema, family-owned append; operations read/replay policy",
+      "named_symbol_write_candidates": [
+        {
+          "file": "workers/cohorts/index.ts",
+          "line": 137,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/exports/index.ts",
+          "line": 487,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/guideline/persistence.ts",
+          "line": 383,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/notifications/report-email-delivery.ts",
+          "line": 79,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/payments/index.ts",
+          "line": 728,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/payouts/index.ts",
+          "line": 253,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/second-opinion/index.ts",
+          "line": 1617,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2946,
+      "table": "notification_preferences",
+      "symbol": "notificationPreferences",
+      "proposed_owner": "notifications",
+      "authority": "Durable email/reminder delivery with receipt and lease semantics",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/email-notifications.server.ts",
+          "line": 744,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 2974,
+      "table": "todo",
+      "symbol": "todo",
+      "proposed_owner": "collaboration",
+      "authority": "Messaging and task services with patient-scoped authorization",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/support-patient-tasks.server.ts",
+          "line": 87,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/support-patient-tasks.server.ts",
+          "line": 139,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/support-patient-tasks.server.ts",
+          "line": 253,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/support-patient-tasks.server.ts",
+          "line": 329,
+          "operation": "update"
+        },
+        {
+          "file": "app/routes/api/patients.$patientId.todos.ts",
+          "line": 183,
+          "operation": "insert"
+        },
+        {
+          "file": "app/routes/api/patients.$patientId.todos.ts",
+          "line": 319,
+          "operation": "update"
+        },
+        {
+          "file": "app/routes/api/patients.$patientId.todos.ts",
+          "line": 355,
+          "operation": "update"
+        },
+        {
+          "file": "app/routes/dashboard/managed-patients.$proxyPatientId/tasks.tsx",
+          "line": 83,
+          "operation": "insert"
+        },
+        {
+          "file": "app/routes/dashboard/managed-patients.$proxyPatientId/tasks.tsx",
+          "line": 112,
+          "operation": "update"
+        },
+        {
+          "file": "app/routes/dashboard/managed-patients.$proxyPatientId/tasks.tsx",
+          "line": 138,
+          "operation": "update"
+        },
+        {
+          "file": "app/routes/dashboard/tasks.tsx",
+          "line": 196,
+          "operation": "insert"
+        },
+        {
+          "file": "app/routes/dashboard/tasks.tsx",
+          "line": 279,
+          "operation": "update"
+        },
+        {
+          "file": "app/routes/dashboard/tasks.tsx",
+          "line": 309,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3043,
+      "table": "task_attachments",
+      "symbol": "taskAttachments",
+      "proposed_owner": "collaboration",
+      "authority": "Messaging and task services with patient-scoped authorization",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3070,
+      "table": "task_activity_log",
+      "symbol": "taskActivityLog",
+      "proposed_owner": "collaboration",
+      "authority": "Messaging and task services with patient-scoped authorization",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/task-activity.server.ts",
+          "line": 65,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3119,
+      "table": "stripe_customers",
+      "symbol": "stripeCustomers",
+      "proposed_owner": "billing",
+      "authority": "Credit ledger / payment gate / Stripe checkout; no historical repricing",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/stripe.server.ts",
+          "line": 97,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3142,
+      "table": "credit_balances",
+      "symbol": "creditBalances",
+      "proposed_owner": "billing",
+      "authority": "Credit ledger / payment gate / Stripe checkout; no historical repricing",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/credits.server.ts",
+          "line": 77,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3171,
+      "table": "credit_transactions",
+      "symbol": "creditTransactions",
+      "proposed_owner": "billing",
+      "authority": "Credit ledger / payment gate / Stripe checkout; no historical repricing",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3222,
+      "table": "stripe_checkout_sessions",
+      "symbol": "stripeCheckoutSessions",
+      "proposed_owner": "billing",
+      "authority": "Credit ledger / payment gate / Stripe checkout; no historical repricing",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/stripe.server.ts",
+          "line": 211,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/stripe.server.ts",
+          "line": 254,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/stripe.server.ts",
+          "line": 376,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3268,
+      "table": "job_payment_records",
+      "symbol": "jobPaymentRecords",
+      "proposed_owner": "billing",
+      "authority": "Credit ledger / payment gate / Stripe checkout; no historical repricing",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/analysis-report-upgrade.server.ts",
+          "line": 144,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/analysis-report-upgrade.server.ts",
+          "line": 211,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/case-refresh-dependency-recovery.server.ts",
+          "line": 44,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh-planning.server.ts",
+          "line": 156,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/case-refresh-retry.server.ts",
+          "line": 245,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/document-actions.server.ts",
+          "line": 268,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/patient-historical-deep-search.server.ts",
+          "line": 84,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/payment-gate.server.ts",
+          "line": 243,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/payment-gate.server.ts",
+          "line": 277,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/payment-gate.server.ts",
+          "line": 343,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/payment-gate.server.ts",
+          "line": 356,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/payment-gate.server.ts",
+          "line": 378,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/payment-gate.server.ts",
+          "line": 407,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-payments.server.ts",
+          "line": 94,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/run-all-payments.server.ts",
+          "line": 115,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/run-all-payments.server.ts",
+          "line": 161,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-payments.server.ts",
+          "line": 170,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/payment.ts",
+          "line": 36,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/payment.ts",
+          "line": 194,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/payment.ts",
+          "line": 221,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/payment.ts",
+          "line": 283,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3299,
+      "table": "analysis_report_upgrade_grants",
+      "symbol": "analysisReportUpgradeGrants",
+      "proposed_owner": "billing",
+      "authority": "Credit ledger / payment gate / Stripe checkout; no historical repricing",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/analysis-report-upgrade.server.ts",
+          "line": 74,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/analysis-report-upgrade.server.ts",
+          "line": 117,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/analysis-report-upgrade.server.ts",
+          "line": 174,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/analysis-report-upgrade.server.ts",
+          "line": 192,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/analysis-report-upgrade.server.ts",
+          "line": 219,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/analysis-report-upgrade.server.ts",
+          "line": 234,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/analysis-report-upgrade.server.ts",
+          "line": 278,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/terminalizer.ts",
+          "line": 144,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3383,
+      "table": "run_all_runs",
+      "symbol": "runAllRuns",
+      "proposed_owner": "llm-execution",
+      "authority": "Canonical llm_jobs runtime; named legacy adapters",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/condition-analysis-events.server.ts",
+          "line": 143,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1139,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1311,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1503,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1564,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-payments.server.ts",
+          "line": 284,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-payments.server.ts",
+          "line": 305,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3428,
+      "table": "run_all_child_jobs",
+      "symbol": "runAllChildJobs",
+      "proposed_owner": "llm-execution",
+      "authority": "Canonical llm_jobs runtime; named legacy adapters",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/condition-analysis-events.server.ts",
+          "line": 116,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 659,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 722,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 739,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 756,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 824,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 848,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 875,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 894,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 912,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1031,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1067,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1189,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1244,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1269,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1322,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1431,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1444,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 1465,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-payments.server.ts",
+          "line": 288,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-payments.server.ts",
+          "line": 315,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/run-all-payments.server.ts",
+          "line": 335,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/run-all-payments.server.ts",
+          "line": 393,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3485,
+      "table": "run_all_child_dependencies",
+      "symbol": "runAllChildDependencies",
+      "proposed_owner": "llm-execution",
+      "authority": "Canonical llm_jobs runtime; named legacy adapters",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/run-all-orchestrator.server.ts",
+          "line": 326,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3509,
+      "table": "run_all_events",
+      "symbol": "runAllEvents",
+      "proposed_owner": "llm-execution",
+      "authority": "Canonical llm_jobs runtime; named legacy adapters",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/condition-analysis-events.server.ts",
+          "line": 78,
+          "operation": "insert"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3539,
+      "table": "clinical_rework_batches",
+      "symbol": "clinicalReworkBatches",
+      "proposed_owner": "retention",
+      "authority": "Account erasure durable manifest and protected Clinical Rework operations",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3573,
+      "table": "clinical_rework_items",
+      "symbol": "clinicalReworkItems",
+      "proposed_owner": "retention",
+      "authority": "Account erasure durable manifest and protected Clinical Rework operations",
+      "named_symbol_write_candidates": []
+    },
+    {
+      "file": "app/lib/database/schema.ts",
+      "line": 3641,
+      "table": "molecular_tumor_board_reports",
+      "symbol": "molecularTumorBoardReports",
+      "proposed_owner": "molecular-tumor-board",
+      "authority": "MTB source package and immutable family publication",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/case-refresh/workloads.ts",
+          "line": 490,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/molecular-tumor-board.server.ts",
+          "line": 822,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/molecular-tumor-board.server.ts",
+          "line": 922,
+          "operation": "insert"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 472,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 588,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 968,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 1083,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/index.ts",
+          "line": 1593,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/persistence.ts",
+          "line": 103,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/sweeper.ts",
+          "line": 156,
+          "operation": "update"
+        },
+        {
+          "file": "workers/molecular-tumor-board/sweeper.ts",
+          "line": 349,
+          "operation": "update"
+        },
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 786,
+          "operation": "update"
+        },
+        {
+          "file": "workers/pdf/data-loaders.ts",
+          "line": 899,
+          "operation": "update"
+        },
+        {
+          "file": "workers/shared/llm-jobs/owner-terminalizers.ts",
+          "line": 263,
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "file": "app/lib/database/snapshot-head-schema.ts",
+      "line": 3,
+      "table": "patient_snapshot_heads",
+      "symbol": "patientSnapshotHeads",
+      "proposed_owner": "patient-snapshot",
+      "authority": "Snapshot builder/store/publication; trigger-backed head invalidation",
+      "named_symbol_write_candidates": [
+        {
+          "file": "app/lib/services/patient-snapshot-read.server.ts",
+          "line": 61,
+          "operation": "insert"
+        },
+        {
+          "file": "app/lib/services/patient-snapshot-read.server.ts",
+          "line": 76,
+          "operation": "update"
+        },
+        {
+          "file": "app/lib/services/patient-snapshot-read.server.ts",
+          "line": 100,
+          "operation": "update"
+        }
+      ]
+    }
+  ]
+}

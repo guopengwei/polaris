@@ -1,0 +1,46 @@
+[
+  {
+    "route": "features",
+    "scenario": "no-root",
+    "error": "TypeError",
+    "message": "Cannot read properties of undefined (reading 'features')",
+    "stack": [
+      "TypeError: Cannot read properties of undefined (reading 'features')",
+      "    at Module.meta (/workspace/scratch/76f2245a1e4b/polaris-review/app/routes/features.tsx:29:53)",
+      "    at file:///workspace/scratch/76f2245a1e4b/polaris-review/[eval1]:12:55"
+    ]
+  },
+  {
+    "route": "features",
+    "scenario": "invalid-root",
+    "error": "TypeError",
+    "message": "Cannot read properties of undefined (reading 'features')",
+    "stack": [
+      "TypeError: Cannot read properties of undefined (reading 'features')",
+      "    at Module.meta (/workspace/scratch/76f2245a1e4b/polaris-review/app/routes/features.tsx:29:53)",
+      "    at file:///workspace/scratch/76f2245a1e4b/polaris-review/[eval1]:12:55"
+    ]
+  },
+  {
+    "route": "contact",
+    "scenario": "no-root",
+    "error": "TypeError",
+    "message": "Cannot read properties of undefined (reading 'contact')",
+    "stack": [
+      "TypeError: Cannot read properties of undefined (reading 'contact')",
+      "    at Module.meta (/workspace/scratch/76f2245a1e4b/polaris-review/app/routes/contact.tsx:23:53)",
+      "    at file:///workspace/scratch/76f2245a1e4b/polaris-review/[eval1]:12:55"
+    ]
+  },
+  {
+    "route": "contact",
+    "scenario": "invalid-root",
+    "error": "TypeError",
+    "message": "Cannot read properties of undefined (reading 'contact')",
+    "stack": [
+      "TypeError: Cannot read properties of undefined (reading 'contact')",
+      "    at Module.meta (/workspace/scratch/76f2245a1e4b/polaris-review/app/routes/contact.tsx:23:53)",
+      "    at file:///workspace/scratch/76f2245a1e4b/polaris-review/[eval1]:12:55"
+    ]
+  }
+]

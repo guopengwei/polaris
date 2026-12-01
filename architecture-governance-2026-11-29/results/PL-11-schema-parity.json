@@ -1,0 +1,410 @@
+{
+  "triggerDigest": "3bdc68b7d1996e50f9a9ac4f36c0a40be02ccce7e9687c45239b70985a8111b7",
+  "driftDigest": "a67f5ebe68f6d5b0898924974facb7f515b2e5d9c9a5b3bf7b24b7bc3b4a37d8",
+  "migratedTables": 128,
+  "declaredTables": 128,
+  "migrationDigest": "b6e723982f45a702951bde420d10ad8c2352466c0ef7e290a82c149682b1af48",
+  "migratedDigest": "c981e944350c757df496f21c609b41e0ea2c51e2af1cafe86b6d46c4471011ce",
+  "declaredDigest": "a948898fd78f3df547ea690a60f6fa3b1d3afe3da8467a4c02ed7f63469af59a",
+  "triggers": [
+    {
+      "name": "account_artifact_manifest",
+      "hash": "f85133e00f16dffe82752a031ccb128c90a89bff024ecd0308c69c05ffdb0f6b"
+    },
+    {
+      "name": "account_professional_artifact_manifest",
+      "hash": "1cf110a66dc4304394850cdc4de2ea963b0e0863dc76a9d1b7d3d0b49ad71e49"
+    },
+    {
+      "name": "apply_deep_search_terminal_repair",
+      "hash": "995e964aa2068ef617170d8e14599030b43ace4410727dda9f8f85d07ff7ef4e"
+    },
+    {
+      "name": "bind_invite_to_verified_caregiver",
+      "hash": "c5d9e263862e3fde538f9b66db96f443c98290210a1a4df0a8072252a9f9cb56"
+    },
+    {
+      "name": "bind_new_verified_caregiver_invites",
+      "hash": "5401b005d857a28cade4d0368d0b93ce4b98908cd978a30949e1f4fdcf675e4e"
+    },
+    {
+      "name": "bind_renewed_invite_to_verified_caregiver",
+      "hash": "ebe417abf8a76792dade98f4b9ecbd5814ef03d20cbcbf361c895983fee8ed77"
+    },
+    {
+      "name": "bind_verified_caregiver_invites",
+      "hash": "ff9b79222769622c1f514b42ddd85191b52796d567b188f5e46fe17d47057595"
+    },
+    {
+      "name": "clinical_summary_execution_outbox",
+      "hash": "22e190babcaae5c9b458e5fb6386dcd8259cbb88608c35a96c0cfe9fbf09506b"
+    },
+    {
+      "name": "credit_transactions_trigger_v1_apply",
+      "hash": "a69caeda7c67ade8a560dc0cbc4bc3b7b1d799a5976e449944e986077e2a367b"
+    },
+    {
+      "name": "credit_transactions_trigger_v1_validate",
+      "hash": "bf46e2127c43bd4c002b4cd87ab3d0e05b86231b932985a9c1c5cef21a71abc0"
+    },
+    {
+      "name": "erase_account_notifications",
+      "hash": "3e6e3546678f3bb33d5a380658b7f0c18f5dd833794a741222a5d2bb453f4814"
+    },
+    {
+      "name": "llm_terminal_intent_fence",
+      "hash": "9d54ad85d2031557d3d2cd2155bbc94da0cea7084217fb94c3239f0a898026f3"
+    },
+    {
+      "name": "message_changed",
+      "hash": "de7f1a72e24b797692d6fd94ff53d7e8021a582f4d96db7cc826e1285cf310a7"
+    },
+    {
+      "name": "message_thread_changed",
+      "hash": "3765d03492fd422e92f9cebb166419170d360e3c923953a79b79df2e000a966f"
+    },
+    {
+      "name": "message_thread_created",
+      "hash": "eeda5dcf0c77a69e51f08feb35344a9a75a349f63b3a77077666db7c7c023ce9"
+    },
+    {
+      "name": "patient_evidence_review_events_no_update",
+      "hash": "dbd7a470c6fdbcbea8326ae246c07ffef2aefed51ca4c37c04712b9dcd9eea2b"
+    },
+    {
+      "name": "patient_resolution_commands_no_delete",
+      "hash": "a1a8333384cbcb28201c600b207f956544496168cba73cf550696685fae34f98"
+    },
+    {
+      "name": "patient_resolution_commands_no_update",
+      "hash": "502020cf5aa03e91dfa3a3f6359fbffb70e76ca8ff0cd9003f4f340a1054a5c9"
+    },
+    {
+      "name": "patient_resolution_phases_no_delete",
+      "hash": "8c2a9c16bcfd484a661c3d1a693e745aa5f94d6c00d84ae0c466d43c08ba25c7"
+    },
+    {
+      "name": "patient_resolution_phases_no_update",
+      "hash": "15a4e4222575d226b17335cc8f29d6a9540b16eecdd9638e262582036663ee17"
+    },
+    {
+      "name": "revoke_invalid_patient_upload_links",
+      "hash": "b31374141fbf0817337ea0d2976abe31f4189360c2ceefdf50e1f7a6b66e779a"
+    },
+    {
+      "name": "snapshot_dirty_biomarker_results_delete",
+      "hash": "68b70f2330903e512d9b00805b66cbc76c029d28074905b895b3f63db3dfdfd8"
+    },
+    {
+      "name": "snapshot_dirty_biomarker_results_insert",
+      "hash": "4e086166d5ae8dc905a590084e43680301aef382ad5acb55bbc83d64acd64f9c"
+    },
+    {
+      "name": "snapshot_dirty_biomarker_results_update",
+      "hash": "70abe654b317e345c30c4e6fe296ac22e1377c7de12d1c24b62de7408ce60200"
+    },
+    {
+      "name": "snapshot_dirty_document_entities_delete",
+      "hash": "4e2006f8a19935d3ace247fdc0b894753032df6976750d619d80245b972167d8"
+    },
+    {
+      "name": "snapshot_dirty_document_entities_insert",
+      "hash": "d1006cd074e7101e6a953d4065c5d0e298d83e9b9ce225dd9b1d311c842f8cb5"
+    },
+    {
+      "name": "snapshot_dirty_document_entities_update",
+      "hash": "7f4bb94b16302f05554a967a4f69cf01b581249b81903f1b81bffd53fc892354"
+    },
+    {
+      "name": "snapshot_dirty_document_insights_delete",
+      "hash": "ea2856c83a8acc8024f2910821279894f71bf17780d8521b401efda02b72cabb"
+    },
+    {
+      "name": "snapshot_dirty_document_insights_insert",
+      "hash": "a418c4db51612970b6e6b662e0814f74905619e12326c67ea6e58df0d7cef6f7"
+    },
+    {
+      "name": "snapshot_dirty_document_insights_update",
+      "hash": "89f3c3ee8a7b0b6a99110686da099e624f9074df898f201b14df3bd1c49545f9"
+    },
+    {
+      "name": "snapshot_dirty_documents_delete",
+      "hash": "ae5cda7591bdc6129375d94c4e1f48d774e2f78ed841bfcf05ed751fee2bb0b9"
+    },
+    {
+      "name": "snapshot_dirty_documents_insert",
+      "hash": "e378648684cfc43e960991212dc7d40a319c99e75da32f18db8e7ce633db08af"
+    },
+    {
+      "name": "snapshot_dirty_documents_update",
+      "hash": "857602f8b5245cbdc9437394584692dd5c8131c24a05145a51b9bb300f911caa"
+    },
+    {
+      "name": "snapshot_dirty_patient_condition_decisions_delete",
+      "hash": "a6b3e176bc44f4c8799a5b38ce29d8ad2a51a30716f3687c1a14ff8bcadfa61e"
+    },
+    {
+      "name": "snapshot_dirty_patient_condition_decisions_insert",
+      "hash": "19af8fbe0c2f48606312340156e4973bdd06201c420a2aa8710675f427dd9a65"
+    },
+    {
+      "name": "snapshot_dirty_patient_condition_decisions_update",
+      "hash": "309f88bc0f5b60323be771b71a6c1d6f38e1320e95474d31320e1f0cf85243d8"
+    },
+    {
+      "name": "snapshot_dirty_patient_profiles_delete",
+      "hash": "d856e0cc4b006d9e6915b3261912bdb311f2c6dec958bded30e0c2b9a113b058"
+    },
+    {
+      "name": "snapshot_dirty_patient_profiles_insert",
+      "hash": "6cb2e034d34795fcc60ca98c69047bf39b252ce1b34dabd3cf53902df2c9e2b7"
+    },
+    {
+      "name": "snapshot_dirty_patient_profiles_update",
+      "hash": "2bdb48fb8b65344936271e699f2f1e979b1016db8167d3df4d960a1e05bc0063"
+    },
+    {
+      "name": "snapshot_dirty_patient_self_reports_delete",
+      "hash": "404c8176b30a6ff9b28b5553259013c942156a5a599ad7c52c6d8ea06b8a5d22"
+    },
+    {
+      "name": "snapshot_dirty_patient_self_reports_insert",
+      "hash": "796dc6495b05477f087236c013c2717ffb787fce3951c624c6b7bf0e50d8c927"
+    },
+    {
+      "name": "snapshot_dirty_patient_self_reports_update",
+      "hash": "5856f7ad44889638bfdfdd84883fb8e7176c92f9e040c250410a29f5c2914ed0"
+    },
+    {
+      "name": "snapshot_dirty_timeline_events_delete",
+      "hash": "eac2263b5ace34683abfca9a080ccf2d3aa4d6ab6a3da97565ea06c695e7691f"
+    },
+    {
+      "name": "snapshot_dirty_timeline_events_insert",
+      "hash": "ebd764801762fd6a27ee301a4f7abff7c90b1cc7410d0c15f09aec80313afc9e"
+    },
+    {
+      "name": "snapshot_dirty_timeline_events_update",
+      "hash": "513c73f58ef861c2a3a5efa449fb895c225ed61f3c1dd2bd00a4a1f6ee44658a"
+    },
+    {
+      "name": "snapshot_dirty_todo_delete",
+      "hash": "9cda9d137f03685706009565acedb46c097ba97e532f4f3faa4985b88e5e7462"
+    },
+    {
+      "name": "snapshot_dirty_todo_insert",
+      "hash": "19e0722c5fc4f0083cda0ad23c7785bee2ca272a67c2184e3bda6879b0c7312f"
+    },
+    {
+      "name": "snapshot_dirty_todo_update",
+      "hash": "df6b63b21b762d204b1aa25b1a0733dc7aa80413f485f86361490afd3149e852"
+    },
+    {
+      "name": "trial_candidate_assessment_candidate_index_no_update",
+      "hash": "0e7934c04a9dae65a1ab1fe73e502a61d90029c77a7261deee49415c02eecd28"
+    },
+    {
+      "name": "trial_candidate_assessment_discovery_decisions_no_update",
+      "hash": "423cff843932fdbeefb87601aa0c4837adf327a8341d929d55c3610a8e9ae138"
+    },
+    {
+      "name": "trial_candidate_assessment_packages_no_update",
+      "hash": "63dd36c427761a193ac482f7b00dcbedf9e9e8f67f219425d9aef7c2598b8c1a"
+    },
+    {
+      "name": "trial_candidate_assessments_no_update",
+      "hash": "ca62d0606e71d3cb2012325afeb557f18f9a43bab7dfffd6ed5508fecd2f6146"
+    },
+    {
+      "name": "trial_candidate_dispositions_no_update",
+      "hash": "4ee2ce1059f0a2aa81b23b067a95e41ff0213cb9138c1787056f1c39bf7f4efe"
+    },
+    {
+      "name": "validate_deep_search_terminal_repair",
+      "hash": "e430370754b39c6f5664e838419ed0687b5d7950c9c7e6a0d5aef05eefd79ef1"
+    }
+  ],
+  "integrity": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "foreignKeyViolations": [],
+  "differences": [
+    {
+      "table": "caregiver_email_invitations",
+      "kind": "columns",
+      "name": "id",
+      "actual": {
+        "type": "TEXT",
+        "required": 0,
+        "primary": 1,
+        "default": null,
+        "hidden": 0
+      },
+      "declared": {
+        "type": "TEXT",
+        "required": 1,
+        "primary": 1,
+        "default": null,
+        "hidden": 0
+      }
+    },
+    {
+      "table": "cohort_refresh_progress",
+      "kind": "columns",
+      "name": "id",
+      "actual": {
+        "type": "TEXT",
+        "required": 0,
+        "primary": 1,
+        "default": null,
+        "hidden": 0
+      },
+      "declared": {
+        "type": "TEXT",
+        "required": 1,
+        "primary": 1,
+        "default": null,
+        "hidden": 0
+      }
+    },
+    {
+      "table": "llm_jobs",
+      "kind": "foreignKeys",
+      "actual": [
+        {
+          "table": "release_sets",
+          "onDelete": "NO ACTION",
+          "onUpdate": "NO ACTION",
+          "match": "NONE",
+          "columns": [
+            [
+              "release_set_id",
+              "id"
+            ]
+          ]
+        },
+        {
+          "table": "user",
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION",
+          "match": "NONE",
+          "columns": [
+            [
+              "patient_id",
+              "id"
+            ]
+          ]
+        },
+        {
+          "table": "user",
+          "onDelete": "SET NULL",
+          "onUpdate": "NO ACTION",
+          "match": "NONE",
+          "columns": [
+            [
+              "requested_by",
+              "id"
+            ]
+          ]
+        }
+      ],
+      "declared": [
+        {
+          "table": "release_sets",
+          "onDelete": "RESTRICT",
+          "onUpdate": "NO ACTION",
+          "match": "NONE",
+          "columns": [
+            [
+              "release_set_id",
+              "id"
+            ]
+          ]
+        },
+        {
+          "table": "user",
+          "onDelete": "CASCADE",
+          "onUpdate": "NO ACTION",
+          "match": "NONE",
+          "columns": [
+            [
+              "patient_id",
+              "id"
+            ]
+          ]
+        },
+        {
+          "table": "user",
+          "onDelete": "SET NULL",
+          "onUpdate": "NO ACTION",
+          "match": "NONE",
+          "columns": [
+            [
+              "requested_by",
+              "id"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "table": "llm_terminal_repairs",
+      "kind": "columns",
+      "name": "job_id",
+      "actual": {
+        "type": "TEXT",
+        "required": 0,
+        "primary": 1,
+        "default": null,
+        "hidden": 0
+      },
+      "declared": {
+        "type": "TEXT",
+        "required": 1,
+        "primary": 1,
+        "default": null,
+        "hidden": 0
+      }
+    },
+    {
+      "table": "message_mutation_clock",
+      "kind": "columns",
+      "name": "id",
+      "actual": {
+        "type": "INTEGER",
+        "required": 0,
+        "primary": 1,
+        "default": null,
+        "hidden": 0
+      },
+      "declared": {
+        "type": "INTEGER",
+        "required": 1,
+        "primary": 1,
+        "default": null,
+        "hidden": 0
+      }
+    },
+    {
+      "table": "patient_snapshot_heads",
+      "kind": "columns",
+      "name": "patient_id",
+      "actual": {
+        "type": "TEXT",
+        "required": 0,
+        "primary": 1,
+        "default": null,
+        "hidden": 0
+      },
+      "declared": {
+        "type": "TEXT",
+        "required": 1,
+        "primary": 1,
+        "default": null,
+        "hidden": 0
+      }
+    }
+  ]
+}

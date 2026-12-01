@@ -1,0 +1,24 @@
+
+> @ perf:route-budgets /workspace/scratch/76f2245a1e4b/polaris-review
+> node ./scripts/perf/check-route-budgets.mjs
+
+Assistant initial route: 72 JavaScript files, 227.6 KiB JavaScript gzip, 31.8 KiB CSS gzip
+public representative route: 56 JavaScript files, 197.8 KiB JavaScript gzip, 31.8 KiB CSS gzip
+patient representative route: 79 JavaScript files, 221.9 KiB JavaScript gzip, 31.8 KiB CSS gzip
+caregiver representative route: 80 JavaScript files, 225.2 KiB JavaScript gzip, 31.8 KiB CSS gzip
+report representative route: 68 JavaScript files, 212.5 KiB JavaScript gzip, 31.8 KiB CSS gzip
+admin representative route: 74 JavaScript files, 227.2 KiB JavaScript gzip, 31.8 KiB CSS gzip
+file:///workspace/scratch/76f2245a1e4b/polaris-review/scripts/perf/check-route-budgets.mjs:194
+  throw new Error(
+        ^
+
+Error: Route performance budget failed:
+- public javascriptGzipBytes 202596 exceeds 105% baseline 200524
+- patient javascriptGzipBytes 227275 exceeds absolute budget 225280
+- caregiver javascriptGzipBytes 230654 exceeds absolute budget 225280
+- admin javascriptGzipBytes 232661 exceeds absolute budget 225280
+- JavaScript gzip 227.6 KiB exceeds 220.0 KiB
+    at file:///workspace/scratch/76f2245a1e4b/polaris-review/scripts/perf/check-route-budgets.mjs:194:9
+
+Node.js v24.22.3
+ ELIFECYCLE  Command failed with exit code 1.

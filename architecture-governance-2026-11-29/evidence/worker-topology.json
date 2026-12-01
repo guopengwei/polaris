@@ -1,0 +1,2483 @@
+{
+  "method": "JSONC config declarations, environment-specific binding arrays read directly; not a claim about live deployed resources",
+  "targets": [
+    {
+      "config": "wrangler.ai.jsonc",
+      "environment": "production",
+      "name": "polaris-ai",
+      "entrypoint": "./workers/ai/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-ai-tasks",
+          "binding": "AI_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-ai-tasks",
+          "max_batch_size": 1,
+          "max_retries": 4,
+          "dead_letter_queue": "polaris-ai-tasks-dead-letter",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_AI",
+        "LLM_CACHE_ACTIVE_KEY_VERSION",
+        "LLM_CACHE_DEFAULT_TTL_SECONDS",
+        "GEMINI_MODEL",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.ai.jsonc",
+      "environment": "staging",
+      "name": "polaris-ai",
+      "entrypoint": "./workers/ai/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-ai-tasks-staging",
+          "binding": "AI_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-ai-tasks-staging",
+          "max_batch_size": 1,
+          "max_retries": 4,
+          "dead_letter_queue": "polaris-ai-tasks-dead-letter-staging",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_AI",
+        "LLM_CACHE_ACTIVE_KEY_VERSION",
+        "LLM_CACHE_DEFAULT_TTL_SECONDS",
+        "GEMINI_MODEL",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.ai.jsonc",
+      "environment": "development",
+      "name": "polaris-ai",
+      "entrypoint": "./workers/ai/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_AI",
+        "LLM_CACHE_ACTIVE_KEY_VERSION",
+        "LLM_CACHE_DEFAULT_TTL_SECONDS",
+        "GEMINI_MODEL",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.analytics.jsonc",
+      "environment": "production",
+      "name": "polaris-analytics",
+      "entrypoint": "./workers/analytics/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [
+        "0 * * * *",
+        "*/30 * * * *",
+        "*/15 * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "ANALYTICS_ACCOUNT_ID",
+        "ANALYTICS_SMOKE_ENABLED",
+        "ANALYTICS_SMOKE_WINDOW_HOURS",
+        "ANALYTICS_SMOKE_ALERT_ON_EMPTY",
+        "COST_RATE_GEMINI_PER_1K_TOKENS",
+        "COST_RATE_WORKER_PER_MILLION_REQUESTS",
+        "COST_RATE_D1_PER_MILLION_QUERIES",
+        "COST_RATE_R2_PER_MILLION_OPERATIONS",
+        "COST_ALERT_THRESHOLD_USD",
+        "COST_WINDOW_HOURS",
+        "DOC_FAILURE_ALERT_THRESHOLD",
+        "DOC_FAILURE_ALERT_WINDOW_HOURS",
+        "QUEUE_FAILURE_ALERT_THRESHOLD",
+        "QUEUE_FAILURE_ALERT_WINDOW_HOURS",
+        "QUEUE_FAILURE_MIN_EVENTS",
+        "QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD",
+        "QUEUE_RELIABILITY_MAX_GROUPS",
+        "STREAMING_ALERT_MAX_BYTES",
+        "STREAMING_ALERT_MAX_DURATION_MS",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.analytics.jsonc",
+      "environment": "staging",
+      "name": "polaris-analytics",
+      "entrypoint": "./workers/analytics/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "ANALYTICS_ACCOUNT_ID",
+        "ANALYTICS_SMOKE_ENABLED",
+        "ANALYTICS_SMOKE_WINDOW_HOURS",
+        "ANALYTICS_SMOKE_ALERT_ON_EMPTY",
+        "COST_RATE_GEMINI_PER_1K_TOKENS",
+        "COST_RATE_WORKER_PER_MILLION_REQUESTS",
+        "COST_RATE_D1_PER_MILLION_QUERIES",
+        "COST_RATE_R2_PER_MILLION_OPERATIONS",
+        "COST_ALERT_THRESHOLD_USD",
+        "COST_WINDOW_HOURS",
+        "DOC_FAILURE_ALERT_THRESHOLD",
+        "DOC_FAILURE_ALERT_WINDOW_HOURS",
+        "QUEUE_FAILURE_ALERT_THRESHOLD",
+        "QUEUE_FAILURE_ALERT_WINDOW_HOURS",
+        "QUEUE_FAILURE_MIN_EVENTS",
+        "QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD",
+        "QUEUE_RELIABILITY_MAX_GROUPS",
+        "STREAMING_ALERT_MAX_BYTES",
+        "STREAMING_ALERT_MAX_DURATION_MS",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.analytics.jsonc",
+      "environment": "development",
+      "name": "polaris-analytics",
+      "entrypoint": "./workers/analytics/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "ANALYTICS_ACCOUNT_ID",
+        "ANALYTICS_SMOKE_ENABLED",
+        "ANALYTICS_SMOKE_WINDOW_HOURS",
+        "ANALYTICS_SMOKE_ALERT_ON_EMPTY",
+        "COST_RATE_GEMINI_PER_1K_TOKENS",
+        "COST_RATE_WORKER_PER_MILLION_REQUESTS",
+        "COST_RATE_D1_PER_MILLION_QUERIES",
+        "COST_RATE_R2_PER_MILLION_OPERATIONS",
+        "COST_ALERT_THRESHOLD_USD",
+        "COST_WINDOW_HOURS",
+        "DOC_FAILURE_ALERT_THRESHOLD",
+        "DOC_FAILURE_ALERT_WINDOW_HOURS",
+        "QUEUE_FAILURE_ALERT_THRESHOLD",
+        "QUEUE_FAILURE_ALERT_WINDOW_HOURS",
+        "QUEUE_FAILURE_MIN_EVENTS",
+        "QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD",
+        "QUEUE_RELIABILITY_MAX_GROUPS",
+        "STREAMING_ALERT_MAX_BYTES",
+        "STREAMING_ALERT_MAX_DURATION_MS",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.case-refresh.jsonc",
+      "environment": "production",
+      "name": "polaris-case-refresh",
+      "entrypoint": "./workers/case-refresh/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-case-refresh",
+          "binding": "CASE_REFRESH_QUEUE"
+        },
+        {
+          "queue": "polaris-guideline",
+          "binding": "GUIDELINE_QUEUE"
+        },
+        {
+          "queue": "polaris-documents",
+          "binding": "DOCUMENT_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf",
+          "binding": "PDF_QUEUE"
+        },
+        {
+          "queue": "polaris-deep-search-tasks",
+          "binding": "DEEP_SEARCH_QUEUE"
+        },
+        {
+          "queue": "polaris-second-opinion",
+          "binding": "SECOND_OPINION_QUEUE"
+        },
+        {
+          "queue": "polaris-trial-matching",
+          "binding": "TRIAL_MATCHING_QUEUE"
+        },
+        {
+          "queue": "polaris-molecular-tumor-board",
+          "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-case-refresh",
+          "max_batch_size": 1,
+          "max_retries": 4,
+          "dead_letter_queue": "polaris-case-refresh-dead-letter",
+          "max_concurrency": 4
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "CAREGIVER_MANAGE_CAPABILITIES_V1",
+        "CASE_REFRESH_CAPACITY_GUIDELINE",
+        "CASE_REFRESH_CAPACITY_SECOND_OPINION",
+        "CASE_REFRESH_CAPACITY_TRIAL_MATCHER",
+        "CASE_REFRESH_CAPACITY_MTB",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
+        "LLM_JOB_RUNTIME_V2_MTB",
+        "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.case-refresh.jsonc",
+      "environment": "staging",
+      "name": "polaris-case-refresh-staging",
+      "entrypoint": "./workers/case-refresh/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-case-refresh-staging",
+          "binding": "CASE_REFRESH_QUEUE"
+        },
+        {
+          "queue": "polaris-documents-staging",
+          "binding": "DOCUMENT_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf-staging",
+          "binding": "PDF_QUEUE"
+        },
+        {
+          "queue": "polaris-deep-search-tasks-staging",
+          "binding": "DEEP_SEARCH_QUEUE"
+        },
+        {
+          "queue": "polaris-guideline-staging",
+          "binding": "GUIDELINE_QUEUE"
+        },
+        {
+          "queue": "polaris-second-opinion-staging",
+          "binding": "SECOND_OPINION_QUEUE"
+        },
+        {
+          "queue": "polaris-trial-matching-staging",
+          "binding": "TRIAL_MATCHING_QUEUE"
+        },
+        {
+          "queue": "polaris-molecular-tumor-board-staging",
+          "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-case-refresh-staging",
+          "max_batch_size": 1,
+          "max_retries": 4,
+          "dead_letter_queue": "polaris-case-refresh-dead-letter-staging",
+          "max_concurrency": 4
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "CAREGIVER_MANAGE_CAPABILITIES_V1",
+        "CASE_REFRESH_CAPACITY_GUIDELINE",
+        "CASE_REFRESH_CAPACITY_SECOND_OPINION",
+        "CASE_REFRESH_CAPACITY_TRIAL_MATCHER",
+        "CASE_REFRESH_CAPACITY_MTB",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
+        "LLM_JOB_RUNTIME_V2_MTB",
+        "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.case-refresh.jsonc",
+      "environment": "development",
+      "name": "polaris-case-refresh",
+      "entrypoint": "./workers/case-refresh/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "CAREGIVER_MANAGE_CAPABILITIES_V1",
+        "CASE_REFRESH_CAPACITY_GUIDELINE",
+        "CASE_REFRESH_CAPACITY_SECOND_OPINION",
+        "CASE_REFRESH_CAPACITY_TRIAL_MATCHER",
+        "CASE_REFRESH_CAPACITY_MTB",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
+        "LLM_JOB_RUNTIME_V2_MTB",
+        "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.cleanup.jsonc",
+      "environment": "production",
+      "name": "polaris-cleanup",
+      "entrypoint": "workers/cleanup/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [
+        "0 2 * * *"
+      ],
+      "variable_names": [],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.cleanup.jsonc",
+      "environment": "staging",
+      "name": "polaris-cleanup",
+      "entrypoint": "workers/cleanup/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.cleanup.jsonc",
+      "environment": "development",
+      "name": "polaris-cleanup",
+      "entrypoint": "workers/cleanup/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.cohorts.jsonc",
+      "environment": "production",
+      "name": "polaris-cohort-matcher",
+      "entrypoint": "./workers/cohorts/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [
+        "0 4 * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.cohorts.jsonc",
+      "environment": "staging",
+      "name": "polaris-cohort-matcher",
+      "entrypoint": "./workers/cohorts/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.cohorts.jsonc",
+      "environment": "development",
+      "name": "polaris-cohort-matcher",
+      "entrypoint": "./workers/cohorts/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.deep-search.jsonc",
+      "environment": "production",
+      "name": "polaris-deep-search",
+      "entrypoint": "./workers/deep-search/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-deep-search-tasks",
+          "binding": "DEEP_SEARCH_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf",
+          "binding": "PDF_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-deep-search-tasks",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-deep-search-tasks-dead-letter",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "ANALYSIS_REPORT_V2_DEEP_SEARCH",
+        "GROUNDED_EVIDENCE_V1_DEEP_SEARCH",
+        "GENAI_PROVIDER_MODE"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.deep-search.jsonc",
+      "environment": "staging",
+      "name": "polaris-deep-search",
+      "entrypoint": "./workers/deep-search/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-deep-search-tasks-staging",
+          "binding": "DEEP_SEARCH_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf-staging",
+          "binding": "PDF_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-deep-search-tasks-staging",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-deep-search-tasks-dead-letter-staging",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "ANALYSIS_REPORT_V2_DEEP_SEARCH",
+        "GROUNDED_EVIDENCE_V1_DEEP_SEARCH",
+        "GENAI_PROVIDER_MODE"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.deep-search.jsonc",
+      "environment": "development",
+      "name": "polaris-deep-search",
+      "entrypoint": "./workers/deep-search/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "ANALYSIS_REPORT_V2_DEEP_SEARCH",
+        "GROUNDED_EVIDENCE_V1_DEEP_SEARCH",
+        "GENAI_PROVIDER_MODE"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.doc.jsonc",
+      "environment": "production",
+      "name": "polaris-doc",
+      "entrypoint": "./workers/doc/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-documents",
+          "binding": "DOCUMENT_QUEUE"
+        },
+        {
+          "queue": "polaris-ai-tasks",
+          "binding": "AI_QUEUE"
+        },
+        {
+          "queue": "polaris-case-refresh",
+          "binding": "CASE_REFRESH_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-documents",
+          "max_batch_size": 5,
+          "max_retries": 4,
+          "dead_letter_queue": "polaris-documents-dead-letter",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "DOC_WORKER_CONCURRENCY",
+        "DOC_STRUCTURED_ATTEMPTS",
+        "DOC_STRUCTURED_BACKOFF_MS",
+        "DOC_STRUCTURED_BACKOFF_MAX_MS",
+        "GENAI_PROVIDER_MODE",
+        "PHI_AI_PROCESSING_APPROVED",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.doc.jsonc",
+      "environment": "staging",
+      "name": "polaris-doc",
+      "entrypoint": "./workers/doc/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-documents-staging",
+          "binding": "DOCUMENT_QUEUE"
+        },
+        {
+          "queue": "polaris-ai-tasks-staging",
+          "binding": "AI_QUEUE"
+        },
+        {
+          "queue": "polaris-case-refresh-staging",
+          "binding": "CASE_REFRESH_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-documents-staging",
+          "max_batch_size": 5,
+          "max_retries": 4,
+          "dead_letter_queue": "polaris-documents-dead-letter-staging",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "DOC_WORKER_CONCURRENCY",
+        "DOC_STRUCTURED_ATTEMPTS",
+        "DOC_STRUCTURED_BACKOFF_MS",
+        "DOC_STRUCTURED_BACKOFF_MAX_MS",
+        "GENAI_PROVIDER_MODE",
+        "PHI_AI_PROCESSING_APPROVED",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.doc.jsonc",
+      "environment": "development",
+      "name": "polaris-doc",
+      "entrypoint": "./workers/doc/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "DOC_WORKER_CONCURRENCY",
+        "DOC_STRUCTURED_ATTEMPTS",
+        "DOC_STRUCTURED_BACKOFF_MS",
+        "DOC_STRUCTURED_BACKOFF_MAX_MS",
+        "GENAI_PROVIDER_MODE",
+        "PHI_AI_PROCESSING_APPROVED",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.exports.jsonc",
+      "environment": "production",
+      "name": "polaris-campaign-exports",
+      "entrypoint": "./workers/exports/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-campaign-exports",
+          "binding": "CAMPAIGN_EXPORT_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-campaign-exports",
+          "max_batch_size": 1,
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "RESEARCH_EXPORT_RELEASE_APPROVED",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.exports.jsonc",
+      "environment": "staging",
+      "name": "polaris-campaign-exports",
+      "entrypoint": "./workers/exports/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-campaign-exports-staging",
+          "binding": "CAMPAIGN_EXPORT_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-campaign-exports-staging",
+          "max_batch_size": 1,
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "RESEARCH_EXPORT_RELEASE_APPROVED",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.exports.jsonc",
+      "environment": "development",
+      "name": "polaris-campaign-exports",
+      "entrypoint": "./workers/exports/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "RESEARCH_EXPORT_RELEASE_APPROVED",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.gemini-proxy.jsonc",
+      "environment": "production",
+      "name": "polaris-gemini-proxy",
+      "entrypoint": "./workers/gemini-proxy/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.gemini-proxy.jsonc",
+      "environment": "staging",
+      "name": "polaris-gemini-proxy",
+      "entrypoint": "./workers/gemini-proxy/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.gemini-proxy.jsonc",
+      "environment": "development",
+      "name": "polaris-gemini-proxy",
+      "entrypoint": "./workers/gemini-proxy/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.guideline.jsonc",
+      "environment": "production",
+      "name": "polaris-guideline",
+      "entrypoint": "./workers/guideline/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-guideline",
+          "binding": "GUIDELINE_QUEUE"
+        },
+        {
+          "queue": "polaris-analysis-orchestration-events",
+          "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+        },
+        {
+          "queue": "polaris-case-refresh",
+          "binding": "CASE_REFRESH_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf",
+          "binding": "PDF_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-guideline",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-guideline-dead-letter",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE",
+        "ANALYSIS_REPORT_V2_GUIDELINE",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.guideline.jsonc",
+      "environment": "staging",
+      "name": "polaris-guideline",
+      "entrypoint": "./workers/guideline/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-guideline-staging",
+          "binding": "GUIDELINE_QUEUE"
+        },
+        {
+          "queue": "polaris-analysis-orchestration-events-staging",
+          "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+        },
+        {
+          "queue": "polaris-case-refresh-staging",
+          "binding": "CASE_REFRESH_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf-staging",
+          "binding": "PDF_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-guideline-staging",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-guideline-dead-letter-staging",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE",
+        "ANALYSIS_REPORT_V2_GUIDELINE",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.guideline.jsonc",
+      "environment": "development",
+      "name": "polaris-guideline",
+      "entrypoint": "./workers/guideline/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE",
+        "ANALYSIS_REPORT_V2_GUIDELINE",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.jsonc",
+      "environment": "production",
+      "name": "polaris-app",
+      "entrypoint": "./workers/app.ts",
+      "services": [
+        {
+          "binding": "DOC_SERVICE",
+          "service": "polaris-doc"
+        },
+        {
+          "binding": "AI_SERVICE",
+          "service": "polaris-ai"
+        },
+        {
+          "binding": "GUIDELINE_SERVICE",
+          "service": "polaris-guideline"
+        },
+        {
+          "binding": "SECOND_OPINION_SERVICE",
+          "service": "polaris-second-opinion"
+        },
+        {
+          "binding": "DEEP_SEARCH_SERVICE",
+          "service": "polaris-deep-search"
+        }
+      ],
+      "producers": [
+        {
+          "queue": "polaris-documents",
+          "binding": "DOCUMENT_QUEUE"
+        },
+        {
+          "queue": "polaris-ai-tasks",
+          "binding": "AI_QUEUE"
+        },
+        {
+          "queue": "polaris-notifications",
+          "binding": "NOTIFICATION_QUEUE"
+        },
+        {
+          "queue": "polaris-payments",
+          "binding": "PAYMENT_QUEUE"
+        },
+        {
+          "queue": "polaris-deep-search-tasks",
+          "binding": "DEEP_SEARCH_QUEUE"
+        },
+        {
+          "queue": "polaris-guideline",
+          "binding": "GUIDELINE_QUEUE"
+        },
+        {
+          "queue": "polaris-second-opinion",
+          "binding": "SECOND_OPINION_QUEUE"
+        },
+        {
+          "queue": "polaris-trial-matching",
+          "binding": "TRIAL_MATCHING_QUEUE"
+        },
+        {
+          "queue": "polaris-campaign-exports",
+          "binding": "CAMPAIGN_EXPORT_QUEUE"
+        },
+        {
+          "queue": "polaris-molecular-tumor-board",
+          "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
+        },
+        {
+          "queue": "polaris-pro-reports-queue",
+          "binding": "PRO_REPORTS_QUEUE"
+        },
+        {
+          "queue": "polaris-analysis-orchestration-events",
+          "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+        },
+        {
+          "queue": "polaris-report-pdf",
+          "binding": "PDF_QUEUE"
+        },
+        {
+          "queue": "polaris-case-refresh",
+          "binding": "CASE_REFRESH_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-analysis-orchestration-events",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-analysis-orchestration-events-dead-letter"
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "APP_BASE_URL",
+        "ENVIRONMENT",
+        "DOC_WORKER_CONCURRENCY",
+        "DOC_STRUCTURED_ATTEMPTS",
+        "DOC_STRUCTURED_BACKOFF_MS",
+        "DOC_STRUCTURED_BACKOFF_MAX_MS",
+        "BETTER_AUTH_URL",
+        "ALLOWED_ORIGINS",
+        "SESSION_MAX_AGE_SECONDS",
+        "SESSION_UPDATE_AGE_SECONDS",
+        "SESSION_FRESH_AGE_SECONDS",
+        "SESSION_COOKIE_CACHE_MAX_AGE_SECONDS",
+        "LLM_CACHE_ACTIVE_KEY_VERSION",
+        "LLM_CACHE_DEFAULT_TTL_SECONDS",
+        "GEMINI_MODEL",
+        "GENAI_PROVIDER_MODE",
+        "PATIENT_ASSISTANT_AI_RELEASE_APPROVED",
+        "CAREGIVER_MANAGE_CAPABILITIES_V1",
+        "PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS",
+        "RESEARCH_EXPORT_RELEASE_APPROVED",
+        "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED",
+        "LLM_JOB_RUNTIME_V2_AI",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
+        "LLM_JOB_RUNTIME_V2_MTB",
+        "ANALYSIS_REPORT_V2_GUIDELINE",
+        "ANALYSIS_REPORT_V2_SECOND_OPINION",
+        "ANALYSIS_REPORT_V2_TRIAL_MATCHER",
+        "CLINICAL_TRIAL_RESULTS_EXPERIENCE",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED",
+        "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED",
+        "TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1",
+        "TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING",
+        "ANALYSIS_REPORT_V2_DEEP_SEARCH",
+        "ANALYSIS_REPORT_V2_MTB",
+        "MTB_STRUCTURED_RESULT_V1",
+        "MTB_STRUCTURED_VIEWER_V1",
+        "GROUNDED_EVIDENCE_V1_DEEP_SEARCH",
+        "GROUNDED_EVIDENCE_V1_SECOND_OPINION",
+        "GROUNDED_EVIDENCE_V1_MTB",
+        "RUN_ALL_ORCHESTRATION_V2",
+        "RUN_ALL_ORCHESTRATION_V2_PERCENT",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL",
+        "ADMIN_USER_IDS",
+        "DOC_FAILURE_ALERT_THRESHOLD",
+        "DOC_FAILURE_ALERT_WINDOW_HOURS",
+        "AMAZON_GIFT_CARD_SKU",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS",
+        "STRIPE_PUBLISHABLE_KEY",
+        "STRIPE_PRODUCT_ID",
+        "CREDIT_PRICE_CENTS",
+        "FREE_TRIAL_CREDITS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.jsonc",
+      "environment": "staging",
+      "name": "polaris-app-staging",
+      "entrypoint": "./workers/app.ts",
+      "services": [
+        {
+          "binding": "DOC_SERVICE",
+          "service": "polaris-doc-staging"
+        },
+        {
+          "binding": "AI_SERVICE",
+          "service": "polaris-ai-staging"
+        },
+        {
+          "binding": "GUIDELINE_SERVICE",
+          "service": "polaris-guideline-staging"
+        },
+        {
+          "binding": "SECOND_OPINION_SERVICE",
+          "service": "polaris-second-opinion-staging"
+        },
+        {
+          "binding": "DEEP_SEARCH_SERVICE",
+          "service": "polaris-deep-search-staging"
+        }
+      ],
+      "producers": [
+        {
+          "queue": "polaris-documents-staging",
+          "binding": "DOCUMENT_QUEUE"
+        },
+        {
+          "queue": "polaris-ai-tasks-staging",
+          "binding": "AI_QUEUE"
+        },
+        {
+          "queue": "polaris-notifications-staging",
+          "binding": "NOTIFICATION_QUEUE"
+        },
+        {
+          "queue": "polaris-payments-staging",
+          "binding": "PAYMENT_QUEUE"
+        },
+        {
+          "queue": "polaris-deep-search-tasks-staging",
+          "binding": "DEEP_SEARCH_QUEUE"
+        },
+        {
+          "queue": "polaris-guideline-staging",
+          "binding": "GUIDELINE_QUEUE"
+        },
+        {
+          "queue": "polaris-second-opinion-staging",
+          "binding": "SECOND_OPINION_QUEUE"
+        },
+        {
+          "queue": "polaris-trial-matching-staging",
+          "binding": "TRIAL_MATCHING_QUEUE"
+        },
+        {
+          "queue": "polaris-campaign-exports-staging",
+          "binding": "CAMPAIGN_EXPORT_QUEUE"
+        },
+        {
+          "queue": "polaris-molecular-tumor-board-staging",
+          "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
+        },
+        {
+          "queue": "polaris-pro-reports-queue-staging",
+          "binding": "PRO_REPORTS_QUEUE"
+        },
+        {
+          "queue": "polaris-analysis-orchestration-events-staging",
+          "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+        },
+        {
+          "queue": "polaris-report-pdf-staging",
+          "binding": "PDF_QUEUE"
+        },
+        {
+          "queue": "polaris-case-refresh-staging",
+          "binding": "CASE_REFRESH_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-analysis-orchestration-events-staging",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-analysis-orchestration-events-dead-letter-staging"
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "APP_BASE_URL",
+        "ENVIRONMENT",
+        "DOC_WORKER_CONCURRENCY",
+        "DOC_STRUCTURED_ATTEMPTS",
+        "DOC_STRUCTURED_BACKOFF_MS",
+        "DOC_STRUCTURED_BACKOFF_MAX_MS",
+        "BETTER_AUTH_URL",
+        "ALLOWED_ORIGINS",
+        "SESSION_MAX_AGE_SECONDS",
+        "SESSION_UPDATE_AGE_SECONDS",
+        "SESSION_FRESH_AGE_SECONDS",
+        "SESSION_COOKIE_CACHE_MAX_AGE_SECONDS",
+        "LLM_CACHE_ACTIVE_KEY_VERSION",
+        "LLM_CACHE_DEFAULT_TTL_SECONDS",
+        "GEMINI_MODEL",
+        "GENAI_PROVIDER_MODE",
+        "PATIENT_ASSISTANT_AI_RELEASE_APPROVED",
+        "CAREGIVER_MANAGE_CAPABILITIES_V1",
+        "PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS",
+        "RESEARCH_EXPORT_RELEASE_APPROVED",
+        "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED",
+        "LLM_JOB_RUNTIME_V2_AI",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
+        "LLM_JOB_RUNTIME_V2_MTB",
+        "ANALYSIS_REPORT_V2_GUIDELINE",
+        "ANALYSIS_REPORT_V2_SECOND_OPINION",
+        "ANALYSIS_REPORT_V2_TRIAL_MATCHER",
+        "CLINICAL_TRIAL_RESULTS_EXPERIENCE",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED",
+        "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED",
+        "TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1",
+        "TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING",
+        "ANALYSIS_REPORT_V2_DEEP_SEARCH",
+        "ANALYSIS_REPORT_V2_MTB",
+        "MTB_STRUCTURED_RESULT_V1",
+        "MTB_STRUCTURED_VIEWER_V1",
+        "GROUNDED_EVIDENCE_V1_DEEP_SEARCH",
+        "GROUNDED_EVIDENCE_V1_SECOND_OPINION",
+        "GROUNDED_EVIDENCE_V1_MTB",
+        "RUN_ALL_ORCHESTRATION_V2",
+        "RUN_ALL_ORCHESTRATION_V2_PERCENT",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL",
+        "ADMIN_USER_IDS",
+        "DOC_FAILURE_ALERT_THRESHOLD",
+        "DOC_FAILURE_ALERT_WINDOW_HOURS",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS",
+        "CREDIT_PRICE_CENTS",
+        "FREE_TRIAL_CREDITS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.molecular-tumor-board.jsonc",
+      "environment": "production",
+      "name": "polaris-molecular-tumor-board",
+      "entrypoint": "./workers/molecular-tumor-board/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-molecular-tumor-board",
+          "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
+        },
+        {
+          "queue": "polaris-analysis-orchestration-events",
+          "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+        },
+        {
+          "queue": "polaris-case-refresh",
+          "binding": "CASE_REFRESH_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf",
+          "binding": "PDF_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-molecular-tumor-board",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-molecular-tumor-board-dead-letter",
+          "max_concurrency": 5
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED",
+        "LLM_JOB_RUNTIME_V2_MTB",
+        "ANALYSIS_REPORT_V2_MTB",
+        "MTB_STRUCTURED_RESULT_V1",
+        "GROUNDED_EVIDENCE_V1_MTB"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.molecular-tumor-board.jsonc",
+      "environment": "staging",
+      "name": "polaris-molecular-tumor-board",
+      "entrypoint": "./workers/molecular-tumor-board/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-molecular-tumor-board-staging",
+          "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
+        },
+        {
+          "queue": "polaris-analysis-orchestration-events-staging",
+          "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+        },
+        {
+          "queue": "polaris-case-refresh-staging",
+          "binding": "CASE_REFRESH_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf-staging",
+          "binding": "PDF_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-molecular-tumor-board-staging",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-molecular-tumor-board-dead-letter-staging",
+          "max_concurrency": 5
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED",
+        "LLM_JOB_RUNTIME_V2_MTB",
+        "ANALYSIS_REPORT_V2_MTB",
+        "MTB_STRUCTURED_RESULT_V1",
+        "GROUNDED_EVIDENCE_V1_MTB"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.molecular-tumor-board.jsonc",
+      "environment": "development",
+      "name": "polaris-molecular-tumor-board",
+      "entrypoint": "./workers/molecular-tumor-board/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED",
+        "LLM_JOB_RUNTIME_V2_MTB",
+        "ANALYSIS_REPORT_V2_MTB",
+        "MTB_STRUCTURED_RESULT_V1",
+        "GROUNDED_EVIDENCE_V1_MTB"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.notifications.jsonc",
+      "environment": "production",
+      "name": "polaris-notifications",
+      "entrypoint": "./workers/notifications/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-notifications",
+          "binding": "NOTIFICATION_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-notifications",
+          "max_retries": 4,
+          "max_batch_size": 1,
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "*/15 * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "APP_BASE_URL",
+        "BETTER_AUTH_URL",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.notifications.jsonc",
+      "environment": "staging",
+      "name": "polaris-notifications",
+      "entrypoint": "./workers/notifications/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-notifications-staging",
+          "binding": "NOTIFICATION_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-notifications-staging",
+          "max_retries": 4,
+          "max_batch_size": 1,
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "APP_BASE_URL",
+        "BETTER_AUTH_URL",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.notifications.jsonc",
+      "environment": "development",
+      "name": "polaris-notifications",
+      "entrypoint": "./workers/notifications/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "APP_BASE_URL",
+        "BETTER_AUTH_URL",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.payments.jsonc",
+      "environment": "production",
+      "name": "polaris-payments",
+      "entrypoint": "./workers/payments/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [
+        {
+          "queue": "polaris-payments",
+          "max_retries": 4,
+          "max_batch_size": 1,
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.payments.jsonc",
+      "environment": "staging",
+      "name": "polaris-payments",
+      "entrypoint": "./workers/payments/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [
+        {
+          "queue": "polaris-payments-staging",
+          "max_retries": 4,
+          "max_batch_size": 1,
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "PAYMENT_PROVIDER_BASE_URL",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.payments.jsonc",
+      "environment": "development",
+      "name": "polaris-payments",
+      "entrypoint": "./workers/payments/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "PAYMENT_PROVIDER_BASE_URL",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.payouts.jsonc",
+      "environment": "production",
+      "name": "polaris-payouts",
+      "entrypoint": "./workers/payouts/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-payments",
+          "binding": "PAYMENT_QUEUE"
+        }
+      ],
+      "consumers": [],
+      "crons": [
+        "*/30 * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "PAYMENT_AUTOMATION_USER_ID",
+        "PAYMENT_AUTOMATION_PROCESSOR",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.payouts.jsonc",
+      "environment": "staging",
+      "name": "polaris-payouts",
+      "entrypoint": "./workers/payouts/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-payments-staging",
+          "binding": "PAYMENT_QUEUE"
+        }
+      ],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "PAYMENT_AUTOMATION_USER_ID",
+        "PAYMENT_AUTOMATION_PROCESSOR",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.payouts.jsonc",
+      "environment": "development",
+      "name": "polaris-payouts",
+      "entrypoint": "./workers/payouts/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "PAYMENT_AUTOMATION_USER_ID",
+        "PAYMENT_AUTOMATION_PROCESSOR",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.pdf.jsonc",
+      "environment": "production",
+      "name": "polaris-pdf",
+      "entrypoint": "./workers/pdf/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [
+        {
+          "queue": "polaris-report-pdf",
+          "max_batch_size": 1,
+          "max_retries": 4,
+          "dead_letter_queue": "polaris-report-pdf-dead-letter",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.pdf.jsonc",
+      "environment": "staging",
+      "name": "polaris-pdf",
+      "entrypoint": "./workers/pdf/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [
+        {
+          "queue": "polaris-report-pdf-staging",
+          "max_batch_size": 1,
+          "max_retries": 4,
+          "dead_letter_queue": "polaris-report-pdf-dead-letter-staging",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.pdf.jsonc",
+      "environment": "development",
+      "name": "polaris-pdf",
+      "entrypoint": "./workers/pdf/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.pro-reports.jsonc",
+      "environment": "production",
+      "name": "polaris-pro-reports",
+      "entrypoint": "./workers/pro-reports/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-pro-reports-queue",
+          "binding": "PRO_REPORTS_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf",
+          "binding": "PDF_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-pro-reports-queue",
+          "max_batch_size": 1,
+          "max_retries": 4,
+          "dead_letter_queue": "polaris-pro-reports-dead-letter"
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "GEMINI_MODEL",
+        "GENAI_PROVIDER_MODE"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.pro-reports.jsonc",
+      "environment": "staging",
+      "name": "polaris-pro-reports",
+      "entrypoint": "./workers/pro-reports/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-pro-reports-queue-staging",
+          "binding": "PRO_REPORTS_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf-staging",
+          "binding": "PDF_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-pro-reports-queue-staging",
+          "max_batch_size": 1,
+          "max_retries": 4,
+          "dead_letter_queue": "polaris-pro-reports-dead-letter-staging"
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "GEMINI_MODEL",
+        "GENAI_PROVIDER_MODE"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.pro-reports.jsonc",
+      "environment": "development",
+      "name": "polaris-pro-reports",
+      "entrypoint": "./workers/pro-reports/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "GEMINI_MODEL",
+        "GENAI_PROVIDER_MODE"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.second-opinion.jsonc",
+      "environment": "production",
+      "name": "polaris-second-opinion",
+      "entrypoint": "./workers/second-opinion/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-second-opinion",
+          "binding": "SECOND_OPINION_QUEUE"
+        },
+        {
+          "queue": "polaris-analysis-orchestration-events",
+          "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+        },
+        {
+          "queue": "polaris-case-refresh",
+          "binding": "CASE_REFRESH_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf",
+          "binding": "PDF_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-second-opinion",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-second-opinion-dead-letter",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
+        "ANALYSIS_REPORT_V2_SECOND_OPINION",
+        "GROUNDED_EVIDENCE_V1_SECOND_OPINION",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.second-opinion.jsonc",
+      "environment": "staging",
+      "name": "polaris-second-opinion",
+      "entrypoint": "./workers/second-opinion/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-second-opinion-staging",
+          "binding": "SECOND_OPINION_QUEUE"
+        },
+        {
+          "queue": "polaris-analysis-orchestration-events-staging",
+          "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+        },
+        {
+          "queue": "polaris-case-refresh-staging",
+          "binding": "CASE_REFRESH_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf-staging",
+          "binding": "PDF_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-second-opinion-staging",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-second-opinion-dead-letter-staging",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
+        "ANALYSIS_REPORT_V2_SECOND_OPINION",
+        "GROUNDED_EVIDENCE_V1_SECOND_OPINION",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.second-opinion.jsonc",
+      "environment": "development",
+      "name": "polaris-second-opinion",
+      "entrypoint": "./workers/second-opinion/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
+        "ANALYSIS_REPORT_V2_SECOND_OPINION",
+        "GROUNDED_EVIDENCE_V1_SECOND_OPINION",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL",
+        "EMAIL_SENDER_NAME",
+        "EMAIL_SENDER_ADDRESS"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    },
+    {
+      "config": "wrangler.trials.jsonc",
+      "environment": "production",
+      "name": "polaris-trial-matcher",
+      "entrypoint": "./workers/trial-matcher/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-trial-matching",
+          "binding": "TRIAL_MATCHING_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf",
+          "binding": "PDF_QUEUE"
+        },
+        {
+          "queue": "polaris-analysis-orchestration-events",
+          "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+        },
+        {
+          "queue": "polaris-case-refresh",
+          "binding": "CASE_REFRESH_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-trial-matching",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-trial-matching-dead-letter",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
+        "ANALYSIS_REPORT_V2_TRIAL_MATCHER",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED",
+        "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED",
+        "TRIAL_ASSESSMENT_PARALLELISM",
+        "TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1",
+        "TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.trials.jsonc",
+      "environment": "staging",
+      "name": "polaris-trial-matcher",
+      "entrypoint": "./workers/trial-matcher/index.ts",
+      "services": [],
+      "producers": [
+        {
+          "queue": "polaris-trial-matching-staging",
+          "binding": "TRIAL_MATCHING_QUEUE"
+        },
+        {
+          "queue": "polaris-report-pdf-staging",
+          "binding": "PDF_QUEUE"
+        },
+        {
+          "queue": "polaris-analysis-orchestration-events-staging",
+          "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+        },
+        {
+          "queue": "polaris-case-refresh-staging",
+          "binding": "CASE_REFRESH_QUEUE"
+        }
+      ],
+      "consumers": [
+        {
+          "queue": "polaris-trial-matching-staging",
+          "max_batch_size": 1,
+          "max_retries": 2,
+          "dead_letter_queue": "polaris-trial-matching-dead-letter-staging",
+          "max_concurrency": 10
+        }
+      ],
+      "crons": [
+        "* * * * *"
+      ],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
+        "ANALYSIS_REPORT_V2_TRIAL_MATCHER",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED",
+        "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED",
+        "TRIAL_ASSESSMENT_PARALLELISM",
+        "TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1",
+        "TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL"
+      ],
+      "bindings": {
+        "d1": [
+          "DB"
+        ],
+        "r2": [
+          "R2"
+        ],
+        "kv": [
+          "APP_KV"
+        ],
+        "analytics": [
+          "METRICS"
+        ]
+      }
+    },
+    {
+      "config": "wrangler.trials.jsonc",
+      "environment": "development",
+      "name": "polaris-trial-matcher",
+      "entrypoint": "./workers/trial-matcher/index.ts",
+      "services": [],
+      "producers": [],
+      "consumers": [],
+      "crons": [],
+      "variable_names": [
+        "ENVIRONMENT",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
+        "ANALYSIS_REPORT_V2_TRIAL_MATCHER",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED",
+        "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED",
+        "TRIAL_ASSESSMENT_PARALLELISM",
+        "TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1",
+        "TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING",
+        "TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING",
+        "GENAI_PROVIDER_MODE",
+        "OPENAI_BASE_URL"
+      ],
+      "bindings": {
+        "d1": [],
+        "r2": [],
+        "kv": [],
+        "analytics": []
+      }
+    }
+  ]
+}

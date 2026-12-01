@@ -1,0 +1,274 @@
+[
+  {
+    "stage": "baseline",
+    "persona": "patient",
+    "width": 375,
+    "dir": "ltr",
+    "desktopVisible": false,
+    "mobileVisible": true,
+    "screenWidth": 375,
+    "pageWidth": 375,
+    "targetLeft": 17,
+    "targetRight": 358,
+    "cellWidths": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "patient",
+    "width": 375,
+    "dir": "rtl",
+    "desktopVisible": false,
+    "mobileVisible": true,
+    "screenWidth": 375,
+    "pageWidth": 375,
+    "targetLeft": 17,
+    "targetRight": 358,
+    "cellWidths": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "patient",
+    "width": 768,
+    "dir": "ltr",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 768,
+    "pageWidth": 768,
+    "targetLeft": 26,
+    "targetRight": 742,
+    "cellWidths": [
+      327,
+      259,
+      131
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "patient",
+    "width": 768,
+    "dir": "rtl",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 768,
+    "pageWidth": 768,
+    "targetLeft": 26,
+    "targetRight": 742,
+    "cellWidths": [
+      327,
+      259,
+      131
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "patient",
+    "width": 1024,
+    "dir": "ltr",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 1024,
+    "pageWidth": 1024,
+    "targetLeft": 306,
+    "targetRight": 998,
+    "cellWidths": [
+      316,
+      250,
+      126
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "patient",
+    "width": 1024,
+    "dir": "rtl",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 1024,
+    "pageWidth": 1024,
+    "targetLeft": 26,
+    "targetRight": 718,
+    "cellWidths": [
+      316,
+      250,
+      126
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "patient",
+    "width": 1440,
+    "dir": "ltr",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 1440,
+    "pageWidth": 1440,
+    "targetLeft": 396,
+    "targetRight": 1414,
+    "cellWidths": [
+      465,
+      368,
+      186
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "patient",
+    "width": 1440,
+    "dir": "rtl",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 1440,
+    "pageWidth": 1440,
+    "targetLeft": 26,
+    "targetRight": 1044,
+    "cellWidths": [
+      465,
+      368,
+      186
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "support",
+    "width": 375,
+    "dir": "ltr",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 375,
+    "pageWidth": 375,
+    "targetLeft": 18,
+    "targetRight": 357,
+    "cellWidths": [
+      136,
+      113,
+      90
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "support",
+    "width": 375,
+    "dir": "rtl",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 375,
+    "pageWidth": 375,
+    "targetLeft": 18,
+    "targetRight": 357,
+    "cellWidths": [
+      136,
+      113,
+      90
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "support",
+    "width": 768,
+    "dir": "ltr",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 768,
+    "pageWidth": 768,
+    "targetLeft": 26,
+    "targetRight": 742,
+    "cellWidths": [
+      327,
+      259,
+      131
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "support",
+    "width": 768,
+    "dir": "rtl",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 768,
+    "pageWidth": 768,
+    "targetLeft": 26,
+    "targetRight": 742,
+    "cellWidths": [
+      327,
+      259,
+      131
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "support",
+    "width": 1024,
+    "dir": "ltr",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 1024,
+    "pageWidth": 1024,
+    "targetLeft": 26,
+    "targetRight": 998,
+    "cellWidths": [
+      443,
+      351,
+      177
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "support",
+    "width": 1024,
+    "dir": "rtl",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 1024,
+    "pageWidth": 1024,
+    "targetLeft": 26,
+    "targetRight": 998,
+    "cellWidths": [
+      443,
+      351,
+      177
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "support",
+    "width": 1440,
+    "dir": "ltr",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 1440,
+    "pageWidth": 1440,
+    "targetLeft": 26,
+    "targetRight": 1414,
+    "cellWidths": [
+      633,
+      502,
+      253
+    ]
+  },
+  {
+    "stage": "baseline",
+    "persona": "support",
+    "width": 1440,
+    "dir": "rtl",
+    "desktopVisible": true,
+    "mobileVisible": false,
+    "screenWidth": 1440,
+    "pageWidth": 1440,
+    "targetLeft": 26,
+    "targetRight": 1414,
+    "cellWidths": [
+      633,
+      502,
+      253
+    ]
+  }
+]

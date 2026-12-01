@@ -1,0 +1,3044 @@
+{
+  "manifest": "manifest-b2357ad4.js",
+  "entry": {
+    "module": "/assets/entry.client-3Z0eKsGJ.js",
+    "imports": [
+      "/assets/jsx-runtime-u17CrQMm.js",
+      "/assets/initial-shell-icons-By_Z4JYa.js",
+      "/assets/index-ByrsTyNa.js",
+      "/assets/chunk-ZA36QIGN-QFi9uHBm.js",
+      "/assets/chunk-62JRHF6Z-ClP-xtlJ.js"
+    ],
+    "css": []
+  },
+  "root": {
+    "id": "root",
+    "path": "",
+    "hasAction": false,
+    "hasLoader": true,
+    "hasClientAction": false,
+    "hasClientLoader": false,
+    "hasClientMiddleware": false,
+    "hasDefaultExport": true,
+    "hasErrorBoundary": true,
+    "module": "/assets/root-BU9g2wL6.js",
+    "imports": [
+      "/assets/jsx-runtime-u17CrQMm.js",
+      "/assets/initial-shell-icons-By_Z4JYa.js",
+      "/assets/index-ByrsTyNa.js",
+      "/assets/chunk-ZA36QIGN-QFi9uHBm.js",
+      "/assets/chunk-62JRHF6Z-ClP-xtlJ.js",
+      "/assets/toast.client-BKU-zj7l.js",
+      "/assets/error-boundary-Cp0ARg3B.js",
+      "/assets/preload-helper-BXl3LOEh.js",
+      "/assets/utils-Hox38BQ_.js",
+      "/assets/root-fallback-copy-DzYer4Mv.js",
+      "/assets/spinner-C7QDyVj-.js",
+      "/assets/tooltip-D0Y1cmbr.js",
+      "/assets/components-CXeIGTW2.js",
+      "/assets/format-Da28q7A9.js",
+      "/assets/components-Puw1ms85.js",
+      "/assets/button-BreLOUeL.js",
+      "/assets/index-BJVKLHa3.js",
+      "/assets/index-EvM6vz_w.js",
+      "/assets/index-BvQ9KWBR.js",
+      "/assets/index-XRkw_8YX.js",
+      "/assets/index-CoY4OnXs.js",
+      "/assets/index-BiqHt_NA.js",
+      "/assets/index-DcLRHUmp.js",
+      "/assets/index-BWp9biKc.js",
+      "/assets/index-B2tHUyYJ.js",
+      "/assets/index-DlZrcZqO.js"
+    ],
+    "css": []
+  },
+  "common": [
+    {
+      "url": "/assets/entry.client-3Z0eKsGJ.js",
+      "raw": 212952,
+      "gzip": 66564,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/chunk-62JRHF6Z-ClP-xtlJ.js",
+      "raw": 123387,
+      "gzip": 41374,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/utils-Hox38BQ_.js",
+      "raw": 34032,
+      "gzip": 11407,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-BWp9biKc.js",
+      "raw": 27672,
+      "gzip": 10708,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/initial-shell-icons-By_Z4JYa.js",
+      "raw": 20937,
+      "gzip": 7810,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/Combination-BkefVtu6.js",
+      "raw": 13587,
+      "gzip": 5222,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/dropdown-menu-GX0qGrvx.js",
+      "raw": 14640,
+      "gzip": 5102,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/chunk-ZA36QIGN-QFi9uHBm.js",
+      "raw": 8997,
+      "gzip": 3776,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-XRkw_8YX.js",
+      "raw": 10213,
+      "gzip": 3707,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/tooltip-D0Y1cmbr.js",
+      "raw": 9572,
+      "gzip": 3579,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-2HlJ193M.js",
+      "raw": 9056,
+      "gzip": 3297,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/root-BU9g2wL6.js",
+      "raw": 6195,
+      "gzip": 2840,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-BvQ9KWBR.js",
+      "raw": 7213,
+      "gzip": 2808,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-CNtzE9-d.js",
+      "raw": 4484,
+      "gzip": 1987,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-BJVKLHa3.js",
+      "raw": 3223,
+      "gzip": 1475,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-ByrsTyNa.js",
+      "raw": 4029,
+      "gzip": 1473,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/color-scheme-toggle-DR_CdvtD.js",
+      "raw": 2149,
+      "gzip": 1069,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/button-BreLOUeL.js",
+      "raw": 2327,
+      "gzip": 1060,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/error-boundary-Cp0ARg3B.js",
+      "raw": 1947,
+      "gzip": 957,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/icons-BIwdPgjj.js",
+      "raw": 2097,
+      "gzip": 873,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/components-CXeIGTW2.js",
+      "raw": 1800,
+      "gzip": 855,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/preload-helper-BXl3LOEh.js",
+      "raw": 1110,
+      "gzip": 650,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-CoY4OnXs.js",
+      "raw": 721,
+      "gzip": 490,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-B2tHUyYJ.js",
+      "raw": 758,
+      "gzip": 470,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/spinner-C7QDyVj-.js",
+      "raw": 675,
+      "gzip": 433,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-EvM6vz_w.js",
+      "raw": 699,
+      "gzip": 428,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-DlZrcZqO.js",
+      "raw": 512,
+      "gzip": 379,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/format-Da28q7A9.js",
+      "raw": 564,
+      "gzip": 357,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/jsx-runtime-u17CrQMm.js",
+      "raw": 479,
+      "gzip": 309,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-BiqHt_NA.js",
+      "raw": 410,
+      "gzip": 306,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/app-logo-e0uhdvpX.js",
+      "raw": 469,
+      "gzip": 302,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/root-fallback-copy-DzYer4Mv.js",
+      "raw": 434,
+      "gzip": 298,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/toast.client-BKU-zj7l.js",
+      "raw": 455,
+      "gzip": 296,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-DcLRHUmp.js",
+      "raw": 360,
+      "gzip": 294,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/container-tOMg0jKP.js",
+      "raw": 401,
+      "gzip": 281,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/components-Puw1ms85.js",
+      "raw": 376,
+      "gzip": 278,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-Ca4NNNvY.js",
+      "raw": 296,
+      "gzip": 253,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/use-reduced-motion-C4RCkvQn.js",
+      "raw": 342,
+      "gzip": 252,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/meta-DR9e3uxm.js",
+      "raw": 126,
+      "gzip": 126,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    }
+  ],
+  "routes": {
+    "public": {
+      "chain": [
+        "root",
+        "routes/index"
+      ],
+      "files": 56,
+      "gzip": 202596,
+      "top": [
+        {
+          "url": "/assets/entry.client-3Z0eKsGJ.js",
+          "raw": 212952,
+          "gzip": 66564,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/chunk-62JRHF6Z-ClP-xtlJ.js",
+          "raw": 123387,
+          "gzip": 41374,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/utils-Hox38BQ_.js",
+          "raw": 34032,
+          "gzip": 11407,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-BWp9biKc.js",
+          "raw": 27672,
+          "gzip": 10708,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/select-BOmTCpA6.js",
+          "raw": 23622,
+          "gzip": 8157,
+          "routes": [
+            "public",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/initial-shell-icons-By_Z4JYa.js",
+          "raw": 20937,
+          "gzip": 7810,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/Combination-BkefVtu6.js",
+          "raw": 13587,
+          "gzip": 5222,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/dropdown-menu-GX0qGrvx.js",
+          "raw": 14640,
+          "gzip": 5102,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-BCwFUdQZ.js",
+          "raw": 16015,
+          "gzip": 4695,
+          "routes": [
+            "public"
+          ]
+        },
+        {
+          "url": "/assets/chunk-ZA36QIGN-QFi9uHBm.js",
+          "raw": 8997,
+          "gzip": 3776,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-XRkw_8YX.js",
+          "raw": 10213,
+          "gzip": 3707,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/tooltip-D0Y1cmbr.js",
+          "raw": 9572,
+          "gzip": 3579,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-2HlJ193M.js",
+          "raw": 9056,
+          "gzip": 3297,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/root-BU9g2wL6.js",
+          "raw": 6195,
+          "gzip": 2840,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-BvQ9KWBR.js",
+          "raw": 7213,
+          "gzip": 2808,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        }
+      ]
+    },
+    "assistant": {
+      "chain": [
+        "root",
+        "routes/layout",
+        "routes/dashboard/layout",
+        "routes/dashboard/assistant"
+      ],
+      "files": 72,
+      "gzip": 233029,
+      "top": [
+        {
+          "url": "/assets/entry.client-3Z0eKsGJ.js",
+          "raw": 212952,
+          "gzip": 66564,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/chunk-62JRHF6Z-ClP-xtlJ.js",
+          "raw": 123387,
+          "gzip": 41374,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/utils-Hox38BQ_.js",
+          "raw": 34032,
+          "gzip": 11407,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-BWp9biKc.js",
+          "raw": 27672,
+          "gzip": 10708,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/assistant-v213jRgt.js",
+          "raw": 31175,
+          "gzip": 9535,
+          "routes": [
+            "assistant"
+          ]
+        },
+        {
+          "url": "/assets/initial-shell-icons-By_Z4JYa.js",
+          "raw": 20937,
+          "gzip": 7810,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/Combination-BkefVtu6.js",
+          "raw": 13587,
+          "gzip": 5222,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/dropdown-menu-GX0qGrvx.js",
+          "raw": 14640,
+          "gzip": 5102,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/scroll-area-DUYbt2WR.js",
+          "raw": 14455,
+          "gzip": 4560,
+          "routes": [
+            "assistant"
+          ]
+        },
+        {
+          "url": "/assets/chunk-ZA36QIGN-QFi9uHBm.js",
+          "raw": 8997,
+          "gzip": 3776,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-XRkw_8YX.js",
+          "raw": 10213,
+          "gzip": 3707,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/tooltip-D0Y1cmbr.js",
+          "raw": 9572,
+          "gzip": 3579,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/sidebar-BQ3NzyKT.js",
+          "raw": 10847,
+          "gzip": 3516,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/bottom-navigation-Be_X-TCd.js",
+          "raw": 8312,
+          "gzip": 3312,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports"
+          ]
+        },
+        {
+          "url": "/assets/index-2HlJ193M.js",
+          "raw": 9056,
+          "gzip": 3297,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        }
+      ]
+    },
+    "patient": {
+      "chain": [
+        "root",
+        "routes/layout",
+        "routes/dashboard/layout",
+        "routes/dashboard/index"
+      ],
+      "files": 79,
+      "gzip": 227275,
+      "top": [
+        {
+          "url": "/assets/entry.client-3Z0eKsGJ.js",
+          "raw": 212952,
+          "gzip": 66564,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/chunk-62JRHF6Z-ClP-xtlJ.js",
+          "raw": 123387,
+          "gzip": 41374,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/utils-Hox38BQ_.js",
+          "raw": 34032,
+          "gzip": 11407,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-BWp9biKc.js",
+          "raw": 27672,
+          "gzip": 10708,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/initial-shell-icons-By_Z4JYa.js",
+          "raw": 20937,
+          "gzip": 7810,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/Combination-BkefVtu6.js",
+          "raw": 13587,
+          "gzip": 5222,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/dropdown-menu-GX0qGrvx.js",
+          "raw": 14640,
+          "gzip": 5102,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-0smOASxv.js",
+          "raw": 18981,
+          "gzip": 5012,
+          "routes": [
+            "patient"
+          ]
+        },
+        {
+          "url": "/assets/chunk-ZA36QIGN-QFi9uHBm.js",
+          "raw": 8997,
+          "gzip": 3776,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-XRkw_8YX.js",
+          "raw": 10213,
+          "gzip": 3707,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/tooltip-D0Y1cmbr.js",
+          "raw": 9572,
+          "gzip": 3579,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/sidebar-BQ3NzyKT.js",
+          "raw": 10847,
+          "gzip": 3516,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/bottom-navigation-Be_X-TCd.js",
+          "raw": 8312,
+          "gzip": 3312,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports"
+          ]
+        },
+        {
+          "url": "/assets/index-2HlJ193M.js",
+          "raw": 9056,
+          "gzip": 3297,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/layout-CTKBbJPT.js",
+          "raw": 9236,
+          "gzip": 2999,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports"
+          ]
+        }
+      ]
+    },
+    "caregiver": {
+      "chain": [
+        "root",
+        "routes/layout",
+        "routes/dashboard/layout",
+        "routes/dashboard/support"
+      ],
+      "files": 80,
+      "gzip": 230654,
+      "top": [
+        {
+          "url": "/assets/entry.client-3Z0eKsGJ.js",
+          "raw": 212952,
+          "gzip": 66564,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/chunk-62JRHF6Z-ClP-xtlJ.js",
+          "raw": 123387,
+          "gzip": 41374,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/utils-Hox38BQ_.js",
+          "raw": 34032,
+          "gzip": 11407,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-BWp9biKc.js",
+          "raw": 27672,
+          "gzip": 10708,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/initial-shell-icons-By_Z4JYa.js",
+          "raw": 20937,
+          "gzip": 7810,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/support-Dq6Rbdol.js",
+          "raw": 20260,
+          "gzip": 5451,
+          "routes": [
+            "caregiver"
+          ]
+        },
+        {
+          "url": "/assets/Combination-BkefVtu6.js",
+          "raw": 13587,
+          "gzip": 5222,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/dropdown-menu-GX0qGrvx.js",
+          "raw": 14640,
+          "gzip": 5102,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/chunk-ZA36QIGN-QFi9uHBm.js",
+          "raw": 8997,
+          "gzip": 3776,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-XRkw_8YX.js",
+          "raw": 10213,
+          "gzip": 3707,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/tooltip-D0Y1cmbr.js",
+          "raw": 9572,
+          "gzip": 3579,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/sidebar-BQ3NzyKT.js",
+          "raw": 10847,
+          "gzip": 3516,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/bottom-navigation-Be_X-TCd.js",
+          "raw": 8312,
+          "gzip": 3312,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports"
+          ]
+        },
+        {
+          "url": "/assets/index-2HlJ193M.js",
+          "raw": 9056,
+          "gzip": 3297,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/layout-CTKBbJPT.js",
+          "raw": 9236,
+          "gzip": 2999,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports"
+          ]
+        }
+      ]
+    },
+    "reports": {
+      "chain": [
+        "root",
+        "routes/layout",
+        "routes/dashboard/layout",
+        "routes/dashboard/reports"
+      ],
+      "files": 68,
+      "gzip": 217600,
+      "top": [
+        {
+          "url": "/assets/entry.client-3Z0eKsGJ.js",
+          "raw": 212952,
+          "gzip": 66564,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/chunk-62JRHF6Z-ClP-xtlJ.js",
+          "raw": 123387,
+          "gzip": 41374,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/utils-Hox38BQ_.js",
+          "raw": 34032,
+          "gzip": 11407,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-BWp9biKc.js",
+          "raw": 27672,
+          "gzip": 10708,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/initial-shell-icons-By_Z4JYa.js",
+          "raw": 20937,
+          "gzip": 7810,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/Combination-BkefVtu6.js",
+          "raw": 13587,
+          "gzip": 5222,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/dropdown-menu-GX0qGrvx.js",
+          "raw": 14640,
+          "gzip": 5102,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/chunk-ZA36QIGN-QFi9uHBm.js",
+          "raw": 8997,
+          "gzip": 3776,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-XRkw_8YX.js",
+          "raw": 10213,
+          "gzip": 3707,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/tooltip-D0Y1cmbr.js",
+          "raw": 9572,
+          "gzip": 3579,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/sidebar-BQ3NzyKT.js",
+          "raw": 10847,
+          "gzip": 3516,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/bottom-navigation-Be_X-TCd.js",
+          "raw": 8312,
+          "gzip": 3312,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports"
+          ]
+        },
+        {
+          "url": "/assets/index-2HlJ193M.js",
+          "raw": 9056,
+          "gzip": 3297,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/layout-CTKBbJPT.js",
+          "raw": 9236,
+          "gzip": 2999,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports"
+          ]
+        },
+        {
+          "url": "/assets/root-BU9g2wL6.js",
+          "raw": 6195,
+          "gzip": 2840,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        }
+      ]
+    },
+    "admin": {
+      "chain": [
+        "root",
+        "routes/admin/layout",
+        "routes/admin/dashboard"
+      ],
+      "files": 74,
+      "gzip": 232661,
+      "top": [
+        {
+          "url": "/assets/entry.client-3Z0eKsGJ.js",
+          "raw": 212952,
+          "gzip": 66564,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/chunk-62JRHF6Z-ClP-xtlJ.js",
+          "raw": 123387,
+          "gzip": 41374,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/utils-Hox38BQ_.js",
+          "raw": 34032,
+          "gzip": 11407,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-BWp9biKc.js",
+          "raw": 27672,
+          "gzip": 10708,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-Dqq-xkTi.js",
+          "raw": 34473,
+          "gzip": 9781,
+          "routes": [
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/select-BOmTCpA6.js",
+          "raw": 23622,
+          "gzip": 8157,
+          "routes": [
+            "public",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/initial-shell-icons-By_Z4JYa.js",
+          "raw": 20937,
+          "gzip": 7810,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/dashboard-Dex0-SUm.js",
+          "raw": 22853,
+          "gzip": 5605,
+          "routes": [
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/Combination-BkefVtu6.js",
+          "raw": 13587,
+          "gzip": 5222,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/dropdown-menu-GX0qGrvx.js",
+          "raw": 14640,
+          "gzip": 5102,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/chunk-ZA36QIGN-QFi9uHBm.js",
+          "raw": 8997,
+          "gzip": 3776,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/index-XRkw_8YX.js",
+          "raw": 10213,
+          "gzip": 3707,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/tooltip-D0Y1cmbr.js",
+          "raw": 9572,
+          "gzip": 3579,
+          "routes": [
+            "public",
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/sidebar-BQ3NzyKT.js",
+          "raw": 10847,
+          "gzip": 3516,
+          "routes": [
+            "assistant",
+            "patient",
+            "caregiver",
+            "reports",
+            "admin"
+          ]
+        },
+        {
+          "url": "/assets/layout-Cn4g2Inh.js",
+          "raw": 9825,
+          "gzip": 3416,
+          "routes": [
+            "admin"
+          ]
+        }
+      ]
+    }
+  },
+  "assets": [
+    {
+      "url": "/assets/entry.client-3Z0eKsGJ.js",
+      "raw": 212952,
+      "gzip": 66564,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/chunk-62JRHF6Z-ClP-xtlJ.js",
+      "raw": 123387,
+      "gzip": 41374,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/utils-Hox38BQ_.js",
+      "raw": 34032,
+      "gzip": 11407,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-BWp9biKc.js",
+      "raw": 27672,
+      "gzip": 10708,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-Dqq-xkTi.js",
+      "raw": 34473,
+      "gzip": 9781,
+      "routes": [
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/assistant-v213jRgt.js",
+      "raw": 31175,
+      "gzip": 9535,
+      "routes": [
+        "assistant"
+      ]
+    },
+    {
+      "url": "/assets/select-BOmTCpA6.js",
+      "raw": 23622,
+      "gzip": 8157,
+      "routes": [
+        "public",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/initial-shell-icons-By_Z4JYa.js",
+      "raw": 20937,
+      "gzip": 7810,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/dashboard-Dex0-SUm.js",
+      "raw": 22853,
+      "gzip": 5605,
+      "routes": [
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/support-Dq6Rbdol.js",
+      "raw": 20260,
+      "gzip": 5451,
+      "routes": [
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/Combination-BkefVtu6.js",
+      "raw": 13587,
+      "gzip": 5222,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/dropdown-menu-GX0qGrvx.js",
+      "raw": 14640,
+      "gzip": 5102,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-0smOASxv.js",
+      "raw": 18981,
+      "gzip": 5012,
+      "routes": [
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/index-BCwFUdQZ.js",
+      "raw": 16015,
+      "gzip": 4695,
+      "routes": [
+        "public"
+      ]
+    },
+    {
+      "url": "/assets/scroll-area-DUYbt2WR.js",
+      "raw": 14455,
+      "gzip": 4560,
+      "routes": [
+        "assistant"
+      ]
+    },
+    {
+      "url": "/assets/chunk-ZA36QIGN-QFi9uHBm.js",
+      "raw": 8997,
+      "gzip": 3776,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-XRkw_8YX.js",
+      "raw": 10213,
+      "gzip": 3707,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/tooltip-D0Y1cmbr.js",
+      "raw": 9572,
+      "gzip": 3579,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/sidebar-BQ3NzyKT.js",
+      "raw": 10847,
+      "gzip": 3516,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/layout-Cn4g2Inh.js",
+      "raw": 9825,
+      "gzip": 3416,
+      "routes": [
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/bottom-navigation-Be_X-TCd.js",
+      "raw": 8312,
+      "gzip": 3312,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/index-2HlJ193M.js",
+      "raw": 9056,
+      "gzip": 3297,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/layout-CTKBbJPT.js",
+      "raw": 9236,
+      "gzip": 2999,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/root-BU9g2wL6.js",
+      "raw": 6195,
+      "gzip": 2840,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-BvQ9KWBR.js",
+      "raw": 7213,
+      "gzip": 2808,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/metric-card-XNKSzKXi.js",
+      "raw": 6302,
+      "gzip": 2519,
+      "routes": [
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/sidebar-B65atuEV.js",
+      "raw": 7529,
+      "gzip": 2447,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/layout-DS89H31D.js",
+      "raw": 4806,
+      "gzip": 2182,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/public-shell-p8oIpbOw.js",
+      "raw": 6044,
+      "gzip": 2075,
+      "routes": [
+        "public"
+      ]
+    },
+    {
+      "url": "/assets/index-CNtzE9-d.js",
+      "raw": 4484,
+      "gzip": 1987,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index--_gUlj2z.js",
+      "raw": 5348,
+      "gzip": 1976,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/user-nav-DCMZQ0oS.js",
+      "raw": 4343,
+      "gzip": 1908,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/report-index-RpRRniG9.js",
+      "raw": 5493,
+      "gzip": 1788,
+      "routes": [
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/tabs-Bjq-eWnu.js",
+      "raw": 3693,
+      "gzip": 1562,
+      "routes": [
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/breadcrumbs-CZM5SJyS.js",
+      "raw": 3378,
+      "gzip": 1528,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/action-list-DjItaUjl.js",
+      "raw": 3519,
+      "gzip": 1504,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/index-BJVKLHa3.js",
+      "raw": 3223,
+      "gzip": 1475,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-ByrsTyNa.js",
+      "raw": 4029,
+      "gzip": 1473,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/alert-dialog-a8UfIeGn.js",
+      "raw": 4079,
+      "gzip": 1323,
+      "routes": [
+        "assistant",
+        "caregiver",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/pull-to-refresh-DEIvNG1W.js",
+      "raw": 2745,
+      "gzip": 1274,
+      "routes": [
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/progress-CuLHWk6D.js",
+      "raw": 2490,
+      "gzip": 1206,
+      "routes": [
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/avatar-Dw-RNbRF.js",
+      "raw": 2631,
+      "gzip": 1181,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/error-boundary-CWENXlV9.js",
+      "raw": 3848,
+      "gzip": 1169,
+      "routes": [
+        "assistant"
+      ]
+    },
+    {
+      "url": "/assets/collapsible-CyZ5c9lb.js",
+      "raw": 2691,
+      "gzip": 1137,
+      "routes": [
+        "patient",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/sheet-Cro0gjTF.js",
+      "raw": 3026,
+      "gzip": 1110,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/color-scheme-toggle-DR_CdvtD.js",
+      "raw": 2149,
+      "gzip": 1069,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/button-BreLOUeL.js",
+      "raw": 2327,
+      "gzip": 1060,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/error-boundary-Cp0ARg3B.js",
+      "raw": 1947,
+      "gzip": 957,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/page-feedback-Bmsh5yiR.js",
+      "raw": 2070,
+      "gzip": 892,
+      "routes": [
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/language-switcher-_Bexg4QI.js",
+      "raw": 1737,
+      "gzip": 874,
+      "routes": [
+        "public"
+      ]
+    },
+    {
+      "url": "/assets/icons-BIwdPgjj.js",
+      "raw": 2097,
+      "gzip": 873,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/components-CXeIGTW2.js",
+      "raw": 1800,
+      "gzip": 855,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/use-relative-time-De_dzpIw.js",
+      "raw": 1702,
+      "gzip": 815,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/routes-Eb6vkisO.js",
+      "raw": 2566,
+      "gzip": 791,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/deferred-recent-activity-FKEXZXH9.js",
+      "raw": 1504,
+      "gzip": 770,
+      "routes": [
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/reports-CsQo4qNq.js",
+      "raw": 1346,
+      "gzip": 745,
+      "routes": [
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/metric-strip-Ddvt8TXi.js",
+      "raw": 1670,
+      "gzip": 742,
+      "routes": [
+        "caregiver",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/credit-balance-badge-DQKNUAl3.js",
+      "raw": 1508,
+      "gzip": 691,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/dashboard-shell-0RAFeBQd.js",
+      "raw": 1302,
+      "gzip": 686,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/markdown-DwCYAw2P.js",
+      "raw": 1513,
+      "gzip": 663,
+      "routes": [
+        "assistant",
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/preload-helper-BXl3LOEh.js",
+      "raw": 1110,
+      "gzip": 650,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/mobile-back-button-BSxX_jlE.js",
+      "raw": 1114,
+      "gzip": 644,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/badge-Uhme_wOg.js",
+      "raw": 1292,
+      "gzip": 628,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/status-badge-DMHa2gwO.js",
+      "raw": 1568,
+      "gzip": 623,
+      "routes": [
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/card-CHz3IUyD.js",
+      "raw": 1510,
+      "gzip": 619,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/assistant-qZ80wHx8.js",
+      "raw": 1285,
+      "gzip": 618,
+      "routes": [
+        "assistant"
+      ]
+    },
+    {
+      "url": "/assets/deferred-proxy-patient-profile-form-Dt2Mw70B.js",
+      "raw": 1044,
+      "gzip": 574,
+      "routes": [
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/mobile-page-summary-Df42kDh2.js",
+      "raw": 980,
+      "gzip": 564,
+      "routes": [
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/date-format-Y1q09Hud.js",
+      "raw": 1044,
+      "gzip": 536,
+      "routes": [
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/separator-CjbevFwc.js",
+      "raw": 981,
+      "gzip": 533,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/table-uJitep-A.js",
+      "raw": 1233,
+      "gzip": 493,
+      "routes": [
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/label-juf9yOT6.js",
+      "raw": 783,
+      "gzip": 491,
+      "routes": [
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/index-CoY4OnXs.js",
+      "raw": 721,
+      "gzip": 490,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/workspace-action-card-DtoSIsgB.js",
+      "raw": 894,
+      "gzip": 484,
+      "routes": [
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/input-cvjKopS4.js",
+      "raw": 863,
+      "gzip": 478,
+      "routes": [
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/page-header-DlvXT3Wn.js",
+      "raw": 858,
+      "gzip": 473,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-B2tHUyYJ.js",
+      "raw": 758,
+      "gzip": 470,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/spinner-C7QDyVj-.js",
+      "raw": 675,
+      "gzip": 433,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-EvM6vz_w.js",
+      "raw": 699,
+      "gzip": 428,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-DlZrcZqO.js",
+      "raw": 512,
+      "gzip": 379,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/format-Da28q7A9.js",
+      "raw": 564,
+      "gzip": 357,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/heart-handshake-CZ_jAXKZ.js",
+      "raw": 506,
+      "gzip": 325,
+      "routes": [
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/jsx-runtime-u17CrQMm.js",
+      "raw": 479,
+      "gzip": 309,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/roles-Ok11hm_B.js",
+      "raw": 715,
+      "gzip": 307,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-BiqHt_NA.js",
+      "raw": 410,
+      "gzip": 306,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/app-logo-e0uhdvpX.js",
+      "raw": 469,
+      "gzip": 302,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/types-B6G9n35h.js",
+      "raw": 530,
+      "gzip": 301,
+      "routes": [
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/root-fallback-copy-DzYer4Mv.js",
+      "raw": 434,
+      "gzip": 298,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/toast.client-BKU-zj7l.js",
+      "raw": 455,
+      "gzip": 296,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/index-DcLRHUmp.js",
+      "raw": 360,
+      "gzip": 294,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/shield-alert-UEudthZ8.js",
+      "raw": 401,
+      "gzip": 291,
+      "routes": [
+        "caregiver",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/container-tOMg0jKP.js",
+      "raw": 401,
+      "gzip": 281,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/components-Puw1ms85.js",
+      "raw": 376,
+      "gzip": 278,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/clipboard-check-ByX6yUs7.js",
+      "raw": 352,
+      "gzip": 265,
+      "routes": [
+        "public"
+      ]
+    },
+    {
+      "url": "/assets/stethoscope-Bnlnn6bX.js",
+      "raw": 390,
+      "gzip": 265,
+      "routes": [
+        "public",
+        "caregiver",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/use-mobile-B6DdjrAz.js",
+      "raw": 358,
+      "gzip": 265,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/trash-dCP8J6KI.js",
+      "raw": 394,
+      "gzip": 258,
+      "routes": [
+        "assistant"
+      ]
+    },
+    {
+      "url": "/assets/test-tube-diagonal-CounpqWi.js",
+      "raw": 335,
+      "gzip": 255,
+      "routes": [
+        "public"
+      ]
+    },
+    {
+      "url": "/assets/index-Ca4NNNvY.js",
+      "raw": 296,
+      "gzip": 253,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/use-reduced-motion-C4RCkvQn.js",
+      "raw": 342,
+      "gzip": 252,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/pencil-Aqe4muCh.js",
+      "raw": 324,
+      "gzip": 252,
+      "routes": [
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/client-CtTaKXuf.js",
+      "raw": 337,
+      "gzip": 246,
+      "routes": [
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/calendar-Ei-qgX6n.js",
+      "raw": 303,
+      "gzip": 234,
+      "routes": [
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/database-BDsFiY84.js",
+      "raw": 291,
+      "gzip": 233,
+      "routes": [
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/download-ClbToD9v.js",
+      "raw": 280,
+      "gzip": 225,
+      "routes": [
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/globe-Dud9SMuz.js",
+      "raw": 290,
+      "gzip": 222,
+      "routes": [
+        "public"
+      ]
+    },
+    {
+      "url": "/assets/circle-check-BuJcDl78.js",
+      "raw": 258,
+      "gzip": 220,
+      "routes": [
+        "public",
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/use-auth-user-CqjjXyDw.js",
+      "raw": 350,
+      "gzip": 220,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/list-checks-DEOFsLOq.js",
+      "raw": 327,
+      "gzip": 219,
+      "routes": [
+        "public"
+      ]
+    },
+    {
+      "url": "/assets/ellipsis-vertical-CW5abcW9.js",
+      "raw": 309,
+      "gzip": 218,
+      "routes": [
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/skeleton-BRcrEDWY.js",
+      "raw": 262,
+      "gzip": 212,
+      "routes": [
+        "patient",
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/gauge-CXwSN4Jf.js",
+      "raw": 224,
+      "gzip": 202,
+      "routes": [
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/search-CkHf8cCP.js",
+      "raw": 217,
+      "gzip": 195,
+      "routes": [
+        "public",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/clock-BSk_Bvbd.js",
+      "raw": 217,
+      "gzip": 195,
+      "routes": [
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/arrow-right-B80CNrBB.js",
+      "raw": 213,
+      "gzip": 192,
+      "routes": [
+        "public",
+        "patient",
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/chevron-right-BxUYs5JN.js",
+      "raw": 178,
+      "gzip": 171,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/check-CsUn8jM9.js",
+      "raw": 172,
+      "gzip": 170,
+      "routes": [
+        "public",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/chevron-up-wA1-10z2.js",
+      "raw": 176,
+      "gzip": 170,
+      "routes": [
+        "public",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/chevron-down-BHsserag.js",
+      "raw": 176,
+      "gzip": 169,
+      "routes": [
+        "public",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/circle-ml6WIFma.js",
+      "raw": 178,
+      "gzip": 165,
+      "routes": [
+        "patient"
+      ]
+    },
+    {
+      "url": "/assets/config-y1lKvN2P.js",
+      "raw": 164,
+      "gzip": 159,
+      "routes": [
+        "public",
+        "reports"
+      ]
+    },
+    {
+      "url": "/assets/index-D17hSi50.js",
+      "raw": 152,
+      "gzip": 149,
+      "routes": [
+        "public",
+        "assistant",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/meta-DR9e3uxm.js",
+      "raw": 126,
+      "gzip": 126,
+      "routes": [
+        "public",
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports",
+        "admin"
+      ]
+    },
+    {
+      "url": "/assets/credits-D2wyudEO.js",
+      "raw": 99,
+      "gzip": 112,
+      "routes": [
+        "caregiver"
+      ]
+    },
+    {
+      "url": "/assets/attention-copy-C7_06pvZ.js",
+      "raw": 90,
+      "gzip": 103,
+      "routes": [
+        "assistant",
+        "patient",
+        "caregiver",
+        "reports"
+      ]
+    }
+  ]
+}

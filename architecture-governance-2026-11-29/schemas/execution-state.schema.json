@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Polaris integration execution state",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "integration_base",
+    "updated",
+    "policy",
+    "tickets"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "integration_base": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "string"
+    },
+    "policy": {
+      "type": "string"
+    },
+    "tickets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "state",
+          "locks_held",
+          "commits",
+          "acceptance_evidence",
+          "owner",
+          "worktree",
+          "branch",
+          "integrated_sha",
+          "result",
+          "reviewer",
+          "decision_evidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "enum": [
+              "todo",
+              "in-progress",
+              "review",
+              "done",
+              "blocked-decision",
+              "blocked-environment",
+              "needs-rework"
+            ]
+          },
+          "locks_held": {
+            "type": "boolean"
+          },
+          "commits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "acceptance_evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "owner": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "worktree": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "branch": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "integrated_sha": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "result": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision_evidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

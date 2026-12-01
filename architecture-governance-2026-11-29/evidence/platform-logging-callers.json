@@ -1,0 +1,1657 @@
+{
+  "commit": "b6bdb556bf253e42b91bdc7c165f62bc7d3c8822",
+  "method": "TS AST direct console method calls plus resolved static imports of current named logger/redactor/error reporters; excludes comments; later checker must handle computed/aliased access.",
+  "console": [
+    {
+      "path": "app/components/avatar-cropper.tsx",
+      "calls": [
+        {
+          "line": 82,
+          "method": "error"
+        },
+        {
+          "line": 140,
+          "method": "error"
+        },
+        {
+          "line": 187,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/components/documents/document-upload-panel.tsx",
+      "calls": [
+        {
+          "line": 271,
+          "method": "warn"
+        },
+        {
+          "line": 351,
+          "method": "error"
+        },
+        {
+          "line": 429,
+          "method": "warn"
+        },
+        {
+          "line": 532,
+          "method": "warn"
+        },
+        {
+          "line": 598,
+          "method": "warn"
+        },
+        {
+          "line": 700,
+          "method": "warn"
+        },
+        {
+          "line": 749,
+          "method": "error"
+        },
+        {
+          "line": 806,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "app/components/guideline/utils.tsx",
+      "calls": [
+        {
+          "line": 49,
+          "method": "warn"
+        },
+        {
+          "line": 61,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "app/components/ui/badge.tsx",
+      "calls": [
+        {
+          "line": 41,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/components/ui/breadcrumb.tsx",
+      "calls": [
+        {
+          "line": 55,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/components/ui/button.tsx",
+      "calls": [
+        {
+          "line": 64,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/components/ui/dropdown-menu.tsx",
+      "calls": [
+        {
+          "line": 29,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/components/ui/sidebar.tsx",
+      "calls": [
+        {
+          "line": 432,
+          "method": "error"
+        },
+        {
+          "line": 463,
+          "method": "error"
+        },
+        {
+          "line": 595,
+          "method": "error"
+        },
+        {
+          "line": 677,
+          "method": "error"
+        },
+        {
+          "line": 810,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/hooks/use-pull-to-refresh.ts",
+      "calls": [
+        {
+          "line": 109,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/color-scheme/components.tsx",
+      "calls": [
+        {
+          "line": 101,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/env.server.ts",
+      "calls": [
+        {
+          "line": 114,
+          "method": "warn"
+        },
+        {
+          "line": 135,
+          "method": "warn"
+        },
+        {
+          "line": 162,
+          "method": "error"
+        },
+        {
+          "line": 194,
+          "method": "log"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/i18n/meta.ts",
+      "calls": [
+        {
+          "line": 25,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/jobs/process-email-notifications.server.ts",
+      "calls": [
+        {
+          "line": 67,
+          "method": "log"
+        },
+        {
+          "line": 102,
+          "method": "log"
+        },
+        {
+          "line": 178,
+          "method": "error"
+        },
+        {
+          "line": 257,
+          "method": "error"
+        },
+        {
+          "line": 294,
+          "method": "log"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/jobs/todo-reminders.server.ts",
+      "calls": [
+        {
+          "line": 224,
+          "method": "log"
+        },
+        {
+          "line": 296,
+          "method": "log"
+        },
+        {
+          "line": 330,
+          "method": "log"
+        },
+        {
+          "line": 402,
+          "method": "log"
+        },
+        {
+          "line": 412,
+          "method": "log"
+        },
+        {
+          "line": 417,
+          "method": "log"
+        },
+        {
+          "line": 419,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/document-actions.server.ts",
+      "calls": [
+        {
+          "line": 400,
+          "method": "warn"
+        },
+        {
+          "line": 404,
+          "method": "error"
+        },
+        {
+          "line": 407,
+          "method": "log"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/document-insights.server.ts",
+      "calls": [
+        {
+          "line": 449,
+          "method": "warn"
+        },
+        {
+          "line": 534,
+          "method": "warn"
+        },
+        {
+          "line": 558,
+          "method": "warn"
+        },
+        {
+          "line": 592,
+          "method": "error"
+        },
+        {
+          "line": 737,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/email-notifications.server.ts",
+      "calls": [
+        {
+          "line": 594,
+          "method": "warn"
+        },
+        {
+          "line": 1063,
+          "method": "error"
+        },
+        {
+          "line": 1088,
+          "method": "error"
+        },
+        {
+          "line": 1137,
+          "method": "error"
+        },
+        {
+          "line": 1156,
+          "method": "error"
+        },
+        {
+          "line": 1220,
+          "method": "error"
+        },
+        {
+          "line": 1244,
+          "method": "error"
+        },
+        {
+          "line": 1268,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/email-sender.server.ts",
+      "calls": [
+        {
+          "line": 68,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/guidelines-page.server.ts",
+      "calls": [
+        {
+          "line": 299,
+          "method": "error"
+        },
+        {
+          "line": 515,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/messaging.server.ts",
+      "calls": [
+        {
+          "line": 349,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/patient-dashboard/utils.ts",
+      "calls": [
+        {
+          "line": 32,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/patient-reminders.ts",
+      "calls": [
+        {
+          "line": 96,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/run-all-orchestrator.server.ts",
+      "calls": [
+        {
+          "line": 547,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/support-patient-access.server.ts",
+      "calls": [
+        {
+          "line": 353,
+          "method": "error"
+        },
+        {
+          "line": 394,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/support-queue-analytics.server.ts",
+      "calls": [
+        {
+          "line": 21,
+          "method": "info"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/support-workspace-features.server.ts",
+      "calls": [
+        {
+          "line": 108,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/trial-assessment-preview.server.ts",
+      "calls": [
+        {
+          "line": 34,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/trials-page.server.ts",
+      "calls": [
+        {
+          "line": 266,
+          "method": "error"
+        },
+        {
+          "line": 362,
+          "method": "error"
+        },
+        {
+          "line": 430,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/services/ux-analytics.server.ts",
+      "calls": [
+        {
+          "line": 25,
+          "method": "info"
+        },
+        {
+          "line": 43,
+          "method": "info"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/utils/error-reporting.server.ts",
+      "calls": [
+        {
+          "line": 135,
+          "method": "error"
+        },
+        {
+          "line": 155,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "app/lib/utils/logger.server.ts",
+      "calls": [
+        {
+          "line": 47,
+          "method": "debug"
+        },
+        {
+          "line": 50,
+          "method": "info"
+        },
+        {
+          "line": 53,
+          "method": "warn"
+        },
+        {
+          "line": 57,
+          "method": "error"
+        },
+        {
+          "line": 79,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/middlewares/auth-guard.ts",
+      "calls": [
+        {
+          "line": 44,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/admin/cache.tsx",
+      "calls": [
+        {
+          "line": 225,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/admin/caregivers.$caregiverId.tsx",
+      "calls": [
+        {
+          "line": 205,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/admin/caregivers.tsx",
+      "calls": [
+        {
+          "line": 127,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/admin/patients.$patientId.tsx",
+      "calls": [
+        {
+          "line": 230,
+          "method": "error"
+        },
+        {
+          "line": 316,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/admin/patients.tsx",
+      "calls": [
+        {
+          "line": 116,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/admin/users/index.tsx",
+      "calls": [
+        {
+          "line": 172,
+          "method": "error"
+        },
+        {
+          "line": 197,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/api/analysis-reports.upgrade.ts",
+      "calls": [
+        {
+          "line": 62,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/api/chat.ts",
+      "calls": [
+        {
+          "line": 504,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/api/documents.$documentId.markdown.ts",
+      "calls": [
+        {
+          "line": 108,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/api/documents.$documentId.reprocess.ts",
+      "calls": [
+        {
+          "line": 86,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/api/documents.$documentId.ts",
+      "calls": [
+        {
+          "line": 126,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/api/documents.recovered-reports.ts",
+      "calls": [
+        {
+          "line": 146,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/api/documents.ts",
+      "calls": [
+        {
+          "line": 157,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/api/internal.case-reprocessing.ts",
+      "calls": [
+        {
+          "line": 115,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/api/patient-actions.ts",
+      "calls": [
+        {
+          "line": 77,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/api/stripe.checkout.ts",
+      "calls": [
+        {
+          "line": 82,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/api/stripe.webhook.ts",
+      "calls": [
+        {
+          "line": 21,
+          "method": "error"
+        },
+        {
+          "line": 35,
+          "method": "error"
+        },
+        {
+          "line": 45,
+          "method": "error"
+        },
+        {
+          "line": 66,
+          "method": "log"
+        },
+        {
+          "line": 72,
+          "method": "error"
+        },
+        {
+          "line": 89,
+          "method": "log"
+        },
+        {
+          "line": 100,
+          "method": "log"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/auth/complete-profile.tsx",
+      "calls": [
+        {
+          "line": 168,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/auth/forget-password.tsx",
+      "calls": [
+        {
+          "line": 48,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/auth/reset-password.tsx",
+      "calls": [
+        {
+          "line": 52,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/auth/sign-in.tsx",
+      "calls": [
+        {
+          "line": 88,
+          "method": "error"
+        },
+        {
+          "line": 115,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/biomarkers.tsx",
+      "calls": [
+        {
+          "line": 209,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/deep-search.tsx",
+      "calls": [
+        {
+          "line": 251,
+          "method": "error"
+        },
+        {
+          "line": 318,
+          "method": "error"
+        },
+        {
+          "line": 339,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/documents.$documentId.tsx",
+      "calls": [
+        {
+          "line": 375,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/managed-patients.$proxyPatientId/biomarkers.tsx",
+      "calls": [
+        {
+          "line": 133,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/managed-patients.$proxyPatientId/deep-search.tsx",
+      "calls": [
+        {
+          "line": 185,
+          "method": "error"
+        },
+        {
+          "line": 252,
+          "method": "error"
+        },
+        {
+          "line": 272,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/managed-patients.$proxyPatientId/documents.$documentId.tsx",
+      "calls": [
+        {
+          "line": 241,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/managed-patients.$proxyPatientId/explore.tsx",
+      "calls": [
+        {
+          "line": 276,
+          "method": "error"
+        },
+        {
+          "line": 457,
+          "method": "error"
+        },
+        {
+          "line": 493,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/managed-patients.$proxyPatientId/guidelines.tsx",
+      "calls": [
+        {
+          "line": 264,
+          "method": "error"
+        },
+        {
+          "line": 480,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/managed-patients.$proxyPatientId/molecular-tumor-board.tsx",
+      "calls": [
+        {
+          "line": 206,
+          "method": "error"
+        },
+        {
+          "line": 308,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/managed-patients.$proxyPatientId/second-opinion.tsx",
+      "calls": [
+        {
+          "line": 281,
+          "method": "error"
+        },
+        {
+          "line": 356,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/managed-patients.$proxyPatientId/self-reports.tsx",
+      "calls": [
+        {
+          "line": 107,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/managed-patients.$proxyPatientId/trials.$nctId.tsx",
+      "calls": [
+        {
+          "line": 181,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/managed-patients.$proxyPatientId/trials.tsx",
+      "calls": [
+        {
+          "line": 319,
+          "method": "error"
+        },
+        {
+          "line": 434,
+          "method": "error"
+        },
+        {
+          "line": 508,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/messages.tsx",
+      "calls": [
+        {
+          "line": 147,
+          "method": "error"
+        },
+        {
+          "line": 225,
+          "method": "error"
+        },
+        {
+          "line": 249,
+          "method": "error"
+        },
+        {
+          "line": 275,
+          "method": "error"
+        },
+        {
+          "line": 295,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/molecular-tumor-board.tsx",
+      "calls": [
+        {
+          "line": 307,
+          "method": "error"
+        },
+        {
+          "line": 403,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/research-contribution.tsx",
+      "calls": [
+        {
+          "line": 784,
+          "method": "error"
+        },
+        {
+          "line": 805,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/second-opinion.tsx",
+      "calls": [
+        {
+          "line": 328,
+          "method": "error"
+        },
+        {
+          "line": 403,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/self-reports.tsx",
+      "calls": [
+        {
+          "line": 231,
+          "method": "error"
+        },
+        {
+          "line": 254,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/support.patients.$patientId/biomarkers.tsx",
+      "calls": [
+        {
+          "line": 220,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/support.patients.$patientId/deep-search.tsx",
+      "calls": [
+        {
+          "line": 153,
+          "method": "error"
+        },
+        {
+          "line": 366,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/support.patients.$patientId/guidelines.tsx",
+      "calls": [
+        {
+          "line": 438,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/support.patients.$patientId/research-contribution.tsx",
+      "calls": [
+        {
+          "line": 310,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+      "calls": [
+        {
+          "line": 223,
+          "method": "error"
+        },
+        {
+          "line": 319,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/support.patients.$patientId/self-reports.tsx",
+      "calls": [
+        {
+          "line": 195,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/support.patients.$patientId/trials.tsx",
+      "calls": [
+        {
+          "line": 317,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/support.queue.tsx",
+      "calls": [
+        {
+          "line": 602,
+          "method": "warn"
+        },
+        {
+          "line": 641,
+          "method": "info"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/dashboard/trials.$nctId.tsx",
+      "calls": [
+        {
+          "line": 190,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/settings/account.tsx",
+      "calls": [
+        {
+          "line": 114,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "app/routes/settings/password.tsx",
+      "calls": [
+        {
+          "line": 81,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "workers/ai/sweeper.ts",
+      "calls": [
+        {
+          "line": 54,
+          "method": "warn"
+        },
+        {
+          "line": 59,
+          "method": "warn"
+        },
+        {
+          "line": 282,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "workers/analytics/index.ts",
+      "calls": [
+        {
+          "line": 61,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "workers/app.ts",
+      "calls": [
+        {
+          "line": 87,
+          "method": "error"
+        },
+        {
+          "line": 101,
+          "method": "error"
+        },
+        {
+          "line": 112,
+          "method": "error"
+        },
+        {
+          "line": 120,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "workers/cleanup/index.ts",
+      "calls": [
+        {
+          "line": 92,
+          "method": "log"
+        },
+        {
+          "line": 110,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "workers/molecular-tumor-board/index.ts",
+      "calls": [
+        {
+          "line": 182,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "workers/molecular-tumor-board/sweeper.ts",
+      "calls": [
+        {
+          "line": 64,
+          "method": "warn"
+        },
+        {
+          "line": 71,
+          "method": "warn"
+        },
+        {
+          "line": 84,
+          "method": "warn"
+        },
+        {
+          "line": 101,
+          "method": "warn"
+        },
+        {
+          "line": 110,
+          "method": "warn"
+        },
+        {
+          "line": 394,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "workers/notifications/index.ts",
+      "calls": [
+        {
+          "line": 385,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "workers/payments/index.ts",
+      "calls": [
+        {
+          "line": 80,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "workers/second-opinion/serialize.ts",
+      "calls": [
+        {
+          "line": 555,
+          "method": "warn"
+        }
+      ]
+    },
+    {
+      "path": "workers/shared/llm-jobs/orchestration-events.ts",
+      "calls": [
+        {
+          "line": 31,
+          "method": "error"
+        },
+        {
+          "line": 57,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "workers/shared/llm-jobs/sweeper.ts",
+      "calls": [
+        {
+          "line": 326,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "workers/shared/llm-jobs/terminalizer.ts",
+      "calls": [
+        {
+          "line": 177,
+          "method": "error"
+        },
+        {
+          "line": 204,
+          "method": "error"
+        }
+      ]
+    },
+    {
+      "path": "workers/shared/provider-diagnostics.ts",
+      "calls": [
+        {
+          "line": 31,
+          "method": "warn"
+        }
+      ]
+    }
+  ],
+  "imports": [
+    {
+      "path": "app/entry.server.tsx",
+      "line": 11,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "./lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "app/lib/auth/auth.server.ts",
+      "line": 16,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "~/lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "app/lib/jobs/process-email-notifications.server.ts",
+      "line": 19,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "~/lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "app/lib/services/admin-caregivers.server.ts",
+      "line": 22,
+      "target": "app/lib/utils/logger.server.ts",
+      "specifier": "~/lib/utils/logger.server",
+      "bindings": "{ logger }"
+    },
+    {
+      "path": "app/lib/services/admin-patients.server.ts",
+      "line": 27,
+      "target": "app/lib/utils/logger.server.ts",
+      "specifier": "~/lib/utils/logger.server",
+      "bindings": "{ logger }"
+    },
+    {
+      "path": "app/lib/services/caregiver-notifications.server.ts",
+      "line": 14,
+      "target": "app/lib/utils/logger.server.ts",
+      "specifier": "~/lib/utils/logger.server",
+      "bindings": "{ logger }"
+    },
+    {
+      "path": "app/lib/services/document-storage.server.ts",
+      "line": 34,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "~/lib/utils/error-reporting.server",
+      "bindings": "{ reportError, reportWarning }"
+    },
+    {
+      "path": "app/lib/services/document-storage.server.ts",
+      "line": 35,
+      "target": "app/lib/utils/logger.server.ts",
+      "specifier": "~/lib/utils/logger.server",
+      "bindings": "{ logger }"
+    },
+    {
+      "path": "app/lib/services/patient-dashboard/labs.server.ts",
+      "line": 13,
+      "target": "app/lib/utils/logger.server.ts",
+      "specifier": "~/lib/utils/logger.server",
+      "bindings": "{ logger }"
+    },
+    {
+      "path": "app/lib/services/patient-dashboard/self-reports.server.ts",
+      "line": 5,
+      "target": "app/lib/utils/logger.server.ts",
+      "specifier": "~/lib/utils/logger.server",
+      "bindings": "{ logger }"
+    },
+    {
+      "path": "app/lib/services/patient-dashboard/timeline.server.ts",
+      "line": 6,
+      "target": "app/lib/utils/logger.server.ts",
+      "specifier": "~/lib/utils/logger.server",
+      "bindings": "{ logger }"
+    },
+    {
+      "path": "app/lib/services/report-pdf-recovery.server.ts",
+      "line": 3,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "app/lib/services/support-queue-analytics.server.ts",
+      "line": 1,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "~/lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "app/lib/services/trial-candidate-assessment-read.server.ts",
+      "line": 7,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "app/lib/services/ux-analytics.server.ts",
+      "line": 1,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "~/lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "app/lib/utils/error-reporting.server.ts",
+      "line": 4,
+      "target": "app/lib/utils/redaction.server.ts",
+      "specifier": "~/lib/utils/redaction.server",
+      "bindings": "{ redactForLogging }"
+    },
+    {
+      "path": "app/lib/utils/logger.server.ts",
+      "line": 6,
+      "target": "app/lib/utils/redaction.server.ts",
+      "specifier": "~/lib/utils/redaction.server",
+      "bindings": "{ redactForLogging }"
+    },
+    {
+      "path": "app/root.tsx",
+      "line": 50,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "./lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "app/routes/api.caregiver.queue.stream.ts",
+      "line": 10,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "~/lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "app/routes/api/admin.rnd-contribution.ts",
+      "line": 16,
+      "target": "app/lib/utils/logger.server.ts",
+      "specifier": "~/lib/utils/logger.server",
+      "bindings": "{ logger }"
+    },
+    {
+      "path": "app/routes/api/caregiver.queue.analytics.ts",
+      "line": 6,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "~/lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "app/routes/api/ux.events.ts",
+      "line": 7,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "~/lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "app/routes/api/ux.feedback.ts",
+      "line": 7,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "~/lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "app/routes/dashboard/research-contribution.tsx",
+      "line": 113,
+      "target": "app/lib/utils/logger.server.ts",
+      "specifier": "~/lib/utils/logger.server",
+      "bindings": "{ logger }"
+    },
+    {
+      "path": "app/routes/dashboard/support.patients.$patientId/research-contribution.tsx",
+      "line": 59,
+      "target": "app/lib/utils/logger.server.ts",
+      "specifier": "~/lib/utils/logger.server",
+      "bindings": "{ logger }"
+    },
+    {
+      "path": "app/routes/dashboard/support.queue.tsx",
+      "line": 44,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "~/lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "app/routes/dashboard/support.tsx",
+      "line": 72,
+      "target": "app/lib/utils/error-reporting.server.ts",
+      "specifier": "~/lib/utils/error-reporting.server",
+      "bindings": "{ reportError }"
+    },
+    {
+      "path": "workers/ai/adapters/gemini.ts",
+      "line": 16,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/ai/index.ts",
+      "line": 16,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/analytics/cost-monitor.ts",
+      "line": 2,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "workers/analytics/doc-ingestion-monitor.ts",
+      "line": 2,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "workers/analytics/queue-reliability-monitor.ts",
+      "line": 2,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "workers/analytics/smoke-check.ts",
+      "line": 2,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "workers/analytics/smoke-monitor.ts",
+      "line": 2,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "workers/analytics/streaming-monitor.ts",
+      "line": 2,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "workers/analytics/utils.ts",
+      "line": 2,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/cleanup/index.ts",
+      "line": 10,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "workers/notifications/report-email-delivery.ts",
+      "line": 4,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/pro-reports/index.ts",
+      "line": 13,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "workers/shared/alerts.ts",
+      "line": 3,
+      "target": "workers/shared/logger.ts",
+      "specifier": "./logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/shared/context.ts",
+      "line": 3,
+      "target": "workers/shared/logger.ts",
+      "specifier": "./logger",
+      "bindings": "{ createLogger, type LogMeta, type WorkerLogger }"
+    },
+    {
+      "path": "workers/shared/logger.ts",
+      "line": 1,
+      "target": "workers/shared/redaction.ts",
+      "specifier": "./redaction",
+      "bindings": "{ redactLogMeta }"
+    },
+    {
+      "path": "workers/shared/metrics.ts",
+      "line": 1,
+      "target": "workers/shared/logger.ts",
+      "specifier": "./logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/shared/rate-limit.ts",
+      "line": 1,
+      "target": "workers/shared/logger.ts",
+      "specifier": "./logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/shared/report-pdf.ts",
+      "line": 1,
+      "target": "workers/shared/logger.ts",
+      "specifier": "./logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/trial-matcher/assessment-timeout.ts",
+      "line": 1,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/trial-matcher/checkpoint.ts",
+      "line": 3,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/trial-matcher/engine.ts",
+      "line": 8,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/trial-matcher/index.ts",
+      "line": 28,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "workers/trial-matcher/model-request.ts",
+      "line": 7,
+      "target": "workers/shared/logger.ts",
+      "specifier": "@workers/shared/logger",
+      "bindings": "type { WorkerLogger }"
+    }
+  ],
+  "nonproduction_static_imports": [
+    {
+      "path": "tests/alerts.dispatcher.test.ts",
+      "line": 3,
+      "target": "workers/shared/logger.ts",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "tests/analytics.monitors.test.ts",
+      "line": 5,
+      "target": "workers/shared/logger.ts",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "tests/analytics.smoke-check.test.ts",
+      "line": 5,
+      "target": "workers/shared/logger.ts",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "tests/analytics.utils.test.ts",
+      "line": 7,
+      "target": "workers/shared/logger.ts",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "tests/gemini-adapter.test.ts",
+      "line": 4,
+      "target": "workers/shared/logger.ts",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "tests/gemini.live.test.ts",
+      "line": 4,
+      "target": "workers/shared/logger.ts",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "tests/log-redaction.test.ts",
+      "line": 3,
+      "target": "app/lib/utils/redaction.server.ts",
+      "bindings": "{\n  redactForLogging,\n  sanitizeUrlForLogging,\n}"
+    },
+    {
+      "path": "tests/report-email-recovery.test.ts",
+      "line": 5,
+      "target": "workers/shared/logger.ts",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "tests/router.test.ts",
+      "line": 6,
+      "target": "workers/shared/logger.ts",
+      "bindings": "{ createLogger }"
+    },
+    {
+      "path": "tests/trial-matcher.engine.test.ts",
+      "line": 5,
+      "target": "workers/shared/logger.ts",
+      "bindings": "type { WorkerLogger }"
+    },
+    {
+      "path": "tests/trial-matcher.timeout-recovery.test.ts",
+      "line": 3,
+      "target": "workers/shared/logger.ts",
+      "bindings": "type { WorkerLogger }"
+    }
+  ]
+}

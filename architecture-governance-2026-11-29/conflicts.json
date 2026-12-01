@@ -1,0 +1,3223 @@
+{
+  "write_write": [
+    {
+      "a": "FE-01A",
+      "b": "FE-01B",
+      "paths": [
+        "app/lib/hooks/use-foreground-task.ts"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "FE-01D",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+        "app/routes/dashboard/support.patients.$patientId/summary.tsx",
+        "tests/polling-adapter-contracts.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "FE-03",
+      "paths": [
+        "app/lib/hooks/use-documents.ts"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "FE-04A",
+      "paths": [
+        "app/routes/dashboard/molecular-tumor-board.tsx"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "FE-05",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "WF-05-SO",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+        "app/routes/dashboard/support.patients.$patientId/summary.tsx"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "PL-04B",
+      "paths": [
+        "app/routes/dashboard/molecular-tumor-board.tsx",
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+        "app/routes/dashboard/support.patients.$patientId/trials.tsx"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "FE-01D",
+      "paths": [
+        "docs/architecture/adrs/foreground-command-observation.md",
+        "tests/clinical-summary-request.test.ts",
+        "tests/support-second-opinion-poll-coverage.test.ts",
+        "tests/support-summary-refresh-contract.test.ts"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "WF-08-AI",
+      "paths": [
+        "tests/workers/ai/sweeper.test.ts"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "PL-04C",
+      "paths": [
+        "tests/workers/ai/sweeper.test.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "FE-05",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-05-SO",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+        "app/routes/dashboard/support.patients.$patientId/summary.tsx"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-06",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-08-AI",
+      "paths": [
+        "workers/ai/index.ts",
+        "workers/ai/sweeper.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-08-TR",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "PL-04A",
+      "paths": [
+        "workers/ai/index.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "PL-04B",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "PL-04C",
+      "paths": [
+        "workers/ai/sweeper.ts",
+        "workers/shared/llm-jobs/sweeper.ts"
+      ]
+    },
+    {
+      "a": "FE-02",
+      "b": "FE-04A",
+      "paths": [
+        "app/routes/dashboard/support.queue.tsx"
+      ]
+    },
+    {
+      "a": "FE-02",
+      "b": "PL-04A",
+      "paths": [
+        "app/routes/dashboard/support.queue.tsx"
+      ]
+    },
+    {
+      "a": "FE-02",
+      "b": "PL-04B",
+      "paths": [
+        "app/lib/hooks/use-support-queue-stream.ts",
+        "app/routes/dashboard/support.queue.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "FE-04B",
+      "paths": [
+        "app/lib/i18n/root-fallback-copy.ts"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "FE-06",
+      "paths": [
+        "app/lib/patient-workspace-presentation.ts"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "FE-07",
+      "paths": [
+        "app/routes/dashboard/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "FE-10",
+      "paths": [
+        "app/routes/dashboard/research-contribution.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "FE-11B",
+      "paths": [
+        "app/routes/dashboard/research-contribution.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "WF-02",
+      "paths": [
+        "app/routes/admin/operations.tsx",
+        "app/routes/dashboard/support.patients.$patientId/_layout.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "PL-04A",
+      "paths": [
+        "app/routes/dashboard/research-contribution.tsx",
+        "app/routes/dashboard/support.queue.tsx",
+        "app/routes/dashboard/support.tsx",
+        "tests/root-error-fallback.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "PL-04B",
+      "paths": [
+        "app/lib/i18n/meta.ts",
+        "app/routes/admin/cache.tsx",
+        "app/routes/admin/caregivers.$caregiverId.tsx",
+        "app/routes/admin/caregivers.tsx",
+        "app/routes/admin/patients.$patientId.tsx",
+        "app/routes/admin/patients.tsx",
+        "app/routes/admin/users/index.tsx",
+        "app/routes/auth/complete-profile.tsx",
+        "app/routes/auth/forget-password.tsx",
+        "app/routes/auth/reset-password.tsx",
+        "app/routes/auth/sign-in.tsx",
+        "app/routes/dashboard/biomarkers.tsx",
+        "app/routes/dashboard/deep-search.tsx",
+        "app/routes/dashboard/documents.$documentId.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/biomarkers.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/guidelines.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/self-reports.tsx",
+        "app/routes/dashboard/messages.tsx",
+        "app/routes/dashboard/molecular-tumor-board.tsx",
+        "app/routes/dashboard/research-contribution.tsx",
+        "app/routes/dashboard/second-opinion.tsx",
+        "app/routes/dashboard/self-reports.tsx",
+        "app/routes/dashboard/support.queue.tsx",
+        "app/routes/dashboard/trials.$nctId.tsx",
+        "app/routes/settings/account.tsx",
+        "app/routes/settings/password.tsx",
+        "tests/root-error-fallback.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-05",
+      "b": "WF-05-GA",
+      "paths": [
+        "app/components/guideline/CaregiverGuidelinesContent.tsx"
+      ]
+    },
+    {
+      "a": "FE-05",
+      "b": "WF-05-SO",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-05",
+      "b": "PL-04B",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/deep-search.tsx",
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-07",
+      "b": "PL-04B",
+      "paths": [
+        "app/routes/dashboard/managed-patients.$proxyPatientId/second-opinion.tsx",
+        "app/routes/dashboard/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-08",
+      "b": "PL-04B",
+      "paths": [
+        "app/components/documents/document-upload-panel.tsx",
+        "tests/document-upload-panel.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-09",
+      "b": "FE-11B",
+      "paths": [
+        "app/components/dashboard/trials/clinical-trial-results-experience.tsx",
+        "tests/trial-candidate-assessment.view.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-10",
+      "b": "FE-11B",
+      "paths": [
+        "app/routes/dashboard/research-contribution.tsx"
+      ]
+    },
+    {
+      "a": "FE-10",
+      "b": "PL-04A",
+      "paths": [
+        "app/routes/dashboard/research-contribution.tsx",
+        "app/routes/dashboard/support.patients.$patientId/research-contribution.tsx"
+      ]
+    },
+    {
+      "a": "FE-10",
+      "b": "PL-04B",
+      "paths": [
+        "app/routes/dashboard/research-contribution.tsx",
+        "app/routes/dashboard/support.patients.$patientId/research-contribution.tsx"
+      ]
+    },
+    {
+      "a": "FE-10",
+      "b": "PL-09",
+      "paths": [
+        "biome.json"
+      ]
+    },
+    {
+      "a": "FE-11A",
+      "b": "FE-11B",
+      "paths": [
+        "vite.config.ts"
+      ]
+    },
+    {
+      "a": "FE-11A",
+      "b": "WF-14",
+      "paths": [
+        "vite.config.ts"
+      ]
+    },
+    {
+      "a": "FE-11A",
+      "b": "PL-04A",
+      "paths": [
+        "app/root.tsx"
+      ]
+    },
+    {
+      "a": "FE-11A",
+      "b": "PL-09",
+      "paths": [
+        "vite.config.ts"
+      ]
+    },
+    {
+      "a": "FE-11B",
+      "b": "WF-02",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "FE-11B",
+      "b": "WF-14",
+      "paths": [
+        "vite.config.ts"
+      ]
+    },
+    {
+      "a": "FE-11B",
+      "b": "PL-04A",
+      "paths": [
+        "app/routes/dashboard/research-contribution.tsx",
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "FE-11B",
+      "b": "PL-04B",
+      "paths": [
+        "app/routes/dashboard/research-contribution.tsx",
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "FE-11B",
+      "b": "PL-04C",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "FE-11B",
+      "b": "PL-05",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "FE-11B",
+      "b": "PL-06",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "FE-11B",
+      "b": "PL-09",
+      "paths": [
+        "config/architecture.json",
+        "vite.config.ts"
+      ]
+    },
+    {
+      "a": "WF-01-A",
+      "b": "WF-01-B",
+      "paths": [
+        "app/lib/services/patient-context.server.ts",
+        "app/lib/services/patient-snapshot-read.server.ts"
+      ]
+    },
+    {
+      "a": "WF-01-A",
+      "b": "WF-13-B",
+      "paths": [
+        "app/lib/services/patient-context.server.ts"
+      ]
+    },
+    {
+      "a": "WF-01-B",
+      "b": "WF-13-B",
+      "paths": [
+        "app/lib/services/patient-context.server.ts"
+      ]
+    },
+    {
+      "a": "WF-02",
+      "b": "WF-13-B",
+      "paths": [
+        "app/lib/services/case-refresh-retry.server.ts",
+        "app/lib/services/case-refresh.server.ts",
+        "tests/patient-historical-actions.server.test.ts"
+      ]
+    },
+    {
+      "a": "WF-02",
+      "b": "PL-04A",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "WF-02",
+      "b": "PL-04B",
+      "paths": [
+        "app/lib/services/document-actions.server.ts",
+        "app/lib/services/document-retry-dispatch.server.ts",
+        "app/routes/api/patient-actions.ts",
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "WF-02",
+      "b": "PL-04C",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "WF-02",
+      "b": "PL-05",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "WF-02",
+      "b": "PL-06",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "WF-02",
+      "b": "PL-09",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "WF-03",
+      "b": "WF-04-ASSESS",
+      "paths": [
+        "tests/trial-match-phase-modules.test.ts",
+        "tests/trial-matcher.engine.test.ts",
+        "workers/trial-matcher/assessment-batching.ts",
+        "workers/trial-matcher/engine.ts",
+        "workers/trial-matcher/runner.ts"
+      ]
+    },
+    {
+      "a": "WF-03",
+      "b": "WF-04-DISC",
+      "paths": [
+        "tests/trial-match-phase-modules.test.ts",
+        "tests/trial-matcher.engine.test.ts",
+        "workers/trial-matcher/engine.ts",
+        "workers/trial-matcher/runner.ts"
+      ]
+    },
+    {
+      "a": "WF-03",
+      "b": "WF-04-PUB",
+      "paths": [
+        "tests/trial-match-phase-modules.test.ts",
+        "tests/trial-matcher.engine.test.ts",
+        "workers/trial-matcher/engine.ts",
+        "workers/trial-matcher/ranking-publication.ts",
+        "workers/trial-matcher/runner.ts"
+      ]
+    },
+    {
+      "a": "WF-03",
+      "b": "PL-04A",
+      "paths": [
+        "tests/trial-matcher.engine.test.ts",
+        "workers/trial-matcher/engine.ts"
+      ]
+    },
+    {
+      "a": "WF-04-ASSESS",
+      "b": "WF-04-DISC",
+      "paths": [
+        "tests/trial-match-phase-modules.test.ts",
+        "tests/trial-matcher.engine.test.ts",
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/assessment-phase.ts",
+        "workers/trial-matcher/engine.ts",
+        "workers/trial-matcher/index.ts",
+        "workers/trial-matcher/runner.ts",
+        "workers/trial-matcher/types.ts"
+      ]
+    },
+    {
+      "a": "WF-04-ASSESS",
+      "b": "WF-04-PUB",
+      "paths": [
+        "tests/trial-match-phase-modules.test.ts",
+        "tests/trial-matcher.engine.test.ts",
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/engine.ts",
+        "workers/trial-matcher/index.ts",
+        "workers/trial-matcher/runner.ts",
+        "workers/trial-matcher/types.ts"
+      ]
+    },
+    {
+      "a": "WF-04-ASSESS",
+      "b": "WF-08-TR",
+      "paths": [
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-04-ASSESS",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-04-ASSESS",
+      "b": "PL-04A",
+      "paths": [
+        "tests/trial-matcher.engine.test.ts",
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "workers/trial-matcher/engine.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-04-DISC",
+      "b": "WF-04-PUB",
+      "paths": [
+        "tests/trial-match-phase-modules.test.ts",
+        "tests/trial-matcher.engine.test.ts",
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/engine.ts",
+        "workers/trial-matcher/index.ts",
+        "workers/trial-matcher/runner.ts",
+        "workers/trial-matcher/types.ts"
+      ]
+    },
+    {
+      "a": "WF-04-DISC",
+      "b": "WF-08-TR",
+      "paths": [
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-04-DISC",
+      "b": "WF-11",
+      "paths": [
+        "workers/trial-matcher/registry-source.ts"
+      ]
+    },
+    {
+      "a": "WF-04-DISC",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-04-DISC",
+      "b": "PL-04A",
+      "paths": [
+        "tests/trial-matcher.engine.test.ts",
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "workers/trial-matcher/checkpoint.ts",
+        "workers/trial-matcher/engine.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-04-PUB",
+      "b": "WF-08-TR",
+      "paths": [
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-04-PUB",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-04-PUB",
+      "b": "PL-04A",
+      "paths": [
+        "tests/trial-matcher.engine.test.ts",
+        "workers/trial-matcher/engine.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-05-SO",
+      "paths": [
+        "app/lib/services/support-ai-report-translation.server.ts",
+        "app/routes/api/support.translate-ai-report.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-06",
+      "paths": [
+        "workers/guideline/handlers.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-08-GA",
+      "paths": [
+        "tests/guideline.worker.runtime.test.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-10-GA",
+      "paths": [
+        "tests/guideline.worker.runtime.test.ts",
+        "workers/guideline/prompts.ts",
+        "workers/guideline/shared.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-10-TRANSLATE",
+      "paths": [
+        "app/lib/services/support-ai-report-translation.server.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-13-B",
+      "paths": [
+        "app/lib/services/guideline-worker.server.ts",
+        "tests/guideline.worker.runtime.test.ts",
+        "workers/guideline/handlers.ts",
+        "workers/guideline/shared.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "PL-04B",
+      "paths": [
+        "app/components/guideline/utils.tsx"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "PL-10",
+      "paths": [
+        "app/lib/services/support-ai-report-translation.server.ts",
+        "app/routes/api/support.translate-ai-report.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "WF-06",
+      "paths": [
+        "workers/second-opinion/jobs.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "WF-07",
+      "paths": [
+        "tests/second-opinion.worker.runtime.test.ts",
+        "workers/second-opinion/index.ts",
+        "workers/second-opinion/jobs.ts",
+        "workers/second-opinion/retry.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "WF-10-SO",
+      "paths": [
+        "tests/second-opinion.worker.runtime.test.ts",
+        "workers/second-opinion/index.ts",
+        "workers/second-opinion/retry.ts",
+        "workers/second-opinion/shared.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "WF-10-TRANSLATE",
+      "paths": [
+        "app/lib/services/support-ai-report-translation.server.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "WF-13-B",
+      "paths": [
+        "app/lib/services/second-opinion-worker.server.ts",
+        "tests/second-opinion.worker.runtime.test.ts",
+        "workers/second-opinion/jobs.ts",
+        "workers/second-opinion/shared.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "PL-04B",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "PL-04C",
+      "paths": [
+        "tests/second-opinion-report.test.ts",
+        "workers/second-opinion/serialize.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "PL-10",
+      "paths": [
+        "app/lib/services/support-ai-report-translation.server.ts",
+        "app/routes/api/support.translate-ai-report.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-07",
+      "paths": [
+        "workers/second-opinion/jobs.ts",
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/llm-jobs/types.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-08-TR",
+      "paths": [
+        "tests/llm-jobs.dispatch.test.ts",
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/llm-jobs/types.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-10-MODEL",
+      "paths": [
+        "app/lib/services/molecular-tumor-board.server.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-12-CONCURRENCY",
+      "paths": [
+        "workers/doc/index.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-12-FINALIZE",
+      "paths": [
+        "workers/doc/index.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-13-B",
+      "paths": [
+        "app/lib/case-refresh/workloads.ts",
+        "app/lib/services/deep-search-worker.server.ts",
+        "app/lib/services/patient-historical-deep-search.server.ts",
+        "app/lib/services/trial-matching.worker.server.ts",
+        "tests/new-llm-job-contract.test.ts",
+        "workers/guideline/handlers.ts",
+        "workers/second-opinion/jobs.ts",
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-08-GA",
+      "paths": [
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-08-TR",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/llm-jobs/types.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-10-SO",
+      "paths": [
+        "tests/second-opinion.worker.runtime.test.ts",
+        "workers/second-opinion/index.ts",
+        "workers/second-opinion/retry.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/second-opinion.worker.runtime.test.ts",
+        "workers/second-opinion/jobs.ts",
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "PL-04C",
+      "paths": [
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-AI",
+      "b": "PL-04A",
+      "paths": [
+        "workers/ai/index.ts"
+      ]
+    },
+    {
+      "a": "WF-08-AI",
+      "b": "PL-04C",
+      "paths": [
+        "tests/workers/ai/sweeper.test.ts",
+        "workers/ai/sweeper.ts"
+      ]
+    },
+    {
+      "a": "WF-08-DS",
+      "b": "WF-10-DS",
+      "paths": [
+        "workers/deep-search/index.ts"
+      ]
+    },
+    {
+      "a": "WF-08-DS",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/deep-search.worker.runtime.test.ts",
+        "workers/deep-search/index.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "WF-10-GA",
+      "paths": [
+        "tests/guideline.worker.runtime.test.ts",
+        "workers/guideline/index.ts",
+        "workers/guideline/retry.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/guideline.worker.runtime.test.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "PL-04C",
+      "paths": [
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-MTB",
+      "b": "WF-10-MODEL",
+      "paths": [
+        "workers/molecular-tumor-board/index.ts"
+      ]
+    },
+    {
+      "a": "WF-08-MTB",
+      "b": "WF-10-MTB",
+      "paths": [
+        "tests/molecular-tumor-board.worker.test.ts",
+        "workers/molecular-tumor-board/index.ts"
+      ]
+    },
+    {
+      "a": "WF-08-MTB",
+      "b": "PL-04C",
+      "paths": [
+        "tests/workers/molecular-tumor-board/sweeper.test.ts",
+        "workers/molecular-tumor-board/index.ts",
+        "workers/molecular-tumor-board/sweeper.ts"
+      ]
+    },
+    {
+      "a": "WF-08-TR",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/trial-matcher.worker.test.ts",
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-08-TR",
+      "b": "PL-04A",
+      "paths": [
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-10-DS",
+      "b": "WF-13-B",
+      "paths": [
+        "workers/deep-search/index.ts"
+      ]
+    },
+    {
+      "a": "WF-10-GA",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/guideline.worker.runtime.test.ts",
+        "workers/guideline/shared.ts"
+      ]
+    },
+    {
+      "a": "WF-10-MODEL",
+      "b": "WF-10-MTB",
+      "paths": [
+        "workers/molecular-tumor-board/index.ts"
+      ]
+    },
+    {
+      "a": "WF-10-MODEL",
+      "b": "PL-01",
+      "paths": [
+        "tests/gemini-model-defaults.test.ts"
+      ]
+    },
+    {
+      "a": "WF-10-MODEL",
+      "b": "PL-04C",
+      "paths": [
+        "workers/molecular-tumor-board/index.ts"
+      ]
+    },
+    {
+      "a": "WF-10-MTB",
+      "b": "PL-04C",
+      "paths": [
+        "workers/molecular-tumor-board/index.ts"
+      ]
+    },
+    {
+      "a": "WF-10-SO",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/second-opinion.worker.runtime.test.ts",
+        "workers/second-opinion/shared.ts"
+      ]
+    },
+    {
+      "a": "WF-10-SO",
+      "b": "PL-04A",
+      "paths": [
+        "workers/trial-matcher/model-request.ts"
+      ]
+    },
+    {
+      "a": "WF-10-TRANSLATE",
+      "b": "PL-10",
+      "paths": [
+        "app/lib/services/support-ai-report-translation.server.ts"
+      ]
+    },
+    {
+      "a": "WF-12-CONCURRENCY",
+      "b": "WF-12-FINALIZE",
+      "paths": [
+        "workers/doc/index.ts"
+      ]
+    },
+    {
+      "a": "WF-13-A",
+      "b": "WF-13-B",
+      "paths": [
+        "docs/architecture/clinical-lineage-compatibility.md",
+        "tests/analysis-lineage-legacy-reproduction.test.ts",
+        "tests/analysis-lineage.server.test.ts",
+        "tests/analysis-lineage.test.ts",
+        "tests/utils/analysis-lineage-fixtures.ts"
+      ]
+    },
+    {
+      "a": "WF-13-B",
+      "b": "PL-04A",
+      "paths": [
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-13-B",
+      "b": "PL-08A",
+      "paths": [
+        "config/test-projects.json"
+      ]
+    },
+    {
+      "a": "WF-13-B",
+      "b": "PL-08B",
+      "paths": [
+        "config/test-projects.json"
+      ]
+    },
+    {
+      "a": "WF-14",
+      "b": "PL-01",
+      "paths": [
+        "package.json"
+      ]
+    },
+    {
+      "a": "WF-14",
+      "b": "PL-07",
+      "paths": [
+        "package.json"
+      ]
+    },
+    {
+      "a": "WF-14",
+      "b": "PL-08A",
+      "paths": [
+        "package.json"
+      ]
+    },
+    {
+      "a": "WF-14",
+      "b": "PL-09",
+      "paths": [
+        "package.json",
+        "vite.config.ts"
+      ]
+    },
+    {
+      "a": "WF-14",
+      "b": "SEC-01",
+      "paths": [
+        "package.json",
+        "pnpm-lock.yaml"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "PL-02B",
+      "paths": [
+        "app/lib/env.server.ts",
+        "docs/reference/configuration.md",
+        "tests/env-runtime-parity.test.ts",
+        "tests/env.server.test.ts"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "PL-04B",
+      "paths": [
+        "app/lib/env.server.ts"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "PL-07",
+      "paths": [
+        "package.json"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "PL-08A",
+      "paths": [
+        "package.json"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "PL-09",
+      "paths": [
+        "package.json"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "SEC-01",
+      "paths": [
+        "package.json"
+      ]
+    },
+    {
+      "a": "PL-02A",
+      "b": "PL-02B",
+      "paths": [
+        "app/lib/services/credits.server.ts",
+        "tests/credit-atomicity.server.test.ts",
+        "tests/credits-free-trial-limit.test.ts"
+      ]
+    },
+    {
+      "a": "PL-02B",
+      "b": "PL-04B",
+      "paths": [
+        "app/lib/env.server.ts"
+      ]
+    },
+    {
+      "a": "PL-03",
+      "b": "PL-04A",
+      "paths": [
+        "app/lib/observability/redaction.ts",
+        "app/lib/utils/error-reporting.server.ts",
+        "app/lib/utils/logger.server.ts",
+        "tests/error-reporting.server.test.ts",
+        "tests/log-redaction.test.ts",
+        "tests/observability-redaction.test.ts",
+        "tests/worker-context-security.test.ts",
+        "tests/worker-logger.redaction.test.ts",
+        "workers/shared/logger.ts"
+      ]
+    },
+    {
+      "a": "PL-03",
+      "b": "PL-04B",
+      "paths": [
+        "tests/error-reporting.server.test.ts"
+      ]
+    },
+    {
+      "a": "PL-03",
+      "b": "PL-04C",
+      "paths": [
+        "tests/worker-context-security.test.ts",
+        "tests/worker-logger.redaction.test.ts"
+      ]
+    },
+    {
+      "a": "PL-04A",
+      "b": "PL-04B",
+      "paths": [
+        "app/lib/jobs/process-email-notifications.server.ts",
+        "app/lib/services/support-queue-analytics.server.ts",
+        "app/lib/services/ux-analytics.server.ts",
+        "app/routes/dashboard/research-contribution.tsx",
+        "app/routes/dashboard/support.patients.$patientId/research-contribution.tsx",
+        "app/routes/dashboard/support.queue.tsx",
+        "config/architecture.json",
+        "tests/api.caregiver.queue.stream.test.ts",
+        "tests/error-reporting.server.test.ts",
+        "tests/root-error-fallback.test.tsx"
+      ]
+    },
+    {
+      "a": "PL-04A",
+      "b": "PL-04C",
+      "paths": [
+        "config/architecture.json",
+        "tests/worker-context-security.test.ts",
+        "tests/worker-logger.redaction.test.ts",
+        "workers/cleanup/index.ts"
+      ]
+    },
+    {
+      "a": "PL-04A",
+      "b": "PL-05",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-04A",
+      "b": "PL-06",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-04A",
+      "b": "PL-09",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-04A",
+      "b": "SEC-01",
+      "paths": [
+        "app/lib/auth/auth.server.ts"
+      ]
+    },
+    {
+      "a": "PL-04B",
+      "b": "PL-04C",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-04B",
+      "b": "PL-05",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-04B",
+      "b": "PL-06",
+      "paths": [
+        "app/lib/services/support-patient-access.server.ts",
+        "app/middlewares/auth-guard.ts",
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-04B",
+      "b": "PL-09",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-04B",
+      "b": "SEC-01",
+      "paths": [
+        "tests/auth-config.test.ts"
+      ]
+    },
+    {
+      "a": "PL-04C",
+      "b": "PL-05",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-04C",
+      "b": "PL-06",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-04C",
+      "b": "PL-09",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-04C",
+      "b": "SEC-01",
+      "paths": [
+        "tests/provider-diagnostics.test.ts"
+      ]
+    },
+    {
+      "a": "PL-05",
+      "b": "PL-06",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-05",
+      "b": "PL-08B",
+      "paths": [
+        "tests/schema-contract.test.ts"
+      ]
+    },
+    {
+      "a": "PL-05",
+      "b": "PL-09",
+      "paths": [
+        "config/architecture.json"
+      ]
+    },
+    {
+      "a": "PL-05",
+      "b": "PL-11",
+      "paths": [
+        "tests/drizzle-meta.test.ts",
+        "tests/schema-contract.test.ts"
+      ]
+    },
+    {
+      "a": "PL-06",
+      "b": "PL-09",
+      "paths": [
+        "config/architecture.json",
+        "scripts/quality/check-architecture.mjs",
+        "tests/architecture-guard.test.ts"
+      ]
+    },
+    {
+      "a": "PL-07",
+      "b": "PL-08A",
+      "paths": [
+        "docs/development/testing-and-quality.md",
+        "package.json"
+      ]
+    },
+    {
+      "a": "PL-07",
+      "b": "PL-08B",
+      "paths": [
+        "docs/development/testing-and-quality.md"
+      ]
+    },
+    {
+      "a": "PL-07",
+      "b": "PL-09",
+      "paths": [
+        "package.json"
+      ]
+    },
+    {
+      "a": "PL-07",
+      "b": "SEC-01",
+      "paths": [
+        "package.json"
+      ]
+    },
+    {
+      "a": "PL-08A",
+      "b": "PL-08B",
+      "paths": [
+        "config/test-projects.json",
+        "docs/development/testing-and-quality.md"
+      ]
+    },
+    {
+      "a": "PL-08A",
+      "b": "PL-09",
+      "paths": [
+        "package.json"
+      ]
+    },
+    {
+      "a": "PL-08A",
+      "b": "SEC-01",
+      "paths": [
+        "package.json"
+      ]
+    },
+    {
+      "a": "PL-08B",
+      "b": "PL-11",
+      "paths": [
+        "tests/migrations-runtime.test.ts",
+        "tests/schema-contract.test.ts",
+        "tests/utils/migration-runner.ts",
+        "tests/utils/test-env.ts"
+      ]
+    },
+    {
+      "a": "PL-08B",
+      "b": "SEC-01",
+      "paths": [
+        "tests/auth.integration.test.ts"
+      ]
+    },
+    {
+      "a": "PL-09",
+      "b": "SEC-01",
+      "paths": [
+        "package.json"
+      ]
+    }
+  ],
+  "write_read_review": [
+    {
+      "a": "FE-01A",
+      "b": "FE-01B",
+      "paths": [
+        "app/lib/hooks/use-targeted-polling.ts",
+        "tests/use-targeted-polling.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-01A",
+      "b": "FE-03",
+      "paths": [
+        "app/lib/hooks/use-foreground-task.ts"
+      ]
+    },
+    {
+      "a": "FE-01A",
+      "b": "FE-04A",
+      "paths": [
+        "app/routes/dashboard/deep-search.tsx",
+        "app/routes/dashboard/documents.$documentId.tsx",
+        "app/routes/dashboard/explore.tsx",
+        "app/routes/dashboard/guidelines.tsx",
+        "app/routes/dashboard/second-opinion.tsx",
+        "app/routes/dashboard/trials.tsx"
+      ]
+    },
+    {
+      "a": "FE-01A",
+      "b": "FE-05",
+      "paths": [
+        "app/components/guideline/CaregiverGuidelinesContent.tsx"
+      ]
+    },
+    {
+      "a": "FE-01A",
+      "b": "FE-07",
+      "paths": [
+        "app/routes/dashboard/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-01A",
+      "b": "WF-02",
+      "paths": [
+        "app/routes/api/patient-actions.ts"
+      ]
+    },
+    {
+      "a": "FE-01A",
+      "b": "WF-05-GA",
+      "paths": [
+        "app/components/guideline/CaregiverGuidelinesContent.tsx"
+      ]
+    },
+    {
+      "a": "FE-01A",
+      "b": "PL-04B",
+      "paths": [
+        "app/routes/api/patient-actions.ts",
+        "app/routes/dashboard/deep-search.tsx",
+        "app/routes/dashboard/documents.$documentId.tsx",
+        "app/routes/dashboard/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "FE-01C",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+        "app/routes/dashboard/support.patients.$patientId/summary.tsx",
+        "tests/clinical-summary-request.test.ts"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "FE-01D",
+      "paths": [
+        "app/lib/services/clinical-summary-request.server.ts",
+        "tests/clinical-summary-request.test.ts"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "FE-03",
+      "paths": [
+        "app/components/documents/documents-client.tsx",
+        "app/lib/hooks/use-foreground-task.ts",
+        "tests/documents-status-revalidation.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "FE-04A",
+      "paths": [
+        "app/routes/dashboard/trials.tsx"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "FE-07",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "WF-06",
+      "paths": [
+        "app/lib/services/molecular-tumor-board.server.ts"
+      ]
+    },
+    {
+      "a": "FE-01B",
+      "b": "WF-10-MODEL",
+      "paths": [
+        "app/lib/services/molecular-tumor-board.server.ts"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "FE-01D",
+      "paths": [
+        "app/lib/services/clinical-summary-request.server.ts",
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+        "app/routes/dashboard/support.patients.$patientId/summary.tsx",
+        "tests/workers/ai/sweeper.test.ts",
+        "workers/ai/index.ts",
+        "workers/ai/sweeper.ts",
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/sweeper.ts"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "FE-05",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "WF-05-GA",
+      "paths": [
+        "app/lib/services/llm-jobs.server.ts"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "WF-05-SO",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+        "app/routes/dashboard/support.patients.$patientId/summary.tsx"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "WF-06",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "WF-08-AI",
+      "paths": [
+        "workers/ai/index.ts",
+        "workers/ai/sweeper.ts"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "WF-08-TR",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "PL-04A",
+      "paths": [
+        "workers/ai/index.ts"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "PL-04B",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "PL-04C",
+      "paths": [
+        "workers/ai/sweeper.ts",
+        "workers/shared/llm-jobs/sweeper.ts"
+      ]
+    },
+    {
+      "a": "FE-01C",
+      "b": "PL-06",
+      "paths": [
+        "tests/support-patient-access.server.test.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "FE-06",
+      "paths": [
+        "app/routes.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "FE-07",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-01-A",
+      "paths": [
+        "app/lib/services/clinical-summary-request.server.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-01-B",
+      "paths": [
+        "app/lib/services/clinical-summary-request.server.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-07",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/sweeper.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-08-AI",
+      "paths": [
+        "tests/workers/ai/sweeper.test.ts",
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/sweeper.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-08-DS",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/sweeper.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-08-GA",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/sweeper.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-08-MTB",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/sweeper.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "WF-08-TR",
+      "paths": [
+        "workers/shared/llm-jobs/sweeper.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "PL-04C",
+      "paths": [
+        "tests/workers/ai/sweeper.test.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "PL-06",
+      "paths": [
+        "app/lib/services/patient-workspace-access-request.server.ts",
+        "tests/support-patient-access.server.test.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "PL-08A",
+      "paths": [
+        "app/routes.ts"
+      ]
+    },
+    {
+      "a": "FE-01D",
+      "b": "PL-09",
+      "paths": [
+        "app/routes.ts"
+      ]
+    },
+    {
+      "a": "FE-02",
+      "b": "WF-02",
+      "paths": [
+        "app/lib/services/support-queue.server.ts"
+      ]
+    },
+    {
+      "a": "FE-02",
+      "b": "PL-04A",
+      "paths": [
+        "app/routes/api.caregiver.queue.stream.ts",
+        "tests/api.caregiver.queue.stream.test.ts"
+      ]
+    },
+    {
+      "a": "FE-02",
+      "b": "PL-04B",
+      "paths": [
+        "tests/api.caregiver.queue.stream.test.ts"
+      ]
+    },
+    {
+      "a": "FE-03",
+      "b": "FE-04A",
+      "paths": [
+        "app/routes/dashboard/documents/index.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/documents.tsx"
+      ]
+    },
+    {
+      "a": "FE-03",
+      "b": "FE-08",
+      "paths": [
+        "app/components/documents/documents-client.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "FE-04B",
+      "paths": [
+        "app/routes/dashboard/assistant.tsx",
+        "app/routes/dashboard/biomarkers.tsx",
+        "app/routes/dashboard/caregivers.tsx",
+        "app/routes/dashboard/documents/index.tsx",
+        "app/routes/dashboard/explore.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/biomarkers.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/documents.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/guidelines.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/self-reports.tsx",
+        "app/routes/dashboard/research-contribution.tsx",
+        "app/routes/dashboard/self-reports.tsx",
+        "app/routes/dashboard/support.patients.tsx",
+        "app/routes/dashboard/timeline.tsx",
+        "app/routes/dashboard/trials.$nctId.tsx",
+        "app/routes/dashboard/trials.tsx",
+        "tests/error-boundary.test.tsx",
+        "tests/root-error-fallback.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "FE-05",
+      "paths": [
+        "app/routes/dashboard/guidelines.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "FE-06",
+      "paths": [
+        "app/routes/dashboard/assistant.tsx",
+        "app/routes/dashboard/support.patients.$patientId/_layout.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "FE-08",
+      "paths": [
+        "app/routes/upload.managed-patient.$token.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "FE-11A",
+      "paths": [
+        "app/root.tsx",
+        "app/routes/admin/dashboard.tsx",
+        "app/routes/dashboard/assistant.tsx",
+        "app/routes/dashboard/index.tsx",
+        "app/routes/dashboard/reports.tsx",
+        "app/routes/dashboard/support.tsx",
+        "app/routes/index.tsx",
+        "tests/root-error-fallback.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "PL-04A",
+      "paths": [
+        "app/root.tsx"
+      ]
+    },
+    {
+      "a": "FE-04A",
+      "b": "PL-08A",
+      "paths": [
+        "tests/i18n-meta.test.ts"
+      ]
+    },
+    {
+      "a": "FE-04B",
+      "b": "FE-07",
+      "paths": [
+        "app/routes/dashboard/managed-patients.$proxyPatientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-04B",
+      "b": "FE-10",
+      "paths": [
+        "app/routes/dashboard/research-contribution.tsx"
+      ]
+    },
+    {
+      "a": "FE-04B",
+      "b": "FE-11A",
+      "paths": [
+        "app/root.tsx"
+      ]
+    },
+    {
+      "a": "FE-04B",
+      "b": "FE-11B",
+      "paths": [
+        "app/routes/dashboard/research-contribution.tsx"
+      ]
+    },
+    {
+      "a": "FE-04B",
+      "b": "PL-04A",
+      "paths": [
+        "app/root.tsx",
+        "app/routes/dashboard/research-contribution.tsx",
+        "tests/root-error-fallback.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-04B",
+      "b": "PL-04B",
+      "paths": [
+        "app/routes/dashboard/biomarkers.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/biomarkers.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/deep-search.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/documents.$documentId.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/explore.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/guidelines.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/second-opinion.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/self-reports.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/trials.$nctId.tsx",
+        "app/routes/dashboard/managed-patients.$proxyPatientId/trials.tsx",
+        "app/routes/dashboard/research-contribution.tsx",
+        "app/routes/dashboard/self-reports.tsx",
+        "app/routes/dashboard/trials.$nctId.tsx",
+        "tests/root-error-fallback.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-05",
+      "b": "FE-07",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+        "tests/second-opinion-workspace-layout.render.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-06",
+      "b": "WF-02",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/_layout.tsx"
+      ]
+    },
+    {
+      "a": "FE-06",
+      "b": "PL-06",
+      "paths": [
+        "app/lib/services/patient-workspace-access-request.server.ts",
+        "app/lib/services/patient-workspace-access.server.ts"
+      ]
+    },
+    {
+      "a": "FE-07",
+      "b": "WF-05-SO",
+      "paths": [
+        "app/lib/queries/second-opinion.server.ts",
+        "app/lib/second-opinion/report.ts",
+        "app/lib/services/second-opinion-worker.server.ts",
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+        "tests/second-opinion.fail-closed.test.ts",
+        "tests/second-opinion.not-assessed-ui.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-07",
+      "b": "WF-13-B",
+      "paths": [
+        "app/lib/services/second-opinion-worker.server.ts"
+      ]
+    },
+    {
+      "a": "FE-07",
+      "b": "PL-04B",
+      "paths": [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx"
+      ]
+    },
+    {
+      "a": "FE-07",
+      "b": "PL-06",
+      "paths": [
+        "app/lib/services/patient-workspace-access-request.server.ts"
+      ]
+    },
+    {
+      "a": "FE-08",
+      "b": "PL-08A",
+      "paths": [
+        "tests/document-upload-panel.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-09",
+      "b": "FE-11B",
+      "paths": [
+        "tests/i18n-trial-results-locales.test.ts"
+      ]
+    },
+    {
+      "a": "FE-11A",
+      "b": "PL-04A",
+      "paths": [
+        "app/routes/dashboard/support.tsx",
+        "tests/root-error-fallback.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-11A",
+      "b": "PL-04B",
+      "paths": [
+        "tests/root-error-fallback.test.tsx"
+      ]
+    },
+    {
+      "a": "FE-11A",
+      "b": "PL-07",
+      "paths": [
+        "scripts/perf/check-route-budgets.mjs"
+      ]
+    },
+    {
+      "a": "WF-01-A",
+      "b": "WF-01-B",
+      "paths": [
+        "app/lib/services/patient-snapshot-storage.server.ts",
+        "workers/shared/patient-snapshot.ts"
+      ]
+    },
+    {
+      "a": "WF-01-A",
+      "b": "WF-12-FINALIZE",
+      "paths": [
+        "workers/shared/patient-snapshot.ts"
+      ]
+    },
+    {
+      "a": "WF-01-A",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/case-refresh-document-change.test.ts",
+        "tests/patient-context-trust.test.ts"
+      ]
+    },
+    {
+      "a": "WF-01-A",
+      "b": "PL-05",
+      "paths": [
+        "app/lib/database/snapshot-head-schema.ts"
+      ]
+    },
+    {
+      "a": "WF-01-B",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/case-refresh-document-change.test.ts",
+        "tests/patient-context-trust.test.ts"
+      ]
+    },
+    {
+      "a": "WF-02",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/case-refresh-retry.test.ts",
+        "tests/clinical-pipeline/planning-recovery.test.ts"
+      ]
+    },
+    {
+      "a": "WF-02",
+      "b": "PL-06",
+      "paths": [
+        "app/lib/services/patient-workspace-access.server.ts"
+      ]
+    },
+    {
+      "a": "WF-03",
+      "b": "WF-04-ASSESS",
+      "paths": [
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/assessment-phase.ts",
+        "workers/trial-matcher/index.ts",
+        "workers/trial-matcher/ranking-publication.ts"
+      ]
+    },
+    {
+      "a": "WF-03",
+      "b": "WF-04-DISC",
+      "paths": [
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/assessment-batching.ts",
+        "workers/trial-matcher/assessment-phase.ts",
+        "workers/trial-matcher/index.ts",
+        "workers/trial-matcher/ranking-publication.ts"
+      ]
+    },
+    {
+      "a": "WF-03",
+      "b": "WF-04-PUB",
+      "paths": [
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-03",
+      "b": "WF-08-TR",
+      "paths": [
+        "tests/trial-matcher.parallel.test.ts",
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-03",
+      "b": "WF-11",
+      "paths": [
+        "tests/trial-match-phase-modules.test.ts",
+        "tests/trial-matcher.engine.test.ts"
+      ]
+    },
+    {
+      "a": "WF-03",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-03",
+      "b": "PL-04A",
+      "paths": [
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "workers/trial-matcher/index.ts"
+      ]
+    },
+    {
+      "a": "WF-04-ASSESS",
+      "b": "WF-04-DISC",
+      "paths": [
+        "workers/trial-matcher/assessment-batching.ts",
+        "workers/trial-matcher/checkpoint.ts"
+      ]
+    },
+    {
+      "a": "WF-04-ASSESS",
+      "b": "WF-04-PUB",
+      "paths": [
+        "workers/trial-matcher/ranking-publication.ts"
+      ]
+    },
+    {
+      "a": "WF-04-ASSESS",
+      "b": "WF-08-TR",
+      "paths": [
+        "tests/trial-matcher.parallel.test.ts"
+      ]
+    },
+    {
+      "a": "WF-04-ASSESS",
+      "b": "WF-10-SO",
+      "paths": [
+        "tests/gemini-decoder-boundaries.test.ts",
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "workers/trial-matcher/model-request.ts"
+      ]
+    },
+    {
+      "a": "WF-04-ASSESS",
+      "b": "WF-11",
+      "paths": [
+        "tests/trial-match-phase-modules.test.ts",
+        "tests/trial-matcher.engine.test.ts",
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/types.ts"
+      ]
+    },
+    {
+      "a": "WF-04-ASSESS",
+      "b": "PL-04A",
+      "paths": [
+        "workers/trial-matcher/checkpoint.ts",
+        "workers/trial-matcher/model-request.ts"
+      ]
+    },
+    {
+      "a": "WF-04-DISC",
+      "b": "WF-04-PUB",
+      "paths": [
+        "workers/trial-matcher/checkpoint.ts",
+        "workers/trial-matcher/ranking-publication.ts"
+      ]
+    },
+    {
+      "a": "WF-04-DISC",
+      "b": "WF-08-TR",
+      "paths": [
+        "tests/trial-matcher.parallel.test.ts"
+      ]
+    },
+    {
+      "a": "WF-04-DISC",
+      "b": "WF-09",
+      "paths": [
+        "workers/trial-matcher/checkpoint.ts"
+      ]
+    },
+    {
+      "a": "WF-04-DISC",
+      "b": "WF-10-SO",
+      "paths": [
+        "tests/trial-matcher.timeout-recovery.test.ts"
+      ]
+    },
+    {
+      "a": "WF-04-DISC",
+      "b": "WF-11",
+      "paths": [
+        "tests/trial-match-phase-modules.test.ts",
+        "tests/trial-matcher.engine.test.ts",
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/registry-cache.ts",
+        "workers/trial-matcher/search-discovery.ts",
+        "workers/trial-matcher/types.ts"
+      ]
+    },
+    {
+      "a": "WF-04-PUB",
+      "b": "WF-11",
+      "paths": [
+        "tests/trial-match-phase-modules.test.ts",
+        "tests/trial-matcher.engine.test.ts",
+        "tests/trial-matcher.worker.test.ts",
+        "workers/trial-matcher/types.ts"
+      ]
+    },
+    {
+      "a": "WF-04-PUB",
+      "b": "PL-04A",
+      "paths": [
+        "workers/trial-matcher/checkpoint.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-08-AI",
+      "paths": [
+        "app/lib/services/llm-jobs.server.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-08-DS",
+      "paths": [
+        "app/lib/services/llm-jobs.server.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-08-GA",
+      "paths": [
+        "app/lib/services/llm-jobs.server.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-08-MTB",
+      "paths": [
+        "app/lib/services/llm-jobs.server.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-08-TR",
+      "paths": [
+        "app/lib/services/llm-jobs.server.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-10-GA",
+      "paths": [
+        "tests/guideline-report-source-boundary.test.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-10-MODEL",
+      "paths": [
+        "workers/guideline/prompts.ts",
+        "workers/guideline/shared.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-10-TRANSLATE",
+      "paths": [
+        "app/routes/api/support.translate-ai-report.ts",
+        "tests/guideline-report.test.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "WF-14",
+      "paths": [
+        "tests/pdf.guideline-markdown.test.ts"
+      ]
+    },
+    {
+      "a": "WF-05-GA",
+      "b": "PL-10",
+      "paths": [
+        "tests/guideline-report.test.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "WF-09",
+      "paths": [
+        "workers/second-opinion/index.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "WF-10-MODEL",
+      "paths": [
+        "workers/second-opinion/shared.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "WF-10-SO",
+      "paths": [
+        "tests/second-opinion.fail-closed.test.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "WF-10-TRANSLATE",
+      "paths": [
+        "app/routes/api/support.translate-ai-report.ts",
+        "tests/second-opinion-report.test.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "WF-14",
+      "paths": [
+        "tests/pdf.second-opinion-markdown.test.ts"
+      ]
+    },
+    {
+      "a": "WF-05-SO",
+      "b": "PL-10",
+      "paths": [
+        "tests/second-opinion-report.test.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-07",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/queues.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-08-AI",
+      "paths": [
+        "app/lib/llm-jobs/definitions.ts",
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/queues.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-08-DS",
+      "paths": [
+        "app/lib/llm-jobs/definitions.ts",
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/queues.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-08-GA",
+      "paths": [
+        "app/lib/llm-jobs/definitions.ts",
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/queues.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-08-MTB",
+      "paths": [
+        "app/lib/llm-jobs/definitions.ts",
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/queues.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-08-TR",
+      "paths": [
+        "app/lib/llm-jobs/definitions.ts",
+        "tests/workers/llm-jobs.runtime.test.ts",
+        "workers/shared/queues.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-09",
+      "paths": [
+        "app/lib/llm-jobs/definitions.ts",
+        "app/lib/services/molecular-tumor-board.server.ts",
+        "docs/architecture/compatibility-register.md",
+        "scripts/quality/compatibility-inventory.mjs",
+        "workers/shared/queues.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-10-DS",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-10-GA",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-10-MODEL",
+      "paths": [
+        "app/lib/case-refresh/workloads.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-10-MTB",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-06",
+      "b": "WF-10-SO",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-08-AI",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-08-DS",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-08-GA",
+      "paths": [
+        "workers/shared/llm-jobs/owner-terminalizers.ts",
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-08-MTB",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-08-TR",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-09",
+      "paths": [
+        "workers/second-opinion/index.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-10-DS",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-10-GA",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-10-MTB",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-10-SO",
+      "paths": [
+        "tests/second-opinion-retry-plan.test.ts",
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/case-refresh-second-opinion.test.ts"
+      ]
+    },
+    {
+      "a": "WF-07",
+      "b": "PL-04C",
+      "paths": [
+        "tests/workers/llm-jobs.sweeper.test.ts",
+        "workers/shared/llm-jobs/sweeper.ts"
+      ]
+    },
+    {
+      "a": "WF-08-AI",
+      "b": "WF-08-GA",
+      "paths": [
+        "workers/shared/llm-jobs/owner-terminalizers.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-AI",
+      "b": "WF-08-TR",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-08-AI",
+      "b": "WF-13-B",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-08-AI",
+      "b": "PL-04C",
+      "paths": [
+        "workers/shared/llm-jobs/sweeper.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-DS",
+      "b": "WF-08-GA",
+      "paths": [
+        "workers/shared/llm-jobs/owner-terminalizers.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-DS",
+      "b": "WF-08-TR",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-08-DS",
+      "b": "WF-10-DS",
+      "paths": [
+        "tests/deep-search-terminal-repair.test.ts",
+        "tests/deep-search.worker.runtime.test.ts"
+      ]
+    },
+    {
+      "a": "WF-08-DS",
+      "b": "WF-13-B",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-08-DS",
+      "b": "PL-04C",
+      "paths": [
+        "workers/shared/llm-jobs/sweeper.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "WF-08-MTB",
+      "paths": [
+        "workers/shared/llm-jobs/owner-terminalizers.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "WF-08-TR",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/owner-terminalizers.ts",
+        "workers/shared/llm-jobs/runtime.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "WF-09",
+      "paths": [
+        "workers/guideline/index.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "WF-10-DS",
+      "paths": [
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "WF-10-GA",
+      "paths": [
+        "tests/guideline-not-applicable-payment.test.ts",
+        "tests/guideline-retry-plan.test.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "WF-10-MTB",
+      "paths": [
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "WF-10-SO",
+      "paths": [
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/case-refresh-guideline-selection.test.ts",
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-08-GA",
+      "b": "PL-04C",
+      "paths": [
+        "workers/shared/llm-jobs/sweeper.ts"
+      ]
+    },
+    {
+      "a": "WF-08-MTB",
+      "b": "WF-08-TR",
+      "paths": [
+        "workers/shared/llm-jobs/dispatch.ts",
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-08-MTB",
+      "b": "WF-10-MODEL",
+      "paths": [
+        "tests/molecular-tumor-board.worker.test.ts"
+      ]
+    },
+    {
+      "a": "WF-08-MTB",
+      "b": "WF-10-MTB",
+      "paths": [
+        "tests/workers/molecular-tumor-board/sweeper.test.ts"
+      ]
+    },
+    {
+      "a": "WF-08-MTB",
+      "b": "WF-13-B",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-08-MTB",
+      "b": "PL-04C",
+      "paths": [
+        "workers/shared/llm-jobs/sweeper.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-08-TR",
+      "b": "WF-10-DS",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-08-TR",
+      "b": "WF-10-GA",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-08-TR",
+      "b": "WF-10-MTB",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-08-TR",
+      "b": "WF-10-SO",
+      "paths": [
+        "tests/trial-matcher.timeout-recovery.test.ts",
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-08-TR",
+      "b": "WF-11",
+      "paths": [
+        "tests/trial-matcher.worker.test.ts"
+      ]
+    },
+    {
+      "a": "WF-08-TR",
+      "b": "PL-04C",
+      "paths": [
+        "workers/shared/llm-jobs/sweeper.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-09",
+      "b": "WF-10-GA",
+      "paths": [
+        "workers/guideline/index.ts"
+      ]
+    },
+    {
+      "a": "WF-09",
+      "b": "WF-10-MODEL",
+      "paths": [
+        "app/lib/services/molecular-tumor-board.server.ts"
+      ]
+    },
+    {
+      "a": "WF-09",
+      "b": "WF-10-SO",
+      "paths": [
+        "workers/second-opinion/index.ts"
+      ]
+    },
+    {
+      "a": "WF-09",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/case-refresh.server.test.ts"
+      ]
+    },
+    {
+      "a": "WF-09",
+      "b": "PL-02B",
+      "paths": [
+        "tests/run-all-orchestrator.server.test.ts"
+      ]
+    },
+    {
+      "a": "WF-09",
+      "b": "PL-04A",
+      "paths": [
+        "workers/trial-matcher/checkpoint.ts"
+      ]
+    },
+    {
+      "a": "WF-09",
+      "b": "PL-04B",
+      "paths": [
+        "app/lib/services/run-all-orchestrator.server.ts"
+      ]
+    },
+    {
+      "a": "WF-10-DS",
+      "b": "WF-10-SO",
+      "paths": [
+        "workers/shared/gemini-request.ts"
+      ]
+    },
+    {
+      "a": "WF-10-DS",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/deep-search.worker.runtime.test.ts",
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-10-DS",
+      "b": "PL-04C",
+      "paths": [
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-10-GA",
+      "b": "WF-10-MODEL",
+      "paths": [
+        "workers/guideline/prompts.ts",
+        "workers/guideline/shared.ts"
+      ]
+    },
+    {
+      "a": "WF-10-GA",
+      "b": "WF-10-SO",
+      "paths": [
+        "workers/shared/gemini-request.ts"
+      ]
+    },
+    {
+      "a": "WF-10-GA",
+      "b": "WF-13-B",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-10-GA",
+      "b": "PL-04C",
+      "paths": [
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-10-MODEL",
+      "b": "WF-10-MTB",
+      "paths": [
+        "tests/molecular-tumor-board.worker.test.ts"
+      ]
+    },
+    {
+      "a": "WF-10-MODEL",
+      "b": "WF-10-SO",
+      "paths": [
+        "workers/second-opinion/shared.ts"
+      ]
+    },
+    {
+      "a": "WF-10-MODEL",
+      "b": "WF-13-B",
+      "paths": [
+        "app/lib/case-refresh/workloads.ts",
+        "workers/guideline/shared.ts",
+        "workers/second-opinion/shared.ts"
+      ]
+    },
+    {
+      "a": "WF-10-MTB",
+      "b": "WF-10-SO",
+      "paths": [
+        "workers/shared/gemini-request.ts"
+      ]
+    },
+    {
+      "a": "WF-10-MTB",
+      "b": "WF-13-B",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-10-MTB",
+      "b": "PL-04C",
+      "paths": [
+        "tests/workers/molecular-tumor-board/sweeper.test.ts",
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-10-SO",
+      "b": "WF-10-TRANSLATE",
+      "paths": [
+        "workers/shared/gemini-request.ts"
+      ]
+    },
+    {
+      "a": "WF-10-SO",
+      "b": "WF-13-B",
+      "paths": [
+        "workers/shared/llm-jobs/runtime.ts"
+      ]
+    },
+    {
+      "a": "WF-10-SO",
+      "b": "PL-04A",
+      "paths": [
+        "tests/trial-matcher.timeout-recovery.test.ts"
+      ]
+    },
+    {
+      "a": "WF-10-SO",
+      "b": "PL-04C",
+      "paths": [
+        "workers/shared/llm-jobs/terminalizer.ts"
+      ]
+    },
+    {
+      "a": "WF-10-TRANSLATE",
+      "b": "PL-04C",
+      "paths": [
+        "tests/second-opinion-report.test.ts"
+      ]
+    },
+    {
+      "a": "WF-10-TRANSLATE",
+      "b": "PL-10",
+      "paths": [
+        "app/routes/api/support.translate-ai-report.ts"
+      ]
+    },
+    {
+      "a": "WF-11",
+      "b": "WF-13-B",
+      "paths": [
+        "tests/trial-matcher.worker.test.ts"
+      ]
+    },
+    {
+      "a": "WF-11",
+      "b": "PL-04A",
+      "paths": [
+        "tests/trial-matcher.engine.test.ts"
+      ]
+    },
+    {
+      "a": "WF-12-FINALIZE",
+      "b": "PL-02B",
+      "paths": [
+        "tests/document-upload-atomicity.server.test.ts"
+      ]
+    },
+    {
+      "a": "WF-14",
+      "b": "PL-08B",
+      "paths": [
+        "pnpm-lock.yaml"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "PL-02A",
+      "paths": [
+        "app/lib/env.server.ts"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "PL-02B",
+      "paths": [
+        "config/env.manifest.json"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "PL-03",
+      "paths": [
+        "tests/worker-context-security.test.ts"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "PL-04A",
+      "paths": [
+        "tests/worker-context-security.test.ts",
+        "workers/shared/bindings.ts"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "PL-04B",
+      "paths": [
+        "tests/auth-config.test.ts"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "PL-04C",
+      "paths": [
+        "tests/worker-context-security.test.ts"
+      ]
+    },
+    {
+      "a": "PL-01",
+      "b": "SEC-01",
+      "paths": [
+        "tests/auth-config.test.ts"
+      ]
+    },
+    {
+      "a": "PL-02A",
+      "b": "PL-02B",
+      "paths": [
+        "app/lib/env.server.ts",
+        "app/lib/services/stripe.server.ts",
+        "tests/run-all-payments.server.test.ts",
+        "tests/stripe.server.test.ts"
+      ]
+    },
+    {
+      "a": "PL-02A",
+      "b": "PL-04B",
+      "paths": [
+        "app/lib/env.server.ts"
+      ]
+    },
+    {
+      "a": "PL-03",
+      "b": "PL-04A",
+      "paths": [
+        "workers/shared/context.ts",
+        "workers/shared/metrics.ts"
+      ]
+    },
+    {
+      "a": "PL-03",
+      "b": "PL-04B",
+      "paths": [
+        "app/lib/observability/redaction.ts"
+      ]
+    },
+    {
+      "a": "PL-03",
+      "b": "PL-04C",
+      "paths": [
+        "app/lib/observability/redaction.ts"
+      ]
+    },
+    {
+      "a": "PL-03",
+      "b": "PL-08A",
+      "paths": [
+        "tests/worker-context-security.test.ts"
+      ]
+    },
+    {
+      "a": "PL-04A",
+      "b": "PL-04B",
+      "paths": [
+        "app/lib/observability/logger.ts",
+        "app/lib/observability/redaction.ts"
+      ]
+    },
+    {
+      "a": "PL-04A",
+      "b": "PL-04C",
+      "paths": [
+        "app/lib/observability/logger.ts",
+        "app/lib/observability/redaction.ts"
+      ]
+    },
+    {
+      "a": "PL-04A",
+      "b": "PL-06",
+      "paths": [
+        "app/lib/auth/auth.server.ts"
+      ]
+    },
+    {
+      "a": "PL-04A",
+      "b": "PL-08A",
+      "paths": [
+        "tests/worker-context-security.test.ts"
+      ]
+    },
+    {
+      "a": "PL-04B",
+      "b": "PL-06",
+      "paths": [
+        "app/lib/services/patient-workspace-access.server.ts",
+        "tests/auth-config.test.ts"
+      ]
+    },
+    {
+      "a": "PL-04B",
+      "b": "PL-08A",
+      "paths": [
+        "tests/document-upload-panel.test.tsx"
+      ]
+    },
+    {
+      "a": "PL-04B",
+      "b": "SEC-01",
+      "paths": [
+        "app/middlewares/auth-guard.ts"
+      ]
+    },
+    {
+      "a": "PL-04C",
+      "b": "PL-08A",
+      "paths": [
+        "tests/worker-context-security.test.ts"
+      ]
+    },
+    {
+      "a": "PL-04C",
+      "b": "PL-10",
+      "paths": [
+        "tests/second-opinion-report.test.ts"
+      ]
+    },
+    {
+      "a": "PL-05",
+      "b": "PL-08B",
+      "paths": [
+        "tests/data.integration.test.ts"
+      ]
+    },
+    {
+      "a": "PL-05",
+      "b": "PL-11",
+      "paths": [
+        "app/lib/database/schema.ts",
+        "drizzle.config.ts"
+      ]
+    },
+    {
+      "a": "PL-06",
+      "b": "SEC-01",
+      "paths": [
+        "app/lib/auth/auth.server.ts",
+        "app/middlewares/auth-guard.ts",
+        "tests/auth-config.test.ts"
+      ]
+    },
+    {
+      "a": "PL-07",
+      "b": "SEC-01",
+      "paths": [
+        ".github/workflows/prepare-release.yml",
+        ".github/workflows/verify.yml"
+      ]
+    },
+    {
+      "a": "PL-08A",
+      "b": "PL-08B",
+      "paths": [
+        "tests/auth.integration.test.ts",
+        "tests/data.integration.test.ts",
+        "tests/utils/test-env.ts"
+      ]
+    },
+    {
+      "a": "PL-08A",
+      "b": "PL-09",
+      "paths": [
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "a": "PL-08A",
+      "b": "PL-11",
+      "paths": [
+        "tests/utils/test-env.ts"
+      ]
+    },
+    {
+      "a": "PL-08A",
+      "b": "SEC-01",
+      "paths": [
+        "tests/auth.integration.test.ts"
+      ]
+    },
+    {
+      "a": "PL-08B",
+      "b": "PL-11",
+      "paths": [
+        "tests/data.integration.test.ts"
+      ]
+    },
+    {
+      "a": "PL-08B",
+      "b": "SEC-01",
+      "paths": [
+        "pnpm-lock.yaml"
+      ]
+    }
+  ],
+  "note": "Exact declared path intersections only. Distinct files may still share a semantic contract. No automatic lock acquisition."
+}

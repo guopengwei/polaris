@@ -1,0 +1,65 @@
+{
+  "checked_fe_designs": [
+    "FE-01A",
+    "FE-01B",
+    "FE-01C",
+    "FE-01D",
+    "FE-02",
+    "FE-03",
+    "FE-04A",
+    "FE-04B",
+    "FE-05",
+    "FE-06",
+    "FE-07",
+    "FE-08",
+    "FE-09",
+    "FE-10",
+    "FE-11A",
+    "FE-11B"
+  ],
+  "alternatives_overridden": [
+    "FE-01B",
+    "FE-01C",
+    "FE-01D",
+    "FE-04A",
+    "FE-04B",
+    "FE-11B"
+  ],
+  "meta_caller_count": 67,
+  "all_new_tests_writable": true,
+  "summary_gate_retained": true,
+  "summary_new_endpoint_not_presupposed": true,
+  "initial_batch_intersections": [
+    {
+      "a": "SEC-01",
+      "b": "PL-03",
+      "write_write": [],
+      "write_read": []
+    },
+    {
+      "a": "SEC-01",
+      "b": "FE-04A",
+      "write_write": [],
+      "write_read": []
+    },
+    {
+      "a": "PL-03",
+      "b": "FE-04A",
+      "write_write": [],
+      "write_read": []
+    }
+  ],
+  "sha256": {
+    "tickets.json": "0e771098dd17f997b2028ee354936ad74a66b176b5bfbebcbc61d6a04ce658b7",
+    "tools/package.py": "95717ddd353f8e6c60a1b02173960fa661e35a5d64f0a434467988ae9ac55972",
+    "AGENT_RUNBOOK.md": "bd591309d98bd258c1a0c9608a2b5a41d96770a7c524ee580b8ae2d5f365a5a4",
+    "EXECUTION_PLAN.md": "6423b53cc9ff244f3c9dfa096e4f01202b6a1d2ba0ba5b0c93210d120a878417",
+    "execution-state.json": "f9f8c5417bfd06941b80061078692067c7e53b03f563de64588f2ed880b4599b",
+    "conflicts.json": "de094cc6739d634c35f9dc88a6b724fe2c23fe28d4997a437aa989c987d57fb4",
+    "TARGET_ARCHITECTURE.md": "5429ff3d78bfe56cdd9772b718e41a8bc07d9c23de8bfcd5a6a73843763babfc"
+  },
+  "editorial_followups_closed": {
+    "execution_plan": "65 dependencies; maximum depth 6",
+    "target_2_5": "shared lifecycle mechanism; preserve domain visibility/retry and Summary hidden cadence"
+  }
+}

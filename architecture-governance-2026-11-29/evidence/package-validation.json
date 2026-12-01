@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "ticket_count": 61,
+  "by_lane": {
+    "frontend": 16,
+    "workflow": 29,
+    "platform": 15,
+    "security": 1
+  },
+  "by_triage": {
+    "ready-for-agent": 58,
+    "needs-info": 3
+  },
+  "by_execution": {
+    "todo": 58,
+    "blocked-decision": 3
+  },
+  "dependency_edges": 65,
+  "write_conflict_pairs": 139,
+  "existing_test_references": 166,
+  "errors": [],
+  "warnings": []
+}

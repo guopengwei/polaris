@@ -1,0 +1,295 @@
+{
+  "dry_run": true,
+  "active": [],
+  "recommended": [
+    {
+      "id": "SEC-01",
+      "title": "逐项核验依赖公告可达性并完成最小兼容安全升级",
+      "spec": "issues/61-sec-01.md",
+      "write_paths": 10
+    },
+    {
+      "id": "PL-03",
+      "title": "迁移现有三个日志出口到唯一纯脱敏策略并删除副本",
+      "spec": "issues/49-pl-03.md",
+      "write_paths": 11
+    },
+    {
+      "id": "FE-04A",
+      "title": "修复 metadata 的虚假完整词典契约并迁移67个route caller",
+      "spec": "issues/07-fe-04a.md",
+      "write_paths": 72
+    }
+  ],
+  "blocked_candidates": [
+    {
+      "id": "PL-07",
+      "reasons": [
+        "write lock: package.json"
+      ]
+    },
+    {
+      "id": "PL-01",
+      "reasons": [
+        "write lock: package.json"
+      ]
+    },
+    {
+      "id": "FE-02",
+      "reasons": [
+        "write lock: app/routes/dashboard/support.queue.tsx"
+      ]
+    },
+    {
+      "id": "PL-09",
+      "reasons": [
+        "write lock: package.json"
+      ]
+    },
+    {
+      "id": "FE-04B",
+      "reasons": [
+        "write lock: app/lib/i18n/root-fallback-copy.ts"
+      ]
+    },
+    {
+      "id": "FE-01B",
+      "reasons": [
+        "dependencies: FE-01A",
+        "write lock: app/routes/dashboard/molecular-tumor-board.tsx"
+      ]
+    },
+    {
+      "id": "PL-04A",
+      "reasons": [
+        "dependencies: PL-03, PL-09",
+        "write lock: app/lib/auth/auth.server.ts, app/lib/observability/redaction.ts, app/lib/utils/error-reporting.server.ts, app/lib/utils/logger.server.ts, app/routes/dashboard/research-contribution.tsx, app/routes/dashboard/support.queue.tsx, app/routes/dashboard/support.tsx, tests/error-reporting.server.test.ts, tests/log-redaction.test.ts, tests/root-error-fallback.test.tsx, tests/worker-context-security.test.ts, tests/worker-logger.redaction.test.ts, workers/shared/logger.ts"
+      ]
+    },
+    {
+      "id": "PL-04B",
+      "reasons": [
+        "dependencies: PL-04A",
+        "write lock: app/lib/i18n/meta.ts, app/routes/admin/cache.tsx, app/routes/admin/caregivers.$caregiverId.tsx, app/routes/admin/caregivers.tsx, app/routes/admin/patients.$patientId.tsx, app/routes/admin/patients.tsx, app/routes/admin/users/index.tsx, app/routes/auth/complete-profile.tsx, app/routes/auth/forget-password.tsx, app/routes/auth/reset-password.tsx, app/routes/auth/sign-in.tsx, app/routes/dashboard/biomarkers.tsx, app/routes/dashboard/deep-search.tsx, app/routes/dashboard/documents.$documentId.tsx, app/routes/dashboard/managed-patients.$proxyPatientId/biomarkers.tsx, app/routes/dashboard/managed-patients.$proxyPatientId/guidelines.tsx, app/routes/dashboard/managed-patients.$proxyPatientId/self-reports.tsx, app/routes/dashboard/messages.tsx, app/routes/dashboard/molecular-tumor-board.tsx, app/routes/dashboard/research-contribution.tsx, app/routes/dashboard/second-opinion.tsx, app/routes/dashboard/self-reports.tsx, app/routes/dashboard/support.queue.tsx, app/routes/dashboard/trials.$nctId.tsx, app/routes/settings/account.tsx, app/routes/settings/password.tsx, tests/auth-config.test.ts, tests/error-reporting.server.test.ts, tests/root-error-fallback.test.tsx"
+      ]
+    },
+    {
+      "id": "PL-04C",
+      "reasons": [
+        "dependencies: PL-04A",
+        "write lock: tests/provider-diagnostics.test.ts, tests/worker-context-security.test.ts, tests/worker-logger.redaction.test.ts"
+      ]
+    },
+    {
+      "id": "WF-01-B",
+      "reasons": [
+        "dependencies: WF-01-A"
+      ]
+    },
+    {
+      "id": "WF-02",
+      "reasons": [
+        "dependencies: WF-01-A",
+        "write lock: app/routes/dashboard/support.patients.$patientId/_layout.tsx"
+      ]
+    },
+    {
+      "id": "WF-14",
+      "reasons": [
+        "write lock: package.json, pnpm-lock.yaml"
+      ]
+    },
+    {
+      "id": "FE-03",
+      "reasons": [
+        "dependencies: FE-01B"
+      ]
+    },
+    {
+      "id": "FE-10",
+      "reasons": [
+        "write lock: app/routes/dashboard/research-contribution.tsx"
+      ]
+    },
+    {
+      "id": "FE-11B",
+      "reasons": [
+        "write lock: app/routes/dashboard/research-contribution.tsx"
+      ]
+    },
+    {
+      "id": "PL-05",
+      "reasons": [
+        "dependencies: PL-11, PL-09"
+      ]
+    },
+    {
+      "id": "PL-08A",
+      "reasons": [
+        "write lock: package.json"
+      ]
+    },
+    {
+      "id": "PL-08B",
+      "reasons": [
+        "dependencies: PL-11, PL-08A",
+        "write lock: tests/auth.integration.test.ts"
+      ]
+    },
+    {
+      "id": "WF-05-GA",
+      "reasons": [
+        "dependencies: WF-05-SO"
+      ]
+    },
+    {
+      "id": "WF-06",
+      "reasons": [
+        "dependencies: WF-09"
+      ]
+    },
+    {
+      "id": "WF-07",
+      "reasons": [
+        "dependencies: WF-05-SO, WF-06"
+      ]
+    },
+    {
+      "id": "FE-07",
+      "reasons": [
+        "dependencies: FE-01B, FE-05, FE-06, WF-05-SO",
+        "write lock: app/routes/dashboard/second-opinion.tsx"
+      ]
+    },
+    {
+      "id": "FE-09",
+      "reasons": [
+        "dependencies: FE-11B"
+      ]
+    },
+    {
+      "id": "WF-04-ASSESS",
+      "reasons": [
+        "dependencies: WF-04-PUB"
+      ]
+    },
+    {
+      "id": "WF-04-DISC",
+      "reasons": [
+        "dependencies: WF-04-ASSESS"
+      ]
+    },
+    {
+      "id": "WF-04-PUB",
+      "reasons": [
+        "dependencies: WF-03, PL-04A"
+      ]
+    },
+    {
+      "id": "WF-11",
+      "reasons": [
+        "dependencies: WF-04-DISC"
+      ]
+    },
+    {
+      "id": "WF-12-FINALIZE",
+      "reasons": [
+        "dependencies: WF-12-CONCURRENCY, WF-01-B, WF-06"
+      ]
+    },
+    {
+      "id": "WF-10-DS",
+      "reasons": [
+        "dependencies: WF-10-SO, WF-08-DS"
+      ]
+    },
+    {
+      "id": "WF-10-GA",
+      "reasons": [
+        "dependencies: WF-10-SO, WF-08-GA"
+      ]
+    },
+    {
+      "id": "WF-10-MODEL",
+      "reasons": [
+        "dependencies: WF-06"
+      ]
+    },
+    {
+      "id": "WF-10-MTB",
+      "reasons": [
+        "dependencies: WF-10-SO, WF-08-MTB"
+      ]
+    },
+    {
+      "id": "WF-10-SO",
+      "reasons": [
+        "dependencies: WF-07, WF-04-DISC, WF-10-MODEL"
+      ]
+    },
+    {
+      "id": "WF-10-TRANSLATE",
+      "reasons": [
+        "dependencies: WF-10-SO, WF-05-GA, PL-10"
+      ]
+    },
+    {
+      "id": "WF-08-AI",
+      "reasons": [
+        "dependencies: WF-07, WF-09"
+      ]
+    },
+    {
+      "id": "WF-08-DS",
+      "reasons": [
+        "dependencies: WF-07, WF-09"
+      ]
+    },
+    {
+      "id": "WF-08-GA",
+      "reasons": [
+        "dependencies: WF-07, WF-09, WF-05-GA"
+      ]
+    },
+    {
+      "id": "WF-08-MTB",
+      "reasons": [
+        "dependencies: WF-07, WF-09"
+      ]
+    },
+    {
+      "id": "WF-08-TR",
+      "reasons": [
+        "dependencies: WF-07, WF-09, WF-04-DISC"
+      ]
+    },
+    {
+      "id": "FE-01D",
+      "reasons": [
+        "execution state: blocked-decision; owner/integrator must resume or explicitly release",
+        "triage needs-info; integrator must explicitly amend approved specification",
+        "decision evidence missing",
+        "dependencies: FE-01B, FE-01C"
+      ]
+    },
+    {
+      "id": "PL-02B",
+      "reasons": [
+        "execution state: blocked-decision; owner/integrator must resume or explicitly release",
+        "triage needs-info; integrator must explicitly amend approved specification",
+        "decision evidence missing",
+        "dependencies: PL-01, PL-02A"
+      ]
+    },
+    {
+      "id": "WF-13-B",
+      "reasons": [
+        "execution state: blocked-decision; owner/integrator must resume or explicitly release",
+        "triage needs-info; integrator must explicitly amend approved specification",
+        "decision evidence missing",
+        "dependencies: WF-13-A, WF-09, WF-01-A, WF-07, WF-08-GA, WF-08-DS, WF-08-TR"
+      ]
+    }
+  ],
+  "note": "--limit is the number of ADDITIONAL recommendations; integrator must respect the total agent/worktree budget. No worktree, source edit, lock claim or remote action was performed. Review semantic and read/write intersections before claiming."
+}

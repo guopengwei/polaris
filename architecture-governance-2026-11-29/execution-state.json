@@ -1,0 +1,1065 @@
+{
+  "schema_version": 1,
+  "integration_base": "baf04d6f074e5d20ca94ac34fa19d4a898dc9650",
+  "updated": "2026-11-30",
+  "policy": "Integrator is sole writer. locks_held survives rework/blocking until explicit release. done requires integrated SHA and independent evidence.",
+  "tickets": {
+    "FE-01A": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-fe01a",
+      "branch": "codex/fe-01a",
+      "commits": [
+        "78fee10a95fbcf04e67d44e6f5ea9a16a802f10c",
+        "0bd9873ae1f4d915cd759c8687c14c31737cb7f6"
+      ],
+      "integrated_sha": "2efb1ab6fb4ec29ac111e6089b385d99792806ad",
+      "result": "results/FE-01A.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "37 focused tests; lint/build passed. Integrated scheduler suites passed 12 tests."
+      ],
+      "decision_evidence": null
+    },
+    "FE-01B": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-fe01b",
+      "branch": "codex/fe-01b",
+      "commits": [
+        "b975b4912d068c5913cfca9c639aff2c6130b3fc"
+      ],
+      "integrated_sha": "baf04d6f074e5d20ca94ac34fa19d4a898dc9650",
+      "result": "results/FE-01B.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "71 focused tests, adapter suites repeated on integration."
+      ],
+      "decision_evidence": null
+    },
+    "FE-01C": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-fe01c",
+      "branch": "codex/fe-01c",
+      "commits": [
+        "9576cfe3e7a9a09f438a8d275c070a97e9257118"
+      ],
+      "integrated_sha": "8ba08586b345b477982e575d6129c766220e0ad8",
+      "result": "results/FE-01C.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "45 focused author tests and 12 integrated loader/scheduler cases"
+      ],
+      "decision_evidence": null
+    },
+    "FE-01D": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-fe01d",
+      "branch": "codex/fe-01d",
+      "commits": [
+        "878c61b55206947ef5332bc0c0c47867bdb7f47e"
+      ],
+      "integrated_sha": "c42ec2003351419f26a6da1726e1e97341ef52a7",
+      "result": "results/FE-01D.md",
+      "reviewer": "logging",
+      "acceptance_evidence": [
+        "Four flag combinations, authorization checks, real scheduled recovery, protected polling"
+      ],
+      "decision_evidence": "User approved local recovery and polling after FE-01C reproduced both gaps. Validate all supported modes and authorization before retiring the existing adapter."
+    },
+    "FE-02": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-fe02",
+      "branch": "codex/fe-02",
+      "commits": [
+        "2097a8382605d02a7473f6cbf8b04f2d84472d71"
+      ],
+      "integrated_sha": "e74126a73c9536547988ca9d655a56e8c6daeea5",
+      "result": "results/FE-02.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "12 tests passed on integration and independent review; lint passed."
+      ],
+      "decision_evidence": null
+    },
+    "FE-03": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-fe03",
+      "branch": "codex/fe-03",
+      "commits": [
+        "2677e148cd661d697ca0151b9bf60189ba20e383",
+        "d206f4b4b23cddf6ec62ecc71cf75556370cd340"
+      ],
+      "integrated_sha": "7535f32c9abb550aa6ce24c1ba57d305ad201809",
+      "result": "results/FE-03.md",
+      "reviewer": "deps",
+      "acceptance_evidence": [
+        "12 integrated checks for cache, delayed responses, retry, polling and router revalidation"
+      ],
+      "decision_evidence": null
+    },
+    "FE-04A": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-fe04a",
+      "branch": "codex/fe-04a",
+      "commits": [
+        "76cc89fc67ec018054c7d41219b1252d8c23ce1c"
+      ],
+      "integrated_sha": "f15569a4c6bd84ae27f592663d84ca5a9d49c3d9",
+      "result": "results/FE-04A.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "42 author tests plus integrated metadata suites; lint/build passed. See result for five baseline budget failures."
+      ],
+      "decision_evidence": null
+    },
+    "FE-04B": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-fe04b",
+      "branch": "codex/fe-04b",
+      "commits": [
+        "c1ce18a84aba0e721ea06eb1c36d6400db1de305"
+      ],
+      "integrated_sha": "f7f9970ba8f8b603f1be543900cbfca947667e86",
+      "result": "results/FE-04B.md",
+      "reviewer": "logging",
+      "acceptance_evidence": [
+        "10 integrated tests; review findings covered by regression tests"
+      ],
+      "decision_evidence": null
+    },
+    "FE-05": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": null,
+      "branch": null,
+      "commits": [
+        "40fa2ccfcc0a73b4fff9528064da6905771a982d"
+      ],
+      "integrated_sha": "a9889f9883f1ab65206e75c9af528f847c3de27b",
+      "result": "results/FE-05.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "Five cases passed, including retained responses on return navigation for both support report routes."
+      ],
+      "decision_evidence": null
+    },
+    "FE-06": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": null,
+      "branch": null,
+      "commits": [
+        "f0ee6b747cb305e7204ed8f726a42ed98e767ccc"
+      ],
+      "integrated_sha": "b59cbf07cc40eb9a6b7a96f68b45e3121b88ec56",
+      "result": "results/FE-06.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "16 focused checks and integrated navigation contracts"
+      ],
+      "decision_evidence": null
+    },
+    "FE-07": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-fe07",
+      "branch": "codex/fe-07",
+      "commits": [
+        "c91a51d261dbf9a76f9aa6a5d3c7954d576136f2",
+        "a9ef000f50af28f37fc4065c720dcef9e850f382"
+      ],
+      "integrated_sha": "da073fc6a489012e3dacf9eba651500c161dbb5f",
+      "result": "results/FE-07.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "36 tests across ten suites passed, including real persona rendering. Build and lint passed."
+      ],
+      "decision_evidence": null
+    },
+    "FE-08": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-fe08",
+      "branch": "codex/fe-08",
+      "commits": [
+        "859471be8bf451e7c927773b7ffdc8e13309aeb3",
+        "e4f91075af9b78a1092d99bb2e00a594e68793a7",
+        "6c5900fe60c925f55118f0a52a0459da758b2c48"
+      ],
+      "integrated_sha": "bd4d484b0ef9bba2dbf298b33821a999a397f0f6",
+      "result": "results/FE-08.md",
+      "reviewer": "logging",
+      "acceptance_evidence": [
+        "Six suites, 47 tests, lint, typecheck and build passed. Late token A receipt is isolated on transition to B.",
+        "Final 56 focused checks verify cross-patient toast suppression and HEIC preparation across selection events."
+      ],
+      "decision_evidence": null
+    },
+    "FE-09": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-fe09",
+      "branch": "codex/fe-09",
+      "commits": [
+        "ae345a60cdde7370aa2758a9b9ab5e46b2a93a72",
+        "372051b64dae6fae3be1ee46230d53116aa4ee13"
+      ],
+      "integrated_sha": "b7467b26286e63ff16e42dbce1519c3a877410c1",
+      "result": "results/FE-09.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "37 tests across six suites passed, including real D1 review lineage, stale scopes and end-of-list. Lint, production build and route budgets passed."
+      ],
+      "decision_evidence": null
+    },
+    "FE-10": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-fe10",
+      "branch": "codex/fe-10",
+      "commits": [
+        "5f142fea9b392f13ec765084ab1c7a1d502c5376"
+      ],
+      "integrated_sha": "8cf6fb512704e102c5b7b370603846fc106cc5e2",
+      "result": "results/FE-10.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "17 tests plus 16 width/direction/persona comparisons in Chromium before and after. Lint/typecheck and production build passed."
+      ],
+      "decision_evidence": null
+    },
+    "FE-11A": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-fe11a",
+      "branch": "codex/fe-11a",
+      "commits": [
+        "dfd44d1983ed1da8890946ca1baa678648b52cca"
+      ],
+      "integrated_sha": "ac42e60650d0852d155842e3ac229e819b345f29",
+      "result": "results/FE-11A.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "Latest guarded build passed all six original budgets, assistant 219.8 KiB"
+      ],
+      "decision_evidence": null
+    },
+    "FE-11B": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-fe11b",
+      "branch": "codex/fe-11b",
+      "commits": [
+        "dfd36d878d2b99891340d357e23d0567bd164f36"
+      ],
+      "integrated_sha": "e5cde816dc5a343f0b5477b4082374d77ae00ebf",
+      "result": "results/FE-11B.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "36 cases and all six routes passed with locale guard active"
+      ],
+      "decision_evidence": null
+    },
+    "WF-01-A": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": "../polaris-wf01a",
+      "branch": "codex/wf-01-a",
+      "commits": [
+        "9b2c2942b2b0ae09d4d1b49e4257d845b9d617ac"
+      ],
+      "integrated_sha": "adde03ad22faba31f97ea90f2dc22223adf486f9",
+      "result": "results/WF-01-A.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "19 focused tests, typecheck, dynamic-inclusive cycle scan and integrated snapshot suites passed."
+      ],
+      "decision_evidence": null
+    },
+    "WF-01-B": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-wf01b",
+      "branch": "codex/wf-01-b",
+      "commits": [
+        "cd4e78e25fcbe51cb759743c375dbd42523cd8b4"
+      ],
+      "integrated_sha": "027f9a77b8321eaa31f25dd62f85cfd6d0fc4463",
+      "result": "results/WF-01-B.md",
+      "reviewer": "logging",
+      "acceptance_evidence": [
+        "20 focused tests plus integrated publication suites; typecheck passed."
+      ],
+      "decision_evidence": null
+    },
+    "WF-02": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-wf02",
+      "branch": "codex/wf-02",
+      "commits": [
+        "58a6b109266fc2e41bc0f266c79380d622066cbb",
+        "66865b35529f3d83b2a9ffbd4a3f1e4eb97b166f"
+      ],
+      "integrated_sha": "ac42e60650d0852d155842e3ac229e819b345f29",
+      "result": "results/WF-02.md",
+      "reviewer": "logging",
+      "acceptance_evidence": [
+        "58 checks and 23 PDF checks; dynamic and static graphs clean"
+      ],
+      "decision_evidence": null
+    },
+    "WF-03": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": "../polaris-wf03",
+      "branch": "codex/wf-03",
+      "commits": [
+        "98eef1c70c43b66032aa4f8a370fd6e91f0a012e"
+      ],
+      "integrated_sha": "b6e19624aea36eba08f30f922205ff70610107f7",
+      "result": "results/WF-03.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "127 focused tests and 50 tests repeated after integration"
+      ],
+      "decision_evidence": null
+    },
+    "WF-04-ASSESS": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": null,
+      "branch": null,
+      "commits": [
+        "be748c3e40704e21aff9506825fe7a95df55425d"
+      ],
+      "integrated_sha": "ea72a155f184b9939f5d4b619abfdeb29f781a27",
+      "result": "results/WF-04-ASSESS.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "145 combined trial-matcher checks passed."
+      ],
+      "decision_evidence": null
+    },
+    "WF-04-DISC": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": null,
+      "branch": null,
+      "commits": [
+        "5d1c6193ec322ffe0925637abb52f1beb637ff77"
+      ],
+      "integrated_sha": "58a50b22f603a881ffb66a4ecef070d5ae65b4f1",
+      "result": "results/WF-04-DISC.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "142 checks across eight suites, typecheck, architecture and module-size gates passed."
+      ],
+      "decision_evidence": null
+    },
+    "WF-04-PUB": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-wf04pub",
+      "branch": "codex/wf-04-pub",
+      "commits": [
+        "57132ef5d8933886ede289dc5ac5758cd1b80e48"
+      ],
+      "integrated_sha": "75e357035af32f32405fdebffe4320c10131106b",
+      "result": "results/WF-04-PUB.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "80 phase cases and 30 integrated publication cases passed."
+      ],
+      "decision_evidence": null
+    },
+    "WF-05-GA": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-wf05ga",
+      "branch": "codex/wf-05-ga",
+      "commits": [
+        "5b882930b72c33bf66182d5215aeac0ad7d414fa"
+      ],
+      "integrated_sha": "6324c6b47dec819684911451061f70dc5d888921",
+      "result": "results/WF-05-GA.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "54 focused tests and integrated projection; both original provider schemas preserved"
+      ],
+      "decision_evidence": null
+    },
+    "WF-05-SO": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": "../polaris-wf05so",
+      "branch": "codex/wf-05-so",
+      "commits": [
+        "677f0eace278f8684e55e05fdbb22862f815c439"
+      ],
+      "integrated_sha": "8d813999868c3fe5a6e09d6a84e3db5e8655af23",
+      "result": "results/WF-05-SO.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "43 author checks, provider schema equality, 27 integrated tests"
+      ],
+      "decision_evidence": null
+    },
+    "WF-06": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-wf06",
+      "branch": "codex/wf-06",
+      "commits": [
+        "b7a1c18ce569eaad917cac605a67c531fc285855"
+      ],
+      "integrated_sha": "8c37740e4f20b47095a72619e8cce052a1cb227a",
+      "result": "results/WF-06.md",
+      "reviewer": "deps",
+      "acceptance_evidence": [
+        "38 focused and 22 document-path checks, six integrated checks"
+      ],
+      "decision_evidence": null
+    },
+    "WF-07": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": "../polaris-wf07",
+      "branch": "codex/wf-07",
+      "commits": [
+        "4fb6a1ea2abfbad5274bf8f92d0282eed802762c"
+      ],
+      "integrated_sha": "4087dbcbef97d71b055caa20349d1c66b2837b48",
+      "result": "results/WF-07.md",
+      "reviewer": "deps",
+      "acceptance_evidence": [
+        "50 focused tests and fault-injection lease and terminalization checks"
+      ],
+      "decision_evidence": null
+    },
+    "WF-08-AI": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-wf08ai",
+      "branch": "codex/wf-08-ai",
+      "commits": [
+        "c03d84b39800dc9e3e6fd83e995310915738589c"
+      ],
+      "integrated_sha": "e3ee172061fd1cf22b348c9641d19d7ad1469205",
+      "result": "results/WF-08-AI.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "55 author tests and integrated AI lifecycle"
+      ],
+      "decision_evidence": null
+    },
+    "WF-08-DS": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": "../polaris-wf08ds",
+      "branch": "codex/wf-08-ds",
+      "commits": [
+        "29846c865d8d88faa0eca2dc6c6169fc1fdf52b6"
+      ],
+      "integrated_sha": "9479a24d7b3d0682dac6da774ba8689ac1fd9cc2",
+      "result": "results/WF-08-DS.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "32 focused tests and integrated canonical recovery fixture"
+      ],
+      "decision_evidence": null
+    },
+    "WF-08-GA": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-wf08ga",
+      "branch": "codex/wf-08-ga",
+      "commits": [
+        "d333b6b566d194112ffee34c45948516b5ca2c3b"
+      ],
+      "integrated_sha": "2003c2482ab143382c6be54b47e30704cce645d5",
+      "result": "results/WF-08-GA.md",
+      "reviewer": "deps",
+      "acceptance_evidence": [
+        "60 targeted cases plus two integrated regressions passed."
+      ],
+      "decision_evidence": null
+    },
+    "WF-08-MTB": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": "../polaris-wf08mtb",
+      "branch": "codex/wf-08-mtb",
+      "commits": [
+        "04bad496e907041df6e277298577cdfe764e5ea2"
+      ],
+      "integrated_sha": "65578ef647f83921ad19c2bcc249f1002aae77de",
+      "result": "results/WF-08-MTB.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "59 focused tests and integrated durable intent and recovery fixture"
+      ],
+      "decision_evidence": null
+    },
+    "WF-08-TR": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": "../polaris-wf08tr",
+      "branch": "codex/wf-08-tr",
+      "commits": [
+        "462169afaaa5a337df090423b342e32976558c1c"
+      ],
+      "integrated_sha": "404fbbbefb98a32b750cd4a54948ed8d766d2cbd",
+      "result": "results/WF-08-TR.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "167 focused plus 19 dispatch/runtime checks. 50 integrated checks passed."
+      ],
+      "decision_evidence": null
+    },
+    "WF-09": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-wf09",
+      "branch": "codex/wf-09",
+      "commits": [
+        "d685f1c0984fd171d9fe46780ccba5d280d84451",
+        "bbf5c3504a3705bc15d12fe6d71b8c472a14ddfc"
+      ],
+      "integrated_sha": "8e48955b16a8b8182b4d327c868471f7856bdfe7",
+      "result": "results/WF-09.md",
+      "reviewer": "logging",
+      "acceptance_evidence": [
+        "41 baseline tests; deterministic synthetic inventory and all three SQL queries tested on migrated SQLite. Independent review approved."
+      ],
+      "decision_evidence": null
+    },
+    "WF-10-DS": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": null,
+      "branch": null,
+      "commits": [
+        "67a13a1f46250acf75f998c992fa2cc39899a80f",
+        "f19ad78fdfad14cb63781867e0197556df3ae250"
+      ],
+      "integrated_sha": "f19ad78fdfad14cb63781867e0197556df3ae250",
+      "result": "results/WF-10-DS.md",
+      "reviewer": "logging",
+      "acceptance_evidence": [
+        "31 cases in five suites. Direct round, final report and translation requests share the claimed lease deadline. Legacy attempts use the ten-minute active-run window. All three hanging SDK fixtures aborted and released their timers. Grounded Interactions V3 remains a distinct protocol."
+      ],
+      "decision_evidence": null
+    },
+    "WF-10-GA": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": "../polaris-wf10ga",
+      "branch": "codex/wf-10-ga",
+      "commits": [
+        "821d875807958eced588e15b2d689acd564a657a"
+      ],
+      "integrated_sha": "0bb1a4ed7d2e7efb57753d3cee1d83c8b0b293b9",
+      "result": "results/WF-10-GA.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "60 cases across seven suites including canonical ingress. Actual SDK abort at remaining job limit, no fabricated success or result."
+      ],
+      "decision_evidence": null
+    },
+    "WF-10-MODEL": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": null,
+      "branch": null,
+      "commits": [
+        "454e1bbd85ded00562e5861ff48c8c2e4ed9b741"
+      ],
+      "integrated_sha": "d20f4e59bad9b61a38f1e00f91f1a742cab5aefe",
+      "result": "results/WF-10-MODEL.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "49 focused checks and integrated model contract"
+      ],
+      "decision_evidence": null
+    },
+    "WF-10-MTB": {
+      "state": "done",
+      "owner": "metadata",
+      "locks_held": false,
+      "worktree": "../polaris-wf10mtb",
+      "branch": "codex/wf-10-mtb",
+      "commits": [
+        "ccc5e28ff4ad1506d8b13df5ae503e28f4a45ebe"
+      ],
+      "integrated_sha": "0d37d0c5a5a2a85f7bfdea7f47065de0244d953b",
+      "result": "results/WF-10-MTB.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "35 cases across four suites; real Worker and D1 timeout, late provider reply and successful retry."
+      ],
+      "decision_evidence": null
+    },
+    "WF-10-SO": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-wf10so",
+      "branch": "codex/wf-10-so",
+      "commits": [
+        "5a9a5e5a0ae2d1d408388a4a7c6096ddfcd93a92",
+        "c39f29c77d8127a9df220838494f3e8e14edf8ee",
+        "6743d35b17df6c889873b558e122d24bf643db88"
+      ],
+      "integrated_sha": "e0890fae449bb27a54ab81e15abbaa9db5b49cd0",
+      "result": "results/WF-10-SO.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "47 cases passed in six suites, including eager SDK abort, late result, success, reject, expiry and unmodified Trial duration. All queued Second Opinion calls share the original queued-at plus ten-minute latency ceiling. The synchronous path uses the same finite maximum."
+      ],
+      "decision_evidence": null
+    },
+    "WF-10-TRANSLATE": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": null,
+      "branch": null,
+      "commits": [
+        "925654596b582d9b2df9509fa7d746de2da8b993"
+      ],
+      "integrated_sha": "e753e7ac6436a53377c512601e6dc0afb2028024",
+      "result": "results/WF-10-TRANSLATE.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "Both translation families share one 60-second budget including language correction. Six suites passed (15 cases). Timeout aborts I/O and skips cache writes. A subsequent call can succeed with the original source intact."
+      ],
+      "decision_evidence": null
+    },
+    "WF-11": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": null,
+      "branch": null,
+      "commits": [
+        "d3f34c237398c3fa8e6b2866a2b8b4741445d08c"
+      ],
+      "integrated_sha": "8778d529741aeddf0886e497bee82fcf4510032a",
+      "result": "results/WF-11.md",
+      "reviewer": "deps",
+      "acceptance_evidence": [
+        "60 passed across six suites. Malformed cache pages refetch, invalid retry budgets reject before I/O."
+      ],
+      "decision_evidence": null
+    },
+    "WF-12-CONCURRENCY": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-wf12c",
+      "branch": "codex/wf-12-concurrency",
+      "commits": [
+        "8999bd2e2e2599726c2148cd97c9853c433e3ef3"
+      ],
+      "integrated_sha": "01963f1017d432f443dbb34fc80bcfbb2b8be703",
+      "result": "results/WF-12-CONCURRENCY.md",
+      "reviewer": "logging",
+      "acceptance_evidence": [
+        "20 focused tests, precommit TypeScript, independent review, integrated queue fixture passed."
+      ],
+      "decision_evidence": null
+    },
+    "WF-12-FINALIZE": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": "../polaris-wf12f",
+      "branch": "codex/wf-12-finalize",
+      "commits": [
+        "063ba7673b1e92984164c3d651e13b99e5e2995f"
+      ],
+      "integrated_sha": "e600eec37d5a771a7940a9b5eb8de26975529839",
+      "result": "results/WF-12-FINALIZE.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "49 focused checks and five integrated checks passed."
+      ],
+      "decision_evidence": null
+    },
+    "WF-13-A": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-wf13a",
+      "branch": "codex/wf-13-a",
+      "commits": [
+        "b42a4d32098963bbbb9c6e8264e1e234ff16a81e"
+      ],
+      "integrated_sha": "6e3a481cd7729a184b64fc66e2f79f26fa351aa2",
+      "result": "results/WF-13-A.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "33 baseline tests, synthetic writer reproduction, independently executed aggregate SQL and integrated fixture."
+      ],
+      "decision_evidence": null
+    },
+    "WF-13-B": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-wf13b",
+      "branch": "codex/wf-13-b",
+      "commits": [
+        "d9bc390c1fbdbdf0fdab8941e67ca3d675fbcb60",
+        "4ab017c9e3db6a730c6d4e5e18d3f613a0fc3868"
+      ],
+      "integrated_sha": "4ab017c9e3db6a730c6d4e5e18d3f613a0fc3868",
+      "result": "results/WF-13-B.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "139 tests in 18 focused files, plus D1 classification and snapshot upgrade checks. Canonical admissions reject missing provenance before payment; accepted historical work preserves its source policy."
+      ],
+      "decision_evidence": "User approved continuing queued legacy work with explicitly unknown provenance. Require exact manifests for new canonical work. Historical completed redelivery must not fill missing lineage using current insights."
+    },
+    "WF-14": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-wf14",
+      "branch": "codex/wf-14",
+      "commits": [
+        "6b1f3c34181312bcfb7f20bb6cdad913b4d3d8eb"
+      ],
+      "integrated_sha": "6121585cea78458bcd933a31b04529e568af6dc9",
+      "result": "results/WF-14.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "49 focused checks passed, 28 integrated tests passed. Local workerd verified mixed-script PDFs with full font files at its supported compatibility date 2026-08-27. The configured 2026-09-03 date exceeds the installed runtime."
+      ],
+      "decision_evidence": null
+    },
+    "PL-01": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-pl01",
+      "branch": "codex/pl-01",
+      "commits": [
+        "7a5fb14eccae968e54ebd5ffb9e69b841643a585"
+      ],
+      "integrated_sha": "2b399b839a9b5994f094092fb9a1f2656473be07",
+      "result": "results/PL-01.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "Generated check, 19-target recipient parity and 16 integrated targeted tests passed."
+      ],
+      "decision_evidence": null
+    },
+    "PL-02A": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-pl02a",
+      "branch": "codex/pl-02a",
+      "commits": [
+        "4273cf1ee419877c822eb9dbdbac3a74ea17f7c0"
+      ],
+      "integrated_sha": "4273cf1ee419877c822eb9dbdbac3a74ea17f7c0",
+      "result": "results/PL-02A.md",
+      "reviewer": "logging",
+      "acceptance_evidence": [
+        "31 integrated tests passed, typecheck passed."
+      ],
+      "decision_evidence": null
+    },
+    "PL-02B": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-pl02b",
+      "branch": "codex/pl-02b",
+      "commits": [
+        "7e22cfd60fd67ae8704224506e6aa0dd9b829d7a"
+      ],
+      "integrated_sha": "bd29e488cf2185ecab6a1526c7555312ff2b8143",
+      "result": "results/PL-02B.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "80 focused tests and integrated checkout retry passed"
+      ],
+      "decision_evidence": "Owner delegated decision. Active and previous versions in both environments verified at 100 cents per credit and 200 credits. See adrs/ADR-005.md billing addendum; dependencies remain."
+    },
+    "PL-03": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": "../polaris-pl03",
+      "branch": "codex/pl-03",
+      "commits": [
+        "ff7949886f3df341edee8880c814a020960222b3"
+      ],
+      "integrated_sha": "4165caac5fdb227e021c4e9c7faded36ea38635a",
+      "result": "results/PL-03.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "20 focused tests, 10 repeated on integration, typecheck and review passed."
+      ],
+      "decision_evidence": null
+    },
+    "PL-04A": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-pl04a",
+      "branch": "codex/pl-04a",
+      "commits": [
+        "4755384be27cf3619ac01ea9791306ed82c07cce"
+      ],
+      "integrated_sha": "200d9d27623d94fc128924e18c9991fdc7d90526",
+      "result": "results/PL-04A.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "Redaction, child logger and reporter suite; integrated AI delivery"
+      ],
+      "decision_evidence": null
+    },
+    "PL-04B": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-pl04b",
+      "branch": "codex/pl-04b",
+      "commits": [
+        "d4dd1ba0c833d68816312a13edfb404a1bd535b5"
+      ],
+      "integrated_sha": "06cb4f1420da3e9f8eb727ceb565b431a645a132",
+      "result": "results/PL-04B.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "3410 tests passed with three existing skips. Production bundle and logging cases passed."
+      ],
+      "decision_evidence": null
+    },
+    "PL-04C": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": null,
+      "branch": null,
+      "commits": [
+        "45a01b044dcd3b28b803dd45b4f4c7103bd943e8"
+      ],
+      "integrated_sha": "faf31573110ac3f5f392a4f9be506143b88a977c",
+      "result": "results/PL-04C.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "57 focused checks and logger topology verification passed."
+      ],
+      "decision_evidence": null
+    },
+    "PL-05": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-pl05",
+      "branch": "codex/pl-05",
+      "commits": [
+        "3b54168c7a8340ff8ba4d22a11bb7430b2327c52"
+      ],
+      "integrated_sha": "8e5fbd3af1a6352927f75f4137af94d080c4012f",
+      "result": "results/PL-05.md",
+      "reviewer": "deps",
+      "acceptance_evidence": [
+        "128 table declarations identical from ASTs, 54 trigger definitions unchanged. Temp Drizzle generate reported no changes. 29 tests passed in combined run, parity test timed out under load and both parity tests passed on isolated rerun."
+      ],
+      "decision_evidence": null
+    },
+    "PL-06": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-pl06",
+      "branch": "codex/pl-06",
+      "commits": [
+        "32f4e3db37a77a9a0f95eac84312c16ccb337cd8",
+        "ba332e87b4bddb4c27a38bf9dccc10a80c70b590",
+        "d1e0111651b8e28a5d363cf600a34a173145df7c"
+      ],
+      "integrated_sha": "c0433245260ca7daf7bd668ada4454715ca38bb7",
+      "result": "results/PL-06.md",
+      "reviewer": "metadata",
+      "acceptance_evidence": [
+        "16 cases across six suites plus 13 in the expanded actor/request, rendered permission and route action suites. Reviewer caught misleading View Only display, now corrected in all 16 locales."
+      ],
+      "decision_evidence": null
+    },
+    "PL-07": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": "../polaris-pl07",
+      "branch": "codex/pl-07",
+      "commits": [
+        "6f97b72b559f6a9d80d98255d86f47cfe15de18e"
+      ],
+      "integrated_sha": "b60c1f586d683044a27c7e56e3598395d46d6b6e",
+      "result": "results/PL-07.md",
+      "reviewer": "deps",
+      "acceptance_evidence": [
+        "Six gate tests, deployed revision stamp and build verified locally"
+      ],
+      "decision_evidence": null
+    },
+    "PL-08A": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-pl08a",
+      "branch": "codex/pl-08a",
+      "commits": [
+        "1c08059310c82b1bae72e273af28d1bf2106f395"
+      ],
+      "integrated_sha": "048f6a43d28b472705ae40fc9fa9a8d72254046a",
+      "result": "results/PL-08A.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "3423 passed, 3 previously skipped. Exact old runnable test names matched."
+      ],
+      "decision_evidence": null
+    },
+    "PL-08B": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-pl08b",
+      "branch": "codex/pl-08b",
+      "commits": [
+        "c612ad83e29dd81bc1037753bf37d171d2b4b8e3"
+      ],
+      "integrated_sha": "6a22e3cf087e2650991aace63c0217a63533b644",
+      "result": "results/PL-08B.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "3439 tests passed plus 3 existing skips; 24 context-creation measurements and cold replay documented."
+      ],
+      "decision_evidence": null
+    },
+    "PL-09": {
+      "state": "done",
+      "owner": "logging",
+      "locks_held": false,
+      "worktree": "../polaris-pl09",
+      "branch": "codex/pl-09",
+      "commits": [
+        "cf77bfe8ff9f4e5e0e49735f75f3d16ead7da12c",
+        "80ac411c3fcb6f76aede8bda8886fadb81536f84"
+      ],
+      "integrated_sha": "d1c8973efe0f9f7b0410b8f631c2aefb13e62e73",
+      "result": "results/PL-09.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "Architecture gate, browser guard fixture and regular production build passed"
+      ],
+      "decision_evidence": null
+    },
+    "PL-10": {
+      "state": "done",
+      "owner": "integrator",
+      "locks_held": false,
+      "worktree": null,
+      "branch": null,
+      "commits": [
+        "f1fe920e1ca2b32479c662f64b8261855acc2edd",
+        "bc35bd3dc7532d65840dae01879dc753e98a5ec9",
+        "c7a6431f1c3bcced5df67e77bf1b236301ed1a79"
+      ],
+      "integrated_sha": "ad7a031854425ae52131d0597b4dd4bc129591f2",
+      "result": "results/PL-10.md",
+      "reviewer": "deps",
+      "acceptance_evidence": [
+        "Twelve integrated translation and encrypted-cache cases passed across four suites."
+      ],
+      "decision_evidence": null
+    },
+    "PL-11": {
+      "state": "done",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-pl11",
+      "branch": "codex/pl-11",
+      "commits": [
+        "daff6c0760e8dba9575dc9ef38a76734478d56cc"
+      ],
+      "integrated_sha": "047904eade8f6a3bdbf7f716c1bf4425f8c53ee4",
+      "result": "results/PL-11.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "34 author tests; integrated normalized parity and local D1 migration replay"
+      ],
+      "decision_evidence": null
+    },
+    "SEC-01": {
+      "state": "blocked-decision",
+      "owner": "deps",
+      "locks_held": false,
+      "worktree": "../polaris-sec01",
+      "branch": "codex/sec-01",
+      "commits": [
+        "ef231db8d4be89a0f54ee51692c8601e6966cf97",
+        "3428604356ece124d1203ed0d89c8edbe313411b"
+      ],
+      "integrated_sha": null,
+      "result": "results/SEC-01.md",
+      "reviewer": "integrator",
+      "acceptance_evidence": [
+        "Compatible subset integrated at bbd145ef36b903eeb7fe4f32f311fdd651816bc0. Audit 29 → 6. User approved separate local account migration design and testing. Rollout not authorized.",
+        "User-approved local design integrated at 174385a1c75c0045e670d14bdbc1d0a4f1552c2f. Five migration tests passed against both versions, 24 auth/provider tests passed on patched candidate. Production pin requires separate coordinated identity cutover."
+      ],
+      "decision_evidence": null
+    }
+  }
+}

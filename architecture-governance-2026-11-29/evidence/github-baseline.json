@@ -1,0 +1,547 @@
+{
+  "base_sha": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+  "review_date": "2026-11-29",
+  "repo": "https://github.com/guopengwei/polaris",
+  "recent_commits": [
+    {
+      "sha": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+      "date": "2026-11-19T14:24:35Z",
+      "message": "fix: keep patient workspace when attention polling loses its connection"
+    },
+    {
+      "sha": "56f672c5a30c59ed3115d2e805794164dce1c52a",
+      "date": "2026-11-14T03:06:57Z",
+      "message": "fix: constrain admin shell to narrow viewports"
+    },
+    {
+      "sha": "f6e1f895e64269727bb0f69408158cd9580b9063",
+      "date": "2026-11-14T03:05:00Z",
+      "message": "fix: prevent overlapping patient table content"
+    },
+    {
+      "sha": "cc6d8ba40667668689b19a17d14963b0c9b73e4a",
+      "date": "2026-11-14T02:59:36Z",
+      "message": "docs: record Operations health correction and backlog audit"
+    },
+    {
+      "sha": "1309255761cab79bc00e970bf6493e1334bff1d6",
+      "date": "2026-11-14T02:57:42Z",
+      "message": "fix: distinguish current operations health from failure history"
+    },
+    {
+      "sha": "1c59506b67c293cde7b500fdea5bb631ce2f8b43",
+      "date": "2026-11-14T02:49:02Z",
+      "message": "docs: record Hydrogen clinical release activation"
+    },
+    {
+      "sha": "631cb292de23304d78c66cc9a9e38c5298dfdbfd",
+      "date": "2026-11-14T02:43:51Z",
+      "message": "docs: record Hydrogen production deployment and verification"
+    },
+    {
+      "sha": "0aade3c8a882a90820dc935284eb0a8000cdb5d4",
+      "date": "2026-11-14T02:13:29Z",
+      "message": "test: wait for real hashing before advancing trial simulation"
+    },
+    {
+      "sha": "d8be35516e95c20ffec72c10e03e06e33b2f7bc6",
+      "date": "2026-11-14T01:36:47Z",
+      "message": "feat: migrate generation defaults to Gemini 4 Hydrogen"
+    },
+    {
+      "sha": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "date": "2026-10-16T08:00:07Z",
+      "message": "docs: align MTB configuration and rollout guidance with production"
+    },
+    {
+      "sha": "47c6451944ab1b95a156849309510c3a54e0c4a6",
+      "date": "2026-10-16T07:28:02Z",
+      "message": "docs: record structured tumor board production deployment"
+    },
+    {
+      "sha": "5770bd1f58d8ec246e1f92891bf3cc7b64d8fd62",
+      "date": "2026-10-16T07:25:05Z",
+      "message": "feat: activate structured tumor board generation in production"
+    },
+    {
+      "sha": "636fd3f5f9185e682a286194e8a9d963ac21030f",
+      "date": "2026-10-16T07:18:38Z",
+      "message": "feat: enable structured tumor board viewer in production"
+    },
+    {
+      "sha": "856f5ebbfa27c24d6521eac6448244877a91018a",
+      "date": "2026-10-16T07:14:04Z",
+      "message": "feat: redesign molecular tumor board reports with structured results"
+    },
+    {
+      "sha": "c1aac5633ff035f7e4fa4558e92235b8d04077af",
+      "date": "2026-10-16T01:11:43Z",
+      "message": "chore: integrate compatible remote branch updates"
+    },
+    {
+      "sha": "b4829b36fd3701a1d5ff52c82c887dac8acd1bba",
+      "date": "2026-10-15T08:07:42Z",
+      "message": "docs: align clinical pipeline guides with deployed contracts"
+    },
+    {
+      "sha": "22dcadf1f5d436c86e864f03c3a56a0b89b087ee",
+      "date": "2026-10-15T06:23:09Z",
+      "message": "docs: record clinical pipeline production rollout"
+    },
+    {
+      "sha": "866e1b80d49eb5006d8d36b62fa362cf5c72f5b4",
+      "date": "2026-10-15T06:03:09Z",
+      "message": "fix: load PDF fonts without Node-only dependencies"
+    },
+    {
+      "sha": "2b5c6c7cdafe94832f4475877cde03658cbf1832",
+      "date": "2026-10-15T05:33:59Z",
+      "message": "chore: prepare clinical audit rollout evidence"
+    },
+    {
+      "sha": "b2261b4cbbf2c05783c49e2a0faf08f1d284198a",
+      "date": "2026-10-15T05:33:09Z",
+      "message": "fix: resolve clinical pipeline audit findings"
+    }
+  ],
+  "recent_pull_requests": [
+    {
+      "number": 101,
+      "title": "chore(deps): bump the production-minor-patch group across 1 directory with 11 updates",
+      "state": "open",
+      "merged_at": null,
+      "base": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+      "head": "294fa59177923a5977551f1b2985e273128f4eea"
+    },
+    {
+      "number": 100,
+      "title": "chore(deps-dev): bump @tanstack/react-query-devtools from 5.101.4 to 5.104.3",
+      "state": "open",
+      "merged_at": null,
+      "base": "56f672c5a30c59ed3115d2e805794164dce1c52a",
+      "head": "06caf54f9797471b77cad985026720daa4f401f1"
+    },
+    {
+      "number": 99,
+      "title": "chore(deps-dev): bump sql.js from 1.13.0 to 1.16.0",
+      "state": "open",
+      "merged_at": null,
+      "base": "56f672c5a30c59ed3115d2e805794164dce1c52a",
+      "head": "c4beb22af20014ec85236822bbbb7adfd0c4f6cb"
+    },
+    {
+      "number": 98,
+      "title": "chore(deps-dev): bump jsdom from 30.0.1 to 31.0.0",
+      "state": "open",
+      "merged_at": null,
+      "base": "56f672c5a30c59ed3115d2e805794164dce1c52a",
+      "head": "bcc3e79e00f6b63bc84bdc51824f4ab60cd2274e"
+    },
+    {
+      "number": 97,
+      "title": "chore(deps): bump the production-minor-patch group with 10 updates",
+      "state": "closed",
+      "merged_at": null,
+      "base": "56f672c5a30c59ed3115d2e805794164dce1c52a",
+      "head": "4d9912756288179129a7c7fe69cdf44b3c4c023d"
+    },
+    {
+      "number": 96,
+      "title": "chore(deps): bump the production-minor-patch group across 1 directory with 9 updates",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "96462eb64f63de4bc9e9f0b3ff38d9cb6e2ccb8d"
+    },
+    {
+      "number": 95,
+      "title": "chore(deps): bump the production-minor-patch group across 1 directory with 8 updates",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "bf437fe56fb0393c91c3ca30c5bd2da13ecb3609"
+    },
+    {
+      "number": 94,
+      "title": "chore(deps): bump the production-minor-patch group across 1 directory with 7 updates",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "a8650711487d076251898644cbb1631b54d1c478"
+    },
+    {
+      "number": 93,
+      "title": "chore(deps): bump stripe from 22.5.0 to 23.0.0",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "f26c66b586058ac52313d2ec3089393985eab01f"
+    },
+    {
+      "number": 92,
+      "title": "chore(deps-dev): bump jsdom from 30.0.1 to 30.1.3",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "56af0dc21b04df7f9b45ef33e4c1f38641c170f0"
+    },
+    {
+      "number": 91,
+      "title": "chore(deps): bump @react-pdf/textkit from 6.4.2 to 7.0.1",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "56cb0c4c8da18be0b6af96caf484a6bae00090a9"
+    },
+    {
+      "number": 90,
+      "title": "chore(deps-dev): bump @axe-core/playwright from 4.13.0 to 4.14.0",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "96be518a2c2e20ebb95c3d9ee531078b26a8c05e"
+    },
+    {
+      "number": 89,
+      "title": "chore(deps): bump @tanstack/react-table from 8.21.3 to 9.3.1",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "06da5a7c04ecb4d9d5cfdc14b23a0d674ece4608"
+    },
+    {
+      "number": 88,
+      "title": "chore(deps-dev): bump tsx from 4.23.11 to 4.23.15",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "ddaa8a10da31032d9275edb95aa87d4f6653a68f"
+    },
+    {
+      "number": 87,
+      "title": "chore(deps-dev): bump @testing-library/dom from 10.4.1 to 10.4.2",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "6290c1165c257e2dfa4f1da1c4e581a333a7c663"
+    },
+    {
+      "number": 86,
+      "title": "chore(deps-dev): bump @testing-library/user-event from 14.6.1 to 14.6.8",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "d2e7194fe9ffba17a1b790f7daf05fdc5e5389d6"
+    },
+    {
+      "number": 85,
+      "title": "chore(deps-dev): bump @playwright/test from 1.62.1 to 1.64.1",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "bead57a8d4014fda3b8ef01c85d0c4655f376ba3"
+    },
+    {
+      "number": 84,
+      "title": "chore(deps): bump the production-minor-patch group with 2 updates",
+      "state": "closed",
+      "merged_at": null,
+      "base": "e17345ce383a93a09e0ec33db0387eceeab9009d",
+      "head": "0348d497e2c3381a796ca39fc6e0026a2c297850"
+    },
+    {
+      "number": 83,
+      "title": "chore(deps): bump the production-minor-patch group across 1 directory with 37 updates",
+      "state": "closed",
+      "merged_at": null,
+      "base": "22dcadf1f5d436c86e864f03c3a56a0b89b087ee",
+      "head": "80bf2630215fd3b2ce1e57e1b4475ed7184916d9"
+    },
+    {
+      "number": 82,
+      "title": "chore(deps): bump the production-minor-patch group across 1 directory with 34 updates",
+      "state": "closed",
+      "merged_at": null,
+      "base": "9e6dcef824a80d8a7e86e46313f6c4169373c38b",
+      "head": "5f543acf7194a053d0eca741500bbc97438d2ea8"
+    }
+  ],
+  "recent_ci": {
+    "total_count": 459,
+    "runs": [
+      {
+        "id": 45120963524,
+        "sha": "294fa59177923a5977551f1b2985e273128f4eea",
+        "event": "pull_request",
+        "branch": "dependabot/npm_and_yarn/production-minor-patch-2d50a3bcd8",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/guopengwei/polaris/actions/runs/45120963524"
+      },
+      {
+        "id": 45120251356,
+        "sha": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+        "event": "dynamic",
+        "branch": "main",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/guopengwei/polaris/actions/runs/45120251356"
+      },
+      {
+        "id": 45120248394,
+        "sha": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+        "event": "dynamic",
+        "branch": "main",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/guopengwei/polaris/actions/runs/45120248394"
+      },
+      {
+        "id": 44543498892,
+        "sha": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+        "event": "push",
+        "branch": "main",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/guopengwei/polaris/actions/runs/44543498892"
+      },
+      {
+        "id": 43813597920,
+        "sha": "06caf54f9797471b77cad985026720daa4f401f1",
+        "event": "pull_request",
+        "branch": "dependabot/npm_and_yarn/tanstack/react-query-devtools-5.104.3",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/guopengwei/polaris/actions/runs/43813597920"
+      },
+      {
+        "id": 43813522951,
+        "sha": "c4beb22af20014ec85236822bbbb7adfd0c4f6cb",
+        "event": "pull_request",
+        "branch": "dependabot/npm_and_yarn/sql.js-1.16.0",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/guopengwei/polaris/actions/runs/43813522951"
+      },
+      {
+        "id": 43813477352,
+        "sha": "bcc3e79e00f6b63bc84bdc51824f4ab60cd2274e",
+        "event": "pull_request",
+        "branch": "dependabot/npm_and_yarn/jsdom-31.0.0",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/guopengwei/polaris/actions/runs/43813477352"
+      },
+      {
+        "id": 43813431308,
+        "sha": "4d9912756288179129a7c7fe69cdf44b3c4c023d",
+        "event": "pull_request",
+        "branch": "dependabot/npm_and_yarn/production-minor-patch-301dba0217",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/guopengwei/polaris/actions/runs/43813431308"
+      }
+    ]
+  },
+  "base_ci_job": {
+    "total_count": 2,
+    "jobs": [
+      {
+        "id": 135627768688,
+        "run_id": 44543498892,
+        "workflow_name": "Verify pull request",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/guopengwei/polaris/actions/runs/44543498892",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOQMhChM8AAAAflAuDcA",
+        "head_sha": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+        "url": "https://api.github.com/repos/guopengwei/polaris/actions/jobs/135627768688",
+        "html_url": "https://github.com/guopengwei/polaris/actions/runs/44543498892/job/135627768688",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-11-19T14:25:02Z",
+        "started_at": "2026-11-19T14:25:04Z",
+        "completed_at": "2026-11-19T14:47:23Z",
+        "name": "verify",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-19T14:25:05Z",
+            "completed_at": "2026-11-19T14:25:06Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-19T14:25:06Z",
+            "completed_at": "2026-11-19T14:25:09Z"
+          },
+          {
+            "name": "Run pnpm/action-setup@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-19T14:25:09Z",
+            "completed_at": "2026-11-19T14:25:11Z"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-19T14:25:11Z",
+            "completed_at": "2026-11-19T14:25:12Z"
+          },
+          {
+            "name": "Run pnpm install --frozen-lockfile",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-19T14:25:12Z",
+            "completed_at": "2026-11-19T14:25:26Z"
+          },
+          {
+            "name": "Run pnpm lint",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-19T14:25:26Z",
+            "completed_at": "2026-11-19T14:27:01Z"
+          },
+          {
+            "name": "Run pnpm test",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-19T14:27:01Z",
+            "completed_at": "2026-11-19T14:46:21Z"
+          },
+          {
+            "name": "Run pnpm build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-11-19T14:46:21Z",
+            "completed_at": "2026-11-19T14:47:18Z"
+          },
+          {
+            "name": "Run pnpm perf:route-budgets",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 9,
+            "started_at": "2026-11-19T14:47:18Z",
+            "completed_at": "2026-11-19T14:47:19Z"
+          },
+          {
+            "name": "Run pnpm security:repo-hygiene",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 10,
+            "started_at": "2026-11-19T14:47:19Z",
+            "completed_at": "2026-11-19T14:47:19Z"
+          },
+          {
+            "name": "Run pnpm security:dependencies",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 11,
+            "started_at": "2026-11-19T14:47:19Z",
+            "completed_at": "2026-11-19T14:47:19Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 20,
+            "started_at": "2026-11-19T14:47:19Z",
+            "completed_at": "2026-11-19T14:47:19Z"
+          },
+          {
+            "name": "Post Run pnpm/action-setup@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-11-19T14:47:19Z",
+            "completed_at": "2026-11-19T14:47:19Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-11-19T14:47:19Z",
+            "completed_at": "2026-11-19T14:47:20Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-11-19T14:47:20Z",
+            "completed_at": "2026-11-19T14:47:20Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/guopengwei/polaris/check-runs/135627768688",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000003382,
+        "runner_name": "GitHub Actions 1000003382",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 135627771948,
+        "run_id": 44543498892,
+        "workflow_name": "Verify pull request",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/guopengwei/polaris/actions/runs/44543498892",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOQMhChM8AAAAflAuQLA",
+        "head_sha": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+        "url": "https://api.github.com/repos/guopengwei/polaris/actions/jobs/135627771948",
+        "html_url": "https://github.com/guopengwei/polaris/actions/runs/44543498892/job/135627771948",
+        "status": "completed",
+        "conclusion": "skipped",
+        "created_at": "2026-11-19T14:25:02Z",
+        "started_at": "2026-11-19T14:25:02Z",
+        "completed_at": "2026-11-19T14:25:02Z",
+        "name": "staging-browser",
+        "steps": [],
+        "check_run_url": "https://api.github.com/repos/guopengwei/polaris/check-runs/135627771948",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": null,
+        "runner_name": null,
+        "runner_group_id": null,
+        "runner_group_name": null
+      }
+    ]
+  },
+  "baseline_log_excerpt": [
+    "2026-11-19T14:25:36.0524199Z   ! The size of the file is 1.4 MiB, which exceeds the configured maximum of 1.0 MiB for this project.",
+    "2026-11-19T14:25:36.0641061Z The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.",
+    "2026-11-19T14:30:20.7491554Z stdout | tests/analytics.monitors.test.ts > analytics monitors > alerts when document ingestion failure rate exceeds threshold",
+    "2026-11-19T14:30:26.1629750Z      ✓ alerts when document ingestion failure rate exceeds threshold  939ms",
+    "2026-11-19T14:46:20.9313861Z  Test Files  490 passed | 2 skipped (492)",
+    "2026-11-19T14:46:20.9346032Z       Tests  3247 passed | 3 skipped (3250)",
+    "2026-11-19T14:46:20.9354506Z    Duration  1158.24s (transform 21.63s, setup 0ms, import 208.96s, tests 534.10s, environment 336.79s)",
+    "2026-11-19T14:47:19.3120247Z Assistant initial route: 72 JavaScript files, 227.6 KiB JavaScript gzip, 31.8 KiB CSS gzip",
+    "2026-11-19T14:47:19.3444370Z public representative route: 56 JavaScript files, 197.8 KiB JavaScript gzip, 31.8 KiB CSS gzip",
+    "2026-11-19T14:47:19.3859686Z patient representative route: 79 JavaScript files, 221.9 KiB JavaScript gzip, 31.8 KiB CSS gzip",
+    "2026-11-19T14:47:19.4252847Z caregiver representative route: 80 JavaScript files, 225.2 KiB JavaScript gzip, 31.8 KiB CSS gzip",
+    "2026-11-19T14:47:19.4695806Z report representative route: 68 JavaScript files, 212.5 KiB JavaScript gzip, 31.8 KiB CSS gzip",
+    "2026-11-19T14:47:19.5069889Z admin representative route: 74 JavaScript files, 227.2 KiB JavaScript gzip, 31.8 KiB CSS gzip",
+    "2026-11-19T14:47:19.5081994Z Error: Route performance budget failed:",
+    "2026-11-19T14:47:19.5084610Z - public javascriptGzipBytes 202596 exceeds 105% baseline 200524",
+    "2026-11-19T14:47:19.5085483Z - patient javascriptGzipBytes 227275 exceeds absolute budget 225280",
+    "2026-11-19T14:47:19.5086319Z - caregiver javascriptGzipBytes 230654 exceeds absolute budget 225280",
+    "2026-11-19T14:47:19.5086895Z - admin javascriptGzipBytes 232661 exceeds absolute budget 225280",
+    "2026-11-19T14:47:19.5087368Z - JavaScript gzip 227.6 KiB exceeds 220.0 KiB"
+  ]
+}

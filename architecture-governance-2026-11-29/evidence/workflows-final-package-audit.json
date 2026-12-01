@@ -1,0 +1,42 @@
+{
+  "at_utc": "2026-11-30T06:36:35.828690+00:00",
+  "normalized_sha256": "0e771098dd17f997b2028ee354936ad74a66b176b5bfbebcbc61d6a04ce658b7",
+  "catalog_count": 61,
+  "workflow_count": 29,
+  "dependency_edges": 65,
+  "dag_valid": true,
+  "core_source_differences": [
+    [
+      "WF-04-PUB",
+      "dependencies",
+      "depends_on"
+    ]
+  ],
+  "missing_paths": [],
+  "unproduced_dependency_paths": [],
+  "after_dependency_deletion_consumers": [],
+  "unordered_deletion_consumers": [],
+  "missing_write_conflicts": [],
+  "frozen_runtime_violations": [],
+  "explicit_decision_gates": [
+    {
+      "id": "FE-01D",
+      "triage": "needs-info",
+      "state": "blocked-decision"
+    },
+    {
+      "id": "WF-13-B",
+      "triage": "needs-info",
+      "state": "blocked-decision"
+    },
+    {
+      "id": "PL-02B",
+      "triage": "needs-info",
+      "state": "blocked-decision"
+    }
+  ],
+  "metadata_missing": {
+    "retained_test_paths_after_migration": [],
+    "pre_migration_verification": []
+  }
+}

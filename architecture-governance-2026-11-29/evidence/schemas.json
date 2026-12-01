@@ -1,0 +1,770 @@
+[
+  {
+    "file": "app/lib/database/caregiver-invitation-schema.ts",
+    "line": 8,
+    "table": "caregiver_email_invitations",
+    "symbol": "caregiverEmailInvitations"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 12,
+    "table": "patient_context_snapshots",
+    "symbol": "patientContextSnapshots"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 43,
+    "table": "llm_cache_entries",
+    "symbol": "llmCacheEntries"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 67,
+    "table": "release_sets",
+    "symbol": "releaseSets"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 101,
+    "table": "release_set_members",
+    "symbol": "releaseSetMembers"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 143,
+    "table": "release_contracts",
+    "symbol": "releaseContracts"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 171,
+    "table": "release_activations",
+    "symbol": "releaseActivations"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 188,
+    "table": "release_set_events",
+    "symbol": "releaseSetEvents"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 252,
+    "table": "case_refreshes",
+    "symbol": "caseRefreshes"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 315,
+    "table": "case_refresh_items",
+    "symbol": "caseRefreshItems"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 365,
+    "table": "case_refresh_dependencies",
+    "symbol": "caseRefreshDependencies"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 389,
+    "table": "case_refresh_events",
+    "symbol": "caseRefreshEvents"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 421,
+    "table": "analysis_artifact_provenance",
+    "symbol": "analysisArtifactProvenance"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 485,
+    "table": "patient_analysis_state",
+    "symbol": "patientAnalysisState"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 544,
+    "table": "clinical_review_tasks",
+    "symbol": "clinicalReviewTasks"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 598,
+    "table": "clinical_review_events",
+    "symbol": "clinicalReviewEvents"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 620,
+    "table": "analysis_admission_reservations",
+    "symbol": "analysisAdmissionReservations"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 661,
+    "table": "case_refresh_migration_cohorts",
+    "symbol": "caseRefreshMigrationCohorts"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 701,
+    "table": "case_refresh_history_inventory",
+    "symbol": "caseRefreshHistoryInventory"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 736,
+    "table": "trial_match_manifests",
+    "symbol": "trialMatchManifests"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 762,
+    "table": "trial_match_assessment_batches",
+    "symbol": "trialMatchAssessmentBatches"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 821,
+    "table": "patient_resolution_commands",
+    "symbol": "patientResolutionCommands"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 860,
+    "table": "patient_resolution_phases",
+    "symbol": "patientResolutionPhases"
+  },
+  {
+    "file": "app/lib/database/case-refresh-schema.ts",
+    "line": 889,
+    "table": "patient_condition_decisions",
+    "symbol": "patientConditionDecisions"
+  },
+  {
+    "file": "app/lib/database/cohort-refresh-schema.ts",
+    "line": 2,
+    "table": "cohort_refresh_progress",
+    "symbol": "cohortRefreshProgress"
+  },
+  {
+    "file": "app/lib/database/durable-artifact-schema.ts",
+    "line": 9,
+    "table": "trial_match_checkpoints",
+    "symbol": "trialMatchCheckpoints"
+  },
+  {
+    "file": "app/lib/database/durable-artifact-schema.ts",
+    "line": 38,
+    "table": "artifact_deletion_jobs",
+    "symbol": "artifactDeletionJobs"
+  },
+  {
+    "file": "app/lib/database/durable-artifact-schema.ts",
+    "line": 68,
+    "table": "artifact_deletion_items",
+    "symbol": "artifactDeletionItems"
+  },
+  {
+    "file": "app/lib/database/llm-terminal-repair-schema.ts",
+    "line": 3,
+    "table": "llm_terminal_repairs",
+    "symbol": "llmTerminalRepairs"
+  },
+  {
+    "file": "app/lib/database/message-clock-schema.ts",
+    "line": 3,
+    "table": "message_mutation_clock",
+    "symbol": "messageMutationClock"
+  },
+  {
+    "file": "app/lib/database/notification-schema.ts",
+    "line": 10,
+    "table": "email_notifications",
+    "symbol": "emailNotifications"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 23,
+    "table": "user",
+    "symbol": "user"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 65,
+    "table": "session",
+    "symbol": "session"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 91,
+    "table": "account",
+    "symbol": "account"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 124,
+    "table": "verification",
+    "symbol": "verification"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 137,
+    "table": "rateLimit",
+    "symbol": "rateLimit"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 156,
+    "table": "patient_profiles",
+    "symbol": "patientProfiles"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 180,
+    "table": "care_team_members",
+    "symbol": "careTeamMembers"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 216,
+    "table": "patient_caregivers",
+    "symbol": "patientCaregivers"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 278,
+    "table": "caregiver_role_events",
+    "symbol": "caregiverRoleEvents"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 299,
+    "table": "patient_attention_events",
+    "symbol": "patientAttentionEvents"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 342,
+    "table": "message_threads",
+    "symbol": "messageThreads"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 379,
+    "table": "messages",
+    "symbol": "messages"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 424,
+    "table": "message_attachments",
+    "symbol": "messageAttachments"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 447,
+    "table": "documents",
+    "symbol": "documents"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 518,
+    "table": "document_processing_jobs",
+    "symbol": "documentProcessingJobs"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 585,
+    "table": "document_upload_attempts",
+    "symbol": "documentUploadAttempts"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 628,
+    "table": "document_insights",
+    "symbol": "documentInsights"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 678,
+    "table": "analysis_lineage",
+    "symbol": "analysisLineage"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 717,
+    "table": "document_recovery_batches",
+    "symbol": "documentRecoveryBatches"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 765,
+    "table": "document_recovery_pages",
+    "symbol": "documentRecoveryPages"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 796,
+    "table": "document_entities",
+    "symbol": "documentEntities"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 828,
+    "table": "document_audit_entries",
+    "symbol": "documentAuditEntries"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 845,
+    "table": "document_attachments",
+    "symbol": "documentAttachments"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 872,
+    "table": "support_audit_entries",
+    "symbol": "supportAuditEntries"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 898,
+    "table": "document_annotations",
+    "symbol": "documentAnnotations"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 922,
+    "table": "patient_document_upload_links",
+    "symbol": "patientDocumentUploadLinks"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 983,
+    "table": "patient_document_upload_submissions",
+    "symbol": "patientDocumentUploadSubmissions"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1039,
+    "table": "assistant_sessions",
+    "symbol": "assistantSessions"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1081,
+    "table": "assistant_messages",
+    "symbol": "assistantMessages"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1114,
+    "table": "assistant_usage_daily",
+    "symbol": "assistantUsageDaily"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1138,
+    "table": "assistant_rate_limits",
+    "symbol": "assistantRateLimits"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1160,
+    "table": "external_api_rate_limits",
+    "symbol": "externalApiRateLimits"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1169,
+    "table": "request_rate_limits",
+    "symbol": "requestRateLimits"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1181,
+    "table": "llm_jobs",
+    "symbol": "llmJobs"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1290,
+    "table": "ai_tasks",
+    "symbol": "aiTasks"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1323,
+    "table": "ai_task_outputs",
+    "symbol": "aiTaskOutputs"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1339,
+    "table": "deep_search_reports",
+    "symbol": "deepSearchReports"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1387,
+    "table": "deep_search_rounds",
+    "symbol": "deepSearchRounds"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1413,
+    "table": "deep_search_citations",
+    "symbol": "deepSearchCitations"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1442,
+    "table": "timeline_events",
+    "symbol": "timelineEvents"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1484,
+    "table": "biomarker_results",
+    "symbol": "biomarkerResults"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1541,
+    "table": "patient_self_reports",
+    "symbol": "patientSelfReports"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1567,
+    "table": "reminder_schedules",
+    "symbol": "reminderSchedules"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1596,
+    "table": "reminder_deliveries",
+    "symbol": "reminderDeliveries"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1643,
+    "table": "clinical_trial_matches",
+    "symbol": "clinicalTrialMatches"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1702,
+    "table": "trial_matching_jobs",
+    "symbol": "trialMatchingJobs"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1754,
+    "table": "trial_candidate_assessments",
+    "symbol": "trialCandidateAssessments"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1793,
+    "table": "trial_candidate_assessment_packages",
+    "symbol": "trialCandidateAssessmentPackages"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1828,
+    "table": "trial_candidate_assessment_candidate_index",
+    "symbol": "trialCandidateAssessmentCandidateIndex"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1918,
+    "table": "trial_candidate_assessment_discovery_decisions",
+    "symbol": "trialCandidateAssessmentDiscoveryDecisions"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 1964,
+    "table": "patient_evidence_review_events",
+    "symbol": "patientEvidenceReviewEvents"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2005,
+    "table": "trial_criterion_review_events",
+    "symbol": "trialCriterionReviewEvents"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2056,
+    "table": "trial_criterion_review_batch_publications",
+    "symbol": "trialCriterionReviewBatchPublications"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2083,
+    "table": "trial_registry_source_admissions",
+    "symbol": "trialRegistrySourceAdmissions"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2110,
+    "table": "trial_candidate_shadow_runs",
+    "symbol": "trialCandidateShadowRuns"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2147,
+    "table": "trial_assessment_release_authorizations",
+    "symbol": "trialAssessmentReleaseAuthorizations"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2186,
+    "table": "trial_candidate_review_dispositions",
+    "symbol": "trialCandidateReviewDispositions"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2219,
+    "table": "trial_search_pdfs",
+    "symbol": "trialSearchPdfs"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2236,
+    "table": "guideline_analysis_runs",
+    "symbol": "guidelineAnalysisRuns"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2304,
+    "table": "second_opinion_reports",
+    "symbol": "secondOpinionReports"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2368,
+    "table": "user_guideline_selections",
+    "symbol": "userGuidelineSelections"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2383,
+    "table": "guideline_jobs",
+    "symbol": "guidelineJobs"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2433,
+    "table": "deep_research_requests",
+    "symbol": "deepResearchRequests"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2471,
+    "table": "deep_research_sections",
+    "symbol": "deepResearchSections"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2491,
+    "table": "deep_research_trials",
+    "symbol": "deepResearchTrials"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2519,
+    "table": "data_campaigns",
+    "symbol": "dataCampaigns"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2566,
+    "table": "patient_consents",
+    "symbol": "patientConsents"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2597,
+    "table": "consent_events",
+    "symbol": "consentEvents"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2611,
+    "table": "reward_ledger_entries",
+    "symbol": "rewardLedgerEntries"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2642,
+    "table": "payment_batches",
+    "symbol": "paymentBatches"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2683,
+    "table": "payment_batch_items",
+    "symbol": "paymentBatchItems"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2713,
+    "table": "payment_records",
+    "symbol": "paymentRecords"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2758,
+    "table": "data_exports",
+    "symbol": "dataExports"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2792,
+    "table": "campaign_documents",
+    "symbol": "campaignDocuments"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2810,
+    "table": "campaign_cohort_filters",
+    "symbol": "campaignCohortFilters"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2829,
+    "table": "campaign_matches",
+    "symbol": "campaignMatches"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2853,
+    "table": "campaign_export_jobs",
+    "symbol": "campaignExportJobs"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2900,
+    "table": "campaign_export_results",
+    "symbol": "campaignExportResults"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2915,
+    "table": "integration_dead_letters",
+    "symbol": "integrationDeadLetters"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2946,
+    "table": "notification_preferences",
+    "symbol": "notificationPreferences"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 2974,
+    "table": "todo",
+    "symbol": "todo"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3043,
+    "table": "task_attachments",
+    "symbol": "taskAttachments"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3070,
+    "table": "task_activity_log",
+    "symbol": "taskActivityLog"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3119,
+    "table": "stripe_customers",
+    "symbol": "stripeCustomers"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3142,
+    "table": "credit_balances",
+    "symbol": "creditBalances"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3171,
+    "table": "credit_transactions",
+    "symbol": "creditTransactions"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3222,
+    "table": "stripe_checkout_sessions",
+    "symbol": "stripeCheckoutSessions"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3268,
+    "table": "job_payment_records",
+    "symbol": "jobPaymentRecords"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3299,
+    "table": "analysis_report_upgrade_grants",
+    "symbol": "analysisReportUpgradeGrants"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3383,
+    "table": "run_all_runs",
+    "symbol": "runAllRuns"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3428,
+    "table": "run_all_child_jobs",
+    "symbol": "runAllChildJobs"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3485,
+    "table": "run_all_child_dependencies",
+    "symbol": "runAllChildDependencies"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3509,
+    "table": "run_all_events",
+    "symbol": "runAllEvents"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3539,
+    "table": "clinical_rework_batches",
+    "symbol": "clinicalReworkBatches"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3573,
+    "table": "clinical_rework_items",
+    "symbol": "clinicalReworkItems"
+  },
+  {
+    "file": "app/lib/database/schema.ts",
+    "line": 3641,
+    "table": "molecular_tumor_board_reports",
+    "symbol": "molecularTumorBoardReports"
+  },
+  {
+    "file": "app/lib/database/snapshot-head-schema.ts",
+    "line": 3,
+    "table": "patient_snapshot_heads",
+    "symbol": "patientSnapshotHeads"
+  }
+]

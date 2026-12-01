@@ -1,0 +1,502 @@
+[
+  {
+    "path": "/workspace/scratch/76f2245a1e4b/polaris-review",
+    "private": true,
+    "dependencies": {
+      "@ai-sdk/google": {
+        "from": "@ai-sdk/google",
+        "version": "4.0.98",
+        "resolved": "https://registry.npmjs.org/@ai-sdk/google/-/google-4.0.98.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@ai-sdk+google@4.0.98_zod@4.6.7/node_modules/@ai-sdk/google"
+      },
+      "@conform-to/react": {
+        "from": "@conform-to/react",
+        "version": "1.21.2",
+        "resolved": "https://registry.npmjs.org/@conform-to/react/-/react-1.21.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@conform-to+react@1.21.2_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@conform-to/react"
+      },
+      "@conform-to/zod": {
+        "from": "@conform-to/zod",
+        "version": "1.21.2",
+        "resolved": "https://registry.npmjs.org/@conform-to/zod/-/zod-1.21.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@conform-to+zod@1.21.2_zod@4.6.7/node_modules/@conform-to/zod"
+      },
+      "@google/genai": {
+        "from": "@google/genai",
+        "version": "2.28.0",
+        "resolved": "https://registry.npmjs.org/@google/genai/-/genai-2.28.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@google+genai@2.28.0/node_modules/@google/genai"
+      },
+      "@origin-space/image-cropper": {
+        "from": "@origin-space/image-cropper",
+        "version": "0.1.9",
+        "resolved": "https://registry.npmjs.org/@origin-space/image-cropper/-/image-cropper-0.1.9.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@origin-space+image-cropper@0.1.9_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@origin-space/image-cropper"
+      },
+      "@radix-ui/react-alert-dialog": {
+        "from": "@radix-ui/react-alert-dialog",
+        "version": "1.2.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-alert-dialog/-/react-alert-dialog-1.2.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-alert-dialog@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_9fb8ed36b898ecb69373e4d64f11612c/node_modules/@radix-ui/react-alert-dialog"
+      },
+      "@radix-ui/react-avatar": {
+        "from": "@radix-ui/react-avatar",
+        "version": "1.3.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-avatar/-/react-avatar-1.3.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-avatar@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_088d45f3964609d655869437dae40c68/node_modules/@radix-ui/react-avatar"
+      },
+      "@radix-ui/react-checkbox": {
+        "from": "@radix-ui/react-checkbox",
+        "version": "1.4.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-checkbox/-/react-checkbox-1.4.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-checkbox@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+reac_630633f10999d131c84963aa64950d79/node_modules/@radix-ui/react-checkbox"
+      },
+      "@radix-ui/react-collapsible": {
+        "from": "@radix-ui/react-collapsible",
+        "version": "1.2.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-collapsible/-/react-collapsible-1.2.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-collapsible@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_f8634540a4e1e40b51592c3777d0d653/node_modules/@radix-ui/react-collapsible"
+      },
+      "@radix-ui/react-dialog": {
+        "from": "@radix-ui/react-dialog",
+        "version": "1.3.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-dialog@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_4dc34b117641e6b0d7103bbf4056ed99/node_modules/@radix-ui/react-dialog"
+      },
+      "@radix-ui/react-dropdown-menu": {
+        "from": "@radix-ui/react-dropdown-menu",
+        "version": "2.2.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.2.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-dropdown-menu@2.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types_59087697bb8d70fe27e0ede367aec154/node_modules/@radix-ui/react-dropdown-menu"
+      },
+      "@radix-ui/react-hover-card": {
+        "from": "@radix-ui/react-hover-card",
+        "version": "1.2.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-hover-card/-/react-hover-card-1.2.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-hover-card@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+re_4dbc1e1f1f37c940c548d03ddc796e85/node_modules/@radix-ui/react-hover-card"
+      },
+      "@radix-ui/react-label": {
+        "from": "@radix-ui/react-label",
+        "version": "2.1.17",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-label/-/react-label-2.1.17.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-label@2.1.17_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_eb0a38c33d4564f6f3168e806730df70/node_modules/@radix-ui/react-label"
+      },
+      "@radix-ui/react-popover": {
+        "from": "@radix-ui/react-popover",
+        "version": "1.3.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-popover/-/react-popover-1.3.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-popover@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_a4e3e92f6d86b7f7d356e52440504610/node_modules/@radix-ui/react-popover"
+      },
+      "@radix-ui/react-progress": {
+        "from": "@radix-ui/react-progress",
+        "version": "1.2.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-progress/-/react-progress-1.2.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-progress@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+reac_e21f183cff8b1b805545cd4d3b12cf67/node_modules/@radix-ui/react-progress"
+      },
+      "@radix-ui/react-radio-group": {
+        "from": "@radix-ui/react-radio-group",
+        "version": "1.5.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-radio-group/-/react-radio-group-1.5.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-radio-group@1.5.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_ae0ff636ebae498d6158983d1b2a7fd8/node_modules/@radix-ui/react-radio-group"
+      },
+      "@radix-ui/react-scroll-area": {
+        "from": "@radix-ui/react-scroll-area",
+        "version": "1.4.0",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-scroll-area/-/react-scroll-area-1.4.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-scroll-area@1.4.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_c71009d6a4948c5f397c5b9e212ddcbc/node_modules/@radix-ui/react-scroll-area"
+      },
+      "@radix-ui/react-select": {
+        "from": "@radix-ui/react-select",
+        "version": "2.4.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-select/-/react-select-2.4.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-select@2.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_e8fd14f43f640bf7754c8314026f8b0b/node_modules/@radix-ui/react-select"
+      },
+      "@radix-ui/react-separator": {
+        "from": "@radix-ui/react-separator",
+        "version": "1.2.0",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-separator/-/react-separator-1.2.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-separator@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_6a3f0072f69e5ed10ca7be85e9ca6c3c/node_modules/@radix-ui/react-separator"
+      },
+      "@radix-ui/react-slider": {
+        "from": "@radix-ui/react-slider",
+        "version": "1.6.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-slider/-/react-slider-1.6.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-slider@1.6.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_765b153b67a05696a8c1e7a0683224be/node_modules/@radix-ui/react-slider"
+      },
+      "@radix-ui/react-slot": {
+        "from": "@radix-ui/react-slot",
+        "version": "1.5.0",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-slot@1.5.0_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-slot"
+      },
+      "@radix-ui/react-switch": {
+        "from": "@radix-ui/react-switch",
+        "version": "1.4.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-switch/-/react-switch-1.4.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-switch@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_dbc6bc0388ff9f62e93d3b1b7c97be50/node_modules/@radix-ui/react-switch"
+      },
+      "@radix-ui/react-tabs": {
+        "from": "@radix-ui/react-tabs",
+        "version": "1.2.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-tabs/-/react-tabs-1.2.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-tabs@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19_519fe3e24f3d946c91e5ee8267015a1e/node_modules/@radix-ui/react-tabs"
+      },
+      "@radix-ui/react-tooltip": {
+        "from": "@radix-ui/react-tooltip",
+        "version": "1.4.1",
+        "resolved": "https://registry.npmjs.org/@radix-ui/react-tooltip/-/react-tooltip-1.4.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@radix-ui+react-tooltip@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_29b7207499ca9b573eabeaa0eb3894bd/node_modules/@radix-ui/react-tooltip"
+      },
+      "@react-pdf/font": {
+        "from": "@react-pdf/font",
+        "version": "4.1.2",
+        "resolved": "https://registry.npmjs.org/@react-pdf/font/-/font-4.1.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@react-pdf+font@4.1.2/node_modules/@react-pdf/font"
+      },
+      "@react-pdf/pdfkit": {
+        "from": "@react-pdf/pdfkit",
+        "version": "4.1.0",
+        "resolved": "https://registry.npmjs.org/@react-pdf/pdfkit/-/pdfkit-4.1.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@react-pdf+pdfkit@4.1.0/node_modules/@react-pdf/pdfkit"
+      },
+      "@react-pdf/renderer": {
+        "from": "@react-pdf/renderer",
+        "version": "4.9.0",
+        "resolved": "https://registry.npmjs.org/@react-pdf/renderer/-/renderer-4.9.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@react-pdf+renderer@4.9.0_react@19.3.1/node_modules/@react-pdf/renderer"
+      },
+      "@react-pdf/textkit": {
+        "from": "@react-pdf/textkit",
+        "version": "6.4.2",
+        "resolved": "https://registry.npmjs.org/@react-pdf/textkit/-/textkit-6.4.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@react-pdf+textkit@6.4.2/node_modules/@react-pdf/textkit"
+      },
+      "@react-router/cloudflare": {
+        "from": "@react-router/cloudflare",
+        "version": "7.18.2",
+        "resolved": "https://registry.npmjs.org/@react-router/cloudflare/-/cloudflare-7.18.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@react-router+cloudflare@7.18.2_@cloudflare+workers-types@4.20260702.1_react-router@7.1_cf6402754ad875f5df5ab6574cf0cc9d/node_modules/@react-router/cloudflare"
+      },
+      "@tanstack/react-query": {
+        "from": "@tanstack/react-query",
+        "version": "5.104.3",
+        "resolved": "https://registry.npmjs.org/@tanstack/react-query/-/react-query-5.104.3.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@tanstack+react-query@5.104.3_react@19.3.1/node_modules/@tanstack/react-query"
+      },
+      "@tanstack/react-table": {
+        "from": "@tanstack/react-table",
+        "version": "8.21.3",
+        "resolved": "https://registry.npmjs.org/@tanstack/react-table/-/react-table-8.21.3.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@tanstack+react-table@8.21.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-table"
+      },
+      "ai": {
+        "from": "ai",
+        "version": "7.0.142",
+        "resolved": "https://registry.npmjs.org/ai/-/ai-7.0.142.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/ai@7.0.142_zod@4.6.7/node_modules/ai"
+      },
+      "better-auth": {
+        "from": "better-auth",
+        "version": "1.7.1",
+        "resolved": "https://registry.npmjs.org/better-auth/-/better-auth-1.7.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/better-auth@1.7.1_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_drizz_adadaec53fdf1fd457803b88e42ac9d3/node_modules/better-auth"
+      },
+      "class-variance-authority": {
+        "from": "class-variance-authority",
+        "version": "0.7.1",
+        "resolved": "https://registry.npmjs.org/class-variance-authority/-/class-variance-authority-0.7.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/class-variance-authority@0.7.1/node_modules/class-variance-authority"
+      },
+      "clsx": {
+        "from": "clsx",
+        "version": "2.1.1",
+        "resolved": "https://registry.npmjs.org/clsx/-/clsx-2.1.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/clsx@2.1.1/node_modules/clsx"
+      },
+      "date-fns": {
+        "from": "date-fns",
+        "version": "4.4.0",
+        "resolved": "https://registry.npmjs.org/date-fns/-/date-fns-4.4.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns"
+      },
+      "drizzle-orm": {
+        "from": "drizzle-orm",
+        "version": "0.45.4",
+        "resolved": "https://registry.npmjs.org/drizzle-orm/-/drizzle-orm-0.45.4.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/drizzle-orm@0.45.4_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm"
+      },
+      "isbot": {
+        "from": "isbot",
+        "version": "5.2.2",
+        "resolved": "https://registry.npmjs.org/isbot/-/isbot-5.2.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/isbot@5.2.2/node_modules/isbot"
+      },
+      "lucide-react": {
+        "from": "lucide-react",
+        "version": "1.57.0",
+        "resolved": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.57.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/lucide-react@1.57.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react"
+      },
+      "marked": {
+        "from": "marked",
+        "version": "18.1.1",
+        "resolved": "https://registry.npmjs.org/marked/-/marked-18.1.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/marked@18.1.1/node_modules/marked"
+      },
+      "nanoid": {
+        "from": "nanoid",
+        "version": "6.0.2",
+        "resolved": "https://registry.npmjs.org/nanoid/-/nanoid-6.0.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/nanoid@6.0.2/node_modules/nanoid"
+      },
+      "openai": {
+        "from": "openai",
+        "version": "7.34.0",
+        "resolved": "https://registry.npmjs.org/openai/-/openai-7.34.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/openai@7.34.0_undici@7.29.1_ws@8.21.3_zod@4.6.7/node_modules/openai"
+      },
+      "pdfjs-dist": {
+        "from": "pdfjs-dist",
+        "version": "4.10.38",
+        "resolved": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-4.10.38.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/pdfjs-dist@4.10.38/node_modules/pdfjs-dist"
+      },
+      "react": {
+        "from": "react",
+        "version": "19.3.1",
+        "resolved": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/react@19.3.1/node_modules/react"
+      },
+      "react-dom": {
+        "from": "react-dom",
+        "version": "19.3.1",
+        "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom"
+      },
+      "react-router": {
+        "from": "react-router",
+        "version": "7.18.2",
+        "resolved": "https://registry.npmjs.org/react-router/-/react-router-7.18.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/react-router@7.18.2_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/react-router"
+      },
+      "remix-toast": {
+        "from": "remix-toast",
+        "version": "4.0.0",
+        "resolved": "https://registry.npmjs.org/remix-toast/-/remix-toast-4.0.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/remix-toast@4.0.0_react-router@7.18.2_react-dom@19.3.1_react@19.3.1__react@19.3.1_/node_modules/remix-toast"
+      },
+      "sonner": {
+        "from": "sonner",
+        "version": "2.0.8",
+        "resolved": "https://registry.npmjs.org/sonner/-/sonner-2.0.8.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/sonner@2.0.8_@types+react@19.3.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/sonner"
+      },
+      "spin-delay": {
+        "from": "spin-delay",
+        "version": "2.0.1",
+        "resolved": "https://registry.npmjs.org/spin-delay/-/spin-delay-2.0.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/spin-delay@2.0.1_react@19.3.1/node_modules/spin-delay"
+      },
+      "stripe": {
+        "from": "stripe",
+        "version": "22.5.0",
+        "resolved": "https://registry.npmjs.org/stripe/-/stripe-22.5.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/stripe@22.5.0_@types+node@26.2.0/node_modules/stripe"
+      },
+      "tailwind-merge": {
+        "from": "tailwind-merge",
+        "version": "3.7.0",
+        "resolved": "https://registry.npmjs.org/tailwind-merge/-/tailwind-merge-3.7.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/tailwind-merge@3.7.0/node_modules/tailwind-merge"
+      },
+      "tailwindcss-animate": {
+        "from": "tailwindcss-animate",
+        "version": "1.0.7",
+        "resolved": "https://registry.npmjs.org/tailwindcss-animate/-/tailwindcss-animate-1.0.7.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/tailwindcss-animate@1.0.7_tailwindcss@4.3.3/node_modules/tailwindcss-animate"
+      },
+      "use-stick-to-bottom": {
+        "from": "use-stick-to-bottom",
+        "version": "1.1.6",
+        "resolved": "https://registry.npmjs.org/use-stick-to-bottom/-/use-stick-to-bottom-1.1.6.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/use-stick-to-bottom@1.1.6_react@19.3.1/node_modules/use-stick-to-bottom"
+      },
+      "zod": {
+        "from": "zod",
+        "version": "4.6.7",
+        "resolved": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/zod@4.6.7/node_modules/zod"
+      }
+    },
+    "devDependencies": {
+      "@axe-core/playwright": {
+        "from": "@axe-core/playwright",
+        "version": "4.13.0",
+        "resolved": "https://registry.npmjs.org/@axe-core/playwright/-/playwright-4.13.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@axe-core+playwright@4.13.0_playwright-core@1.62.1/node_modules/@axe-core/playwright"
+      },
+      "@biomejs/biome": {
+        "from": "@biomejs/biome",
+        "version": "2.5.11",
+        "resolved": "https://registry.npmjs.org/@biomejs/biome/-/biome-2.5.11.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@biomejs+biome@2.5.11/node_modules/@biomejs/biome"
+      },
+      "@cloudflare/vite-plugin": {
+        "from": "@cloudflare/vite-plugin",
+        "version": "1.53.1",
+        "resolved": "https://registry.npmjs.org/@cloudflare/vite-plugin/-/vite-plugin-1.53.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@cloudflare+vite-plugin@1.53.1_vite@7.3.6_@types+node@26.2.0_jiti@2.7.0_lightningcss@1._9e4b2c7987a4fad06ed8c97f39bbbb87/node_modules/@cloudflare/vite-plugin"
+      },
+      "@cloudflare/workers-types": {
+        "from": "@cloudflare/workers-types",
+        "version": "4.20260702.1",
+        "resolved": "https://registry.npmjs.org/@cloudflare/workers-types/-/workers-types-4.20260702.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@cloudflare+workers-types@4.20260702.1/node_modules/@cloudflare/workers-types"
+      },
+      "@commitlint/cli": {
+        "from": "@commitlint/cli",
+        "version": "21.2.2",
+        "resolved": "https://registry.npmjs.org/@commitlint/cli/-/cli-21.2.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@commitlint+cli@21.2.2_@types+node@26.2.0_conventional-commits-parser@7.1.2_typescript@5.9.3/node_modules/@commitlint/cli"
+      },
+      "@commitlint/config-conventional": {
+        "from": "@commitlint/config-conventional",
+        "version": "21.2.2",
+        "resolved": "https://registry.npmjs.org/@commitlint/config-conventional/-/config-conventional-21.2.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@commitlint+config-conventional@21.2.2/node_modules/@commitlint/config-conventional"
+      },
+      "@playwright/test": {
+        "from": "@playwright/test",
+        "version": "1.62.1",
+        "resolved": "https://registry.npmjs.org/@playwright/test/-/test-1.62.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@playwright+test@1.62.1/node_modules/@playwright/test"
+      },
+      "@react-router/dev": {
+        "from": "@react-router/dev",
+        "version": "7.18.2",
+        "resolved": "https://registry.npmjs.org/@react-router/dev/-/dev-7.18.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@react-router+dev@7.18.2_@types+node@26.2.0_jiti@2.7.0_lightningcss@1.32.0_react-router_bb4db621a9b1361a81f7440d8773195e/node_modules/@react-router/dev"
+      },
+      "@tailwindcss/vite": {
+        "from": "@tailwindcss/vite",
+        "version": "4.3.3",
+        "resolved": "https://registry.npmjs.org/@tailwindcss/vite/-/vite-4.3.3.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@tailwindcss+vite@4.3.3_vite@7.3.6_@types+node@26.2.0_jiti@2.7.0_lightningcss@1.32.0_tsx@4.23.11_/node_modules/@tailwindcss/vite"
+      },
+      "@tanstack/react-query-devtools": {
+        "from": "@tanstack/react-query-devtools",
+        "version": "5.101.4",
+        "resolved": "https://registry.npmjs.org/@tanstack/react-query-devtools/-/react-query-devtools-5.101.4.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@tanstack+react-query-devtools@5.101.4_@tanstack+react-query@5.104.3_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-query-devtools"
+      },
+      "@testing-library/dom": {
+        "from": "@testing-library/dom",
+        "version": "10.4.1",
+        "resolved": "https://registry.npmjs.org/@testing-library/dom/-/dom-10.4.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom"
+      },
+      "@testing-library/react": {
+        "from": "@testing-library/react",
+        "version": "16.3.3",
+        "resolved": "https://registry.npmjs.org/@testing-library/react/-/react-16.3.3.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@testing-library+react@16.3.3_@testing-library+dom@10.4.1_@types+react-dom@19.3.0_@type_9cb2ebc1aa84bc4b8c235922926b17c0/node_modules/@testing-library/react"
+      },
+      "@testing-library/user-event": {
+        "from": "@testing-library/user-event",
+        "version": "14.6.1",
+        "resolved": "https://registry.npmjs.org/@testing-library/user-event/-/user-event-14.6.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@testing-library+user-event@14.6.1_@testing-library+dom@10.4.1/node_modules/@testing-library/user-event"
+      },
+      "@types/jsdom": {
+        "from": "@types/jsdom",
+        "version": "30.0.0",
+        "resolved": "https://registry.npmjs.org/@types/jsdom/-/jsdom-30.0.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@types+jsdom@30.0.0/node_modules/@types/jsdom"
+      },
+      "@types/node": {
+        "from": "@types/node",
+        "version": "26.2.0",
+        "resolved": "https://registry.npmjs.org/@types/node/-/node-26.2.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@types+node@26.2.0/node_modules/@types/node"
+      },
+      "@types/react": {
+        "from": "@types/react",
+        "version": "19.3.0",
+        "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@types+react@19.3.0/node_modules/@types/react"
+      },
+      "@types/react-dom": {
+        "from": "@types/react-dom",
+        "version": "19.3.0",
+        "resolved": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/@types+react-dom@19.3.0_@types+react@19.3.0/node_modules/@types/react-dom"
+      },
+      "drizzle-kit": {
+        "from": "drizzle-kit",
+        "version": "0.31.10",
+        "resolved": "https://registry.npmjs.org/drizzle-kit/-/drizzle-kit-0.31.10.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/drizzle-kit@0.31.10/node_modules/drizzle-kit"
+      },
+      "jsdom": {
+        "from": "jsdom",
+        "version": "30.0.1",
+        "resolved": "https://registry.npmjs.org/jsdom/-/jsdom-30.0.1.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/jsdom@30.0.1_@noble+hashes@2.3.0/node_modules/jsdom"
+      },
+      "lefthook": {
+        "from": "lefthook",
+        "version": "2.2.2",
+        "resolved": "https://registry.npmjs.org/lefthook/-/lefthook-2.2.2.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/lefthook@2.2.2/node_modules/lefthook"
+      },
+      "sql.js": {
+        "from": "sql.js",
+        "version": "1.13.0",
+        "resolved": "https://registry.npmjs.org/sql.js/-/sql.js-1.13.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/sql.js@1.13.0/node_modules/sql.js"
+      },
+      "tailwindcss": {
+        "from": "tailwindcss",
+        "version": "4.3.3",
+        "resolved": "https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.3.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/tailwindcss@4.3.3/node_modules/tailwindcss"
+      },
+      "tsx": {
+        "from": "tsx",
+        "version": "4.23.11",
+        "resolved": "https://registry.npmjs.org/tsx/-/tsx-4.23.11.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/tsx@4.23.11/node_modules/tsx"
+      },
+      "typescript": {
+        "from": "typescript",
+        "version": "5.9.3",
+        "resolved": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/typescript@5.9.3/node_modules/typescript"
+      },
+      "vite": {
+        "from": "vite",
+        "version": "7.3.6",
+        "resolved": "https://registry.npmjs.org/vite/-/vite-7.3.6.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/vite@7.3.6_@types+node@26.2.0_jiti@2.7.0_lightningcss@1.32.0_tsx@4.23.11/node_modules/vite"
+      },
+      "vite-tsconfig-paths": {
+        "from": "vite-tsconfig-paths",
+        "version": "5.1.4",
+        "resolved": "https://registry.npmjs.org/vite-tsconfig-paths/-/vite-tsconfig-paths-5.1.4.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/vite-tsconfig-paths@5.1.4_typescript@5.9.3_vite@7.3.6_@types+node@26.2.0_jiti@2.7.0_lightningcss@1.32.0_tsx@4.23.11_/node_modules/vite-tsconfig-paths"
+      },
+      "vitest": {
+        "from": "vitest",
+        "version": "4.1.11",
+        "resolved": "https://registry.npmjs.org/vitest/-/vitest-4.1.11.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/vitest@4.1.11_@opentelemetry+api@1.9.0_@types+node@26.2.0_jsdom@30.0.1_@noble+hashes@2._6378ebb29e42b599787bced9623e3336/node_modules/vitest"
+      },
+      "wrangler": {
+        "from": "wrangler",
+        "version": "4.125.0",
+        "resolved": "https://registry.npmjs.org/wrangler/-/wrangler-4.125.0.tgz",
+        "path": "/workspace/scratch/76f2245a1e4b/polaris-review/node_modules/.pnpm/wrangler@4.125.0_@cloudflare+workers-types@4.20260702.1/node_modules/wrangler"
+      }
+    }
+  }
+]

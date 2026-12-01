@@ -1,0 +1,72 @@
+{
+  "base_commit": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+  "executed_checks": [
+    {
+      "name": "manifest JSON Schema",
+      "method": "Python jsonschema.Draft202012Validator(schema).iter_errors(manifest)",
+      "result": "fail",
+      "errors": [
+        {
+          "path": [
+            "vars",
+            12
+          ],
+          "unexpected": "required"
+        },
+        {
+          "path": [
+            "vars",
+            13
+          ],
+          "unexpected": "required"
+        },
+        {
+          "path": [
+            "vars",
+            14
+          ],
+          "unexpected": "required"
+        },
+        {
+          "path": [],
+          "unexpected": "$schema"
+        }
+      ]
+    },
+    {
+      "name": "cross-runtime redaction pure functions",
+      "method": "node --experimental-strip-types --input-type=module; import both original .ts modules",
+      "result": "semantic divergence confirmed",
+      "input": {
+        "prompt": "SYNTHETIC patient narrative",
+        "body": "SYNTHETIC clinical content",
+        "token": "short-synthetic-secret",
+        "requestUrl": "https://polaris.test/upload/managed-patient/abc123?token=short-synthetic-secret",
+        "jobId": "job-1",
+        "requestId": "req-1"
+      },
+      "worker_result": {
+        "prompt": "SYNTHETIC patient narrative",
+        "body": "SYNTHETIC clinical content",
+        "token": "short-synthetic-secret",
+        "requestUrl": "https://polaris.test/upload/managed-patient/abc123?token=short-synthetic-secret",
+        "jobId": "[redacted]",
+        "requestId": "req-1"
+      },
+      "app_result": {
+        "prompt": "[REDACTED]",
+        "body": "[REDACTED]",
+        "token": "[REDACTED]",
+        "requestUrl": "https://polaris.test/upload/managed-patient/[REDACTED]",
+        "jobId": "job-1",
+        "requestId": "[REDACTED]"
+      }
+    }
+  ],
+  "limitations": [
+    "未访问真实日志，不能判断已经发生敏感内容泄漏",
+    "未运行全套测试；root负责安装和baseline",
+    "计费0额度与单位问题基于直接代码路径分析；当前仓库Wrangler100/200不触发",
+    "没有生产配置inventory、Cloudflare资源或环境执行证据"
+  ]
+}

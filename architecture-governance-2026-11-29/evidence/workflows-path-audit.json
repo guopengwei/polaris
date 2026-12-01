@@ -1,0 +1,43 @@
+{
+  "base_commit": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+  "counts": {
+    "total_workflow_tickets": 29,
+    "executable_or_dependency_ready": 28,
+    "needs_info": 1,
+    "implementation": 27,
+    "governance": 1,
+    "verification": 1,
+    "existing_test_paths_checked": 86,
+    "source_and_test_paths": "validated",
+    "DAG": "valid including external PL-10 as root-owned dependency",
+    "post_dependency_path_closure": "valid; deleted Engine source never required later; historical-named test suite explicitly retained",
+    "runtime_tests": "NOT RUN"
+  },
+  "existing_write_paths_verified": 170,
+  "literal_new_paths": 39,
+  "planned_deleted_paths": {
+    "WF-04-DISC": [
+      "workers/trial-matcher/engine.ts"
+    ],
+    "WF-14": [
+      "workers/pdf/templates/deep-search-report.tsx",
+      "workers/pdf/templates/guideline-report.tsx",
+      "workers/pdf/templates/mtb-report.tsx",
+      "workers/pdf/templates/second-opinion-report.tsx",
+      "workers/pdf/templates/shared/data-table.tsx",
+      "workers/pdf/templates/shared/medical-disclaimer.tsx",
+      "workers/pdf/templates/shared/metadata-block.tsx",
+      "workers/pdf/templates/shared/page-footer.tsx",
+      "workers/pdf/templates/shared/page-header.tsx",
+      "workers/pdf/templates/shared/report-shell.tsx",
+      "workers/pdf/templates/shared/rich-text.tsx",
+      "workers/pdf/templates/shared/section-heading.tsx",
+      "workers/pdf/templates/trial-search-report.tsx",
+      "tests/pdf.templates.test.tsx"
+    ]
+  },
+  "post_dependency_path_closure": "PASS (static plan only)",
+  "family_exclusive_scope_collisions": [],
+  "app_code_changes": "NONE",
+  "runtime_tests": "NOT RUN"
+}

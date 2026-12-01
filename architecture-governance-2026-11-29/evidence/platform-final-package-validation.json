@@ -1,0 +1,44 @@
+{
+  "catalog_sha256": "0e771098dd17f997b2028ee354936ad74a66b176b5bfbebcbc61d6a04ce658b7",
+  "baseline_commit": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+  "validator_exit_code": 0,
+  "validation": {
+    "ok": true,
+    "ticket_count": 61,
+    "by_lane": {
+      "frontend": 16,
+      "workflow": 29,
+      "platform": 15,
+      "security": 1
+    },
+    "by_triage": {
+      "ready-for-agent": 58,
+      "needs-info": 3
+    },
+    "by_execution": {
+      "todo": 58,
+      "blocked-decision": 3
+    },
+    "dependency_edges": 65,
+    "write_conflict_pairs": 139,
+    "existing_test_references": 166,
+    "errors": [],
+    "warnings": []
+  },
+  "checks": {
+    "PL-03_deletion": true,
+    "PL-04A_deletion": true,
+    "PL-04B_canonical_reads": true,
+    "PL-04C_canonical_reads": true,
+    "WF04PUB_after_PL04A": true,
+    "PL01_runtime_scope": true,
+    "PL05_required_deps": true,
+    "baseline_source_head_matches": true,
+    "product_diff_empty": true
+  },
+  "product_changed_paths": [],
+  "untracked_product_paths": [],
+  "source_head": "7e092c51a33f51e2673e4ca8d5f7d23b45a57e14",
+  "execution_plan_exists": true,
+  "application_tests_run": false
+}

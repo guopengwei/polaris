@@ -1,0 +1,1206 @@
+[
+  {
+    "from": "app/components/admin/users/users-table.tsx",
+    "specifier": ".react-router/types/app/routes/admin/users/+types",
+    "kind": "type",
+    "line": 1,
+    "resolved": null
+  },
+  {
+    "from": "app/root.tsx",
+    "specifier": "./+types/root",
+    "kind": "type",
+    "line": 13,
+    "resolved": null
+  },
+  {
+    "from": "app/root.tsx",
+    "specifier": "./styles/app.css?url",
+    "kind": "static",
+    "line": 51,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/about.tsx",
+    "specifier": "./+types/about",
+    "kind": "type",
+    "line": 10,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/admin/dashboard.tsx",
+    "specifier": "./+types/dashboard",
+    "kind": "type",
+    "line": 80,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/admin/layout.tsx",
+    "specifier": "./+types/layout",
+    "kind": "type",
+    "line": 7,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/admin/operations.tsx",
+    "specifier": "./+types/operations",
+    "kind": "type",
+    "line": 23,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/admin/patients.$patientId.tsx",
+    "specifier": "./+types/patients.$patientId",
+    "kind": "type",
+    "line": 83,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/admin/patients.tsx",
+    "specifier": "./+types/patients",
+    "kind": "type",
+    "line": 25,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/admin/research.tsx",
+    "specifier": "./+types/research",
+    "kind": "type",
+    "line": 8,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/admin/search.tsx",
+    "specifier": "./+types/search",
+    "kind": "type",
+    "line": 11,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/admin/users/index.tsx",
+    "specifier": "./+types/index",
+    "kind": "type",
+    "line": 25,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/admin.trial-candidate-assessment-shadow-runs.ts",
+    "specifier": "./+types/admin.trial-candidate-assessment-shadow-runs",
+    "kind": "type",
+    "line": 6,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/color-scheme.ts",
+    "specifier": "./+types/color-scheme",
+    "kind": "type",
+    "line": 7,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/documents.$documentId.download.ts",
+    "specifier": "./+types/documents.$documentId.download",
+    "kind": "type",
+    "line": 11,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/documents.$documentId.ts",
+    "specifier": "./+types/documents.$documentId",
+    "kind": "type",
+    "line": 16,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/documents.recovered-reports.ts",
+    "specifier": "./+types/documents.recovered-reports",
+    "kind": "type",
+    "line": 16,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/documents.ts",
+    "specifier": "./+types/documents",
+    "kind": "type",
+    "line": 16,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/managed-patient-upload-links.$token.documents.ts",
+    "specifier": "./+types/managed-patient-upload-links.$token.documents",
+    "kind": "type",
+    "line": 20,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/managed-patient-upload-links.$token.recovered-reports.ts",
+    "specifier": "./+types/managed-patient-upload-links.$token.recovered-reports",
+    "kind": "type",
+    "line": 20,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/managed-patient-upload-links.ts",
+    "specifier": "./+types/managed-patient-upload-links",
+    "kind": "type",
+    "line": 11,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/notifications.preferences.ts",
+    "specifier": "./+types/notifications.preferences",
+    "kind": "type",
+    "line": 11,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/notifications.stats.ts",
+    "specifier": "./+types/notifications.stats",
+    "kind": "type",
+    "line": 5,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/notifications.templates.ts",
+    "specifier": "./+types/notifications.templates",
+    "kind": "type",
+    "line": 5,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/notifications.test.ts",
+    "specifier": "./+types/notifications.test",
+    "kind": "type",
+    "line": 7,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/notifications.ts",
+    "specifier": "./+types/notifications",
+    "kind": "type",
+    "line": 4,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patient-actions.ts",
+    "specifier": "./+types/patient-actions",
+    "kind": "type",
+    "line": 12,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patients.$patientId.documents.status-summary.ts",
+    "specifier": "./+types/patients.$patientId.documents.status-summary",
+    "kind": "type",
+    "line": 7,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patients.$patientId.documents.ts",
+    "specifier": "./+types/patients.$patientId.documents",
+    "kind": "type",
+    "line": 11,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patients.$patientId.todos.ts",
+    "specifier": "./+types/patients.$patientId.todos",
+    "kind": "type",
+    "line": 15,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.candidates.ts",
+    "specifier": "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.candidates",
+    "kind": "type",
+    "line": 16,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.criterion-reviews.ts",
+    "specifier": "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.criterion-reviews",
+    "kind": "type",
+    "line": 16,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.dispositions.ts",
+    "specifier": "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.dispositions",
+    "kind": "type",
+    "line": 14,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.evidence-reviews.ts",
+    "specifier": "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.evidence-reviews",
+    "kind": "type",
+    "line": 15,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.export.ts",
+    "specifier": "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.export",
+    "kind": "type",
+    "line": 14,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.status.ts",
+    "specifier": "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.status",
+    "kind": "type",
+    "line": 9,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.ts",
+    "specifier": "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId",
+    "kind": "type",
+    "line": 7,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/patients.$patientId.trial-candidate-assessments.ts",
+    "specifier": "./+types/patients.$patientId.trial-candidate-assessments",
+    "kind": "type",
+    "line": 10,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/api/proxy-patients.ts",
+    "specifier": "./+types/proxy-patients",
+    "kind": "type",
+    "line": 13,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/auth/check-email.tsx",
+    "specifier": "./+types/check-email",
+    "kind": "type",
+    "line": 14,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/auth/forget-password.tsx",
+    "specifier": "./+types/forget-password",
+    "kind": "type",
+    "line": 15,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/auth/layout.tsx",
+    "specifier": "./+types/layout",
+    "kind": "type",
+    "line": 5,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/auth/resend-verification.tsx",
+    "specifier": "./+types/resend-verification",
+    "kind": "type",
+    "line": 16,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/auth/reset-password.tsx",
+    "specifier": "./+types/reset-password",
+    "kind": "type",
+    "line": 15,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/auth/sign-in.tsx",
+    "specifier": "./+types/sign-in",
+    "kind": "type",
+    "line": 39,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/auth/sign-up.tsx",
+    "specifier": "./+types/sign-up",
+    "kind": "type",
+    "line": 30,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/contact.tsx",
+    "specifier": "./+types/contact",
+    "kind": "type",
+    "line": 8,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/biomarkers.tsx",
+    "specifier": "./+types/biomarkers",
+    "kind": "type",
+    "line": 90,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/documents.$documentId.tsx",
+    "specifier": "./+types/documents.$documentId",
+    "kind": "type",
+    "line": 79,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/documents/index.tsx",
+    "specifier": "./+types/index",
+    "kind": "type",
+    "line": 13,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/index.tsx",
+    "specifier": "./+types/index",
+    "kind": "type",
+    "line": 69,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/index.tsx",
+    "specifier": "./+types/layout",
+    "kind": "type",
+    "line": 70,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/layout.tsx",
+    "specifier": "./+types/layout",
+    "kind": "type",
+    "line": 30,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/_layout.tsx",
+    "specifier": "./+types/_layout",
+    "kind": "type",
+    "line": 25,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/assistant.tsx",
+    "specifier": "./+types/assistant",
+    "kind": "type",
+    "line": 27,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/biomarkers.tsx",
+    "specifier": "./+types/biomarkers",
+    "kind": "type",
+    "line": 15,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/deep-search.tsx",
+    "specifier": "./+types/deep-search",
+    "kind": "type",
+    "line": 29,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/documents.$documentId.tsx",
+    "specifier": "./+types/documents.$documentId",
+    "kind": "type",
+    "line": 26,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/documents.tsx",
+    "specifier": "./+types/documents",
+    "kind": "type",
+    "line": 16,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/explore.tsx",
+    "specifier": "./+types/explore",
+    "kind": "type",
+    "line": 53,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/guidelines.tsx",
+    "specifier": "./+types/guidelines",
+    "kind": "type",
+    "line": 40,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/index.tsx",
+    "specifier": "./+types/index",
+    "kind": "type",
+    "line": 2,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/molecular-tumor-board.tsx",
+    "specifier": "./+types/molecular-tumor-board",
+    "kind": "type",
+    "line": 26,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/second-opinion.tsx",
+    "specifier": "./+types/second-opinion",
+    "kind": "type",
+    "line": 34,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/self-reports.tsx",
+    "specifier": "./+types/self-reports",
+    "kind": "type",
+    "line": 15,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/settings.tsx",
+    "specifier": "./+types/settings",
+    "kind": "type",
+    "line": 44,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/tasks.tsx",
+    "specifier": "./+types/tasks",
+    "kind": "type",
+    "line": 14,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/timeline.tsx",
+    "specifier": "./+types/timeline",
+    "kind": "type",
+    "line": 8,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/trial-candidate-assessments.$assessmentId.tsx",
+    "specifier": "./+types/trial-candidate-assessments.$assessmentId",
+    "kind": "type",
+    "line": 9,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/trials.$nctId.tsx",
+    "specifier": "./+types/trials.$nctId",
+    "kind": "type",
+    "line": 19,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/managed-patients.$proxyPatientId/trials.tsx",
+    "specifier": "./+types/trials",
+    "kind": "type",
+    "line": 60,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/needs-attention.tsx",
+    "specifier": "./+types/needs-attention",
+    "kind": "type",
+    "line": 8,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/reports.tsx",
+    "specifier": "./+types/reports",
+    "kind": "type",
+    "line": 15,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/self-reports.tsx",
+    "specifier": "./+types/self-reports",
+    "kind": "type",
+    "line": 96,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/support.patients.$patientId/_layout.tsx",
+    "specifier": "./+types/_layout",
+    "kind": "type",
+    "line": 40,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/support.patients.$patientId/assistant.tsx",
+    "specifier": "./+types/assistant",
+    "kind": "type",
+    "line": 27,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/support.patients.$patientId/professional-tools.tsx",
+    "specifier": "./+types/professional-tools",
+    "kind": "type",
+    "line": 20,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/support.patients.$patientId/reports.tsx",
+    "specifier": "./+types/reports",
+    "kind": "type",
+    "line": 10,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/support.patients.$patientId/trial-candidate-assessments.$assessmentId.tsx",
+    "specifier": "./+types/trial-candidate-assessments.$assessmentId",
+    "kind": "type",
+    "line": 7,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/support.reports.tsx",
+    "specifier": "./+types/support.reports",
+    "kind": "type",
+    "line": 19,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/support.tsx",
+    "specifier": "./+types/support",
+    "kind": "type",
+    "line": 74,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/tasks.tsx",
+    "specifier": "./+types/tasks",
+    "kind": "type",
+    "line": 56,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/timeline.tsx",
+    "specifier": "./+types/timeline",
+    "kind": "type",
+    "line": 52,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/trial-candidate-assessments.$assessmentId.tsx",
+    "specifier": "./+types/trial-candidate-assessments.$assessmentId",
+    "kind": "type",
+    "line": 7,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/dashboard/trials.$nctId.tsx",
+    "specifier": "./+types/trials.$nctId",
+    "kind": "type",
+    "line": 56,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/features.tsx",
+    "specifier": "./+types/features",
+    "kind": "type",
+    "line": 31,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/help.tsx",
+    "specifier": "./+types/help",
+    "kind": "type",
+    "line": 14,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/images.ts",
+    "specifier": "./+types/images",
+    "kind": "type",
+    "line": 12,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/index.tsx",
+    "specifier": "./+types",
+    "kind": "type",
+    "line": 27,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/layout.tsx",
+    "specifier": "./+types/layout",
+    "kind": "type",
+    "line": 21,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/not-found.tsx",
+    "specifier": "./+types/not-found",
+    "kind": "type",
+    "line": 6,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/pricing.tsx",
+    "specifier": "./+types/pricing",
+    "kind": "type",
+    "line": 29,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/privacy.tsx",
+    "specifier": "./+types/privacy",
+    "kind": "type",
+    "line": 9,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/security.tsx",
+    "specifier": "./+types/security",
+    "kind": "type",
+    "line": 9,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/settings/account.tsx",
+    "specifier": "./+types/account",
+    "kind": "type",
+    "line": 19,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/settings/appearance.tsx",
+    "specifier": "./+types/appearance",
+    "kind": "type",
+    "line": 16,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/settings/connections.tsx",
+    "specifier": "./+types/connections",
+    "kind": "type",
+    "line": 10,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/settings/language.tsx",
+    "specifier": "./+types/language",
+    "kind": "type",
+    "line": 21,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/settings/layout.tsx",
+    "specifier": "./+types/layout",
+    "kind": "type",
+    "line": 4,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/settings/notifications.tsx",
+    "specifier": "./+types/notifications",
+    "kind": "type",
+    "line": 57,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/settings/password.tsx",
+    "specifier": "./+types/password",
+    "kind": "type",
+    "line": 17,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/settings/sessions.tsx",
+    "specifier": "./+types/sessions",
+    "kind": "type",
+    "line": 15,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/terms.tsx",
+    "specifier": "./+types/terms",
+    "kind": "type",
+    "line": 9,
+    "resolved": null
+  },
+  {
+    "from": "app/routes/upload.managed-patient.$token.tsx",
+    "specifier": "./+types/upload.managed-patient.$token",
+    "kind": "type",
+    "line": 21,
+    "resolved": null
+  },
+  {
+    "from": "workers/shared/guideline-content.ts",
+    "specifier": "../../config/careguide.md",
+    "kind": "static",
+    "line": 2,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Acute Lymphoblastic Leukemia.md",
+    "kind": "static",
+    "line": 1,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Acute Myeloid Leukemia.md",
+    "kind": "static",
+    "line": 2,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Ampullary Adenocarcinoma.md",
+    "kind": "static",
+    "line": 3,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Anal Carcinoma.md",
+    "kind": "static",
+    "line": 4,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Appendiceal Neoplasms and Cancers.md",
+    "kind": "static",
+    "line": 5,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./B-Cell Lymphomas.md",
+    "kind": "static",
+    "line": 6,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Basal Cell Skin Cancer.md",
+    "kind": "static",
+    "line": 7,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Biliary Tract Cancers.md",
+    "kind": "static",
+    "line": 8,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Bladder Cancer.md",
+    "kind": "static",
+    "line": 9,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Bone Cancer.md",
+    "kind": "static",
+    "line": 10,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Breast Cancer.md",
+    "kind": "static",
+    "line": 11,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Castleman Disease.md",
+    "kind": "static",
+    "line": 12,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Central Nervous System Cancers.md",
+    "kind": "static",
+    "line": 13,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Cervical Cancer.md",
+    "kind": "static",
+    "line": 14,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Chronic Lymphocytic Leukemia and Small Lymphocytic Lymphoma.md",
+    "kind": "static",
+    "line": 15,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Chronic Myeloid Leukemia.md",
+    "kind": "static",
+    "line": 16,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Colon Cancer.md",
+    "kind": "static",
+    "line": 17,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Cutaneous Lymphomas.md",
+    "kind": "static",
+    "line": 18,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Dermatofibrosarcoma Protuberans.md",
+    "kind": "static",
+    "line": 19,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Esophageal and Esophagogastric Junction Cancers.md",
+    "kind": "static",
+    "line": 20,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Gastric Cancer.md",
+    "kind": "static",
+    "line": 21,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Gastrointestinal Stromal Tumors.md",
+    "kind": "static",
+    "line": 22,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Gestational Trophoblastic Neoplasia.md",
+    "kind": "static",
+    "line": 23,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Hairy Cell Leukemia.md",
+    "kind": "static",
+    "line": 24,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Head and Neck Cancers.md",
+    "kind": "static",
+    "line": 25,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Hepatocellular Carcinoma.md",
+    "kind": "static",
+    "line": 26,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Histiocytic Neoplasms.md",
+    "kind": "static",
+    "line": 27,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Hodgkin Lymphoma.md",
+    "kind": "static",
+    "line": 28,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Kaposi Sarcoma.md",
+    "kind": "static",
+    "line": 29,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Kidney Cancer.md",
+    "kind": "static",
+    "line": 30,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Melanoma: Cutaneous.md",
+    "kind": "static",
+    "line": 31,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Melanoma: Uveal.md",
+    "kind": "static",
+    "line": 32,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Merkel Cell Carcinoma.md",
+    "kind": "static",
+    "line": 33,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Mesothelioma: Peritoneal.md",
+    "kind": "static",
+    "line": 34,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Mesothelioma: Pleural.md",
+    "kind": "static",
+    "line": 35,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Multiple Myeloma.md",
+    "kind": "static",
+    "line": 36,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Myelodysplastic Syndromes.md",
+    "kind": "static",
+    "line": 37,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Myeloid and Lymphoid Neoplasms with Eosinophilia and Tyrosine Kinase Gene Fusions.md",
+    "kind": "static",
+    "line": 38,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Myeloproliferative Neoplasms.md",
+    "kind": "static",
+    "line": 39,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./NCCN Guidelines for Hepatobiliary Cancers.md",
+    "kind": "static",
+    "line": 40,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Neuroblastoma.md",
+    "kind": "static",
+    "line": 41,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Neuroendocrine and Adrenal Tumors.md",
+    "kind": "static",
+    "line": 42,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Non-Small Cell Lung Cancer.md",
+    "kind": "static",
+    "line": 43,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Occult Primary (Cancer of Unknown Primary [CUP]).md",
+    "kind": "static",
+    "line": 44,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Ovarian Cancer Including Fallopian Tube Cancer and Primary Peritoneal Cancer.md",
+    "kind": "static",
+    "line": 45,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Pancreatic Adenocarcinoma.md",
+    "kind": "static",
+    "line": 46,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Pediatric Acute Lymphoblastic Leukemia.md",
+    "kind": "static",
+    "line": 47,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Pediatric Aggressive Mature B-Cell Lymphomas.md",
+    "kind": "static",
+    "line": 48,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Pediatric Central Nervous System Cancers.md",
+    "kind": "static",
+    "line": 49,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Pediatric Hodgkin Lymphoma.md",
+    "kind": "static",
+    "line": 50,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Penile Cancer.md",
+    "kind": "static",
+    "line": 51,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Prostate Cancer.md",
+    "kind": "static",
+    "line": 52,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Rectal Cancer.md",
+    "kind": "static",
+    "line": 53,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Small Bowel Adenocarcinoma.md",
+    "kind": "static",
+    "line": 54,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Small Cell Lung Cancer.md",
+    "kind": "static",
+    "line": 55,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Soft Tissue Sarcoma.md",
+    "kind": "static",
+    "line": 56,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Squamous Cell Skin Cancer.md",
+    "kind": "static",
+    "line": 57,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Systemic Light Chain Amyloidosis.md",
+    "kind": "static",
+    "line": 58,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./T-Cell Lymphomas.md",
+    "kind": "static",
+    "line": 59,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Testicular Cancer.md",
+    "kind": "static",
+    "line": 60,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Thymomas and Thymic Carcinomas.md",
+    "kind": "static",
+    "line": 61,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Thyroid Carcinoma.md",
+    "kind": "static",
+    "line": 62,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Uterine Neoplasms.md",
+    "kind": "static",
+    "line": 63,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Vaginal Cancer.md",
+    "kind": "static",
+    "line": 64,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Vulvar Cancer.md",
+    "kind": "static",
+    "line": 65,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Waldenström Macroglobulinemia and Lymphoplasmacytic Lymphoma.md",
+    "kind": "static",
+    "line": 66,
+    "resolved": null
+  },
+  {
+    "from": "config/NCCN/catalog.ts",
+    "specifier": "./Wilms Tumor (Nephroblastoma).md",
+    "kind": "static",
+    "line": 67,
+    "resolved": null
+  }
+]
