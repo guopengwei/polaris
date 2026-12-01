@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { toast } from "sonner";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useDocumentUploadSession } from "~/components/documents/use-document-upload-session";
 import { en } from "~/lib/i18n/locales/en";
@@ -172,3 +173,62 @@ it("limits a constrained network to two active requests", () => {
   act(() => UploadRequest.at(0).dispatchEvent(new Event("error")));
   expect(UploadRequest.sent).toHaveLength(3);
 });
+
+it.each(["success", "warning", "duplicate", "payment", "failure", "network"])(
+  "keeps %s notifications in the originating patient session",
+  (outcome) => {
+    vi.clearAllMocks();
+    const receipt = vi.fn();
+    const payment = vi.fn();
+    const old = renderHook(() =>
+      useDocumentUploadSession({
+        targetPatientId: "patient-A",
+        onUploadComplete: receipt,
+        onPaymentRequired: payment,
+      }),
+    );
+    act(() => old.result.current.queueFiles([pdf("patient-A-private.pdf")]));
+    old.unmount();
+    const current = renderHook(() =>
+      useDocumentUploadSession({
+        targetPatientId: "patient-B",
+        onPaymentRequired: payment,
+      }),
+    );
+    const request = UploadRequest.at(0);
+    act(() => {
+      switch (outcome) {
+        case "success":
+          request.finish(200, '{"status":"success"}');
+          break;
+        case "warning":
+          request.finish(
+            200,
+            '{"status":"success","warnings":["private warning"]}',
+          );
+          break;
+        case "duplicate":
+          request.finish(409, "{}");
+          break;
+        case "payment":
+          request.finish(402, '{"message":"payment required"}');
+          break;
+        case "failure":
+          request.finish(500, '{"message":"failed"}');
+          break;
+        default:
+          request.dispatchEvent(new Event("error"));
+      }
+    });
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.warning).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(payment).not.toHaveBeenCalled();
+    expect(current.result.current.uploadList).toEqual([]);
+    if (outcome === "success" || outcome === "warning") {
+      expect(receipt).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ fileName: "patient-A-private.pdf" }),
+      );
+    } else expect(receipt).not.toHaveBeenCalled();
+  },
+);

@@ -209,6 +209,7 @@ export function useDocumentUploadSession({
       mutateUpload(id, (entry) => ({ ...entry, status: "uploading" }));
       const request = createUploadRequest({
         onProgress(progress) {
+          if (!mounted.current) return;
           mutateUpload(id, (entry) => ({ ...entry, progress }));
         },
         onResponse({ body, parseError, status, statusText }) {
@@ -217,26 +218,29 @@ export function useDocumentUploadSession({
               failure: safeErrorDescriptor(parseError),
             });
           if (status >= 200 && status < 300 && body?.status === "success") {
-            const warning = body.warnings?.at(0);
-            mutateUpload(id, (entry) => ({
-              ...entry,
-              status: "success",
-              progress: 100,
-              warning,
-            }));
-            if (warning) toast.warning(`${name}: ${warning}`);
-            else
-              toast.success(
-                (recovered
-                  ? recoveredReport.successTemplate
-                  : messages.successTemplate
-                ).replace("{file}", name),
-              );
-            if (recovered) setRecoveryPages([]);
+            if (mounted.current) {
+              const warning = body.warnings?.at(0);
+              mutateUpload(id, (entry) => ({
+                ...entry,
+                status: "success",
+                progress: 100,
+                warning,
+              }));
+              if (warning) toast.warning(`${name}: ${warning}`);
+              else
+                toast.success(
+                  (recovered
+                    ? recoveredReport.successTemplate
+                    : messages.successTemplate
+                  ).replace("{file}", name),
+                );
+              if (recovered) setRecoveryPages([]);
+              scheduleRemoval(id);
+            }
             onUploadComplete?.(toDocumentUploadReceipt(name, body));
-            scheduleRemoval(id);
             return;
           }
+          if (!mounted.current) return;
           if (!recovered && status === 409) {
             mutateUpload(id, (entry) => ({
               ...entry,
@@ -285,7 +289,8 @@ export function useDocumentUploadSession({
           toast.error(`${name}: ${error}`);
         },
         onFailure(reason) {
-          if (cancelledUploadIdsRef.current.delete(id)) return;
+          if (cancelledUploadIdsRef.current.delete(id) || !mounted.current)
+            return;
           if (reason)
             logger.warn("Upload request failed to start", {
               failure: safeErrorDescriptor(reason),
