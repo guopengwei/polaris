@@ -449,10 +449,15 @@ async function handleQueue(
                 code: "second_opinion_payload_invalid",
               };
             }
-            return executeOpinion(message, payload, {
-              ...guard,
-              maxAttempts: job.maxAttempts,
-            });
+            return executeOpinion(
+              message,
+              payload,
+              {
+                ...guard,
+                maxAttempts: job.maxAttempts,
+              },
+              job.leaseExpiresAt?.getTime(),
+            );
           },
         },
         {
@@ -492,6 +497,7 @@ async function handleQueue(
     message: Message<unknown>,
     payload: SecondOpinionQueueMessage,
     canonicalGuard: (LlmJobWriteGuard & { maxAttempts: number }) | null,
+    leaseDeadlineAt?: number,
   ): Promise<LlmJobDeliveryOutcome> {
     const routeContext = Object.freeze({
       ...baseContext,
@@ -519,6 +525,7 @@ async function handleQueue(
         jobLogger,
         metrics,
         canonicalGuard?.attempt ?? message.attempts,
+        leaseDeadlineAt,
       );
 
       if (canonicalGuard && completedJob.status === "failed") {
@@ -806,6 +813,7 @@ async function processSecondOpinionJob(
   logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
   metrics: MetricsDispatcher,
   messageAttempts: number,
+  leaseDeadlineAt?: number,
 ): Promise<SecondOpinionJobRow> {
   const existingJob = await loadJob(context, payload.jobId);
   if (!existingJob) {
@@ -862,12 +870,17 @@ async function processSecondOpinionJob(
     throw new Error("Second opinion job exceeded max latency window");
   }
 
+  const deadlineAt = Math.min(
+    job.queuedAt.getTime() + MAX_JOB_LATENCY_MS,
+    leaseDeadlineAt ?? Number.POSITIVE_INFINITY,
+  );
   const result = await runSecondOpinionJob(
     context,
     job,
     payload,
     logger,
     metrics,
+    deadlineAt,
   );
   return markSecondOpinionJobCompleted(context, job, {
     resultId: result.id,
@@ -974,6 +987,7 @@ async function runSecondOpinionJob(
   payload: SecondOpinionQueueMessage,
   logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
   metrics: MetricsDispatcher,
+  deadlineAt: number,
 ) {
   const guidelineId = job.guidelineId ?? payload.guidelineId;
   if (!guidelineId) {
@@ -1071,7 +1085,7 @@ async function runSecondOpinionJob(
     {
       questions: questionSet,
       promptVersion: versions.promptVersion,
-      deadlineAt: job.queuedAt.getTime() + MAX_JOB_LATENCY_MS,
+      deadlineAt,
     },
   );
   let grounding:
@@ -1175,7 +1189,7 @@ async function runSecondOpinionJob(
       guidelineContent,
       jobLanguage,
       {
-        deadlineAt: job.queuedAt.getTime() + MAX_JOB_LATENCY_MS,
+        deadlineAt,
         strictLanguage: true,
         questions: questionSet,
         promptVersion: versions.promptVersion,

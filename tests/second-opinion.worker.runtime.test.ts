@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { GenerateContentParameters, GoogleGenAI } from "@google/genai";
 import {
   createSecondOpinionJobImpl,
   findAnalysisRun,
@@ -8,6 +9,8 @@ import {
 } from "@workers/second-opinion/shared";
 import * as alerts from "@workers/shared/alerts";
 import { createWorkerContext } from "@workers/shared/context";
+import * as gemini from "@workers/shared/gemini";
+import * as runtime from "@workers/shared/llm-jobs/runtime";
 import {
   assertLlmJobQueueMessage,
   createLlmJobQueueMessage,
@@ -622,6 +625,85 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
       }
     },
   );
+
+  it("aborts the provider at the actual canonical lease expiry while job age still permits retry", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const now = new Date(Math.ceil(Date.now() / 1000) * 1000);
+    await seedPatient(patientId);
+    await seedSnapshot({
+      patientId,
+      snapshotId: randomUUID(),
+      contextHash: "ctx-second-opinion-runtime-v2",
+      at: now,
+    });
+    await seedLegacyAndCanonicalJob({ patientId, jobId, staleAt: now });
+    context.env.LLM_JOB_RUNTIME_V2_SECOND_OPINION = "true";
+    const realClaim = runtime.claimLlmJob;
+    const claim = vi
+      .spyOn(runtime, "claimLlmJob")
+      .mockImplementation((db, input, options) =>
+        realClaim(db, { ...input, leaseMs: 2000 }, options),
+      );
+    let started!: (request: GenerateContentParameters) => void;
+    const requested = new Promise<GenerateContentParameters>((resolve) => {
+      started = resolve;
+    });
+    const generateContent = vi.fn((request: GenerateContentParameters) => {
+      started(request);
+      return new Promise((_, reject) =>
+        request.config?.abortSignal?.addEventListener(
+          "abort",
+          () => reject(request.config?.abortSignal?.reason),
+          { once: true },
+        ),
+      );
+    });
+    const client = vi.spyOn(gemini, "createGeminiClient").mockReturnValue({
+      models: { generateContent },
+    } as unknown as GoogleGenAI);
+    try {
+      vi.useFakeTimers({ now });
+      const ack = vi.fn();
+      const retry = vi.fn();
+      const execution = createExecutionContext();
+      const work = secondOpinionWorker.queue(
+        createMessageBatch(
+          createLlmJobQueueMessage({
+            jobId,
+            worker: "second-opinion",
+            jobType: "second-opinion",
+            phase: "default",
+            attempt: 0,
+          }),
+          { attempts: 1, ack, retry },
+        ),
+        context.env,
+        execution,
+      );
+      const request = await requested;
+      const claimed = await context.db.query.llmJobs.findFirst({
+        where: eq(llmJobs.id, jobId),
+      });
+      expect(claimed?.leaseExpiresAt?.getTime()).toBe(now.getTime() + 2000);
+      expect(request.config?.httpOptions?.timeout).toBe(2000);
+      await vi.advanceTimersByTimeAsync(2000);
+      await work;
+      await execution.flush();
+      expect(request.config?.abortSignal?.aborted).toBe(true);
+      expect(ack).not.toHaveBeenCalled();
+      expect(retry).toHaveBeenCalledOnce();
+      expect(
+        await context.db.query.llmJobs.findFirst({
+          where: eq(llmJobs.id, jobId),
+        }),
+      ).toMatchObject({ status: "queued", resultRef: null, attempt: 1 });
+    } finally {
+      claim.mockRestore();
+      client.mockRestore();
+      vi.useRealTimers();
+    }
+  });
 
   it("retries early canonical deliveries instead of reporting an invalid payload", async () => {
     const patientId = randomUUID();
