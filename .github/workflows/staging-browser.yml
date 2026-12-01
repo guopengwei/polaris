@@ -40,5 +40,6 @@ jobs:
         if: failure()
         with:
           name: browser-failure-traces
-          path: test-results/
+          path: test-results/accessibility-*/trace.zip
+          if-no-files-found: ignore
           retention-days: 7

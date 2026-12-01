@@ -24,7 +24,10 @@ vi.mock("~/components/user-nav", () => ({
 
 vi.mock("~/lib/i18n/context", () => ({
   useTranslations: () => ({
-    dashboard: { bottomNav: { items: { todos: "Tasks" } } },
+    dashboard: {
+      sidebar: { patientHub: "Patient Hub" },
+      bottomNav: { items: { todos: "Tasks" } },
+    },
   }),
 }));
 
@@ -40,7 +43,9 @@ describe("DashboardTopBar", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Patient context")).toBeTruthy();
+    expect(
+      screen.getByText("Patient context").closest("section")?.tabIndex,
+    ).toBe(0);
     expect(
       container
         .querySelector('[data-slot="dashboard-mobile-context"]')
