@@ -244,3 +244,9 @@ Focused regression coverage lives in `tests/clinical-audit-*.test.ts`,
 `tests/grounded-evidence.test.ts`, and the MTB/professional-report worker suites.
 These test source integrity and failure behavior; they do not replace clinical
 adjudication of generated reports.
+
+## Provider deadlines and publication provenance
+
+The non-streaming Gemini calls in Guideline Analysis, Second Opinion, Molecular Tumor Board, Trial Matching and Deep Search use a shared request deadline. It passes the remaining time to the SDK, aborts on expiry and rejects late responses. Callers retain their own execution budgets and queue retry policies. [Gemini request implementation](../../workers/shared/gemini-request.ts)
+
+New canonical Guideline Analysis, Second Opinion, Trial Matching and Deep Search requests pin the selected snapshot’s source manifest before charging or dispatch. Previously admitted work may finish with unknown provenance if its exact inputs are unavailable. A later document correction cannot supply the missing historical source. [Publication and replay rules](clinical-lineage-compatibility.md)

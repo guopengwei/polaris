@@ -164,3 +164,9 @@ pagination. Route and component tests cover authorization, query retention,
 metadata, notification handoff, and visible states.
 `tests/clinical-pipeline/pdf-recovery-history.test.ts` covers exact historical
 identity, patient scope, distribution blocks, and original-language recovery.
+
+## Support workspace refresh
+
+A Summary page visit can admit work for the selected patient snapshot and language. The AI scheduler can recover an admitted canonical dispatch after the browser closes. A terminal failed legacy owner requires explicit retry. The foreground observer reads a signature and the page reloads its authorized data when that signature changes.
+
+Second Opinion uses a separate support observer. Its signature includes candid assessment edits and the viewer’s management capability. The clinical-report permission check applies to every observation. The response is private and uncached. [Refresh contracts and mixed-version rollout](adrs/foreground-command-observation.md)

@@ -32,6 +32,10 @@ For the candidate run, use a separate disposable checkout. Install `better-auth@
 
 The Google check uses synthetic account records and the real local Better Auth adapter. A Google authorization redirect, token exchange, pending OAuth flow and external email delivery require separate staging verification.
 
+## Local D1 migration rehearsal
+
+On November 30 a disposable Wrangler D1 database used the deployed production account table and index declarations with a synthetic user. The upgrade and rollback fixtures ran as numbered migrations via `wrangler d1 migrations apply DB --local`. Each fixture used a regular guard table dropped in the same migration in place of the SQLite TEMP table. After upgrading, the rehearsal inserted a Google account with a NULL issuer. Rolling back preserved the credential account, assigned the expected issuer to the new Google record, and returned an empty foreign-key check. A second database contained a duplicate provider/subject pair with distinct historical issuers. The upgrade failed, both original rows and the issuer index survived, and the migration ledger contained only the baseline migration.
+
 ## Release decision and rollback
 
 1. In a separately authorized inventory, compare actual account columns, indexes, foreign keys and triggers with migration 0053. Check inbound references before any table rebuild. Count duplicate provider keys and cross-owner groups per provider, unexpected providers or issuers, empty subjects, credential owner mismatches and orphaned owners. Return aggregate counts to the ticket. Route individual anomalies through restricted identity review. Confirm the configured Google connection and any historical aliases identify the same verified provider subjects.
