@@ -1,6 +1,19 @@
 name: Verify staging browser
 on:
   workflow_call:
+    secrets:
+      PLAYWRIGHT_PATIENT_EMAIL:
+        required: true
+      PLAYWRIGHT_PATIENT_PASSWORD:
+        required: true
+      PLAYWRIGHT_CAREGIVER_EMAIL:
+        required: true
+      PLAYWRIGHT_CAREGIVER_PASSWORD:
+        required: true
+      PLAYWRIGHT_ADMIN_EMAIL:
+        required: true
+      PLAYWRIGHT_ADMIN_PASSWORD:
+        required: true
 permissions:
   contents: read
 jobs:

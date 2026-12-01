@@ -99,6 +99,13 @@ jobs:
   browser:
     needs: staging
     uses: ./.github/workflows/staging-browser.yml
+    secrets:
+      PLAYWRIGHT_PATIENT_EMAIL: ${{ secrets.PLAYWRIGHT_PATIENT_EMAIL }}
+      PLAYWRIGHT_PATIENT_PASSWORD: ${{ secrets.PLAYWRIGHT_PATIENT_PASSWORD }}
+      PLAYWRIGHT_CAREGIVER_EMAIL: ${{ secrets.PLAYWRIGHT_CAREGIVER_EMAIL }}
+      PLAYWRIGHT_CAREGIVER_PASSWORD: ${{ secrets.PLAYWRIGHT_CAREGIVER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
   prepare:
     needs: [quality, staging, browser]
     if: always() && needs.quality.result == 'success' && (inputs.target == 'production' || (needs.staging.result == 'success' && needs.browser.result == 'success'))

@@ -12,5 +12,12 @@ concurrency:
 jobs:
   verify:
     uses: ./.github/workflows/quality-gates.yml
+    secrets:
+      PLAYWRIGHT_PATIENT_EMAIL: ${{ secrets.PLAYWRIGHT_PATIENT_EMAIL }}
+      PLAYWRIGHT_PATIENT_PASSWORD: ${{ secrets.PLAYWRIGHT_PATIENT_PASSWORD }}
+      PLAYWRIGHT_CAREGIVER_EMAIL: ${{ secrets.PLAYWRIGHT_CAREGIVER_EMAIL }}
+      PLAYWRIGHT_CAREGIVER_PASSWORD: ${{ secrets.PLAYWRIGHT_CAREGIVER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
     with:
       mode: verify

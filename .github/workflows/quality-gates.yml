@@ -1,6 +1,19 @@
 name: Quality gates
 on:
   workflow_call:
+    secrets:
+      PLAYWRIGHT_PATIENT_EMAIL:
+        required: false
+      PLAYWRIGHT_PATIENT_PASSWORD:
+        required: false
+      PLAYWRIGHT_CAREGIVER_EMAIL:
+        required: false
+      PLAYWRIGHT_CAREGIVER_PASSWORD:
+        required: false
+      PLAYWRIGHT_ADMIN_EMAIL:
+        required: false
+      PLAYWRIGHT_ADMIN_PASSWORD:
+        required: false
     inputs:
       mode:
         type: string
@@ -73,6 +86,13 @@ jobs:
   staging-browser:
     if: inputs.mode == 'verify' && github.event_name != 'pull_request' && vars.PLAYWRIGHT_BASE_URL != ''
     uses: ./.github/workflows/staging-browser.yml
+    secrets:
+      PLAYWRIGHT_PATIENT_EMAIL: ${{ secrets.PLAYWRIGHT_PATIENT_EMAIL }}
+      PLAYWRIGHT_PATIENT_PASSWORD: ${{ secrets.PLAYWRIGHT_PATIENT_PASSWORD }}
+      PLAYWRIGHT_CAREGIVER_EMAIL: ${{ secrets.PLAYWRIGHT_CAREGIVER_EMAIL }}
+      PLAYWRIGHT_CAREGIVER_PASSWORD: ${{ secrets.PLAYWRIGHT_CAREGIVER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
   required:
     if: always()
     needs: [lint, test, build-budget, hygiene, dependencies, staging-browser]
