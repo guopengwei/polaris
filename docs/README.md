@@ -10,6 +10,11 @@ migration note, or old design document as current behavior.
 
 | If you need to… | Read |
 | --- | --- |
+| Review the November architecture governance changes and release status | [Ticket results](../architecture-governance-2026-11-29/PROGRESS.md) · [Release verification](validation/architecture-governance-release-2026-11-30.md) |
+| Determine source provenance for queued historical analyses | [Clinical lineage compatibility](architecture/clinical-lineage-compatibility.md) |
+| Understand Summary dispatch recovery and authorized Second Opinion polling | [Foreground refresh decision](architecture/adrs/foreground-command-observation.md) |
+| Check billing units and rollout values | [Billing configuration units](operations/billing-config-units.md) |
+| Assess the auth dependency release gate | [Dependency triage](operations/dependency-security-triage.md) · [Account identity migration](operations/auth-account-identity-migration.md) |
 | Understand the product and its safety boundary | [Product overview](product/overview.md) |
 | Follow a patient, caregiver, clinician, proxy, uploader, or admin journey | [User journeys](product/user-journeys.md) |
 | Understand the runtime and request/job flows | [Architecture overview](architecture/overview.md) |

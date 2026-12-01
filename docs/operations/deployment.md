@@ -18,6 +18,17 @@ grounding as disabled in production, and preserved the clinical release pointer.
 Authenticated generation remains an outstanding verification step; the receipt
 distinguishes those limits from successful deployment and runtime checks.
 
+## Releasing a commit from main
+
+A push to `main` starts Verify. To deploy the same revision through staging and production, dispatch the release workflow on `main` and confirm the run’s head SHA matches the intended commit.
+
+```sh
+gh workflow run prepare-release.yml --ref main -f target=all
+gh run list --workflow prepare-release.yml --limit 3
+```
+
+The workflow requires the quality jobs, including the production dependency audit, before it writes to staging. It builds staging assets, applies additive migrations, deploys immutable Workers, and records the prepared set. The synthetic browser suite checks the staging revision. Its success unlocks the production preparation job. The clinical release activation pointer has a separate procedure. Record the workflow URL, SHA, environment outcomes and live checks in a dated release receipt. Public smoke checks against an older deployment only establish its availability. [Release workflow](../../.github/workflows/prepare-release.yml)
+
 ## Release prerequisites
 
 - authenticated Wrangler access to the intended Cloudflare account;
