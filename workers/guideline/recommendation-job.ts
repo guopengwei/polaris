@@ -42,6 +42,7 @@ export async function runGuidelineRecommendationJob(
     logger,
     payload.language,
     payload.condition,
+    context.deadlineAt,
   );
   logger.info("Generated guideline recommendations", {
     count: recommendations.length,

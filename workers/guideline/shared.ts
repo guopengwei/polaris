@@ -2,6 +2,7 @@ import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { createGeminiClient } from "@workers/shared/gemini";
+import { generateGeminiContent } from "@workers/shared/gemini-request";
 import { resolveCaregiverGuideContent } from "@workers/shared/guideline-content";
 import type { SnapshotRecord } from "@workers/shared/patient-snapshot";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
@@ -34,14 +35,19 @@ import {
   isValidEnhancedGuidelineEvidence,
   sanitizeGuidelineEvidenceBindings,
 } from "./evidence";
-import { GuidelineStructuredOutputError } from "./retry";
+import {
+  GUIDELINE_MAX_JOB_LATENCY_MS,
+  GuidelineStructuredOutputError,
+} from "./retry";
 
 export type GuidelineWorkerEnv = Env & {
   ANALYSIS_REPORT_V2_GUIDELINE?: string;
   LLM_JOB_RUNTIME_V2_GUIDELINE?: string;
 };
 
-export type GuidelineRouteContext = RouteContext<GuidelineWorkerEnv>;
+export type GuidelineRouteContext = RouteContext<GuidelineWorkerEnv> & {
+  readonly deadlineAt?: number;
+};
 
 export type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
 
@@ -121,6 +127,7 @@ export async function performGuidelineAnalysis(
   logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
   language?: string,
   options?: {
+    deadlineAt?: number;
     strictLanguage?: boolean;
     executiveSummaryLength?: "standard" | "expanded";
     audience?: GuidelineAnalysisAudience;
@@ -128,6 +135,8 @@ export async function performGuidelineAnalysis(
     promptVersion?: number;
   },
 ): Promise<GuidelineAnalysisPayload> {
+  const deadlineAt =
+    options?.deadlineAt ?? Date.now() + GUIDELINE_MAX_JOB_LATENCY_MS;
   const executiveSummaryDescription =
     options?.executiveSummaryLength === "expanded"
       ? "Expanded summary using markdown formatting of the patient's situation, supported findings, missing evidence, and clinician discussion topics. Write this directly to the patient in an encouraging but realistic tone."
@@ -530,20 +539,24 @@ Return ONLY the JSON object, no additional text.`;
       attempt === 0
         ? ""
         : `\n\n# SCHEMA REPAIR\nThe previous response was discarded. Return a fresh JSON object correcting only these validation issues: ${JSON.stringify(repairIssues)}.`;
-    const response = await client.models.generateContent({
-      model: MODEL_NAME,
-      contents: [
-        { role: "user", parts: [{ text: `${prompt}${repairInstruction}` }] },
-      ],
-      config: {
-        maxOutputTokens: 65536,
-        responseMimeType: "application/json",
-        responseJsonSchema: guidelineResponseJsonSchema(useEnhancedPrompt),
-        thinkingConfig: {
-          thinkingLevel: ThinkingLevel.MEDIUM,
+    const response = await generateGeminiContent(
+      client.models,
+      {
+        model: MODEL_NAME,
+        contents: [
+          { role: "user", parts: [{ text: `${prompt}${repairInstruction}` }] },
+        ],
+        config: {
+          maxOutputTokens: 65536,
+          responseMimeType: "application/json",
+          responseJsonSchema: guidelineResponseJsonSchema(useEnhancedPrompt),
+          thinkingConfig: {
+            thinkingLevel: ThinkingLevel.MEDIUM,
+          },
         },
       },
-    });
+      deadlineAt,
+    );
 
     const finishReason = response.candidates?.[0]?.finishReason;
     if (
@@ -838,6 +851,7 @@ export async function runFreshAnalysis(
     context.logger,
     language,
     {
+      deadlineAt: context.deadlineAt,
       audience,
       caregiverGuideContent:
         audience === "caregiver" ? resolveCaregiverGuideContent() : undefined,

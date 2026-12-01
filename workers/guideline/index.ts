@@ -143,10 +143,15 @@ async function handleQueue(
               } catch {
                 return { status: "failed", code: "guideline_payload_invalid" };
               }
-              return execute(message, payload, {
-                ...guard,
-                dispatchGeneration: job.dispatchGeneration,
-              });
+              return execute(
+                message,
+                payload,
+                {
+                  ...guard,
+                  dispatchGeneration: job.dispatchGeneration,
+                },
+                job.leaseExpiresAt?.getTime(),
+              );
             },
           },
           {
@@ -189,12 +194,14 @@ async function handleQueue(
     message: Message<unknown>,
     payload: GuidelineQueueMessage,
     canonicalGuard: (LlmJobWriteGuard & { dispatchGeneration: number }) | null,
+    deadlineAt?: number,
   ): Promise<LlmJobDeliveryOutcome> {
     const routeContext = Object.freeze({
       ...baseContext,
       request: new Request(`https://queue.internal/guideline/${payload.jobId}`),
       params: {},
       executionGuard: canonicalGuard,
+      deadlineAt,
     }) as GuidelineRouteContext;
 
     const jobLogger = logger.child({
@@ -465,10 +472,17 @@ async function processGuidelineJob(
     throw new Error("Guideline job exceeded max latency window");
   }
 
+  const providerContext = {
+    ...context,
+    deadlineAt: Math.min(
+      context.deadlineAt ?? Number.POSITIVE_INFINITY,
+      job.queuedAt.getTime() + GUIDELINE_MAX_JOB_LATENCY_MS,
+    ),
+  };
   switch (payload.type) {
     case "recommendation": {
       const result = await runGuidelineRecommendationJob(
-        context,
+        providerContext,
         job,
         payload,
         logger,
@@ -483,7 +497,7 @@ async function processGuidelineJob(
     }
     case "analysis": {
       const analysis = await runAnalysisJob(
-        context,
+        providerContext,
         job,
         payload,
         logger,

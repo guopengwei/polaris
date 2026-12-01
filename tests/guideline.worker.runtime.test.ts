@@ -1,4 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
+import type { GenerateContentParameters, GoogleGenAI } from "@google/genai";
+import { GUIDELINE_MAX_JOB_LATENCY_MS } from "@workers/guideline/retry";
 import {
   type GuidelineRouteContext,
   loadAnalysisRun,
@@ -6,6 +8,7 @@ import {
   upsertAnalysisRun,
 } from "@workers/guideline/shared";
 import { createWorkerContext } from "@workers/shared/context";
+import * as gemini from "@workers/shared/gemini";
 import {
   assertLlmJobQueueMessage,
   createGuidelineQueueMessage,
@@ -1126,6 +1129,88 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
     const body = (await conflictResponse.json()) as { code?: string };
     expect(body.code).toBe("guideline_job_id_conflict");
     expect(context.queues.ai.drain()).toEqual([]);
+  });
+
+  it("aborts an in-flight recommendation at the queued job age limit and leaves it failed", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    await seedPatient(patientId);
+    await seedSnapshot({
+      patientId,
+      snapshotId: randomUUID(),
+      contextHash: "guideline-age-fixture",
+      at: new Date(),
+    });
+    Object.assign(context.env, { LLM_JOB_RUNTIME_V2_GUIDELINE: "true" });
+    const execution = createExecutionContext();
+    const response = await guidelineWorker.fetch(
+      new Request("https://guideline.internal/v1/guidelines/jobs/recommend", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": "test-token",
+        },
+        body: JSON.stringify({ patientId, jobId, limit: 3, language: "en" }),
+      }),
+      context.env as unknown as Env,
+      execution,
+    );
+    await execution.flush();
+    expect(response.status).toBe(200);
+    const [body] = context.queues.ai.drain();
+    expect(assertLlmJobQueueMessage(body).jobId).toBe(jobId);
+    const nowMs = Math.ceil(Date.now() / 1000) * 1000;
+    await context.db
+      .update(guidelineJobs)
+      .set({ queuedAt: new Date(nowMs - GUIDELINE_MAX_JOB_LATENCY_MS + 1000) })
+      .where(eq(guidelineJobs.id, jobId));
+    let started!: (request: GenerateContentParameters) => void;
+    const requested = new Promise<GenerateContentParameters>((resolve) => {
+      started = resolve;
+    });
+    const generateContent = vi.fn((request: GenerateContentParameters) => {
+      started(request);
+      return new Promise((_, reject) =>
+        request.config?.abortSignal?.addEventListener(
+          "abort",
+          () => reject(request.config?.abortSignal?.reason),
+          { once: true },
+        ),
+      );
+    });
+    const client = vi.spyOn(gemini, "createGeminiClient").mockReturnValue({
+      models: { generateContent },
+    } as unknown as GoogleGenAI);
+    try {
+      vi.useFakeTimers({ now: nowMs });
+      const ack = vi.fn();
+      const retry = vi.fn();
+      const processing = guidelineWorker.queue(
+        createMessageBatch(body, { attempts: 1, ack, retry }),
+        context.env as unknown as Env,
+        execution,
+      );
+      const request = await requested;
+      expect(request.config?.httpOptions?.timeout).toBe(1000);
+      await vi.advanceTimersByTimeAsync(1000);
+      await processing;
+      expect(request.config?.abortSignal?.aborted).toBe(true);
+      expect(ack).toHaveBeenCalledOnce();
+      expect(retry).not.toHaveBeenCalled();
+      expect(
+        await context.db.query.guidelineJobs.findFirst({
+          where: eq(guidelineJobs.id, jobId),
+        }),
+      ).toMatchObject({ status: "failed", result: null });
+      expect(
+        await context.db.query.llmJobs.findFirst({
+          where: eq(llmJobs.id, jobId),
+        }),
+      ).toMatchObject({ status: "failed", resultRef: null });
+    } finally {
+      client.mockRestore();
+      vi.useRealTimers();
+    }
   });
 
   it("creates a missing canonical recommendation row before runtime-v2 retry dispatch", async () => {

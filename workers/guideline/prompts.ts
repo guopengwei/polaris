@@ -1,4 +1,5 @@
 import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { generateGeminiContent } from "@workers/shared/gemini-request";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
@@ -13,7 +14,10 @@ import {
   type GuidelineRecommendation,
   inspectGuidelineRecommendationPayload,
 } from "./recommendations";
-import { GuidelineRecommendationError } from "./retry";
+import {
+  GUIDELINE_MAX_JOB_LATENCY_MS,
+  GuidelineRecommendationError,
+} from "./retry";
 import { MODEL_NAME } from "./shared";
 
 type LoggerLike = {
@@ -28,6 +32,7 @@ export async function createGuidelineRecommendations(
   logger: LoggerLike,
   language?: string,
   condition?: { label: string; canonicalGuidelineId?: string } | null,
+  deadlineAt = Date.now() + GUIDELINE_MAX_JOB_LATENCY_MS,
 ): Promise<GuidelineRecommendation[]> {
   const boundedLimit = Math.max(1, Math.min(limit, 5)); // Max 5 recommendations
   const guidelineNames = NCCN_GUIDELINE_IDS;
@@ -115,19 +120,23 @@ Important:
 - Order by clinical relevance, not alphabetically`;
 
   try {
-    const response = await client.models.generateContent({
-      model: MODEL_NAME,
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      config: {
-        maxOutputTokens: 4096,
-        responseMimeType: "application/json",
-        responseJsonSchema,
-        tools: [{ googleSearch: {} }],
-        thinkingConfig: {
-          thinkingLevel: ThinkingLevel.MEDIUM,
+    const response = await generateGeminiContent(
+      client.models,
+      {
+        model: MODEL_NAME,
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: {
+          maxOutputTokens: 4096,
+          responseMimeType: "application/json",
+          responseJsonSchema,
+          tools: [{ googleSearch: {} }],
+          thinkingConfig: {
+            thinkingLevel: ThinkingLevel.MEDIUM,
+          },
         },
       },
-    });
+      deadlineAt,
+    );
 
     const finishReason = response.candidates?.[0]?.finishReason;
     if (
