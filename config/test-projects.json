@@ -8,6 +8,7 @@
     "tests/admin-patients.server.test.ts",
     "tests/ai-canonical-delivery-contract.test.ts",
     "tests/ai-worker-stale-publication.test.ts",
+    "tests/analysis-lineage-exact-publication.test.ts",
     "tests/analysis-lineage-legacy-reproduction.test.ts",
     "tests/analysis-lineage.server.test.ts",
     "tests/analysis-lineage.test.ts",
