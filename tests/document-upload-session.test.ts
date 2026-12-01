@@ -232,3 +232,99 @@ it.each(["success", "warning", "duplicate", "payment", "failure", "network"])(
     } else expect(receipt).not.toHaveBeenCalled();
   },
 );
+
+it.each([true, false])(
+  "serializes recovery selections with single HEIC conversion (first decodes: %s)",
+  async (succeeds) => {
+    let finish!: () => void;
+    const slow = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const bitmap = { width: 8, height: 8, close: vi.fn() };
+    const decode = vi
+      .fn()
+      .mockImplementationOnce(async () => {
+        await slow;
+        if (!succeeds) throw new Error("Unsupported image");
+        return bitmap;
+      })
+      .mockResolvedValue(bitmap);
+    vi.stubGlobal("createImageBitmap", decode);
+    vi.spyOn(URL, "createObjectURL").mockImplementation(() => {
+      throw new Error("No image fallback");
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(
+      (callback) => callback(new Blob(["jpeg"], { type: "image/jpeg" })),
+    );
+    const heic = (name: string) =>
+      new File(["heic"], name, { type: "image/heic" });
+    try {
+      const { result } = renderHook(() => useDocumentUploadSession({}));
+      let recoveryDone!: Promise<void>;
+      act(() => {
+        void result.current.appendRecoveryPages([heic("one.heic")]);
+        result.current.queueFiles([heic("separate.heic")]);
+        recoveryDone = result.current.appendRecoveryPages([jpg("two.jpg")]);
+      });
+      expect(decode).toHaveBeenCalledTimes(1);
+      expect(result.current.recoveryPages).toEqual([]);
+      await act(async () => {
+        finish();
+        await recoveryDone;
+      });
+      expect(decode).toHaveBeenCalledTimes(2);
+      expect(result.current.recoveryPages.map((file) => file.name)).toEqual(
+        succeeds ? ["one.jpg", "two.jpg"] : ["two.jpg"],
+      );
+      expect(UploadRequest.at(0).form.get("title")).toBe("separate.jpg");
+    } finally {
+      vi.restoreAllMocks();
+    }
+  },
+);
+
+it("cancels queued preparations when their patient workspace closes", async () => {
+  let finish!: () => void;
+  const slow = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const decode = vi.fn(async () => {
+    await slow;
+    throw new Error("Old scope decode");
+  });
+  vi.stubGlobal("createImageBitmap", decode);
+  const fallback = vi.spyOn(URL, "createObjectURL").mockImplementation(() => {
+    throw new Error("Unsupported image");
+  });
+  vi.clearAllMocks();
+  const old = renderHook(() =>
+    useDocumentUploadSession({ targetPatientId: "old" }),
+  );
+  const heic = (name: string) =>
+    new File(["heic"], name, { type: "image/heic" });
+  let done!: Promise<void>;
+  act(() => {
+    void old.result.current.appendRecoveryPages([heic("first.heic")]);
+    old.result.current.queueFiles([heic("discard.heic")]);
+    done = old.result.current.appendRecoveryPages([heic("discard-page.heic")]);
+  });
+  old.unmount();
+  const current = renderHook(() =>
+    useDocumentUploadSession({ targetPatientId: "new" }),
+  );
+  await act(() => current.result.current.appendRecoveryPages([jpg("new.jpg")]));
+  await act(async () => {
+    finish();
+    await done;
+  });
+  fallback.mockRestore();
+  expect(decode).toHaveBeenCalledOnce();
+  expect(toast.error).not.toHaveBeenCalled();
+  expect(UploadRequest.sent).toHaveLength(0);
+  expect(current.result.current.recoveryPages.map((file) => file.name)).toEqual(
+    ["new.jpg"],
+  );
+});

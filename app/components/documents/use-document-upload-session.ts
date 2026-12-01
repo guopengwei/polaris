@@ -77,7 +77,21 @@ export function useDocumentUploadSession({
   const retryPayloadsRef = useRef(new Map<string, RetryPayload>());
   const cancelledUploadIdsRef = useRef(new Set<string>());
   const normalizingUploadIdsRef = useRef(new Set<string>());
-  const heicNormalizationQueueRef = useRef(Promise.resolve());
+  const pendingPreparation = useRef<Promise<void> | null>(null);
+  const prepareInSelectionOrder = useCallback(
+    (prepare: () => Promise<void>) => {
+      const previous = pendingPreparation.current;
+      const work = previous ? previous.then(prepare, prepare) : prepare();
+      pendingPreparation.current = work;
+      const release = () => {
+        if (pendingPreparation.current === work)
+          pendingPreparation.current = null;
+      };
+      void work.then(release, release);
+      return work;
+    },
+    [],
+  );
   const uploadConcurrencyRef = useRef(getAdaptiveUploadConcurrency());
   const processQueuedUploadsRef = useRef<() => void>(() => undefined);
   const [uploads, setUploads] = useState<Map<string, UploadEntry>>(new Map());
@@ -372,55 +386,60 @@ export function useDocumentUploadSession({
       );
 
       normalizingUploadIdsRef.current.add(id);
-      heicNormalizationQueueRef.current = heicNormalizationQueueRef.current
-        .catch(() => undefined)
-        .then(async () => {
-          if (cancelledUploadIdsRef.current.delete(id)) {
-            normalizingUploadIdsRef.current.delete(id);
-            return;
-          }
-          try {
-            const normalizedFile = await normalizeHeicToJpeg(file);
-            normalizingUploadIdsRef.current.delete(id);
-            if (cancelledUploadIdsRef.current.delete(id)) return;
+      void prepareInSelectionOrder(async () => {
+        if (cancelledUploadIdsRef.current.delete(id)) {
+          normalizingUploadIdsRef.current.delete(id);
+          return;
+        }
+        try {
+          const normalizedFile = await normalizeHeicToJpeg(file);
+          normalizingUploadIdsRef.current.delete(id);
+          if (cancelledUploadIdsRef.current.delete(id)) return;
 
-            const displayName = `${file.name} → ${normalizedFile.name}`;
-            retryPayloadsRef.current.set(id, {
-              kind: "document",
-              sourceFile: file,
-              uploadFile: normalizedFile,
-              displayName,
-            });
-            setUploads((prev) => {
-              const entry = prev.get(id);
-              if (!entry) return prev;
-              const next = new Map(prev);
-              next.set(id, {
-                ...entry,
-                fileName: displayName,
-                size: normalizedFile.size,
-              });
-              return next;
-            });
-            queuedUploadsRef.current.push({ id, file: normalizedFile });
-            processQueuedUploadsRef.current();
-          } catch (error) {
-            normalizingUploadIdsRef.current.delete(id);
-            if (cancelledUploadIdsRef.current.delete(id)) return;
-            logger.warn("HEIC/HEIF normalization failed", {
-              failure: safeErrorDescriptor(error),
-            });
-            const errorMessage = `${HEIC_NORMALIZATION_LABEL}. ${messages.signatureNotRecognised}`;
-            mutateUpload(id, (entry) => ({
+          const displayName = `${file.name} → ${normalizedFile.name}`;
+          retryPayloadsRef.current.set(id, {
+            kind: "document",
+            sourceFile: file,
+            uploadFile: normalizedFile,
+            displayName,
+          });
+          setUploads((prev) => {
+            const entry = prev.get(id);
+            if (!entry) return prev;
+            const next = new Map(prev);
+            next.set(id, {
               ...entry,
-              status: "error",
-              error: errorMessage,
-            }));
-            toast.error(`${file.name}: ${errorMessage}`);
-          }
-        });
+              fileName: displayName,
+              size: normalizedFile.size,
+            });
+            return next;
+          });
+          queuedUploadsRef.current.push({ id, file: normalizedFile });
+          processQueuedUploadsRef.current();
+        } catch (error) {
+          normalizingUploadIdsRef.current.delete(id);
+          if (cancelledUploadIdsRef.current.delete(id)) return;
+          logger.warn("HEIC/HEIF normalization failed", {
+            failure: safeErrorDescriptor(error),
+          });
+          const errorMessage = `${HEIC_NORMALIZATION_LABEL}. ${messages.signatureNotRecognised}`;
+          mutateUpload(id, (entry) => ({
+            ...entry,
+            status: "error",
+            error: errorMessage,
+          }));
+          toast.error(`${file.name}: ${errorMessage}`);
+        }
+      });
     },
-    [disabled, disabledMessage, maxFileSizeMb, mutateUpload, tu.messages],
+    [
+      disabled,
+      disabledMessage,
+      maxFileSizeMb,
+      mutateUpload,
+      prepareInSelectionOrder,
+      tu.messages,
+    ],
   );
 
   const queueFiles = useCallback(
@@ -444,67 +463,78 @@ export function useDocumentUploadSession({
   );
 
   const appendRecoveryPages = useCallback(
-    async (files: FileList | File[]) => {
-      const messages = tu.messages;
-      const recovered = tu.recoveredReport;
+    (files: FileList | File[]) => {
+      const selection = Array.from(files);
+      return prepareInSelectionOrder(async () => {
+        if (!mounted.current) return;
+        const messages = tu.messages;
+        const recovered = tu.recoveredReport;
 
-      if (disabled) {
-        if (disabledMessage) {
-          toast.error(disabledMessage);
-        }
-        return;
-      }
-
-      const acceptedPages: File[] = [];
-      for (const file of Array.from(files)) {
-        if (!isRecoveryPageSelectionAllowed(file)) {
-          toast.error(
-            messages.invalidTypeTemplate.replace("{file}", file.name),
-          );
-          continue;
-        }
-        if (file.size > maxFileSizeMb * 1024 * 1024) {
-          toast.error(
-            messages.tooLargeTemplate
-              .replace("{file}", file.name)
-              .replace("{size}", String(maxFileSizeMb)),
-          );
-          continue;
-        }
-        if (isHeicFile(file)) {
-          try {
-            acceptedPages.push(await normalizeHeicToJpeg(file));
-            if (!mounted.current) return;
-          } catch (error) {
-            if (!mounted.current) return;
-            logger.warn("Recovered page HEIC/HEIF normalization failed", {
-              failure: safeErrorDescriptor(error),
-            });
-            toast.error(
-              `${file.name}: ${HEIC_NORMALIZATION_LABEL}. ${messages.signatureNotRecognised}`,
-            );
+        if (disabled) {
+          if (disabledMessage) {
+            toast.error(disabledMessage);
           }
-        } else {
-          acceptedPages.push(file);
+          return;
         }
-      }
 
-      if (acceptedPages.length === 0) return;
+        const acceptedPages: File[] = [];
+        for (const file of selection) {
+          if (!isRecoveryPageSelectionAllowed(file)) {
+            toast.error(
+              messages.invalidTypeTemplate.replace("{file}", file.name),
+            );
+            continue;
+          }
+          if (file.size > maxFileSizeMb * 1024 * 1024) {
+            toast.error(
+              messages.tooLargeTemplate
+                .replace("{file}", file.name)
+                .replace("{size}", String(maxFileSizeMb)),
+            );
+            continue;
+          }
+          if (isHeicFile(file)) {
+            try {
+              acceptedPages.push(await normalizeHeicToJpeg(file));
+              if (!mounted.current) return;
+            } catch (error) {
+              if (!mounted.current) return;
+              logger.warn("Recovered page HEIC/HEIF normalization failed", {
+                failure: safeErrorDescriptor(error),
+              });
+              toast.error(
+                `${file.name}: ${HEIC_NORMALIZATION_LABEL}. ${messages.signatureNotRecognised}`,
+              );
+            }
+          } else {
+            acceptedPages.push(file);
+          }
+        }
 
-      const availableSlots = MAX_RECOVERY_PAGES - recoveryPages.length;
-      if (availableSlots <= 0) {
-        toast.error(recovered.maxPagesMessage);
-        return;
-      }
-      if (acceptedPages.length > availableSlots) {
-        toast.error(recovered.maxPagesMessage);
-      }
-      setRecoveryPages((prev) => [
-        ...prev,
-        ...acceptedPages.slice(0, MAX_RECOVERY_PAGES - prev.length),
-      ]);
+        if (acceptedPages.length === 0) return;
+
+        const availableSlots = MAX_RECOVERY_PAGES - recoveryPages.length;
+        if (availableSlots <= 0) {
+          toast.error(recovered.maxPagesMessage);
+          return;
+        }
+        if (acceptedPages.length > availableSlots) {
+          toast.error(recovered.maxPagesMessage);
+        }
+        setRecoveryPages((prev) => [
+          ...prev,
+          ...acceptedPages.slice(0, MAX_RECOVERY_PAGES - prev.length),
+        ]);
+      });
     },
-    [disabled, disabledMessage, maxFileSizeMb, recoveryPages.length, tu],
+    [
+      disabled,
+      disabledMessage,
+      maxFileSizeMb,
+      recoveryPages.length,
+      prepareInSelectionOrder,
+      tu,
+    ],
   );
 
   const removeRecoveryPage = useCallback((index: number) => {
