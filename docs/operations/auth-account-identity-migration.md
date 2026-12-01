@@ -1,6 +1,14 @@
-# Better Auth account identity migration rehearsal
+# Better Auth account identity migration
 
-Better Auth 1.7.1 reads OAuth accounts by issuer and subject. Better Auth 1.7.7 uses the configured provider ID and subject. Polaris migration 0053 also made the issuer column mandatory. Upgrading the library alone previously caused the adapter to reject normal sign-in. This rehearsal evaluates 1.7.7 with synthetic SQLite records, the Polaris auth server and its actual Drizzle adapter. Production remains pinned to 1.7.1. [Maintainer upgrade guide](https://better-auth.com/docs/guides/1-7-upgrade-guide)
+Better Auth 1.7.1 reads OAuth accounts by issuer and subject. Better Auth 1.7.7 uses the configured provider ID and subject. Polaris migration 0053 also made the issuer column mandatory. Upgrading the library alone previously caused the adapter to reject normal sign-in. This rehearsal evaluates 1.7.7 with synthetic SQLite records, the Polaris auth server and its actual Drizzle adapter. The initial rehearsal used a nullable issuer. The release uses the additive design below. [Maintainer upgrade guide](https://better-auth.com/docs/guides/1-7-upgrade-guide)
+
+## Approved rolling cutover
+
+Migration 0095 adds the unique provider/subject index in one D1 migration. A transaction guard checks issuer mappings, credential ownership, blank subjects and orphaned users. Duplicate provider/subject keys fail index creation. D1 serializes writes for the migration; the table, mandatory issuer, existing unique index, user IDs and active sessions survive. A Better Auth server hook supplies the canonical issuer on every new credential or Google account. This keeps the previous Worker able to read accounts created after the upgrade.
+
+Before applying to either environment, capture a D1 Time Travel bookmark. Apply migrations to staging, then deploy the patched Workers, verify sign-in and sign-out with the dedicated personas and pass the revision-pinned browser suite. Production preparation depends on that suite. For an application rollback, restore the previous Worker version and keep both compatible indexes. Removing only the new index is an option after rolling every reader back. A database restore overwrites later writes and needs separate incident reconciliation.
+
+On November 30, the additive migration and index removal ran against disposable synthetic tables in the remote staging D1 database. Both an original credential row and a Google row created after upgrade survived rollback. All three configured synthetic staging personas authenticated and signed out on the previous deployment.
 
 ## Candidate schema and invariants
 
@@ -36,7 +44,7 @@ The Google check uses synthetic account records and the real local Better Auth a
 
 On November 30 a disposable Wrangler D1 database used the deployed production account table and index declarations with a synthetic user. The upgrade and rollback fixtures ran as numbered migrations via `wrangler d1 migrations apply DB --local`. Each fixture used a regular guard table dropped in the same migration in place of the SQLite TEMP table. After upgrading, the rehearsal inserted a Google account with a NULL issuer. Rolling back preserved the credential account, assigned the expected issuer to the new Google record, and returned an empty foreign-key check. A second database contained a duplicate provider/subject pair with distinct historical issuers. The upgrade failed, both original rows and the issuer index survived, and the migration ledger contained only the baseline migration.
 
-## Release decision and rollback
+## Historical table-rebuild procedure
 
 1. In a separately authorized inventory, compare actual account columns, indexes, foreign keys and triggers with migration 0053. Check inbound references before any table rebuild. Count duplicate provider keys and cross-owner groups per provider, unexpected providers or issuers, empty subjects, credential owner mismatches and orphaned owners. Return aggregate counts to the ticket. Route individual anomalies through restricted identity review. Confirm the configured Google connection and any historical aliases identify the same verified provider subjects.
 2. Prepare a reviewed D1 migration and matching Drizzle declaration from the verified environment schema. Confirm D1 migration atomicity, foreign-key behavior, space, execution limits and tested recovery on a staging copy. The fixtures rely on local SQLite transactions and temporary tables. A production procedure must use the environment's supported migration tooling. Preserve any additional indexes, triggers or columns identified by the inventory.

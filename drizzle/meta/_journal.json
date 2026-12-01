@@ -666,6 +666,13 @@
       "when": 1794619920819,
       "tag": "0094_update_gemini_models_to_gemini_4_hydrogen",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "6",
+      "when": 1796092852079,
+      "tag": "0095_auth_provider_account_identity",
+      "breakpoints": true
     }
   ]
 }

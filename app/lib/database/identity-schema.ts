@@ -104,6 +104,10 @@ export const account = sqliteTable(
   },
   (table) => [
     index("account_userId_idx").on(table.userId),
+    uniqueIndex("account_providerId_accountId_uidx").on(
+      table.providerId,
+      table.accountId,
+    ),
     uniqueIndex("account_issuer_accountId_uidx").on(
       table.issuer,
       table.accountId,

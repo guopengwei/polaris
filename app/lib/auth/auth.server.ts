@@ -31,6 +31,25 @@ const options = {
     provider: "sqlite",
   }),
   databaseHooks: {
+    account: {
+      create: {
+        async before(account) {
+          // Keep accounts readable by the issuer-keyed rollback version.
+          const issuer =
+            account.providerId === "google"
+              ? "https://accounts.google.com"
+              : account.providerId === "credential" &&
+                  account.accountId === account.userId
+                ? "local:credential"
+                : null;
+          if (!issuer)
+            throw new APIError("BAD_REQUEST", {
+              message: "invalid_account_identity",
+            });
+          return { data: { ...account, issuer } };
+        },
+      },
+    },
     user: {
       update: {
         async before(data, context) {
@@ -154,6 +173,14 @@ const options = {
         }
       : {},
   account: {
+    additionalFields: {
+      issuer: {
+        type: "string",
+        input: false,
+        required: false,
+        returned: false,
+      },
+    },
     accountLinking: {
       enabled: true,
       allowDifferentEmails: false,

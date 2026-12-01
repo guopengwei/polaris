@@ -1,5 +1,7 @@
 # Dependency advisory triage
 
+The November 30 candidate upgrades Better Auth to 1.7.7 and gaxios to 7.3.1. The latter removes the production rimraf/glob/minimatch dependency chain. A fresh registry audit reported zero findings. The [account migration](auth-account-identity-migration.md) retains both identity keys through rollback.
+
 The November 29, 2026 production dependency audit at commit `7e092c51` reported 29 package/version matches across 20 advisories. The compatible patch set leaves six matches across five advisories, including one critical and one high in Better Auth. The unchanged high-severity audit gate still fails.
 
 ## Dependency paths and runtime evidence
@@ -36,7 +38,7 @@ The table records maintainer publication dates and patched floors for the versio
 | [GHSA-3g3m-2fjr-6pw4](https://github.com/isaacs/node-glob/security/advisories/GHSA-3g3m-2fjr-6pw4) | 2026-10-27 | glob 10.5.0 | 14.0.2 | Filesystem glob traversal with cancellation. No application glob invocation on this dependency path. Retained. |
 | [GHSA-g3hv-75wg-m249](https://github.com/isaacs/minimatch/security/advisories/GHSA-g3hv-75wg-m249) | 2026-10-27 | minimatch 9.0.7 | 11.0.1 | Large user-supplied glob patterns. No application pattern input on this dependency path. Retained. |
 
-## Auth migration decision
+## Original auth migration decision
 
 Better Auth 1.7.7 and its matching adapter clear the high-severity audit gate in a candidate install, but fail authentication against the current schema. Existing sign-in, sign-up and rate-limit tests report a required column that the new adapter never writes, `account.issuer`. Migration `0053_better_auth_account_issuers.sql` made that column mandatory and created a unique index on (issuer, accountId). Starting in 1.7.3 the library identifies accounts by (providerId, accountId).
 

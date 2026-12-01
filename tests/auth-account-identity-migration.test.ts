@@ -61,12 +61,41 @@ async function owners(db: D1Database) {
 }
 
 describe("account identity migration on a disposable migrated database", () => {
+  it("upgrades a legacy database while retaining both unique account keys", async () => {
+    const context = await createTestContext();
+    try {
+      const before = await accounts(context.env.DB);
+      context.sqlite.exec("DROP INDEX account_providerId_accountId_uidx");
+      const migration = await readFile(
+        new URL(
+          "../drizzle/0095_auth_provider_account_identity.sql",
+          import.meta.url,
+        ),
+        "utf8",
+      );
+      context.sqlite.exec(migration);
+      expect(await accounts(context.env.DB)).toEqual(before);
+      const indexes = await context.env.DB.prepare(
+        "SELECT name FROM pragma_index_list('account') WHERE [unique] = 1",
+      ).all();
+      expect(indexes.results).toEqual(
+        expect.arrayContaining([
+          { name: "account_issuer_accountId_uidx" },
+          { name: "account_providerId_accountId_uidx" },
+        ]),
+      );
+    } finally {
+      context.dispose();
+    }
+  });
+
   it.each([true, false])(
     "rejects a duplicate provider key atomically (same owner %s)",
     async (sameOwner) => {
       const context = await createTestContext();
       const db = context.env.DB;
       try {
+        context.sqlite.exec("DROP INDEX account_providerId_accountId_uidx");
         const [a, b] = await owners(db);
         await social(
           db,
@@ -181,7 +210,8 @@ describe("account identity migration on a disposable migrated database", () => {
         accountId: registration.user.id,
         providerId: "credential",
       });
-      // 1.7.7 omits issuer. Simulate this write shape on the pinned 1.7.1 as well.
+      expect(created?.issuer).toBe("local:credential");
+      // Exercise the historical rollback fixture against a writer that omitted issuer.
       await db
         .prepare("UPDATE account SET issuer=NULL WHERE id=?")
         .bind(created?.id)

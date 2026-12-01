@@ -71,7 +71,7 @@ export function Reveal({
  <div
  ref={ref}
  className={cn(
- "transition duration-700 ease-out will-change-[opacity,transform] motion-reduce:transition-none motion-reduce:will-change-auto",
+ "transition-transform duration-700 ease-out will-change-transform motion-reduce:transition-none motion-reduce:will-change-auto",
  isInView ? shownClassesByVariant[variant] : hiddenClassesByVariant[variant],
  className,
  )}
