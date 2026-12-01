@@ -2,7 +2,6 @@ import type {
   GenerateContentResponse,
   GoogleGenAI,
   GroundingMetadata,
-  ToolListUnion,
 } from "@google/genai";
 import { ThinkingLevel } from "@google/genai";
 import { generateGeminiContent } from "@workers/shared/gemini-request";
@@ -195,11 +194,9 @@ export async function runDeepSearchRound(
   options?: { model?: string; deadlineAt?: number },
 ): Promise<DeepSearchRoundResult> {
   const prompt = buildRoundPrompt(input);
-  const tools: ToolListUnion = [GOOGLE_SEARCH_TOOL];
   const { raw, groundingMetadata } = await callGeminiGroundedRound(prompt, {
     google: client.google,
     maxTokens: 65536,
-    tools,
     model: options?.model ?? ROUND_MODEL,
     deadlineAt:
       options?.deadlineAt ?? Date.now() + DEEP_SEARCH_ATTEMPT_BUDGET_MS,
@@ -578,18 +575,10 @@ async function callGeminiGroundedRound(
   options: {
     google: GoogleGenAI;
     maxTokens: number;
-    tools: ToolListUnion;
     deadlineAt: number;
     model: string;
   },
 ): Promise<{ raw: string; groundingMetadata: GroundingMetadata | undefined }> {
-  const toolsConfigured = hasToolsConfigured(options.tools);
-  if (!toolsConfigured) {
-    throw new Error(
-      "Deep search rounds require Google Search grounding; no tools were configured.",
-    );
-  }
-
   let response: GenerateContentResponse;
   try {
     response = await generateGeminiContent(
@@ -599,7 +588,7 @@ async function callGeminiGroundedRound(
         contents: prompt as never,
         config: {
           maxOutputTokens: options.maxTokens,
-          tools: options.tools,
+          tools: [GOOGLE_SEARCH_TOOL],
           thinkingConfig: {
             thinkingLevel: ThinkingLevel.MEDIUM,
           },
@@ -1086,8 +1075,4 @@ function formatCitationDirectory(
       return `${citation.citationKey}: ${citation.title}${authors}${date}${url}${summary}`;
     })
     .join("\n");
-}
-
-function hasToolsConfigured(tools?: ToolListUnion): boolean {
-  return Array.isArray(tools) && tools.length > 0;
 }
