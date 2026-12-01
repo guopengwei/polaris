@@ -1,6 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+// Sign-in requests contain reusable credentials and session cookies.
+test.use({ trace: "off" });
+
 const PERSONAS = [
   {
     name: "patient",
@@ -38,6 +41,7 @@ for (const persona of PERSONAS) {
     await page.locator('button[type="submit"]').click();
     await page.waitForURL(/\/dashboard|\/admin/u);
     await page.goto(persona.route);
+    await expect(page).toHaveURL((url) => url.pathname === persona.route);
 
     await expect(page.locator("main#app-main-content")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveCount(1);

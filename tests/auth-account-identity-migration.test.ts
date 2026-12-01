@@ -89,6 +89,47 @@ describe("account identity migration on a disposable migrated database", () => {
     }
   });
 
+  it("stores a new Google login under both rolling-release account keys", async () => {
+    const context = await createTestContext();
+    vi.stubGlobal("__CLOUDFLARE_ENV__", context.env);
+    vi.resetModules();
+    try {
+      const { serverAuth } = await import("~/lib/auth/auth.server");
+      const { internalAdapter } = await serverAuth.$context;
+      const verified = await internalAdapter.createOAuthUser(
+        {
+          name: "Synthetic Google user",
+          email: "google@example.test",
+          emailVerified: true,
+        },
+        { providerId: "google", accountId: "verified-synthetic-subject" },
+      );
+      const account = await context.env.DB.prepare(
+        "SELECT issuer, providerId, accountId, userId FROM account WHERE id=?",
+      )
+        .bind(verified.account.id)
+        .first();
+      expect(account).toEqual({
+        issuer: "https://accounts.google.com",
+        providerId: "google",
+        accountId: "verified-synthetic-subject",
+        userId: verified.user.id,
+      });
+      expect(
+        (
+          await internalAdapter.findAccountByKey({
+            providerId: "google",
+            accountId: "verified-synthetic-subject",
+          })
+        )?.userId,
+      ).toBe(verified.user.id);
+    } finally {
+      context.dispose();
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    }
+  });
+
   it.each([true, false])(
     "rejects a duplicate provider key atomically (same owner %s)",
     async (sameOwner) => {

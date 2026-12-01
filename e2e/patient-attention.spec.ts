@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+// Sign-in requests contain reusable credentials and session cookies.
+test.use({ trace: "off" });
+
 type Fixture = {
   password: string;
   ids: Record<string, string>;
