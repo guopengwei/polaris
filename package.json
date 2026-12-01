@@ -149,7 +149,7 @@
     "drizzle-kit": "~0.31.10",
     "jsdom": "^30.0.1",
     "lefthook": "^2.1.12",
-    "sql.js": "^1.13.0",
+    "sql.js": "^1.17.0",
     "tailwindcss": "^4.3.3",
     "tsx": "4.23.11",
     "typescript": "^5.9.3",
