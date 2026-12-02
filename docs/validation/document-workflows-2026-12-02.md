@@ -2,6 +2,19 @@
 
 The feature branch starts at the deployed Flash revision `0accebce`. The document Worker can run ordinary new PDF, PNG and JPEG uploads independently. Workflow admission defaults to zero. The native PDF pilot has its own gate and defaults to disabled. Migration 0096 must precede deployment. See the [runtime runbook](../operations/runtime.md) and the [release procedure](../operations/deployment.md).
 
+## Deployed release
+
+On December 2, 2026, the [release workflow](https://github.com/guopengwei/polaris/actions/runs/46991394319) deployed commit `59a85569511075bd87fc7b8eaf87aa1e46c41162` to staging and production. It applied additive D1 migration 0096 in both environments, deployed 19 Worker versions per environment, and recorded the signed manifests and rollback baselines. Both databases reported zero pending migrations after deployment.
+
+| Environment | Active app version | Active document Worker version |
+| --- | --- | --- |
+| Staging | `87138e31-2c12-4ddb-bc83-d9c06eb2262d` | `14d28a3b-fdf5-4e11-b5f2-20f0d93ac985` |
+| Production | `9a9876ca-2696-43db-b644-560a4e0e7079` | `7305b16c-c405-44ed-8791-2b5caa558c27` |
+
+Cloudflare reported 100% traffic on each listed version. The public revision endpoints returned the deployed SHA and both sign-in pages returned HTTP 200. The staging browser suite passed 48 tests and skipped 20. [Staging revision](https://polaris-app-staging.dpathsg.workers.dev/polaris-revision.json) · [Production revision](https://polaris.dpath.ai/polaris-revision.json)
+
+Wrangler confirmed the registered `DocumentIngestionWorkflow` class on both document Workers. The staging instance `document-release-59a85569-probe-g1` completed the eligibility step against remote D1. Its synthetic job ID had no matching row, so the run ended before extraction. Production admissions remain at zero and the native PDF pilot is disabled. Real-provider latency, cost and clinical quality remain open before cohort expansion.
+
 ## Scheduling and transfer
 
 The bundled staging Worker ran in local workerd with disposable Workflows, D1, R2 and an instrumented synthetic provider. In the staggered pair, A's first transcription call stayed open for 180 seconds and B arrived nine seconds later. Times below are milliseconds from durable acceptance. Ready was polled every 250 ms.

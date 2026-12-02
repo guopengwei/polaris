@@ -20,6 +20,8 @@ distinguishes those limits from successful deployment and runtime checks.
 
 The [November 30 governance release](../validation/architecture-governance-release-2026-11-30.md) records the rollout of migration 0095, the active staging and production Worker versions, their rollback inventory and the online verification results.
 
+The [December 2 document Workflow release](../validation/document-workflows-2026-12-02.md) records migration 0096, the active app and document Worker versions, and the staging runtime check.
+
 ## Releasing a commit from main
 
 A push to `main` starts Verify. To deploy the same revision through staging and production, dispatch the release workflow on `main` and confirm the run’s head SHA matches the intended commit.
