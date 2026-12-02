@@ -34,3 +34,5 @@ The production dependency audit passed after patching React Router to 7.18.5 and
 ## Release preflight
 
 Wrangler packaged the document Worker with both environment bindings. The graph dry run discovered all deployment targets. The local build, typecheck, frozen dependency installation and schema checks passed. Read-only D1 inventory showed only migration 0096 outstanding on staging. This workstation has no local `.dev.vars`. Production secret-name inventory matched the manifest for both affected Workers. Staging has the Gemini credential and omits the intentionally disabled OpenAI and Stripe credentials. These checks did not apply a migration or deploy a Worker.
+
+The release candidate includes implementation commits `9971fe67` and `ced81b4a`. The full local suite passed 3,523 tests with three skipped. The focused suite passed 36 checks covering Workflow execution, native PDF routing and binary ingestion. The release targets staging and production with Workflow admission at zero and the native PDF pilot disabled.
