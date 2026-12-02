@@ -45,7 +45,7 @@ function mockGeminiResponse(markdown: string) {
   return {
     text: () => markdown,
     response: {
-      modelVersion: "gemini-4-hydrogen",
+      modelVersion: "gemini-3.8-flash",
       candidates: [
         {
           content: {
@@ -94,6 +94,7 @@ describe("generateGeminiMarkdown helper", () => {
     expect(deleteMock).toHaveBeenCalledWith({ name: "files/doc.pdf" });
 
     const generateArgs = generateContentMock.mock.calls[0]?.[0];
+    expect(generateArgs?.model).toBe("gemini-3.8-flash");
     expect(generateArgs?.contents?.[0]?.parts?.[1]).toMatchObject({
       fileData: {
         mimeType: "application/pdf",
@@ -105,7 +106,7 @@ describe("generateGeminiMarkdown helper", () => {
     expect(result.summary).toBe("Therapy stable.");
     expect(result.markdown).toContain("## Findings");
     expect(result.markdown).not.toContain("Assistant Quick Take");
-    expect(result.model).toBe("gemini-4-hydrogen");
+    expect(result.model).toBe("gemini-3.8-flash");
   });
 
   it("adds language instructions to the prompt when requested", async () => {
