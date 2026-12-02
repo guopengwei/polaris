@@ -726,3 +726,23 @@ Approval applies to this schema; future schema changes require another review.
 All 19 Worker configurations enable trace sampling at one percent. Existing
 PHI-safe logging rules also apply to trace attributes; sampling does not permit
 clinical content in telemetry.
+
+## Document Workflow admission and recovery
+
+Migration 0096 adds Workflow ownership and stage receipts. Apply it before deploying a reader or writer that selects the new columns. Deploy the document Worker with its Workflow class first, then the app with the same environment's cross-script binding. Verify the binding in a staging dry run and with synthetic jobs. The pinned release procedure is in [Deployment](deployment.md).
+
+The app's `DOC_WORKFLOW_PERCENT` chooses a percentage of new PDF, JPEG and PNG uploads by job ID. Its default is zero. The document Worker's `DOC_WORKFLOW_CAPACITY` limits simultaneous Workflow jobs across patients. The initial allowance is two. Reserve headroom for legacy traffic before setting the staging or production allowance. Word-compatible files, multipage recovery, historical jobs and authorized reprocess commands use the legacy queue. The app's separate `DOC_NATIVE_PDF_PILOT=true` setting pins the native-text candidate on newly admitted Workflow PDFs. Leave it disabled during the initial scheduling comparison.
+
+The scheduled document Worker reconciles up to 25 eligible dispatches per pass. It uses the job and generation to identify the instance. Check `execution_engine`, `execution_generation`, `dispatch_attempts`, `first_dispatch_at`, `first_work_at`, `next_retry_at` and `deadline_at` on the original job. The new timing columns store Unix milliseconds. Existing `queued_at` and `completed_at` store seconds. Compare successful, failed and clinical-review cohorts separately. Stage metrics use `doc.processing_stage`. Stage receipt input/output digests and timings are in D1. The underlying text is in patient-scoped R2. The initial 12-minute deadline is a staging allowance pending long-report measurements.
+
+Workflow backoff releases its reservation. An interrupted instance with an active job is reconciled to service recovery. Archived or superseded work cannot publish through the current-owner guard. A patient or managing caregiver can follow **Retry processing** from the document row. A date review opens on the original source. Account and document artifact deletion include the stage receipts.
+
+For a local scheduling check, run one of the following from the repository root. Each command builds the staging bundle and uses disposable local D1, R2, Workflows and a synthetic provider. The staggered check takes three minutes.
+
+```sh
+node scripts/perf/document-workflows.mjs staggered
+node scripts/perf/document-workflows.mjs burst
+node scripts/perf/document-workflows.mjs large
+```
+
+For rollback, set the app's admission percentage to zero and disable the native pilot independently. Keep the Workflow binding, active model contracts, stage definitions and scheduled reconciliation deployed until all pinned jobs have settled. Use the original job's engine for recovery.

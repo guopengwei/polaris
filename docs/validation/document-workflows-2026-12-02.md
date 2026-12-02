@@ -1,0 +1,32 @@
+# Document Workflow validation, December 2, 2026
+
+The feature branch starts at the deployed Flash revision `0accebce`. The document Worker can run ordinary new PDF, PNG and JPEG uploads independently. Workflow admission defaults to zero. The native PDF pilot has its own gate and defaults to disabled. Migration 0096 must precede deployment. See the [runtime runbook](../operations/runtime.md) and the [release procedure](../operations/deployment.md).
+
+## Scheduling and transfer
+
+The bundled staging Worker ran in local workerd with disposable Workflows, D1, R2 and an instrumented synthetic provider. In the staggered pair, A's first transcription call stayed open for 180 seconds and B arrived nine seconds later. Times below are milliseconds from durable acceptance. Ready was polled every 250 ms.
+
+| Case | Documents | Useful work p50 / p95 | Observed Ready | Provider generation calls |
+| --- | ---: | ---: | --- | ---: |
+| Staggered pair | 2 | 28 / 80 | A 180209, B 374 | 2 per document |
+| Burst with five available slots | 5 | 28 / 60 | p50 404, p95 406 | 2 per document |
+| 50 MiB upload | 1 | 60 / 60 | 363 | 2 |
+
+Percentiles use nearest rank. No job timed out in these eight synthetic runs. The upload endpoint received all 52,428,800 bytes in chunks. The large input exercised transfer and local runtime memory behavior. The synthetic provider did not decode the file. Remote Worker CPU, memory and provider billing still require staging measurements.
+
+## Recovery and quality
+
+The D1 tests cover lost launch acknowledgements, duplicate starts, capacity expiry, 429 retry hints, exhausted 524s, credential failure, a disabled external-processing gate, corrupt or reused transcription, and a response arriving after archival. Additional regressions cover an upload-attempt receipt write failing after payment, stale retry and failure callbacks, and downstream repair after publication.
+
+The fixture command generates ten synthetic PDFs, checks every native-routing decision and makes no provider calls. The live modes compare the deployed model settings, the native pilot, lower Flash thinking effort, and Flash structured extraction separately. Each uses the same inputs and scores dates, values, units, redaction, repeated negative findings and review routing. Results report call statuses, counts, and extraction timings. Set the contracted input and output prices per million tokens through `DOCUMENT_BENCHMARK_USD_PER_MILLION` to include cost, keyed by exact model name. A missing rate yields a null cost.
+
+```sh
+pnpm exec tsx scripts/perf/document-quality.mjs fixtures
+# With an approved synthetic GEMINI_API_KEY, run each policy on the same corpus.
+pnpm exec tsx scripts/perf/document-quality.mjs baseline 3
+pnpm exec tsx scripts/perf/document-quality.mjs low-thinking 3
+pnpm exec tsx scripts/perf/document-quality.mjs faster-facts 3
+pnpm exec tsx scripts/perf/document-quality.mjs native 3
+```
+
+The production dependency audit passed after patching React Router to 7.18.5 and ws to 8.23.0. Staging secret inventory confirmed the document Worker has a Gemini credential configured. The local benchmark environment has no provider credential. Provider-backed scores, cost, staging load, representative clinical-review latency and production cohort evidence remain outstanding. Use those results to calibrate the provisional 12-minute deadline and the initial two-slot capacity before expansion.

@@ -192,7 +192,7 @@ it("opens date review from a document row without triggering row navigation", as
   );
   document.addEventListener("click", parentClick);
   const link = screen.getByRole("link", {
-    name: "Confirm clinical dates: Lab.jpg",
+    name: "Review dates: Lab.jpg",
   });
   expect(link.getAttribute("href")).toBe(
     "/dashboard/managed-patients/p/documents?status=manual_review&attention=document%3Adoc",

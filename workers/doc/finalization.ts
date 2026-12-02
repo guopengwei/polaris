@@ -174,13 +174,15 @@ async function completeJob(
   let db = scopeDocumentAttempt(getWorkerDb(env), owner, true, "processing");
   const now = new Date();
 
-  const statusUpdated = await writeLatestDocumentStatus(db, {
-    documentId: message.documentId,
-    jobId: message.jobId,
-    status: "ready",
-    expectedAttempt: attempts,
-    now,
-  });
+  const statusUpdated =
+    owner.workflowGeneration !== undefined ||
+    (await writeLatestDocumentStatus(db, {
+      documentId: message.documentId,
+      jobId: message.jobId,
+      status: "ready",
+      expectedAttempt: attempts,
+      now,
+    }));
 
   if (!statusUpdated) {
     const latestJobId =
@@ -190,7 +192,7 @@ async function completeJob(
     return false;
   }
 
-  if (owner.expectedDocumentRevision !== undefined)
+  if (!owner.workflowGeneration && owner.expectedDocumentRevision !== undefined)
     owner.expectedDocumentRevision += 1;
   db = scopeDocumentAttempt(getWorkerDb(env), owner);
   const completed = await db
@@ -211,16 +213,19 @@ async function completeJob(
     )
     .returning({ id: documentProcessingJobs.id });
   if (!completed.length) return false;
+  if (owner.workflowGeneration && owner.expectedDocumentRevision !== undefined)
+    owner.expectedDocumentRevision++;
+  db = scopeDocumentAttempt(getWorkerDb(env), owner);
 
   await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
   return statusUpdated;
 }
 
-async function enqueueAiFollowUp(
+export async function enqueueAiFollowUp(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
   owner: DocumentAttempt,
-  manifest: ChunkManifestEntry[],
+  manifest: Pick<ChunkManifestEntry, "id" | "checksum" | "tokenEstimate">[],
   logger: QueueLogger,
 ) {
   const queue = env.AI_QUEUE;
@@ -298,30 +303,40 @@ async function enqueueAiFollowUp(
     completedAt: null,
   };
 
-  const [persisted] = await db
-    .insert(aiTasks)
-    .values(task)
-    .onConflictDoUpdate({
-      target: [aiTasks.idempotencyKey],
-      set: {
-        patientId: task.patientId,
-        taskType: task.taskType,
-        status: "queued",
-        priority: taskPriority,
-        attempts: 0,
-        lastError: null,
-        payload: task.payload,
-        traceId: task.traceId,
-        queuedAt: now,
-        startedAt: null,
-        completedAt: null,
-        updatedAt: now,
-      },
-    })
-    .returning({ id: aiTasks.id });
-  if (!persisted) return;
-
-  const resolvedTaskId = persisted.id;
+  const insert = db.insert(aiTasks).values(task);
+  const workflow = owner.workflowGeneration !== undefined;
+  const upsert = workflow
+    ? insert.onConflictDoNothing({ target: aiTasks.idempotencyKey })
+    : insert.onConflictDoUpdate({
+        target: [aiTasks.idempotencyKey],
+        set: {
+          patientId: task.patientId,
+          taskType: task.taskType,
+          status: "queued",
+          priority: taskPriority,
+          attempts: 0,
+          lastError: null,
+          payload: task.payload,
+          traceId: task.traceId,
+          queuedAt: now,
+          startedAt: null,
+          completedAt: null,
+          updatedAt: now,
+        },
+      });
+  const [persisted] = await upsert.returning({ id: aiTasks.id });
+  if (!persisted && (!workflow || !runtimeV2Enabled)) return;
+  const resolvedTaskId =
+    persisted?.id ??
+    existingTask?.id ??
+    (
+      await db
+        .select({ id: aiTasks.id })
+        .from(aiTasks)
+        .where(eq(aiTasks.idempotencyKey, idempotencyKey))
+        .limit(1)
+    )[0]?.id;
+  if (!resolvedTaskId) return;
   const canonicalPayload = {
     documentIds: [message.documentId],
     payload: {
@@ -357,6 +372,7 @@ async function enqueueAiFollowUp(
         legacyJobId: resolvedTaskId,
       });
     } else {
+      if (workflow) return;
       await db
         .update(llmJobs)
         .set({
@@ -623,6 +639,11 @@ export async function finalizeDocumentAttempt({
       reason: reasonDetail,
       manualReviewReason: ingestion.manualReviewReason ?? null,
     });
+    if (owner.workflowGeneration)
+      await db
+        .update(documentProcessingJobs)
+        .set({ publicationPending: false })
+        .where(eq(documentProcessingJobs.id, owner.jobId));
     return "manual_review";
   }
   recordExtractionMetric(metrics, message, "success", {
@@ -694,6 +715,11 @@ export async function finalizeDocumentAttempt({
     } else {
       jobLogger.info("Skipping AI follow-up due to empty chunk manifest");
     }
+    if (owner.workflowGeneration)
+      await db
+        .update(documentProcessingJobs)
+        .set({ publicationPending: false })
+        .where(eq(documentProcessingJobs.id, owner.jobId));
   } else {
     jobLogger.info("Skipping AI follow-up for stale job", {
       documentId: message.documentId,

@@ -232,6 +232,21 @@ describe("guided patient actions", () => {
         updatedAt: now,
       });
       await check();
+      await context.db
+        .update(clinicalReviewTasks)
+        .set({ status: "resolved" })
+        .where(eq(clinicalReviewTasks.id, "date-task"));
+      await context.db
+        .update(documents)
+        .set({ status: "failed" })
+        .where(eq(documents.id, "dated-record"));
+      const current = await getPatientActions(
+        "patient-fixture",
+        "patient-fixture",
+      );
+      expect(
+        current.issues.filter((issue) => issue.id === "document:dated-record"),
+      ).toMatchObject([{ kind: "failure", group: "service", canRetry: true }]);
     } finally {
       dispose(context);
     }

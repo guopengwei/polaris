@@ -8,9 +8,22 @@ import type {
   TextContent,
 } from "pdfjs-dist/types/src/display/api";
 import type { GeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
+import {
+  type DocumentOperationObserver,
+  measureDocumentOperation,
+} from "~/lib/documents/processing-metrics";
 import { buildLanguageInstruction } from "~/lib/i18n/language-names";
+import { uploadWithinDocumentBudget } from "./file-upload";
+import {
+  computeRetryDelay,
+  createAbortController,
+  extractStatus,
+  isAbortError,
+  isRetryable,
+  requestBudget,
+} from "./provider-budget";
 
-const GOOGLE_MODEL_NAME = "gemini-3.8-flash";
+export const GOOGLE_MODEL_NAME = "gemini-3.8-flash";
 const MAX_GENERATE_ATTEMPTS = 3;
 const BACKOFF_BASE_MS = 750;
 const UPLOAD_POLL_INTERVAL_MS = 1_000;
@@ -119,6 +132,8 @@ export class GeminiExtractionError extends Error {
 }
 
 type GenerateOptions = {
+  observe?: DocumentOperationObserver;
+  stages?: { assertCurrent: () => Promise<void>; deadline: number };
   buffer: ArrayBuffer;
   documentTitle: string | null;
   mimeType: string;
@@ -344,6 +359,8 @@ async function generateWithGoogle(
       client,
       contents.contents,
       options.logger,
+      options.stages,
+      options.observe,
     );
     const latencyMs = Date.now() - requestStartedAt;
 
@@ -599,13 +616,19 @@ async function buildContents(
   const prompt = buildPrompt(options.documentTitle, options.language);
   const mimeType = resolveIngestMimeType(options);
 
-  if (options.ingestStrategy === "gemini_pdf") {
+  if (
+    options.ingestStrategy === "gemini_pdf" ||
+    (options.stages && options.buffer.byteLength > 4 * 1024 * 1024)
+  ) {
     const file = await uploadDocumentFile(
       client,
       options.buffer,
       mimeType,
       options.documentTitle,
       options.logger,
+      options.stages,
+      options.observe,
+      options.google?.apiKey,
     );
 
     const fileUri = file.uri ?? file.name;
@@ -659,57 +682,86 @@ async function uploadDocumentFile(
   mimeType: string,
   title: string | null,
   logger: GeminiLogger,
+  stages?: GenerateOptions["stages"],
+  observe?: DocumentOperationObserver,
+  apiKey?: string,
 ) {
-  const blob = new Blob([buffer], { type: mimeType });
   const displayName = createDisplayName(title);
   logger.info("Uploading document to Gemini file API", {
     mimeType,
-    displayName,
   });
 
   let file: Awaited<ReturnType<GoogleGenAI["files"]["upload"]>>;
   try {
-    file = await client.files.upload({
-      file: blob,
-      config: {
-        mimeType,
-        displayName,
-      },
-    });
+    await stages?.assertCurrent();
+    file = await measureDocumentOperation(
+      observe,
+      "file_upload",
+      GOOGLE_MODEL_NAME,
+      1,
+      () =>
+        stages && apiKey
+          ? uploadWithinDocumentBudget(buffer, mimeType, apiKey, stages)
+          : client.files.upload({
+              file: new Blob([buffer], { type: mimeType }),
+              config: {
+                mimeType,
+                ...requestBudget(stages),
+                displayName: stages ? "document" : displayName,
+              },
+            }),
+    );
   } catch (error) {
     throw toGeminiError("Gemini file upload failed", error, "file_upload");
   }
 
-  const uploadStartedAt = Date.now();
-  let currentState = file.state ?? "STATE_UNSPECIFIED";
+  try {
+    return await measureDocumentOperation(
+      observe,
+      "file_activation",
+      GOOGLE_MODEL_NAME,
+      1,
+      async () => {
+        const uploadStartedAt = Date.now();
+        let currentState = file.state ?? "STATE_UNSPECIFIED";
 
-  while (currentState === "PROCESSING") {
-    if (Date.now() - uploadStartedAt > UPLOAD_TIMEOUT_MS) {
-      throw new GeminiExtractionError("Gemini file processing timed out");
-    }
-    await delay(UPLOAD_POLL_INTERVAL_MS);
-    let refreshed: Awaited<ReturnType<GoogleGenAI["files"]["get"]>>;
-    try {
-      refreshed = await client.files.get({ name: file.name ?? "" });
-    } catch (error) {
-      throw toGeminiError(
-        "Gemini file processing status check failed",
-        error,
-        "file_processing",
-      );
-    }
-    currentState = refreshed.state ?? currentState;
-    if (currentState === "FAILED") {
-      throw new GeminiExtractionError(
-        "Gemini failed to process the uploaded document",
-      );
-    }
-    if (currentState === "ACTIVE") {
-      return refreshed;
-    }
+        while (currentState === "PROCESSING") {
+          if (Date.now() - uploadStartedAt > UPLOAD_TIMEOUT_MS) {
+            throw new GeminiExtractionError("Gemini file processing timed out");
+          }
+          await delay(UPLOAD_POLL_INTERVAL_MS);
+          let refreshed: Awaited<ReturnType<GoogleGenAI["files"]["get"]>>;
+          try {
+            await stages?.assertCurrent();
+            refreshed = await client.files.get({
+              name: file.name ?? "",
+              ...(stages ? { config: requestBudget(stages) } : {}),
+            });
+          } catch (error) {
+            throw toGeminiError(
+              "Gemini file processing status check failed",
+              error,
+              "file_processing",
+            );
+          }
+          currentState = refreshed.state ?? currentState;
+          if (currentState === "ACTIVE") {
+            return refreshed;
+          }
+        }
+
+        if (currentState === "FAILED") {
+          throw new GeminiExtractionError(
+            "Gemini failed to process the uploaded document",
+          );
+        }
+        return file;
+      },
+    );
+  } catch (error) {
+    if (file.name) await deleteFileQuietly(client, file.name, logger);
+    throw error;
   }
-
-  return file;
 }
 
 async function deleteFileQuietly(
@@ -719,7 +771,10 @@ async function deleteFileQuietly(
 ) {
   if (!name) return;
   try {
-    await client.files.delete({ name });
+    await client.files.delete({
+      name,
+      config: { httpOptions: { timeout: 5000 } },
+    });
   } catch (error) {
     logger.warn(
       "Failed to delete Gemini file",
@@ -732,23 +787,34 @@ async function generateWithRetry(
   client: GoogleGenAI,
   contents: GeminiContent[],
   logger: GeminiLogger,
+  stages?: GenerateOptions["stages"],
+  observe?: DocumentOperationObserver,
 ) {
   let lastError: unknown;
 
   for (let attempt = 1; attempt <= MAX_GENERATE_ATTEMPTS; attempt += 1) {
     try {
+      await stages?.assertCurrent();
       logger.info("Calling Gemini generateContent", { attempt });
-      return await client.models.generateContent({
-        model: GOOGLE_MODEL_NAME,
-        contents,
-        config: {
-          responseMimeType: "text/plain",
-          maxOutputTokens: 64000,
-          thinkingConfig: {
-            thinkingLevel: ThinkingLevel.HIGH,
-          },
-        },
-      });
+      return await measureDocumentOperation(
+        observe,
+        "transcription",
+        GOOGLE_MODEL_NAME,
+        attempt,
+        () =>
+          client.models.generateContent({
+            model: GOOGLE_MODEL_NAME,
+            contents,
+            config: {
+              ...requestBudget(stages),
+              responseMimeType: "text/plain",
+              maxOutputTokens: 64000,
+              thinkingConfig: {
+                thinkingLevel: ThinkingLevel.HIGH,
+              },
+            },
+          }),
+      );
     } catch (error) {
       lastError = error;
       const retryable = isRetryable(error);
@@ -757,7 +823,7 @@ async function generateWithRetry(
         retryable,
         ...createGoogleProviderLogMeta(error, "generate_content"),
       });
-      if (!retryable || attempt === MAX_GENERATE_ATTEMPTS) {
+      if (stages || !retryable || attempt === MAX_GENERATE_ATTEMPTS) {
         throw toGeminiError(
           "Gemini content generation failed",
           error,
@@ -1006,42 +1072,6 @@ function createDisplayName(title: string | null) {
   return base.slice(0, 120);
 }
 
-function isRetryable(error: unknown) {
-  const status = extractStatus(error);
-  if (status === 429 || status === 408) {
-    return true;
-  }
-  if (typeof status === "number" && status >= 500) {
-    return true;
-  }
-  if (error instanceof Error) {
-    const message = error.message.toLowerCase();
-    if (message.includes("timeout") || message.includes("network")) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function extractStatus(error: unknown): number | undefined {
-  if (typeof error === "object" && error && "status" in error) {
-    const value = (error as { status?: number }).status;
-    if (typeof value === "number") return value;
-  }
-  if (
-    typeof error === "object" &&
-    error &&
-    "cause" in error &&
-    typeof (error as { cause?: { status?: number } }).cause === "object"
-  ) {
-    const cause = (error as { cause?: { status?: number } }).cause;
-    if (cause && typeof cause.status === "number") {
-      return cause.status;
-    }
-  }
-  return undefined;
-}
-
 function serialiseRawResponse(payload: unknown) {
   try {
     return JSON.parse(JSON.stringify(payload));
@@ -1054,26 +1084,6 @@ function delay(ms: number) {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
-}
-
-function computeRetryDelay(baseMs: number, attempt: number, maxMs: number) {
-  const jitter = Math.random() * 400;
-  return Math.min(maxMs, baseMs * 2 ** (attempt - 1) + jitter);
-}
-
-function createAbortController(timeoutMs: number) {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-  const cancel = () => clearTimeout(timeoutId);
-  return { controller, cancel };
-}
-
-function isAbortError(error: unknown): boolean {
-  if (!error) return false;
-  if (typeof error === "object" && "name" in (error as { name?: unknown })) {
-    return (error as { name?: unknown }).name === "AbortError";
-  }
-  return false;
 }
 
 async function callOpenAiWithRetry<T>(

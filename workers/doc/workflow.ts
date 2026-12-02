@@ -1,0 +1,70 @@
+import type { WorkflowStep } from "cloudflare:workers";
+import { failWorkflowExecution, workflowInstanceId } from "./dispatch";
+import type { DocumentWorkerEnv } from "./index";
+import {
+  ReservedAttemptFailure,
+  releaseForRetry,
+  reserveExecution,
+  runReservedDocument,
+} from "./workflow-run";
+
+export async function executeDocumentWorkflow(
+  env: DocumentWorkerEnv,
+  event: { payload: { jobId: string; generation: number }; instanceId: string },
+  step: Pick<WorkflowStep, "do" | "sleep">,
+) {
+  const { jobId, generation } = event.payload;
+  if (event.instanceId !== workflowInstanceId(jobId, generation))
+    throw new Error("document_instance_mismatch");
+  let repeats = 0;
+  let failedAttempt: number | undefined;
+  for (let turn = 0; ; turn++) {
+    const state = await step.do(`capacity-${turn}`, () =>
+      reserveExecution(env, jobId, generation),
+    );
+    if (state === "done") return;
+    if (state === "expired") break;
+    if (state === "waiting") {
+      await step.sleep(`wait-${turn}`, "5 seconds");
+      continue;
+    }
+    const outcome = await step.do(
+      `extract-and-publish-v1-${repeats}`,
+      { retries: { limit: 1, delay: "5 seconds" }, timeout: "12 minutes" },
+      async () => {
+        try {
+          await runReservedDocument(env, jobId, generation);
+          return { state: "complete" as const, delay: 0 };
+        } catch (error) {
+          if (!(error instanceof ReservedAttemptFailure)) throw error;
+          const delay =
+            repeats === 0
+              ? await releaseForRetry(
+                  env,
+                  jobId,
+                  generation,
+                  error.attempt,
+                  error.failure,
+                )
+              : null;
+          return delay === null
+            ? { state: "failed" as const, delay: 0, attempt: error.attempt }
+            : { state: "retry" as const, delay };
+        }
+      },
+    );
+    if (outcome.state === "failed") {
+      failedAttempt = outcome.attempt;
+      break;
+    }
+    if (outcome.state === "retry") {
+      repeats++;
+      await step.sleep("provider-backoff", outcome.delay);
+      continue;
+    }
+    return;
+  }
+  await step.do("settle-failure", () =>
+    failWorkflowExecution(env, jobId, generation, failedAttempt),
+  );
+}

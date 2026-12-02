@@ -65,6 +65,14 @@
     }
   ],
 
+  "workflows": [
+    {
+      "name": "polaris-document-ingest",
+      "binding": "DOCUMENT_WORKFLOW",
+      "class_name": "DocumentIngestionWorkflow",
+      "script_name": "polaris-doc"
+    }
+  ],
   "services": [
     { "binding": "DOC_SERVICE", "service": "polaris-doc" },
     { "binding": "AI_SERVICE", "service": "polaris-ai" },
@@ -215,6 +223,14 @@
         {
           "binding": "METRICS",
           "dataset": "polaris-staging-metrics"
+        }
+      ],
+      "workflows": [
+        {
+          "name": "polaris-document-ingest-staging",
+          "binding": "DOCUMENT_WORKFLOW",
+          "class_name": "DocumentIngestionWorkflow",
+          "script_name": "polaris-doc-staging"
         }
       ],
       "services": [

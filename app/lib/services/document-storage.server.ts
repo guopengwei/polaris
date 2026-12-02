@@ -1,8 +1,10 @@
-import { type Env, getR2Binding } from "@workers/shared/bindings";
 import {
-  createDocumentQueueMessage,
-  enqueueDocumentMessage,
-} from "@workers/shared/queues";
+  documentExecutionEngine,
+  ensureDocumentExecution,
+  retainAuthorizedWorkflowUpload,
+} from "@workers/doc/dispatch";
+import { type Env, getR2Binding } from "@workers/shared/bindings";
+import { createDocumentQueueMessage } from "@workers/shared/queues";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { isValidDateString } from "~/lib/clinical/date-utils";
 import { CREDITS_PER_DOCUMENT_UPLOAD } from "~/lib/constants/credits";
@@ -176,11 +178,12 @@ export async function uploadPatientDocument({
       const [job] = await db
         .select({
           queueEnqueuedAt: documentProcessingJobs.queueEnqueuedAt,
+          firstDispatchAt: documentProcessingJobs.firstDispatchAt,
         })
         .from(documentProcessingJobs)
         .where(eq(documentProcessingJobs.id, existingAttempt.jobId))
         .limit(1);
-      if (job && !job.queueEnqueuedAt) {
+      if (job && !job.queueEnqueuedAt && !job.firstDispatchAt) {
         log.info("idempotent_upload_waiting_for_queue_retry", {
           documentId: existingAttempt.documentId,
           jobId: existingAttempt.jobId,
@@ -258,6 +261,7 @@ export async function uploadPatientDocument({
   const storageKey = buildStorageKey(patientId, sanitizedName, documentId);
   const now = new Date();
   const jobId = crypto.randomUUID();
+  const executionEngine = documentExecutionEngine(env, jobId, file.type);
   const queue = env.DOCUMENT_QUEUE;
   const r2 = getR2Binding(env);
   const attemptId = existingAttempt?.id ?? crypto.randomUUID();
@@ -362,6 +366,13 @@ export async function uploadPatientDocument({
 
     try {
       await persistUploadCreation({
+        executionEngine,
+        extractionPolicy:
+          executionEngine === "workflow" &&
+          env.DOC_NATIVE_PDF_PILOT === "true" &&
+          file.type === "application/pdf"
+            ? "native-pilot-v1"
+            : "visual-v1",
         attemptId,
         documentId,
         jobId,
@@ -411,6 +422,7 @@ export async function uploadPatientDocument({
     }
 
     let paymentRecordId: string | null = null;
+    let paymentAuthorized = false;
     try {
       const paymentResult = await processJobPayment(
         payerUserId,
@@ -429,6 +441,7 @@ export async function uploadPatientDocument({
         );
       }
 
+      paymentAuthorized = true;
       if (paymentRecordId) {
         const attached = await db
           .update(documentUploadAttempts)
@@ -443,18 +456,26 @@ export async function uploadPatientDocument({
         }
       }
     } catch (error) {
-      await compensatePersistedUploadFailure({
-        attemptId,
-        documentId,
-        jobId,
-        checksum,
-        storageKey,
-        paymentRecordId,
-        failureStage: "payment",
-        errorMessage: getErrorMessage(error),
-        cleanupBinary,
-      });
-      throw error;
+      if (
+        executionEngine === "workflow" &&
+        (paymentAuthorized ||
+          (await retainAuthorizedWorkflowUpload(env, jobId)))
+      ) {
+        log.warn("document_upload_attempt_receipt_pending", { jobId });
+      } else {
+        await compensatePersistedUploadFailure({
+          attemptId,
+          documentId,
+          jobId,
+          checksum,
+          storageKey,
+          paymentRecordId,
+          failureStage: "payment",
+          errorMessage: getErrorMessage(error),
+          cleanupBinary,
+        });
+        throw error;
+      }
     }
 
     const queueMessage = createDocumentQueueMessage({
@@ -485,7 +506,10 @@ export async function uploadPatientDocument({
     });
 
     try {
-      await enqueueDocumentMessage(queue, queueMessage);
+      await ensureDocumentExecution(env, jobId, {
+        queue,
+        message: queueMessage,
+      });
       log.info("queue_enqueue_succeeded", {
         jobId,
         messageTraceId: queueMessage.traceId,
@@ -513,17 +537,12 @@ export async function uploadPatientDocument({
           updatedAt: new Date(),
         })
         .where(eq(documentUploadAttempts.id, attemptId));
-      throw new DocumentStorageError(uploadMessages.uploadQueuedForRetry, 202);
+      throw new DocumentStorageError(uploadMessages.uploadQueuedForRetry, 202, {
+        documentId,
+        jobId,
+      });
     }
 
-    await db
-      .update(documentProcessingJobs)
-      .set({
-        queueEnqueuedAt: new Date(),
-        queueEnqueueError: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(documentProcessingJobs.id, jobId));
     await db
       .update(documentUploadAttempts)
       .set({
@@ -862,6 +881,8 @@ function toSqlTimestamp(date: Date): number {
 }
 
 async function persistUploadCreation(input: {
+  executionEngine: "queue" | "workflow";
+  extractionPolicy: string;
   attemptId: string;
   documentId: string;
   jobId: string;
@@ -946,14 +967,14 @@ async function persistUploadCreation(input: {
           max_attempts,
           last_error,
           trace_id,
-          queue_enqueued_at,
+          execution_engine,extraction_policy,deadline_at,queue_enqueued_at,
           queue_enqueue_error,
           payload,
           queued_at,
           started_at,
           completed_at,
           updated_at
-        ) values (?, ?, ?, 'ingest', 'queued', 'standard', 0, 5, null, ?, null, null, ?, ?, null, null, ?)
+        ) values (?, ?, ?, 'ingest', 'queued', 'standard', 0, 5, null, ?, ?, ?, ?, null, null, ?, ?, null, null, ?)
         returning id
       `)
       .bind(
@@ -961,6 +982,11 @@ async function persistUploadCreation(input: {
         input.documentId,
         input.patientId,
         input.traceId,
+        input.executionEngine,
+        input.extractionPolicy,
+        input.executionEngine === "workflow"
+          ? input.now.getTime() + 12 * 60_000
+          : null,
         jobPayload,
         timestamp,
         timestamp,

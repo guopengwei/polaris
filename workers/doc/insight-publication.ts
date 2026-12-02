@@ -1,7 +1,7 @@
 import { type Env, getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import type { DocumentQueueMessage } from "@workers/shared/queues";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { fenceDatabaseWrites } from "~/lib/database/fenced-writes";
 import { documentInsights } from "~/lib/database/schema";
 import type { ChunkManifestEntry } from "~/lib/documents/chunking";
@@ -77,6 +77,7 @@ export async function publishDocumentInsight(
       storage: "r2",
       attempt: owner.expectedAttempt,
       writtenAt: now.toISOString(),
+      publicationId: crypto.randomUUID(),
     }),
     createdAt: now,
     updatedAt: now,
@@ -91,7 +92,25 @@ export async function publishDocumentInsight(
       target: [documentInsights.jobId],
       set: { ...insight, createdAt: undefined },
     })
-    .returning({ jobId: documentInsights.jobId });
+    .returning({ jobId: documentInsights.jobId })
+    .catch(async (error: unknown) => {
+      const current = await db.query.documentInsights.findFirst({
+        where: eq(documentInsights.jobId, owner.jobId),
+        columns: {
+          artifactMetadata: true,
+          markdownStorageKey: true,
+          extractedTextStorageKey: true,
+        },
+      });
+      if (
+        current?.artifactMetadata === insight.artifactMetadata &&
+        current.markdownStorageKey === artifactReferences.markdownStorageKey &&
+        current.extractedTextStorageKey ===
+          artifactReferences.extractedTextStorageKey
+      )
+        return [{ jobId: owner.jobId }];
+      throw error;
+    });
   if (!rows.length) {
     await deleteInsightTextArtifacts({
       r2,

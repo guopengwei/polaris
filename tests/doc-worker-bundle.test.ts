@@ -61,7 +61,7 @@ describe("document worker bundle", () => {
       },
     );
 
-    const bundle = readFileSync(join(outDir, "index.js"), "utf8");
+    const bundle = readFileSync(join(outDir, "entrypoint.js"), "utf8");
 
     expect(bundle).not.toMatch(/SCALE_MATRIX\s*=\s*new DOMMatrix\(\)/u);
   }, 30_000);

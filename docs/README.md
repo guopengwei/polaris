@@ -71,6 +71,7 @@ migration note, or old design document as current behavior.
 | Review the durable job-dispatch production release | [Production durable job dispatch deployment](validation/production-durable-job-dispatch-deployment-2026-08-30.md) |
 | Review the analysis source-label production release | [Production analysis source-label removal](validation/production-analysis-source-label-removal-2026-09-04.md) |
 | Review the Case Refresh production cutover, rollback, fixes, and soak baseline | [Production Case Refresh cutover](validation/production-case-refresh-cutover-2026-09-05.md) |
+| Check the document Workflow scheduling and extraction rollout | [Document Workflow validation](validation/document-workflows-2026-12-02.md) |
 | Review trial provider timeout recovery | [Trial provider recovery](validation/trial-provider-recovery-production-2026-10-11.md) |
 | Review the October 14 codebase fixes and deployment | [Codebase review production release](validation/codebase-review-production-release-2026-10-14.md) |
 | Review the 35 clinical pipeline audit fixes and deployment | [Clinical pipeline audit production release](validation/clinical-pipeline-audit-production-release-2026-10-14.md) |

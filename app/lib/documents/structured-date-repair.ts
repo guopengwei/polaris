@@ -29,6 +29,7 @@ export async function repairStructuredDates(input: {
   documentText: string;
   supportedBodyDates: ReadonlySet<string>;
   needsDateCorrection: (date: unknown) => boolean;
+  propagateRequestFailure?: boolean;
   request: (prompt: string) => Promise<unknown>;
 }): Promise<{
   payload: GeminiStructuredPayload;
@@ -87,7 +88,8 @@ ${JSON.stringify(input.payload)}`;
       }
       diagnostics.appliedCorrections += 1;
     }
-  } catch {
+  } catch (error) {
+    if (input.propagateRequestFailure) throw error;
     // A failed correction must preserve the original evidence for manual review.
   }
   return { payload, diagnostics };

@@ -329,13 +329,24 @@ function DocumentsTable({
               <StatusBadge status={doc.status}>
                 {listStrings.filters[doc.status]}
               </StatusBadge>
-              {doc.status === "manual_review" && canViewDetails && (
-                <DocumentReviewLink
-                  documentId={doc.id}
-                  title={doc.title}
-                  reason={doc.insight?.manualReviewReason}
-                />
-              )}
+              {doc.latestJob &&
+                ["queued", "processing"].includes(doc.latestJob.status) && (
+                  <span className="text-muted-foreground text-xs">
+                    {jobLabel(doc, jobStatusStrings)}
+                  </span>
+                )}
+              {(doc.status === "manual_review" || doc.status === "failed") &&
+                canViewDetails && (
+                  <DocumentReviewLink
+                    documentId={doc.id}
+                    title={doc.title}
+                    reason={
+                      doc.status === "failed"
+                        ? "technical_failure"
+                        : doc.insight?.manualReviewReason
+                    }
+                  />
+                )}
             </div>
           );
         },
@@ -425,6 +436,7 @@ function DocumentsTable({
       canViewDetails,
       documentsBasePath,
       listStrings,
+      jobStatusStrings,
       onDocumentsChanged,
     ],
   );
@@ -471,13 +483,18 @@ function DocumentsTable({
               <StatusBadge status={doc.status}>
                 {listStrings.filters[doc.status]}
               </StatusBadge>
-              {doc.status === "manual_review" && canViewDetails && (
-                <DocumentReviewLink
-                  documentId={doc.id}
-                  title={doc.title}
-                  reason={doc.insight?.manualReviewReason}
-                />
-              )}
+              {(doc.status === "manual_review" || doc.status === "failed") &&
+                canViewDetails && (
+                  <DocumentReviewLink
+                    documentId={doc.id}
+                    title={doc.title}
+                    reason={
+                      doc.status === "failed"
+                        ? "technical_failure"
+                        : doc.insight?.manualReviewReason
+                    }
+                  />
+                )}
             </div>
           </div>
         </div>
@@ -507,29 +524,7 @@ function DocumentsTable({
             value={
               <div className="text-right">
                 <div className="font-medium">
-                  {(() => {
-                    const status = doc.latestJob?.status;
-                    const stage = doc.latestJob?.currentStage;
-                    if (status === "completed")
-                      return jobStatusStrings.completed;
-                    if (status === "failed") return jobStatusStrings.failed;
-                    if (status === "canceled") return jobStatusStrings.canceled;
-                    if (status === "needs_manual_review")
-                      return jobStatusStrings.needsManualReview;
-                    if (status === "queued") return jobStatusStrings.queued;
-                    if (status === "processing") {
-                      if (stage === "content_ingestion")
-                        return jobStatusStrings.contentIngestion;
-                      if (stage === "gemini_extraction")
-                        return jobStatusStrings.geminiExtraction;
-                      if (stage === "structured_extraction")
-                        return jobStatusStrings.structuredExtraction;
-                      if (stage === "entity_persistence")
-                        return jobStatusStrings.entityPersistence;
-                      return jobStatusStrings.processing;
-                    }
-                    return status;
-                  })()}
+                  {jobLabel(doc, jobStatusStrings)}
                 </div>
                 <div className="text-muted-foreground text-xs">
                   {(() => {
@@ -698,4 +693,36 @@ function DocumentsSkeleton() {
       </div>
     </div>
   );
+}
+
+function jobLabel(
+  doc: PatientDocumentSummary,
+  jobStatusStrings: ReturnType<
+    typeof useTranslations
+  >["dashboard"]["documents"]["detail"]["jobStatus"],
+) {
+  const status = doc.latestJob?.status;
+  const stage = doc.latestJob?.currentStage;
+  if (status === "completed") return jobStatusStrings.completed;
+  if (status === "failed") return jobStatusStrings.failed;
+  if (status === "canceled") return jobStatusStrings.canceled;
+  if (status === "needs_manual_review")
+    return jobStatusStrings.needsManualReview;
+  if (
+    stage === "waiting_capacity" &&
+    (status === "queued" || status === "processing")
+  )
+    return jobStatusStrings.waitingCapacity;
+  if (status === "queued") return jobStatusStrings.queued;
+  if (status === "processing") {
+    if (stage === "checking_dates") return jobStatusStrings.checkingDates;
+    if (stage === "content_ingestion") return jobStatusStrings.readingDocument;
+    if (stage === "gemini_extraction") return jobStatusStrings.geminiExtraction;
+    if (stage === "structured_extraction")
+      return jobStatusStrings.extractingFindings;
+    if (stage === "entity_persistence")
+      return jobStatusStrings.entityPersistence;
+    return jobStatusStrings.processing;
+  }
+  return status;
 }

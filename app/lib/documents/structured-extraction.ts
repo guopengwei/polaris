@@ -1,3 +1,4 @@
+import type { StageCheckpoint } from "@workers/doc/stage-receipts";
 import {
   extractDatesFromText,
   findInternationalDateCandidates,
@@ -30,6 +31,14 @@ import {
   REPORT_DATE_LABELS,
 } from "./international-date-labels";
 import {
+  nativePresentation,
+  nativePresentationInstruction,
+} from "./native-presentation";
+import {
+  type DocumentOperationObserver,
+  measureDocumentOperation,
+} from "./processing-metrics";
+import {
   repairStructuredDates,
   type StructuredDateRepair,
 } from "./structured-date-repair";
@@ -39,7 +48,7 @@ import {
 } from "./structured-extraction-schema";
 import { tableDateFieldAt } from "./table-date-context";
 
-const MODEL_NAME = "gemini-4-hydrogen";
+export const STRUCTURED_DOCUMENT_MODEL = "gemini-4-hydrogen";
 const MAX_CONTEXT_LENGTH = 32_000;
 const DATE_SEARCH_WINDOW = 120;
 const DATE_CONTEXT_WINDOW = 48;
@@ -311,6 +320,7 @@ export type StructuredDateReview = {
 };
 
 export type StructuredExtractionResult = {
+  presentation?: ReturnType<typeof nativePresentation>;
   clinicalImplications: string | null;
   documentDate: string | null;
   documentDateSource: DateSource | null;
@@ -345,6 +355,14 @@ type PatientExtractionContext = {
 };
 
 type ExtractionOptions = {
+  observe?: DocumentOperationObserver;
+  attempt?: number;
+  nativeSource?: boolean;
+  stages?: {
+    checkpoint: StageCheckpoint;
+    assertCurrent: () => Promise<void>;
+    deadline: number;
+  };
   apiKey: string;
   documentTitle: string | null;
   documentText: string;
@@ -380,18 +398,57 @@ export async function extractStructuredInsights(
 
   const { GoogleGenAI, ThinkingLevel } = await import("@google/genai");
   const client = new GoogleGenAI({ apiKey: options.apiKey });
-  const request = (prompt: string) =>
-    client.models.generateContent({
-      model: MODEL_NAME,
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      config: {
-        maxOutputTokens: 16000,
-        responseMimeType: "application/json",
-        thinkingConfig: { thinkingLevel: ThinkingLevel.HIGH },
-      },
-    });
+  const request = async (
+    prompt: string,
+    index: number,
+    stage: "structured" | "dates",
+  ) => {
+    const compute = async () => {
+      await options.stages?.assertCurrent();
+      const timeout = options.stages
+        ? options.stages.deadline - Date.now()
+        : null;
+      if (timeout !== null && timeout < 1000)
+        throw new Error("document_deadline_exhausted");
+      const response = await measureDocumentOperation(
+        options.observe,
+        stage === "dates" ? "date_repair" : "structured_extraction",
+        STRUCTURED_DOCUMENT_MODEL,
+        options.attempt ?? 1,
+        () =>
+          client.models.generateContent({
+            model: STRUCTURED_DOCUMENT_MODEL,
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            config: {
+              ...(timeout
+                ? {
+                    abortSignal: AbortSignal.timeout(timeout),
+                    httpOptions: { timeout, retryOptions: { attempts: 1 } },
+                  }
+                : {}),
+              maxOutputTokens: 16000,
+              responseMimeType: "application/json",
+              thinkingConfig: { thinkingLevel: ThinkingLevel.HIGH },
+            },
+          }),
+      );
+      return {
+        text: getResponseText(response),
+        finishReason: response.candidates?.[0]?.finishReason ?? null,
+      };
+    };
+    return options.stages
+      ? options.stages.checkpoint(
+          stage,
+          index,
+          JSON.stringify([prompt, options.fallbackDate]),
+          compute,
+        )
+      : compute();
+  };
   const chunks = chunkClinicalDocument(text, MAX_CONTEXT_LENGTH, 1_500);
   const results: StructuredExtractionResult[] = [];
+  let presentation: ReturnType<typeof nativePresentation> | undefined;
   for (const [index, extractionText] of chunks.entries()) {
     const prompt = buildStructuredPrompt(
       options.documentTitle,
@@ -400,8 +457,12 @@ export async function extractStructuredInsights(
       // Cross-document context must never suppress source occurrences.
       null,
     );
-    const response = await request(prompt);
-    const finishReason = response.candidates?.[0]?.finishReason;
+    const response = await request(
+      options.nativeSource ? prompt + nativePresentationInstruction : prompt,
+      index,
+      "structured",
+    );
+    const finishReason = response.finishReason;
     if (
       finishReason &&
       finishReason !== "STOP" &&
@@ -411,10 +472,14 @@ export async function extractStructuredInsights(
         `Structured extraction chunk ${index + 1}/${chunks.length} did not complete (${finishReason})`,
       );
     }
-    const rawText = getResponseText(response);
-    const parsedResult = geminiStructuredPayloadSchema.safeParse(
-      parseGeminiJson(rawText),
-    );
+    const rawText = response.text;
+    const json = parseGeminiJson(rawText);
+    if (options.nativeSource) {
+      if (chunks.length !== 1)
+        throw new Error("document_native_input_too_long");
+      presentation = nativePresentation(json, extractionText);
+    }
+    const parsedResult = geminiStructuredPayloadSchema.safeParse(json);
     if (!parsedResult.success) {
       throw new Error(
         `Structured extraction chunk ${index + 1}/${chunks.length} returned invalid JSON`,
@@ -444,20 +509,21 @@ export async function extractStructuredInsights(
         fallbackDate,
       );
       const repaired = await repairStructuredDates({
+        propagateRequestFailure: Boolean(options.stages),
         payload: parsed,
         documentText: extractionText,
         supportedBodyDates: bodyDates,
         needsDateCorrection: (date) =>
           !resolveObservedDate(date, fallbackDate, bodyDates, titleDates),
         request: async (prompt) => {
-          const response = await request(prompt);
+          const response = await request(prompt, index, "dates");
           if (
-            response.candidates?.[0]?.finishReason &&
-            response.candidates[0].finishReason !== "STOP" &&
-            response.candidates[0].finishReason !== "FINISH_REASON_UNSPECIFIED"
+            response.finishReason &&
+            response.finishReason !== "STOP" &&
+            response.finishReason !== "FINISH_REASON_UNSPECIFIED"
           )
             return null;
-          return parseGeminiJson(getResponseText(response));
+          return parseGeminiJson(response.text);
         },
       });
       parsed = repaired.payload;
@@ -465,7 +531,8 @@ export async function extractStructuredInsights(
     }
     results.push(normalized);
   }
-  return mergeStructuredExtractionResults(results);
+  const merged = mergeStructuredExtractionResults(results);
+  return presentation ? { ...merged, presentation } : merged;
 }
 
 function chunkClinicalDocument(

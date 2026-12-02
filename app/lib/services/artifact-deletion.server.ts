@@ -7,8 +7,10 @@ import {
   artifactDeletionJobs,
   documentAttachments,
   documentInsights,
+  documentProcessingJobs,
   documentRecoveryBatches,
   documentRecoveryPages,
+  documentStageReceipts,
   documents,
   documentUploadAttempts,
   user,
@@ -18,6 +20,7 @@ const PROCESSING_STALE_MS = 15 * 60 * 1000;
 
 export type DocumentArtifactReference = {
   artifactType:
+    | "stage-checkpoint"
     | "original-upload"
     | "upload-attempt"
     | "extracted-text"
@@ -38,36 +41,50 @@ export async function collectDocumentArtifactReferences(
   db: DrizzleD1Database<typeof schema>,
   documentId: string,
 ): Promise<DocumentArtifactReference[]> {
-  const [documentRows, uploadRows, insightRows, recoveryRows, attachmentRows] =
-    await Promise.all([
-      db
-        .select({ artifactKey: documents.storageKey })
-        .from(documents)
-        .where(eq(documents.id, documentId)),
-      db
-        .select({ artifactKey: documentUploadAttempts.storageKey })
-        .from(documentUploadAttempts)
-        .where(eq(documentUploadAttempts.documentId, documentId)),
-      db
-        .select({
-          extractedText: documentInsights.extractedTextStorageKey,
-          markdown: documentInsights.markdownStorageKey,
-        })
-        .from(documentInsights)
-        .where(eq(documentInsights.documentId, documentId)),
-      db
-        .select({ artifactKey: documentRecoveryPages.storageKey })
-        .from(documentRecoveryPages)
-        .innerJoin(
-          documentRecoveryBatches,
-          eq(documentRecoveryPages.batchId, documentRecoveryBatches.id),
-        )
-        .where(eq(documentRecoveryBatches.recoveredDocumentId, documentId)),
-      db
-        .select({ artifactKey: documentAttachments.storageKey })
-        .from(documentAttachments)
-        .where(eq(documentAttachments.documentId, documentId)),
-    ]);
+  const [
+    documentRows,
+    uploadRows,
+    insightRows,
+    recoveryRows,
+    attachmentRows,
+    stageRows,
+  ] = await Promise.all([
+    db
+      .select({ artifactKey: documents.storageKey })
+      .from(documents)
+      .where(eq(documents.id, documentId)),
+    db
+      .select({ artifactKey: documentUploadAttempts.storageKey })
+      .from(documentUploadAttempts)
+      .where(eq(documentUploadAttempts.documentId, documentId)),
+    db
+      .select({
+        extractedText: documentInsights.extractedTextStorageKey,
+        markdown: documentInsights.markdownStorageKey,
+      })
+      .from(documentInsights)
+      .where(eq(documentInsights.documentId, documentId)),
+    db
+      .select({ artifactKey: documentRecoveryPages.storageKey })
+      .from(documentRecoveryPages)
+      .innerJoin(
+        documentRecoveryBatches,
+        eq(documentRecoveryPages.batchId, documentRecoveryBatches.id),
+      )
+      .where(eq(documentRecoveryBatches.recoveredDocumentId, documentId)),
+    db
+      .select({ artifactKey: documentAttachments.storageKey })
+      .from(documentAttachments)
+      .where(eq(documentAttachments.documentId, documentId)),
+    db
+      .select({ artifactKey: documentStageReceipts.outputKey })
+      .from(documentStageReceipts)
+      .innerJoin(
+        documentProcessingJobs,
+        eq(documentProcessingJobs.id, documentStageReceipts.jobId),
+      )
+      .where(eq(documentProcessingJobs.documentId, documentId)),
+  ]);
 
   const references: DocumentArtifactReference[] = [];
   const add = (
@@ -83,6 +100,7 @@ export async function collectDocumentArtifactReferences(
     add("markdown", row.markdown);
   }
   for (const row of recoveryRows) add("recovery-page", row.artifactKey);
+  for (const row of stageRows) add("stage-checkpoint", row.artifactKey);
   for (const row of attachmentRows) add("attachment", row.artifactKey);
 
   return Array.from(

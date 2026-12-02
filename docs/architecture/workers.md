@@ -92,3 +92,5 @@ budgets, source bindings, citation checks, unknown states, completion policies
 and the differences between production and staging grounding flags. The
 [PDF runbook](../operations/report-pdf.md) covers the shared renderer, full font
 assets, actual-runtime validation and versioned presentation derivatives.
+
+New document uploads can pin the `DocumentIngestionWorkflow` class in the document Worker. The app binds the same Workflow using its environment-specific script name. D1 owns the accepted job, payment eligibility, capacity reservation, current generation and publication state. Workflow parameters contain a job ID and generation. Stage text is stored under the patient and document's R2 prefix. The legacy document queue and its processing lease remain in use for previously admitted work. See [document Workflow operations](../operations/runtime.md#document-workflow-admission-and-recovery).

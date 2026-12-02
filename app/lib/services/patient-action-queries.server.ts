@@ -25,6 +25,7 @@ import {
   parseInsightMetadata,
   parsePatientSnapshotMetadata,
 } from "~/lib/documents/metadata-contracts";
+import { hasDocumentProviderTimeout } from "~/lib/documents/provider-timeout";
 import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-ids";
 import type { PatientAction, PatientActions } from "~/lib/patient-actions";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
@@ -173,10 +174,6 @@ export async function getPatientActions(
           ),
         })
       : undefined;
-    if (task.kind === "document_review" && doc) {
-      if (documentIssueIds.has(doc.id)) continue;
-      documentIssueIds.add(doc.id);
-    }
     const open =
       ["open", "claimed"].includes(task.status) &&
       !(
@@ -202,7 +199,19 @@ export async function getPatientActions(
       task.reasonCode ??
       relatedItem?.terminalReason ??
       task.kind;
-    const kind = reviewHandler(task.kind, reasonCode);
+    const technical =
+      doc?.status === "manual_review" &&
+      hasDocumentProviderTimeout(documentInsight);
+    if (task.kind === "document_review" && doc) {
+      if (
+        doc.status === "failed" ||
+        (technical && !open) ||
+        documentIssueIds.has(doc.id)
+      )
+        continue;
+      documentIssueIds.add(doc.id);
+    }
+    const kind = technical ? "failure" : reviewHandler(task.kind, reasonCode);
     if (kind === "condition" && open) {
       if (conditionRepresented) continue;
       conditionRepresented = true;
@@ -270,7 +279,12 @@ export async function getPatientActions(
       canExclude:
         (open || (kind === "document" && doc?.status === "ready")) &&
         access.capabilities["review.resolve"],
-      nextRetryAt: null,
+      nextRetryAt:
+        technical && doc
+          ? (
+              await getNextPatientRetryTime(patientId, `document:${doc.id}`)
+            ).toISOString()
+          : null,
       cost: 0,
     });
   }
@@ -284,14 +298,18 @@ export async function getPatientActions(
     const reason =
       parseInsightMetadata(insight?.insightMetadata)?.manualReviewReason ??
       "document_review";
-    const kind =
-      reason in DOCUMENT_HANDLERS
+    const retryable =
+      record.status === "failed" ||
+      (record.status === "manual_review" &&
+        hasDocumentProviderTimeout(insight));
+    const kind = retryable
+      ? "failure"
+      : reason in DOCUMENT_HANDLERS
         ? DOCUMENT_HANDLERS[reason as keyof typeof DOCUMENT_HANDLERS]
         : "document";
-    const retryAt =
-      record.status === "failed"
-        ? await getNextPatientRetryTime(patientId, `document:${record.id}`, now)
-        : null;
+    const retryAt = retryable
+      ? await getNextPatientRetryTime(patientId, `document:${record.id}`, now)
+      : null;
     issues.push({
       id: `document:${record.id}`,
       kind,
@@ -301,7 +319,7 @@ export async function getPatientActions(
         parseInsightMetadata(insight?.insightMetadata)?.needsManualReview !==
           true
           ? "resolved"
-          : record.status === "failed" || kind === "configuration"
+          : retryable || kind === "configuration"
             ? "service"
             : "input",
       revision: record.statusVersion,
@@ -317,8 +335,7 @@ export async function getPatientActions(
       sourceDocumentIds: [record.id],
       sourceDocumentTitle: record.title,
       canResolve: access.capabilities["review.resolve"],
-      canRetry:
-        record.status === "failed" && access.capabilities["analysis.recover"],
+      canRetry: retryable && access.capabilities["analysis.recover"],
       canExclude: access.capabilities["review.resolve"],
       nextRetryAt: retryAt && retryAt > now ? retryAt.toISOString() : null,
       cost: 0,

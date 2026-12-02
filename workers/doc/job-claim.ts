@@ -48,6 +48,7 @@ export async function claimDocumentJobForProcessing(
     .where(
       and(
         eq(documentProcessingJobs.id, input.jobId),
+        eq(documentProcessingJobs.executionEngine, "queue"),
         or(
           eq(documentProcessingJobs.status, "queued"),
           and(
@@ -68,6 +69,7 @@ export async function claimDocumentJobForProcessing(
 
   const [existingJob] = await db
     .select({
+      engine: documentProcessingJobs.executionEngine,
       status: documentProcessingJobs.status,
       currentStage: documentProcessingJobs.currentStage,
       startedAt: documentProcessingJobs.startedAt,
@@ -81,6 +83,7 @@ export async function claimDocumentJobForProcessing(
     return { claimed: false };
   }
 
+  if (existingJob.engine !== "queue") return { claimed: false };
   if (existingJob.status === "completed") {
     const superseded = existingJob.currentStage === "superseded";
     await finalizeJobPayment(

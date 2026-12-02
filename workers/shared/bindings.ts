@@ -29,13 +29,14 @@ export type SendEmailBinding = {
   send(builder: SendEmailMessageBuilder): Promise<SendEmailResult>;
 };
 
-type WorkerEnv = Omit<Cloudflare.Env, WorkerSecretName> &
+type WorkerEnv = Omit<Cloudflare.Env, WorkerSecretName | "DOCUMENT_WORKFLOW"> &
   RawWorkerVariables & {
     APP_KV: KVNamespace;
     DB: D1Database;
     EMAIL?: SendEmailBinding;
     R2: R2Bucket;
     METRICS?: AnalyticsEngineDataset;
+    DOCUMENT_WORKFLOW: Workflow<{ jobId: string; generation: number }>;
     DOCUMENT_QUEUE?: Queue;
     AI_QUEUE?: Queue;
     NOTIFICATION_QUEUE?: Queue;

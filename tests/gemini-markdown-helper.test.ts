@@ -91,7 +91,10 @@ describe("generateGeminiMarkdown helper", () => {
 
     expect(uploadMock).toHaveBeenCalledTimes(1);
     expect(generateContentMock).toHaveBeenCalledTimes(1);
-    expect(deleteMock).toHaveBeenCalledWith({ name: "files/doc.pdf" });
+    expect(deleteMock).toHaveBeenCalledWith({
+      name: "files/doc.pdf",
+      config: { httpOptions: { timeout: 5000 } },
+    });
 
     const generateArgs = generateContentMock.mock.calls[0]?.[0];
     expect(generateArgs?.model).toBe("gemini-3.8-flash");

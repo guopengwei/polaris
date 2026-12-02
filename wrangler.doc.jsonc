@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "polaris-doc",
-  "main": "./workers/doc/index.ts",
+  "main": "./workers/doc/entrypoint.ts",
   "compatibility_date": "2026-09-03",
   "compatibility_flags": [
     "nodejs_compat",
@@ -11,6 +11,13 @@
     "enabled": true,
     "traces": { "enabled": true, "head_sampling_rate": 0.01 }
   },
+  "workflows": [
+    {
+      "name": "polaris-document-ingest",
+      "binding": "DOCUMENT_WORKFLOW",
+      "class_name": "DocumentIngestionWorkflow"
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
@@ -68,6 +75,13 @@
   },
   "env": {
     "staging": {
+      "workflows": [
+        {
+          "name": "polaris-document-ingest-staging",
+          "binding": "DOCUMENT_WORKFLOW",
+          "class_name": "DocumentIngestionWorkflow"
+        }
+      ],
       "d1_databases": [
         {
           "binding": "DB",

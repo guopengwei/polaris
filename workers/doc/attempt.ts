@@ -9,6 +9,7 @@ export type DocumentAttempt = {
   jobId: string;
   documentId: string;
   patientId: string;
+  workflowGeneration?: number;
   expectedAttempt: number;
   expectedDocumentRevision?: number;
 };
@@ -25,6 +26,7 @@ export function documentAttemptFence(
       AND owner.patient_id = ${input.patientId} AND d.patient_id = ${input.patientId}
       ${input.expectedDocumentRevision === undefined ? sql`` : sql`AND d.status_version = ${input.expectedDocumentRevision}`}
       ${status ? sql`AND owner.status = ${status}` : sql``}
+      ${input.workflowGeneration === undefined ? sql`` : sql`AND owner.execution_engine='workflow' AND owner.execution_generation=${input.workflowGeneration}`}
       AND owner.attempts = ${input.expectedAttempt} AND d.status <> 'archived'
       ${
         latest
@@ -66,6 +68,7 @@ export async function markDocumentAttemptFailed(
     .update(documentProcessingJobs)
     .set({
       status: "failed",
+      completedAt: now,
       lastError: failure.message,
       updatedAt: now,
     })

@@ -15,6 +15,7 @@ import {
   parseExtractionMetadata,
   parseInsightMetadata,
 } from "~/lib/documents/metadata-contracts";
+import { hasDocumentProviderTimeout } from "~/lib/documents/provider-timeout";
 import type {
   DocumentJobStatus,
   DocumentStatus,
@@ -39,6 +40,8 @@ function reduceLatestJobs(
     documentId: string;
     status: DocumentJobStatus;
     currentStage: string | null;
+    nextRetryAt: Date | null;
+    lastProgressAt: Date;
     queuedAt: Date | number | string | null;
     completedAt: Date | number | string | null;
     attempts: number;
@@ -54,6 +57,8 @@ function reduceLatestJobs(
       id: row.id,
       status: row.status,
       currentStage: row.currentStage,
+      nextRetryAt: toIsoString(row.nextRetryAt),
+      lastProgressAt: toIsoString(row.lastProgressAt),
       queuedAt: toIsoString(row.queuedAt) ?? new Date().toISOString(),
       completedAt: toIsoString(row.completedAt),
       attempts: row.attempts,
@@ -69,6 +74,7 @@ function reduceInsights(
     summary: string | null;
     highlights: string | null;
     tokenCount: number | null;
+    extractionMetadata?: string | null;
     insightMetadata?: string | null;
     updatedAt?: Date | string | number | null;
   }>,
@@ -79,8 +85,13 @@ function reduceInsights(
       continue;
     }
     map.set(row.documentId, {
-      manualReviewReason:
-        parseInsightMetadata(row.insightMetadata)?.manualReviewReason ?? null,
+      manualReviewReason: hasDocumentProviderTimeout({
+        insightMetadata: row.insightMetadata ?? null,
+        extractionMetadata: row.extractionMetadata ?? null,
+      })
+        ? "technical_failure"
+        : (parseInsightMetadata(row.insightMetadata)?.manualReviewReason ??
+          null),
       summary: row.summary,
       highlights: safeParseJson<string[]>(row.highlights) ?? [],
       tokenCount: row.tokenCount,
@@ -143,6 +154,8 @@ export async function getPatientDocuments(
         documentId: documentProcessingJobs.documentId,
         status: documentProcessingJobs.status,
         currentStage: documentProcessingJobs.currentStage,
+        nextRetryAt: documentProcessingJobs.nextRetryAt,
+        lastProgressAt: documentProcessingJobs.updatedAt,
         queuedAt: documentProcessingJobs.queuedAt,
         completedAt: documentProcessingJobs.completedAt,
         attempts: documentProcessingJobs.attempts,
@@ -150,10 +163,11 @@ export async function getPatientDocuments(
       })
       .from(documentProcessingJobs)
       .where(inArray(documentProcessingJobs.documentId, documentIds))
-      .orderBy(desc(documentProcessingJobs.queuedAt)),
+      .orderBy(desc(documentProcessingJobs.queuedAt), sql`rowid DESC`),
     db
       .select({
         documentId: documentInsights.documentId,
+        extractionMetadata: documentInsights.extractionMetadata,
         insightMetadata: documentInsights.insightMetadata,
         summary: documentInsights.summary,
         highlights: documentInsights.highlights,
@@ -236,6 +250,8 @@ export async function getPatientDocumentDetail(
         id: documentProcessingJobs.id,
         status: documentProcessingJobs.status,
         currentStage: documentProcessingJobs.currentStage,
+        nextRetryAt: documentProcessingJobs.nextRetryAt,
+        lastProgressAt: documentProcessingJobs.updatedAt,
         jobType: documentProcessingJobs.jobType,
         priority: documentProcessingJobs.priority,
         queuedAt: documentProcessingJobs.queuedAt,
@@ -251,7 +267,7 @@ export async function getPatientDocumentDetail(
           eq(documentProcessingJobs.patientId, patientId),
         ),
       )
-      .orderBy(desc(documentProcessingJobs.queuedAt))
+      .orderBy(desc(documentProcessingJobs.queuedAt), sql`rowid DESC`)
       .limit(10),
     db
       .select({

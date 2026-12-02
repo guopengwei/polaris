@@ -9,6 +9,7 @@ import { sql } from "drizzle-orm";
 import {
   index,
   integer,
+  primaryKey,
   real,
   sqliteTable,
   text,
@@ -431,6 +432,8 @@ export const documentProcessingJobs = sqliteTable(
     currentStage: text("current_stage", {
       enum: [
         "queued",
+        "waiting_capacity",
+        "checking_dates",
         "content_ingestion",
         "gemini_extraction",
         "structured_extraction",
@@ -448,6 +451,23 @@ export const documentProcessingJobs = sqliteTable(
     maxAttempts: integer("max_attempts").notNull().default(5),
     lastError: text("last_error"),
     traceId: text("trace_id"),
+    publicationPending: integer("publication_pending", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    executionEngine: text("execution_engine", { enum: ["queue", "workflow"] })
+      .notNull()
+      .default("queue"),
+    executionGeneration: integer("execution_generation").notNull().default(1),
+    extractionPolicy: text("extraction_policy").notNull().default("visual-v1"),
+    dispatchAttempts: integer("dispatch_attempts").notNull().default(0),
+    firstDispatchAt: integer("first_dispatch_at", { mode: "timestamp_ms" }),
+    lastDispatchAttemptAt: integer("last_dispatch_attempt_at", {
+      mode: "timestamp_ms",
+    }),
+    firstWorkAt: integer("first_work_at", { mode: "timestamp_ms" }),
+    nextRetryAt: integer("next_retry_at", { mode: "timestamp_ms" }),
+    deadlineAt: integer("deadline_at", { mode: "timestamp_ms" }),
+    reservationUntil: integer("reservation_until", { mode: "timestamp_ms" }),
     queueEnqueuedAt: integer("queue_enqueued_at", { mode: "timestamp" }),
     queueEnqueueError: text("queue_enqueue_error"),
     payload: text("payload"),
@@ -458,9 +478,40 @@ export const documentProcessingJobs = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [
+    index("document_execution_publication_idx").on(
+      table.publicationPending,
+      table.updatedAt,
+    ),
+    index("document_execution_dispatch_idx").on(
+      table.executionEngine,
+      table.status,
+      table.lastDispatchAttemptAt,
+    ),
+    index("document_execution_capacity_idx").on(table.reservationUntil),
     index("document_processing_jobs_document_idx").on(table.documentId),
     index("document_processing_jobs_status_idx").on(table.status),
     index("document_processing_jobs_type_idx").on(table.jobType),
+  ],
+);
+
+export const documentStageReceipts = sqliteTable(
+  "document_stage_receipts",
+  {
+    jobId: text("job_id")
+      .notNull()
+      .references(() => documentProcessingJobs.id, { onDelete: "cascade" }),
+    generation: integer("generation").notNull(),
+    stage: text("stage").notNull(),
+    chunkIndex: integer("chunk_index").notNull(),
+    inputDigest: text("input_digest").notNull(),
+    outputDigest: text("output_digest").notNull(),
+    outputKey: text("output_key").notNull(),
+    contract: text("contract").notNull(),
+    startedAt: integer("started_at").notNull(),
+    completedAt: integer("completed_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.jobId, t.generation, t.stage, t.chunkIndex] }),
   ],
 );
 

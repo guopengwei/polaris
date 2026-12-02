@@ -166,6 +166,8 @@ export type PatientDocumentSummary = {
   storageKey: string;
   checksum: string;
   latestJob?: {
+    nextRetryAt?: string | null;
+    lastProgressAt?: string | null;
     id: string;
     status: DocumentJobStatus;
     currentStage: string | null;
