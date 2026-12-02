@@ -30,3 +30,7 @@ pnpm exec tsx scripts/perf/document-quality.mjs native 3
 ```
 
 The production dependency audit passed after patching React Router to 7.18.5 and ws to 8.23.0. Staging secret inventory confirmed the document Worker has a Gemini credential configured. The local benchmark environment has no provider credential. Provider-backed scores, cost, staging load, representative clinical-review latency and production cohort evidence remain outstanding. Use those results to calibrate the provisional 12-minute deadline and the initial two-slot capacity before expansion.
+
+## Release preflight
+
+Wrangler packaged the document Worker with both environment bindings. The graph dry run discovered all deployment targets. The local build, typecheck, frozen dependency installation and schema checks passed. Read-only D1 inventory showed only migration 0096 outstanding on staging. This workstation has no local `.dev.vars`. Production secret-name inventory matched the manifest for both affected Workers. Staging has the Gemini credential and omits the intentionally disabled OpenAI and Stripe credentials. These checks did not apply a migration or deploy a Worker.

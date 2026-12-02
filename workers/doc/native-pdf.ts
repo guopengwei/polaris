@@ -1,5 +1,6 @@
 import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { TextItem } from "pdfjs-dist/types/src/display/api";
+import { prepareNativeClinicalText } from "~/lib/documents/native-presentation";
 
 // The first cohort is short, single-column, horizontal black text. Any drawing,
 // image, transparency, annotation or uncertain text order requires visual OCR.
@@ -114,7 +115,7 @@ export async function verifiedNativePdf(buffer: ArrayBuffer) {
         page.cleanup();
       }
     }
-    return pages.join("\n\n");
+    return prepareNativeClinicalText(pages.join("\n\n"));
   } catch {
     return null;
   } finally {

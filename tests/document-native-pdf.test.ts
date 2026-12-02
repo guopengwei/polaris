@@ -1,6 +1,9 @@
 import { verifiedNativePdf } from "@workers/doc/native-pdf";
 import { expect, it } from "vitest";
-import { nativePresentation } from "~/lib/documents/native-presentation";
+import {
+  nativePresentation,
+  prepareNativeClinicalText,
+} from "~/lib/documents/native-presentation";
 
 function pdf(contents: string[]) {
   const objects = [
@@ -50,50 +53,28 @@ it.each([
 ])("rejects the entire PDF for a %s page", async (_name, page) => {
   expect(await verifiedNativePdf(pdf([paragraph, page]))).toBeNull();
 });
-it("preserves source values and negation around an exact patient redaction", () => {
-  const result = nativePresentation(
-    {
-      presentation: {
-        summary: "Anemia",
-        markdown: "[NAME]\n" + line,
-        documentType: "Laboratory report",
-        redactions: [{ source: "Fixture Patient", replacement: "[NAME]" }],
-      },
-    },
-    "Fixture Patient\n" + line,
+it("redacts only the patient field and preserves every clinical value", () => {
+  const prepared = prepareNativeClinicalText(
+    "Patient: Fixture Patient\n" + line,
   );
-  expect(result.markdown).toEqual("[NAME]\n" + line);
-});
-
-it("rejects a mismatch between requested redaction and published text", () => {
-  expect(() =>
+  expect(prepared).toBe("Patient: [NAME]\n" + line);
+  expect(
     nativePresentation(
       {
         presentation: {
-          summary: "Report",
+          summary: "Anemia",
           documentType: "Lab",
-          markdown: "[NAME]",
-          redactions: [],
+          redactions: [{ source: "9.8", replacement: "[REDACTED]" }],
         },
       },
-      "Fixture Patient",
-    ),
-  ).toThrow("document_redaction_mismatch");
+      prepared!,
+    ).markdown,
+  ).toBe(prepared);
 });
-
-it("rejects an unredacted labeled identity even if both model outputs agree", () => {
-  const markdown = "Patient: Fixture Patient";
-  expect(() =>
-    nativePresentation(
-      {
-        presentation: {
-          summary: "Report",
-          documentType: "Lab",
-          markdown,
-          redactions: [],
-        },
-      },
-      markdown,
-    ),
-  ).toThrow("document_redaction_incomplete");
+it.each([
+  "Téléphone : 06 12 34 56 78",
+  "unlabeled free text with a name",
+  "Patient: 9.8",
+])("routes unrecognized fields to visual extraction", async (field) => {
+  expect(prepareNativeClinicalText(field + "\n" + line)).toBeNull();
 });

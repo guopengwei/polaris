@@ -460,6 +460,14 @@ export async function enqueueAiFollowUp(
     });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
+    // Both queues have durable sweepers. A lost send acknowledgement may
+    // arrive after a consumer claimed the task; preserve that consumer's lease.
+    if (workflow) {
+      logger.warn("Document follow-up dispatch awaits reconciliation", {
+        taskId: resolvedTaskId,
+      });
+      return;
+    }
     const failureTime = new Date();
     if (runtimeV2Enabled) {
       await db

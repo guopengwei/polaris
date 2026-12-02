@@ -381,3 +381,19 @@ it("reuses only a compatible, intact transcription from the preceding clinical d
   await ctx.env.R2.put(receipt!.outputKey, "damaged");
   expect(await reuseDateTranscription(ctx.env, message, input)).toBeNull();
 });
+it("preserves a follow-up claim when the queue acknowledgement is lost", async () => {
+  const { aiTasks } = await import("~/lib/database/schema");
+  ctx.env.LLM_JOB_RUNTIME_V2_AI = "false";
+  vi.spyOn(ctx.env.AI_QUEUE!, "send").mockImplementationOnce(async () => {
+    await ctx.db
+      .update(aiTasks)
+      .set({ status: "processing", attempts: 1, startedAt: new Date() });
+    throw new Error("lost_ack");
+  });
+  const job = await upload("accepted-followup");
+  await run(job.id);
+  expect(await ctx.db.query.aiTasks.findFirst()).toMatchObject({
+    status: "processing",
+    attempts: 1,
+  });
+});
