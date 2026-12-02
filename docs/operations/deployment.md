@@ -31,6 +31,8 @@ gh run list --workflow prepare-release.yml --limit 3
 
 The workflow requires the quality jobs, including the production dependency audit, before it writes to staging. It builds staging assets, applies additive migrations, deploys immutable Workers, and records the prepared set. The synthetic browser suite checks the staging revision. Its success unlocks the production preparation job. The clinical release activation pointer has a separate procedure. Record the workflow URL, SHA, environment outcomes and live checks in a dated release receipt. Public smoke checks against an older deployment only establish its availability. [Release workflow](../../.github/workflows/prepare-release.yml)
 
+The immutable deployment script applies the document Worker’s triggers after its version takes traffic. This registers the Workflow class before the main app uploads its cross-script binding in each environment.
+
 ## Release prerequisites
 
 - authenticated Wrangler access to the intended Cloudflare account;

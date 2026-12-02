@@ -56,6 +56,20 @@ for (const sourceConfig of DEPLOYMENT_ORDER) {
       cwd: projectRoot,
       stdio: "inherit",
     });
+    // Register the served Workflow class before the app uploads its binding.
+    // Wrangler manages Workflow registrations with its trigger deployments.
+    if (sourceConfig === "wrangler.doc.jsonc") {
+      const args = [
+        "exec",
+        "wrangler",
+        "triggers",
+        "deploy",
+        "--config",
+        config,
+      ];
+      if (environment !== "production") args.push("--env", environment);
+      execFileSync("pnpm", args, { cwd: projectRoot, stdio: "inherit" });
+    }
   }
 }
 
