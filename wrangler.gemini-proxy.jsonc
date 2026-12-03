@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "polaris-gemini-proxy",
+  "workers_dev": false,
   "main": "./workers/gemini-proxy/index.ts",
   "compatibility_date": "2026-09-03",
   "compatibility_flags": [
@@ -17,12 +18,14 @@
   },
   "env": {
     "staging": {
+      "workers_dev": true,
       "routes": [],
       "vars": {
         "ENVIRONMENT": "staging"
       }
     },
     "development": {
+      "workers_dev": true,
       "vars": {
         "ENVIRONMENT": "development"
       }

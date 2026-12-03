@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   DEPLOYMENT_ORDER,
+  parseJsonc,
   prepareAppBuildConfig,
   resolveDeployConfigPath,
 } from "../deploy-all-workers.mjs";
@@ -20,7 +21,58 @@ function wrangler(args, capture) {
   });
 }
 
-export function uploadWorkerVersions(environment, deploy, run = wrangler) {
+// Wrangler checks zone routes even for an unchanged custom domain. Verify the account
+// attachment before omitting that redundant write. Keep publishing every other trigger.
+export function domainsMatch(routes, domains, service) {
+  return (
+    routes.length > 0 &&
+    domains.length === routes.length &&
+    routes.every(
+      (route) =>
+        route.custom_domain === true &&
+        domains.some(
+          (domain) =>
+            domain.hostname === route.pattern &&
+            domain.service === service &&
+            domain.environment === "production" &&
+            (!route.zone_name || domain.zone_name === route.zone_name) &&
+            (!route.zone_id || domain.zone_id === route.zone_id),
+        ),
+    )
+  );
+}
+
+async function existingProxyDomain(environment) {
+  if (environment !== "production") return false;
+  const config = parseJsonc(
+    readFileSync(resolve(projectRoot, "wrangler.gemini-proxy.jsonc"), "utf8"),
+  );
+  if (
+    config.workers_dev !== false ||
+    !config.routes?.every((route) => route.custom_domain === true)
+  )
+    return false;
+  const url = new URL(
+    `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/domains`,
+  );
+  url.searchParams.set("service", config.name);
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` },
+  });
+  if (!response.ok)
+    throw new Error(`worker_domain_read_failed:${response.status}`);
+  const body = await response.json();
+  if (!body.success || !Array.isArray(body.result))
+    throw new Error("worker_domain_inventory_invalid");
+  return domainsMatch(config.routes, body.result, config.name);
+}
+
+export function uploadWorkerVersions(
+  environment,
+  deploy,
+  run = wrangler,
+  proxyDomainVerified = false,
+) {
   const targetArgs = (source) => {
     const args = ["--config", resolveDeployConfigPath(source)];
     if (environment !== "production") args.push("--env", environment);
@@ -37,7 +89,29 @@ export function uploadWorkerVersions(environment, deploy, run = wrangler) {
     versions[source] = id;
     if (deploy) {
       run(["versions", "deploy", `${id}@100%`, ...args, "--yes"], false);
-      run(["triggers", "deploy", ...args], false);
+      const verified =
+        environment === "production" &&
+        source === "wrangler.gemini-proxy.jsonc" &&
+        proxyDomainVerified;
+      if (verified) {
+        const config = parseJsonc(
+          readFileSync(resolve(projectRoot, source), "utf8"),
+        );
+        const triggerConfig = resolve(
+          projectRoot,
+          `.proxy-triggers-${crypto.randomUUID()}.json`,
+        );
+        try {
+          writeFileSync(
+            triggerConfig,
+            JSON.stringify({ ...config, routes: [] }),
+            { flag: "wx" },
+          );
+          run(["triggers", "deploy", "--config", triggerConfig], false);
+        } finally {
+          rmSync(triggerConfig, { force: true });
+        }
+      } else run(["triggers", "deploy", ...args], false);
     }
   }
 
@@ -74,6 +148,9 @@ if (
   const versions = uploadWorkerVersions(
     environment,
     process.argv.includes("--deploy"),
+    wrangler,
+    process.argv.includes("--deploy") &&
+      (await existingProxyDomain(environment)),
   );
   mkdirSync(dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, `${JSON.stringify(versions, null, 2)}\n`);

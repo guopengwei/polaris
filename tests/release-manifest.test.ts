@@ -23,7 +23,10 @@ import {
   signManifest,
   verifyPreparedManifest,
 } from "../scripts/release/manifest.mjs";
-import { uploadWorkerVersions } from "../scripts/release/upload-worker-versions.mjs";
+import {
+  domainsMatch,
+  uploadWorkerVersions,
+} from "../scripts/release/upload-worker-versions.mjs";
 
 const versionId = "01234567-abcd-abcd-abcd-000000000001";
 const payload = canonical({
@@ -85,6 +88,41 @@ it.each(["production", "staging"])(
     }
   },
 );
+
+it("omits only a verified production proxy route while publishing its other triggers", () => {
+  const route = {
+    pattern: "gemini.dpath.ai",
+    custom_domain: true,
+    zone_name: "dpath.ai",
+  };
+  const domain = {
+    hostname: route.pattern,
+    service: "proxy",
+    environment: "production",
+    zone_name: route.zone_name,
+  };
+  expect(domainsMatch([route], [domain], "proxy")).toBe(true);
+  expect(
+    domainsMatch([route], [{ ...domain, service: "other" }], "proxy"),
+  ).toBe(false);
+  expect(domainsMatch([route], [], "proxy")).toBe(false);
+  let verified = 0;
+  const run = vi.fn((args: string[]) => {
+    if (args[0] === "triggers" && args[3]?.includes(".proxy-triggers-")) {
+      expect(JSON.parse(readFileSync(args[3], "utf8"))).toMatchObject({
+        name: "polaris-gemini-proxy",
+        workers_dev: false,
+        routes: [],
+      });
+      verified++;
+    }
+    return args[1] === "upload"
+      ? "Version ID: " + versionId
+      : deployment(versionId);
+  });
+  uploadWorkerVersions("production", true, run, true);
+  expect(verified).toBe(1);
+});
 
 it("rejects a version displaced by another deploy before emitting the receipt", () => {
   const run = (args: string[]) => {
