@@ -104,7 +104,7 @@ export default {
 
 export async function cleanupPendingArtifactDeletions(
   db: DrizzleD1Database<typeof databaseSchema>,
-  r2: Pick<R2Bucket, "delete">,
+  r2: Pick<R2Bucket, "delete" | "list">,
   now = new Date(),
   notify?: (error: Error, jobId: string) => Promise<void> | void,
 ): Promise<{ processed: number; pending: number }> {

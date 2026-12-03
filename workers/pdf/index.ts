@@ -131,11 +131,10 @@ async function handleQueue(
           patientId: payload.patientId,
           error: toErrorMessage(markError),
         });
-        if (message.attempts < MAX_QUEUE_ATTEMPTS) {
-          message.retry({
-            delaySeconds: computeRetryDelaySeconds(message.attempts + 1),
-          });
-        }
+        // A final retry hands the delivery to the queue's configured dead letter.
+        message.retry({
+          delaySeconds: computeRetryDelaySeconds(message.attempts + 1),
+        });
         continue;
       }
 

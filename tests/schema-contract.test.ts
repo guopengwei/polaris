@@ -1,9 +1,13 @@
 // @vitest-environment node
 import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import {
   checkReport,
+  immutableMigrationDigest,
   inspectSchema,
 } from "../scripts/db/check-schema-parity.mjs";
 
@@ -13,10 +17,10 @@ it("checks migration history, Drizzle structure and all SQL trigger definitions"
       encoding: "utf8",
     }),
   );
-  expect(report.declaredTables).toBe(129);
-  expect(report.migratedTables).toBe(129);
+  expect(report.declaredTables).toBe(130);
+  expect(report.migratedTables).toBe(130);
   expect(report.differences).toHaveLength(6);
-  expect(report.triggers).toHaveLength(56);
+  expect(report.triggers).toHaveLength(62);
   expect(checkReport({ ...report, triggerDigest: "different" })).toContain(
     "triggerDigest",
   );
@@ -41,4 +45,38 @@ it("distinguishes changes to defaults, partial indexes and delete actions", () =
   expect(table(1, "active=1", "SET NULL").foreignKeys).not.toEqual(
     baseline.foreignKeys,
   );
+});
+
+it("detects changes to the SQL, snapshot and journal of released migration 0096", () => {
+  const root = mkdtempSync(join(tmpdir(), "polaris-migration-hash-"));
+  try {
+    mkdirSync(join(root, "drizzle/meta"), { recursive: true });
+    mkdirSync(join(root, "app/lib/database"), { recursive: true });
+    const inputs = [
+      ["drizzle/0096_released.sql", "SELECT 1"],
+      ["drizzle/meta/0096_snapshot.json", "{}"],
+      [
+        "drizzle/meta/_journal.json",
+        '{"entries":[{"idx":96,"tag":"0096_released"}]}',
+      ],
+      ["app/lib/database/seed.sql", ""],
+    ] as const;
+    for (const [path, contents] of inputs)
+      writeFileSync(join(root, path), contents);
+    const original = immutableMigrationDigest(root);
+    for (const [path, contents] of inputs.slice(0, 3)) {
+      writeFileSync(
+        join(root, path),
+        path.endsWith("_journal.json")
+          ? contents.replace("released", "replaced")
+          : contents + "\n",
+      );
+      expect(immutableMigrationDigest(root)).not.toBe(original);
+      writeFileSync(join(root, path), contents);
+    }
+    writeFileSync(join(root, "drizzle/0097_pending.sql"), "SELECT 2");
+    expect(immutableMigrationDigest(root)).toBe(original);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

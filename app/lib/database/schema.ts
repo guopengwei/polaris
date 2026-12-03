@@ -494,6 +494,22 @@ export const documentProcessingJobs = sqliteTable(
   ],
 );
 
+// Upload intents outlive the patient graph so erasure can settle in-flight R2 writes.
+export const documentStageCandidates = sqliteTable(
+  "document_stage_candidates",
+  {
+    outputKey: text("output_key").primaryKey(),
+    documentId: text("document_id").notNull(),
+    patientId: text("patient_id").notNull(),
+    cleanupAfter: integer("cleanup_after", { mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    index("document_stage_candidate_document_idx").on(table.documentId),
+    index("document_stage_candidate_patient_idx").on(table.patientId),
+    index("document_stage_candidate_cleanup_idx").on(table.cleanupAfter),
+  ],
+);
+
 export const documentStageReceipts = sqliteTable(
   "document_stage_receipts",
   {
@@ -1405,6 +1421,7 @@ export const reminderSchedules = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     scheduleType: text("schedule_type").notNull(),
     cadence: text("cadence").notNull(),
+    monthlyAnchorDay: integer("monthly_anchor_day"),
     sendMinutes: integer("send_minutes").notNull(),
     timezone: text("timezone").notNull().default("UTC"),
     channels: text("channels").notNull(),

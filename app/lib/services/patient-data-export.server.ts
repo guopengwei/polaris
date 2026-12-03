@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import {
@@ -13,7 +13,6 @@ import {
   biomarkerResults,
   dataCampaigns,
   dataExports,
-  documentInsights,
   documents as documentsTable,
   patientConsents,
   rewardLedgerEntries,
@@ -35,6 +34,7 @@ export type PatientDataExportRequest = {
   includeTimeline?: boolean;
   metadata?: Record<string, unknown>;
   releaseApproved?: boolean;
+  execution?: { jobId: string; token: string };
 };
 
 type DocumentExportEntry = {
@@ -107,7 +107,7 @@ export async function generatePatientDataExport(
     ),
   });
 
-  if (!consent || !consent.consentGiven) {
+  if (!consent || !consent.consentGiven || consent.revokedAt) {
     throw new DataExportError("consent_required", 409);
   }
 
@@ -124,13 +124,8 @@ export async function generatePatientDataExport(
       .select({
         documentType: documentsTable.documentType,
         uploadedAt: documentsTable.uploadedAt,
-        summary: documentInsights.summary,
       })
       .from(documentsTable)
-      .leftJoin(
-        documentInsights,
-        eq(documentInsights.documentId, documentsTable.id),
-      )
       .where(eq(documentsTable.patientId, patientId));
 
     payload.documents = documents.map((doc) => ({
@@ -222,75 +217,59 @@ export async function generatePatientDataExport(
     (payload.biomarkers?.length ?? 0) +
     (payload.timeline?.length ?? 0);
 
-  const latestConsent = await database.query.patientConsents.findFirst({
-    where: eq(patientConsents.id, consent.id),
-  });
-
-  if (
-    !latestConsent ||
-    !latestConsent.consentGiven ||
-    latestConsent.revokedAt
-  ) {
-    throw new DataExportError("consent_required", 409);
-  }
-
-  const durableJobId =
-    typeof metadata?.jobId === "string" ? metadata.jobId : null;
-  const exportId = durableJobId ? `export:${durableJobId}` : nanoid();
+  const jobId =
+    request.execution?.jobId ??
+    (typeof metadata?.jobId === "string" ? metadata.jobId : null);
+  const exportId = jobId ? `export:${jobId}` : nanoid();
   const now = new Date();
 
-  const jobId =
-    metadata && typeof metadata.jobId === "string" ? metadata.jobId : null;
   const initiatedBy =
     metadata && typeof metadata.initiatedBy === "string"
       ? metadata.initiatedBy
       : null;
   const consentReceiptHash = extractConsentReceiptHash(
-    latestConsent.metadata ?? null,
+    consent.metadata ?? null,
   );
 
   const rewardAmountCents = campaign?.rewardAmountCents ?? 0;
   const rewardCurrency = campaign?.rewardCurrency ?? "USD";
   // The first durable export fixes its contents and financial terms. Every later
   // write uses that identity and saved terms, including after a partial failure.
-  await database
-    .insert(dataExports)
-    .values({
-      id: exportId,
-      patientId,
-      campaignId,
-      exportDate: now,
-      dataTypes: JSON.stringify(activeSections),
-      anonymizedData: JSON.stringify(payload),
-      exportFormat: "json",
-      exportedBy: requestedBy,
-      metadata: JSON.stringify({
-        ...metadata,
-        jobId,
-        initiatedBy,
-        sections: activeSections,
-        recordCount,
-        consentId: consent.id,
-        consentReceiptHash,
-        dateShiftOffset,
-        deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
-        rewardAmountCents,
-        rewardCurrency,
-      }),
-      recordCount,
-      paymentStatus: "pending",
-      paymentReference: rewardAmountCents > 0 ? `reward:${exportId}` : null,
-      createdAt: now,
-    })
-    .onConflictDoNothing();
+  const exportMetadata = JSON.stringify({
+    ...metadata,
+    jobId,
+    initiatedBy,
+    sections: activeSections,
+    recordCount,
+    consentId: consent.id,
+    consentReceiptHash,
+    dateShiftOffset,
+    deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
+    rewardAmountCents,
+    rewardCurrency,
+  });
+  const ownsJob = request.execution
+    ? sql`EXISTS (SELECT 1 FROM campaign_export_jobs j WHERE j.id = ${request.execution.jobId}
+        AND j.execution_token = ${request.execution.token} AND j.status = 'processing'
+        AND j.campaign_id = ${campaignId} AND j.patient_id = ${patientId})`
+    : sql`1`;
+  const timestamp = Math.floor(now.getTime() / 1000);
+  await database.run(sql`
+    INSERT INTO data_exports (id, patient_id, campaign_id, export_date, data_types, anonymized_data,
+      export_format, exported_by, metadata, record_count, payment_status, payment_reference, created_at)
+    SELECT ${exportId}, ${patientId}, ${campaignId}, ${timestamp}, ${JSON.stringify(activeSections)},
+      ${JSON.stringify(payload)}, 'json', ${requestedBy}, ${exportMetadata}, ${recordCount}, 'pending',
+      ${rewardAmountCents > 0 ? `reward:${exportId}` : null}, ${timestamp}
+    FROM patient_consents c WHERE c.id = ${consent.id} AND c.patient_id = ${patientId}
+      AND c.campaign_id = ${campaignId} AND c.consent_given = 1 AND c.revoked_at IS NULL
+      AND c.metadata IS ${consent.metadata} AND c.updated_at = ${Math.floor(consent.updatedAt.getTime() / 1000)}
+      AND ${ownsJob}
+    ON CONFLICT (id) DO NOTHING`);
   const persisted = await database.query.dataExports.findFirst({
     where: eq(dataExports.id, exportId),
   });
-  if (
-    !persisted ||
-    persisted.patientId !== patientId ||
-    persisted.campaignId !== campaignId
-  )
+  if (!persisted) throw new DataExportError("consent_required", 409);
+  if (persisted.patientId !== patientId || persisted.campaignId !== campaignId)
     throw new DataExportError("export_identity_conflict", 409);
   const saved = JSON.parse(persisted.metadata ?? "{}") as {
     rewardAmountCents?: number;

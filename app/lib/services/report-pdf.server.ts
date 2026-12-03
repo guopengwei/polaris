@@ -26,6 +26,8 @@ import {
 } from "~/lib/report-pdf/state";
 import { reportPdfTypeSchema } from "~/lib/validations/report-pdf";
 
+import { reportDate } from "./report-index-sources.server";
+
 export type ReportPdfRecord = {
   reportType: ReportPdfType;
   reportId: string;
@@ -159,19 +161,6 @@ const REPORT_FILE_PREFIX: Record<ReportPdfType, string> = {
   "patient-education": "patient-education",
 };
 
-function toIso(
-  value: Date | string | number | null | undefined,
-): string | null {
-  if (value == null) return null;
-  if (value instanceof Date) return value.toISOString();
-  if (typeof value === "number") return new Date(value).toISOString();
-  if (typeof value === "string") {
-    const parsed = Date.parse(value);
-    return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
-  }
-  return null;
-}
-
 function sanitizeFileSegment(value: string): string {
   const cleaned = value
     .trim()
@@ -212,6 +201,40 @@ export function buildReportPdfPollSignature(record: ReportPdfRecord | null) {
   ].join("|");
 }
 
+export type ReportPdfSource = {
+  id: string;
+  patientId: string;
+  pdfKey: string | null;
+  status: string;
+  updatedAt: Date | number;
+  promptVersion?: number;
+  schemaVersion?: number;
+  reportManifest?: string | null;
+  metadata?: string | null;
+};
+
+export function reportPdfRecordFromSource(
+  reportType: ReportPdfType,
+  row: ReportPdfSource,
+): ReportPdfRecord {
+  return {
+    reportType,
+    reportId: row.id,
+    patientId: row.patientId,
+    pdfKey: row.pdfKey,
+    state: resolveReportPdfState({
+      reportStatus: row.status,
+      pdfKey: row.pdfKey,
+    }),
+    fileName: buildReportPdfFileName(reportType, row.id),
+    updatedAt: reportDate(row.updatedAt).toISOString(),
+    ...(reportType === "mtb"
+      ? { groundingAudited: hasAuditedGrounding(row.metadata ?? null) }
+      : {}),
+    ...buildVersionState({ reportType, ...row }),
+  };
+}
+
 export async function resolveReportPdfRecord(input: {
   reportType: ReportPdfType;
   reportId: string;
@@ -238,19 +261,7 @@ export async function resolveReportPdfRecord(input: {
       });
 
       if (!row) return null;
-      return {
-        reportType: input.reportType,
-        reportId: row.id,
-        patientId: row.patientId,
-        pdfKey: row.pdfKey ?? null,
-        state: resolveReportPdfState({
-          reportStatus: row.status,
-          pdfKey: row.pdfKey,
-        }),
-        fileName: buildReportPdfFileName(input.reportType, row.id),
-        updatedAt: toIso(row.updatedAt),
-        ...buildVersionState({ reportType: input.reportType, ...row }),
-      };
+      return reportPdfRecordFromSource(input.reportType, row);
     }
     case "second-opinion": {
       const row = await db.query.secondOpinionReports.findFirst({
@@ -268,19 +279,7 @@ export async function resolveReportPdfRecord(input: {
       });
 
       if (!row) return null;
-      return {
-        reportType: input.reportType,
-        reportId: row.id,
-        patientId: row.patientId,
-        pdfKey: row.pdfKey ?? null,
-        state: resolveReportPdfState({
-          reportStatus: row.status,
-          pdfKey: row.pdfKey,
-        }),
-        fileName: buildReportPdfFileName(input.reportType, row.id),
-        updatedAt: toIso(row.updatedAt),
-        ...buildVersionState({ reportType: input.reportType, ...row }),
-      };
+      return reportPdfRecordFromSource(input.reportType, row);
     }
     case "deep-search": {
       const row = await db.query.deepSearchReports.findFirst({
@@ -298,19 +297,7 @@ export async function resolveReportPdfRecord(input: {
       });
 
       if (!row) return null;
-      return {
-        reportType: input.reportType,
-        reportId: row.id,
-        patientId: row.patientId,
-        pdfKey: row.pdfKey ?? null,
-        state: resolveReportPdfState({
-          reportStatus: row.status,
-          pdfKey: row.pdfKey,
-        }),
-        fileName: buildReportPdfFileName(input.reportType, row.id),
-        updatedAt: toIso(row.updatedAt),
-        ...buildVersionState({ reportType: input.reportType, ...row }),
-      };
+      return reportPdfRecordFromSource(input.reportType, row);
     }
     case "mtb": {
       const row = await db.query.molecularTumorBoardReports.findFirst({
@@ -329,20 +316,7 @@ export async function resolveReportPdfRecord(input: {
       });
 
       if (!row) return null;
-      return {
-        groundingAudited: hasAuditedGrounding(row.metadata),
-        reportType: input.reportType,
-        reportId: row.id,
-        patientId: row.patientId,
-        pdfKey: row.pdfKey ?? null,
-        state: resolveReportPdfState({
-          reportStatus: row.status,
-          pdfKey: row.pdfKey,
-        }),
-        fileName: buildReportPdfFileName(input.reportType, row.id),
-        updatedAt: toIso(row.updatedAt),
-        ...buildVersionState({ reportType: input.reportType, ...row }),
-      };
+      return reportPdfRecordFromSource(input.reportType, row);
     }
     case "trial-search": {
       const job = await db.query.trialMatchingJobs.findFirst({
@@ -373,19 +347,11 @@ export async function resolveReportPdfRecord(input: {
         },
       });
 
-      return {
-        reportType: input.reportType,
-        reportId: job.id,
-        patientId: job.patientId,
+      return reportPdfRecordFromSource(input.reportType, {
+        ...job,
         pdfKey: pdfRow?.pdfKey ?? null,
-        state: resolveReportPdfState({
-          reportStatus: job.status,
-          pdfKey: pdfRow?.pdfKey,
-        }),
-        fileName: buildReportPdfFileName(input.reportType, job.id),
-        updatedAt: toIso(pdfRow?.createdAt ?? job.updatedAt),
-        ...buildVersionState({ reportType: input.reportType, ...job }),
-      };
+        updatedAt: pdfRow?.createdAt ?? job.updatedAt,
+      });
     }
     case "patient-education": {
       const row = await db.query.llmJobs.findFirst({
@@ -404,19 +370,7 @@ export async function resolveReportPdfRecord(input: {
       });
 
       if (!row) return null;
-      return {
-        reportType: input.reportType,
-        reportId: row.id,
-        patientId: row.patientId,
-        pdfKey: row.pdfKey ?? null,
-        state: resolveReportPdfState({
-          reportStatus: row.status,
-          pdfKey: row.pdfKey,
-        }),
-        fileName: buildReportPdfFileName(input.reportType, row.id),
-        updatedAt: toIso(row.updatedAt),
-        ...buildVersionState({ reportType: input.reportType }),
-      };
+      return reportPdfRecordFromSource(input.reportType, row);
     }
     default:
       return null;

@@ -157,7 +157,7 @@ repository hygiene, and the production dependency audit on pull requests and
 pushes to main. Configure that job as a required branch check in repository
 settings. Pull-request jobs do not receive staging credentials.
 
-On pushes to main or manual dispatch, a separate staging-environment job runs
+On manual verification dispatch, a separate staging-environment job runs
 Playwright when the repository variable `PLAYWRIGHT_BASE_URL` is configured. It
 requires all three synthetic persona credential pairs from staging environment
 secrets and installs pinned Chromium. Missing credentials fail that configured
@@ -179,4 +179,4 @@ presentation. Deployment checks are listed in
 
 ## CI gate results
 
-The reusable quality workflow runs lint, tests, build and route budgets, repository hygiene, and dependency audit in independent jobs. The required summary fails if a core job is missing, skipped, cancelled or unsuccessful. Pull requests run the core checks. Pushes and manual verification also run browser tests when the repository variable PLAYWRIGHT_BASE_URL is configured. The browser job uses credentials from the staging environment and checks the deployed revision before and after the suite.
+The reusable quality workflow runs lint, tests, build and route budgets, repository hygiene, and dependency audit in independent jobs. The required summary fails if a core job is missing, skipped, cancelled or unsuccessful. Pull requests run the core checks. Pushes qualify the commit independently of the current staging revision. Manual verification of an already deployed revision can run browser tests when the repository variable PLAYWRIGHT_BASE_URL is configured. The full release runs the browser job after staging deployment. It uses credentials from the staging environment and checks the deployed revision before and after the suite.

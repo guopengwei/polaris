@@ -24,7 +24,7 @@ The [December 2 document Workflow release](../validation/document-workflows-2026
 
 ## Releasing a commit from main
 
-A push to `main` starts Verify. To deploy the same revision through staging and production, dispatch the release workflow on `main` and confirm the run’s head SHA matches the intended commit.
+A push to `main` starts Verify. Dispatch the release workflow on `main` to deploy the verified revision. Both deployment jobs require the full main branch ref. The GitHub production environment also restricts deployments to `main`. One shared concurrency group serializes staging and production releases through browser qualification and manifest recording.
 
 ```sh
 gh workflow run prepare-release.yml --ref main -f target=all
@@ -33,7 +33,7 @@ gh run list --workflow prepare-release.yml --limit 3
 
 The workflow requires the quality jobs, including the production dependency audit, before it writes to staging. It builds staging assets, applies additive migrations, deploys immutable Workers, and records the prepared set. The synthetic browser suite checks the staging revision. Its success unlocks the production preparation job. The clinical release activation pointer has a separate procedure. Record the workflow URL, SHA, environment outcomes and live checks in a dated release receipt. Public smoke checks against an older deployment only establish its availability. [Release workflow](../../.github/workflows/prepare-release.yml)
 
-The immutable deployment script applies the document Worker’s triggers after its version takes traffic. This registers the Workflow class before the main app uploads its cross-script binding in each environment.
+The immutable deployment script publishes each Worker’s triggers after its version takes traffic. This registers the document Workflow class before the main app uploads its cross-script binding. After deploying the graph, the script checks that each expected version serves 100% of its Worker’s traffic before writing the version inventory. The recorder verifies the canonical manifest digest and HMAC before writing release members to D1.
 
 ## Release prerequisites
 
@@ -364,7 +364,10 @@ The preparation workflow records a signed `legacy` runtime baseline before the
 first activation. Legacy mode keeps the pointer and audit revision durable but
 does not admit snapshot or release refresh work. The baseline becomes the
 initial release's `previous_release_set_id` and is the staging and production
-rollback target.
+rollback target. Subsequent releases export this existing baseline from D1. The
+recorder uses the configuration files at its original Git SHA and checks the
+reconstructed payload against its stored digest. Use a checkout containing the
+baseline commit when running the recorder outside CI.
 
 Admin Operations lists the ten newest releases and always pins the active and
 previous releases. If a rollback target is not visible, do not edit D1; deploy
@@ -451,4 +454,4 @@ schedule owner. Its monitor implementations remain separate modules under
 `workers/analytics/`, but they are deployed together through
 `wrangler.analytics.jsonc`.
 
-Release preparation consumes the required checks for its own commit and checks the commit again before the first remote write. Preparing all environments requires the synthetic staging browser suite against that revision. A production-only preparation retains the production Worker qualification steps. The staging website serves the build commit in polaris-revision.json from the Workers asset directory. Read-only GitHub checks on 2026-11-29 returned no production environment protection rules, no branch protection for main, and no active branch rules for main. The workflow declares the production environment.
+Release preparation consumes the required checks for its own commit and checks the commit again before the first remote write. Preparing all environments requires the synthetic staging browser suite against that revision. A production-only preparation retains the production Worker qualification steps. The staging website serves the build commit in polaris-revision.json from the Workers asset directory. On December 2, 2026, GitHub confirmed that the production environment uses a custom deployment branch policy with exactly one entry, the branch `main`. The protected-branches-only option was disabled. The workflow declares that environment before using deployment credentials.

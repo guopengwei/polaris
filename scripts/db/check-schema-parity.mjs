@@ -195,6 +195,36 @@ function differences(actual, declared) {
   return differences;
 }
 
+const lastReleasedMigration = 96;
+
+export function immutableMigrationDigest(directory) {
+  const historic = ["drizzle", "drizzle/meta"].flatMap((dir) =>
+    readdirSync(join(directory, dir))
+      .filter(
+        (name) =>
+          /^\d{4}_.+\.(?:sql|json)$/u.test(name) &&
+          Number(name.slice(0, 4)) <= lastReleasedMigration,
+      )
+      .sort()
+      .map((name) => `${dir}/${name}`),
+  );
+  const journal = JSON.parse(
+    readFileSync(join(directory, "drizzle/meta/_journal.json"), "utf8"),
+  );
+  const historicalInputs = [...historic, "app/lib/database/seed.sql"].map(
+    (path) => [path, digest(readFileSync(join(directory, path)))],
+  );
+  historicalInputs.push([
+    `journal entries through ${String(lastReleasedMigration).padStart(4, "0")}`,
+    digest(
+      JSON.stringify(
+        journal.entries.filter((entry) => entry.idx <= lastReleasedMigration),
+      ),
+    ),
+  ]);
+  return digest(JSON.stringify(historicalInputs));
+}
+
 export async function parityReport() {
   const { replayMigrations } = await tsImport(
     "../../tests/utils/migration-runner.ts",
@@ -230,33 +260,13 @@ export async function parityReport() {
     const foreignKeyViolations = actual
       .prepare("PRAGMA foreign_key_check")
       .all();
-    const historic = ["drizzle", "drizzle/meta"].flatMap((dir) =>
-      readdirSync(join(root, dir))
-        .filter(
-          (name) =>
-            /^\d{4}_.+\.(?:sql|json)$/u.test(name) &&
-            Number(name.slice(0, 4)) <= 94,
-        )
-        .sort()
-        .map((name) => `${dir}/${name}`),
-    );
-    const journal = JSON.parse(
-      readFileSync(join(root, "drizzle/meta/_journal.json"), "utf8"),
-    );
-    const historicalInputs = [...historic, "app/lib/database/seed.sql"].map(
-      (path) => [path, digest(readFileSync(join(root, path)))],
-    );
-    historicalInputs.push([
-      "journal entries through 0094",
-      digest(JSON.stringify(journal.entries.slice(0, 95))),
-    ]);
     const drift = differences(migrated, declared);
     return {
       triggerDigest: digest(JSON.stringify(triggers)),
       driftDigest: digest(JSON.stringify(drift)),
       migratedTables: Object.keys(migrated).length,
       declaredTables: Object.keys(declared).length,
-      migrationDigest: digest(JSON.stringify(historicalInputs)),
+      migrationDigest: immutableMigrationDigest(root),
       migratedDigest: digest(JSON.stringify(migrated)),
       declaredDigest: digest(JSON.stringify(declared)),
       triggers,
@@ -270,18 +280,18 @@ export async function parityReport() {
   }
 }
 
-// Schema digests reviewed at migration 0096. Review the report before updating a digest.
+// Schema digests reviewed at migration 0098. Review the report before updating a digest.
 const baseline = {
   migrationDigest:
-    "b6e723982f45a702951bde420d10ad8c2352466c0ef7e290a82c149682b1af48",
+    "7d1eda66d11a1852f66cc40ff1d0e7f7fcf2b646f3a70d2e2311390f469ad27f",
   migratedDigest:
-    "e2dc167e7300ae2df53fe26ff4ffeb64374a269c6b2fd0928397d3066bdaf57e",
+    "d1b940fa469b0628566de819abebd68d78a6be84f1af3b3b1d429ba453818231",
   declaredDigest:
-    "180977b8e35966ff4197a3dd4464050f20a7dfdd54798352f6361ddd279ade1e",
+    "66612b1e065fe84e4ac88c830e9de8b42b59e1d7e838b68edfcefe951d6c9cd8",
   driftDigest:
     "a67f5ebe68f6d5b0898924974facb7f515b2e5d9c9a5b3bf7b24b7bc3b4a37d8",
   triggerDigest:
-    "9840af550abc934a5a8d9bd92653956bf8fb3f1b7c487c2ed4bcc2610b4572d6",
+    "38fccade751defeef93fbefefd93914d62320d55fab68c15a4b287ce4085dba6",
 };
 
 export function checkReport(report) {

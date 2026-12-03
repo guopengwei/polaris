@@ -4,8 +4,8 @@ import { expect, it, vi } from "vitest";
 import SupportPatientDocumentsRoute from "~/routes/dashboard/support.patients.$patientId/documents";
 import { render } from "./utils/render";
 
-vi.mock("~/lib/services/support-workspace-features.server", () => ({
-  ensureFeatureAccess: vi.fn(),
+vi.mock("~/lib/services/patient-workspace-access-request.server", () => ({
+  requirePatientWorkspaceCapability: vi.fn(),
 }));
 
 it("refreshes once after one successful note", async () => {
@@ -56,4 +56,66 @@ it("refreshes once after one successful note", async () => {
   expect((note as HTMLTextAreaElement).value).toBe("next annotation");
   view.unmount();
   router.dispose();
+});
+
+it("withholds the first document's details while the second preview loads", async () => {
+  const docs = ["One", "Two"].map((id) => ({
+    id,
+    title: `Record ${id}`,
+    status: "ready",
+    priority: "standard",
+    sourceType: "upload",
+    uploadedAt: "2026-10-14T00:00:00Z",
+  }));
+  let release!: () => void;
+  const waitForSecond = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const router = createMemoryRouter(
+    [
+      {
+        path: "/dashboard/support/patients/:patientId/documents",
+        Component: SupportPatientDocumentsRoute,
+        loader: () => ({ documents: docs, canManage: false }),
+        children: [
+          {
+            path: ":documentId/preview",
+            loader: async ({ params }) => {
+              const doc = docs.find((row) => row.id === params.documentId);
+              if (!doc) throw new Error("Unknown test document");
+              if (doc.id === "Two") await waitForSecond;
+              return {
+                detail: {
+                  document: doc,
+                  jobs: [],
+                  annotations: [],
+                  insight: {
+                    summary: `Clinical summary ${doc.id}`,
+                    highlights: [],
+                  },
+                },
+                canManage: false,
+                canApprove: false,
+              };
+            },
+          },
+        ],
+      },
+    ],
+    { initialEntries: ["/dashboard/support/patients/patient-1/documents"] },
+  );
+  const view = render(<RouterProvider router={router} />);
+  try {
+    fireEvent.click(await screen.findByRole("button", { name: /Record One/ }));
+    expect(await screen.findByText("Clinical summary One")).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    fireEvent.click(await screen.findByRole("button", { name: /Record Two/ }));
+    expect(screen.queryByText("Clinical summary One")).toBeNull();
+    release();
+    expect(await screen.findByText("Clinical summary Two")).toBeTruthy();
+  } finally {
+    release();
+    view.unmount();
+    router.dispose();
+  }
 });

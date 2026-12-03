@@ -111,6 +111,10 @@ Presentation version 2 writes
 stays unchanged, and previous R2 objects remain intact. Retries reuse an existing
 version-2 object only for that exact source artifact.
 
+If generation fails and D1 cannot record the terminal PDF status, the Worker
+requests another delivery. After retry exhaustion, inspect the environment’s
+report PDF dead-letter queue for the original report ID.
+
 Use the exact immutable report ID for recovery. Successful generation updates
 only that artifact's PDF pointer. Older ready derivatives can be regenerated,
 as can failed or missing PDFs; an already-current presentation returns ready

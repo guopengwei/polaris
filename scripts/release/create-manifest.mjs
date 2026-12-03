@@ -1,28 +1,15 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
-import { createHash, createHmac } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 
+import { canonical, sha256, signManifest } from "./manifest.mjs";
+
 const projectRoot = resolve(import.meta.dirname, "../..");
 
-function digest(value) {
-  return createHash("sha256").update(value).digest("hex");
-}
-
 function digestFile(path) {
-  return `sha256:${digest(readFileSync(resolve(projectRoot, path)))}`;
-}
-
-function stable(value) {
-  if (Array.isArray(value)) return value.map(stable);
-  if (!value || typeof value !== "object") return value;
-  return Object.fromEntries(
-    Object.entries(value)
-      .sort(([left], [right]) => left.localeCompare(right))
-      .map(([key, entry]) => [key, stable(entry)]),
-  );
+  return sha256(readFileSync(resolve(projectRoot, path)));
 }
 
 function parseArgs(argv) {
@@ -49,7 +36,7 @@ const versions = options.versions
 const contracts = JSON.parse(
   readFileSync(resolve(projectRoot, "config/release-contracts.json"), "utf8"),
 );
-const payload = stable({
+const payload = canonical({
   schemaVersion: 1,
   runtimeMode: "case_refresh",
   gitSha: execFileSync("git", ["rev-parse", "HEAD"], {
@@ -64,16 +51,10 @@ const payload = stable({
   workerVersions: versions,
   contracts,
 });
-const canonicalPayload = JSON.stringify(payload);
-const manifestDigest = `sha256:${digest(canonicalPayload)}`;
-const signingKey = process.env.RELEASE_MANIFEST_SIGNING_KEY;
-const manifest = {
-  ...payload,
-  manifestDigest,
-  signature: signingKey
-    ? `hmac-sha256:${createHmac("sha256", signingKey).update(manifestDigest).digest("hex")}`
-    : null,
-};
+const manifest = signManifest(
+  payload,
+  process.env.RELEASE_MANIFEST_SIGNING_KEY,
+);
 const output = resolve(projectRoot, options.output);
 mkdirSync(dirname(output), { recursive: true });
 writeFileSync(output, `${JSON.stringify(manifest, null, 2)}\n`);

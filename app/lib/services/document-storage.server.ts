@@ -35,6 +35,7 @@ import {
   refundPaymentRecord,
 } from "~/lib/services/payment-gate.server";
 import { reportError, reportWarning } from "~/lib/utils/error-reporting.server";
+import { resumeDocumentUploadPayment } from "./document-upload-payment-recovery.server";
 
 const logger = createLogger("document-storage");
 
@@ -179,11 +180,55 @@ export async function uploadPatientDocument({
         .select({
           queueEnqueuedAt: documentProcessingJobs.queueEnqueuedAt,
           firstDispatchAt: documentProcessingJobs.firstDispatchAt,
+          status: documentProcessingJobs.status,
         })
         .from(documentProcessingJobs)
         .where(eq(documentProcessingJobs.id, existingAttempt.jobId))
         .limit(1);
-      if (job && !job.queueEnqueuedAt && !job.firstDispatchAt) {
+      if (
+        job?.status === "queued" &&
+        !job.queueEnqueuedAt &&
+        !job.firstDispatchAt
+      ) {
+        const authorization = await resumeDocumentUploadPayment(
+          existingAttempt,
+          {
+            actorId,
+            payerId: billingUserId ?? patientId,
+            role: userRole ?? "patient",
+            checksum,
+          },
+        );
+        if (
+          authorization &&
+          !authorization.canProceed &&
+          existingAttempt.storageKey
+        ) {
+          const storageKey = existingAttempt.storageKey;
+          await compensatePersistedUploadFailure({
+            attemptId: existingAttempt.id,
+            documentId: existingAttempt.documentId,
+            jobId: existingAttempt.jobId,
+            checksum,
+            storageKey,
+            paymentRecordId: authorization.paymentRecordId,
+            failureStage: "payment",
+            errorMessage: authorization.reason,
+            cleanupBinary: async () => {
+              try {
+                await getR2Binding(env).delete(storageKey);
+                return true;
+              } catch {
+                return false;
+              }
+            },
+          });
+          throw new PaymentRequiredError(
+            authorization.reason,
+            authorization.creditBalance,
+            authorization.freeTrialRemaining,
+          );
+        }
         log.info("idempotent_upload_waiting_for_queue_retry", {
           documentId: existingAttempt.documentId,
           jobId: existingAttempt.jobId,

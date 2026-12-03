@@ -149,6 +149,7 @@ describe("payment batch construction recovery", () => {
         updatedAt: now,
       });
 
+      const statements = vi.spyOn(context.env.DB, "prepare");
       const result = await createPaymentBatchForCampaign({
         campaignId,
         submittedBy: adminId,
@@ -156,6 +157,9 @@ describe("payment batch construction recovery", () => {
         db: context.db,
       });
 
+      const work = statements.mock.calls.length;
+      statements.mockRestore();
+      expect(work).toBeLessThanOrEqual(8);
       expect(result).toMatchObject({
         status: "created",
         batchId,

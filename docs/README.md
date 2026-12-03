@@ -10,6 +10,7 @@ migration note, or old design document as current behavior.
 
 | If you need to… | Read |
 | --- | --- |
+| Review the December 2 remediation and rollout | [Release verification](validation/code-review-release-2026-12-02.md) |
 | Review the November architecture governance changes and release status | [Ticket results](../architecture-governance-2026-11-29/PROGRESS.md) · [Release verification](validation/architecture-governance-release-2026-11-30.md) |
 | Determine source provenance for queued historical analyses | [Clinical lineage compatibility](architecture/clinical-lineage-compatibility.md) |
 | Understand Summary dispatch recovery and authorized Second Opinion polling | [Foreground refresh decision](architecture/adrs/foreground-command-observation.md) |

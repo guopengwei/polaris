@@ -202,7 +202,9 @@ it("reclaims expired capacity and rejects a late response after archival", async
   const b = await upload("new");
   ctx.env.DOC_WORKFLOW_CAPACITY = "1";
   expect(await reserveExecution(ctx.env, a.id, 1)).toBe("reserved");
-  expect(await reserveExecution(ctx.env, b.id, 1)).toBe("waiting");
+  expect(await reserveExecution(ctx.env, b.id, 1)).toMatchObject({
+    waitMs: expect.any(Number),
+  });
   vi.setSystemTime(a.deadlineAt!.getTime() + 1);
   expect(await reserveExecution(ctx.env, b.id, 1)).toBe("reserved");
   provider.transcribe.mockImplementationOnce(async () => {
@@ -396,4 +398,138 @@ it("preserves a follow-up claim when the queue acknowledgement is lost", async (
     status: "processing",
     attempts: 1,
   });
+});
+
+it("sends a metadata-only transcription to review before publishing the document", async () => {
+  const job = await upload("metadata-only");
+  provider.transcribe.mockResolvedValueOnce({
+    ...source,
+    markdown: "",
+    summary: "Laboratory report",
+  });
+  await run(job.id);
+  expect((await jobState(job.id))?.status).toBe("needs_manual_review");
+  expect(provider.structure).not.toHaveBeenCalled();
+  const doc = await ctx.db.query.documents.findFirst({
+    where: eq(documents.id, job.documentId),
+  });
+  expect(doc?.status).toBe("manual_review");
+  expect(ctx.queues.ai.drain()).toHaveLength(0);
+});
+
+it.each(["document", "account"] as const)(
+  "erases an unpublished R2 candidate after %s removal",
+  async (kind) => {
+    const { documentStageCandidates } = await import("~/lib/database/schema");
+    const {
+      prepareDocumentArtifactDeletion,
+      commitDocumentArtifactDeletion,
+      processArtifactDeletionJob,
+    } = await import("~/lib/services/artifact-deletion.server");
+    const job = await upload(kind);
+    await ctx.env.DB.prepare(
+      "CREATE TRIGGER stop_stage BEFORE INSERT ON document_stage_receipts BEGIN SELECT RAISE(ABORT, 'injected receipt failure'); END",
+    ).run();
+    await run(job.id);
+    const [candidate] = await ctx.db.select().from(documentStageCandidates);
+    if (!candidate) throw new Error("checkpoint candidate missing");
+    expect(await ctx.env.R2.head(candidate.outputKey)).toBeTruthy();
+    // Simulate a pre-0097 upload interrupted before it could register its key.
+    const historicalKey = `insights/${patient}/${job.documentId}/stages/${job.id}/1/old.json`;
+    await ctx.env.R2.put(historicalKey, "historical");
+    const neighborKey = `insights/${patient}/${job.documentId}/stages/${job.id}-other/1/kept.json`;
+    await ctx.env.R2.put(neighborKey, "retain");
+    for (let i = 0; i < 250; i++)
+      await ctx.env.R2.put(`${historicalKey}-${i}`, "historical");
+    let jobId = `account:${patient}`;
+    if (kind === "account") {
+      await ctx.db.delete(user).where(eq(user.id, patient));
+    } else {
+      jobId = await prepareDocumentArtifactDeletion(ctx.db, job.documentId);
+      await commitDocumentArtifactDeletion(ctx.db, {
+        jobId,
+        patientId: patient,
+        documentId: job.documentId,
+      });
+    }
+    const input = { db: ctx.db, r2: ctx.env.R2, jobId };
+    expect(await processArtifactDeletionJob(input)).toBe("pending");
+    expect(
+      await processArtifactDeletionJob({
+        ...input,
+        now: new Date(candidate.cleanupAfter.getTime() + 1000),
+      }),
+    ).toBe("completed");
+    expect(await ctx.env.R2.head(candidate.outputKey)).toBeNull();
+    expect(await ctx.env.R2.head(historicalKey)).toBeNull();
+    expect(await ctx.env.R2.head(`${historicalKey}-249`)).toBeNull();
+    expect(await ctx.env.R2.head(neighborKey)).toBeTruthy();
+    expect(await ctx.db.select().from(documentStageCandidates)).toEqual([]);
+  },
+);
+
+it("backs off saturated capacity checks within the waiting job deadline", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  const job = await upload("saturation");
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  ctx.env.DOC_WORKFLOW_CAPACITY = "0";
+  const waits: number[] = [];
+  await run(job.id, (ms) => {
+    waits.push(ms);
+    vi.setSystemTime(Date.now() + ms);
+  });
+  expect(waits).toHaveLength(34);
+  expect(Math.max(...waits)).toBeLessThanOrEqual(30000);
+  expect(Date.now()).toBe(job.deadlineAt?.getTime());
+  expect((await jobState(job.id))?.status).toBe("failed");
+  expect(provider.transcribe).not.toHaveBeenCalled();
+});
+
+it("repairs healthy publications behind a page of persistently failing records", async () => {
+  const { repairWorkflowPublications } = await import(
+    "@workers/doc/publication-repair"
+  );
+  const job = await upload("repair-page");
+  for (let i = 0; i <= 25; i++) {
+    await ctx.db.insert(jobs).values({
+      ...job,
+      id: i === 25 ? "healthy" : `blocked-${i}`,
+      status: "failed",
+      publicationPending: true,
+      updatedAt: new Date(1_000 * (i + 1)),
+    });
+  }
+  await ctx.env.DB.prepare(
+    "CREATE TRIGGER block_publication BEFORE UPDATE OF publication_pending ON document_processing_jobs WHEN NEW.id LIKE 'blocked-%' AND NEW.publication_pending=0 BEGIN SELECT RAISE(ABORT,'injected repair failure'); END",
+  ).run();
+  await repairWorkflowPublications(ctx.env);
+  expect((await jobState("healthy"))?.publicationPending).toBe(true);
+  await repairWorkflowPublications(ctx.env);
+  expect((await jobState("healthy"))?.publicationPending).toBe(false);
+});
+
+it("resumes an upload interrupted before payment on replay of the original request", async () => {
+  const { documentUploadAttempts } = await import("~/lib/database/schema");
+  const job = await upload("prepayment");
+  await ctx.db
+    .delete(jobPaymentRecords)
+    .where(eq(jobPaymentRecords.jobId, job.id));
+  await ctx.db
+    .update(jobs)
+    .set({ firstDispatchAt: null, lastDispatchAttemptAt: null })
+    .where(eq(jobs.id, job.id));
+  await ctx.db
+    .update(documentUploadAttempts)
+    .set({ status: "binary_stored", paymentRecordId: null })
+    .where(eq(documentUploadAttempts.jobId, job.id));
+  starts.clear();
+  await expect(upload("prepayment")).rejects.toMatchObject({ statusCode: 202 });
+  await ensureDocumentExecution(ctx.env, job.id);
+  await run(job.id);
+  expect((await jobState(job.id))?.status).toBe("completed");
+  expect(
+    await ctx.db.query.jobPaymentRecords.findMany({
+      where: eq(jobPaymentRecords.jobId, job.id),
+    }),
+  ).toHaveLength(1);
 });

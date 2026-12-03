@@ -708,6 +708,14 @@ local evidence and the remaining environment checks.
   When batch creation was interrupted, retry the same batch: its already-owned
   pending members are selected before fresh eligible rewards inside the 200-row
   bound. Starting a different batch can strand that durable membership.
+  The stored batch outcome projects to its items, payment records, reward ledger
+  and linked export payment status in the same D1 write. Provider submission
+  leaves payments processing. Reconciliation records completed rewards and paid
+  exports. Failed batches record failed payments. Migration 0098 repairs
+  pending historical projections using the recorded outcome time. It preserves
+  existing terminal records and makes no provider calls. Queue replay reapplies
+  the stored outcome. Provider failures retain HTTP status and a diagnostic
+  category suitable for logs and dead letters.
 - Export execution uses a 15-minute lease and at most five execution attempts.
   Transient failures remain queued with a retry delay; scheduled recovery reclaims
   expired leases. Export, audit, and reward identities derive from the job, and
@@ -734,6 +742,10 @@ Migration 0096 adds Workflow ownership and stage receipts. Apply it before deplo
 The app's `DOC_WORKFLOW_PERCENT` chooses a percentage of new PDF, JPEG and PNG uploads by job ID. Its default is zero. The document Worker's `DOC_WORKFLOW_CAPACITY` limits simultaneous Workflow jobs across patients. The initial allowance is two. Reserve headroom for legacy traffic before setting the staging or production allowance. Word-compatible files, multipage recovery, historical jobs and authorized reprocess commands use the legacy queue. The app's separate `DOC_NATIVE_PDF_PILOT=true` setting pins the native-text candidate on newly admitted Workflow PDFs. The initial native cohort accepts simple labeled laboratory measurements, report dates and a small set of explicit negative findings. It masks recognized patient-name headers before structured extraction. Any other text or uncertain layout uses visual extraction. Leave the pilot disabled during the initial scheduling comparison.
 
 The scheduled document Worker reconciles up to 25 eligible dispatches per pass. It uses the job and generation to identify the instance. Check `execution_engine`, `execution_generation`, `dispatch_attempts`, `first_dispatch_at`, `first_work_at`, `next_retry_at` and `deadline_at` on the original job. The new timing columns store Unix milliseconds. Existing `queued_at` and `completed_at` store seconds. Compare successful, failed and clinical-review cohorts separately. Stage metrics use `doc.processing_stage`. Stage receipt input/output digests and timings are in D1. The underlying text is in patient-scoped R2. The initial 12-minute deadline is a staging allowance pending long-report measurements.
+
+Apply migration 0097 before deploying the checkpoint candidate writer. Each candidate R2 key is registered before upload and transfers to its stage receipt in the receipt transaction. An interrupted write retains its key for cleanup. Account and document erasure wait for pending uploads to expire before closing the deletion job. Erasure also purges the stage prefixes recorded for older Workflow jobs. The document cron clears expired candidates for retained sources.
+
+Jobs waiting for capacity retry with jitter up to 30 seconds, bounded by the original deadline. A failed terminal publication repair is deferred for five minutes so later jobs can advance. A replay of an interrupted unpaid upload can resume authorization for the original payer when the actor, payer and content checksum match.
 
 Workflow backoff releases its reservation. An interrupted instance with an active job is reconciled to service recovery. Archived or superseded work cannot publish through the current-owner guard. A patient or managing caregiver can follow **Retry processing** from the document row. A date review opens on the original source. Account and document artifact deletion include the stage receipts.
 

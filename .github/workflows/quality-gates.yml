@@ -84,7 +84,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm security:dependencies
   staging-browser:
-    if: inputs.mode == 'verify' && github.event_name != 'pull_request' && vars.PLAYWRIGHT_BASE_URL != ''
+    if: inputs.mode == 'verify' && github.event_name == 'workflow_dispatch' && vars.PLAYWRIGHT_BASE_URL != ''
     uses: ./.github/workflows/staging-browser.yml
     secrets:
       PLAYWRIGHT_PATIENT_EMAIL: ${{ secrets.PLAYWRIGHT_PATIENT_EMAIL }}

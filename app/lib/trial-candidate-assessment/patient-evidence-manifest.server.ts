@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -10,6 +10,7 @@ import {
 } from "~/lib/database/schema";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 import { getPatientConditionDecision } from "~/lib/services/patient-condition-decision.server";
+import { acceptedSource } from "~/lib/services/patient-context-eligibility";
 import { digestCanonicalJson } from "./canonical-json";
 import type { PatientEvidence, PatientSnapshot } from "./contracts";
 
@@ -56,17 +57,49 @@ async function loadGovernedRows(db: Db, patientId: string) {
     db
       .select()
       .from(documentEntities)
-      .where(eq(documentEntities.patientId, patientId))
+      .where(
+        and(
+          eq(documentEntities.patientId, patientId),
+          acceptedSource(
+            sql`${documentEntities.documentId}`,
+            sql`${documentEntities.jobId}`,
+          ),
+        ),
+      )
       .orderBy(asc(documentEntities.id)),
     db
       .select()
       .from(biomarkerResults)
-      .where(eq(biomarkerResults.patientId, patientId))
+      .where(
+        and(
+          eq(biomarkerResults.patientId, patientId),
+          or(
+            isNull(biomarkerResults.documentId),
+            acceptedSource(
+              sql`${biomarkerResults.documentId}`,
+              sql`${biomarkerResults.sourceJobId}`,
+              "retainedLabSourceJobIds",
+            ),
+          ),
+        ),
+      )
       .orderBy(asc(biomarkerResults.id)),
     db
       .select()
       .from(timelineEvents)
-      .where(eq(timelineEvents.patientId, patientId))
+      .where(
+        and(
+          eq(timelineEvents.patientId, patientId),
+          or(
+            isNull(timelineEvents.documentId),
+            acceptedSource(
+              sql`${timelineEvents.documentId}`,
+              sql`${timelineEvents.sourceJobId}`,
+              "retainedTimelineSourceJobIds",
+            ),
+          ),
+        ),
+      )
       .orderBy(asc(timelineEvents.id)),
   ]);
   const rows: GovernedRow[] = [];

@@ -12,7 +12,7 @@ export function assertResults({ mode, event, stagingUrl, results }) {
   if (!["verify", "release-core"].includes(mode))
     throw new Error("Unknown gate mode");
   const browser =
-    mode === "verify" && event !== "pull_request" && Boolean(stagingUrl);
+    mode === "verify" && event === "workflow_dispatch" && Boolean(stagingUrl);
   for (const name of requiredCore) {
     if (results[name]?.result !== "success")
       throw new Error("Required check failed: " + name);
@@ -28,6 +28,11 @@ export function assertRevision(expected, actual) {
     throw new Error("Revision mismatch");
 }
 
+export function assertRelease(ref, head, verifiedSha) {
+  if (ref !== "refs/heads/main") throw new Error("Releases require main");
+  assertRevision(head, verifiedSha);
+}
+
 async function main(mode, env) {
   const head = execFileSync("git", ["rev-parse", "HEAD"], {
     encoding: "utf8",
@@ -40,7 +45,8 @@ async function main(mode, env) {
     return;
   }
   assertRevision(env.GITHUB_SHA, head);
-  if (mode === "release") return assertRevision(head, env.VERIFIED_SHA);
+  if (mode === "release")
+    return assertRelease(env.GITHUB_REF, head, env.VERIFIED_SHA);
   if (mode === "staging") {
     const url = new URL("/polaris-revision.json", env.PLAYWRIGHT_BASE_URL);
     url.searchParams.set("check", crypto.randomUUID());
@@ -49,6 +55,8 @@ async function main(mode, env) {
       throw new Error("Cannot verify deployed staging revision");
     return assertRevision(head, (await response.json()).commit);
   }
+  if (mode === "assert" && env.GATE_MODE === "release-core")
+    assertRelease(env.GITHUB_REF, head, env.GITHUB_SHA);
   if (mode !== "assert") throw new Error("Unknown quality operation");
   console.log(
     assertResults({

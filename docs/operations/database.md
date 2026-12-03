@@ -52,7 +52,9 @@ structures and immutable inputs. Material differences appear under
 `differences`. The command exits nonzero when a reviewed digest or integrity
 check changes. Source-only moves must preserve the normalized digests.
 A new DDL change requires a reviewed structural diff and a deliberate update
-to the gate. Retain the existing migration history.
+to the gate. The immutable-input digest covers released SQL, snapshots and journal
+entries through migration 0096. Advance this boundary when a new migration has
+shipped. Retain the existing migration history.
 
 The second command also replays all migrations on an isolated workerd D1
 binding with persistence and remote bindings disabled. It repeats an actual

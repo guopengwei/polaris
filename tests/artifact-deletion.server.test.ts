@@ -127,7 +127,7 @@ describe("durable document artifact deletion", () => {
     expect(
       await processArtifactDeletionJob({
         db: context.db,
-        r2: { delete: deleteObject },
+        r2: { list: context.env.R2.list, delete: deleteObject },
         jobId,
       }),
     ).toBe("skipped");
@@ -169,7 +169,7 @@ describe("durable document artifact deletion", () => {
     expect(
       await processArtifactDeletionJob({
         db: context.db,
-        r2: { delete: vi.fn() },
+        r2: { list: context.env.R2.list, delete: vi.fn() },
         jobId,
       }),
     ).toBe("completed");
@@ -188,7 +188,7 @@ describe("durable document artifact deletion", () => {
     expect(
       await processArtifactDeletionJob({
         db: context.db,
-        r2: { delete: vi.fn() },
+        r2: { list: context.env.R2.list, delete: vi.fn() },
         jobId,
         now: new Date("2026-01-02T00:00:00.000Z"),
       }),
@@ -208,7 +208,7 @@ describe("durable document artifact deletion", () => {
     expect(
       await processArtifactDeletionJob({
         db: context.db,
-        r2: { delete: failingDelete },
+        r2: { list: context.env.R2.list, delete: failingDelete },
         jobId,
       }),
     ).toBe("pending");
@@ -231,7 +231,7 @@ describe("durable document artifact deletion", () => {
     expect(
       await processArtifactDeletionJob({
         db: context.db,
-        r2: { delete: vi.fn() },
+        r2: { list: context.env.R2.list, delete: vi.fn() },
         jobId,
         now: new Date("2030-01-01T00:00:00.000Z"),
       }),

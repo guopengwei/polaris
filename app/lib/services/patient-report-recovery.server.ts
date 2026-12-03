@@ -84,6 +84,7 @@ export async function retryReportPdf(input: {
     commandKind: "retry",
     decision: JSON.stringify({
       type: "retry_pdf",
+      updatedAtMillis: Date.parse(record.updatedAt ?? ""),
       reportType: record.reportType,
       reportId: record.reportId,
     }),

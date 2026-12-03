@@ -14,6 +14,11 @@ import { formatTranslation } from "~/lib/i18n/format";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { createLogger } from "~/lib/observability/logger";
+import {
+  beginEmailSubmission,
+  reconcileAcceptedEmails,
+  recordEmailReceipt,
+} from "~/lib/services/email-delivery-receipts.server";
 import { renderEmailNotification } from "~/lib/services/email-notifications.server";
 import { sendEmail } from "~/lib/services/email-sender.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
@@ -70,7 +75,8 @@ export async function processEmailNotifications(
 
   const database = options.database ?? db;
   const send = options.send ?? sendEmail;
-  const now = options.now ?? new Date();
+  const selectedAt = options.now ?? new Date();
+  await reconcileAcceptedEmails(database, options.notificationId);
   const maxRetries = 3;
 
   // Fetch pending notifications that are ready to be sent
@@ -89,13 +95,13 @@ export async function processEmailNotifications(
             eq(emailNotifications.status, "processing"),
             or(
               isNull(emailNotifications.leaseExpiresAt),
-              lte(emailNotifications.leaseExpiresAt, now),
+              lte(emailNotifications.leaseExpiresAt, selectedAt),
             ),
           ),
         ),
         or(
           isNull(emailNotifications.scheduledAt),
-          lte(emailNotifications.scheduledAt, now),
+          lte(emailNotifications.scheduledAt, selectedAt),
         ),
       ),
     )
@@ -109,6 +115,7 @@ export async function processEmailNotifications(
   let failed = 0;
 
   for (const candidate of pendingEmails) {
+    const now = options.now ?? new Date();
     const leaseToken = crypto.randomUUID();
     const leaseExpiresAt = new Date(now.getTime() + 5 * 60_000);
     const [notification] = await database
@@ -136,6 +143,7 @@ export async function processEmailNotifications(
       )
       .returning();
     if (!notification) continue;
+    let submissionStarted = false;
     try {
       // Skip if already retried too many times
       if ((notification.retryCount ?? 0) >= maxRetries) {
@@ -210,7 +218,16 @@ export async function processEmailNotifications(
         fallbackReason: languageResolution.fallbackReason,
       });
 
-      // Send email using the real email sender
+      if (
+        !(await beginEmailSubmission(
+          database,
+          notification.id,
+          leaseToken,
+          options.now ?? new Date(),
+        ))
+      )
+        continue;
+      submissionStarted = true;
       const result = await send({
         to: notification.to,
         subject,
@@ -218,26 +235,22 @@ export async function processEmailNotifications(
         text,
       });
 
-      if (result.success) {
-        // Mark as sent
-        await database
-          .update(emailNotifications)
-          .set({
-            status: "sent",
-            sentAt: now,
-            providerMessageId: result.messageId ?? null,
-            lastError: null,
-            leaseExpiresAt: null,
-            updatedAt: now,
-          })
-          .where(
-            and(
-              eq(emailNotifications.id, notification.id),
-              eq(emailNotifications.leaseToken, leaseToken),
-            ),
-          );
+      if (result.success && result.messageId) {
+        await recordEmailReceipt(
+          database,
+          notification.id,
+          leaseToken,
+          result.messageId,
+          options.now ?? new Date(),
+        );
         sent++;
+      } else if (result.submissionUnconfirmed || result.success) {
+        failed++;
+        logger.warn("Email submission requires receipt reconciliation", {
+          notificationId: notification.id,
+        });
       } else {
+        submissionStarted = false;
         // Mark as failed and increment retry count
         await database
           .update(emailNotifications)
@@ -261,6 +274,13 @@ export async function processEmailNotifications(
         logger.error("Email delivery failed");
       }
     } catch (error) {
+      if (submissionStarted) {
+        failed++;
+        logger.warn("Email submission requires receipt reconciliation", {
+          notificationId: notification.id,
+        });
+        continue;
+      }
       // Handle unexpected errors
       const errorMessage =
         error instanceof Error ? error.message : String(error);

@@ -26,17 +26,18 @@ import {
 import { Textarea } from "~/components/ui/textarea";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { redactAiModelNames } from "~/lib/ai/display";
+import { canTransitionDocumentStatus } from "~/lib/documents/status-machine";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { supportPatientRoutes } from "~/lib/routes";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import type { PatientDocumentSummary } from "~/lib/services/patient-dashboard.server";
+import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import {
   getSupportPatientDocuments,
   type SupportDocumentDetail,
 } from "~/lib/services/support-patient-documents.server";
-import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 
 type LoaderData = {
   documents: PatientDocumentSummary[];
@@ -56,12 +57,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     );
   }
 
-  const context = await ensureFeatureAccess({
+  const access = await requirePatientWorkspaceCapability(
     request,
     patientId,
-    feature: "documents",
-    requireManage: false,
-  });
+    "document.read",
+  );
 
   const [documents] = await Promise.all([
     getSupportPatientDocuments(patientId, {
@@ -69,7 +69,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       after: new URL(request.url).searchParams.get("after") ?? undefined,
     }),
     logWorkspaceView({
-      actorId: context.user.id,
+      actorId: access.actor.id,
       patientId,
       tab: "documents",
     }),
@@ -78,7 +78,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return data<LoaderData>({
     documents: documents.slice(0, 20),
     nextCursor: documents.length > 20 ? (documents[19]?.id ?? null) : null,
-    canManage: context.canManage,
+    canManage: access.capabilities["document.write"],
   });
 }
 
@@ -108,6 +108,7 @@ function DocumentsTab({
   const patientId = params.patientId ?? null;
   const detailFetcher = useFetcher<{
     detail: SupportDocumentDetail;
+    canApprove: boolean;
     canManage: boolean;
   }>();
   const previewPath =
@@ -122,8 +123,11 @@ function DocumentsTab({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewPath, detailFetcher.load]);
 
-  const previewDetail = detailFetcher.data?.detail ?? null;
-  const previewManage = detailFetcher.data?.canManage ?? canManage;
+  const loadedDetail = detailFetcher.data?.detail;
+  const previewDetail =
+    selected && loadedDetail?.document.id === selected.id ? loadedDetail : null;
+  const previewManage =
+    !!previewDetail && detailFetcher.data?.canManage === true;
   const isDetailLoading =
     !!selected && (!previewDetail || detailFetcher.state !== "idle");
 
@@ -203,6 +207,7 @@ function DocumentsTab({
           if (!isOpen) closePreview();
         }}
         canManage={previewManage}
+        canApprove={!!previewDetail && detailFetcher.data?.canApprove === true}
         detail={previewDetail}
         isLoading={isDetailLoading}
         resourcePath={previewPath}
@@ -220,6 +225,7 @@ function DocumentPreviewSheet({
   onOpenChange,
   canManage,
   detail,
+  canApprove,
   isLoading,
   resourcePath,
   onRefresh,
@@ -230,6 +236,7 @@ function DocumentPreviewSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   canManage: boolean;
+  canApprove: boolean;
   detail: SupportDocumentDetail | null;
   isLoading: boolean;
   resourcePath: string | null;
@@ -346,12 +353,17 @@ function DocumentPreviewSheet({
                         ))}
                       </ul>
                     ) : null}
-                    {canManage &&
+                    {canApprove &&
                     !insight.reviewedAt &&
-                    latestJob &&
+                    latestJob?.id === insight.jobId &&
                     resourcePath ? (
                       <div className="mt-3 border-border/60 border-t pt-3">
                         <actionFetcher.Form method="post" action={resourcePath}>
+                          <input
+                            type="hidden"
+                            name="expectedVersion"
+                            value={detail.document.statusVersion}
+                          />
                           <input
                             type="hidden"
                             name="_intent"
@@ -359,8 +371,13 @@ function DocumentPreviewSheet({
                           />
                           <input
                             type="hidden"
+                            name="expectedInsightRevision"
+                            value={insight.reviewRevision}
+                          />
+                          <input
+                            type="hidden"
                             name="jobId"
-                            value={latestJob.id}
+                            value={insight.jobId}
                           />
                           <Button
                             type="submit"
@@ -509,9 +526,14 @@ function DocumentPreviewSheet({
                   </p>
                 ) : null}
                 <div className="flex flex-wrap gap-2">
-                  {canManage && resourcePath ? (
+                  {canManage && resourcePath && detail ? (
                     <>
                       <actionFetcher.Form method="post" action={resourcePath}>
+                        <input
+                          type="hidden"
+                          name="expectedVersion"
+                          value={detail.document.statusVersion}
+                        />
                         <input
                           type="hidden"
                           name="_intent"
@@ -521,12 +543,23 @@ function DocumentPreviewSheet({
                         <Button
                           type="submit"
                           variant="secondary"
-                          disabled={actionFetcher.state !== "idle"}
+                          disabled={
+                            actionFetcher.state !== "idle" ||
+                            !canTransitionDocumentStatus(
+                              detail.document.status,
+                              "ready",
+                            )
+                          }
                         >
                           {t.footer.markReady}
                         </Button>
                       </actionFetcher.Form>
                       <actionFetcher.Form method="post" action={resourcePath}>
+                        <input
+                          type="hidden"
+                          name="expectedVersion"
+                          value={detail.document.statusVersion}
+                        />
                         <input
                           type="hidden"
                           name="_intent"
@@ -540,7 +573,13 @@ function DocumentPreviewSheet({
                         <Button
                           type="submit"
                           variant="outline"
-                          disabled={actionFetcher.state !== "idle"}
+                          disabled={
+                            actionFetcher.state !== "idle" ||
+                            !canTransitionDocumentStatus(
+                              detail.document.status,
+                              "failed",
+                            )
+                          }
                         >
                           {t.footer.flagFollowUp}
                         </Button>

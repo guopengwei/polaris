@@ -66,6 +66,8 @@ export async function publishDocumentInsight(
   });
   const insight = {
     ...content,
+    reviewedAt: null,
+    reviewedBy: null,
     jobId: owner.jobId,
     documentId: owner.documentId,
     patientId: owner.patientId,

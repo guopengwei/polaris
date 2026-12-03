@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lte, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 
 import type * as schema from "~/lib/database/schema";
@@ -10,6 +10,7 @@ import {
   documentProcessingJobs,
   documentRecoveryBatches,
   documentRecoveryPages,
+  documentStageCandidates,
   documentStageReceipts,
   documents,
   documentUploadAttempts,
@@ -138,11 +139,12 @@ export async function prepareDocumentArtifactDeletion(
   });
   if (!job) throw new Error("artifact-deletion-job-registration-failed");
 
-  if (references.length > 0) {
+  // A manifest row binds eight parameters including the default attempt count.
+  for (let offset = 0; offset < references.length; offset += 12) {
     await db
       .insert(artifactDeletionItems)
       .values(
-        references.map((reference) => ({
+        references.slice(offset, offset + 12).map((reference) => ({
           id: crypto.randomUUID(),
           jobId: job.id,
           artifactType: reference.artifactType,
@@ -190,9 +192,53 @@ export async function commitDocumentArtifactDeletion(
     );
 }
 
+/** Candidates survive source deletion until every in-flight R2 write has ended. */
+export async function cleanDocumentStageCandidates(
+  db: DrizzleD1Database<typeof schema>,
+  r2: Pick<R2Bucket, "delete">,
+  now = new Date(),
+  source?: { sourceType: string; sourceId: string },
+) {
+  const scope = source
+    ? eq(
+        source.sourceType === "account"
+          ? documentStageCandidates.patientId
+          : documentStageCandidates.documentId,
+        source.sourceId,
+      )
+    : undefined;
+  const rows = await db
+    .select()
+    .from(documentStageCandidates)
+    .where(and(scope, lte(documentStageCandidates.cleanupAfter, now)))
+    .orderBy(asc(documentStageCandidates.cleanupAfter))
+    .limit(25);
+  for (const row of rows) {
+    try {
+      await r2.delete(row.outputKey);
+      await db
+        .delete(documentStageCandidates)
+        .where(eq(documentStageCandidates.outputKey, row.outputKey));
+    } catch {
+      await db
+        .update(documentStageCandidates)
+        .set({ cleanupAfter: new Date(now.getTime() + 60_000) })
+        .where(eq(documentStageCandidates.outputKey, row.outputKey));
+    }
+  }
+  if (!source) return null;
+  const [next] = await db
+    .select({ at: documentStageCandidates.cleanupAfter })
+    .from(documentStageCandidates)
+    .where(scope)
+    .orderBy(asc(documentStageCandidates.cleanupAfter))
+    .limit(1);
+  return next?.at ?? null;
+}
+
 export async function processArtifactDeletionJob(input: {
   db: DrizzleD1Database<typeof schema>;
-  r2: Pick<R2Bucket, "delete">;
+  r2: Pick<R2Bucket, "delete" | "list">;
   jobId: string;
   now?: Date;
   notify?: (error: Error, jobId: string) => Promise<void> | void;
@@ -253,6 +299,12 @@ export async function processArtifactDeletionJob(input: {
     .returning();
   if (!claimed) return "skipped";
 
+  const nextStageCleanup = await cleanDocumentStageCandidates(
+    input.db,
+    input.r2,
+    now,
+    job,
+  );
   const items = await input.db.query.artifactDeletionItems.findMany({
     where: and(
       eq(artifactDeletionItems.jobId, job.id),
@@ -260,9 +312,23 @@ export async function processArtifactDeletionJob(input: {
     ),
   });
   const failures: Error[] = [];
+  let remainingPrefixPages = false;
   for (const item of items) {
     try {
-      await input.r2.delete(item.artifactKey);
+      if (item.artifactType === "stage-checkpoint-prefix") {
+        const page = await input.r2.list({
+          prefix: item.artifactKey,
+          limit: 250,
+        });
+        if (page.objects.length)
+          await input.r2.delete(page.objects.map((object) => object.key));
+        if (page.truncated) {
+          remainingPrefixPages = true;
+          continue;
+        }
+      } else {
+        await input.r2.delete(item.artifactKey);
+      }
       await input.db
         .update(artifactDeletionItems)
         .set({
@@ -288,6 +354,17 @@ export async function processArtifactDeletionJob(input: {
     }
   }
 
+  if ((nextStageCleanup || remainingPrefixPages) && failures.length === 0) {
+    await input.db
+      .update(artifactDeletionJobs)
+      .set({
+        status: "pending",
+        nextAttemptAt: nextStageCleanup,
+        updatedAt: now,
+      })
+      .where(eq(artifactDeletionJobs.id, job.id));
+    return "pending";
+  }
   if (failures.length > 0) {
     const error = new Error(
       failures.map((failure) => failure.message).join("; "),

@@ -14,7 +14,8 @@ export async function reserveExecution(
   env: DocumentWorkerEnv,
   id: string,
   generation: number,
-) {
+  capacityWaits = 0,
+): Promise<"done" | "expired" | "reserved" | "waiting" | { waitMs: number }> {
   const now = Date.now();
   const limit = Number(env.DOC_WORKFLOW_CAPACITY ?? 2);
   const capacity = Number.isSafeInteger(limit) && limit >= 0 ? limit : 0;
@@ -34,11 +35,16 @@ export async function reserveExecution(
       .bind(id, generation, now, now, now, capacity)
       .first();
   if (reservation) return "reserved";
+  const ceiling = Math.min(30_000, 5_000 * 2 ** Math.min(capacityWaits, 3));
+  const waitMs = Math.min(
+    job.deadline - now,
+    Math.ceil(ceiling * (0.5 + Math.random() / 2)),
+  );
   await env.DB.prepare(`UPDATE document_processing_jobs SET current_stage='waiting_capacity', next_retry_at=?,updated_at=?
- WHERE ${owner} AND status='queued'`)
-    .bind(now + 5000, Math.floor(now / 1000), id, generation)
+ WHERE ${owner} AND status IN ('queued','processing')`)
+    .bind(now + waitMs, Math.floor(now / 1000), id, generation)
     .run();
-  return "waiting";
+  return { waitMs };
 }
 
 export class ReservedAttemptFailure extends Error {

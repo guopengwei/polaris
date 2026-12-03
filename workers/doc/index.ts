@@ -55,6 +55,7 @@ import {
   STRUCTURED_DOCUMENT_MODEL,
   type StructuredExtractionResult,
 } from "~/lib/documents/structured-extraction";
+import { cleanDocumentStageCandidates } from "~/lib/services/artifact-deletion.server";
 import { runWithConcurrencyLimit } from "~/lib/services/bounded-concurrency";
 import {
   type DocumentAttempt,
@@ -767,7 +768,11 @@ export async function processDocumentMessage(
     if (!ingestion.needsManualReview) {
       const structuredInput =
         ingestion.structuredSourceText ?? ingestion.extractedText ?? "";
-      if (structuredInput.trim().length > 0) {
+      if (!structuredInput.trim()) {
+        manualReviewReason = "empty_structured_results";
+        manualReviewDetail =
+          "The provider returned no clinical text to validate.";
+      } else {
         await db
           .update(documentProcessingJobs)
           .set({
@@ -1415,6 +1420,7 @@ async function handleScheduled(
     if (env.DOCUMENT_WORKFLOW) {
       const repairs = await Promise.allSettled([
         repairWorkflowPublications(env),
+        cleanDocumentStageCandidates(getWorkerDb(env), getR2Binding(env)),
         reconcileDocumentExecutions(env),
       ]);
       if (repairs.some((result) => result.status === "rejected"))

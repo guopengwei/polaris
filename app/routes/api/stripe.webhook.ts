@@ -42,7 +42,7 @@ export async function action({ request }: ActionFunctionArgs) {
   let event: Stripe.Event;
 
   try {
-    event = verifyWebhookSignature(payload, signature);
+    event = await verifyWebhookSignature(payload, signature);
   } catch (err) {
     const message = err instanceof Error ? err.message : "";
     logger.error("Webhook signature verification failed", undefined, err);

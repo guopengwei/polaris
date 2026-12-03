@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { documentAuditEntries, documents, user } from "~/lib/database/schema";
+import {
+  documentAuditEntries,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
+  user,
+} from "~/lib/database/schema";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -93,6 +99,7 @@ describe("support patient documents service", () => {
       documentId,
       actorId,
       status: "ready",
+      expectedVersion: 0,
     });
 
     const updatedDocument = await context.db.query.documents.findFirst({
@@ -107,6 +114,163 @@ describe("support patient documents service", () => {
     expect(updatedDocument?.statusVersion).toBe(1);
     expect(auditEntries).toHaveLength(1);
     expect(auditEntries[0]?.action).toBe("status_ready");
+    await context.db
+      .update(documents)
+      .set({ status: "archived", statusVersion: 2 })
+      .where(eq(documents.id, documentId));
+    for (const expectedVersion of [1, 2])
+      await expect(
+        updateSupportDocumentStatus({
+          patientId,
+          documentId,
+          actorId,
+          expectedVersion,
+          status: "ready",
+        }),
+      ).rejects.toThrow("document_changed");
+    expect(
+      await context.db.query.documents.findFirst({
+        where: eq(documents.id, documentId),
+      }),
+    ).toMatchObject({ status: "archived", statusVersion: 2 });
+  });
+  it("requires the displayed insight to belong to the latest job and expected revision", async () => {
+    const {
+      approveSupportDocumentExtraction,
+      getSupportPatientDocumentDetail,
+    } = await import("~/lib/services/support-patient-documents.server");
+    const patientId = "preview-patient";
+    const reviewerId = "reviewer";
+    const documentId = "preview-record";
+    const then = new Date("2026-09-01T00:00:00Z");
+    await context.db.insert(user).values([
+      {
+        id: patientId,
+        name: "Patient",
+        email: "p@test.invalid",
+        role: "patient",
+        emailVerified: true,
+        createdAt: then,
+        updatedAt: then,
+      },
+      {
+        id: reviewerId,
+        name: "Doctor",
+        email: "doctor@test.invalid",
+        role: "caregiver_oncologist",
+        emailVerified: true,
+        isProfessional: true,
+        createdAt: then,
+        updatedAt: then,
+      },
+    ]);
+    await context.db.insert(documents).values({
+      id: documentId,
+      patientId,
+      storageKey: "record.pdf",
+      checksum: "preview",
+      contentType: "application/pdf",
+      sizeBytes: 100,
+      status: "ready",
+      createdAt: then,
+      updatedAt: then,
+      uploadedAt: then,
+    });
+    for (const id of ["job-old", "job-new"])
+      await context.db.insert(documentProcessingJobs).values({
+        id,
+        patientId,
+        documentId,
+        jobType: "extraction",
+        status: "completed",
+        queuedAt: then,
+        updatedAt: then,
+      });
+    await context.db.insert(documentInsights).values({
+      jobId: "job-old",
+      documentId,
+      patientId,
+      summary: "Old summary",
+      createdAt: then,
+      updatedAt: then,
+    });
+    const preview = await getSupportPatientDocumentDetail(
+      patientId,
+      documentId,
+    );
+    expect(preview?.insight?.jobId).toBe("job-old");
+    expect(preview?.jobs[0]?.id).toBe("job-new");
+    const approve = (
+      jobId: string,
+      expectedVersion: number,
+      expectedInsightRevision: string,
+    ) =>
+      approveSupportDocumentExtraction({
+        jobId,
+        documentId,
+        patientId,
+        expectedVersion,
+        expectedInsightRevision,
+        reviewerId,
+      });
+    await expect(
+      approve("job-old", 0, preview?.insight?.reviewRevision ?? ""),
+    ).rejects.toThrow("document_changed");
+    await context.db.insert(documentInsights).values({
+      jobId: "job-new",
+      documentId,
+      patientId,
+      summary: "New summary",
+      createdAt: then,
+      updatedAt: then,
+    });
+    const revision = async () =>
+      (await getSupportPatientDocumentDetail(patientId, documentId))?.insight
+        ?.reviewRevision ?? "";
+    const before = await revision();
+    await expect(approve("job-new", 1, before)).rejects.toThrow(
+      "document_changed",
+    );
+    await context.db
+      .update(documentInsights)
+      .set({ summary: "Replaced in same second", updatedAt: then })
+      .where(eq(documentInsights.jobId, "job-new"));
+    await expect(approve("job-new", 0, before)).rejects.toThrow(
+      "document_changed",
+    );
+    const latest = await revision();
+    await approve("job-new", 0, latest);
+    await expect(approve("job-new", 0, latest)).rejects.toThrow(
+      "document_changed",
+    );
+    expect(
+      (await getSupportPatientDocumentDetail(patientId, documentId))?.insight
+        ?.reviewedBy,
+    ).toBe(reviewerId);
+    await context.db
+      .update(documentProcessingJobs)
+      .set({ status: "processing", attempts: 1 })
+      .where(eq(documentProcessingJobs.id, "job-new"));
+    const { publishDocumentInsight } = await import(
+      "@workers/doc/insight-publication"
+    );
+    expect(
+      await publishDocumentInsight(
+        context.env,
+        { jobId: "job-new", documentId, patientId, expectedAttempt: 1 },
+        { summary: "New publication" },
+      ),
+    ).toBe(true);
+    expect(
+      (await getSupportPatientDocumentDetail(patientId, documentId))?.insight,
+    ).toMatchObject({
+      summary: "New publication",
+      reviewedAt: null,
+      reviewedBy: null,
+    });
+    await expect(approve("job-new", 0, latest)).rejects.toThrow(
+      "document_changed",
+    );
   });
   it("pages all support documents with stable tie ordering and patient-scoped cursors", async () => {
     const patientId = "pagination-patient";

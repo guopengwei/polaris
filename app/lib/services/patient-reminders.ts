@@ -22,6 +22,7 @@ export type ReminderScheduleCalculationInput = {
   cadence: ReminderCadence;
   sendMinutes: number;
   referenceDate?: Date;
+  monthlyAnchorDay?: number | null;
 };
 
 export function normaliseSendMinutes(value: number): number {
@@ -36,6 +37,7 @@ export function calculateNextRun({
   cadence,
   sendMinutes,
   referenceDate = new Date(),
+  monthlyAnchorDay,
 }: ReminderScheduleCalculationInput): Date {
   const minutes = normaliseSendMinutes(sendMinutes);
   const hours = Math.floor(minutes / 60);
@@ -54,24 +56,22 @@ export function calculateNextRun({
     ),
   );
 
-  if (candidate <= now) {
-    switch (cadence) {
-      case "daily": {
-        candidate.setUTCDate(candidate.getUTCDate() + 1);
-        break;
-      }
-      case "weekly": {
-        candidate.setUTCDate(candidate.getUTCDate() + 7);
-        break;
-      }
-      case "monthly": {
-        candidate.setUTCMonth(candidate.getUTCMonth() + 1);
-        break;
-      }
-      default: {
-        candidate.setUTCDate(candidate.getUTCDate() + 1);
-      }
-    }
+  if (cadence === "monthly") {
+    const anchorDay = monthlyAnchorDay ?? now.getUTCDate();
+    const setMonthlyDay = (monthOffset: number) => {
+      candidate.setUTCFullYear(
+        now.getUTCFullYear(),
+        now.getUTCMonth() + monthOffset + 1,
+        0,
+      );
+      candidate.setUTCDate(Math.min(anchorDay, candidate.getUTCDate()));
+    };
+    setMonthlyDay(0);
+    if (candidate <= now) setMonthlyDay(1);
+  } else if (candidate <= now) {
+    candidate.setUTCDate(
+      candidate.getUTCDate() + (cadence === "weekly" ? 7 : 1),
+    );
   }
 
   return candidate;

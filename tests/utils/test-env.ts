@@ -337,8 +337,20 @@ function createMemoryR2(): R2Bucket {
       store.set(key, bytes);
       return createObject(key, bytes);
     },
-    async delete(key: string) {
-      store.delete(key);
+    async list({ prefix = "", limit = 1000, cursor = "" }: R2ListOptions = {}) {
+      const keys = [...store.keys()]
+        .filter((key) => key.startsWith(prefix) && key > cursor)
+        .sort();
+      return {
+        objects: keys
+          .slice(0, limit)
+          .map((key) => createObject(key, store.get(key) as Uint8Array)),
+        truncated: keys.length > limit,
+        cursor: keys.length > limit ? keys[limit - 1] : undefined,
+      };
+    },
+    async delete(keys: string | string[]) {
+      for (const key of Array.isArray(keys) ? keys : [keys]) store.delete(key);
     },
   } as unknown as R2Bucket;
 }

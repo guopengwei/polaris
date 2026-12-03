@@ -1,4 +1,4 @@
-import { Form, type MetaFunction } from "react-router";
+import { Form, type MetaFunction, useSearchParams } from "react-router";
 import { PageHeader } from "~/components/layout/page-header";
 import { ReportIndex } from "~/components/reports/report-index";
 import { Button } from "~/components/ui/button";
@@ -9,7 +9,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { supportRoutes } from "~/lib/routes";
 import { getCaregiverPatients } from "~/lib/services/caregiver-access.server";
-import { resolvePatientWorkspaceAccessForActor } from "~/lib/services/patient-workspace-access.server";
+import { readableReportPatients } from "~/lib/services/patient-workspace-access.server";
 import {
   getReportIndex,
   REPORT_FAMILIES,
@@ -42,18 +42,12 @@ export async function loader({ request }: Route.LoaderArgs) {
   const accepted = relationships.filter(
     (relationship) => relationship.status === "accepted",
   );
-  const authorized = (
-    await Promise.all(
-      accepted.map(async (relationship) => ({
-        relationship,
-        access: await resolvePatientWorkspaceAccessForActor(
-          user.id,
-          relationship.patient.id,
-        ),
-      })),
-    )
-  ).filter(({ access }) => access.capabilities["clinical-report.read"]);
-  const visible = authorized.filter(({ relationship }) => {
+  const readable = await readableReportPatients(
+    user.id,
+    accepted.map((row) => row.patient.id),
+  );
+  const authorized = accepted.filter((row) => readable.has(row.patient.id));
+  const visible = authorized.filter((relationship) => {
     if (selectedPatientId && relationship.patient.id !== selectedPatientId) {
       return false;
     }
@@ -64,11 +58,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   });
   const family = url.searchParams.get("family");
   return {
-    patients: authorized.map(({ relationship }) => relationship.patient),
+    patients: authorized.map((relationship) => relationship.patient),
     selectedPatientId,
     search: url.searchParams.get("q")?.trim() ?? "",
     index: await getReportIndex({
-      patientIds: visible.map(({ relationship }) => relationship.patient.id),
+      patientIds: visible.map((relationship) => relationship.patient.id),
       scope: "support",
       family: REPORT_FAMILIES.includes(family as ReportFamily)
         ? (family as ReportFamily)
@@ -82,7 +76,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function SupportReportsRoute({
   loaderData: { patients, selectedPatientId, search, index },
-}: Route.ComponentProps) {
+}: Pick<Route.ComponentProps, "loaderData">) {
+  const [filters] = useSearchParams();
   const translations = useTranslations();
   const title = translations.supportWorkspace.layout.categories.clinical;
   const common = translations.common;
@@ -102,6 +97,16 @@ export default function SupportReportsRoute({
         method="get"
         className="grid gap-3 rounded-lg border p-4 md:grid-cols-3"
       >
+        {["family", "from", "to"]
+          .filter((name) => filters.has(name))
+          .map((name) => (
+            <input
+              key={name}
+              type="hidden"
+              name={name}
+              value={filters.get(name) ?? ""}
+            />
+          ))}
         <div className="space-y-2">
           <Label htmlFor="report-patient-search">{common.actions.search}</Label>
           <Input id="report-patient-search" name="q" defaultValue={search} />

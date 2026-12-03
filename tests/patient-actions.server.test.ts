@@ -1,6 +1,6 @@
 import { processCaseRefreshMessage } from "@workers/case-refresh/orchestrator";
 import { claimLlmJob } from "@workers/shared/llm-jobs/runtime";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import {
   biomarkerResults,
@@ -13,14 +13,19 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  guidelineAnalysisRuns,
   jobPaymentRecords,
   llmJobs,
+  molecularTumorBoardReports,
   patientAnalysisState,
   patientConditionDecisions,
   patientContextSnapshots,
   patientResolutionCommands,
   patientResolutionPhases,
+  secondOpinionReports,
   timelineEvents,
+  trialMatchingJobs,
+  trialSearchPdfs,
 } from "~/lib/database/schema";
 import {
   getPatientActionDetails,
@@ -31,10 +36,93 @@ import {
   resolvePatientAction,
   resumePatientResolutionCommands,
 } from "~/lib/services/patient-action-resolution.server";
+import { getOutstandingPatientPdfs } from "~/lib/services/patient-report-actions-read.server";
 import { constructPatientEvidenceManifest } from "~/lib/trial-candidate-assessment/patient-evidence-manifest.server";
 import { dispose, fixture } from "./utils/patient-actions-fixture";
 
 describe("guided patient actions", () => {
+  it("keeps a retryable timeout signature stable and bulk queue counts consistent", async () => {
+    const context = await fixture();
+    const now = new Date("2026-06-21T12:00:00Z");
+    const patientId = "patient-fixture";
+    const documentId = "timeout-record";
+    const jobId = "timeout-job";
+    try {
+      await context.db.insert(documents).values({
+        id: documentId,
+        patientId,
+        storageKey: "timeout.pdf",
+        checksum: "timeout",
+        contentType: "application/pdf",
+        sizeBytes: 10,
+        status: "manual_review",
+        uploadedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await context.db.insert(documentProcessingJobs).values({
+        id: jobId,
+        patientId,
+        documentId,
+        jobType: "extraction",
+        status: "needs_manual_review",
+        queuedAt: now,
+        updatedAt: now,
+      });
+      await context.db.insert(documentInsights).values({
+        jobId,
+        patientId,
+        documentId,
+        insightMetadata: JSON.stringify({
+          schemaVersion: 1,
+          manualReviewReason: "extraction_error",
+        }),
+        extractionMetadata: JSON.stringify({
+          schemaVersion: 1,
+          providerError: {
+            provider: "google",
+            operation: "generate_content",
+            status: 504,
+          },
+        }),
+        createdAt: now,
+        updatedAt: now,
+      });
+      await context.db.insert(clinicalReviewTasks).values({
+        id: "timeout-review",
+        patientId,
+        kind: "document_review",
+        sourceDocumentId: documentId,
+        inputFingerprint: "timeout",
+        policyVersion: "test",
+        createdAt: now,
+        updatedAt: now,
+      });
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(now);
+      const first = await getPatientActions(patientId, patientId);
+      expect(
+        first.issues.find((issue) => issue.id === `document:${documentId}`),
+      ).toMatchObject({ kind: "failure", nextRetryAt: null });
+      vi.setSystemTime(new Date(now.getTime() + 15_000));
+      expect((await getPatientActions(patientId, patientId)).signature).toBe(
+        first.signature,
+      );
+      const { getQueuePatientActionCounts } = await import(
+        "~/lib/services/support-queue-action-counts.server"
+      );
+      expect(
+        (await getQueuePatientActionCounts([patientId])).get(patientId)?.counts,
+      ).toEqual({
+        input: first.counts.input,
+        service: first.counts.service,
+        total: first.counts.total,
+      });
+    } finally {
+      vi.useRealTimers();
+      dispose(context);
+    }
+  });
   it("collapses dependent blockers, persists a patient-confirmed condition and resumes only authorized affected work", async () => {
     const context = await fixture();
     try {
@@ -520,6 +608,110 @@ describe("guided patient actions", () => {
       }
     },
   );
+  it("retries every PDF family using the precise timestamp of legacy D1 rows", async () => {
+    const context = await fixture();
+    const patientId = "patient-fixture";
+    const updated = new Date("2026-01-02T03:04:05.123Z");
+    const storedMillis = sql`${updated.getTime()}`;
+    const shared = {
+      patientId,
+      status: "completed" as const,
+      createdAt: updated,
+      updatedAt: storedMillis,
+    };
+    try {
+      await context.db.insert(guidelineAnalysisRuns).values({
+        ...shared,
+        id: "guideline",
+        guidelineId: "guideline",
+        snapshotId: "snapshot",
+        contextHash: "legacy-guideline",
+        analysis: "{}",
+        model: "test",
+        pdfKey: "failed",
+        generatedAt: updated,
+      });
+      await context.db.insert(secondOpinionReports).values({
+        ...shared,
+        id: "second-report",
+        analysisRunId: "guideline",
+        guidelineId: "guideline",
+        contextHash: "legacy-second",
+        report: "{}",
+        model: "test",
+        pdfKey: "failed",
+        generatedAt: updated,
+      });
+      await context.db.insert(deepSearchReports).values({
+        ...shared,
+        id: "deep-report",
+        userQuery: "fixture",
+        completedAt: updated,
+      });
+      await context.db.insert(molecularTumorBoardReports).values({
+        ...shared,
+        id: "mtb-report",
+        pathologyDocumentId: "pathology",
+        genomicsDocumentId: "genomics",
+        inputHash: "mtb-input",
+        agent: "test",
+        pdfKey: "failed",
+        metadata: JSON.stringify({ groundingStatus: "verified" }),
+        completedAt: updated,
+      });
+      await context.db.insert(trialMatchingJobs).values({
+        ...shared,
+        id: "trial-report",
+        requestedBy: patientId,
+        snapshotId: "snapshot",
+        contextHash: "trial-input",
+        completedAt: updated,
+        updatedAt: new Date(updated.getTime() - 1000),
+      });
+      await context.db.insert(trialSearchPdfs).values({
+        id: "trial-report",
+        patientId,
+        contextHash: "trial-input",
+        pdfKey: "failed",
+        matchCount: 0,
+        createdAt: storedMillis,
+      });
+
+      const records = await getOutstandingPatientPdfs(
+        [patientId],
+        new Date(updated.getTime() + 300_000),
+      );
+      expect(records.map((row) => row.reportType).sort()).toEqual([
+        "deep-search",
+        "guideline",
+        "mtb",
+        "second-opinion",
+        "trial-search",
+      ]);
+      expect(
+        records.every((record) => record.updatedAt === updated.toISOString()),
+      ).toBe(true);
+      const actions = (
+        await getPatientActions(patientId, patientId)
+      ).issues.filter((issue) => issue.id.startsWith("pdf:"));
+      expect(actions).toHaveLength(5);
+      for (const action of actions) {
+        await expect(
+          retryPatientAction({
+            patientId,
+            actorId: patientId,
+            issueId: action.id,
+            expectedRevision: action.revision,
+            sourceFingerprint: action.fingerprint,
+            idempotencyKey: `legacy:${action.id}`,
+          }),
+        ).resolves.toMatchObject({ state: "resuming" });
+      }
+      expect(context.queues.pdf.drain()).toHaveLength(5);
+    } finally {
+      dispose(context);
+    }
+  });
   it("provides durable free PDF recovery through the shared action list", async () => {
     const context = await fixture();
     try {

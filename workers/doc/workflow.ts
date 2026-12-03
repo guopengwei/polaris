@@ -17,15 +17,21 @@ export async function executeDocumentWorkflow(
   if (event.instanceId !== workflowInstanceId(jobId, generation))
     throw new Error("document_instance_mismatch");
   let repeats = 0;
+  let capacityWaits = 0;
   let failedAttempt: number | undefined;
   for (let turn = 0; ; turn++) {
     const state = await step.do(`capacity-${turn}`, () =>
-      reserveExecution(env, jobId, generation),
+      reserveExecution(env, jobId, generation, capacityWaits),
     );
     if (state === "done") return;
     if (state === "expired") break;
-    if (state === "waiting") {
-      await step.sleep(`wait-${turn}`, "5 seconds");
+    if (state === "waiting" || typeof state === "object") {
+      capacityWaits++;
+      // A Workflow started on the previous release can replay its saved string.
+      await step.sleep(
+        `wait-${turn}`,
+        state === "waiting" ? "5 seconds" : state.waitMs,
+      );
       continue;
     }
     const outcome = await step.do(

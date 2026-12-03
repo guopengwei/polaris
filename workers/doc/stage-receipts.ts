@@ -3,6 +3,7 @@ import { getWorkerDb } from "@workers/shared/database";
 import { and, eq } from "drizzle-orm";
 import {
   documentProcessingJobs,
+  documentStageCandidates,
   documentStageReceipts as receipts,
 } from "~/lib/database/schema";
 import { STRUCTURED_DOCUMENT_MODEL } from "~/lib/documents/structured-extraction";
@@ -81,7 +82,19 @@ export function documentStages(
       const body = JSON.stringify(value);
       const outputKey = prefix + crypto.randomUUID() + ".json";
       const outputDigest = await digestText(body);
+      const [candidate] = await owned
+        .insert(documentStageCandidates)
+        .values({
+          outputKey,
+          documentId: owner.documentId,
+          patientId: owner.patientId,
+          // Retain the candidate past this invocation's maximum extraction step.
+          cleanupAfter: new Date(Date.now() + 13 * 60_000),
+        })
+        .returning({ outputKey: documentStageCandidates.outputKey });
+      if (!candidate) throw new Error("document_revision_changed");
       await env.R2.put(outputKey, body);
+      await assertCurrent();
       const [saved] = await owned
         .insert(receipts)
         .values({

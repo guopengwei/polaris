@@ -8,6 +8,9 @@ import {
   consentEvents,
   dataCampaigns,
   patientConsents,
+  paymentBatches,
+  paymentBatchItems,
+  rewardLedgerEntries,
   supportAuditEntries,
   user,
 } from "~/lib/database/schema";
@@ -15,7 +18,10 @@ import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
 } from "~/lib/services/audit-log.server";
-import { toggleCampaignConsent } from "~/lib/services/data-marketplace.server";
+import {
+  getMarketplaceSnapshot,
+  toggleCampaignConsent,
+} from "~/lib/services/data-marketplace.server";
 import { createTestContext } from "./utils/test-env";
 
 describe("data marketplace service", () => {
@@ -25,7 +31,7 @@ describe("data marketplace service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
 
   beforeAll(async () => {
-    context = await createTestContext();
+    context = await createTestContext({ seed: false, maxBoundParameters: 100 });
     runtime.__CLOUDFLARE_ENV__ = context.env;
   });
 
@@ -88,6 +94,64 @@ describe("data marketplace service", () => {
 
     return { patientId, actorId, campaignId };
   }
+
+  it("limits batch history and item counts to the selected patient", async () => {
+    const first = await seedCampaign();
+    const second = await seedCampaign();
+    const none = await seedCampaign();
+    const now = new Date();
+    for (const id of ["shared", "other", "own"])
+      await context.db.insert(paymentBatches).values({
+        id,
+        processor: "test",
+        createdAt: now,
+        updatedAt: now,
+      });
+    for (const [person, batches] of [
+      [first, ["shared", "own"]],
+      [second, ["shared", "shared", "other"]],
+    ] as const) {
+      const consent = await toggleCampaignConsent({
+        ...person,
+        consentGiven: true,
+      });
+      for (const batchId of batches) {
+        const id = randomUUID();
+        await context.db.insert(rewardLedgerEntries).values({
+          id,
+          patientId: person.patientId,
+          campaignId: person.campaignId,
+          consentId: consent.id,
+          entryType: "export",
+          amountCents: 100,
+          createdAt: now,
+          updatedAt: now,
+        });
+        await context.db.insert(paymentBatchItems).values({
+          id,
+          batchId,
+          ledgerEntryId: id,
+          amountCents: 100,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+    }
+    const summaries = async (patientId: string) =>
+      (await getMarketplaceSnapshot(patientId)).paymentBatches.map((row) => [
+        row.id,
+        row.itemCount,
+      ]);
+    expect(await summaries(first.patientId)).toEqual([
+      ["shared", 1],
+      ["own", 1],
+    ]);
+    expect(await summaries(second.patientId)).toEqual([
+      ["shared", 2],
+      ["other", 1],
+    ]);
+    expect(await summaries(none.patientId)).toEqual([]);
+  });
 
   describe("toggleCampaignConsent", () => {
     it("creates a new consent, event, and audit entry when granting", async () => {
@@ -179,6 +243,65 @@ describe("data marketplace service", () => {
       expect(revokeAudit?.resourceId).toBe(campaignId);
     });
 
+    it("rolls back a consent change when its audit cannot be written", async () => {
+      const person = await seedCampaign();
+      const original = await toggleCampaignConsent({
+        ...person,
+        consentGiven: true,
+      });
+      await context.env.DB.exec(
+        "CREATE TRIGGER injected_audit_error BEFORE INSERT ON support_audit_entries BEGIN SELECT RAISE(ABORT, 'audit failed'); END;",
+      );
+      try {
+        await expect(
+          toggleCampaignConsent({ ...person, consentGiven: false }),
+        ).rejects.toThrow();
+      } finally {
+        await context.env.DB.exec("DROP TRIGGER injected_audit_error");
+      }
+      expect(
+        (
+          await context.db.query.patientConsents.findFirst({
+            where: eq(patientConsents.id, original.id),
+          })
+        )?.consentGiven,
+      ).toBe(true);
+      expect(await context.db.select().from(consentEvents)).toHaveLength(1);
+    });
+
+    it("preserves the receipt and history of each committed concurrent change", async () => {
+      const person = await seedCampaign();
+      const first = await toggleCampaignConsent({
+        ...person,
+        consentGiven: true,
+      });
+      const attempts = await Promise.allSettled(
+        [true, false].map((consentGiven) =>
+          toggleCampaignConsent({ ...person, consentGiven }),
+        ),
+      );
+      const committed = attempts.flatMap((r) =>
+        r.status === "fulfilled" ? [r.value] : [],
+      );
+      expect(committed).toHaveLength(2);
+      const history = await context.db.select().from(consentEvents);
+      expect(history).toHaveLength(committed.length + 1);
+      const audits = await context.db.select().from(supportAuditEntries);
+      expect(audits.map((a) => a.id).sort()).toEqual(
+        history.map((e) => e.id).sort(),
+      );
+      for (const receipt of [first, ...committed]) {
+        expect(
+          history.some(
+            (event) =>
+              JSON.parse(event.payload ?? "{}").receiptHash ===
+                receipt.receiptHash &&
+              (event.eventType === "consent_granted") === receipt.consentGiven,
+          ),
+        ).toBe(true);
+      }
+    });
+
     it("cancels queued exports when consent is revoked", async () => {
       const { patientId, actorId, campaignId } = await seedCampaign();
       const now = new Date();
@@ -210,6 +333,36 @@ describe("data marketplace service", () => {
         completedAt: null,
       });
 
+      await context.db
+        .update(dataCampaigns)
+        .set({ status: "paused" })
+        .where(eq(dataCampaigns.id, campaignId));
+      await expect(
+        toggleCampaignConsent({
+          patientId,
+          actorId,
+          campaignId,
+          consentGiven: true,
+        }),
+      ).rejects.toMatchObject({ statusCode: 409 });
+      const completedId = randomUUID();
+      await context.db.insert(campaignExportJobs).values({
+        id: completedId,
+        campaignId,
+        patientId,
+        requestedBy: actorId,
+        status: "completed",
+        createdAt: now,
+      });
+      for (let i = 0; i < 104; i++)
+        await context.db.insert(campaignExportJobs).values({
+          id: randomUUID(),
+          campaignId,
+          patientId,
+          requestedBy: actorId,
+          status: "processing",
+          createdAt: now,
+        });
       await toggleCampaignConsent({
         patientId,
         actorId,
@@ -225,6 +378,17 @@ describe("data marketplace service", () => {
       expect(updatedJob?.status).toBe("canceled");
       expect(updatedJob?.errorCode).toBe("CONSENT_REVOKED");
       expect(updatedJob?.completedAt).not.toBeNull();
+      expect(
+        (
+          await context.db.query.campaignExportJobs.findFirst({
+            where: eq(campaignExportJobs.id, completedId),
+          })
+        )?.status,
+      ).toBe("completed");
+      const event = await context.db.query.consentEvents.findFirst({
+        where: eq(consentEvents.eventType, "consent_revoked"),
+      });
+      expect(JSON.parse(event?.payload ?? "{}").canceledExportJobs).toBe(105);
     });
   });
 });

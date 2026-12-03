@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import { mapCaregiverAccessLevelToRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { patientCaregivers, todo, user } from "~/lib/database/schema";
@@ -418,6 +419,7 @@ export async function getPatientCaregivers(
 export async function getCaregiverPatients(
   caregiverId: string,
 ): Promise<CaregiverRelationshipWithUsers[]> {
+  const patient = alias(user, "patient");
   const relationships = await db
     .select({
       id: patientCaregivers.id,
@@ -437,11 +439,14 @@ export async function getCaregiverPatients(
       deletedAt: patientCaregivers.deletedAt,
       createdAt: patientCaregivers.createdAt,
       updatedAt: patientCaregivers.updatedAt,
+      patientName: patient.name,
+      patientEmail: patient.email,
       caregiverName: user.name,
       caregiverEmail: user.email,
       caregiverImage: user.image,
     })
     .from(patientCaregivers)
+    .innerJoin(patient, eq(patient.id, patientCaregivers.patientId))
     .innerJoin(user, eq(patientCaregivers.caregiverId, user.id))
     .where(
       and(
@@ -451,26 +456,7 @@ export async function getCaregiverPatients(
     )
     .orderBy(patientCaregivers.createdAt);
 
-  // Fetch patient details separately
-  const patientIds = relationships.map((r) => r.patientId);
-  const patients =
-    patientIds.length === 0
-      ? []
-      : await db.query.user.findMany({
-          where:
-            patientIds.length === 1 && patientIds[0]
-              ? eq(user.id, patientIds[0])
-              : or(...patientIds.map((id) => eq(user.id, id))),
-        });
-
-  const patientMap = new Map(patients.map((p) => [p.id, p]));
-
   return relationships.map((r) => {
-    const patient = patientMap.get(r.patientId);
-    if (!patient) {
-      throw new Error(`Patient ${r.patientId} not found`);
-    }
-
     return {
       id: r.id,
       patientId: r.patientId,
@@ -496,9 +482,9 @@ export async function getCaregiverPatients(
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
       patient: {
-        id: patient.id,
-        name: patient.name,
-        email: patient.email,
+        id: r.patientId,
+        name: r.patientName,
+        email: r.patientEmail,
       },
       caregiver: {
         id: r.caregiverId,

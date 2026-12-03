@@ -147,11 +147,22 @@ export async function updateReminderSettings(
         ? existingChannels
         : (["email"] as ReminderChannel[]);
   const shouldSchedule = parsed.enabled && channelsForStorage.length > 0;
+  const now = new Date();
+  const existingAnchor =
+    existing?.cadence === "monthly"
+      ? (existing.monthlyAnchorDay ?? toDate(existing.nextRunAt)?.getUTCDate())
+      : null;
+  const monthlyAnchorDay =
+    parsed.cadence === "monthly" ? (existingAnchor ?? now.getUTCDate()) : null;
   const nextRunDate = shouldSchedule
-    ? calculateNextRun({ cadence: parsed.cadence, sendMinutes })
+    ? calculateNextRun({
+        cadence: parsed.cadence,
+        sendMinutes,
+        referenceDate: now,
+        monthlyAnchorDay,
+      })
     : null;
 
-  const now = new Date();
   const existingCreatedAt = toDate(existing?.createdAt) ?? now;
   const existingLastRun = toDate(existing?.lastRunAt);
 
@@ -164,6 +175,7 @@ export async function updateReminderSettings(
       patientId,
       scheduleType: SCHEDULE_TYPE,
       cadence: parsed.cadence,
+      monthlyAnchorDay,
       sendMinutes,
       timezone: parsed.timezone,
       channels: serialiseChannels(channelsForStorage),
@@ -179,6 +191,7 @@ export async function updateReminderSettings(
       target: [reminderSchedules.patientId, reminderSchedules.scheduleType],
       set: {
         cadence: parsed.cadence,
+        monthlyAnchorDay,
         sendMinutes,
         timezone: parsed.timezone,
         channels: serialiseChannels(channelsForStorage),

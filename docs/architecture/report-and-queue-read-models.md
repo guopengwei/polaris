@@ -92,7 +92,7 @@ See [PDF language resolution](../operations/report-pdf.md#effective-language).
 
 The patient loader first requires `clinical-report.read` for the signed-in
 patient. The aggregate caregiver loader resolves every accepted relationship
-through `resolvePatientWorkspaceAccessForActor` and removes any patient without
+through the bulk `readableReportPatients` policy adapter and removes any patient without
 `clinical-report.read` before calling the index service. Search and explicit
 patient selection apply only to that authorized set.
 
@@ -113,9 +113,9 @@ Patient Reports accepts `family`, `from`, `to`, and `page`. Aggregate Reports
 also accepts `q` and `patientId`. Dates are inclusive UTC calendar boundaries.
 The default page size is 20, caller values are clamped to 1–50, invalid pages
 resolve to page 1, and out-of-range pages resolve to the last page.
-Counts are computed per family, page windows select metadata only, and family
-windows are merged with stable generated-time, family, and artifact-ID keys.
-Report bodies are not selected for this index.
+D1 counts the filtered artifacts and pages their metadata across families in
+generated-time, family, and artifact-ID order. Changing the patient or date
+filters retains the other selections and resets the page.
 
 ## Caregiver attention Queue
 
@@ -123,7 +123,7 @@ Report bodies are not selected for this index.
 `QueueSortOption`. The Queue reads accepted caregiver relationships and open
 `patient_attention_events`, then follows this order:
 
-1. apply patient search and the selected attention filter;
+1. project outstanding review, document, recovery and PDF action counts in bulk for authorized patients, then apply patient search and the selected attention filter;
 2. load unread-message, open-task, non-terminal-document, and diagnosis data
    for the complete filtered set;
 3. build and globally sort normalized queue items;
@@ -141,9 +141,11 @@ These values intentionally do not describe only the visible page or selected
 quick filter.
 
 The Queue SSE cursor is available only to caregiver and administrator roles.
-It hashes aggregate count/max-updated state for relationships, attention,
-unread threads, open tasks, and actionable documents; it never loads those
-records into the streaming request.
+It hashes aggregate relationship, attention, message, task and document state,
+along with the revision and status of review, recovery and report PDF sources.
+A stalled PDF becomes observable when its preparation crosses the five-minute
+threshold. The manual-review signal retains the timestamp of its newest
+outstanding action across page loads.
 
 Queue URL state is `filter`, `q`, `sort`, and `page`. Changing filter, search,
 or sort resets `page`; pagination retains the other values. The browser stores

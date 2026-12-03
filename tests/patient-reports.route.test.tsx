@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "./utils/render";
 
 const mockRequireUser = vi.fn();
 const mockRequireCapability = vi.fn();
@@ -64,6 +67,82 @@ describe("patient report index", () => {
     expect(mockRequireCapability).not.toHaveBeenCalled();
   });
 
+  it("retains authorized patient and history filters across both GET forms", async () => {
+    const { default: SupportReports } = await import(
+      "~/routes/dashboard/support.reports"
+    );
+    const index = {
+      families: [],
+      artifacts: [],
+      total: 0,
+      page: 1,
+      pageSize: 20,
+    };
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/reports",
+          element: (
+            <SupportReports
+              loaderData={{
+                index,
+                patients: [{ id: "p", name: "Pat", email: "p@example.test" }],
+                selectedPatientId: "p",
+                search: "Pat",
+              }}
+            />
+          ),
+        },
+      ],
+      {
+        initialEntries: [
+          "/reports?q=Pat&patientId=p&family=guideline&from=2026-01-01&page=4",
+        ],
+      },
+    );
+    const view = render(<RouterProvider router={router} />);
+    try {
+      const patientFilter = screen.getByRole("combobox", { name: "Patient" });
+      const familyFilter = screen
+        .getAllByRole("combobox")
+        .find((element) => element.getAttribute("name") === "family");
+      const historyForm = familyFilter?.closest("form");
+      const patientForm = patientFilter.closest("form");
+      if (!familyFilter || !historyForm || !patientForm)
+        throw new Error("Missing Reports filter controls");
+      fireEvent.change(familyFilter, { target: { value: "second-opinion" } });
+      fireEvent.submit(historyForm);
+      await waitFor(() =>
+        expect(
+          new URLSearchParams(router.state.location.search).get("family"),
+        ).toBe("second-opinion"),
+      );
+      expect(
+        new URLSearchParams(router.state.location.search).get("patientId"),
+      ).toBe("p");
+      fireEvent.submit(patientForm);
+      await waitFor(() =>
+        expect(
+          new URLSearchParams(router.state.location.search).get("from"),
+        ).toBe("2026-01-01"),
+      );
+      expect(
+        Object.fromEntries(new URLSearchParams(router.state.location.search)),
+      ).toEqual(
+        expect.objectContaining({
+          q: "Pat",
+          patientId: "p",
+          family: "second-opinion",
+        }),
+      );
+      expect(
+        new URLSearchParams(router.state.location.search).has("page"),
+      ).toBe(false);
+    } finally {
+      view.unmount();
+      router.dispose();
+    }
+  });
   it("keeps report tools as deep links behind one sidebar entry", () => {
     const source = readFileSync(
       "app/components/patient/layout/sidebar.tsx",

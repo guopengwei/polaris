@@ -1,5 +1,6 @@
 import { getR2Binding } from "@workers/shared/bindings";
-import { and, desc, eq, inArray, lt, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, lt, ne, or, sql } from "drizzle-orm";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   documentAnnotations,
@@ -10,6 +11,7 @@ import {
   documents,
 } from "~/lib/database/schema";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
+import { documentInsightReviewSource } from "~/lib/documents/insight-review-revision.server";
 import {
   parseDocumentMetadata,
   parseExtractionMetadata,
@@ -145,7 +147,7 @@ export async function getPatientDocuments(
     return [];
   }
 
-  const documentIds = rows.map((row) => row.id);
+  const documentIds = sql`json_each(${JSON.stringify(rows.map((row) => row.id))})`;
 
   const [jobRows, insightRows, recoveryBatchRows] = await Promise.all([
     db
@@ -162,8 +164,9 @@ export async function getPatientDocuments(
         lastError: documentProcessingJobs.lastError,
       })
       .from(documentProcessingJobs)
-      .where(inArray(documentProcessingJobs.documentId, documentIds))
-      .orderBy(desc(documentProcessingJobs.queuedAt), sql`rowid DESC`),
+      .where(
+        sql`${documentProcessingJobs.id} IN (SELECT (SELECT j.id FROM document_processing_jobs j WHERE j.document_id = ids.value ORDER BY j.queued_at DESC, j.rowid DESC LIMIT 1) FROM ${documentIds} ids)`,
+      ),
     db
       .select({
         documentId: documentInsights.documentId,
@@ -174,15 +177,18 @@ export async function getPatientDocuments(
         tokenCount: documentInsights.tokenCount,
       })
       .from(documentInsights)
-      .where(inArray(documentInsights.documentId, documentIds))
-      .orderBy(desc(documentInsights.updatedAt)),
+      .where(
+        sql`${documentInsights.jobId} IN (SELECT (SELECT i.job_id FROM document_insights i WHERE i.document_id = ids.value ORDER BY i.updated_at DESC, i.rowid DESC LIMIT 1) FROM ${documentIds} ids)`,
+      ),
     db
       .select({
         recoveredDocumentId: documentRecoveryBatches.recoveredDocumentId,
         pageCount: documentRecoveryBatches.pageCount,
       })
       .from(documentRecoveryBatches)
-      .where(inArray(documentRecoveryBatches.recoveredDocumentId, documentIds)),
+      .where(
+        sql`${documentRecoveryBatches.recoveredDocumentId} IN (SELECT value FROM ${documentIds})`,
+      ),
   ]);
 
   const latestJobMap = reduceLatestJobs(jobRows);
@@ -271,6 +277,8 @@ export async function getPatientDocumentDetail(
       .limit(10),
     db
       .select({
+        jobId: documentInsights.jobId,
+        reviewSource: documentInsightReviewSource,
         documentId: documentInsights.documentId,
         summary: documentInsights.summary,
         clinicalImplications: documentInsights.clinicalImplications,
@@ -286,7 +294,7 @@ export async function getPatientDocumentDetail(
       })
       .from(documentInsights)
       .where(eq(documentInsights.documentId, documentId))
-      .orderBy(desc(documentInsights.updatedAt))
+      .orderBy(desc(documentInsights.updatedAt), sql`rowid DESC`)
       .limit(1),
     db
       .select({
@@ -337,6 +345,8 @@ export async function getPatientDocumentDetail(
     })),
     insight: insight
       ? {
+          jobId: insight.jobId,
+          reviewRevision: await sha256Hex(insight.reviewSource),
           documentId: insight.documentId,
           summary: insight.summary,
           highlights: insightHighlights,

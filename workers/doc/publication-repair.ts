@@ -1,6 +1,6 @@
 import { getWorkerDb } from "@workers/shared/database";
 import { finalizeJobPayment } from "@workers/shared/payment";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull, lte, or } from "drizzle-orm";
 import {
   documentInsights,
   documents,
@@ -27,7 +27,12 @@ export async function repairWorkflowPublications(env: DocumentWorkerEnv) {
     .from(jobs)
     .innerJoin(documents, eq(documents.id, jobs.documentId))
     .leftJoin(documentInsights, eq(documentInsights.jobId, jobs.id))
-    .where(eq(jobs.publicationPending, true))
+    .where(
+      and(
+        eq(jobs.publicationPending, true),
+        or(isNull(jobs.nextRetryAt), lte(jobs.nextRetryAt, new Date())),
+      ),
+    )
     .orderBy(asc(jobs.updatedAt))
     .limit(25);
   const logger = createLogger("document.publication");
@@ -97,7 +102,7 @@ export async function repairWorkflowPublications(env: DocumentWorkerEnv) {
       }
       await db
         .update(jobs)
-        .set({ publicationPending: false })
+        .set({ publicationPending: false, nextRetryAt: null })
         .where(
           and(
             eq(jobs.id, job.id),
@@ -106,6 +111,16 @@ export async function repairWorkflowPublications(env: DocumentWorkerEnv) {
           ),
         );
     } catch {
+      await db
+        .update(jobs)
+        .set({ nextRetryAt: new Date(Date.now() + 5 * 60_000) })
+        .where(
+          and(
+            eq(jobs.id, job.id),
+            eq(jobs.executionGeneration, job.executionGeneration),
+            eq(jobs.publicationPending, true),
+          ),
+        );
       logger.warn("document_publication_repair_pending", { jobId: job.id });
     }
   }
