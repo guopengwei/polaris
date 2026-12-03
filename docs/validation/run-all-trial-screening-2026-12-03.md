@@ -24,4 +24,18 @@ Local verification passed 3,603 tests with three skipped. Lint, TypeScript check
 
 ## Rollout
 
-The release workflow prepares staging, checks its deployed revision with the synthetic browser suite, then prepares production. The Worker deployment and the clinical release activation each have their own recorded state. [Deployment and activation procedure](../operations/deployment.md)
+The release workflow deployed `c2514f4c0a10b2a0d71e2b0ab0ce3a7ef6375e9d` to staging and production. It completed at 10:17 UTC on December 3. The staging browser suite passed 48 tests and skipped 20. Both signed release sets contain 19 verified Worker versions and eight clinical contracts through migration 0098. The staging release ID is `release-bfd9a402876cbc4846b5eebea41536e3` and the production release ID is `release-b7bbb50f6c4cf6d431a86064d77e4164`. [Release workflow and manifests](https://github.com/guopengwei/polaris/actions/runs/47080144663)
+
+Post-deployment inspection matched all 19 active production Worker versions to the manifest at 100% traffic. The app and Second Opinion consumer have Google Search grounding enabled. The trial consumer has parallelism three and the PDF consumer has the Case Refresh queue binding. The public revision matched the deployed SHA, sign-in returned HTTP 200, the dashboard returned HTTP 401 to an unauthenticated request, and the Gemini proxy reported healthy. [Production revision](https://polaris.dpath.ai/polaris-revision.json)
+
+| Production Worker | Active version |
+| --- | --- |
+| App | `94427444-3eb2-4d0e-b692-cee401960c20` |
+| Case Refresh | `ac67df5b-14af-4d56-93c9-84d3b75d1f24` |
+| Second Opinion | `f2c555bc-83cf-49b6-b2b3-00583efedf24` |
+| Trial matching | `138c07a2-2104-4e04-91d3-d4e3ff211dcb` |
+| PDF | `58a8fe1f-9379-4cbb-84a4-11875c4b0e67` |
+
+The production clinical pointer at verification was revision 7, `release-b1279dce41c9cc81b5feed5ce1f758e8`. Run all therefore still selected trial prompt 3 and Second Opinion prompt 2. The prepared release selects prompt 4 for both. The existing Admin Operations activation marks every saved artifact projection stale and schedules refreshes. Its scope at verification was 357 saved report states across 70 patients. A clinical cutover and a new production case timing remain pending. [Activation procedure](../operations/deployment.md#case-refresh-release-preparation-and-cutover)
+
+The release workflow's full unit suite passed. A separate push check timed out after five seconds on an unfinished Deep Search regression test that attempted a live model call with a test credential. The test now injects a failed research round and verifies that the unfinished report cannot publish a completed result. All six tests in its file and the full local suite passed after this test-only change.
