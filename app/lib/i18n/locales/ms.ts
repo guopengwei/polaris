@@ -3320,7 +3320,8 @@ export const ms: TranslationDictionary = {
         server_config: "Ralat konfigurasi pelayan. Sila cuba lagi.",
         unexpected_error: "Ralat tidak dijangka telah berlaku.",
         unknown_intent: "Permintaan tidak diketahui.",
-        missing_guideline: "Analisis tafsiran garis panduan diperlukan.",
+        missing_guideline:
+          "Sahkan jenis tumor primer dalam rekod pesakit untuk meminta pendapat kedua.",
         missing_analysis_context: "Konteks analisis hilang.",
       },
       messages: {
@@ -6983,11 +6984,13 @@ export const ms: TranslationDictionary = {
       metaTitle: "Pendapat kedua yang bebas",
       title: "Pendapat kedua yang bebas",
       description:
-        "Dapatkan semakan berstruktur tentang rekod anda yang mengetengahkan soalan untuk ditanya dan perkara yang perlu disemak semula. Gunakan ini apabila anda inginkan pandangan kedua sebelum janji temu seterusnya.",
+        "Semak diagnosis dan pelan rawatan yang direkodkan berdasarkan hasil kajian terkini.",
+      studyEvidenceUnavailable:
+        "Kajian terkini tidak dapat disahkan. Penilaian ini hanya berdasarkan rekod yang dimuat naik.",
       languageMismatch: {
         title: "Bahasa analisis terdahulu tidak lagi sepadan dengan akaun anda",
         description:
-          "Bahasa akaun ialah satu-satunya sumber kebenaran. Sebahagian analisis garis panduan/pendapat kedua lama dijana dalam bahasa lain, jadi ia disembunyikan di sini.",
+          "Pendapat kedua terdahulu dalam bahasa lain tidak dipaparkan di sini.",
         regenerateButton: "Pergi ke Garis Panduan untuk jana semula",
       },
       printHeader: {
@@ -7414,8 +7417,7 @@ export const ms: TranslationDictionary = {
           "Kami akan memaklumkan anda apabila laporan siap (biasanya dalam 2–5 minit).",
       },
       list: {
-        noOpinionYet:
-          "Belum ada pendapat kedua dijana untuk garis panduan ini.",
+        noOpinionYet: "Pendapat kedua belum dijana.",
       },
       toasts: {
         queuedTitle: "Permintaan pendapat kedua dihantar",
@@ -7436,7 +7438,8 @@ export const ms: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "Permintaan tidak sah.",
-        missingGuideline: "Pilihan garis panduan tiada.",
+        missingGuideline:
+          "Sahkan jenis tumor primer dalam rekod pesakit untuk meminta pendapat kedua.",
         serverConfiguration: "Ralat konfigurasi pelayan. Sila cuba lagi.",
         unexpected: "Sesuatu tidak kena. Sila cuba lagi.",
       },

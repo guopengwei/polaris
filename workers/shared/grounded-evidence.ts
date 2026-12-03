@@ -1,3 +1,5 @@
+import type { GenerateContentParameters } from "@google/genai";
+
 const MAX_QUERIES = 8;
 const MAX_QUERY_CHARS = 240;
 const MAX_OUTPUT_BYTES = 128_000;
@@ -189,6 +191,7 @@ export interface GroundedEvidenceTransformer {
     options: {
       model: string;
       allowedTopics: GroundedClaimTopic[];
+      signal?: AbortSignal;
     },
   ): Promise<GroundedClaimV1[]>;
 }
@@ -663,14 +666,18 @@ export class GoogleGroundedEvidenceTransformer
   constructor(
     private readonly client: {
       models: {
-        generateContent(input: UnknownRecord): Promise<unknown>;
+        generateContent(input: GenerateContentParameters): Promise<unknown>;
       };
     },
   ) {}
 
   async transform(
     bundle: GroundedEvidenceBundleV1,
-    options: { model: string; allowedTopics: GroundedClaimTopic[] },
+    options: {
+      model: string;
+      allowedTopics: GroundedClaimTopic[];
+      signal?: AbortSignal;
+    },
   ): Promise<GroundedClaimV1[]> {
     let response: unknown;
     try {
@@ -702,6 +709,7 @@ export class GoogleGroundedEvidenceTransformer
         config: {
           responseMimeType: "application/json",
           responseSchema: GROUNDED_CLAIMS_RESPONSE_SCHEMA,
+          ...(options.signal ? { abortSignal: options.signal } : {}),
         },
       });
     } catch (error) {

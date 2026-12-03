@@ -253,11 +253,24 @@ export async function getPatientActions(
       fingerprint,
       affectedWork: provenance
         ? [provenance.reportFamily]
-        : task.refreshItemId
-          ? descendants(task.refreshItemId)
-          : task.kind === "document_review"
-            ? [...authorizedFamilies]
-            : [],
+        : kind === "condition" && task.inputFingerprint.endsWith(":condition")
+          ? items
+              .filter(
+                ({ item, refresh }) =>
+                  refresh.id === task.refreshId &&
+                  authorizedFamilies.has(item.workType) &&
+                  [
+                    "guideline_recommendation",
+                    "guideline_analysis",
+                    "second_opinion",
+                  ].includes(item.workType),
+              )
+              .map(({ item }) => item.workType)
+          : task.refreshItemId
+            ? descendants(task.refreshItemId)
+            : task.kind === "document_review"
+              ? [...authorizedFamilies]
+              : [],
       sourceDocumentIds,
       sourceDocumentTitle:
         task.kind === "document_review" ? (doc?.title ?? null) : undefined,

@@ -26,7 +26,7 @@ function event(
 }
 
 describe("ConditionAnalysisOrchestrator", () => {
-  it("dispatches independent roots from one snapshot and gates second opinion on guideline analysis", async () => {
+  it("dispatches independent roots from one snapshot and releases guideline analysis after selection", async () => {
     const transitions = new InMemoryJobTransitionSink();
     const dispatches = new InMemoryAnalysisDispatchAdapter();
     const orchestrator = createInMemoryConditionAnalysisOrchestrator({
@@ -56,7 +56,12 @@ describe("ConditionAnalysisOrchestrator", () => {
       ].sort(),
     );
     expect(started.dispatchedReports.sort()).toEqual(
-      ["guidelineRecommendation", "molecularTumorBoard", "trials"].sort(),
+      [
+        "guidelineRecommendation",
+        "molecularTumorBoard",
+        "secondOpinion",
+        "trials",
+      ].sort(),
     );
 
     let snapshot = await orchestrator.getSnapshot(started.runId);
@@ -67,7 +72,7 @@ describe("ConditionAnalysisOrchestrator", () => {
       (report) => report.kind === "secondOpinion",
     );
     expect(analysis?.status).toBe("waiting");
-    expect(opinion?.status).toBe("waiting");
+    expect(opinion?.status).toBe("running");
     expect(snapshot.reports).toHaveLength(4);
 
     const recommendation = dispatches.jobs.find(
@@ -90,7 +95,7 @@ describe("ConditionAnalysisOrchestrator", () => {
     expect(
       snapshot.reports.find((report) => report.kind === "secondOpinion")
         ?.status,
-    ).toBe("waiting");
+    ).toBe("running");
 
     const dispatchedAnalysis = dispatches.jobs.find(
       (job) => job.kind === "guidelineAnalysis",
@@ -161,7 +166,7 @@ describe("ConditionAnalysisOrchestrator", () => {
     expect(
       snapshot.reports.find((report) => report.kind === "secondOpinion")
         ?.status,
-    ).toBe("skipped");
+    ).toBe("running");
     expect(
       snapshot.reports.find((report) => report.kind === "trials")?.status,
     ).toBe("running");
@@ -248,7 +253,10 @@ describe("ConditionAnalysisOrchestrator", () => {
     await expect(orchestrator.start(input)).rejects.toThrow(
       "condition_analysis_active_run_exists",
     );
-    expect(started.dispatchedReports).toEqual(["trials"]);
+    expect(started.dispatchedReports.sort()).toEqual([
+      "secondOpinion",
+      "trials",
+    ]);
 
     await orchestrator.reconcile({
       runId: started.runId,

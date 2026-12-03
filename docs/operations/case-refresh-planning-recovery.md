@@ -76,6 +76,4 @@ For an extension, verify coverage against every accepted request, not just the
 latest subset. Existing families retain their execution and billing ownership;
 the new planning revision must initialize before admission resumes. A funding
 failure for added families must not cancel or refund previously admitted work.
-Do not replace second opinion's dependency edge with the latest matching report:
-it must resolve the exact completed guideline-analysis artifact and pinned
-snapshot, release, policy, model, language and report contract.
+Second Opinion recovery uses the planning request's Patient Snapshot and its manifest of document and insight revisions. Reconciliation detaches an older edge to Guideline Analysis. A pending condition review can hold Second Opinion until the tumor type is resolved. Guideline Analysis resumes when its own valid guideline selection becomes available.

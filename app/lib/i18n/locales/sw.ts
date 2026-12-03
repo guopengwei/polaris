@@ -3329,7 +3329,8 @@ export const sw: TranslationDictionary = {
         server_config: "Hitilafu ya usanidi wa seva. Tafadhali jaribu tena.",
         unexpected_error: "Hitilafu isiyotarajiwa imetokea.",
         unknown_intent: "Ombi lisilojulikana.",
-        missing_guideline: "Uchambuzi wa tafsiri ya mwongozo unahitajika.",
+        missing_guideline:
+          "Thibitisha aina ya uvimbe wa msingi katika rekodi ili kuomba maoni ya pili.",
         missing_analysis_context: "Muktadha wa uchambuzi unakosekana.",
       },
       messages: {
@@ -7003,11 +7004,13 @@ export const sw: TranslationDictionary = {
       metaTitle: "Maoni ya pili huru",
       title: "Maoni ya pili huru",
       description:
-        "Pata uhakiki uliopangwa wa rekodi zako unaobainisha maswali ya kuuliza na mambo ya kuangalia tena. Tumia hii unapotaka mtazamo wa pili kabla ya miadi yako ijayo.",
+        "Pitia utambuzi na mpango wa matibabu uliorekodiwa kwa kuzingatia matokeo ya tafiti za karibuni.",
+      studyEvidenceUnavailable:
+        "Tafiti za karibuni hazikuweza kuthibitishwa. Tathmini hii inatumia rekodi zilizopakiwa pekee.",
       languageMismatch: {
         title: "Lugha ya uchambuzi wa awali haiendani tena na akaunti yako",
         description:
-          "Lugha ya akaunti ndiyo chanzo pekee cha kweli. Baadhi ya uchambuzi wa miongozo/maoni ya pili ya zamani yaliundwa kwa lugha tofauti, hivyo yamefichwa hapa.",
+          "Maoni ya pili ya awali yaliyoandikwa kwa lugha nyingine yamefichwa hapa.",
         regenerateButton: "Nenda kwenye Miongozo kutengeneza upya",
       },
       printHeader: {
@@ -7433,8 +7436,7 @@ export const sw: TranslationDictionary = {
           "Tutakutumia arifa ripoti ikikamilika (kwa kawaida dakika 2-5).",
       },
       list: {
-        noOpinionYet:
-          "Bado hakuna maoni ya pili yaliyotolewa kwa mwongozo huu.",
+        noOpinionYet: "Bado hakuna maoni ya pili.",
       },
       toasts: {
         queuedTitle: "Maoni ya pili yameombwa",
@@ -7456,7 +7458,8 @@ export const sw: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "Ombi si sahihi.",
-        missingGuideline: "Uteuzi wa mwongozo haupo.",
+        missingGuideline:
+          "Thibitisha aina ya uvimbe wa msingi katika rekodi ili kuomba maoni ya pili.",
         serverConfiguration:
           "Hitilafu ya usanidi wa seva. Tafadhali jaribu tena.",
         unexpected: "Kuna kitu kimeenda vibaya. Tafadhali jaribu tena.",

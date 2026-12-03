@@ -7,14 +7,12 @@ import { WORKLOAD_DEFINITIONS } from "~/lib/case-refresh/workloads";
 import {
   caseRefreshes,
   caseRefreshItems,
-  guidelineAnalysisRuns,
   guidelineJobs,
   llmJobs,
   releaseSets,
   user,
 } from "~/lib/database/schema";
 import { seedLineageSnapshot } from "./utils/analysis-lineage-fixtures";
-import { seedCaseRefreshAnalysisPrerequisite } from "./utils/case-refresh-analysis-fixture";
 import { createTestContext } from "./utils/test-env";
 
 it("dispatches Case Refresh second opinions with the worker's default question identity", async () => {
@@ -22,7 +20,6 @@ it("dispatches Case Refresh second opinions with the worker's default question i
   try {
     const patientId = randomUUID();
     const releaseSetId = randomUUID();
-    const analysisId = randomUUID();
     const snapshotId = randomUUID();
     const refreshItemId = randomUUID();
     const now = new Date();
@@ -52,20 +49,6 @@ it("dispatches Case Refresh second opinions with the worker's default question i
       at: now,
       summary: "Fixture summary",
     });
-    await context.db.insert(guidelineAnalysisRuns).values({
-      id: analysisId,
-      patientId,
-      snapshotId,
-      guidelineId: "current-care-plan",
-      contextHash: "fixture-context-hash",
-      analysis: "Fixture analysis",
-      status: "completed",
-      model: "fixture-model",
-      generatedAt: now,
-      createdAt: now,
-      updatedAt: now,
-    });
-
     await context.db.insert(caseRefreshes).values({
       id: refreshItemId,
       patientId,
@@ -89,19 +72,6 @@ it("dispatches Case Refresh second opinions with the worker's default question i
       createdAt: now,
       updatedAt: now,
     });
-    await seedCaseRefreshAnalysisPrerequisite(context.db, {
-      refreshId: refreshItemId,
-      dependentItemId: refreshItemId,
-      patientId,
-      releaseSetId,
-      analysisId,
-      guidelineId: "current-care-plan",
-      model: "fixture-model",
-      policyVersion: "fixture-policy",
-      promptVersion: 1,
-      schemaVersion: 1,
-      at: now,
-    });
     context.env.SECOND_OPINION_QUEUE = context.queues.ai;
     const result = await WORKLOAD_DEFINITIONS.second_opinion.dispatch({
       db: context.db,
@@ -109,7 +79,14 @@ it("dispatches Case Refresh second opinions with the worker's default question i
       patientId,
       snapshotId,
       snapshotHash: "fixture-context-hash",
-      snapshotMetadata: JSON.stringify({ sourceInsights: [] }),
+      snapshotMetadata: JSON.stringify({
+        sourceInsights: [],
+        condition: {
+          label: "fixture",
+          source: "profile",
+          selectionRule: "explicit_profile",
+        },
+      }),
       refreshItemId,
       requestedBy: null,
       billingOwnerId: patientId,
@@ -127,8 +104,10 @@ it("dispatches Case Refresh second opinions with the worker's default question i
     expect(hydrateSecondOpinionMessageFromCanonicalJob(job)).toMatchObject({
       jobId: message.jobId,
       questionHash: "default-no-questions",
-      analysisRunId: analysisId,
+      snapshotId,
+      guidelineId: "fixture",
     });
+    expect(JSON.parse(job.payload ?? "{}")).not.toHaveProperty("analysisRunId");
     const legacy = await context.db.query.guidelineJobs.findFirst({
       where: eq(guidelineJobs.id, message.jobId),
     });

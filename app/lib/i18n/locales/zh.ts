@@ -3174,7 +3174,7 @@ export const zh: TranslationDictionary = {
         server_config: "服务器配置错误，请重试。",
         unexpected_error: "发生意外错误。",
         unknown_intent: "未知请求。",
-        missing_guideline: "需要先完成指南解读分析。",
+        missing_guideline: "请先确认病历中的原发肿瘤类型，再申请第二诊疗意见。",
         missing_analysis_context: "缺少分析上下文。",
       },
       messages: {
@@ -6616,12 +6616,11 @@ export const zh: TranslationDictionary = {
       breadcrumb: "第二诊疗意见",
       metaTitle: "独立第二诊疗意见",
       title: "独立第二诊疗意见",
-      description:
-        "获取对您记录的结构化审查，重点列出要向医生咨询的问题以及需要核对的事项。在下次就诊前需要再次审视方案时可使用此功能。",
+      description: "结合近期研究结果，评估病历中记录的诊断和治疗方案。",
+      studyEvidenceUnavailable: "未能核实近期研究。本次评估仅依据上传的病历。",
       languageMismatch: {
         title: "历史分析语言已不再与您的账户语言一致",
-        description:
-          "账户语言是唯一可信来源。部分旧的指南分析/第二意见是用其他语言生成的，因此这里会隐藏。",
+        description: "此处不显示以其他语言生成的既往第二诊疗意见。",
         regenerateButton: "前往指南页重新生成",
       },
       printHeader: {
@@ -7019,7 +7018,7 @@ export const zh: TranslationDictionary = {
         queuedHelper: "报告准备好后我们会通知您（通常需要 2–5 分钟）。",
       },
       list: {
-        noOpinionYet: "该指南尚未生成第二诊疗意见。",
+        noOpinionYet: "尚未生成第二诊疗意见。",
       },
       toasts: {
         queuedTitle: "已提交第二诊疗意见申请",
@@ -7039,7 +7038,7 @@ export const zh: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "请求无效。",
-        missingGuideline: "未选择指南。",
+        missingGuideline: "请先确认病历中的原发肿瘤类型，再申请第二诊疗意见。",
         serverConfiguration: "服务器配置错误，请稍后再试。",
         unexpected: "发生错误，请稍后再试。",
       },

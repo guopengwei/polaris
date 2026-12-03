@@ -32,6 +32,9 @@
     }
   ],
   "queues": {
+    "producers": [
+      { "binding": "CASE_REFRESH_QUEUE", "queue": "polaris-case-refresh" }
+    ],
     "consumers": [
       {
         "queue": "polaris-report-pdf",
@@ -62,6 +65,12 @@
         { "binding": "METRICS", "dataset": "polaris-staging-metrics" }
       ],
       "queues": {
+        "producers": [
+          {
+            "binding": "CASE_REFRESH_QUEUE",
+            "queue": "polaris-case-refresh-staging"
+          }
+        ],
         "consumers": [
           {
             "queue": "polaris-report-pdf-staging",

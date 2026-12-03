@@ -1033,7 +1033,7 @@ async function queueCanonicalContinuation(
     scope: "trial-matcher",
     logger: context.logger.child({ channel: "canonical-continuation" }),
   });
-  const nowMs = Date.now();
+  const availableAt = new Date(Date.now() + delayMs);
   const rescheduled = await rescheduleLlmJob(
     db,
     {
@@ -1041,7 +1041,7 @@ async function queueCanonicalContinuation(
       attempt: canonicalRuntime.guard.attempt,
       traceId: canonicalRuntime.guard.traceId,
       continuationPhase: phase,
-      availableAt: new Date(nowMs + delayMs),
+      availableAt,
       error: null,
     },
     {
@@ -1070,6 +1070,7 @@ async function queueCanonicalContinuation(
     {
       metrics,
       logger: context.logger,
+      scheduleFor: availableAt,
       traceId: canonicalRuntime.guard.traceId,
     },
   );
@@ -1348,6 +1349,10 @@ async function persistTrialReportManifest(
   ];
   const manifest = await buildAnalysisReportManifestV2({
     engine: "trial_matcher",
+    versions: {
+      promptVersion: message.promptVersion ?? 2,
+      schemaVersion: 2,
+    },
     audience: "patient",
     language,
     generatedAt: new Date(),

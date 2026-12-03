@@ -2,6 +2,7 @@ import {
   assertGeneratedLanguage,
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
+import { COMPACT_TRIAL_SCREENING_PROMPT_VERSION } from "~/lib/analysis-report/versioning";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
@@ -9,6 +10,8 @@ import { assessWithCandidateCache } from "./assessment-cache";
 import { assessmentPartition } from "./assessment-partitions";
 import * as assessmentRecovery from "./assessment-timeout";
 import {
+  guardCompactTrialDecision,
+  normalizeBatchCriteria,
   normalizeCriteriaAssessments,
   normalizeDecision,
   normalizeScoreBreakdown,
@@ -18,12 +21,17 @@ import {
 import {
   ASSESSMENT_BATCH_CONCURRENCY,
   ASSESSMENT_BATCH_SIZE,
+  MAX_COMPACT_BATCH_CRITERIA,
+  MAX_COMPACT_BATCH_TRIALS,
   MAX_CONTEXT_CHARS,
   MAX_CRITERIA_CHARS,
   MAX_ENHANCED_EVIDENCE_SOURCE_CHARS,
   TARGET_BATCH_CONTEXT_CHARS,
 } from "./constants";
-import { TRIAL_CRITERION_REFERENCE_CONTRACT } from "./criteria";
+import {
+  indexExplicitRegistryCriteria,
+  TRIAL_CRITERION_REFERENCE_CONTRACT,
+} from "./criteria";
 import { assessmentResponseSchema } from "./gemini-schemas";
 import { generateTrialModelContent } from "./model-request";
 import {
@@ -98,6 +106,7 @@ export class TrialAssessmentBatcher {
     safeContext: string,
     criteriaLimit: number,
     enhanced: boolean,
+    compact: boolean,
   ): PreparedTrialAssessment {
     const label = `Eligibility criteria for ${trial.nctId}`;
     if (!enhanced) {
@@ -116,38 +125,41 @@ export class TrialAssessmentBatcher {
       trial.eligibilityCriteria.length,
       criteriaLimit,
     );
-    let lowerBound = 0;
-    let remainingUpperBound = upperBound;
-    let safeLimit = 0;
-
-    while (lowerBound <= remainingUpperBound) {
-      const candidateLimit = Math.floor((lowerBound + remainingUpperBound) / 2);
-      const candidate: PreparedTrialAssessment = {
-        ...trial,
-        safeCriteria: truncateText(trial.eligibilityCriteria, candidateLimit),
-      };
-      if (
-        assessmentBatchFitsEvidencePacket({
-          safeContext,
-          trials: [candidate],
-        })
-      ) {
-        safeLimit = candidateLimit;
-        lowerBound = candidateLimit + 1;
-      } else {
-        remainingUpperBound = candidateLimit - 1;
+    const prepare = (safeCriteria: string): PreparedTrialAssessment => ({
+      ...trial,
+      safeCriteria,
+      ...(compact && {
+        criterionCount: indexExplicitRegistryCriteria(safeCriteria).length,
+      }),
+    });
+    const fits = (limit: number) =>
+      assessmentBatchFitsEvidencePacket({
+        safeContext,
+        trials: [prepare(truncateText(trial.eligibilityCriteria, limit))],
+      });
+    let safeLimit = upperBound;
+    if (!fits(upperBound)) {
+      let lower = 0;
+      let upper = upperBound - 1;
+      safeLimit = 0;
+      while (lower <= upper) {
+        const mid = Math.floor((lower + upper) / 2);
+        if (fits(mid)) {
+          safeLimit = mid;
+          lower = mid + 1;
+        } else {
+          upper = mid - 1;
+        }
       }
     }
-
-    return {
-      ...trial,
-      safeCriteria: truncateWithWarning(
+    return prepare(
+      truncateWithWarning(
         this.model.logger,
         trial.eligibilityCriteria,
         safeLimit,
         label,
       ),
-    };
+    );
   }
 
   async assessEligibility(
@@ -160,6 +172,19 @@ export class TrialAssessmentBatcher {
     guidelineSeed?: string | null,
     promptVersion?: number,
   ): Promise<TrialAssessment> {
+    if ((promptVersion ?? 1) >= COMPACT_TRIAL_SCREENING_PROMPT_VERSION) {
+      const results = await this.run({
+        batch: [{ trialKey: nctId, nctId, trialTitle, eligibilityCriteria }],
+        contextSummary: patientContext,
+        searchTerms: searchSignals,
+        language,
+        guidelineSeed,
+        promptVersion,
+      });
+      const result = results[nctId];
+      if (!result) throw new Error("trial-assessment-incomplete");
+      return result;
+    }
     let raw: string | null = null;
     const safeContext = truncateWithWarning(
       this.model.logger,
@@ -397,6 +422,11 @@ export class TrialAssessmentBatcher {
   ): PreparedTrialAssessment[][] {
     const batches: PreparedTrialAssessment[][] = [];
     const enhanced = (promptVersion ?? 1) >= 2;
+    const compact =
+      (promptVersion ?? 1) >= COMPACT_TRIAL_SCREENING_PROMPT_VERSION;
+    const maxTrials = compact
+      ? MAX_COMPACT_BATCH_TRIALS
+      : ASSESSMENT_BATCH_SIZE;
     const criteriaLimit = enhanced
       ? MAX_ENHANCED_EVIDENCE_SOURCE_CHARS
       : MAX_CRITERIA_CHARS;
@@ -404,10 +434,11 @@ export class TrialAssessmentBatcher {
 
     while (offset < trials.length) {
       const batch: PreparedTrialAssessment[] = [];
+      let criterionCount = 0;
       let accumulatedChars =
         context.safeContext.length + context.searchSignalText.length;
 
-      while (offset < trials.length && batch.length < ASSESSMENT_BATCH_SIZE) {
+      while (offset < trials.length && batch.length < maxTrials) {
         const trial = trials[offset];
         if (!trial) {
           offset += 1;
@@ -418,12 +449,15 @@ export class TrialAssessmentBatcher {
           context.safeContext,
           criteriaLimit,
           enhanced,
+          compact,
         );
         const estimatedChars = (trial.eligibilityCriteria?.length ?? 0) + 500;
         if (
           batch.length > 0 &&
           (enhanced
-            ? !assessmentBatchFitsEvidencePacket({
+            ? criterionCount + (preparedTrial.criterionCount ?? 0) >
+                MAX_COMPACT_BATCH_CRITERIA ||
+              !assessmentBatchFitsEvidencePacket({
                 safeContext: context.safeContext,
                 trials: [...batch, preparedTrial],
               })
@@ -432,22 +466,8 @@ export class TrialAssessmentBatcher {
           break;
         }
         batch.push(preparedTrial);
+        criterionCount += preparedTrial.criterionCount ?? 0;
         accumulatedChars += estimatedChars;
-        offset += 1;
-      }
-
-      if (batch.length === 0) {
-        const fallbackTrial = trials[offset];
-        if (fallbackTrial) {
-          batch.push(
-            this.prepareTrialAssessment(
-              fallbackTrial,
-              context.safeContext,
-              criteriaLimit,
-              enhanced,
-            ),
-          );
-        }
         offset += 1;
       }
 
@@ -506,7 +526,7 @@ export class TrialAssessmentBatcher {
         {
           ...assessmentRecovery.assessmentRequestConfig,
           validateResponse: (raw) =>
-            parseAssessmentBatchResponse(raw, batch, (promptVersion ?? 1) >= 2),
+            parseAssessmentBatchResponse(raw, batch, promptVersion),
         },
         {
           namespace: "trial-matcher:eligibility-batch",
@@ -519,16 +539,15 @@ export class TrialAssessmentBatcher {
             language ?? "en",
             `prompt-${promptVersion ?? 1}`,
             `schema-${(promptVersion ?? 1) >= 2 ? 2 : 1}`,
+            ...(languageInstruction === buildBatchLanguageInstruction(language)
+              ? []
+              : [languageInstruction]),
             TRIAL_CRITERION_REFERENCE_CONTRACT,
           ],
           ttlSeconds: 60 * 60 * 6, // 6h
         },
       );
-      const entries = parseAssessmentBatchResponse(
-        raw,
-        batch,
-        (promptVersion ?? 1) >= 2,
-      );
+      const entries = parseAssessmentBatchResponse(raw, batch, promptVersion);
       const expectedTrials = new Map(
         batch.map((trial) => [trial.trialKey, trial.nctId.toUpperCase()]),
       );
@@ -561,6 +580,8 @@ export class TrialAssessmentBatcher {
         const trialIndex = batch.findIndex(
           (trial) => trial.trialKey === trialKeyValue,
         );
+        const trial = batch[trialIndex];
+        if (!trial) throw new Error("trial-assessment-incomplete");
         const strictEvidence = (promptVersion ?? 1) >= 2;
         const mapped: TrialAssessment = {
           decision: normalizeDecision(
@@ -599,11 +620,10 @@ export class TrialAssessmentBatcher {
               : typeof entry.relevanceScore === "number"
                 ? entry.relevanceScore
                 : undefined,
-          criteria_assessments: normalizeCriteriaAssessments(
+          criteria_assessments: normalizeBatchCriteria(
             entry.criteria_assessments,
+            trial,
             strictEvidence,
-            new Set(["patient:1"]),
-            batch[trialIndex]?.safeCriteria ?? "",
             language,
           ),
           score_breakdown: normalizeScoreBreakdown(
@@ -612,7 +632,12 @@ export class TrialAssessmentBatcher {
             new Set(["patient:1", `trial:${trialIndex + 1}`]),
           ),
         };
-        results.set(trialKeyValue, mapped);
+        results.set(
+          trialKeyValue,
+          (promptVersion ?? 1) >= COMPACT_TRIAL_SCREENING_PROMPT_VERSION
+            ? guardCompactTrialDecision(mapped, language)
+            : mapped,
+        );
       }
     } catch (error) {
       assessmentRecovery.logAssessmentFailure(

@@ -31,7 +31,7 @@ vi.mock("react-router", async (load) => ({
     reports: [],
     jobs: [],
     canManage: false,
-    selectedGuidelineId: null,
+    conditionLabel: null,
     patientAiLanguage: "en",
     supportAiLanguage: "en",
     signature: "fixture",

@@ -16,7 +16,7 @@ describe("second-opinion request layout", () => {
               <SecondOpinionHero
                 report={null}
                 jobs={[]}
-                selectedGuidelineId="guideline-1"
+                conditionLabel="guideline-1"
                 latestSnapshotHash="snapshot-1"
                 onJobQueued={vi.fn()}
                 canRunAdvancedAnalysis
@@ -58,7 +58,7 @@ describe("second-opinion request layout", () => {
               <SecondOpinionHero
                 report={null}
                 jobs={[]}
-                selectedGuidelineId="guideline-1"
+                conditionLabel="guideline-1"
                 latestSnapshotHash="snapshot-1"
                 onJobQueued={vi.fn()}
                 canRunAdvancedAnalysis={false}

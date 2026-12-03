@@ -319,14 +319,14 @@ describe("trial matching worker service", () => {
       where: (table, { eq }) => eq(table.id, result.jobId),
     });
     expect(enhanced).toMatchObject({
-      promptVersion: 3,
+      promptVersion: 4,
       schemaVersion: 2,
     });
     const [message] = context.queues.trialMatching.drain() as Array<{
       promptVersion?: number;
       schemaVersion?: number;
     }>;
-    expect(message).toMatchObject({ promptVersion: 3, schemaVersion: 2 });
+    expect(message).toMatchObject({ promptVersion: 4, schemaVersion: 2 });
   });
 
   it("uses a supplied job id in reserved mode without creating payment", async () => {

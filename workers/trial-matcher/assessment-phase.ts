@@ -13,6 +13,8 @@ import {
 } from "./parallel-assessment";
 import { recordTrialPerformance } from "./performance";
 
+const GLOBAL_TRIAL_BATCH_LIMIT = 3;
+
 export async function processAssessmentPhase(input: {
   context: WorkerContext<TrialMatcherWorkerEnv>;
   message: TrialMatchingQueueMessage;
@@ -53,9 +55,12 @@ export async function processAssessmentPhase(input: {
       owner: input.owner,
       concurrency: Math.max(
         1,
-        Math.min(3, Number(context.env.TRIAL_ASSESSMENT_PARALLELISM) || 1),
+        Math.min(
+          GLOBAL_TRIAL_BATCH_LIMIT,
+          Number(context.env.TRIAL_ASSESSMENT_PARALLELISM) || 1,
+        ),
       ),
-      globalConcurrency: 3,
+      globalConcurrency: GLOBAL_TRIAL_BATCH_LIMIT,
       budgetMs: 120_000,
       beforePersist: input.assertOwned,
       assess: (batch, search) =>
@@ -82,11 +87,14 @@ export async function processAssessmentPhase(input: {
     if (progress.failed > 0)
       throw new Error("trial-assessment-batch-exhausted");
     const complete = progress.completed === progress.total;
+    const ready =
+      complete ||
+      (await parallel.hasReadyBatch(message.jobId, GLOBAL_TRIAL_BATCH_LIMIT));
     await input.queueNext(
       complete ? "finalize" : "assess",
       progress.completed,
       progress.total,
-      complete ? 0 : 15_000,
+      ready ? 0 : 15_000,
     );
     return;
   }

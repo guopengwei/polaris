@@ -142,7 +142,9 @@ export function buildCommonAnalysisPromptRules(input: {
   schemaVersion: number;
 }): string {
   const externalGroundingAllowed =
-    input.engine === "deep_search" || input.engine === "molecular_tumor_board";
+    input.engine === "deep_search" ||
+    input.engine === "molecular_tumor_board" ||
+    input.engine === "second_opinion";
 
   return `# GOVERNED ANALYSIS CONTRACT
 - Prompt version: ${input.promptVersion}

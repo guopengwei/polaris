@@ -74,18 +74,27 @@ from partial items. An authorized request must supply the intended families;
 cron never invents an original bundle. See the
 [planning recovery procedure](../operations/case-refresh-planning-recovery.md).
 
-Second opinion resolves the exact completed guideline-analysis dependency result.
-Dispatch validates its patient, snapshot, selected guideline, language, release,
-policy, model and report versions, and carries the prerequisite ID and contract
-versions into the job. A newer unrelated analysis cannot substitute for it.
+Once the primary tumor type is resolved, admission dispatches guideline recommendation,
+Second Opinion, trial matching, and eligible tumor board work concurrently within
+the existing capacity reservations. Guideline Analysis can also start immediately
+with a valid explicit guideline selection. Otherwise it starts when the recommendation
+provides a usable guideline. If the tumor type is unresolved, the
+recommendation and Second Opinion share one condition review. Independent items
+can still run. Second Opinion uses the pinned patient records and current studies
+retrieved with Gemini Google Search.
+
+Trial matching screens short registry checklists together and resumes ready work as soon as a batch slot opens. Successful PDF storage sends a job-specific completion event. The dashboard records the time it accepts the final required artifact, including when a late PDF arrives. [Trial screening contract](clinical-analysis-contracts.md#trial-screening-against-registry-criteria)
+
+Canonical completion immediately releases dependent work. PDF storage wakes the
+same validation path if the job completed before its PDF. The scheduled reconciler
+recovers missed notifications in either order.
 
 GA/SO input tuples are nonunique cache lookup keys after migration 0092. A
 canonical execution owns one report ID, and repeated deliveries recover that
 execution's artifact. A new execution, including an explicit replacement after
 failure, receives a new artifact; completed content is not overwritten. Forced
 execution recovery resolves its exact ID, not the newest row with matching
-inputs. PDF lookup, report history, and second-opinion prerequisites stay bound
-to that artifact. Retention does not bypass the authorization or evidence gates,
+inputs. PDF lookup and report history stay bound to that artifact. Retention does not bypass the authorization or evidence gates,
 and a schema or Worker upgrade does not make legacy artifacts current.
 
 Document ingestion emits `SnapshotChangedV1` after a changed Patient Snapshot

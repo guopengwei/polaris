@@ -3350,7 +3350,7 @@ export const es: TranslationDictionary = {
         unexpected_error: "Ocurrió un error inesperado.",
         unknown_intent: "Solicitud desconocida.",
         missing_guideline:
-          "Se requiere un análisis de interpretación de guías.",
+          "Confirme el tipo de tumor primario en los documentos para solicitar una segunda opinión.",
         missing_analysis_context: "Falta el contexto de análisis.",
       },
       messages: {
@@ -7042,11 +7042,13 @@ export const es: TranslationDictionary = {
       metaTitle: "Segunda Opinión Independiente",
       title: "Segunda Opinión Independiente",
       description:
-        "Obtén una revisión estructurada de tus registros que destaque preguntas para hacer y aspectos a verificar. Úsala cuando quieras una segunda revisión antes de tu próxima cita.",
+        "Revise el diagnóstico y el plan de tratamiento documentados a la luz de estudios recientes.",
+      studyEvidenceUnavailable:
+        "No se pudieron verificar estudios recientes. Esta revisión se basa únicamente en los documentos cargados.",
       languageMismatch: {
         title: "El idioma de análisis anteriores ya no coincide con tu cuenta",
         description:
-          "El idioma de la cuenta es la única fuente de verdad. Algunos análisis de guías/segundas opiniones antiguos se crearon en otro idioma, por eso se ocultan aquí.",
+          "Aquí se ocultan las segundas opiniones anteriores en otro idioma.",
         regenerateButton: "Ir a Guías para volver a generar",
       },
       printHeader: {
@@ -7476,8 +7478,7 @@ export const es: TranslationDictionary = {
           "Te notificaremos cuando el informe esté listo (generalmente en 2-5 minutos).",
       },
       list: {
-        noOpinionYet:
-          "Aún no se ha generado una segunda opinión para esta guía.",
+        noOpinionYet: "Aún no se ha generado una segunda opinión.",
       },
       toasts: {
         queuedTitle: "Segunda opinión solicitada",
@@ -7498,7 +7499,8 @@ export const es: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "Solicitud inválida.",
-        missingGuideline: "Falta seleccionar una guía.",
+        missingGuideline:
+          "Confirme el tipo de tumor primario en los documentos para solicitar una segunda opinión.",
         serverConfiguration:
           "Error de configuración del servidor. Inténtalo de nuevo.",
         unexpected: "Algo salió mal. Inténtalo de nuevo.",

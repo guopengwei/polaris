@@ -211,7 +211,7 @@ Migration `0092` separates report caching from publication: each Guideline
 Analysis and Second Opinion execution owns one immutable result ID. Completed
 content is never overwritten by another generation or by retry stage/failure
 updates. Cache eligibility includes the evidence contract, model and versions;
-Second Opinion additionally pins its exact prerequisite artifact. PDFs use a
+Second Opinion pins the snapshot’s document and insight revisions. Its Google Search evidence checkpoint belongs to that execution and snapshot. PDFs use a
 versioned presentation derivative so rebuilding does not overwrite earlier bytes.
 See [clinical pipeline rollout](../operations/clinical-pipeline-audit-rollout.md)
 for migration, retained-history inventory, and font asset prerequisites.

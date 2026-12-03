@@ -1,10 +1,14 @@
 import { createWorkerContext } from "@workers/shared/context";
+import { getWorkerDb } from "@workers/shared/database";
 import { jsonResponse } from "@workers/shared/http";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
   assertReportPdfMessage,
   type ReportPdfQueueMessage,
 } from "@workers/shared/queues";
+import { and, eq, isNotNull, or } from "drizzle-orm";
+import type { CanonicalJobTransitionV2 } from "~/lib/case-refresh/types";
+import { llmJobs } from "~/lib/database/schema";
 
 import { markPdfFailed } from "./data-loaders";
 import { generateAndStorePdf } from "./generator";
@@ -27,6 +31,51 @@ function toErrorMessage(error: unknown): string {
     return error.message;
   }
   return String(error);
+}
+
+// The PDF and its canonical job can finish in either order. The later writer
+// wakes Case Refresh; the scheduled reconciler recovers a missing notification.
+export async function notifyCaseRefreshPdfReady(
+  env: PdfWorkerEnv,
+  report: ReportPdfQueueMessage,
+) {
+  const queue = env.CASE_REFRESH_QUEUE;
+  const workers = {
+    guideline: "guideline",
+    "second-opinion": "second-opinion",
+    mtb: "molecular-tumor-board",
+    "trial-search": "trial-matcher",
+  } as const;
+  if (
+    !queue ||
+    report.reportType === "deep-search" ||
+    report.reportType === "patient-education"
+  )
+    return;
+  const job = await getWorkerDb(env).query.llmJobs.findFirst({
+    columns: { id: true, refreshItemId: true, resultRef: true },
+    where: and(
+      eq(llmJobs.patientId, report.patientId),
+      eq(llmJobs.worker, workers[report.reportType]),
+      eq(llmJobs.status, "completed"),
+      isNotNull(llmJobs.refreshItemId),
+      or(
+        eq(llmJobs.resultRef, report.reportId),
+        eq(llmJobs.id, report.reportId),
+      ),
+    ),
+  });
+  if (!job?.refreshItemId) return;
+  await queue.send({
+    type: "canonical_job_transition",
+    version: 2,
+    state: "completed",
+    eventId: `pdf-ready:${job.id}:${report.reportId}`,
+    canonicalJobId: job.id,
+    refreshItemId: job.refreshItemId,
+    occurredAt: Date.now(),
+    resultArtifactId: job.resultRef ?? undefined,
+  } satisfies CanonicalJobTransitionV2);
 }
 
 async function handleQueue(
@@ -74,6 +123,14 @@ async function handleQueue(
 
     try {
       const result = await generateAndStorePdf(env, payload);
+      try {
+        await notifyCaseRefreshPdfReady(env, payload);
+      } catch {
+        context.logger.warn(
+          "Case Refresh PDF notification pending reconciliation",
+          { reportType: payload.reportType },
+        );
+      }
       context.logger.info("Generated report PDF", {
         reportType: payload.reportType,
         reportId: payload.reportId,

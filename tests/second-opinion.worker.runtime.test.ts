@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { GenerateContentParameters, GoogleGenAI } from "@google/genai";
+import { createSecondOpinionJobImpl } from "@workers/second-opinion/jobs";
 import {
-  createSecondOpinionJobImpl,
-  findAnalysisRun,
   loadSecondOpinion,
   type SecondOpinionRouteContext,
   upsertSecondOpinion,
@@ -46,12 +45,6 @@ import {
   seedLineageSnapshot,
 } from "./utils/analysis-lineage-fixtures";
 import { createTestContext } from "./utils/test-env";
-
-vi.mock("@workers/shared/guideline-content", () => ({
-  resolveGuidelineContent() {
-    return "mock-guideline-content";
-  },
-}));
 
 function createExecutionContext() {
   const tasks: Promise<unknown>[] = [];
@@ -230,7 +223,7 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
     });
   }
 
-  it("keys cached opinions by evidence policy, model and the exact prerequisite artifact", async () => {
+  it("keys cached opinions by record evidence, model, snapshot and questions", async () => {
     const patientId = randomUUID();
     const snapshotId = randomUUID();
     const at = new Date();
@@ -256,7 +249,7 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
       },
       route.logger,
     );
-    const load = (analysisRunId: string | null = null) =>
+    const load = () =>
       loadSecondOpinion(
         route,
         patientId,
@@ -265,10 +258,23 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
         "questions",
         "en",
         undefined,
-        { requireCurrentEvidence: true, analysisRunId },
+        { requireCurrentEvidence: true },
       );
     expect((await load())?.id).toBe(stored.id);
-    expect(await load("different-prerequisite-generation")).toBeNull();
+    await context.db
+      .update(secondOpinionReports)
+      .set({
+        metadata: JSON.stringify({
+          ...JSON.parse(stored.metadata ?? "{}"),
+          recordEvidence: false,
+        }),
+      })
+      .where(eq(secondOpinionReports.id, stored.id));
+    expect(await load()).toBeNull();
+    await context.db
+      .update(secondOpinionReports)
+      .set({ metadata: stored.metadata })
+      .where(eq(secondOpinionReports.id, stored.id));
     await context.db
       .update(secondOpinionReports)
       .set({ model: "obsolete-model" })
@@ -281,113 +287,224 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
     expect(await load()).toBeNull();
   });
 
-  it("accepts a caregiver guideline report as the clinical dependency", async () => {
-    const patientId = randomUUID();
-    const snapshotId = randomUUID();
-    const analysisRunId = randomUUID();
-    const contextHash = "ctx-caregiver-guideline-dependency";
-    const now = new Date();
-
-    await seedPatient(patientId);
-    await seedSnapshot({ snapshotId, patientId, contextHash, at: now });
-    await context.db.insert(guidelineAnalysisRuns).values({
-      id: analysisRunId,
-      patientId,
-      guidelineId: "current-care-plan",
-      audience: "caregiver",
-      snapshotId,
-      contextHash,
-      language: "en",
-      promptVersion: 2,
-      schemaVersion: 2,
-      summary: "Caregiver-facing presentation of the completed analysis.",
-      sections: JSON.stringify({}),
-      analysis: JSON.stringify({}),
-      model: "test-model",
-      status: "completed",
-      currentStage: "completed",
-      latencyMs: 100,
-      metadata: null,
-      generatedAt: now,
-      createdAt: now,
-      updatedAt: now,
-    });
-    (
-      context.env as Env & {
-        ANALYSIS_REPORT_V2_SECOND_OPINION?: string;
-        LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;
+  it.each([
+    ["queue", true],
+    ["queue", false],
+    ["http", true],
+  ] as const)(
+    "assesses the pinned records through %s with Gemini citations available %s",
+    async (entryPoint, cited) => {
+      const patientId = randomUUID();
+      const snapshotId = randomUUID();
+      const contextHash = randomUUID();
+      const at = new Date();
+      await seedPatient(patientId);
+      await seedSnapshot({ snapshotId, patientId, contextHash, at });
+      await context.db
+        .update(patientContextSnapshots)
+        .set({
+          summary:
+            entryPoint === "http"
+              ? [
+                  "# Patient Context Snapshot",
+                  "## Patient Demographics",
+                  "- Stage: stage II",
+                  "## Clinical Entities (from documents)",
+                  "- Treatments: Tamoxifen",
+                  "## Document Summaries",
+                  "Record-only private marker",
+                  "## Clinical Entities (from documents)",
+                  "- Treatments: narrative-only marker",
+                ].join("\n")
+              : "Record-only private marker. The diagnosis and proposed plan are documented here.",
+          metadata: JSON.stringify({
+            sourceInsights: [],
+            condition: {
+              label: "Breast cancer",
+              source: "profile",
+              selectionRule: "explicit_profile",
+            },
+            researchContext:
+              entryPoint === "http"
+                ? undefined
+                : { stage: "stage II", protocol: ["Tamoxifen"] },
+          }),
+        })
+        .where(eq(patientContextSnapshots.id, snapshotId));
+      const env = context.env;
+      const previousGrounding = env.GROUNDED_EVIDENCE_V1_SECOND_OPINION;
+      const previousKey = env.GEMINI_API_KEY;
+      env.ANALYSIS_REPORT_V2_SECOND_OPINION = "true";
+      env.LLM_JOB_RUNTIME_V2_SECOND_OPINION = "true";
+      env.GROUNDED_EVIDENCE_V1_SECOND_OPINION = "true";
+      env.GEMINI_API_KEY = "fixture-key";
+      const study = "The study reported an endpoint.";
+      const url = "https://example.org/study";
+      const search = vi.fn(async (_url: string, _init: RequestInit) =>
+        Response.json({
+          status: "completed",
+          steps: [
+            {
+              type: "google_search_call",
+              arguments: { queries: ["breast cancer recent studies"] },
+            },
+            {
+              type: "model_output",
+              content: [
+                {
+                  type: "text",
+                  text: study,
+                  annotations: cited
+                    ? [
+                        {
+                          type: "url_citation",
+                          url,
+                          title: "Study",
+                          start_index: 0,
+                          end_index: study.length,
+                        },
+                      ]
+                    : [],
+                },
+              ],
+            },
+          ],
+        }),
+      );
+      vi.stubGlobal("fetch", search);
+      const prompts: string[] = [];
+      const generateContent = vi.fn(
+        async (request: GenerateContentParameters) => {
+          const prompt =
+            (request.contents as Array<{ parts: Array<{ text: string }> }>)[0]
+              ?.parts[0]?.text ?? "";
+          if (prompt.includes("Select cited spans"))
+            return {
+              candidates: [
+                {
+                  content: {
+                    parts: [
+                      {
+                        text: JSON.stringify({
+                          claims: [
+                            {
+                              topic: "care_team_question",
+                              spanRefs: ["span:1"],
+                            },
+                          ],
+                        }),
+                      },
+                    ],
+                  },
+                },
+              ],
+            };
+          prompts.push(prompt);
+          return { text: JSON.stringify(createSecondOpinionPayload()) };
+        },
+      );
+      const client = vi.spyOn(gemini, "createGeminiClient").mockReturnValue({
+        models: { generateContent },
+      } as unknown as GoogleGenAI);
+      try {
+        if (entryPoint === "http") {
+          const execution = createExecutionContext();
+          const httpEnv = { ...env, API_AUTH_TOKEN: "fixture-auth" };
+          for (const cached of [false, true]) {
+            const response = await secondOpinionWorker.fetch(
+              new Request(
+                "https://second-opinion.internal/v1/guidelines/second-opinion",
+                {
+                  method: "POST",
+                  headers: {
+                    "x-api-key": "fixture-auth",
+                    "content-type": "application/json",
+                  },
+                  body: JSON.stringify({
+                    patientId,
+                    guidelineId: "old-client-label",
+                    contextHash,
+                    language: "en",
+                  }),
+                },
+              ),
+              httpEnv,
+              execution,
+            );
+            expect(response.status).toBe(200);
+            expect(await response.json()).toMatchObject({ cached });
+          }
+          await execution.flush();
+        } else {
+          const result = await createSecondOpinionJobImpl(
+            createRouteContext(),
+            {
+              patientId,
+              guidelineId: "Breast cancer",
+              contextHash,
+              questions: [],
+              questionHash: "default-no-questions",
+              language: "en",
+            },
+          );
+          const job = await context.db.query.llmJobs.findFirst({
+            where: eq(llmJobs.id, result.id ?? ""),
+          });
+          const payload = JSON.parse(job?.payload ?? "{}");
+          expect(payload).toMatchObject({ snapshotId, contextHash });
+          expect(payload).not.toHaveProperty("analysisRunId");
+          const message = context.queues.ai.drain()[0];
+          const retry = vi.fn();
+          const execution = createExecutionContext();
+          for (let i = 0; i < 2; i++)
+            await secondOpinionWorker.queue(
+              createMessageBatch(message, { ack: vi.fn(), retry, attempts: 1 }),
+              env,
+              execution,
+            );
+          await execution.flush();
+          expect(retry).not.toHaveBeenCalled();
+        }
+        expect(search).toHaveBeenCalledOnce();
+        const research = JSON.parse(String(search.mock.calls[0]?.[1].body));
+        expect(research).toMatchObject({
+          tools: [{ type: "google_search" }],
+          store: false,
+        });
+        for (const detail of ["Breast cancer", "stage II", "Tamoxifen"])
+          expect(research.input).toContain(detail);
+        expect(research.input).not.toContain("Record-only private marker");
+        expect(research.input).not.toContain("narrative-only marker");
+        expect(prompts).toHaveLength(1);
+        expect(prompts[0]).toContain("Record-only private marker");
+        const report = await context.db.query.secondOpinionReports.findFirst({
+          where: eq(secondOpinionReports.patientId, patientId),
+        });
+        expect(report?.analysisRunId).toBeNull();
+        expect(JSON.parse(report?.metadata ?? "{}").groundingStatus).toBe(
+          cited ? "verified" : "partial",
+        );
+        const manifest = JSON.parse(report?.reportManifest ?? "{}");
+        if (cited) {
+          expect(prompts[0]).toContain(study);
+          expect(manifest.sources).toContainEqual(
+            expect.objectContaining({ url, type: "external" }),
+          );
+        } else {
+          expect(prompts[0]).not.toContain(study);
+          expect(manifest.assessmentStatus).toBe("partial");
+          expect(
+            manifest.sources.map((source: { type: string }) => source.type),
+          ).toEqual(["patient"]);
+        }
+      } finally {
+        env.GROUNDED_EVIDENCE_V1_SECOND_OPINION = previousGrounding;
+        env.GEMINI_API_KEY = previousKey;
+        client.mockRestore();
+        vi.unstubAllGlobals();
       }
-    ).ANALYSIS_REPORT_V2_SECOND_OPINION = "true";
-    (
-      context.env as Env & {
-        LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;
-      }
-    ).LLM_JOB_RUNTIME_V2_SECOND_OPINION = "true";
-
-    const routeContext = createRouteContext();
-    const result = await createSecondOpinionJobImpl(routeContext, {
-      patientId,
-      guidelineId: "current-care-plan",
-      contextHash,
-      questions: [],
-      questionHash: "question-hash-caregiver-dependency",
-      language: "en",
-    });
-
-    expect(result).toMatchObject({ queued: true, contextHash });
-    expect(context.queues.ai.drain()).toHaveLength(1);
-    const canonicalJob = await context.db.query.llmJobs.findFirst({
-      where: (table, { eq }) => eq(table.id, result.id as string),
-    });
-    expect(JSON.parse(canonicalJob?.payload ?? "{}")).toMatchObject({
-      analysisRunId,
-    });
-
-    const laterRunId = randomUUID();
-    const later = new Date(now.getTime() + 1_000);
-    await context.db.insert(guidelineAnalysisRuns).values({
-      id: laterRunId,
-      patientId,
-      guidelineId: "current-care-plan",
-      audience: "patient",
-      snapshotId,
-      contextHash,
-      language: "en",
-      promptVersion: 2,
-      schemaVersion: 2,
-      summary: "A later presentation of the same clinical analysis.",
-      sections: JSON.stringify({}),
-      analysis: JSON.stringify({}),
-      model: "test-model",
-      status: "completed",
-      currentStage: "completed",
-      latencyMs: 100,
-      metadata: null,
-      generatedAt: later,
-      createdAt: later,
-      updatedAt: later,
-    });
-
-    const pinnedDependency = await findAnalysisRun(routeContext, {
-      analysisRunId,
-      patientId,
-      guidelineId: "current-care-plan",
-      contextHash,
-      language: "en",
-      versions: { promptVersion: 2, schemaVersion: 2 },
-    });
-    expect(pinnedDependency?.id).toBe(analysisRunId);
-
-    const legacyDependency = await findAnalysisRun(routeContext, {
-      audience: "patient",
-      patientId,
-      guidelineId: "current-care-plan",
-      contextHash,
-      language: "en",
-      versions: { promptVersion: 2, schemaVersion: 2 },
-    });
-    expect(legacyDependency?.id).toBe(laterRunId);
-  });
+    },
+  );
 
   it("records document insight lineage when storing second opinion", async () => {
     const patientId = randomUUID();
@@ -431,7 +548,6 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
         contextHash,
         questionHash,
         questions: [],
-        analysisRunId: null,
         payload: createSecondOpinionPayload(),
         latencyMs: 123,
         language: "en",

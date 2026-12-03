@@ -33,7 +33,7 @@ const FAMILY_DEPENDENCIES: Readonly<
 > = {
   guideline_recommendation: [],
   guideline_analysis: ["guideline_recommendation"],
-  second_opinion: ["guideline_analysis"],
+  second_opinion: [],
   trial_candidate_assessment: [],
   molecular_tumor_board: [],
 };
@@ -232,7 +232,7 @@ export function addDependencyClosure(
 
 function resolveConditionReview(metadataValue: string | null) {
   const metadata = parsePatientSnapshotMetadata(metadataValue);
-  if (metadata?.condition) return null;
+  if (metadata?.condition?.label.trim()) return null;
   return {
     kind:
       (metadata?.conditionCandidates?.length ?? 0) > 1
@@ -321,7 +321,9 @@ export async function resumeCaseRefreshPlanning(
       new Set(plan.requests.flatMap((request) => request.families)),
     );
     const now = new Date();
-    const conditionReview = families.includes("guideline_recommendation")
+    const needsCondition = (family: CaseRefreshWorkType) =>
+      family === "guideline_recommendation" || family === "second_opinion";
+    const conditionReview = families.some(needsCondition)
       ? resolveConditionReview(snapshot.metadata)
       : null;
     const itemByFamily = new Map<CaseRefreshWorkType, string>();
@@ -331,8 +333,7 @@ export async function resumeCaseRefreshPlanning(
       const blocked = FAMILY_DEPENDENCIES[family].some((dependency) =>
         families.includes(dependency),
       );
-      const reviewRequired =
-        family === "guideline_recommendation" && conditionReview !== null;
+      const reviewRequired = needsCondition(family) && conditionReview !== null;
       await db
         .insert(caseRefreshItems)
         .values({
@@ -358,8 +359,7 @@ export async function resumeCaseRefreshPlanning(
       );
       if (!intent) throw new Error("case_refresh_billing_intent_missing");
       const command = intent.command;
-      const reviewRequired =
-        family === "guideline_recommendation" && conditionReview !== null;
+      const reviewRequired = needsCondition(family) && conditionReview !== null;
       const persisted = await db.query.caseRefreshItems.findFirst({
         columns: { id: true, initializedAt: true, status: true },
         where: and(
@@ -506,7 +506,12 @@ export async function resumeCaseRefreshPlanning(
         initializedRevision: canonical.planningRevision,
         ...(families.length === 0
           ? { status: "completed" as const, completedAt: now }
-          : canonical.status === "planned" && conditionReview
+          : canonical.status === "planned" &&
+              conditionReview &&
+              families.every(
+                (family) =>
+                  needsCondition(family) || family === "guideline_analysis",
+              )
             ? { status: "waiting_for_review" as const }
             : {}),
         updatedAt: now,

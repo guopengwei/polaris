@@ -58,20 +58,21 @@ export function SecondOpinionWorkspace({
     canRunAdvancedAnalysis,
     canViewCandid,
     secondOpinionJobsPollUrl,
-    guidelinesPath,
+    explorePath,
     defaultView,
   } = presentation;
   const {
     reports,
     jobs,
     patient,
-    selectedGuidelineId,
+    conditionLabel,
     hasLanguageMismatchData,
     latestSnapshotHash,
     analysisReportV2Enabled,
   } = data;
   const revalidator = useRevalidator();
-  const t = useTranslations().dashboard.secondOpinionPage;
+  const dashboard = useTranslations().dashboard;
+  const t = dashboard.secondOpinionPage;
   const latestReport = useMemo(() => {
     const sortedReports = [...reports].sort((a, b) => {
       const aTime = a.generatedAt ? new Date(a.generatedAt).getTime() : 0;
@@ -124,9 +125,7 @@ export function SecondOpinionWorkspace({
           <AlertDescription className="space-y-3">
             <p>{t.languageMismatch.description}</p>
             <Button asChild variant="outline" size="sm">
-              <Link to={guidelinesPath}>
-                {t.languageMismatch.regenerateButton}
-              </Link>
+              <Link to={explorePath}>{dashboard.sidebar.items.explore}</Link>
             </Button>
           </AlertDescription>
         </Alert>
@@ -134,7 +133,7 @@ export function SecondOpinionWorkspace({
       <SecondOpinionHero
         report={latestReport}
         jobs={secondOpinionJobs}
-        selectedGuidelineId={selectedGuidelineId}
+        conditionLabel={conditionLabel}
         latestSnapshotHash={latestSnapshotHash}
         onJobQueued={notifyJobQueued}
         canRunAdvancedAnalysis={canRunAdvancedAnalysis}
@@ -173,14 +172,14 @@ export function SecondOpinionWorkspace({
 export function SecondOpinionHero({
   report,
   jobs,
-  selectedGuidelineId,
+  conditionLabel,
   latestSnapshotHash,
   onJobQueued,
   canRunAdvancedAnalysis,
 }: {
   report: SecondOpinionReportView | null;
   jobs: SecondOpinionJobView[];
-  selectedGuidelineId: string | null;
+  conditionLabel: string | null;
   latestSnapshotHash: string | null;
   onJobQueued: (jobId?: string | null) => void;
   canRunAdvancedAnalysis: boolean;
@@ -191,9 +190,8 @@ export function SecondOpinionHero({
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const guidelineLabel = t.section.carePlanLabel;
   const latestOpinion = report;
-  const targetGuidelineId = selectedGuidelineId ?? latestOpinion?.guidelineId;
-  const targetContextHash =
-    latestSnapshotHash ?? latestOpinion?.contextHash ?? null;
+  const conditionForRequest = conditionLabel;
+  const targetContextHash = latestSnapshotHash;
   const paymentRequired =
     opinionFetcher.data?.success === false &&
     opinionFetcher.data.error === "payment_required";
@@ -219,19 +217,19 @@ export function SecondOpinionHero({
   const shouldPromptForPayment = paymentRequired || paymentRecordError;
 
   const latestRelevantJob = useMemo(() => {
-    if (!targetGuidelineId) {
+    if (!conditionForRequest) {
       return jobs[0] ?? null;
     }
     if (targetContextHash) {
       const matchByHash = jobs.find(
         (job) =>
-          job.guidelineId === targetGuidelineId &&
+          job.guidelineId === conditionForRequest &&
           job.contextHash === targetContextHash,
       );
       if (matchByHash) return matchByHash;
     }
-    return jobs.find((job) => job.guidelineId === targetGuidelineId) ?? null;
-  }, [jobs, targetContextHash, targetGuidelineId]);
+    return jobs.find((job) => job.guidelineId === conditionForRequest) ?? null;
+  }, [jobs, targetContextHash, conditionForRequest]);
 
   const pendingJob =
     latestRelevantJob && isSecondOpinionJobPending(latestRelevantJob)
@@ -335,7 +333,7 @@ export function SecondOpinionHero({
             <input
               type="hidden"
               name="guidelineId"
-              value={targetGuidelineId ?? ""}
+              value={conditionForRequest ?? ""}
             />
             {targetContextHash ? (
               <input
@@ -360,7 +358,7 @@ export function SecondOpinionHero({
                 disabled={
                   opinionFetcher.state !== "idle" ||
                   !!pendingJob ||
-                  !targetGuidelineId
+                  !conditionForRequest
                 }
                 className="w-full sm:w-auto"
               >
@@ -369,7 +367,7 @@ export function SecondOpinionHero({
                   ? formatGuidelineJobStatus(pendingJob, t.statuses)
                   : t.form.submitLabel}
               </Button>
-              {!targetGuidelineId && (
+              {!conditionForRequest && (
                 <p className="text-muted-foreground text-xs">
                   {t.errors.missingGuideline}
                 </p>
@@ -536,7 +534,7 @@ function SecondOpinionSection({
               value: printDateLabel,
             },
             {
-              label: reportCopy.fields.guideline,
+              label: t.title,
               value: report.guidelineId,
             },
             {

@@ -145,11 +145,9 @@ export async function getLatestCaseRefreshRunAllCompatibility(
       paymentRecordId: item.paymentRecordId,
       creditsRequired: 0,
       dependencyTool:
-        item.workType === "guideline_analysis"
+        item.workType === "guideline_analysis" && item.status === "blocked"
           ? "guidelineRecommendation"
-          : item.workType === "second_opinion"
-            ? "guidelineAnalysis"
-            : null,
+          : null,
       payload: null,
       dispatchAttempts: 0,
       maxDispatchAttempts: 5,

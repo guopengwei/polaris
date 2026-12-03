@@ -8,25 +8,23 @@ import {
   createNewLlmJob,
   resumeLegacyCaseRefreshJob,
 } from "@workers/shared/llm-jobs/runtime";
-import { and, eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 
 import type * as schema from "~/lib/database/schema";
 import {
   aiTasks,
-  caseRefreshDependencies,
-  caseRefreshes,
-  caseRefreshItems,
   guidelineAnalysisRuns,
   guidelineJobs,
-  llmJobs,
   molecularTumorBoardReports,
-  releaseContracts,
   secondOpinionReports,
   trialMatchingJobs,
   trialSearchPdfs,
 } from "~/lib/database/schema";
-import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import {
+  getSnapshotConditionLabel,
+  parsePatientSnapshotMetadata,
+} from "~/lib/documents/metadata-contracts";
 import { AUTOMATIC_GUIDELINE_CANDIDATE_LIMIT } from "~/lib/guidelines/automatic-selection";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { resolvePatientGuidelineSelection } from "~/lib/services/guideline-selection.server";
@@ -281,75 +279,9 @@ async function dispatchGuidelineAnalysis(
 async function dispatchSecondOpinion(
   context: WorkloadContext,
 ): Promise<WorkloadDispatchResult> {
-  const [prerequisite] = await context.db
-    .select({ item: caseRefreshItems, refresh: caseRefreshes })
-    .from(caseRefreshDependencies)
-    .innerJoin(
-      caseRefreshItems,
-      eq(caseRefreshItems.id, caseRefreshDependencies.prerequisiteItemId),
-    )
-    .innerJoin(caseRefreshes, eq(caseRefreshes.id, caseRefreshItems.refreshId))
-    .where(
-      and(
-        eq(caseRefreshDependencies.itemId, context.refreshItemId),
-        eq(caseRefreshItems.workType, "guideline_analysis"),
-        eq(caseRefreshDependencies.refreshId, caseRefreshes.id),
-        sql`EXISTS (SELECT 1 FROM case_refresh_items dependent WHERE dependent.id=${context.refreshItemId} AND dependent.refresh_id=${caseRefreshes.id} AND dependent.work_type='second_opinion')`,
-      ),
-    )
-    .limit(1);
-  if (
-    prerequisite?.item.status !== "completed" ||
-    !prerequisite.item.resultArtifactId ||
-    !prerequisite.item.canonicalJobId
-  ) {
-    return { status: "review_required", reason: "guideline_analysis_missing" };
-  }
-  const [analysis, contract, job, guidelineJob] = await Promise.all([
-    context.db.query.guidelineAnalysisRuns.findFirst({
-      where: eq(guidelineAnalysisRuns.id, prerequisite.item.resultArtifactId),
-    }),
-    context.db.query.releaseContracts.findFirst({
-      where: and(
-        eq(releaseContracts.releaseSetId, context.releaseSetId),
-        eq(releaseContracts.reportFamily, "guideline_analysis"),
-      ),
-    }),
-    context.db.query.llmJobs.findFirst({
-      where: eq(llmJobs.id, prerequisite.item.canonicalJobId),
-    }),
-    context.db.query.guidelineJobs.findFirst({
-      where: eq(guidelineJobs.id, prerequisite.item.canonicalJobId),
-    }),
-  ]);
-  if (
-    !analysis ||
-    !contract ||
-    !job ||
-    !guidelineJob ||
-    prerequisite.refresh.patientId !== context.patientId ||
-    prerequisite.refresh.snapshotId !== context.snapshotId ||
-    prerequisite.refresh.releaseSetId !== context.releaseSetId ||
-    job.status !== "completed" ||
-    job.resultRef !== analysis.id ||
-    job.refreshItemId !== prerequisite.item.id ||
-    job.releaseSetId !== context.releaseSetId ||
-    job.policyVersion !== contract.policyVersion ||
-    job.promptVersion !== contract.promptVersion ||
-    job.schemaVersion !== contract.schemaVersion ||
-    guidelineJob.resultId !== analysis.id ||
-    guidelineJob.guidelineId !== analysis.guidelineId ||
-    analysis.patientId !== context.patientId ||
-    analysis.snapshotId !== context.snapshotId ||
-    analysis.contextHash !== context.snapshotHash ||
-    analysis.language !== context.language ||
-    analysis.status !== "completed" ||
-    !analysis.analysis ||
-    analysis.promptVersion !== contract.promptVersion ||
-    analysis.schemaVersion !== contract.schemaVersion ||
-    analysis.model !== contract.model
-  ) {
-    throw new Error("case_refresh_prerequisite_identity_mismatch");
+  const condition = getSnapshotConditionLabel(context.snapshotMetadata);
+  if (!condition) {
+    return { status: "review_required", reason: "missing_condition_evidence" };
   }
   const definition = WORKLOAD_DEFINITIONS.second_opinion;
   const jobId = crypto.randomUUID();
@@ -357,12 +289,7 @@ async function dispatchSecondOpinion(
   const payload = {
     analysisLineage: workloadLineage(context),
     patientId: context.patientId,
-    guidelineId: analysis.guidelineId,
-    analysisRunId: analysis.id,
-    analysisVersions: {
-      promptVersion: contract.promptVersion,
-      schemaVersion: contract.schemaVersion,
-    },
+    guidelineId: condition,
     snapshotId: context.snapshotId,
     releaseSetId: context.releaseSetId,
     policyVersion: context.policyVersion,
@@ -375,7 +302,7 @@ async function dispatchSecondOpinion(
     id: jobId,
     type: "second-opinion",
     patientId: context.patientId,
-    guidelineId: analysis.guidelineId,
+    guidelineId: condition,
     audience: "patient",
     contextHash: context.snapshotHash,
     questionHash: DEFAULT_SECOND_OPINION_HASH,
@@ -645,7 +572,7 @@ export const WORKLOAD_DEFINITIONS = {
     workType: "second_opinion",
     worker: "second-opinion",
     jobType: "second-opinion",
-    dependencies: ["guideline_analysis"],
+    dependencies: [],
     admissionWeight: 3,
     requiresPdf: true,
     ownerTable: "second_opinion_reports",

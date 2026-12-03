@@ -1,6 +1,7 @@
 import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
 import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
 import { db } from "~/lib/database/db.server";
+import { getSnapshotConditionLabel } from "~/lib/documents/metadata-contracts";
 import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import { loadSnapshotByHashFromDb } from "./patient-snapshot-storage.server";
@@ -57,7 +58,6 @@ export async function triggerSecondOpinion(
   input: {
     patientId: string;
     guidelineId: string;
-    analysisRunId?: string;
     contextHash?: string;
     questions?: string[];
     force?: boolean;
@@ -84,7 +84,6 @@ export async function enqueueSecondOpinionJobWithReservedPayment(
     jobId: string;
     patientId: string;
     guidelineId: string;
-    analysisRunId?: string;
     contextHash?: string;
     questions?: string[];
     force?: boolean;
@@ -117,12 +116,22 @@ export async function scheduleSecondOpinionJob(
   },
 ): Promise<SecondOpinionJobWithPaymentResponse> {
   let contextHash = input.contextHash;
-  if (isLlmJobRuntimeV2SecondOpinionEnabled(env)) {
+  let guidelineId = input.guidelineId;
+  const grounded = env.GROUNDED_EVIDENCE_V1_SECOND_OPINION === "true";
+  const canonical = isLlmJobRuntimeV2SecondOpinionEnabled(env);
+  if (canonical || grounded) {
     const snapshot = contextHash
       ? await loadSnapshotByHashFromDb(db, input.patientId, contextHash)
       : await ensureLatestSnapshot(db, input.patientId);
     if (!snapshot) throw new Error("analysis_source_manifest_required");
-    contextHash = requireSnapshotLineage(input.patientId, snapshot).contextHash;
+    contextHash = canonical
+      ? requireSnapshotLineage(input.patientId, snapshot).contextHash
+      : snapshot.inputHash;
+    if (grounded) {
+      const condition = getSnapshotConditionLabel(snapshot.metadata);
+      if (!condition) throw new Error("condition_confirmation_required");
+      guidelineId = condition;
+    }
   }
   const jobId = crypto.randomUUID();
   let paymentRecordId: string | null = null;
@@ -147,7 +156,7 @@ export async function scheduleSecondOpinionJob(
     const result = await enqueueSecondOpinionJobWithReservedPayment(env, {
       jobId,
       patientId: input.patientId,
-      guidelineId: input.guidelineId,
+      guidelineId,
       contextHash,
       questions: input.questions,
       force: input.force,

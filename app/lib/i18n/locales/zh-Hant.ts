@@ -3178,7 +3178,7 @@ export const zh_Hant: TranslationDictionary = {
         server_config: "伺服器設定錯誤，請再試一次。",
         unexpected_error: "發生未預期的錯誤。",
         unknown_intent: "未知的請求。",
-        missing_guideline: "需要先有指南分析。",
+        missing_guideline: "請先確認病歷中的原發腫瘤類型，再申請第二意見。",
         missing_analysis_context: "缺少分析內容。",
       },
       messages: {
@@ -6618,12 +6618,12 @@ export const zh_Hant: TranslationDictionary = {
       breadcrumb: "第二診療意見",
       metaTitle: "獨立第二診療意見",
       title: "獨立第二診療意見",
-      description:
-        "取得針對您病歷記錄的結構化審查，重點列出可向醫師提出的問題與需再次確認的事項。在下次就診前若想獲得第二意見，可使用此功能。",
+      description: "結合近期研究結果，評估病歷中記錄的診斷與治療計畫。",
+      studyEvidenceUnavailable:
+        "無法核實近期研究。本次評估僅依據已上傳的病歷。",
       languageMismatch: {
         title: "先前分析語言已不再與您的帳戶語言一致",
-        description:
-          "帳戶語言是唯一可信來源。部分舊的指南分析/第二意見是以其他語言產生，因此這裡會隱藏。",
+        description: "此處不顯示以其他語言產生的既往第二意見。",
         regenerateButton: "前往指南頁重新產生",
       },
       printHeader: {
@@ -7022,7 +7022,7 @@ export const zh_Hant: TranslationDictionary = {
         queuedHelper: "報告準備完成後我們會通知您（通常約 2–5 分鐘）。",
       },
       list: {
-        noOpinionYet: "目前尚未針對此指南產生第二診療意見。",
+        noOpinionYet: "尚未產生第二意見。",
       },
       toasts: {
         queuedTitle: "已送出第二診療意見申請",
@@ -7042,7 +7042,7 @@ export const zh_Hant: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "請求無效。",
-        missingGuideline: "缺少指南選擇。",
+        missingGuideline: "請先確認病歷中的原發腫瘤類型，再申請第二意見。",
         serverConfiguration: "伺服器設定錯誤，請稍後再試。",
         unexpected: "發生錯誤，請稍後再試。",
       },

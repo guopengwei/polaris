@@ -3366,7 +3366,7 @@ export const de: TranslationDictionary = {
         unexpected_error: "Ein unerwarteter Fehler ist aufgetreten.",
         unknown_intent: "Unbekannte Anfrage.",
         missing_guideline:
-          "Eine Analyse der Leitlinien-Interpretation ist erforderlich.",
+          "Bestätigen Sie den primären Tumortyp in den Unterlagen, um eine Zweitmeinung anzufordern.",
         missing_analysis_context: "Analysekontext fehlt.",
       },
       messages: {
@@ -7052,11 +7052,13 @@ export const de: TranslationDictionary = {
       metaTitle: "Unabhängige Zweitmeinung",
       title: "Unabhängige Zweitmeinung",
       description:
-        "Erhalten Sie eine strukturierte Durchsicht Ihrer Unterlagen mit Fragen und Punkten zum Nachprüfen. Nutzen Sie das, wenn Sie vor dem nächsten Termin eine zweite Einschätzung möchten.",
+        "Beurteilen Sie die dokumentierte Diagnose und den Behandlungsplan anhand aktueller Studien.",
+      studyEvidenceUnavailable:
+        "Aktuelle Studien konnten nicht verifiziert werden. Diese Beurteilung stützt sich nur auf die hochgeladenen Unterlagen.",
       languageMismatch: {
         title: "Die Sprache früherer Analysen passt nicht mehr zu Ihrem Konto",
         description:
-          "Die Kontosprache ist die einzige verbindliche Quelle. Einige ältere Leitlinien-Analysen/Zweitmeinungen wurden in einer anderen Sprache erstellt und werden hier ausgeblendet.",
+          "Frühere Zweitmeinungen in einer anderen Sprache werden hier ausgeblendet.",
         regenerateButton: "Zu Leitlinien wechseln und neu erzeugen",
       },
       printHeader: {
@@ -7480,7 +7482,7 @@ export const de: TranslationDictionary = {
           "Sie werden benachrichtigt, sobald der Bericht fertig ist (ca. 2–5 Min).",
       },
       list: {
-        noOpinionYet: "Noch keine Zweitmeinung für diese Leitlinie.",
+        noOpinionYet: "Es liegt noch keine Zweitmeinung vor.",
       },
       toasts: {
         queuedTitle: "Zweitmeinung angefordert",
@@ -7501,7 +7503,8 @@ export const de: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "Ungültige Anfrage.",
-        missingGuideline: "Keine Leitlinie ausgewählt.",
+        missingGuideline:
+          "Bestätigen Sie den primären Tumortyp in den Unterlagen, um eine Zweitmeinung anzufordern.",
         serverConfiguration:
           "Serverkonfigurationsfehler. Bitte versuchen Sie es erneut.",
         unexpected: "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",

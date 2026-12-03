@@ -3295,7 +3295,8 @@ export const ja: TranslationDictionary = {
         server_config: "サーバー設定エラーです。もう一度お試しください。",
         unexpected_error: "予期しないエラーが発生しました。",
         unknown_intent: "不明なリクエストです。",
-        missing_guideline: "ガイドライン分析が必要です。",
+        missing_guideline:
+          "セカンドオピニオンを依頼するには、診療記録で原発腫瘍の種類を確認してください。",
         missing_analysis_context: "分析コンテキストが見つかりません。",
       },
       messages: {
@@ -6885,11 +6886,13 @@ export const ja: TranslationDictionary = {
       metaTitle: "独立したセカンドオピニオン",
       title: "独立したセカンドオピニオン",
       description:
-        "診療記録の構造化されたレビューを取得し、医師への質問事項や再確認すべきポイントを明確にします。次回の診察前に別の視点から確認したい場合にご活用ください。",
+        "診療記録に記載された診断と治療計画を、最近の研究結果と照らし合わせて確認します。",
+      studyEvidenceUnavailable:
+        "最近の研究を検証できませんでした。この評価はアップロードされた診療記録のみに基づきます。",
       languageMismatch: {
         title: "過去の分析言語がアカウント言語と一致しなくなりました",
         description:
-          "アカウント言語が唯一の基準です。過去のガイドライン分析/セカンドオピニオンの一部は別言語で作成されているため、ここでは非表示です。",
+          "他の言語で作成された過去のセカンドオピニオンはここでは表示されません。",
         regenerateButton: "ガイドラインへ移動して再生成",
       },
       printHeader: {
@@ -7304,8 +7307,7 @@ export const ja: TranslationDictionary = {
           "レポートの準備ができ次第お知らせします（通常2〜5分ほど）。",
       },
       list: {
-        noOpinionYet:
-          "このガイドラインについてのセカンドオピニオンは、まだ生成されていません。",
+        noOpinionYet: "セカンドオピニオンはまだ作成されていません。",
       },
       toasts: {
         queuedTitle: "セカンドオピニオンを依頼しました",
@@ -7326,7 +7328,8 @@ export const ja: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "無効なリクエストです。",
-        missingGuideline: "ガイドラインが指定されていません。",
+        missingGuideline:
+          "セカンドオピニオンを依頼するには、診療記録で原発腫瘍の種類を確認してください。",
         serverConfiguration: "サーバー設定エラーです。もう一度お試しください。",
         unexpected: "問題が発生しました。もう一度お試しください。",
       },

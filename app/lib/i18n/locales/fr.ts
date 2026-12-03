@@ -3356,7 +3356,8 @@ export const fr: TranslationDictionary = {
         server_config: "Erreur de configuration serveur. Veuillez réessayer.",
         unexpected_error: "Une erreur inattendue est survenue.",
         unknown_intent: "Requête inconnue.",
-        missing_guideline: "Une analyse de recommandations est requise.",
+        missing_guideline:
+          "Confirmez le type de tumeur primitive dans le dossier pour demander un deuxième avis.",
         missing_analysis_context: "Le contexte d’analyse est manquant.",
       },
       messages: {
@@ -7049,12 +7050,14 @@ export const fr: TranslationDictionary = {
       metaTitle: "Second Avis Indépendant",
       title: "Second Avis Indépendant",
       description:
-        "Obtenez un examen structuré de vos dossiers qui met en évidence les questions à poser et les éléments à vérifier. Utilisez cet outil lorsque vous souhaitez un deuxième regard avant votre prochaine consultation.",
+        "Examinez le diagnostic et le traitement prévus dans le dossier à la lumière des études récentes.",
+      studyEvidenceUnavailable:
+        "Les études récentes n’ont pas pu être vérifiées. Cet avis repose uniquement sur les documents transmis.",
       languageMismatch: {
         title:
           "La langue des analyses précédentes ne correspond plus à votre compte",
         description:
-          "La langue du compte est la seule source de vérité. Certaines anciennes analyses de recommandations/deuxièmes avis ont été créées dans une autre langue, elles sont donc masquées ici.",
+          "Les avis précédents rédigés dans une autre langue sont masqués ici.",
         regenerateButton: "Aller aux Recommandations pour régénérer",
       },
       printHeader: {
@@ -7486,7 +7489,7 @@ export const fr: TranslationDictionary = {
           "Vous serez notifié dès que le rapport sera prêt (2 à 5 minutes).",
       },
       list: {
-        noOpinionYet: "Aucun second avis généré pour ce protocole.",
+        noOpinionYet: "Aucun deuxième avis n’a encore été produit.",
       },
       toasts: {
         queuedTitle: "Second avis demandé",
@@ -7508,7 +7511,8 @@ export const fr: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "Demande invalide.",
-        missingGuideline: "Sélection de protocole manquante.",
+        missingGuideline:
+          "Confirmez le type de tumeur primitive dans le dossier pour demander un deuxième avis.",
         serverConfiguration:
           "Erreur de configuration du serveur. Veuillez réessayer.",
         unexpected: "Une erreur est survenue. Veuillez réessayer.",

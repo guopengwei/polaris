@@ -3287,7 +3287,8 @@ export const en = {
         server_config: "Server configuration error. Please try again.",
         unexpected_error: "An unexpected error occurred.",
         unknown_intent: "Unknown request.",
-        missing_guideline: "Guideline interpretation analysis is required.",
+        missing_guideline:
+          "Confirm the primary tumor type in the patient records to request a second opinion.",
         missing_analysis_context: "Analysis context is missing.",
       },
       messages: {
@@ -6876,11 +6877,13 @@ export const en = {
       metaTitle: "Independent Second Opinion",
       title: "Independent Second Opinion",
       description:
-        "Get a structured review of your records that highlights questions to ask and things to double-check. Use this when you want a second look before your next visit.",
+        "Review the documented diagnosis and treatment plan alongside findings from recent studies.",
+      studyEvidenceUnavailable:
+        "Recent studies could not be verified. This review covers the uploaded records only.",
       languageMismatch: {
         title: "Previous analysis language no longer matches your account",
         description:
-          "Your account language is the source of truth. Some older guideline analyses/second opinions were created in a different language, so they are hidden here.",
+          "Earlier second opinions in another language are hidden here.",
         regenerateButton: "Go to Guidelines to re-generate",
       },
       printHeader: {
@@ -7302,7 +7305,7 @@ export const en = {
           "We'll send a notification once the report is ready (typically 2-5 minutes).",
       },
       list: {
-        noOpinionYet: "No second opinion generated yet for this guideline.",
+        noOpinionYet: "No second opinion has been generated yet.",
       },
       toasts: {
         queuedTitle: "Second opinion requested",
@@ -7322,7 +7325,8 @@ export const en = {
       },
       errors: {
         unknownIntent: "Invalid request.",
-        missingGuideline: "Missing guideline selection.",
+        missingGuideline:
+          "Confirm the primary tumor type in the patient records to request a second opinion.",
         serverConfiguration: "Server configuration error. Please try again.",
         unexpected: "Something went wrong. Please try again.",
       },

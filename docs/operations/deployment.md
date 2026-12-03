@@ -22,6 +22,10 @@ The [November 30 governance release](../validation/architecture-governance-relea
 
 The [December 2 document Workflow release](../validation/document-workflows-2026-12-02.md) records migration 0096, the active app and document Worker versions, and the staging runtime check.
 
+### Run all and trial screening
+
+The December 3 changes require the app, Case Refresh, PDF, Second Opinion and trial Workers in the same deployment. The PDF Worker needs the Case Refresh producer binding. Verify Google Search grounding on the Second Opinion consumer and the app, and verify the trial consumer's parallelism is three. The checked-in release manifest specifies prompt 4 and report schema 2 for Second Opinion and trial matching. Check the active clinical release separately from the Worker revision to determine which contracts new Case Refresh requests receive. In-flight trial jobs retain their pinned prompt version. [Timing and release verification](../validation/run-all-trial-screening-2026-12-03.md)
+
 ## Releasing a commit from main
 
 A push to `main` starts Verify. Dispatch the release workflow on `main` to deploy the verified revision. Both deployment jobs require the full main branch ref. The GitHub production environment also restricts deployments to `main`. One shared concurrency group serializes staging and production releases through browser qualification and manifest recording.

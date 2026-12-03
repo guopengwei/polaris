@@ -3258,7 +3258,8 @@ export const ko: TranslationDictionary = {
         server_config: "서버 설정 오류입니다. 다시 시도해 주세요.",
         unexpected_error: "예기치 않은 오류가 발생했습니다.",
         unknown_intent: "알 수 없는 요청입니다.",
-        missing_guideline: "가이드라인 해석 분석이 필요합니다.",
+        missing_guideline:
+          "2차 소견을 요청하려면 진료 기록에서 원발 종양의 유형을 확인하세요.",
         missing_analysis_context: "분석 컨텍스트가 없습니다.",
       },
       messages: {
@@ -6827,11 +6828,13 @@ export const ko: TranslationDictionary = {
       metaTitle: "독립적인 2차 소견",
       title: "독립적인 2차 소견",
       description:
-        "진료 기록을 체계적으로 검토하여 문의할 질문과 재확인할 사항을 정리해 드립니다. 다음 진료 전에 재검토가 필요할 때 활용해 보세요.",
+        "진료 기록에 기재된 진단과 치료 계획을 최근 연구 결과와 함께 검토합니다.",
+      studyEvidenceUnavailable:
+        "최근 연구를 검증할 수 없어 업로드한 진료 기록만으로 검토했습니다.",
       languageMismatch: {
         title: "이전 분석 언어가 계정 언어와 더 이상 일치하지 않습니다",
         description:
-          "계정 언어가 유일한 기준입니다. 일부 이전 가이드라인 분석/세컨드 오피니언이 다른 언어로 생성되어 여기서는 숨겨집니다.",
+          "다른 언어로 작성된 이전 2차 소견은 여기에 표시되지 않습니다.",
         regenerateButton: "가이드라인으로 이동해 다시 생성",
       },
       printHeader: {
@@ -7243,8 +7246,7 @@ export const ko: TranslationDictionary = {
         queuedHelper: "보고서가 준비되면 알려드립니다 (보통 2~5분 소요).",
       },
       list: {
-        noOpinionYet:
-          "이 가이드라인에 대한 2차 소견은 아직 생성되지 않았습니다.",
+        noOpinionYet: "아직 생성된 2차 소견이 없습니다.",
       },
       toasts: {
         queuedTitle: "2차 소견을 요청했습니다",
@@ -7265,7 +7267,8 @@ export const ko: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "유효하지 않은 요청입니다.",
-        missingGuideline: "가이드라인 선택이 누락되었습니다.",
+        missingGuideline:
+          "2차 소견을 요청하려면 진료 기록에서 원발 종양의 유형을 확인하세요.",
         serverConfiguration: "서버 설정 오류입니다. 다시 시도해 주세요.",
         unexpected: "문제가 발생했습니다. 다시 시도해 주세요.",
       },

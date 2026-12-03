@@ -2,16 +2,7 @@ import { createAlertDispatcher } from "@workers/shared/alerts";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
-import {
-  buildDeidentifiedResearchBrief,
-  GoogleGroundedEvidenceTransformer,
-  GoogleInteractionsGroundedEvidenceCollector,
-  type GroundedClaimV1,
-  type GroundedEvidenceBundleV1,
-  GroundedEvidenceError,
-  isGroundedEvidenceBundleV1,
-} from "@workers/shared/grounded-evidence";
-import { resolveGuidelineContent } from "@workers/shared/guideline-content";
+import type { GroundedClaimV1 } from "@workers/shared/grounded-evidence";
 import { jsonResponse } from "@workers/shared/http";
 import {
   LanguageGenerationError,
@@ -25,7 +16,6 @@ import type {
   LlmJobDeliveryOutcome,
   LlmJobWriteGuard,
 } from "@workers/shared/llm-jobs/types";
-import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -39,6 +29,7 @@ import {
 import {
   loadLatestSnapshot,
   loadSnapshotByHash,
+  loadSnapshotByIdFromDb,
 } from "@workers/shared/patient-snapshot";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
@@ -57,30 +48,35 @@ import {
   integrationDeadLetters,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { getSnapshotConditionLabel } from "~/lib/documents/metadata-contracts";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import {
   completePersistedAnalysisReportUpgradeByJob,
   releaseFailedAnalysisReportUpgradeJob,
 } from "~/lib/services/analysis-report-upgrade.server";
+import {
+  createSecondOpinionJobImpl,
+  loadJob,
+  type SecondOpinionScheduleRequest,
+} from "./jobs";
 import { hydrateSecondOpinionMessageFromCanonicalJob } from "./queue-payload";
+import {
+  assessRecordsWithResearch,
+  type SecondOpinionResearch,
+} from "./research";
 import { computeSecondOpinionRetryPlan } from "./retry";
 import {
   createSecondOpinionClient,
-  createSecondOpinionJobImpl,
   DEFAULT_SECOND_OPINION_HASH,
-  findAnalysisRun,
-  loadJob,
   loadSecondOpinion,
   MAX_JOB_LATENCY_MS,
   normaliseSecondOpinionLanguage,
   performSecondOpinion,
   SECOND_OPINION_MAX_ATTEMPTS,
-  SECOND_OPINION_MODEL,
   SECOND_OPINION_QUESTIONS,
   SECOND_OPINION_QUEUE_NAME,
   type SecondOpinionRouteContext,
-  type SecondOpinionScheduleRequest,
   type SecondOpinionWorkerEnv,
   serializeSecondOpinion,
   updateSecondOpinionStage,
@@ -124,22 +120,28 @@ function isSecondOpinionRuntimeV2Enabled(env: SecondOpinionWorkerEnv): boolean {
 
 async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
   ensureAuthorized(context);
-  const { patientId, guidelineId, contextHash, questions, force, language } =
-    await parseJsonBody<{
-      patientId: string;
-      guidelineId: string;
-      contextHash?: string;
-      questions?: unknown[];
-      force?: boolean;
-      language?: string;
-    }>(context.request, {
-      patientId: "string",
-      guidelineId: "string",
-      contextHash: "string?",
-      questions: "array?",
-      force: "boolean?",
-      language: "string?",
-    });
+  const {
+    patientId,
+    guidelineId: requestedLabel,
+    contextHash,
+    questions,
+    force,
+    language,
+  } = await parseJsonBody<{
+    patientId: string;
+    guidelineId: string;
+    contextHash?: string;
+    questions?: unknown[];
+    force?: boolean;
+    language?: string;
+  }>(context.request, {
+    patientId: "string",
+    guidelineId: "string",
+    contextHash: "string?",
+    questions: "array?",
+    force: "boolean?",
+    language: "string?",
+  });
 
   const resolvedLanguage = normaliseSecondOpinionLanguage(language);
   const versions = getRequestedAnalysisReportVersions(
@@ -166,13 +168,16 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     );
   }
 
-  const analysis = await findAnalysisRun(context, {
-    patientId,
-    guidelineId,
-    contextHash: snapshot.inputHash,
-    language: resolvedLanguage,
-    versions: getRequestedAnalysisReportVersions(context.env, "guideline"),
-  });
+  const guidelineId =
+    context.env.GROUNDED_EVIDENCE_V1_SECOND_OPINION === "true"
+      ? getSnapshotConditionLabel(snapshot.metadata)
+      : requestedLabel;
+  if (!guidelineId)
+    throw new HttpError(
+      409,
+      "Confirm the primary tumor type before requesting a second opinion",
+      { code: "condition_confirmation_required", expose: true },
+    );
   const existing = await loadSecondOpinion(
     context,
     patientId,
@@ -181,7 +186,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     questionHash,
     resolvedLanguage,
     versions,
-    { requireCurrentEvidence: true, analysisRunId: analysis?.id ?? null },
+    { requireCurrentEvidence: true },
   );
   const serializedExisting = existing ? serializeSecondOpinion(existing) : null;
   if (
@@ -195,24 +200,6 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     });
   }
 
-  if (versions.schemaVersion === 2 && !analysis) {
-    throw new HttpError(
-      409,
-      "A current guideline analysis is required before second opinion",
-      { code: "report_dependency_upgrade_required", expose: true },
-    );
-  }
-  if (
-    context.env.GROUNDED_EVIDENCE_V1_SECOND_OPINION === "true" &&
-    versions.promptVersion >= 3
-  ) {
-    throw new HttpError(
-      409,
-      "Grounded second opinion must use the scheduled report workflow",
-      { code: "grounded_workflow_required", expose: true },
-    );
-  }
-
   const logger = context.logger.child({
     channel: "second-opinion",
     patientId,
@@ -221,18 +208,21 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
   });
   const gemini = createSecondOpinionClient(context);
   const startedAt = Date.now();
-  const guidelineContent = resolveGuidelineContent(guidelineId);
-  const payload = await performSecondOpinion(
+  const { assessment, grounding } = await assessRecordsWithResearch(
+    context,
     gemini,
-    snapshot.summary ?? "",
-    resolveAnalysisPayload(analysis ?? null, snapshot.summary ?? ""),
-    guidelineId,
-    guidelineContent,
-    resolvedLanguage,
     {
+      snapshot,
+      language: resolvedLanguage,
       questions: questionSet,
       promptVersion: versions.promptVersion,
+      deadlineAt: startedAt + MAX_JOB_LATENCY_MS,
     },
+  );
+  const payload = applySecondOpinionResearch(
+    assessment,
+    grounding,
+    resolvedLanguage,
   );
   const latencyMs = Date.now() - startedAt;
 
@@ -244,11 +234,11 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
       contextHash: snapshot.inputHash,
       questionHash,
       questions: questionSet,
-      analysisRunId: analysis?.id ?? null,
       payload,
       latencyMs,
       language: resolvedLanguage,
       versions,
+      grounding,
     },
     logger,
   );
@@ -1011,53 +1001,18 @@ async function runSecondOpinionJob(
     promptVersion: job.promptVersion,
     schemaVersion: job.schemaVersion,
   };
-  const guidelineContent = resolveGuidelineContent(guidelineId);
 
-  // Load snapshot first (needed for analysis)
-  const snapshot = await loadSnapshotByHash(
-    context,
-    job.patientId,
-    contextHash,
-  );
-  if (!snapshot) {
-    throw new Error("No context snapshot available for second opinion");
-  }
-
-  const analysis = await findAnalysisRun(context, {
-    analysisRunId: payload.analysisRunId,
-    audience: payload.analysisRunId ? undefined : "patient",
-    patientId: job.patientId,
-    guidelineId,
-    contextHash,
-    language: jobLanguage,
-    versions:
-      payload.analysisVersions ??
-      (versions.schemaVersion === 2
-        ? { promptVersion: 2, schemaVersion: 2 }
-        : versions),
-  });
-  if (
-    payload.snapshotId &&
-    (snapshot.id !== payload.snapshotId ||
-      analysis?.snapshotId !== payload.snapshotId)
-  )
-    throw new Error("SECOND_OPINION_SNAPSHOT_MISMATCH");
-  if (versions.schemaVersion === 2 && !analysis) {
+  const snapshot = payload.snapshotId
+    ? await loadSnapshotByIdFromDb(
+        getWorkerDb(context.env),
+        job.patientId,
+        payload.snapshotId,
+      )
+    : await loadSnapshotByHash(context, job.patientId, contextHash);
+  if (!snapshot || snapshot.inputHash !== contextHash)
     throw new Error(
-      "Current second-opinion generation requires current guideline analysis",
+      "No matching context snapshot available for second opinion",
     );
-  }
-
-  await updateSecondOpinionStage(context, {
-    executionId: job.id,
-    patientId: job.patientId,
-    guidelineId,
-    contextHash,
-    questionHash,
-    currentStage: "loading_analysis",
-    language: jobLanguage,
-    versions,
-  });
 
   const questionSet = buildQuestionSet(payload.questions ?? []);
 
@@ -1075,86 +1030,19 @@ async function runSecondOpinionJob(
 
   const gemini = createSecondOpinionClient(context);
   const startedAt = Date.now();
-  let secondOpinion = await performSecondOpinion(
+  const { assessment, grounding } = await assessRecordsWithResearch(
+    context,
     gemini,
-    snapshot.summary ?? "",
-    resolveAnalysisPayload(analysis ?? null, snapshot.summary ?? ""),
-    guidelineId,
-    guidelineContent,
-    jobLanguage,
     {
+      job,
+      snapshot,
+      language: jobLanguage,
       questions: questionSet,
       promptVersion: versions.promptVersion,
       deadlineAt,
     },
   );
-  let grounding:
-    | {
-        status: "verified" | "partial";
-        failureCode?: GroundedEvidenceError["code"];
-        bundle?: GroundedEvidenceBundleV1;
-        claims?: GroundedClaimV1[];
-      }
-    | undefined;
-  if (
-    context.env.GROUNDED_EVIDENCE_V1_SECOND_OPINION === "true" &&
-    versions.promptVersion >= 3
-  ) {
-    try {
-      const storedPayload = safeParseObject(job.payload) ?? {};
-      let bundle = isGroundedEvidenceBundleV1(
-        storedPayload.groundedEvidenceBundle,
-      )
-        ? storedPayload.groundedEvidenceBundle
-        : null;
-      if (!bundle) {
-        const apiKey = context.env.GEMINI_API_KEY;
-        if (!apiKey) throw new Error("GEMINI_API_KEY is not configured");
-        const collector = new GoogleInteractionsGroundedEvidenceCollector({
-          apiKey,
-        });
-        bundle = await collector.collect({
-          model: SECOND_OPINION_MODEL,
-          prompt: buildSecondOpinionExternalEvidencePrompt({
-            analysis: resolveAnalysisPayload(
-              analysis ?? null,
-              snapshot.summary ?? "",
-            ),
-            language: jobLanguage,
-          }),
-        });
-        await getWorkerDb(context.env, context.executionGuard)
-          .update(guidelineJobs)
-          .set({
-            payload: JSON.stringify({
-              ...storedPayload,
-              groundedEvidenceBundle: bundle,
-            }),
-            updatedAt: new Date(),
-          })
-          .where(eq(guidelineJobs.id, job.id));
-      }
-      const transformer = new GoogleGroundedEvidenceTransformer(
-        gemini.google as never,
-      );
-      const claims = await transformer.transform(bundle, {
-        model: SECOND_OPINION_MODEL,
-        allowedTopics: [
-          "treatment_alternative",
-          "trial",
-          "emerging_therapy",
-          "care_team_question",
-        ],
-      });
-      grounding = { status: "verified", bundle, claims };
-    } catch (error) {
-      if (!(error instanceof GroundedEvidenceError)) throw error;
-      grounding = { status: "partial", failureCode: error.code };
-      logger.warn("Second opinion external evidence was not assessed", {
-        failureCode: error.code,
-      });
-    }
-  }
+  let secondOpinion = assessment;
   const guardrailText = [
     secondOpinion.executiveSummary ?? "",
     secondOpinion.candidAssessment ?? "",
@@ -1184,13 +1072,11 @@ async function runSecondOpinionJob(
     const retried = await performSecondOpinion(
       gemini,
       snapshot.summary ?? "",
-      resolveAnalysisPayload(analysis ?? null, snapshot.summary ?? ""),
-      guidelineId,
-      guidelineContent,
       jobLanguage,
       {
         deadlineAt,
         strictLanguage: true,
+        studies: grounding?.bundle,
         questions: questionSet,
         promptVersion: versions.promptVersion,
       },
@@ -1247,23 +1133,6 @@ async function runSecondOpinionJob(
     }
   }
 
-  if (
-    grounding?.status === "verified" &&
-    grounding.bundle &&
-    grounding.claims
-  ) {
-    secondOpinion = applySecondOpinionExternalClaims(
-      secondOpinion,
-      grounding.claims,
-      { queries: grounding.bundle.queries, language: jobLanguage },
-    );
-  } else if (grounding?.status === "partial") {
-    secondOpinion = applySecondOpinionRecordOnlyPartial(
-      secondOpinion,
-      jobLanguage,
-    );
-  }
-
   const latencyMs = Date.now() - startedAt;
 
   // Stage: Completed
@@ -1276,8 +1145,11 @@ async function runSecondOpinionJob(
       contextHash,
       questionHash,
       questions: questionSet,
-      analysisRunId: analysis?.id ?? null,
-      payload: secondOpinion,
+      payload: applySecondOpinionResearch(
+        secondOpinion,
+        grounding,
+        jobLanguage,
+      ),
       latencyMs,
       currentStage: "completed",
       language: jobLanguage,
@@ -1288,18 +1160,24 @@ async function runSecondOpinionJob(
   );
 }
 
-function buildSecondOpinionExternalEvidencePrompt(input: {
-  analysis: string;
-  language: string;
-}) {
-  const brief = buildDeidentifiedResearchBrief(input.analysis);
-  return [
-    "Use Google Search to find current external evidence relevant only to treatment alternatives, trials, emerging therapies, and questions for the treating team.",
-    "Answer in natural text with a provider citation on every clinical statement.",
-    "Do not assess diagnosis, patient facts, or current-care alignment. Do not provide treatment directives or dosing.",
-    `Response language: ${input.language}.`,
-    `De-identified clinical brief: ${brief}`,
-  ].join("\n\n");
+function applySecondOpinionResearch(
+  assessment: SecondOpinionPayload,
+  research: SecondOpinionResearch | undefined,
+  language: string,
+): SecondOpinionPayload {
+  if (!research) return assessment;
+  if (!research.bundle)
+    return applySecondOpinionRecordOnlyPartial(assessment, language);
+  // Classification is independent of assessment. Retain verified passages if
+  // classification fails, but publish only source-bound supplemental entries.
+  const result = applySecondOpinionExternalClaims(
+    assessment,
+    research.claims ?? [],
+    { queries: research.bundle.queries, language },
+  );
+  return research.status === "partial"
+    ? { ...result, assessmentStatus: "partial" }
+    : result;
 }
 
 export function applySecondOpinionExternalClaims(
@@ -1355,9 +1233,9 @@ export function applySecondOpinionRecordOnlyPartial(
   payload: SecondOpinionPayload,
   language = "en",
 ): SecondOpinionPayload {
-  const notAssessed = getMergedDictionary(
+  const studyEvidenceUnavailable = getMergedDictionary(
     normaliseSecondOpinionLanguage(language),
-  ).dashboard.biomarkers.status.notAssessed;
+  ).dashboard.secondOpinionPage.studyEvidenceUnavailable;
   return {
     ...payload,
     assessmentStatus: "partial",
@@ -1367,7 +1245,7 @@ export function applySecondOpinionRecordOnlyPartial(
       clinicalTrialMatching: [],
       emergingTherapies: [],
     },
-    executiveSummary: `${payload.executiveSummary}\n\n${notAssessed}`,
+    executiveSummary: `${payload.executiveSummary}\n\n${studyEvidenceUnavailable}`,
   };
 }
 
@@ -1602,24 +1480,6 @@ async function deriveQuestionHash(
     questions: trimmedQuestions,
   });
   return sha256Hex(payload);
-}
-
-function resolveAnalysisPayload(
-  analysis: {
-    analysis: string | null;
-    sections: string | null;
-  } | null,
-  snapshotSummary?: string | null,
-): string {
-  if (analysis?.analysis) return analysis.analysis;
-  if (analysis?.sections) return analysis.sections;
-  if (snapshotSummary) {
-    return JSON.stringify({
-      source: "patient_context_snapshot",
-      summary: snapshotSummary,
-    });
-  }
-  return "{}";
 }
 
 function ensureAuthorized(context: SecondOpinionRouteContext) {

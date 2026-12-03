@@ -3260,7 +3260,7 @@ export const ar: TranslationDictionary = {
         server_config: "خطأ في إعدادات الخادم. يرجى المحاولة مرة أخرى.",
         unexpected_error: "حدث خطأ غير متوقع.",
         unknown_intent: "طلب غير معروف.",
-        missing_guideline: "تحليل تفسير الإرشادات مطلوب.",
+        missing_guideline: "أكّد نوع الورم الأولي في سجلات المريض لطلب رأي ثانٍ.",
         missing_analysis_context: "سياق التحليل مفقود.",
       },
       messages: {
@@ -6827,11 +6827,12 @@ export const ar: TranslationDictionary = {
       metaTitle: "رأي ثانٍ مستقل",
       title: "رأي ثانٍ مستقل",
       description:
-        "احصل على مراجعة منظمة لسجلاتك تُبرز أسئلة لطرحها ونقاطًا للتحقق منها. استخدمه عندما تريد نظرة ثانية قبل زيارتك القادمة.",
+        "راجع التشخيص وخطة العلاج الموثّقين في ضوء نتائج الدراسات الحديثة.",
+      studyEvidenceUnavailable:
+        "تعذّر التحقق من الدراسات الحديثة. تستند هذه المراجعة إلى السجلات المرفوعة فقط.",
       languageMismatch: {
         title: "لغة التحليلات السابقة لم تعد تطابق لغة حسابك",
-        description:
-          "لغة الحساب هي المصدر الوحيد المعتمد. تم إنشاء بعض تحليلات الإرشادات/الآراء الثانية القديمة بلغة مختلفة، لذلك تم إخفاؤها هنا.",
+        description: "لا تُعرض هنا الآراء السابقة المكتوبة بلغة أخرى.",
         regenerateButton: "الانتقال إلى الإرشادات لإعادة الإنشاء",
       },
       printHeader: {
@@ -7243,7 +7244,7 @@ export const ar: TranslationDictionary = {
           "سنقوم بإعلامك فور جاهزية التقرير (يستغرق عادةً 2-5 دقائق).",
       },
       list: {
-        noOpinionYet: "لم يتم إنشاء رأي ثانٍ لهذه الإرشادات بعد.",
+        noOpinionYet: "لم يصدر رأي ثانٍ بعد.",
       },
       toasts: {
         queuedTitle: "تم طلب الرأي الثاني",
@@ -7263,7 +7264,7 @@ export const ar: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "طلب غير صالح.",
-        missingGuideline: "لم يتم تحديد الإرشادات.",
+        missingGuideline: "أكّد نوع الورم الأولي في سجلات المريض لطلب رأي ثانٍ.",
         serverConfiguration: "خطأ في إعدادات الخادم. يرجى المحاولة مرة أخرى.",
         unexpected: "حدث خطأ. يرجى المحاولة مرة أخرى.",
       },

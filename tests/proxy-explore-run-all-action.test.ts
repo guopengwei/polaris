@@ -209,21 +209,13 @@ describe("proxy explore run-all action", () => {
       failedTools: [],
       startedTools: ["guidelineRecommendation"],
     });
-    expect(mockGetTumorBoardSources).toHaveBeenCalledWith("proxy-1");
+    expect(mockGetTumorBoardSources).not.toHaveBeenCalled();
     expect(mockStartProxyPatientRunAll).toHaveBeenCalledWith(env, {
       patientId: "proxy-1",
       requestedBy: "caregiver-1",
       billingUserId: "caregiver-1",
       userRole: "caregiver_support",
       language: "en",
-      sources: expect.objectContaining({
-        pathologyReport: expect.objectContaining({
-          documentId: "pathology-doc",
-        }),
-        genomicsReport: expect.objectContaining({
-          documentId: "genomics-doc",
-        }),
-      }),
     });
     expect(mockRecoverRunAllDispatches).toHaveBeenCalledWith(env);
     expect(waitUntil).toHaveBeenCalledWith(expect.any(Promise));

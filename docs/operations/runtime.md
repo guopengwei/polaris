@@ -246,8 +246,7 @@ not a unique report identity after 0092. Each execution owns its report artifact
 retries of that execution recover the same ID, while replacement executions
 retain previous rows and PDFs. Check `result_ref`/`result_id` and the selected
 artifact's PDF key. Do not choose a newer matching-input row to repair an older
-job, PDF link or second-opinion prerequisite. Case Refresh validates that exact
-prerequisite's patient, snapshot, release/policy, language, model and contract.
+job or PDF link. Second Opinion runs from the pinned snapshot and stores its own research citations.
 
 For aggregate caregiver Reports, first verify the relationship and
 `clinical-report.read`; unauthorized patients are removed before the read
@@ -319,9 +318,9 @@ Recommendation failures use these safe terminal or retry categories:
   latency budgets permit. Exhausted failures are refunded and dead-lettered.
 
 In run-all v2, a no-result recommendation produces the expected child code
-`guideline_recommendation_not_applicable`. Guideline analysis and second
-opinion are skipped with `prerequisite_not_applicable`, while Trials and
-Molecular Tumor Board continue. Provider and structured-output failures remain
+`guideline_recommendation_not_applicable`. A Guideline Analysis that needed
+that recommendation is skipped with `prerequisite_not_applicable`. Second
+Opinion, Trials and eligible Molecular Tumor Board work continue. Provider and structured-output failures remain
 unexpected and produce `partial_failed` or `failed`. Legacy v1 retains parent
 error `no_recommendations`. Verify every child payment rather than inferring
 settlement from the parent status.
@@ -486,8 +485,8 @@ schema and runtime validator.
 
 ### Second-opinion structured-output failures
 
-Inspect the matching `guideline_jobs` and `llm_jobs` rows, referenced completed
-guideline analysis, `second_opinion_reports`, `job_payment_records`, and
+Inspect the matching `guideline_jobs` and `llm_jobs` rows, pinned Patient Snapshot,
+`second_opinion_reports`, `job_payment_records`, and
 `integration_dead_letters`. A terminal generation failure has no successful
 report row and should have a refunded payment.
 
@@ -653,16 +652,9 @@ left untouched when the user asked to skip their recovery.
 
 Apply additive migrations `0076_parallel_trial_assessment.sql` and
 `0077_parallel_trial_capacity.sql` before deploying the trial worker or app.
-`TRIAL_ASSESSMENT_PARALLELISM=3` admits new version-2 manifests with up to three
-concurrent four-candidate batches. A D1 claim limits active parallel trial
-batches across jobs to three. This is not a provider-wide token quota: other
-analysis families still use their existing admission policies.
+`TRIAL_ASSESSMENT_PARALLELISM=3` allows three active screening batches across parallel matching jobs. Prompt 4 groups up to eight trials and 192 indexed criteria per request within the existing evidence packet budget. A single trial with a longer checklist gets its own batch. Earlier prompt versions group up to four trials. The configured candidate limit remains 100.
 
-Each batch has a 12-minute lease and at most three attempts. A canonical
-invocation stops starting work after two minutes, awaits started work, and
-queues a continuation. HTTP 429 pauses new parallel trial claims using the
-provider Retry-After value or a bounded retry delay. Completed batches survive
-retries; publication fails closed when any requested batch is missing or failed.
+Each batch has a 12-minute lease and at most three attempts. An invocation stops claiming new batches after two minutes and finishes the work it has claimed. Ready work resumes immediately on the queue. If all slots are occupied, a lease is outstanding, or a retry is still in backoff, the worker sends a delayed continuation for 15 seconds later. The atomic claim enforces capacity and the provider's Retry-After deadline on every delivery. Completed batches survive retries. Publication requires every requested batch to complete.
 
 Validated candidate results and known timeout partitions use the encrypted
 LLM cache for six hours. Keys include patient/snapshot evidence scope, model,
@@ -674,18 +666,13 @@ Both trial views can show a bounded preview of validated completed candidates
 while processing. Preview text explicitly identifies incomplete results; the
 final published report and ranking still require complete coverage.
 
-Monitor `trial_provider_timing` structured logs for duration and token usage,
-`trial_assessment_window` for assessed/completed/failed/retrying counts, and
-Analytics Engine `trial_performance` for window and queue-to-completion timing.
-Inspect provider 429s and failures before increasing concurrency. Production
-remains capped at three; the five-way option is not qualified with live data.
+Use `trial_provider_timing` in Workers Logs for individual provider durations and tokens. Analytics Engine records the duration and cumulative completed, assessed, failed and retrying counts for each `trial_performance` assessment window. Compare the canonical job's first processing and completion events with the dashboard acceptance time. A phase requeue with reason `reschedule` records a continuation. Use failed attempts and provider failure codes to identify retries. The PDF worker sends the matching job's completion event after storage succeeds. Scheduled reconciliation can recover a lost event.
 
 For operational rollback, deploy the current worker with
 `TRIAL_ASSESSMENT_PARALLELISM=1`. New manifests retain serial behavior and
 existing version-2 manifests drain with one local worker. Keep migrations in
 place. Do not roll back to code that cannot read version-2 manifests while
-those jobs remain active. No clinical feature gate or model setting changes
-as part of this rollout.
+those jobs remain active. Jobs already pinned to a prompt keep that contract while they drain.
 
 ## Review recovery rollout (0078–0085)
 

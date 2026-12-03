@@ -3310,7 +3310,8 @@ export const id: TranslationDictionary = {
         server_config: "Kesalahan konfigurasi server. Silakan coba lagi.",
         unexpected_error: "Terjadi kesalahan yang tidak terduga.",
         unknown_intent: "Permintaan tidak dikenal.",
-        missing_guideline: "Analisis interpretasi pedoman diperlukan.",
+        missing_guideline:
+          "Konfirmasi jenis tumor primer dalam rekam medis untuk meminta pendapat kedua.",
         missing_analysis_context: "Konteks analisis tidak tersedia.",
       },
       messages: {
@@ -6964,11 +6965,13 @@ export const id: TranslationDictionary = {
       metaTitle: "Pendapat Kedua Independen",
       title: "Pendapat Kedua Independen",
       description:
-        "Dapatkan tinjauan terstruktur atas rekam medis Anda yang menyoroti pertanyaan untuk diajukan dan hal-hal yang perlu diperiksa ulang. Gunakan ini saat Anda menginginkan evaluasi kedua sebelum kunjungan berikutnya.",
+        "Tinjau diagnosis dan rencana pengobatan yang tercatat berdasarkan temuan studi terbaru.",
+      studyEvidenceUnavailable:
+        "Studi terbaru tidak dapat diverifikasi. Tinjauan ini hanya menggunakan rekam medis yang diunggah.",
       languageMismatch: {
         title: "Bahasa analisis sebelumnya tidak lagi cocok dengan akun Anda",
         description:
-          "Bahasa akun Anda adalah sumber acuan utama. Beberapa analisis pedoman/opini kedua sebelumnya dibuat dalam bahasa lain, sehingga disembunyikan di sini.",
+          "Pendapat kedua sebelumnya dalam bahasa lain tidak ditampilkan di sini.",
         regenerateButton: "Buka Pedoman untuk membuat ulang",
       },
       printHeader: {
@@ -7396,7 +7399,7 @@ export const id: TranslationDictionary = {
           "Kami akan memberi tahu Anda saat laporan siap (biasanya 2–5 menit).",
       },
       list: {
-        noOpinionYet: "Belum ada pendapat kedua yang dibuat untuk pedoman ini.",
+        noOpinionYet: "Belum ada pendapat kedua.",
       },
       toasts: {
         queuedTitle: "Pendapat Kedua Diminta",
@@ -7417,7 +7420,8 @@ export const id: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "Permintaan tidak valid.",
-        missingGuideline: "Pedoman belum dipilih.",
+        missingGuideline:
+          "Konfirmasi jenis tumor primer dalam rekam medis untuk meminta pendapat kedua.",
         serverConfiguration: "Kesalahan konfigurasi server. Silakan coba lagi.",
         unexpected: "Terjadi kesalahan. Silakan coba lagi.",
       },

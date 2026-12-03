@@ -15,13 +15,13 @@
     },
     "second_opinion": {
       "model": "gemini-4-hydrogen",
-      "promptVersion": 2,
+      "promptVersion": 4,
       "schemaVersion": 2,
       "requiresPdf": true
     },
     "trial_candidate_assessment": {
       "model": "gemini-4-hydrogen",
-      "promptVersion": 3,
+      "promptVersion": 4,
       "schemaVersion": 2,
       "requiresPdf": true
     },

@@ -155,9 +155,7 @@ describe("run-all orchestrator", () => {
     expect(RUN_ALL_TOOL_ADAPTERS.guidelineAnalysis.dependencies).toEqual([
       "guidelineRecommendation",
     ]);
-    expect(RUN_ALL_TOOL_ADAPTERS.secondOpinion.dependencies).toEqual([
-      "guidelineAnalysis",
-    ]);
+    expect(RUN_ALL_TOOL_ADAPTERS.secondOpinion.dependencies).toEqual([]);
   });
 
   let context: Awaited<ReturnType<typeof createTestContext>>;
@@ -292,8 +290,8 @@ describe("run-all orchestrator", () => {
     expect(
       children.find((child) => child.tool === "secondOpinion"),
     ).toMatchObject({
-      status: "blocked",
-      dependencyTool: "guidelineAnalysis",
+      status: "planned",
+      dependencyTool: null,
     });
 
     const payments = await context.db.query.jobPaymentRecords.findMany({
@@ -891,7 +889,7 @@ describe("run-all orchestrator", () => {
     });
   });
 
-  it("keeps the parent failed when recommendation completes without a guideline", async () => {
+  it("finishes an independent second opinion when a legacy recommendation returns no guideline", async () => {
     const requests: CapturedWorkerRequest[] = [];
     (
       context.env as Env & {
@@ -900,6 +898,10 @@ describe("run-all orchestrator", () => {
     ).GUIDELINE_SERVICE = createJobEchoService(
       requests,
       "worker-generated-guideline",
+    );
+    context.env.SECOND_OPINION_SERVICE = createJobEchoService(
+      [],
+      "independent-opinion",
     );
     const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
       credits: CREDITS_PER_ANALYSIS * 4,
@@ -955,7 +957,7 @@ describe("run-all orchestrator", () => {
       where: eq(runAllRuns.id, started.runId),
     });
     expect(run).toMatchObject({
-      status: "failed",
+      status: "processing",
       lastError: "no_recommendations",
     });
 
@@ -982,8 +984,8 @@ describe("run-all orchestrator", () => {
       },
       {
         tool: "secondOpinion",
-        status: "skipped",
-        lastError: "no_recommendations",
+        status: "queued",
+        lastError: null,
       },
       {
         tool: "trials",
@@ -1000,15 +1002,39 @@ describe("run-all orchestrator", () => {
       ]),
     );
     for (const child of children) {
-      expect(paymentByChildId.get(child.id)?.paymentStatus).toBe("refunded");
+      expect(paymentByChildId.get(child.id)?.paymentStatus).toBe(
+        child.tool === "secondOpinion" ? "reserved" : "refunded",
+      );
     }
 
     const balance = await context.db.query.creditBalances.findFirst({
       where: eq(creditBalances.userId, caregiverId),
     });
     expect(balance).toMatchObject({
-      balance: CREDITS_PER_ANALYSIS * 4,
-      reservedBalance: 0,
+      balance: CREDITS_PER_ANALYSIS * 3,
+      reservedBalance: CREDITS_PER_ANALYSIS,
+    });
+    const opinion = children.find((child) => child.tool === "secondOpinion");
+    if (!opinion) throw new Error("Missing second opinion");
+    await context.db.insert(guidelineJobs).values({
+      id: opinion.jobId,
+      type: "second-opinion",
+      patientId,
+      status: "completed",
+      queuedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await finalizeJobPayment(context.db, opinion.jobId, "second_opinion", true);
+    await dispatchRunAllRun(context.env, started.runId);
+    expect(
+      await context.db.query.runAllRuns.findFirst({
+        where: eq(runAllRuns.id, started.runId),
+      }),
+    ).toMatchObject({
+      status: "partial_failed",
+      lastError: "no_recommendations",
     });
   });
 
@@ -1021,6 +1047,10 @@ describe("run-all orchestrator", () => {
     ).GUIDELINE_SERVICE = createJobEchoService(
       requests,
       "worker-generated-guideline",
+    );
+    context.env.SECOND_OPINION_SERVICE = createGuidelineResponseService(
+      [],
+      () => ({ jobId: null, cached: true, queued: false }),
     );
     const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
       credits: CREDITS_PER_ANALYSIS * 4,
@@ -1105,6 +1135,11 @@ describe("run-all orchestrator", () => {
         },
       }),
     );
+    env.SECOND_OPINION_SERVICE = createGuidelineResponseService([], () => ({
+      jobId: null,
+      cached: true,
+      queued: false,
+    }));
     const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
       credits: CREDITS_PER_ANALYSIS * 3,
     });
@@ -1176,7 +1211,7 @@ describe("run-all orchestrator", () => {
       {
         tool: "secondOpinion",
         status: "skipped",
-        code: "prerequisite_not_applicable",
+        code: null,
       },
       { tool: "trials", status: "completed", code: null },
     ]);
@@ -1312,8 +1347,9 @@ describe("run-all orchestrator", () => {
     expect(
       children.find((child) => child.tool === "secondOpinion"),
     ).toMatchObject({
-      status: "blocked",
-      dependencyTool: "guidelineAnalysis",
+      status: "skipped",
+      lastError: "cached_result_reused",
+      dependencyTool: null,
     });
     expect(
       children
@@ -1339,8 +1375,8 @@ describe("run-all orchestrator", () => {
       where: eq(creditBalances.userId, caregiverId),
     });
     expect(balance).toMatchObject({
-      balance: CREDITS_PER_ANALYSIS,
-      reservedBalance: CREDITS_PER_ANALYSIS * 3,
+      balance: CREDITS_PER_ANALYSIS * 2,
+      reservedBalance: CREDITS_PER_ANALYSIS * 2,
     });
   });
 
@@ -1417,7 +1453,7 @@ describe("run-all orchestrator", () => {
             equals(table.tool, "secondOpinion"),
           ),
       }),
-    ).resolves.toMatchObject({ dependencyTool: "guidelineAnalysis" });
+    ).resolves.toMatchObject({ dependencyTool: null });
 
     const recommendationPayment =
       await context.db.query.jobPaymentRecords.findFirst({
@@ -1429,8 +1465,8 @@ describe("run-all orchestrator", () => {
       where: eq(creditBalances.userId, caregiverId),
     });
     expect(balance).toMatchObject({
-      balance: CREDITS_PER_ANALYSIS,
-      reservedBalance: CREDITS_PER_ANALYSIS * 3,
+      balance: CREDITS_PER_ANALYSIS * 2,
+      reservedBalance: CREDITS_PER_ANALYSIS * 2,
     });
   });
 
@@ -1712,13 +1748,6 @@ describe("run-all orchestrator", () => {
       throw new Error(`Expected run-all start success, got ${started.error}`);
     }
 
-    const recommendation = await context.db.query.runAllChildJobs.findFirst({
-      where: (table, { and: all, eq: equals }) =>
-        all(
-          equals(table.runId, started.runId),
-          equals(table.tool, "guidelineRecommendation"),
-        ),
-    });
     const secondOpinion = await context.db.query.runAllChildJobs.findFirst({
       where: (table, { and: all, eq: equals }) =>
         all(
@@ -1726,67 +1755,9 @@ describe("run-all orchestrator", () => {
           equals(table.tool, "secondOpinion"),
         ),
     });
-    if (!recommendation || !secondOpinion) {
-      throw new Error("Expected recommendation and second-opinion children");
-    }
-
-    const now = new Date();
-    await context.db.insert(guidelineJobs).values({
-      id: recommendation.jobId,
-      type: "recommendation",
-      patientId,
-      contextHash: "ctx-recommendation",
-      language: "en",
-      status: "completed",
-      result: JSON.stringify({
-        patientId,
-        contextHash: "ctx-recommendation",
-        recommendations: [
-          {
-            guidelineId: "second-opinion-guideline",
-            rationale: "Use this",
-            confidence: 0.9,
-          },
-        ],
-      }),
-      queuedAt: now,
-      completedAt: now,
-      createdAt: now,
-      updatedAt: now,
-    });
-
-    await dispatchRunAllRun(context.env, started.runId);
-
-    const analysis = await context.db.query.runAllChildJobs.findFirst({
-      where: (table, { and: all, eq: equals }) =>
-        all(
-          equals(table.runId, started.runId),
-          equals(table.tool, "guidelineAnalysis"),
-        ),
-    });
-    if (!analysis) throw new Error("Expected guideline-analysis child");
-    await context.db.insert(guidelineJobs).values({
-      id: analysis.jobId,
-      type: "analysis",
-      patientId,
-      guidelineId: "second-opinion-guideline",
-      contextHash: "ctx-analysis",
-      language: "en",
-      promptVersion: 2,
-      schemaVersion: 2,
-      status: "completed",
-      resultId: "analysis-run-pinned",
-      queuedAt: now,
-      completedAt: now,
-      createdAt: now,
-      updatedAt: now,
-    });
-    await dispatchRunAllRun(context.env, started.runId);
-
+    if (!secondOpinion) throw new Error("Missing independent Second Opinion");
     expect(secondOpinionRequests).toHaveLength(1);
-    expect(secondOpinionRequests[0]?.body.analysisRunId).toBe(
-      "analysis-run-pinned",
-    );
+    expect(secondOpinionRequests[0]?.body).not.toHaveProperty("analysisRunId");
     const updatedSecondOpinion =
       await context.db.query.runAllChildJobs.findFirst({
         where: eq(runAllChildJobs.id, secondOpinion.id),

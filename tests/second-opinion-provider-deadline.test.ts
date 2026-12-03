@@ -10,9 +10,6 @@ it("uses the remaining job budget and retains the family retry policy for a stal
     const result = performSecondOpinion(
       { google: { models: { generateContent } } } as never,
       "summary",
-      "{}",
-      "guideline",
-      null,
       "en",
       { deadlineAt: now + 55 },
     );

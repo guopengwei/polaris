@@ -3301,7 +3301,8 @@ export const vi: TranslationDictionary = {
         server_config: "Lỗi cấu hình máy chủ. Vui lòng thử lại.",
         unexpected_error: "Đã xảy ra lỗi không mong muốn.",
         unknown_intent: "Yêu cầu không xác định.",
-        missing_guideline: "Cần có phân tích diễn giải hướng dẫn.",
+        missing_guideline:
+          "Xác nhận loại khối u nguyên phát trong hồ sơ để yêu cầu ý kiến thứ hai.",
         missing_analysis_context: "Thiếu ngữ cảnh phân tích.",
       },
       messages: {
@@ -6949,12 +6950,14 @@ export const vi: TranslationDictionary = {
       metaTitle: "Ý kiến thứ hai độc lập",
       title: "Ý kiến thứ hai độc lập",
       description:
-        "Nhận bản đánh giá có cấu trúc về hồ sơ của bạn, nêu bật các câu hỏi cần đặt ra và những điểm cần kiểm tra lại. Hãy sử dụng tính năng này khi bạn muốn có thêm ý kiến đánh giá trước lần khám tiếp theo.",
+        "Đối chiếu chẩn đoán và kế hoạch điều trị trong hồ sơ với kết quả nghiên cứu gần đây.",
+      studyEvidenceUnavailable:
+        "Không thể xác minh các nghiên cứu gần đây. Đánh giá này chỉ dựa trên hồ sơ đã tải lên.",
       languageMismatch: {
         title:
           "Ngôn ngữ phân tích trước đây không còn khớp với tài khoản của bạn",
         description:
-          "Ngôn ngữ tài khoản là nguồn sự thật duy nhất. Một số phân tích hướng dẫn/ý kiến thứ hai cũ được tạo bằng ngôn ngữ khác nên bị ẩn tại đây.",
+          "Các ý kiến thứ hai trước đây bằng ngôn ngữ khác được ẩn tại đây.",
         regenerateButton: "Đến Hướng dẫn để tạo lại",
       },
       printHeader: {
@@ -7378,7 +7381,7 @@ export const vi: TranslationDictionary = {
           "Chúng tôi sẽ thông báo ngay khi báo cáo hoàn tất (thường mất 2–5 phút).",
       },
       list: {
-        noOpinionYet: "Chưa có ý kiến thứ hai nào được tạo cho phác đồ này.",
+        noOpinionYet: "Chưa có ý kiến thứ hai.",
       },
       toasts: {
         queuedTitle: "Đã gửi yêu cầu thành công",
@@ -7399,7 +7402,8 @@ export const vi: TranslationDictionary = {
       },
       errors: {
         unknownIntent: "Yêu cầu không hợp lệ.",
-        missingGuideline: "Thiếu lựa chọn phác đồ.",
+        missingGuideline:
+          "Xác nhận loại khối u nguyên phát trong hồ sơ để yêu cầu ý kiến thứ hai.",
         serverConfiguration: "Lỗi cấu hình máy chủ. Vui lòng thử lại.",
         unexpected: "Đã xảy ra lỗi. Vui lòng thử lại.",
       },

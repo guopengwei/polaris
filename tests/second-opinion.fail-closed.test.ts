@@ -1,5 +1,6 @@
 import { applySecondOpinionRecordOnlyPartial } from "@workers/second-opinion/index";
 import { performSecondOpinion } from "@workers/second-opinion/shared";
+import { buildGroundedEvidenceBundle } from "@workers/shared/grounded-evidence";
 import { describe, expect, it, vi } from "vitest";
 
 function insufficientEvidencePayload() {
@@ -44,9 +45,6 @@ describe("second-opinion generation safety boundary", () => {
     const result = await performSecondOpinion(
       { google: { models: { generateContent } } } as never,
       "A partial patient summary.",
-      "{}",
-      "current-care-plan",
-      null,
       "en",
     );
 
@@ -81,18 +79,40 @@ describe("second-opinion generation safety boundary", () => {
     });
   });
 
-  it("preserves the prerequisite as a separate source beyond a 24k patient summary", async () => {
+  it("preserves cited studies as separate evidence beyond a 24k patient summary", async () => {
     const generateContent = vi.fn(async (_request: unknown) => ({
       text: JSON.stringify(insufficientEvidencePayload()),
     }));
     await performSecondOpinion(
       { google: { models: { generateContent } } } as never,
       `${"x".repeat(24000)} PATIENT_TAIL`,
-      '{"prerequisite":"ANALYSIS_TAIL"}',
-      "guideline",
-      "GUIDELINE_TAIL",
       "en",
-      { promptVersion: 2 },
+      {
+        studies: buildGroundedEvidenceBundle({
+          status: "completed",
+          steps: [
+            { type: "google_search_call", arguments: { queries: ["study"] } },
+            {
+              type: "model_output",
+              content: [
+                {
+                  type: "text",
+                  text: "Published study findings.",
+                  annotations: [
+                    {
+                      type: "url_citation",
+                      url: "https://example.org/study",
+                      title: "Study",
+                      start_index: 0,
+                      end_index: 25,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        }),
+      },
     );
     const request = generateContent.mock.calls[0]?.[0] as {
       contents: Array<{ parts: Array<{ text: string }> }>;
@@ -100,8 +120,8 @@ describe("second-opinion generation safety boundary", () => {
     };
     const prompt = request.contents[0]?.parts[0]?.text;
     expect(prompt).toContain("PATIENT_TAIL");
-    expect(prompt).toContain("ANALYSIS_TAIL");
-    expect(prompt).toContain('source="guideline:analysis"');
+    expect(prompt).toContain("Published study findings.");
+    expect(prompt).toContain('source="external:');
     expect(request.config.tools).toBeUndefined();
   });
 
@@ -127,9 +147,6 @@ describe("second-opinion generation safety boundary", () => {
     const result = await performSecondOpinion(
       { google: { models: { generateContent } } } as never,
       "Record fact",
-      "{}",
-      "guideline",
-      "Supplied reference",
       "en",
       { promptVersion: 2 },
     );
@@ -149,9 +166,6 @@ describe("second-opinion generation safety boundary", () => {
       performSecondOpinion(
         { google: { models: { generateContent } } } as never,
         "Partial summary",
-        "{}",
-        "current-care-plan",
-        null,
         "en",
       ),
     ).rejects.toThrow("second_opinion_output_invalid:missing_top_level_fields");
@@ -167,9 +181,6 @@ describe("second-opinion generation safety boundary", () => {
       performSecondOpinion(
         { google: { models: { generateContent } } } as never,
         "Partial summary",
-        "{}",
-        "current-care-plan",
-        null,
         "en",
       ),
     ).rejects.toThrow("second_opinion_output_invalid:incomplete_response");
@@ -184,7 +195,9 @@ describe("second-opinion generation safety boundary", () => {
     expect(partial.treatmentReview.alternativeOptions).toEqual([]);
     expect(partial.treatmentReview.clinicalTrialMatching).toEqual([]);
     expect(partial.treatmentReview.emergingTherapies).toEqual([]);
-    expect(partial.executiveSummary).toContain("Not assessed");
+    expect(partial.executiveSummary).toContain(
+      "Recent studies could not be verified",
+    );
   });
 
   it("localizes the record-only partial marker", () => {
@@ -193,6 +206,8 @@ describe("second-opinion generation safety boundary", () => {
       "zh",
     );
 
-    expect(partial.executiveSummary).not.toContain("Not assessed");
+    expect(partial.executiveSummary).not.toContain(
+      "Recent studies could not be verified",
+    );
   });
 });

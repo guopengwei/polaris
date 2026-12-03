@@ -28,7 +28,10 @@ import {
   getLatestCaseRefreshRunAllCompatibility,
   startCaseRefreshFromRunAll,
 } from "./case-refresh-run-all-compat.server";
-import type { TumorBoardSources } from "./molecular-tumor-board.server";
+import {
+  getTumorBoardSources,
+  type TumorBoardSources,
+} from "./molecular-tumor-board.server";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import { refundPaymentRecord } from "./payment-gate.server";
 import { resolveRunAllOrchestrationVersion } from "./run-all-canary";
@@ -100,6 +103,7 @@ type BuildInitialChildPlansInput = {
   orchestrationVersion?: 1 | 2;
   patientSnapshotId?: string;
   patientSnapshotHash?: string;
+  conditionLabel?: string;
   conditionKey?: string;
   force?: boolean;
   recoverySourceId?: string;
@@ -142,14 +146,6 @@ function stringifyPayload(payload: ChildPayload): string {
 
 function resolveLanguageCode(language: string): LanguageCode {
   return isLanguageCode(language) ? language : DEFAULT_LANGUAGE;
-}
-
-function resolveSnapshotCondition(
-  snapshotMetadata: string | null | undefined,
-): string | null {
-  const metadata = parsePatientSnapshotMetadata(snapshotMetadata);
-  const condition = metadata?.condition?.label.trim();
-  return condition || null;
 }
 
 function createConditionKey(label: string, snapshotHash: string): string {
@@ -218,6 +214,7 @@ export function buildInitialChildPlans({
   patientSnapshotId,
   patientSnapshotHash,
   conditionKey,
+  conditionLabel,
   force,
   recoverySourceId,
 }: BuildInitialChildPlansInput): Array<typeof runAllChildJobs.$inferInsert> {
@@ -264,11 +261,10 @@ export function buildInitialChildPlans({
       runId,
       tool: "secondOpinion",
       serviceType: "second_opinion",
-      status: isV2 ? "waiting" : "blocked",
-      dependencyTool: "guidelineAnalysis",
+      status: isV2 ? "ready" : "planned",
       payload: {
         ...basePayload,
-        guidelineId: null,
+        guidelineId: conditionLabel || "current-care-plan",
       },
       now,
       deterministic: Boolean(recoverySourceId),
@@ -347,7 +343,7 @@ export async function startProxyPatientRunAll(
     billingUserId: string;
     userRole: string;
     language: string;
-    sources: TumorBoardSources;
+    sources?: TumorBoardSources;
     primaryConditionSelection?: {
       patientSnapshotId: string;
       label: string;
@@ -390,8 +386,8 @@ export async function startProxyPatientRunAll(
   if (orchestrationVersion === 2 && !snapshot) {
     return { success: false, error: "server_error" };
   }
-  let conditionLabel = resolveSnapshotCondition(snapshot?.metadata);
   const snapshotMetadata = parsePatientSnapshotMetadata(snapshot?.metadata);
+  let conditionLabel = snapshotMetadata?.condition?.label.trim() || null;
   const conditionCandidates = snapshotMetadata?.conditionCandidates ?? [];
   if (
     orchestrationVersion === 2 &&
@@ -467,8 +463,10 @@ export async function startProxyPatientRunAll(
     resolvedConditionLabel,
     snapshot?.inputHash ?? "unknown",
   );
+  const sources =
+    input.sources ?? (await getTumorBoardSources(input.patientId));
   const includeMolecularTumorBoard = Boolean(
-    input.sources.pathologyReport && input.sources.genomicsReport,
+    sources.pathologyReport && sources.genomicsReport,
   );
   const childPlans = buildInitialChildPlans({
     runId,
@@ -476,12 +474,13 @@ export async function startProxyPatientRunAll(
     language: input.language,
     userRole: input.userRole,
     includeMolecularTumorBoard,
-    sources: input.sources,
+    sources,
     now,
     orchestrationVersion,
     patientSnapshotId: snapshot?.id,
     patientSnapshotHash: snapshot?.inputHash,
     conditionKey,
+    conditionLabel: resolvedConditionLabel,
     force: Boolean(recoverySourceId),
     recoverySourceId,
   });
@@ -617,65 +616,33 @@ export async function dispatchRunAllRun(
     if (!paymentPlanComplete) return;
   }
 
-  await reconcileRunAllRun(runId, env);
-  await recoverStaleDispatchingChildren(runId);
-  await resolveRecommendationAndUnblock(runId);
-  await advanceV2Dependencies(runId);
-  await advanceLegacySecondOpinion(runId);
-  await dispatchReadyChildren(env, runId);
-  await reconcileRunAllRun(runId, env);
-  await recoverStaleDispatchingChildren(runId);
-  await resolveRecommendationAndUnblock(runId);
-  await advanceV2Dependencies(runId);
-  await advanceLegacySecondOpinion(runId);
-  await dispatchReadyChildren(env, runId);
-  await reconcileRunAllRun(runId, env);
-}
-
-async function advanceLegacySecondOpinion(runId: string): Promise<void> {
-  const run = await db.query.runAllRuns.findFirst({
-    where: eq(runAllRuns.id, runId),
-  });
-  if (!run || run.orchestrationVersion === 2 || !run.recommendedGuidelineId) {
-    return;
-  }
-  const [analysisChild, secondOpinionChild] = await Promise.all([
-    getChild(runId, "guidelineAnalysis"),
-    getChild(runId, "secondOpinion"),
-  ]);
-  if (
-    analysisChild?.status !== "completed" ||
-    secondOpinionChild?.status !== "blocked" ||
-    secondOpinionChild.dependencyTool !== "guidelineAnalysis"
-  ) {
-    return;
-  }
-  const analysisJob = await db.query.guidelineJobs.findFirst({
-    where: eq(guidelineJobs.id, analysisChild.jobId),
-  });
-  if (!analysisJob?.resultId) return;
-  const now = new Date();
   await db
     .update(runAllChildJobs)
     .set({
-      status: "planned",
+      status: run.orchestrationVersion === 2 ? "ready" : "planned",
       dependencyTool: null,
-      payload: stringifyPayload({
-        ...parsePayload(secondOpinionChild.payload),
-        patientId: run.patientId,
-        language: run.language,
-        guidelineId: run.recommendedGuidelineId,
-        analysisRunId: analysisJob.resultId,
-      }),
       nextAttemptAt: null,
-      updatedAt: now,
+      updatedAt: new Date(),
     })
     .where(
       and(
-        eq(runAllChildJobs.id, secondOpinionChild.id),
-        eq(runAllChildJobs.status, "blocked"),
+        eq(runAllChildJobs.runId, runId),
+        eq(runAllChildJobs.tool, "secondOpinion"),
+        inArray(runAllChildJobs.status, ["blocked", "waiting"]),
+        eq(runAllChildJobs.dependencyTool, "guidelineAnalysis"),
       ),
     );
+  await reconcileRunAllRun(runId, env);
+  await recoverStaleDispatchingChildren(runId);
+  await resolveRecommendationAndUnblock(runId);
+  await advanceV2Dependencies(runId);
+  await dispatchReadyChildren(env, runId);
+  await reconcileRunAllRun(runId, env);
+  await recoverStaleDispatchingChildren(runId);
+  await resolveRecommendationAndUnblock(runId);
+  await advanceV2Dependencies(runId);
+  await dispatchReadyChildren(env, runId);
+  await reconcileRunAllRun(runId, env);
 }
 
 export async function dispatchReadyChildren(
@@ -1041,7 +1008,7 @@ async function resolveRecommendationAndUnblock(runId: string): Promise<void> {
         return;
       }
       await refundChildPayment(recommendationChild, "no_recommendations");
-      await failRunAndRefundBlockedChildren(runId, "no_recommendations");
+      await skipUnavailableGuidelineDependents(runId, "no_recommendations");
       return;
     }
     await saveRecommendedGuidelineAndUnblock(run, guidelineId);
@@ -1082,7 +1049,7 @@ async function resolveRecommendationAndUnblock(runId: string): Promise<void> {
       "guideline_recommendation_not_applicable"
         ? "no_recommendations"
         : "recommendation_unavailable";
-    await failRunAndRefundBlockedChildren(runId, reason);
+    await skipUnavailableGuidelineDependents(runId, reason);
   }
 }
 
@@ -1291,43 +1258,32 @@ async function advanceV2Dependencies(runId: string): Promise<void> {
   }
 }
 
-async function failRunAndRefundBlockedChildren(
+async function skipUnavailableGuidelineDependents(
   runId: string,
   reason: string,
 ): Promise<void> {
   const now = new Date();
-  const blockedChildren = await db.query.runAllChildJobs.findMany({
-    where: and(
-      eq(runAllChildJobs.runId, runId),
-      inArray(runAllChildJobs.status, ["planned", "blocked"]),
-    ),
-  });
-
-  for (const child of blockedChildren) {
-    await refundChildPayment(child, reason);
-  }
-
   await db
     .update(runAllRuns)
+    .set({ lastError: reason, updatedAt: now })
+    .where(eq(runAllRuns.id, runId));
+  const skipped = await db
+    .update(runAllChildJobs)
     .set({
-      status: "failed",
+      status: "skipped",
       lastError: reason,
       completedAt: now,
       updatedAt: now,
     })
-    .where(eq(runAllRuns.id, runId));
-
-  for (const child of blockedChildren) {
-    await db
-      .update(runAllChildJobs)
-      .set({
-        status: "skipped",
-        lastError: reason,
-        completedAt: now,
-        updatedAt: now,
-      })
-      .where(eq(runAllChildJobs.id, child.id));
-  }
+    .where(
+      and(
+        eq(runAllChildJobs.runId, runId),
+        eq(runAllChildJobs.status, "blocked"),
+        eq(runAllChildJobs.dependencyTool, "guidelineRecommendation"),
+      ),
+    )
+    .returning();
+  for (const child of skipped) await refundChildPayment(child, reason);
 }
 
 async function extractFirstGuidelineIdFromRecommendationChild(
@@ -1548,7 +1504,18 @@ async function reconcileParentStatus(runId: string, env?: Env): Promise<void> {
       (child) => child.status === "failed",
     ).length;
 
-    if (completedCount === nonSkipped.length) {
+    if (
+      currentRun.lastError === "no_recommendations" ||
+      currentRun.lastError === "recommendation_unavailable"
+    ) {
+      status = nonSkipped.some(
+        (child) =>
+          child.tool !== "guidelineRecommendation" &&
+          child.status === "completed",
+      )
+        ? "partial_failed"
+        : "failed";
+    } else if (completedCount === nonSkipped.length) {
       status = "completed";
     } else if (failedCount === nonSkipped.length) {
       status = "failed";
@@ -1610,7 +1577,6 @@ export async function recoverRunAllDispatches(env: Env): Promise<void> {
   for (const run of retryableRuns) {
     const paymentPlanComplete = await recoverRunAllPaymentPlanning(run.id);
     if (!paymentPlanComplete) continue;
-    await resolveRecommendationAndUnblock(run.id);
     await dispatchRunAllRun(env, run.id);
   }
 }

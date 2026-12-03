@@ -202,10 +202,7 @@ async function ensureUpgradeDependencies(
   actor: UpgradeActor,
   artifact: UpgradeArtifact,
 ): Promise<AnalysisReportUpgradeDependencyResult> {
-  if (
-    artifact.engine !== "second_opinion" &&
-    artifact.engine !== "trial_matcher"
-  ) {
+  if (artifact.engine !== "trial_matcher") {
     return { ready: true };
   }
 

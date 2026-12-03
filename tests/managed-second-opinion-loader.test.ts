@@ -6,7 +6,6 @@ const mockResolveEffectiveAiLanguageResolution = vi.fn();
 const mockResolveProxyContext = vi.fn();
 const mockFetchSecondOpinionReports = vi.fn();
 const mockFetchSecondOpinionJobs = vi.fn();
-const mockFetchSelectedGuidelineId = vi.fn();
 const mockGetProxyPatientName = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
@@ -39,7 +38,6 @@ vi.mock("~/lib/services/proxy-patient.server", () => ({
 vi.mock("~/lib/queries/second-opinion.server", () => ({
   fetchSecondOpinionReports: mockFetchSecondOpinionReports,
   fetchSecondOpinionJobs: mockFetchSecondOpinionJobs,
-  fetchSelectedGuidelineId: mockFetchSelectedGuidelineId,
 }));
 
 vi.mock("@workers/shared/bindings", () => ({
@@ -76,7 +74,6 @@ describe("managed second-opinion loader disclosure boundary", () => {
     });
     mockFetchSecondOpinionReports.mockResolvedValue([]);
     mockFetchSecondOpinionJobs.mockResolvedValue([]);
-    mockFetchSelectedGuidelineId.mockResolvedValue(null);
     mockGetProxyPatientName.mockResolvedValue("Managed Patient");
   });
 
@@ -136,7 +133,6 @@ describe("managed second-opinion loader disclosure boundary", () => {
 
     expect(mockFetchSecondOpinionReports).not.toHaveBeenCalled();
     expect(mockFetchSecondOpinionJobs).not.toHaveBeenCalled();
-    expect(mockFetchSelectedGuidelineId).not.toHaveBeenCalled();
   });
 });
 

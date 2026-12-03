@@ -79,7 +79,8 @@ type LoaderData = {
   supportAiLanguage: LanguageCode;
   reports: SecondOpinionReportView[];
   jobs: SecondOpinionJobView[];
-  selectedGuidelineId: string | null;
+  conditionLabel: string | null;
+  latestSnapshotHash: string | null;
   signature: string;
   canManage: boolean;
   analysisReportV2Enabled: boolean;
@@ -313,6 +314,19 @@ export async function action({ request, params }: ActionFunctionArgs) {
       cached: job.cached ?? false,
     });
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "condition_confirmation_required"
+    )
+      return data<ActionData>(
+        {
+          success: false,
+          intent: "second-opinion",
+          error: "missing_guideline",
+        },
+        { status: 409 },
+      );
+
     if (error instanceof Response) {
       throw error;
     }
@@ -332,7 +346,8 @@ export default function SupportPatientSecondOpinionRoute() {
   const {
     reports,
     jobs,
-    selectedGuidelineId,
+    conditionLabel,
+    latestSnapshotHash,
     canManage,
     patientId,
     patientAiLanguage,
@@ -361,7 +376,7 @@ export default function SupportPatientSecondOpinionRoute() {
             {t.cardTitle}
           </span>
         }
-        description={t.cardDescription}
+        description={translations.dashboard.secondOpinionPage.description}
       />
 
       <Card>
@@ -372,7 +387,8 @@ export default function SupportPatientSecondOpinionRoute() {
             supportAiLanguage={supportAiLanguage}
             reports={reports}
             jobs={jobs}
-            selectedGuidelineId={selectedGuidelineId}
+            conditionLabel={conditionLabel}
+            latestSnapshotHash={latestSnapshotHash}
             signature={signature}
             canManage={canManage}
             analysisReportV2Enabled={analysisReportV2Enabled}
@@ -389,7 +405,8 @@ function SecondOpinionContent({
   supportAiLanguage,
   reports,
   jobs,
-  selectedGuidelineId,
+  conditionLabel,
+  latestSnapshotHash,
   canManage,
   analysisReportV2Enabled,
   signature,
@@ -399,7 +416,8 @@ function SecondOpinionContent({
   supportAiLanguage: LanguageCode;
   reports: SecondOpinionReportView[];
   jobs: SecondOpinionJobView[];
-  selectedGuidelineId: string | null;
+  conditionLabel: string | null;
+  latestSnapshotHash: string | null;
   signature: string;
   canManage: boolean;
   analysisReportV2Enabled: boolean;
@@ -455,18 +473,18 @@ function SecondOpinionContent({
     [reports, selectedReportId],
   );
 
-  const targetGuidelineId = selectedReport?.guidelineId ?? selectedGuidelineId;
-  const targetContextHash = selectedReport?.contextHash ?? null;
+  const conditionForRequest = conditionLabel;
+  const targetContextHash = latestSnapshotHash;
   const latestOpinion =
     selectedReport?.status === "completed" ? selectedReport : null;
 
   // Find active or most recent second opinion job for selected report context.
   const relevantJob = useMemo(() => {
-    if (!targetGuidelineId) {
+    if (!conditionForRequest) {
       return jobs[0] ?? null;
     }
     const filtered = jobs.filter((j) => {
-      if (j.guidelineId !== targetGuidelineId) return false;
+      if (j.guidelineId !== conditionForRequest) return false;
       if (targetContextHash && j.contextHash !== targetContextHash) {
         return false;
       }
@@ -481,7 +499,7 @@ function SecondOpinionContent({
     return (
       filtered.find((j) => j.status === "completed") ?? filtered.at(0) ?? null
     );
-  }, [jobs, targetContextHash, targetGuidelineId]);
+  }, [jobs, targetContextHash, conditionForRequest]);
 
   useSupportObservation(
     "/api/poll/support-second-opinion?" + new URLSearchParams({ patientId }),
@@ -520,10 +538,10 @@ function SecondOpinionContent({
   }, [patientId, fetcher.state, fetcher.data, revalidator, t]);
 
   const handleGenerate = () => {
-    if (!targetGuidelineId || !canManage) return;
+    if (!conditionForRequest || !canManage) return;
     const formData = new FormData();
     formData.append("intent", "second-opinion");
-    formData.append("guidelineId", targetGuidelineId);
+    formData.append("guidelineId", conditionForRequest);
     if (targetContextHash) {
       formData.append("contextHash", targetContextHash);
     }
@@ -539,7 +557,7 @@ function SecondOpinionContent({
       <SecondOpinionProgressCard
         job={relevantJob}
         guidelineId={
-          targetGuidelineId ?? relevantJob.guidelineId ?? t.form.notAvailable
+          conditionForRequest ?? relevantJob.guidelineId ?? t.form.notAvailable
         }
       />
     );
@@ -612,13 +630,13 @@ function SecondOpinionContent({
         {reports.length > 0 ? (
           <div>
             <label
-              htmlFor="guideline-analysis-select"
+              htmlFor="second-opinion-report-select"
               className="mb-2 block font-medium text-sm"
             >
-              {t.form.analysisLabel}
+              {t.report.title}
             </label>
             <select
-              id="guideline-analysis-select"
+              id="second-opinion-report-select"
               className="w-full rounded-md border border-input bg-background px-3 py-2"
               value={selectedReportId ?? ""}
               onChange={(e) => setSelectedReportId(e.target.value)}
@@ -638,11 +656,7 @@ function SecondOpinionContent({
               ))}
             </select>
           </div>
-        ) : (
-          <p className="text-muted-foreground text-sm">
-            {t.messages.noAnalyses}
-          </p>
-        )}
+        ) : null}
 
         <div>
           <label
@@ -664,13 +678,13 @@ function SecondOpinionContent({
         {canManage && (
           <Button
             onClick={handleGenerate}
-            disabled={!targetGuidelineId || fetcher.state !== "idle"}
+            disabled={!conditionForRequest || fetcher.state !== "idle"}
           >
             {t.actions.generate}
           </Button>
         )}
 
-        {!targetGuidelineId && (
+        {!conditionForRequest && (
           <p className="text-muted-foreground text-sm">
             {t.errors.missing_guideline}
           </p>
@@ -812,10 +826,7 @@ function SecondOpinionReport({
             <h3 className="font-semibold text-lg">{t.report.title}</h3>
           ) : null}
           <p className="text-muted-foreground text-sm">
-            {t.report.subtitleTemplate.replace(
-              "{guideline}",
-              reportRecord.guidelineId,
-            )}
+            {reportRecord.guidelineId}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3 print:hidden">

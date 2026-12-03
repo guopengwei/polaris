@@ -203,7 +203,7 @@ describe("Wrangler config invariants", () => {
     expect(aiWorker.env?.development?.vars?.LLM_JOB_RUNTIME_V2_AI).toBe("true");
   });
 
-  it("keeps grounded evidence off in production and on in non-production", () => {
+  it("enables grounded Second Opinion in production and all grounded paths in non-production", () => {
     const workers = [
       ["wrangler.deep-search.jsonc", "GROUNDED_EVIDENCE_V1_DEEP_SEARCH"],
       ["wrangler.second-opinion.jsonc", "GROUNDED_EVIDENCE_V1_SECOND_OPINION"],
@@ -212,7 +212,12 @@ describe("Wrangler config invariants", () => {
 
     for (const [path, flag] of workers) {
       const worker = readWranglerConfig(path);
-      expect(worker.vars?.[flag], `${path}:production`).toBe("false");
+      const production =
+        flag === "GROUNDED_EVIDENCE_V1_SECOND_OPINION" ? "true" : "false";
+      expect(worker.vars?.[flag], `${path}:production`).toBe(production);
+      expect(readWranglerConfig("wrangler.jsonc").vars?.[flag]).toBe(
+        production,
+      );
       expect(worker.env?.staging?.vars?.[flag], `${path}:staging`).toBe("true");
       expect(worker.env?.development?.vars?.[flag], `${path}:development`).toBe(
         "true",
