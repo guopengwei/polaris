@@ -26,7 +26,7 @@ migration note, or old design document as current behavior.
 | Understand persistence and consistency | [Data and storage](architecture/data-and-storage.md) |
 | Understand accepted sources, corrections and Patient Snapshot identity | [Clinical evidence and Patient Snapshots](architecture/clinical-evidence.md) |
 | Understand LLM evidence, completeness and publication rules | [Clinical analysis contracts](architecture/clinical-analysis-contracts.md) |
-| Understand international clinical-date parsing and review boundaries | [Clinical date handling](reference/clinical-date-handling.md) |
+| Understand clinical-date parsing, report dates and review prompts | [Clinical date handling](reference/clinical-date-handling.md) · [Report-date release verification](validation/report-date-selection-2026-12-03.md) |
 | Review the trial matching performance rollout | [Trial performance release](validation/trial-matching-performance-2026-10-12.md) |
 | Review the international clinical-date production deployment | [International clinical dates release](validation/international-clinical-date-production-release-2026-10-09.md) |
 | Review clinical table dates, optional-date styling and sidebar count refresh | [Clinical table dates release](validation/clinical-table-date-production-release-2026-10-09.md) |
