@@ -25,6 +25,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import { serializePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import { getAdminOperationsHealth } from "~/lib/services/admin-operations-health.server";
 import {
   getPatientAnalysisState,
   requestCaseRefresh,
@@ -347,6 +348,23 @@ describe("Case Refresh interface", () => {
         where: eq(caseRefreshItems.id, item.id),
       }),
     ).toMatchObject({ status: "retrying", failureCode: "pdf_pending" });
+    expect(await getAdminOperationsHealth()).toMatchObject({
+      invariants: { canonicalDivergence: 0 },
+      failedReportPdfs: 1,
+      status: "critical",
+    });
+    await context.db
+      .update(llmJobs)
+      .set({ schemaVersion: 99 })
+      .where(eq(llmJobs.id, event.canonicalJobId));
+    expect(await getAdminOperationsHealth()).toMatchObject({
+      invariants: { canonicalDivergence: 1 },
+      failedReportPdfs: 0,
+    });
+    await context.db
+      .update(llmJobs)
+      .set({ schemaVersion: 1 })
+      .where(eq(llmJobs.id, event.canonicalJobId));
     expect(
       await context.db.select().from(analysisArtifactProvenance),
     ).toHaveLength(0);
@@ -369,6 +387,11 @@ describe("Case Refresh interface", () => {
     expect(messages).toHaveLength(1);
     expect(JSON.stringify(messages)).not.toContain(PATIENT_ID);
     const pdfEvent = messages[0] as CanonicalJobTransitionV2;
+    expect(await getAdminOperationsHealth()).toMatchObject({
+      invariants: { canonicalDivergence: 0 },
+      awaitingReportPdfs: 1,
+      failedReportPdfs: 0,
+    });
     expect(pdfEvent).toMatchObject({
       type: "canonical_job_transition",
       refreshItemId: item.id,

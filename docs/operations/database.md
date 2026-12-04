@@ -103,6 +103,15 @@ Inspect migration status with the matching `pnpm exec wrangler d1 migrations
 list DB` command and the same `--local`, `--remote`, `--env`, and `--config`
 selection used by the apply command.
 
+## Future-runs-only clinical activation (0099)
+
+Migration `0099_future_run_release_activation.sql` adds the release event scope
+and the retained-results flag on release sets. Two triggers guard and apply a
+scoped activation as one transaction. Installing the migration changes no
+clinical pointer or patient state. Historical scope-less audit events retain
+their original semantics. Apply the migration before deploying the new app and
+Case Refresh Worker. [Activation and verification](deployment.md#case-refresh-release-preparation-and-cutover)
+
 ## Clinical pipeline schema boundary (0090–0092)
 
 The [completed deployment](../validation/clinical-pipeline-audit-production-release-2026-10-14.md)

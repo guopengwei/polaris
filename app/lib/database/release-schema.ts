@@ -29,6 +29,11 @@ export const releaseSets = sqliteTable(
     status: text("status", { enum: RELEASE_SET_STATUS_VALUES })
       .notNull()
       .default("prepared"),
+    retainsExistingResults: integer("retains_existing_results", {
+      mode: "boolean",
+    })
+      .notNull()
+      .default(false),
     preparedBy: text("prepared_by").references(() => user.id, {
       onDelete: "set null",
     }),

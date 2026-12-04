@@ -20,7 +20,7 @@ it("checks migration history, Drizzle structure and all SQL trigger definitions"
   expect(report.declaredTables).toBe(130);
   expect(report.migratedTables).toBe(130);
   expect(report.differences).toHaveLength(6);
-  expect(report.triggers).toHaveLength(62);
+  expect(report.triggers).toHaveLength(64);
   expect(checkReport({ ...report, triggerDigest: "different" })).toContain(
     "triggerDigest",
   );

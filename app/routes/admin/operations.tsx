@@ -66,12 +66,19 @@ export async function action({ request }: Route.ActionArgs) {
       ),
       reason,
     });
-  } else if (intent === "activate-release") {
+  } else if (
+    intent === "activate-release" ||
+    intent === "activate-future-runs"
+  ) {
     const expectedActiveReleaseSetId = formData.get(
       "expectedActiveReleaseSetId",
     );
     await activateReleaseSet({
       actorId: user.id,
+      activationScope:
+        intent === "activate-future-runs"
+          ? "future_runs_only"
+          : "refresh_existing",
       releaseSetId: requiredFormString(formData, "releaseSetId"),
       expectedActiveReleaseSetId:
         typeof expectedActiveReleaseSetId === "string" &&
@@ -152,6 +159,12 @@ export default function AdminOperationsRoute({
     ],
     [operations.activeJobs, health.activeJobs, "/admin/audit-log"],
     [
+      operations.awaitingReportPdfs,
+      health.awaitingReportPdfs,
+      "/admin/operations",
+    ],
+    [operations.failedReportPdfs, health.failedReportPdfs, "/admin/operations"],
+    [
       operations.pendingDispatches,
       health.pendingDispatches,
       "/admin/audit-log",
@@ -168,6 +181,8 @@ export default function AdminOperationsRoute({
     ],
   ] as const;
   const healthSignals = [
+    [operations.awaitingReportPdfs, health.awaitingReportPdfs],
+    [operations.failedReportPdfs, health.failedReportPdfs],
     [operations.currentReleaseFailures, health.currentReleaseFailures],
     [operations.canonicalDivergence, health.invariants.canonicalDivergence],
     [
@@ -428,10 +443,17 @@ export default function AdminOperationsRoute({
         <CardHeader>
           <CardTitle>{operations.releaseState}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent
+          className="space-y-3"
+          data-active-release={health.releases.activeReleaseSetId ?? ""}
+          data-previous-release={health.releases.previousReleaseSetId ?? ""}
+        >
           {caseRefresh.releases.map((release) => (
             <div
               key={release.id}
+              data-release-id={release.id}
+              data-release-sha={release.gitSha}
+              data-release-status={release.status}
               className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"
             >
               <div>
@@ -444,7 +466,6 @@ export default function AdminOperationsRoute({
               {release.status === "prepared" ||
               release.id === health.releases.previousReleaseSetId ? (
                 <Form method="post" className="flex flex-wrap gap-2">
-                  <input type="hidden" name="intent" value="activate-release" />
                   <input type="hidden" name="releaseSetId" value={release.id} />
                   <input
                     type="hidden"
@@ -457,7 +478,7 @@ export default function AdminOperationsRoute({
                     value={health.releases.activationRevision}
                   />
                   <label className="text-sm">
-                    {common.actions.confirm}
+                    {operations.activationReason}
                     <input
                       className="ml-2 rounded-md border bg-background px-3 py-2"
                       name="reason"
@@ -467,8 +488,20 @@ export default function AdminOperationsRoute({
                   <button
                     className="rounded-md border px-3 py-2 text-sm"
                     type="submit"
+                    name="intent"
+                    value="activate-future-runs"
                   >
-                    {common.actions.confirm}
+                    {operations.activateFutureRuns}
+                  </button>
+                  <button
+                    className="rounded-md border px-3 py-2 text-sm"
+                    type="submit"
+                    name="intent"
+                    value="activate-release"
+                  >
+                    {release.runtimeMode === "legacy"
+                      ? common.actions.confirm
+                      : operations.activateRefreshExisting}
                   </button>
                 </Form>
               ) : (

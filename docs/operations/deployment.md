@@ -357,10 +357,32 @@ verify that it reached `verify/completed` after two zero-delta scans. Confirm
 all prepared-release Worker members are verified and the Case Refresh
 invariant counts are zero. Rehearse activation and rollback in staging.
 
+Admin Operations counts PDF delivery separately when the selected canonical
+job completed and its release, policy, prompt and schema match the PDF-required
+contract. A failed PDF stays a critical delivery incident. Wrong owners,
+versions or terminal transitions still count as invariant violations. A
+future-only switch preserves that job and its report for the existing
+[PDF recovery procedure](report-pdf.md#distribution-and-recovery-authorization).
+
+For a future-only cutover, dispatch `prepare-release.yml` on `main` with
+`target=all` and `rehearse_future_activation=true`. The staging browser signs
+in as the synthetic administrator, activates the qualified SHA for future runs
+and restores the previous release with the same scope. Production activation
+requires its own Admin Operations action.
+
 Production activation is only the fresh-session, compare-and-swap action in
-Admin Operations. Do not deploy a flag or edit D1 manually to activate Case
-Refresh. Rollback selects the previous prepared release through the same
-action; v3 rows remain durable for forward recovery. Keep compatibility
+Admin Operations. After migration 0099, enter the reason under the prepared
+release that matches the deployed SHA and choose the intended scope.
+
+- **Activate for future runs only** switches new requests to the prepared contracts. Existing reports and in-flight runs retain their release. Verify the pointer revision and its `release_set_events.activation_scope = 'future_runs_only'`, the new family prompt versions and zero `case_refreshes` rows with `trigger = 'release_change'` for the new release. An earlier backlog can still exist under the previous release.
+- **Activate and refresh existing cases** marks saved report states stale and schedules eligible families under the new Case Refresh release. The legacy target's confirmation marks saved states stale and stops new Case Refresh planning.
+
+Rollback selects the previous release through the same form and scope. A
+future-only rollback preserves already selected reports and pending runs.
+Keep the scope-aware app and Case Refresh Worker deployed while a release
+retains selected results. Pre-0099 binaries interpret pointer changes as a
+historical refresh and can pick up an older release backlog.
+Keep compatibility
 readers and mirror behavior for seven days and delete them only after no old
 runtime jobs remain and rollback is rehearsed again.
 

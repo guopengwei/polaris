@@ -1,6 +1,11 @@
 name: Verify staging browser
 on:
   workflow_call:
+    inputs:
+      rehearse_future_activation:
+        type: boolean
+        required: false
+        default: false
     secrets:
       PLAYWRIGHT_PATIENT_EMAIL:
         required: true
@@ -48,6 +53,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/quality/check-required-gates.mjs staging
       - run: pnpm test:e2e
+        env:
+          STAGING_FUTURE_ACTIVATION_REHEARSAL: ${{ inputs.rehearse_future_activation }}
       - run: node scripts/quality/check-required-gates.mjs staging
       - uses: actions/upload-artifact@v4
         if: failure()

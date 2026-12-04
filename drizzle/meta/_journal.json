@@ -694,6 +694,13 @@
       "when": 1796259743178,
       "tag": "0098_atomic_research_consent",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "6",
+      "when": 1796345011091,
+      "tag": "0099_future_run_release_activation",
+      "breakpoints": true
     }
   ]
 }

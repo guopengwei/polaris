@@ -198,14 +198,22 @@ evidence decisions and failure recovery use the shared
 
 A prepared release contains the Git SHA, lockfile and Wrangler digests,
 migration high-water mark, every Worker version ID, and every family contract.
-Activation first verifies all Worker members and required contracts, then
-compare-and-swaps the singleton release pointer. Compatibility status columns
-are repaired after the pointer changes and are not used to decide the active
-runtime.
+Activation verifies all Worker members and required contracts. The scoped audit
+event, singleton pointer and release status updates commit in one D1 statement.
+Concurrent submissions against the same revision have one winner.
 
-Every pointer change, including rollback to legacy mode, marks artifact-backed
-projections stale and clears their refresh linkage. Only activation of a Case
-Refresh release emits release-refresh planning. Admin Operations always shows
+**Activate for future runs only** selects the new contracts for the next
+request. Saved report states keep their currentness, evidence and provenance.
+Each in-flight run retains its pinned release and may finish while it owns
+the selected item for the current snapshot. A later request or snapshot can
+supersede it normally. Successive future-only activations preserve those
+rights. Scheduled planning and delayed activation messages skip release-driven
+refreshes, including rows previously marked stale.
+
+**Activate and refresh existing cases** marks artifact-backed projections stale,
+clears their refresh linkage and ends retention of earlier releases. A Case
+Refresh target schedules replacements. A full rollback to the legacy runtime
+marks the projections stale and disables new Case Refresh planning. Admin Operations always shows
 the active and previous release rows in addition to its recent-release window,
 so an older rollback target remains operable.
 

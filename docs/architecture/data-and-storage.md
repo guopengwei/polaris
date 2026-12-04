@@ -207,6 +207,11 @@ snapshot. Migration `0091` persists planning commands and revisions so admission
 cannot consume a partially initialized dependency graph; interrupted planning
 resumes from the durable command. See [Case Refresh](case-refresh.md).
 
+Migration 0099 records the activation scope on each new release event. A
+future-only switch keeps the prior release eligible for a selected result on
+its original snapshot. Item ownership and the snapshot head are rechecked at
+publication. A later activation with historical refresh clears that retention.
+
 Migration `0092` separates report caching from publication: each Guideline
 Analysis and Second Opinion execution owns one immutable result ID. Completed
 content is never overwritten by another generation or by retry stage/failure

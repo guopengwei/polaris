@@ -11,6 +11,11 @@ on:
         options:
           - all
           - production
+      rehearse_future_activation:
+        description: Rehearse future-only activation and rollback in staging
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -106,6 +111,8 @@ jobs:
   browser:
     needs: staging
     uses: ./.github/workflows/staging-browser.yml
+    with:
+      rehearse_future_activation: ${{ inputs.rehearse_future_activation }}
     secrets:
       PLAYWRIGHT_PATIENT_EMAIL: ${{ secrets.PLAYWRIGHT_PATIENT_EMAIL }}
       PLAYWRIGHT_PATIENT_PASSWORD: ${{ secrets.PLAYWRIGHT_PATIENT_PASSWORD }}

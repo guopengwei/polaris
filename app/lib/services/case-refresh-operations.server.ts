@@ -162,6 +162,7 @@ export async function getCaseRefreshOperations(limit = 25) {
   const releaseSelection = {
     id: releaseSets.id,
     gitSha: releaseSets.gitSha,
+    runtimeMode: releaseSets.runtimeMode,
     status: releaseSets.status,
     createdAt: releaseSets.createdAt,
     memberCount: sql<number>`count(${releaseSetMembers.id})`,

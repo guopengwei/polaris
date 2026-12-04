@@ -40,6 +40,7 @@ broader gate appropriate to the risk.
 | Durable queue dispatch | persist-before-send interruption, send-before-ack interruption, duplicate delivery, stale generation rejection, payment settlement, scheduled recovery, and Wrangler cron/self-producer inspection |
 | Provider structured-output boundary | request-schema assertion, valid/empty/malformed/truncated fixtures, retry classification, terminal payment, and dead-letter behavior |
 | D1 schema or write flow | migration apply, focused tests, `pnpm d1:writes:check` |
+| Clinical release activation | Exercise both scopes, concurrent submissions, delayed queue messages, preservation of current and stale reports, old job completion and the next request's pinned prompts. See [release integration tests](../../tests/case-refresh-future-activation.test.ts). |
 | Translation or visible copy | `pnpm i18n:check` plus affected locale rendering |
 | Acute clinical behavior | `pnpm clinical-safety:gate` and feature-specific tests |
 | Deployment or Wrangler binding | deployment-script tests, dry run, and built-config inspection |

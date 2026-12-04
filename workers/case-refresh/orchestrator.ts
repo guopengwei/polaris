@@ -2,7 +2,7 @@ import { snapshotPin } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import { getActiveReleaseSet } from "~/lib/case-refresh/release";
+import { selectedResultReleaseIds } from "~/lib/case-refresh/release";
 import type {
   CanonicalJobTransitionV2,
   CaseRefreshQueueMessage,
@@ -27,7 +27,6 @@ import {
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import {
   getCaseRefreshFamilyRequest,
-  requestCaseRefresh,
   resumeCaseRefreshPlanning,
 } from "~/lib/services/case-refresh.server";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
@@ -44,6 +43,7 @@ import {
 } from "./guideline-selection";
 
 import { reconcileTerminalProjections, recoverAdmittedItems } from "./recovery";
+import { planReleaseRefreshes } from "./release-refresh";
 import { handleSnapshotChanged } from "./snapshot-refresh";
 
 type WorkerDb = ReturnType<typeof getWorkerDb>;
@@ -658,24 +658,22 @@ async function publishArtifact(
   if (!provenance)
     throw new Error("case_refresh_provenance_persistence_failed");
 
-  const [latestSnapshot, activeRelease] = await Promise.all([
-    getLatestPatientSnapshot(db, input.refresh.patientId),
-    getActiveReleaseSet(db),
-  ]);
-  const current =
-    latestSnapshot?.id === input.refresh.snapshotId &&
-    activeRelease?.release.id === input.refresh.releaseSetId;
+  const latestSnapshot = await getLatestPatientSnapshot(
+    db,
+    input.refresh.patientId,
+  );
+  if (latestSnapshot?.id !== input.refresh.snapshotId) return;
   await db
     .update(patientAnalysisState)
     .set({
-      currentness: current ? "current" : "stale",
+      currentness: "current",
       artifactProvenanceId: provenance.id,
       artifactId: resultArtifactId,
       refreshId: input.refresh.id,
       refreshItemId: input.item.id,
       snapshotId: input.refresh.snapshotId,
       releaseSetId: input.refresh.releaseSetId,
-      reasonCode: current ? null : "superseded_during_refresh",
+      reasonCode: null,
       generatedAt: input.job.completedAt ?? input.occurredAt,
       revision: sql`${patientAnalysisState.revision} + 1`,
       updatedAt: input.occurredAt,
@@ -686,7 +684,10 @@ async function publishArtifact(
         eq(patientAnalysisState.reportFamily, workType),
         eq(patientAnalysisState.revision, previousState?.revision ?? 0),
         eq(patientAnalysisState.refreshItemId, input.item.id),
-        sql`EXISTS (SELECT 1 FROM release_sets r WHERE r.id=${input.refresh.releaseSetId} AND r.runtime_mode='case_refresh' AND (r.id=(SELECT active_release_set_id FROM release_activations WHERE id='global') OR (NOT EXISTS (SELECT 1 FROM release_activations WHERE id='global') AND r.status='active')))`,
+        inArray(
+          sql<string>`${input.refresh.releaseSetId}`,
+          selectedResultReleaseIds(db),
+        ),
         sql`${input.refresh.snapshotId} = COALESCE((SELECT snapshot_id FROM patient_snapshot_heads WHERE patient_id=${input.refresh.patientId}), (SELECT id FROM patient_context_snapshots WHERE patient_id=${input.refresh.patientId} ORDER BY generated_at DESC,created_at DESC,rowid DESC LIMIT 1))`,
         sql`EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.id=${input.item.id} AND i.revision=${input.item.revision} AND i.status IN ('planned','admitted','queued','running','retrying'))`,
       ),
@@ -879,45 +880,6 @@ async function handleCanonicalTransition(
   }
   await reconcileTerminalProjections(db, refresh.id);
   await updateParentState(db, refresh.id, new Date());
-}
-
-export async function planReleaseRefreshes(
-  env: Env,
-  releaseSetId: string,
-  limit = 50,
-): Promise<number> {
-  const db = getWorkerDb(env);
-  const patients = await db
-    .select({ patientId: patientAnalysisState.patientId })
-    .from(patientAnalysisState)
-    .where(
-      and(
-        eq(patientAnalysisState.currentness, "stale"),
-        eq(patientAnalysisState.reasonCode, "release_contract_changed"),
-        inArray(patientAnalysisState.reportFamily, [
-          "guideline_recommendation",
-          "guideline_analysis",
-          "second_opinion",
-          "trial_candidate_assessment",
-          "molecular_tumor_board",
-        ]),
-        sql`${patientAnalysisState.artifactId} IS NOT NULL`,
-      ),
-    )
-    .groupBy(patientAnalysisState.patientId)
-    .limit(limit);
-  for (const { patientId } of patients) {
-    await requestCaseRefresh({
-      patientId,
-      trigger: "release_change",
-      actorId: null,
-      billingOwnerId: patientId,
-      releaseSetId,
-      idempotencyKey: `release-change:${releaseSetId}:${patientId}`,
-      reasonCode: "release_contract_changed",
-    });
-  }
-  return patients.length;
 }
 
 export async function reconcileSnapshotDrift(

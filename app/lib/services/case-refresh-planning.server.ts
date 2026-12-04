@@ -453,7 +453,17 @@ export async function resumeCaseRefreshPlanning(
             revision: sql`${patientAnalysisState.revision} + 1`,
             updatedAt: now,
           },
-          setWhere: sql`EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.id=${persisted.id} AND i.initialized_at IS NULL)`,
+          setWhere: sql`EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.id=${persisted.id} AND i.initialized_at IS NULL)
+            AND NOT EXISTS (
+              SELECT 1 FROM case_refreshes incoming
+              JOIN release_sets pinned ON pinned.id = incoming.release_set_id
+              JOIN case_refreshes selected ON selected.id = patient_analysis_state.refresh_id
+              WHERE incoming.id = ${canonical.id} AND pinned.retains_existing_results = 1
+                AND selected.release_set_id <> pinned.id
+                AND (selected.rowid > incoming.rowid OR selected.release_set_id = (
+                  SELECT active_release_set_id FROM release_activations WHERE id = 'global'
+                ))
+            )`,
         });
       await db
         .update(caseRefreshItems)
