@@ -52,7 +52,7 @@ migration note, or old design document as current behavior.
 | Review the Operations health correction | [Operations health release](validation/operations-health-production-release-2026-11-14.md) |
 | Deploy staging or production | [Deployment](operations/deployment.md) |
 | Change or operate D1 | [Database operations](operations/database.md) |
-| Recover jobs or operate queues | [Runtime operations](operations/runtime.md) |
+| Recover jobs or operate queues | [Runtime operations](operations/runtime.md) · [Document queue recovery verification](validation/document-queue-recovery-2026-12-03.md) |
 | Recover interrupted Case Refresh planning | [Case Refresh planning recovery](operations/case-refresh-planning-recovery.md) |
 | Coordinate clinical pipeline migrations or inventory retained artifacts | [Clinical pipeline rollout and historical inventory](operations/clinical-pipeline-audit-rollout.md) |
 | Provision report fonts and regenerate PDF presentations | [Report PDFs](operations/report-pdf.md) |
