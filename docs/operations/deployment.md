@@ -26,6 +26,8 @@ The [December 2 document Workflow release](../validation/document-workflows-2026
 
 The December 3 changes require the app, Case Refresh, PDF, Second Opinion and trial Workers in the same deployment. The PDF Worker needs the Case Refresh producer binding. Verify Google Search grounding on the Second Opinion consumer and the app, and verify the trial consumer's parallelism is three. The checked-in release manifest specifies prompt 4 and report schema 2 for Second Opinion and trial matching. Check the active clinical release separately from the Worker revision to determine which contracts new Case Refresh requests receive. In-flight trial jobs retain their pinned prompt version. [Timing and release verification](../validation/run-all-trial-screening-2026-12-03.md)
 
+Production activated these contracts for future runs only at revision 8 on December 3 Pacific. The cutover preserved all 357 saved report states across 70 patients. [Production activation record](../validation/run-all-trial-screening-2026-12-03.md#future-runs-only)
+
 ## Releasing a commit from main
 
 A push to `main` starts Verify. Dispatch the release workflow on `main` to deploy the verified revision. Both deployment jobs require the full main branch ref. The GitHub production environment also restricts deployments to `main`. One shared concurrency group serializes staging and production releases through browser qualification and manifest recording.
