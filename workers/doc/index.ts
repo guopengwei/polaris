@@ -31,7 +31,7 @@ import {
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import {
   documentProcessingJobs,
   documents,
@@ -78,6 +78,8 @@ import type { DocumentIngestionResult } from "./insight-publication";
 import {
   claimDocumentJobForProcessing,
   DocumentJobClaimDeferredError,
+  expiredDocumentQueueClaim,
+  startDocumentQueueHeartbeat,
 } from "./job-claim";
 import { verifiedNativePdf } from "./native-pdf";
 import {
@@ -109,7 +111,6 @@ const DEFAULT_STRUCTURED_ATTEMPTS = 3;
 const DEFAULT_STRUCTURED_BACKOFF_MS = 500;
 const DEFAULT_STRUCTURED_BACKOFF_MAX_MS = 5_000;
 const DOCUMENT_UPLOAD_SWEEP_STALENESS_MS = 60_000;
-const DOCUMENT_PROCESSING_LEASE_MS = 30 * 60_000;
 const DOCUMENT_UPLOAD_SWEEP_LIMIT = 25;
 const RECOVERABLE_DOCUMENT_PAYMENT_STATUSES = [
   "free_admin",
@@ -630,6 +631,9 @@ export async function processDocumentMessage(
     expectedAttempt: claim.attempts,
     expectedDocumentRevision: workflow ? 1 : (beforeClaim?.statusVersion ?? -1),
   };
+  const stopHeartbeat = workflow
+    ? undefined
+    : startDocumentQueueHeartbeat(db, owner, jobLogger);
   db = scopeDocumentAttempt(db, owner, true, "processing");
 
   try {
@@ -943,6 +947,8 @@ export async function processDocumentMessage(
     });
     if (workflow) throw failure;
     await failDocumentAttempt(env, owner, failure);
+  } finally {
+    await stopHeartbeat?.();
   }
 }
 
@@ -1082,6 +1088,14 @@ async function handleQueue(
           .where(eq(documentProcessingJobs.id, payload.jobId))
           .limit(1);
 
+        // A failed claim or settlement has no owned processing failure to refund.
+        if (job && !attemptFailure) {
+          logger.warn("Retrying document job reconciliation", {
+            jobId: payload.jobId,
+          });
+          msg.retry({ delaySeconds: 30 });
+          return;
+        }
         if (
           attemptFailure &&
           (job?.attempts !== attemptFailure.owner.expectedAttempt ||
@@ -1206,9 +1220,6 @@ export async function sweepUnenqueuedDocumentJobs(
   const db = getWorkerDb(env);
   const r2 = getR2Binding(env);
   const cutoff = new Date(now.getTime() - DOCUMENT_UPLOAD_SWEEP_STALENESS_MS);
-  const processingCutoff = new Date(
-    now.getTime() - DOCUMENT_PROCESSING_LEASE_MS,
-  );
   const rows = await db
     .select({
       jobId: documentProcessingJobs.id,
@@ -1246,13 +1257,7 @@ export async function sweepUnenqueuedDocumentJobs(
             eq(documentProcessingJobs.status, "queued"),
             lt(documentProcessingJobs.updatedAt, cutoff),
           ),
-          and(
-            eq(documentProcessingJobs.status, "processing"),
-            or(
-              isNull(documentProcessingJobs.startedAt),
-              lt(documentProcessingJobs.startedAt, processingCutoff),
-            ),
-          ),
+          expiredDocumentQueueClaim(now),
         ),
         inArray(
           jobPaymentRecords.paymentStatus,
@@ -1271,13 +1276,7 @@ export async function sweepUnenqueuedDocumentJobs(
   };
 
   for (const row of rows) {
-    const claimed = await claimDocumentJobForSweep(
-      db,
-      row.jobId,
-      cutoff,
-      processingCutoff,
-      now,
-    );
+    const claimed = await claimDocumentJobForSweep(db, row.jobId, cutoff, now);
     if (!claimed) {
       continue;
     }
@@ -1342,7 +1341,6 @@ async function claimDocumentJobForSweep(
   db: ReturnType<typeof getWorkerDb>,
   jobId: string,
   queuedCutoff: Date,
-  processingCutoff: Date,
   now: Date,
 ): Promise<boolean> {
   const updated = await db
@@ -1350,6 +1348,7 @@ async function claimDocumentJobForSweep(
     .set({
       status: "queued",
       startedAt: null,
+      queueLeaseExpiresAt: null,
       queueEnqueuedAt: null,
       queueEnqueueError: "document upload sweep claimed job for enqueue",
       updatedAt: now,
@@ -1363,13 +1362,7 @@ async function claimDocumentJobForSweep(
             eq(documentProcessingJobs.status, "queued"),
             lt(documentProcessingJobs.updatedAt, queuedCutoff),
           ),
-          and(
-            eq(documentProcessingJobs.status, "processing"),
-            or(
-              isNull(documentProcessingJobs.startedAt),
-              lt(documentProcessingJobs.startedAt, processingCutoff),
-            ),
-          ),
+          expiredDocumentQueueClaim(now),
         ),
       ),
     )

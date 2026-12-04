@@ -440,6 +440,7 @@ export const documentProcessingJobs = sqliteTable(
         "entity_persistence",
         "structured_skipped",
         "snapshot_refresh_pending",
+        "processing_interrupted",
         "superseded",
         "completed",
       ],
@@ -468,6 +469,9 @@ export const documentProcessingJobs = sqliteTable(
     nextRetryAt: integer("next_retry_at", { mode: "timestamp_ms" }),
     deadlineAt: integer("deadline_at", { mode: "timestamp_ms" }),
     reservationUntil: integer("reservation_until", { mode: "timestamp_ms" }),
+    queueLeaseExpiresAt: integer("queue_lease_expires_at", {
+      mode: "timestamp_ms",
+    }),
     queueEnqueuedAt: integer("queue_enqueued_at", { mode: "timestamp" }),
     queueEnqueueError: text("queue_enqueue_error"),
     payload: text("payload"),

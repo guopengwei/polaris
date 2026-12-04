@@ -47,6 +47,7 @@ export async function markJobNeedsManualReview(
     .update(documentProcessingJobs)
     .set({
       status: "needs_manual_review",
+      queueLeaseExpiresAt: null,
       lastError: reason,
       completedAt: now,
       updatedAt: now,

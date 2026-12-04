@@ -39,7 +39,10 @@ import {
   scopeDocumentAttempt,
 } from "./attempt";
 import { publishDocumentInsight } from "./insight-publication";
-import { claimDocumentJobForProcessing } from "./job-claim";
+import {
+  claimDocumentJobForProcessing,
+  startDocumentQueueHeartbeat,
+} from "./job-claim";
 import {
   isPhiAiProcessingApproved,
   PHI_AI_PROCESSING_BLOCKED_DETAIL,
@@ -117,6 +120,7 @@ export async function processDocumentRecoveryMessage(
     expectedAttempt: claim.attempts,
     expectedDocumentRevision: beforeClaim?.statusVersion ?? -1,
   };
+  const stopHeartbeat = startDocumentQueueHeartbeat(db, owner, jobLogger);
   db = scopeDocumentAttempt(db, owner, true, "processing");
 
   try {
@@ -188,6 +192,7 @@ export async function processDocumentRecoveryMessage(
         .set({
           status: "needs_manual_review",
           currentStage: "completed",
+          queueLeaseExpiresAt: null,
           attempts: claim.attempts,
           lastError: PHI_AI_PROCESSING_BLOCKED_DETAIL,
           completedAt,
@@ -393,6 +398,7 @@ export async function processDocumentRecoveryMessage(
       .set({
         status: needsManualReview ? "needs_manual_review" : "completed",
         currentStage: "completed",
+        queueLeaseExpiresAt: null,
         attempts: claim.attempts,
         lastError: needsManualReview ? ingestion.warnings.join("; ") : null,
         completedAt,
@@ -478,6 +484,8 @@ export async function processDocumentRecoveryMessage(
       error: failure.message,
     });
     throw new DocumentAttemptFailure(failure, owner);
+  } finally {
+    await stopHeartbeat();
   }
 }
 
@@ -612,6 +620,7 @@ async function markRecoverySuperseded(
     .set({
       status: "completed",
       currentStage: "superseded",
+      queueLeaseExpiresAt: null,
       lastError,
       completedAt: now,
       updatedAt: now,

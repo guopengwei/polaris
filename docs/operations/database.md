@@ -103,6 +103,14 @@ Inspect migration status with the matching `pnpm exec wrangler d1 migrations
 list DB` command and the same `--local`, `--remote`, `--env`, and `--config`
 selection used by the apply command.
 
+## Document queue leases (0100)
+
+Apply `0100_document_queue_lease.sql` before deploying the document Worker.
+The nullable lease column lets in-flight claims finish under their original
+deadline. When an interrupted job exhausts its attempts, a trigger marks its
+current document and active recovery batch failed in the same write. The
+Worker then settles the original payment reservation. [Document recovery](runtime.md#documents)
+
 ## Future-runs-only clinical activation (0099)
 
 Migration `0099_future_run_release_activation.sql` adds the release event scope

@@ -68,6 +68,7 @@ export async function markDocumentAttemptFailed(
     .update(documentProcessingJobs)
     .set({
       status: "failed",
+      queueLeaseExpiresAt: null,
       completedAt: now,
       lastError: failure.message,
       updatedAt: now,

@@ -257,11 +257,21 @@ workspace. See
 ### Documents
 
 Inspect `documents`, `document_processing_jobs`, `document_upload_attempts`,
-the source R2 object, and `job_payment_records`. The document Worker runs a
-one-minute sweep for stale queued jobs (including prior enqueue
-acknowledgements) and expired 30-minute processing leases. Active leases delay
-redelivery until expiry. It skips jobs missing their required R2 object or
-payment record; resolve those causes instead of forcing a queue message.
+the source R2 object, and `job_payment_records`. For a processing queue job,
+`queue_lease_expires_at` is the next time another Worker can take ownership,
+in Unix milliseconds. Migration 0100 adds this field. A Worker renews its
+two-minute lease every 30 seconds while it processes the report, including
+time spent waiting for a provider. A duplicate delivery waits until the current
+lease expires.
+
+After an interruption, redelivery can claim the same job at expiry. A
+one-minute sweep also re-enqueues paid uploads with expired leases or stale
+queue acknowledgements. Allow up to one sweep interval after expiry, plus
+queue delivery time. Claims started by an older Worker have an empty lease
+field and retain their original 30-minute window. Once the job exhausts its
+attempts, recovery marks it failed and releases the original payment
+reservation. The patient or managing caregiver can then use **Retry processing**.
+Resolve missing R2 objects or payment records before attempting recovery.
 
 ### Native queue dead letters
 

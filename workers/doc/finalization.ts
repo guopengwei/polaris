@@ -112,6 +112,7 @@ export async function markJobSuperseded(
     .set({
       status: "completed",
       currentStage: "superseded",
+      queueLeaseExpiresAt: null,
       lastError: `Superseded by job ${newerJobId}`,
       completedAt: now,
       updatedAt: now,
@@ -200,6 +201,7 @@ async function completeJob(
     .set({
       status: "completed",
       currentStage: "snapshot_refresh_pending",
+      queueLeaseExpiresAt: null,
       attempts,
       completedAt: now,
       updatedAt: now,
