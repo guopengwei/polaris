@@ -10,7 +10,7 @@ migration note, or old design document as current behavior.
 
 | If you need to… | Read |
 | --- | --- |
-| Understand Run all dependencies, trial screening latency and the December 3 rollout | [Timing and release verification](validation/run-all-trial-screening-2026-12-03.md) · [Case Refresh](architecture/case-refresh.md) |
+| Understand Run all dependencies, trial screening latency and future-only activation | [Timing and release verification](validation/run-all-trial-screening-2026-12-03.md) · [Case Refresh](architecture/case-refresh.md) · [Activation procedure](operations/deployment.md#case-refresh-release-preparation-and-cutover) |
 | Review the December 2 remediation and rollout | [Release verification](validation/code-review-release-2026-12-02.md) |
 | Review the November architecture governance changes and release status | [Ticket results](../architecture-governance-2026-11-29/PROGRESS.md) · [Release verification](validation/architecture-governance-release-2026-11-30.md) |
 | Determine source provenance for queued historical analyses | [Clinical lineage compatibility](architecture/clinical-lineage-compatibility.md) |
