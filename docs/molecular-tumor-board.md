@@ -59,8 +59,10 @@ Before dispatch, the producer writes the selected text, document/insight/job
 identities, patient identity, and optional snapshot identity to an immutable R2
 source package. The evidence input hash includes full selected text, source
 identity, model, language, prompt/schema versions, and the
-`immutable-source-provider-grounding-v2` contract salt. The package reference
-contains its SHA-256 digest and input hash.
+`immutable-source-provider-grounding-v2` contract salt. Requests that enable
+Google Search also include the tool in the hash. This gives them a distinct
+cache entry even when the structured prompt and uploaded documents are
+identical. The package reference contains its SHA-256 digest and input hash.
 
 Every attempt checks the package namespace, digest, patient, report input hash,
 source roles, nonempty text, and insight/job identities. The report's input hash
@@ -115,17 +117,19 @@ queue message, and terminal outcome.
 
 ## Report versions and validation
 
-The application and MTB Worker resolve prompt/schema versions from their
-checked-in release flags. Base production configuration uses schema 2 with
-`GROUNDED_EVIDENCE_V1_MTB=false`; staging and preview consumer overrides enable
-grounding. Prompt 6/schema 2 is the accepted transitional MTB contract;
-prompt 7/schema 2 is the grounded contract. Prompt 8/schema 2 adds a persisted
-`mtb-result/v1` result behind `MTB_STRUCTURED_RESULT_V1`. During rollout,
-prompts 6, 7, and 8 remain current-compatible; the global current-version target
-stays at 7 pending authenticated generation follow-up after the
-[production deployment](validation/mtb-structured-result-production-release-2026-10-16.md).
-The Worker requires both the true
-flag and the grounded prompt version to perform external research.
+Production and staging configure `GROUNDED_EVIDENCE_V1_MTB=true` on the app
+and the MTB Worker. New direct requests use structured prompt 8 with schema 2.
+Case Refresh takes its prompt version from its pinned clinical release. The
+checked-in release contract selects prompt 7 with schema 2, which adds Google
+Search to the section-based report. Earlier releases pinned to prompt 6
+produce record-only reports. Prompts 6, 7 and 8 remain readable.
+[Release contract](../config/release-contracts.json) · [Activation procedure](operations/deployment.md#case-refresh-release-preparation-and-cutover)
+
+For search-enabled requests, Gemini receives a research brief built from
+structured extraction and uses the Interactions API's `google_search` tool.
+The worker verifies provider citation spans before publishing external claims.
+In the section-based report, verified guideline and resistance claims can
+supply the Pathways and Tumor Biology section.
 
 Prompts 6 and 7 render deterministically from structured extraction and
 validated external claims. Prompt 8 adds an interpretation pass, validates the
@@ -187,7 +191,6 @@ the specific pinned source. An unmatched quote downgrades the tier to
 mechanical attribution check, not proof of clinical correctness. External tiers
 require verified grounding and references that resolve to the evidence bundle.
 Structured `ext:` references map to the existing manifest's `external:` IDs.
-Production grounding remains off, so external tiers are unavailable there.
 
 “No tier in source reports” is a neutral state. All results carry a standing
 clinician-review notice. Summary, tier rationale, notes, and discussion items

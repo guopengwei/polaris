@@ -11,6 +11,7 @@ import {
   parseAnalysisReportGroundingSidecar,
 } from "~/lib/analysis-report/grounding-sidecar";
 import {
+  isMtbGoogleSearchEnabled,
   type MtbResult,
   parseMtbResult,
 } from "~/lib/analysis-report/mtb-result";
@@ -105,6 +106,7 @@ export type MolecularTumorBoardTaskSummary =
   };
 
 type MolecularTumorBoardPayload = {
+  googleSearch?: boolean;
   interactionId?: string;
   reportId?: string;
   agent: string;
@@ -610,6 +612,7 @@ export async function startMolecularTumorBoardTask(
   const agent = input.agent ?? MOLECULAR_TUMOR_BOARD_MODEL;
   const versions = resolveMolecularTumorBoardReportVersions(env);
   const { promptVersion, schemaVersion } = versions;
+  const googleSearch = isMtbGoogleSearchEnabled(env, promptVersion);
   const runtimeV2Enabled = isMtbRuntimeV2Enabled(env);
   const suppliedTaskId = normalizeSuppliedMolecularTumorBoardTaskId(
     input.taskId,
@@ -624,6 +627,7 @@ export async function startMolecularTumorBoardTask(
     ],
     pathologyText: pathology.extractedText,
     genomicsText: genomics.extractedText,
+    googleSearch,
     agent,
     language: input.language,
     promptVersion,
@@ -763,6 +767,7 @@ export async function startMolecularTumorBoardTask(
       const now = new Date();
       const payload: MolecularTumorBoardPayload = {
         sourcePackage,
+        googleSearch,
         agent,
         promptVersion,
         schemaVersion,
@@ -893,6 +898,7 @@ export async function startMolecularTumorBoardTask(
 
     const payload: MolecularTumorBoardPayload = {
       sourcePackage,
+      googleSearch,
       agent,
       promptVersion,
       schemaVersion,

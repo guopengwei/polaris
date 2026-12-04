@@ -8,6 +8,17 @@ export const MTB_PROMPT_VERSIONS = {
   grounded: 7,
   structured: 8,
 } as const;
+
+export function isMtbGoogleSearchEnabled(
+  env: { GROUNDED_EVIDENCE_V1_MTB?: string },
+  promptVersion: number,
+) {
+  return (
+    env.GROUNDED_EVIDENCE_V1_MTB === "true" &&
+    promptVersion >= MTB_PROMPT_VERSIONS.grounded
+  );
+}
+
 export function resolveMolecularTumorBoardReportVersions(env: object): {
   promptVersion: 4 | 5 | 6 | 7 | 8;
   schemaVersion: 1 | 2;

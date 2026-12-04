@@ -47,6 +47,7 @@ import {
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import {
+  isMtbGoogleSearchEnabled,
   type MtbResult,
   mtbExtractionSchema,
 } from "~/lib/analysis-report/mtb-result";
@@ -1102,8 +1103,8 @@ async function processTask(
       );
 
     const useGroundedEvidenceV1 =
-      context.env.GROUNDED_EVIDENCE_V1_MTB === "true" &&
-      payload.promptVersion >= GROUNDED_PROMPT_VERSION;
+      payload.googleSearch !== false &&
+      isMtbGoogleSearchEnabled(context.env, payload.promptVersion);
     let groundingStatus: "verified" | "partial" = "partial";
     let groundingFailureCode: GroundedEvidenceError["code"] | null = null;
     const researchInputDigest = await sha256Hex(
@@ -1115,6 +1116,7 @@ async function processTask(
       }),
     );
     let groundedEvidenceBundle: GroundedEvidenceBundleV1 | null =
+      useGroundedEvidenceV1 &&
       isGroundedEvidenceBundleV1(payload.groundedEvidenceBundle) &&
       payload.groundedEvidenceInputDigest === researchInputDigest
         ? payload.groundedEvidenceBundle

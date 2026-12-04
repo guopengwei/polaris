@@ -14,6 +14,7 @@ import {
   releaseSets,
   user,
 } from "~/lib/database/schema";
+import releases from "../config/release-contracts.json";
 import { createTestContext } from "./utils/test-env";
 
 vi.mock(
@@ -72,8 +73,8 @@ describe("Case Refresh molecular tumor board dispatch", () => {
       releaseSetId: "mtb-dispatch-release",
       reportFamily: "molecular_tumor_board",
       model: "fixture",
-      promptVersion: 6,
-      schemaVersion: 2,
+      promptVersion: releases.families.molecular_tumor_board.promptVersion,
+      schemaVersion: releases.families.molecular_tumor_board.schemaVersion,
       policyVersion: "fixture",
       requiresPdf: true,
       createdAt: now,
@@ -145,6 +146,9 @@ describe("Case Refresh molecular tumor board dispatch", () => {
       });
     const payload = JSON.parse(queuedTask?.payload ?? "{}");
     expect(payload).toMatchObject({
+      promptVersion: 7,
+      schemaVersion: 2,
+      googleSearch: true,
       snapshotId: first,
       snapshotHash: first,
       sourcePackage: { inputHash: queuedReport?.inputHash },

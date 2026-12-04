@@ -38,6 +38,7 @@ export type MolecularTumorBoardWorkerEnv = Env & {
 };
 
 export type MolecularTumorBoardPayload = {
+  googleSearch?: boolean;
   interactionId?: string;
   agent: string;
   promptVersion: number;

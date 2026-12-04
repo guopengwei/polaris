@@ -27,7 +27,7 @@
     },
     "molecular_tumor_board": {
       "model": "gemini-4-hydrogen",
-      "promptVersion": 6,
+      "promptVersion": 7,
       "schemaVersion": 2,
       "requiresPdf": true
     },

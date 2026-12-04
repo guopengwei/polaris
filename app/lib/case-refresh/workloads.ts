@@ -11,6 +11,7 @@ import {
 import { eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 
+import { MTB_PROMPT_VERSIONS } from "~/lib/analysis-report/mtb-result";
 import type * as schema from "~/lib/database/schema";
 import {
   aiTasks,
@@ -381,6 +382,8 @@ async function dispatchMolecularTumorBoard(
   const definition = WORKLOAD_DEFINITIONS.molecular_tumor_board;
   const jobId = crypto.randomUUID();
   const now = new Date();
+  const googleSearch =
+    context.contract.promptVersion >= MTB_PROMPT_VERSIONS.grounded;
   const inputHash = await deriveTumorBoardInputHash({
     sourceIdentity: [
       sources.pathologyReport.documentId,
@@ -390,6 +393,7 @@ async function dispatchMolecularTumorBoard(
     ],
     pathologyText: sources.pathologyReport.extractedText,
     genomicsText: sources.genomicsReport.extractedText,
+    googleSearch,
     agent: context.contract.model,
     language: context.language,
     promptVersion: context.contract.promptVersion,
@@ -404,6 +408,7 @@ async function dispatchMolecularTumorBoard(
   });
   const payload = {
     sourcePackage,
+    googleSearch,
     snapshotId: context.snapshotId,
     snapshotHash: context.snapshotHash,
     agent: context.contract.model,

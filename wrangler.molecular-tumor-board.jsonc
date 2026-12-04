@@ -67,7 +67,7 @@
     "LLM_JOB_RUNTIME_V2_MTB": "true",
     "ANALYSIS_REPORT_V2_MTB": "true",
     "MTB_STRUCTURED_RESULT_V1": "true",
-    "GROUNDED_EVIDENCE_V1_MTB": "false"
+    "GROUNDED_EVIDENCE_V1_MTB": "true"
   },
   "env": {
     "staging": {
