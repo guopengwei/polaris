@@ -18,17 +18,16 @@ import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import { normaliseDateLike, normaliseFallbackDate } from "./date-fallback";
 import {
-  COLLECTION_DATE_LABELS,
-  dateLabelPattern,
-  EXAM_DATE_LABELS,
+  COLLECTION_AND_SERVICE_DATE_PRIORITIES,
   hasLocalizedAdministrativeDateContext,
   hasLocalizedDemographicDateContext,
   hasLocalizedPriorDateContext,
   hasLocalizedSchedulingDateContext,
   isLocalizedHistoryHeading,
   isLocalizedPriorHeading,
+  LOCAL_CURRENT_DATE_LABEL_PATTERN,
   normalizeDateContext,
-  REPORT_DATE_LABELS,
+  REPORT_DATE_LABEL_PRIORITIES,
 } from "./international-date-labels";
 import {
   nativePresentation,
@@ -52,6 +51,10 @@ export const STRUCTURED_DOCUMENT_MODEL = "gemini-4-hydrogen";
 const MAX_CONTEXT_LENGTH = 32_000;
 const DATE_SEARCH_WINDOW = 120;
 const DATE_CONTEXT_WINDOW = 48;
+const DOCUMENT_DATE_LABEL_PRIORITIES = [
+  ...REPORT_DATE_LABEL_PRIORITIES,
+  ...COLLECTION_AND_SERVICE_DATE_PRIORITIES,
+];
 const PRIOR_SECTION_HEADING_CONTEXT_LINES = 6;
 const PRIOR_SECTION_HEADING_CONTEXT_WINDOW = 360;
 const PRIOR_DATE_CONTEXT_PATTERN =
@@ -88,25 +91,6 @@ const LOCAL_PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
   /^(?:既往|以往|既往(?:检查|檢查|影像|报告|報告)?(?:日期)?|以往(?:检查|檢查|影像|报告|報告)?(?:日期)?|参考|參考|参考(?:日期|报告|報告|检查|檢查|影像)|參考(?:日期|报告|報告|检查|檢查|影像))\s*[:：]?\s*$/u;
 const LOCAL_DEMOGRAPHIC_DATE_FIELD_PATTERN =
   /(?:出生日期|出生年月日|出生年月|出生日|生日|生年月日|生年月|생년월일|생년월)\s*[:：]?\s*$/u;
-const LOCAL_REPORT_DATE_LABELS = [
-  ...REPORT_DATE_LABELS,
-  "报告日期",
-  "報告日期",
-  "报告时间",
-  "報告時間",
-  "报告日",
-  "報告日",
-  "发出日期",
-  "發出日期",
-  "签发日期",
-  "簽發日期",
-] as const;
-const LOCAL_COLLECTION_DATE_LABELS = [
-  ...COLLECTION_DATE_LABELS,
-  "采集日期",
-  "採集日期",
-  "收集日期",
-] as const;
 const LOCAL_SPECIMEN_SAMPLE_DATE_LABELS = [
   "采样日期",
   "採樣日期",
@@ -127,33 +111,15 @@ const LOCAL_ADMINISTRATIVE_DATE_FIELD_PATTERN = new RegExp(
   )})\\s*(?:[:：#-]|$)`,
   "u",
 );
-const LOCAL_EXAM_DATE_LABELS = [
-  ...EXAM_DATE_LABELS,
-  "检查日期",
-  "檢查日期",
-  "检查时间",
-  "檢查時間",
-  "检查日",
-  "檢查日",
-  "检验日期",
-  "檢驗日期",
-  "检测日期",
-  "檢測日期",
-  "就诊日期",
-  "就診日期",
-] as const;
-const LOCAL_CURRENT_DATE_LABEL_PATTERN = dateLabelPattern([
-  ...LOCAL_REPORT_DATE_LABELS,
-  ...LOCAL_COLLECTION_DATE_LABELS,
-  ...LOCAL_EXAM_DATE_LABELS,
-]);
 const CURRENT_DATE_LABEL_PATTERN =
   /\b(?:date reported|reported date|report date|report time|reported time|report timestamp|report datetime|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*[:：]?\s*$/u;
 const PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN =
   /\b(?:finalized|finalised|issued|signed)\s*[:：]\s*$/u;
 const STANDALONE_EXAM_LABEL_PATTERN = /(?:^|[\n\r.;|])\s*exam\s*:\s*$/u;
-const BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN =
-  /(?:^|[\n\r])\s*(?:patient\s+)?(?:dob|date of birth|birth date|mrn|medical record(?:\s+(?:number|no\.?))?|patient\s*(?:id|identifier|number)|name|sex|gender|age)\b\s*:?/iu;
+const ADDENDUM_LABEL_QUALIFIER =
+  /(?:\b(?:addendum|supplemental|supplementary|amended)|补充|補充)\s*$/iu;
+const DATE_LABEL_SEPARATOR =
+  /^(?:[\s:,.()[\]–—-]|\b(?:on|is|was)\b|为|為|\b(?:dd|mm|yyyy)(?:[./-](?:dd|mm|yyyy)){2}\b)*$/iu;
 const DEMOGRAPHIC_DATE_FIELD_PATTERN =
   /\b(?:patient\s+)?(?:dob|d\.?o\.?b\.?|date\s+of\s+birth|birth\s*date|birthdate|born|mrn|medical\s+record(?:\s+(?:number|no\.?|#))?|patient\s*(?:id|identifier|number|no\.?|#)|name|sex|gender|age)\b\s*(?:[:#-]|$)/iu;
 const CURRENT_SECTION_HEADING_PATTERN =
@@ -163,58 +129,6 @@ const EXPLICIT_CURRENT_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?current\s+(?:study|exam|examination|scan|imaging|report)\s*:?\s*$/iu;
 const EXPLICIT_CURRENT_SECTION_PREFIX_PATTERN =
   /^(?:#{1,6}\s*)?current\s+(?:study|exam|examination|scan|imaging|report)\s*:/iu;
-const DOCUMENT_DATE_LABEL_PRIORITIES = [
-  {
-    priority: 1,
-    labels: [
-      "date reported",
-      "reported date",
-      "report date",
-      "report time",
-      "reported time",
-      "report timestamp",
-      "report datetime",
-      "date of report",
-      "date issued",
-      "issued date",
-      "date signed",
-      "signed date",
-      "date finalized",
-      "date finalised",
-      "report finalized",
-      "report finalised",
-      "finalized date",
-      "finalised date",
-      "finalized",
-      "finalised",
-      "issued",
-      "signed",
-      ...LOCAL_REPORT_DATE_LABELS,
-    ],
-  },
-  {
-    priority: 2,
-    labels: [
-      "collection date",
-      "date collected",
-      "collected on",
-      ...LOCAL_COLLECTION_DATE_LABELS,
-    ],
-  },
-  {
-    priority: 3,
-    labels: [
-      "service date",
-      "procedure date",
-      "exam",
-      "exam date",
-      "examination date",
-      "scan date",
-      "visit date",
-      ...LOCAL_EXAM_DATE_LABELS,
-    ],
-  },
-] as const;
 
 const ALLOWED_EVENT_TYPES = new Set([
   "diagnosis",
@@ -252,6 +166,8 @@ export type DateProvenance = {
 };
 
 type DateEvidenceCandidate = InternationalDateCandidate;
+
+type LabeledDocumentDate = { date: string | null; priority: number };
 
 type LabelOccurrence = {
   index: number;
@@ -447,6 +363,10 @@ export async function extractStructuredInsights(
       : compute();
   };
   const chunks = chunkClinicalDocument(text, MAX_CONTEXT_LENGTH, 1_500);
+  const reportDate = inferDocumentDateFromText(
+    text,
+    REPORT_DATE_LABEL_PRIORITIES,
+  );
   const results: StructuredExtractionResult[] = [];
   let presentation: ReturnType<typeof nativePresentation> | undefined;
   for (const [index, extractionText] of chunks.entries()) {
@@ -486,35 +406,32 @@ export async function extractStructuredInsights(
       );
     }
     let parsed = parsedResult.data;
-    const normalize = () =>
-      normaliseStructuredPayload(
-        parsed,
-        options.fallbackDate,
+    const labeledDate =
+      reportDate ??
+      inferDocumentDateFromText(
         extractionText,
-        options.documentTitle,
-        options.language,
+        COLLECTION_AND_SERVICE_DATE_PRIORITIES,
       );
+    const dates = structuredSourceDates(
+      extractionText,
+      options.documentTitle,
+      options.fallbackDate,
+      labeledDate,
+    );
+    const normalize = () =>
+      normaliseStructuredPayload(parsed, dates, options.language);
     let normalized = normalize();
     if (
       (normalized.dateReview.omittedLabResultsMissingDate > 0 ||
         normalized.dateReview.omittedTimelineEventsMissingDate > 0) &&
-      resolveDocumentDate(null, extractionText)
+      labeledDate?.date
     ) {
-      const bodyDates = collectBodyDateEvidence(extractionText, {
-        includeAmbiguousNumeric: false,
-      });
-      const fallbackDate = normaliseFallbackDate(options.fallbackDate);
-      const titleDates = collectTitleDateEvidence(
-        options.documentTitle,
-        fallbackDate,
-      );
       const repaired = await repairStructuredDates({
         propagateRequestFailure: Boolean(options.stages),
         payload: parsed,
         documentText: extractionText,
-        supportedBodyDates: bodyDates,
-        needsDateCorrection: (date) =>
-          !resolveObservedDate(date, fallbackDate, bodyDates, titleDates),
+        supportedBodyDates: dates.bodyDates,
+        needsDateCorrection: (date) => !dates.observedDate(date),
         request: async (prompt) => {
           const response = await request(prompt, index, "dates");
           if (
@@ -700,7 +617,7 @@ ${text}
 Rules:
 - timelineEvents contains only actual patient clinical events explicitly reported by this document. A primary report event is optional. Test-panel coverage lists, methodology appendices, reference explanations and administrative receipts do not establish a performed test or clinical event; use [] when no actual clinical event is stated. Do not fabricate a placeholder event for every page.
 - Event types must be one of: diagnosis, treatment, test, scan, consultation, surgery, medication.
-- Use an explicit report/issue date for the primary report event. For other events and lab rows, use dates explicitly linked to that event or panel. Received/receipt, birth, identifiers, scheduled appointments and referenced reports do not establish a current clinical date, even when they are the only dates present.
+- Keep dates explicitly linked to a finding, panel or event, including a separately dated biopsy or addendum. When only the report-wide date applies, leave the row date absent so Polaris can record its report-date provenance. Receipt, registration, birth, identifiers, scheduled appointments and referenced reports do not establish a current clinical date.
 - For labResults.date and timelineEvents.eventDate, preserve table and panel date relationships, including compact dates under merged OCR headings. If the body has no supported clinical date, leave the row date fields absent. Filename dates are metadata and do not establish an observation date. Never use upload time or upload metadata as a clinical, report, lab, or event date. Do NOT fabricate or guess dates. Keep actual clinical findings with unknown dates undated for review; do not remove findings to avoid review.
 - Do NOT create timeline events or lab results for prior results merely referenced or compared against in this document (e.g., "compared to prior CT from Nov 2024" or "rising CA 19-9"). Only extract findings that this document itself reports.
 - Lab results must include only findings that meet at least one relevance reason:
@@ -720,7 +637,7 @@ Rules:
 DOCUMENT DATE EXTRACTION (CRITICAL):
 Extract the document/report date as "documentDate" in YYYY-MM-DD format using this strict priority order:
 
-Priority 1: Report finalized/issued/signed/reported date (e.g., "Report Date:", "Date Reported:", "Date Issued:", "Finalized:", "Date Signed:")
+Priority 1: The current report's labeled report date (e.g., "Report Date:" or "Date Reported:"). If it has no report date, use its finalized/issued/signed date. If equally authoritative report dates conflict, leave documentDate null.
 Priority 2: Collection date (ONLY if no report date exists, e.g., "Collection Date:", "Date Collected:"; do not use specimen-specific, order, or release dates)
 Priority 3: Service/procedure date (ONLY if neither above exists, e.g., "Exam Date:", "Procedure Date:", "Service Date:")
 
@@ -801,31 +718,16 @@ Return ONLY JSON with this exact shape (no prose):
 
 function normaliseStructuredPayload(
   payload: GeminiStructuredPayload,
-  fallbackDate?: DateFallbackInput,
-  documentText?: string | null,
-  documentTitle?: string | null,
+  dates: ReturnType<typeof structuredSourceDates>,
   language?: string,
 ): StructuredExtractionResult {
   const numberLocale = getIntlLocaleTag(normalizeLanguage(language));
-  const fallbackObserved = normaliseFallbackDate(fallbackDate);
-  const bodyDateEvidence =
-    typeof documentText === "string" && documentText.trim()
-      ? collectBodyDateEvidence(documentText, {
-          includeAmbiguousNumeric: false,
-        })
-      : undefined;
-  const titleDateEvidence = collectTitleDateEvidence(
-    documentTitle,
-    fallbackObserved,
-  );
   const clinicalImplications =
     typeof payload.clinicalImplications === "string" &&
     payload.clinicalImplications.trim().length > 0
       ? payload.clinicalImplications.trim()
       : null;
-  const documentDateProvenance =
-    resolveDocumentDate(payload.documentDate, documentText, bodyDateEvidence) ??
-    (fallbackObserved?.source === "manual" ? fallbackObserved : null);
+  const documentDateProvenance = dates.documentDate(payload.documentDate);
 
   const entities: StructuredEntitySet = {
     diagnoses: normaliseStringArray(payload.entities?.diagnoses),
@@ -872,12 +774,7 @@ function normaliseStructuredPayload(
         relevanceReasons: normaliseRelevanceReasons(entry.relevanceReasons),
       });
       if (!classification.eligible) continue;
-      const observedAt = resolveObservedDate(
-        entry.date,
-        fallbackObserved,
-        bodyDateEvidence,
-        titleDateEvidence,
-      );
+      const observedAt = dates.observedDate(entry.date);
       if (!observedAt) {
         dateReview.omittedLabResultsMissingDate += 1;
         continue;
@@ -929,12 +826,7 @@ function normaliseStructuredPayload(
     });
     if (!classification.eligible) continue;
 
-    const observedAt = resolveObservedDate(
-      entry.date,
-      fallbackObserved,
-      bodyDateEvidence,
-      titleDateEvidence,
-    );
+    const observedAt = dates.observedDate(entry.date);
     if (!observedAt) {
       dateReview.omittedLabResultsMissingDate += 1;
       continue;
@@ -969,12 +861,7 @@ function normaliseStructuredPayload(
       const normalizedType = ALLOWED_EVENT_TYPES.has(eventType)
         ? eventType
         : "consultation";
-      const eventDate = resolveObservedDate(
-        event.eventDate,
-        fallbackObserved,
-        bodyDateEvidence,
-        titleDateEvidence,
-      );
+      const eventDate = dates.observedDate(event.eventDate);
       if (!eventDate) {
         dateReview.omittedTimelineEventsMissingDate += 1;
         continue;
@@ -1054,48 +941,42 @@ function normaliseRelevanceReasons(value: unknown): LabResultRelevanceReason[] {
   );
 }
 
-function resolveObservedDate(
-  value: unknown,
-  fallback?: DateProvenance | null,
-  bodyDateEvidence?: ReadonlySet<string>,
-  titleDateEvidence?: ReadonlySet<string>,
-): DateProvenance | null {
-  // Try international date parser first
-  if (typeof value === "string" && value.trim()) {
-    const trimmed = value.trim();
-    const parsed = parseInternationalDate(trimmed);
-    if (parsed) {
-      return resolveEntryDateProvenance(
-        parsed,
-        fallback,
-        bodyDateEvidence,
-        titleDateEvidence,
-      );
-    }
-  }
-
-  return fallback ?? null;
-}
-
-function resolveEntryDateProvenance(
-  value: string,
-  fallback?: DateProvenance | null,
-  bodyDateEvidence?: ReadonlySet<string>,
-  titleDateEvidence?: ReadonlySet<string>,
-): DateProvenance | null {
-  if (bodyDateEvidence && !bodyDateEvidence.has(value)) {
-    return fallback ?? null;
-  }
-
-  if (isUnsupportedTitleEcho(value, bodyDateEvidence, titleDateEvidence)) {
-    return fallback ?? null;
-  }
-
+function structuredSourceDates(
+  documentText?: string | null,
+  documentTitle?: string | null,
+  fallbackDate?: DateFallbackInput,
+  labeledDate = inferDocumentDateFromText(documentText),
+) {
+  const bodyDates = collectBodyDateEvidence(documentText, {
+    includeAmbiguousNumeric: false,
+  });
+  const hasBody = Boolean(documentText?.trim());
+  const fallback = normaliseFallbackDate(fallbackDate);
+  const titleDates = collectTitleDateEvidence(documentTitle, fallback);
+  const manual = fallback?.source === "manual" ? fallback : null;
+  const conflictingReportDates =
+    labeledDate?.date === null && labeledDate.priority <= 1;
+  const rowFallback =
+    manual ??
+    labeledReportDate(labeledDate) ??
+    (conflictingReportDates ? null : fallback);
   return {
-    value,
-    source: "entry_date",
-    confidence: "high",
-    note: null,
+    bodyDates,
+    documentDate: (value: unknown) =>
+      resolveDocumentDate(value, documentText, bodyDates, labeledDate) ??
+      manual,
+    observedDate(value: unknown): DateProvenance | null {
+      const date = normaliseDateOnly(value);
+      if (!date || (hasBody ? !bodyDates.has(date) : titleDates.has(date))) {
+        return rowFallback;
+      }
+      return {
+        value: date,
+        source: "entry_date",
+        confidence: "high",
+        note: null,
+      };
+    },
   };
 }
 
@@ -1593,18 +1474,6 @@ function hasPriorDateSuffixContextTerms(context: string): boolean {
   );
 }
 
-function isUnsupportedTitleEcho(
-  value: string | null,
-  bodyDateEvidence?: ReadonlySet<string>,
-  titleDateEvidence?: ReadonlySet<string>,
-): boolean {
-  return (
-    typeof value === "string" &&
-    Boolean(titleDateEvidence?.has(value)) &&
-    !bodyDateEvidence?.has(value)
-  );
-}
-
 function extractClearTitleDate(
   title: string | null | undefined,
 ): string | null {
@@ -1652,21 +1521,18 @@ function resolveDocumentDate(
   value: unknown,
   documentText?: string | null,
   bodyDateEvidence?: ReadonlySet<string>,
+  inferred = inferDocumentDateFromText(documentText),
 ): DateProvenance | null {
+  if (inferred && inferred.date === null) return null;
+  const reportDate = labeledReportDate(inferred);
+  if (reportDate) return reportDate;
+
   const normalizedValue = normaliseDateOnly(value);
-  const inferred = inferDocumentDateFromText(documentText);
   const nonAmbiguousBodyDateEvidence =
     bodyDateEvidence ??
     collectBodyDateEvidence(documentText, {
       includeAmbiguousNumeric: false,
     });
-
-  // Conflicting current dates in a table cannot define one document date.
-  if (inferred && inferred.date === null) return null;
-
-  if (inferred?.priority === 1 && inferred.date) {
-    return createDocumentDateProvenance(inferred.date);
-  }
 
   if (
     shouldAcceptModelDocumentDateBeforeInferred(
@@ -1688,7 +1554,7 @@ function resolveDocumentDate(
 
 function shouldAcceptModelDocumentDateBeforeInferred(
   normalizedValue: string | null,
-  inferred: { date: string | null; priority: number } | null,
+  inferred: LabeledDocumentDate | null,
   documentText: string | null | undefined,
   bodyDateEvidence: ReadonlySet<string>,
 ): normalizedValue is string {
@@ -1714,8 +1580,11 @@ function inferDocumentDateLabelPriorityForValue(
     return null;
   }
 
+  const candidates = findInternationalDateCandidates(documentText);
   for (const config of DOCUMENT_DATE_LABEL_PRIORITIES) {
-    if (hasDateNearLabelsValue(documentText, config.labels, value)) {
+    if (
+      findDatesNearLabels(documentText, config.labels, candidates).has(value)
+    ) {
       return config.priority;
     }
   }
@@ -1732,152 +1601,113 @@ function createDocumentDateProvenance(value: string): DateProvenance {
   };
 }
 
+function labeledReportDate(
+  match: LabeledDocumentDate | null,
+): DateProvenance | null {
+  return match?.date && match.priority <= 1
+    ? createDocumentDateProvenance(match.date)
+    : null;
+}
+
 function inferDocumentDateFromText(
   documentText?: string | null,
-): { date: string | null; priority: number } | null {
-  if (typeof documentText !== "string") {
-    return null;
-  }
-
-  const lines = documentText
-    .split(/\r?\n/gu)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-
-  if (lines.length === 0) {
-    return null;
-  }
+  priorities: ReadonlyArray<
+    (typeof DOCUMENT_DATE_LABEL_PRIORITIES)[number]
+  > = DOCUMENT_DATE_LABEL_PRIORITIES,
+): LabeledDocumentDate | null {
+  if (!documentText?.trim()) return null;
 
   const candidates = findInternationalDateCandidates(documentText);
-  for (const config of DOCUMENT_DATE_LABEL_PRIORITIES) {
-    const tableDates = findTableDatesNearLabels(
+  for (const config of priorities) {
+    const dates = findDatesNearLabels(
       documentText,
       config.labels,
       candidates,
+      config.priority > 1,
     );
-    if (tableDates.size > 1) return { date: null, priority: config.priority };
-    if (tableDates.size === 1)
-      return { date: [...tableDates][0] ?? "", priority: config.priority };
-    const date = findDateNearLabels(documentText, config.labels);
-    if (date) {
-      return {
-        date,
-        priority: config.priority,
-      };
-    }
+    if (dates.size > 1) return { date: null, priority: config.priority };
+    const [date] = dates;
+    if (date) return { date, priority: config.priority };
   }
 
   return null;
 }
 
-function findTableDatesNearLabels(
+function findDatesNearLabels(
   text: string,
   labels: readonly string[],
-  candidates = findInternationalDateCandidates(text),
+  candidates: readonly DateEvidenceCandidate[],
+  preferTableOrFirstInline = false,
 ): Set<string> {
-  return new Set(
-    candidates
-      .filter((candidate) => {
-        const header = tableDateFieldAt(
-          text,
-          candidate.index,
-          candidate.length,
-        );
-        const field = header !== null ? currentTableDateLabel(header) : null;
-        return (
-          field !== null &&
-          !candidate.ambiguousNumeric &&
-          labels.includes(
-            normalizeDateContext(field)
-              .replace(/[:：]$/u, "")
-              .trim(),
-          ) &&
-          !hasPriorDateContext(text, candidate.index, candidate.length) &&
-          !hasUnrelatedDateContext(text, candidate.index) &&
-          !hasDemographicDateContext(text, candidate.index)
-        );
-      })
-      .map((candidate) => candidate.value),
-  );
-}
+  const dates = new Set<string>();
+  const addendumDates = new Set<string>();
+  function record(candidate: DateEvidenceCandidate, qualifier: string) {
+    if (
+      candidate.ambiguousNumeric ||
+      hasPriorDateContext(text, candidate.index, candidate.length) ||
+      hasUnrelatedDateContext(text, candidate.index) ||
+      hasDemographicDateContext(text, candidate.index)
+    )
+      return;
+    const target = ADDENDUM_LABEL_QUALIFIER.test(qualifier)
+      ? addendumDates
+      : dates;
+    target.add(candidate.value);
+  }
 
-function findDateNearLabels(
-  text: string,
-  labels: readonly string[],
-): string | null {
-  return findDateNearLabelsMatching(text, labels);
-}
+  for (const candidate of candidates) {
+    const header = tableDateFieldAt(text, candidate.index, candidate.length);
+    const field = header && currentTableDateLabel(header);
+    if (!field) continue;
+    const name = normalizeDateContext(field).replace(/:$/u, "").trim();
+    for (const label of labels) {
+      if (!name.endsWith(label)) continue;
+      const qualifier = name.slice(0, -label.length);
+      if (!qualifier || ADDENDUM_LABEL_QUALIFIER.test(qualifier)) {
+        record(candidate, qualifier);
+        break;
+      }
+    }
+  }
 
-function hasDateNearLabelsValue(
-  text: string,
-  labels: readonly string[],
-  expectedValue: string,
-): boolean {
-  return (
-    findTableDatesNearLabels(text, labels).has(expectedValue) ||
-    findDateNearLabelsMatching(text, labels, expectedValue) !== null
-  );
-}
-
-function findDateNearLabelsMatching(
-  text: string,
-  labels: readonly string[],
-  expectedValue?: string,
-): string | null {
   const labelOccurrences = labels
     .flatMap((label) => findLabelOccurrences(text, label))
     .sort(
       (left, right) => left.index - right.index || right.length - left.length,
     );
 
-  for (const labelOccurrence of labelOccurrences) {
-    const labelEnd = labelOccurrence.index + labelOccurrence.length;
+  const orderedDates = candidates.values();
+  let candidate = orderedDates.next().value;
+  for (const { index, length } of labelOccurrences) {
+    // Collection and service dates are chunk-local evidence for date repair.
+    if (preferTableOrFirstInline && (dates.size || addendumDates.size)) break;
+    while (candidate && candidate.index < index)
+      candidate = orderedDates.next().value;
+    if (!candidate) break;
+    const labelEnd = index + length;
+    // Bind only the next source token. An empty or ambiguous field cannot
+    // borrow a later date from another field.
     if (
-      hasPriorLabelContext(text, labelOccurrence.index, labelOccurrence.length)
+      candidate.index - labelEnd > DATE_SEARCH_WINDOW ||
+      !DATE_LABEL_SEPARATOR.test(
+        normalizeDateContext(text.slice(labelEnd, candidate.index)),
+      ) ||
+      tableDateFieldAt(text, candidate.index, candidate.length) !== null ||
+      !hasSupportedCompactDateContext(text, candidate) ||
+      hasPriorLabelContext(text, index, length)
     ) {
       continue;
     }
-
-    const window = text.slice(labelEnd, labelEnd + DATE_SEARCH_WINDOW);
-    for (const candidate of extractDateEvidenceCandidates(window)) {
-      const candidateIndex = labelEnd + candidate.index;
-      // Table values are associated with their column, never a nearby header.
-      if (tableDateFieldAt(text, candidateIndex, candidate.length) !== null) {
-        continue;
-      }
-      if (
-        !hasSupportedCompactDateContext(text, {
-          ...candidate,
-          index: candidateIndex,
-        })
-      ) {
-        continue;
-      }
-      const intervening = text.slice(labelEnd, candidateIndex);
-      if (hasInterveningDateLookaheadBoundary(intervening)) {
-        break;
-      }
-      if (hasUnrelatedBlankLabelLookaheadContext(intervening)) {
-        break;
-      }
-      if (
-        hasPriorDateContext(text, candidateIndex, candidate.length) ||
-        hasUnrelatedDateContext(text, candidateIndex) ||
-        hasDemographicDateContext(text, candidateIndex)
-      ) {
-        continue;
-      }
-      if (candidate.ambiguousNumeric) {
-        continue;
-      }
-      if (expectedValue !== undefined && candidate.value !== expectedValue) {
-        continue;
-      }
-      return candidate.value;
-    }
+    const lineStart = text.lastIndexOf("\n", index) + 1;
+    record(
+      candidate,
+      normalizeDateContext(
+        text.slice(Math.max(lineStart, index - DATE_CONTEXT_WINDOW), index),
+      ),
+    );
   }
 
-  return null;
+  return dates.size ? dates : addendumDates;
 }
 
 function findLabelOccurrences(text: string, label: string): LabelOccurrence[] {
@@ -1995,40 +1825,6 @@ function hasPriorLabelContext(
   return hasPriorDateContextTerms(normalizeDateContext(labelContext));
 }
 
-function hasInterveningDateLookaheadBoundary(context: string): boolean {
-  const normalized = normalizeDateContext(context);
-  return (
-    hasLocalizedDemographicDateContext(normalized) ||
-    hasLocalizedSchedulingDateContext(normalized) ||
-    CURRENT_DATE_LABEL_PATTERN.test(normalized) ||
-    PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN.test(normalized) ||
-    LOCAL_CURRENT_DATE_LABEL_PATTERN.test(normalized) ||
-    ADMINISTRATIVE_DATE_FIELD_PATTERN.test(normalized) ||
-    LOCAL_ADMINISTRATIVE_DATE_FIELD_PATTERN.test(context) ||
-    BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN.test(context)
-  );
-}
-
-function hasUnrelatedBlankLabelLookaheadContext(context: string): boolean {
-  if (!/[\n\r]/u.test(context)) {
-    return false;
-  }
-
-  const lines = context.split(/\r?\n/u);
-  const firstLine = lines[0] ?? "";
-  const middleLines = lines.slice(1, -1);
-  const candidateLinePrefix = lines.at(-1) ?? "";
-
-  return [firstLine, ...middleLines, candidateLinePrefix].some(
-    (line) => line.trim().length > 0 && !isDateOnlyContinuationPrefix(line),
-  );
-}
-
-function isDateOnlyContinuationPrefix(value: string): boolean {
-  value = normalizeDateContext(value);
-  return /^[\s:：,;.\-()[\]]*$/u.test(value);
-}
-
 function normaliseStructuredPayloadForTests(
   payload: unknown,
   fallbackDate?: DateFallbackInput,
@@ -2038,9 +1834,7 @@ function normaliseStructuredPayloadForTests(
 ): StructuredExtractionResult {
   return normaliseStructuredPayload(
     payload as GeminiStructuredPayload,
-    fallbackDate,
-    documentText,
-    documentTitle,
+    structuredSourceDates(documentText, documentTitle, fallbackDate),
     language,
   );
 }

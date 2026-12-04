@@ -40,6 +40,12 @@ navigation.
    patient.
 10. Manage credits and notification schedule in Settings.
 
+When an uploaded report lists several dates, Polaris uses its labeled report
+date for findings that lack a date of their own. A biopsy or addendum with an
+explicit date keeps that date. If a finding still needs a date, **Review dates**
+opens the source record for confirmation. Reprocessing an existing upload uses
+the same rules. [Clinical date handling](../reference/clinical-date-handling.md)
+
 Reports shows the latest state for Care Guidance, Trial Candidates, Second
 Opinion, Deep Search, and Molecular Pathology Interpretations. Pending and
 failed work stays in family cards; completed immutable artifacts appear in

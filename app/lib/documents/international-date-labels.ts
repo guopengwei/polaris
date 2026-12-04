@@ -2,16 +2,13 @@
 export const REPORT_DATE_LABELS = [
   "fecha del informe",
   "fecha de informe",
-  "fecha de emisión",
   "date du compte rendu",
   "date de compte rendu",
   "date du rapport",
   "berichtsdatum",
   "befunddatum",
-  "freigabedatum",
   "報告日",
   "報告日時",
-  "発行日",
   "보고일",
   "보고일자",
   "보고 날짜",
@@ -21,11 +18,9 @@ export const REPORT_DATE_LABELS = [
   "tarikh keputusan",
   "วันที่รายงาน",
   "วันรายงาน",
-  "วันที่ออกรายงาน",
   "ngày báo cáo",
   "ngày trả kết quả",
   "تاريخ التقرير",
-  "تاريخ إصدار التقرير",
   "tarehe ya ripoti",
   "ວັນທີລາຍງານ",
   "အစီရင်ခံသည့်ရက်စွဲ",
@@ -34,6 +29,22 @@ export const REPORT_DATE_LABELS = [
   "дата отчета",
   "дата отчёта",
   "дата заключения",
+  "报告日期",
+  "報告日期",
+  "报告时间",
+  "報告時間",
+  "报告日",
+];
+const ISSUE_DATE_LABELS = [
+  "fecha de emisión",
+  "freigabedatum",
+  "発行日",
+  "วันที่ออกรายงาน",
+  "تاريخ إصدار التقرير",
+  "发出日期",
+  "發出日期",
+  "签发日期",
+  "簽發日期",
 ];
 export const COLLECTION_DATE_LABELS = [
   "fecha de recogida",
@@ -49,6 +60,9 @@ export const COLLECTION_DATE_LABELS = [
   "تاريخ الجمع",
   "tarehe ya ukusanyaji",
   "data de coleta",
+  "采集日期",
+  "採集日期",
+  "收集日期",
 ];
 export const EXAM_DATE_LABELS = [
   "fecha del examen",
@@ -69,7 +83,85 @@ export const EXAM_DATE_LABELS = [
   "စစ်ဆေးသည့်ရက်စွဲ",
   "data do exame",
   "data dell'esame",
+  "检查日期",
+  "檢查日期",
+  "检查时间",
+  "檢查時間",
+  "检查日",
+  "檢查日",
+  "检验日期",
+  "檢驗日期",
+  "检测日期",
+  "檢測日期",
+  "就诊日期",
+  "就診日期",
 ];
+export const LOCAL_CURRENT_DATE_LABEL_PATTERN = dateLabelPattern([
+  ...REPORT_DATE_LABELS,
+  ...ISSUE_DATE_LABELS,
+  ...COLLECTION_DATE_LABELS,
+  ...EXAM_DATE_LABELS,
+]);
+export const REPORT_DATE_LABEL_PRIORITIES = [
+  {
+    priority: 0,
+    labels: [
+      "date reported",
+      "reported date",
+      "report date",
+      "report time",
+      "reported time",
+      "report timestamp",
+      "report datetime",
+      "date of report",
+      ...REPORT_DATE_LABELS,
+    ],
+  },
+  {
+    priority: 1,
+    labels: [
+      "date issued",
+      "issued date",
+      "date signed",
+      "signed date",
+      "date finalized",
+      "date finalised",
+      "report finalized",
+      "report finalised",
+      "finalized date",
+      "finalised date",
+      "finalized",
+      "finalised",
+      "issued",
+      "signed",
+      ...ISSUE_DATE_LABELS,
+    ],
+  },
+] as const;
+export const COLLECTION_AND_SERVICE_DATE_PRIORITIES = [
+  {
+    priority: 2,
+    labels: [
+      "collection date",
+      "date collected",
+      "collected on",
+      ...COLLECTION_DATE_LABELS,
+    ],
+  },
+  {
+    priority: 3,
+    labels: [
+      "service date",
+      "procedure date",
+      "exam",
+      "exam date",
+      "examination date",
+      "scan date",
+      "visit date",
+      ...EXAM_DATE_LABELS,
+    ],
+  },
+] as const;
 const BIRTH_AND_ID_LABELS = [
   "fecha de nacimiento",
   "date de naissance",
@@ -151,7 +243,7 @@ const SCHEDULING_LABELS = [
   "موعد",
   "tarehe ya miadi",
 ];
-const RECEIPT_DATE_LABELS = [
+const ADMINISTRATIVE_DATE_LABELS = [
   "received date",
   "received time",
   "receipt time",
@@ -160,6 +252,12 @@ const RECEIPT_DATE_LABELS = [
   "date received",
   "received on",
   "receipt date",
+  "registration date",
+  "date registered",
+  "登记日期",
+  "登記日期",
+  "登记时间",
+  "登記時間",
   "收到日期",
   "接收日期",
   "接收时间",
@@ -204,7 +302,7 @@ export function dateLabelPattern(labels: readonly string[]): RegExp {
 }
 const birthPattern = dateLabelPattern(BIRTH_AND_ID_LABELS);
 const schedulePattern = dateLabelPattern(SCHEDULING_LABELS);
-const receiptPattern = dateLabelPattern(RECEIPT_DATE_LABELS);
+const administrativePattern = dateLabelPattern(ADMINISTRATIVE_DATE_LABELS);
 
 export function hasLocalizedDemographicDateContext(value: string): boolean {
   return birthPattern.test(normalizeDateContext(value));
@@ -213,7 +311,7 @@ export function hasLocalizedSchedulingDateContext(value: string): boolean {
   return schedulePattern.test(normalizeDateContext(value));
 }
 export function hasLocalizedAdministrativeDateContext(value: string): boolean {
-  return receiptPattern.test(normalizeDateContext(value));
+  return administrativePattern.test(normalizeDateContext(value));
 }
 function includesTerm(value: string, labels: readonly string[]): boolean {
   const normalized = normalizeDateContext(value);

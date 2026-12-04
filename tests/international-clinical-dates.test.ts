@@ -226,6 +226,9 @@ describe("worldwide clinical dates", () => {
     expect(normalizeRecord(text, "2025-09-16").labResults[0]?.observedAt).toBe(
       "2025-09-16",
     );
-    expect(normalizeRecord(text, "2026-09-16").labResults).toHaveLength(0);
+    expect(normalizeRecord(text, "2026-09-16").labResults[0]).toMatchObject({
+      observedAt: "2025-09-16",
+      observedAtSource: "document_date",
+    });
   });
 });

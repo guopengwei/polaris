@@ -9,9 +9,11 @@ import { reserveExecution } from "@workers/doc/workflow-run";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
+  biomarkerResults,
   documents,
   jobPaymentRecords,
   documentProcessingJobs as jobs,
+  timelineEvents,
   user,
 } from "~/lib/database/schema";
 import { createTestContext } from "./utils/test-env";
@@ -119,6 +121,60 @@ function run(
 }
 const jobState = (id: string) =>
   ctx.db.query.documentProcessingJobs.findFirst({ where: eq(jobs.id, id) });
+
+it("finishes a multi-date upload with the report date and no date review", async () => {
+  provider.transcribe.mockResolvedValueOnce({
+    ...source,
+    markdown: [
+      "Registration date: 2025-02-13",
+      "Biopsy performed: 2025-02-14",
+      "Report Date: 2025-02-18",
+      "Hemoglobin: 9.8 g/dL",
+    ].join("\n"),
+  });
+  provider.structure.mockResolvedValueOnce({
+    text: JSON.stringify({
+      documentDate: "2025-02-14",
+      labResults: [
+        { name: "Hemoglobin", value: 9.8, unit: "g/dL", date: "2025-02-13" },
+      ],
+      timelineEvents: [
+        { title: "Biopsy", eventType: "test", eventDate: "2025-02-14" },
+      ],
+    }),
+  });
+  const job = await upload("lab-report-2025-02-22");
+  await run(job.id);
+
+  expect((await jobState(job.id))?.status).toBe("completed");
+  expect(
+    await ctx.db.query.documents.findFirst({
+      where: eq(documents.id, job.documentId),
+    }),
+  ).toMatchObject({
+    status: "ready",
+    documentDate: "2025-02-18",
+    documentDateSource: "document_date",
+  });
+  expect(
+    await ctx.db.query.biomarkerResults.findFirst({
+      where: eq(biomarkerResults.documentId, job.documentId),
+    }),
+  ).toMatchObject({
+    observedAt: "2025-02-18",
+    observedAtSource: "document_date",
+  });
+  expect(
+    await ctx.db.query.timelineEvents.findFirst({
+      where: eq(timelineEvents.documentId, job.documentId),
+    }),
+  ).toMatchObject({
+    eventDate: "2025-02-14",
+    eventDateSource: "entry_date",
+  });
+  expect(provider.structure).toHaveBeenCalledTimes(1);
+});
+
 it("starts a second paid upload nine seconds later while the first provider call is held for three minutes", async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   let release!: () => void;

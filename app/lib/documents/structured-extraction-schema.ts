@@ -4,7 +4,7 @@ export type GeminiStructuredLabResultEntry = {
   name?: string;
   value?: number | string;
   unit?: string;
-  date?: string;
+  date?: string | null;
   qualitativeValue?: string;
   referenceMin?: number | string;
   referenceMax?: number | string;
@@ -27,7 +27,7 @@ export type GeminiStructuredPayload = {
   biomarkers?: GeminiStructuredLabResultEntry[];
   timelineEvents?: Array<{
     eventType?: string;
-    eventDate?: string;
+    eventDate?: string | null;
     title?: string;
     description?: string;
   }>;
@@ -49,7 +49,7 @@ export const geminiStructuredPayloadSchema = z.object({
     .array(
       z.object({
         eventType: z.string().optional(),
-        eventDate: z.string().optional(),
+        eventDate: z.string().nullish(),
         title: z.string().optional(),
         description: z.string().optional(),
       }),
