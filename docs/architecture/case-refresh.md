@@ -278,6 +278,12 @@ neutral “Not started” badges. The refresh panel names active tools, and runn
 analyses use the analyzing label. Actual queued, review and failed states remain
 visible; an empty result count does not imply that a job is pending.
 
+Once the clinical result has passed validation, Explore shows **Completed** for
+the analysis. A separate label shows whether its PDF is generating or unavailable.
+Explore polls the status of each selected analysis and its own PDF while the
+refresh waits for all required artifacts. A completed report from an earlier run
+cannot mark a newly running analysis complete.
+
 ## Interrupted admission and changing evidence
 
 Expired or missing admission reservations return an `admitted` item to planning

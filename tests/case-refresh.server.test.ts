@@ -32,6 +32,7 @@ import {
 } from "~/lib/services/case-refresh.server";
 import {
   getLatestRunAllPollingSnapshot,
+  getLatestRunAllPollingStatus,
   startProxyPatientRunAll,
 } from "~/lib/services/run-all-orchestrator.server";
 import { createTestContext } from "./utils/test-env";
@@ -272,7 +273,7 @@ describe("Case Refresh interface", () => {
       ownerId: PATIENT_ID,
       releaseSetId: refresh.releaseSetId,
       policyVersion: refresh.policyVersion,
-      resultRef: "guideline-artifact-1",
+      resultRef: null,
       pdfKey: null,
       availableAt: now,
       queuedAt: now,
@@ -373,10 +374,25 @@ describe("Case Refresh interface", () => {
       reportId: "guideline-artifact-1",
       patientId: PATIENT_ID,
     });
-    await context.db
-      .update(guidelineAnalysisRuns)
-      .set({ pdfKey: "reports/guideline-artifact-1.pdf" })
-      .where(eq(guidelineAnalysisRuns.id, pdf.reportId));
+    const signatures = new Set<string | undefined>();
+    for (const [pdfKey, pdfState] of [
+      [null, "generating"],
+      ["failed", "failed"],
+      ["reports/guideline-artifact-1.pdf", "ready"],
+    ] as const) {
+      await context.db
+        .update(guidelineAnalysisRuns)
+        .set({ pdfKey })
+        .where(eq(guidelineAnalysisRuns.id, pdf.reportId));
+      const snapshot = await getLatestRunAllPollingSnapshot(PATIENT_ID);
+      expect(
+        snapshot?.children.find((child) => child.id === item.id),
+      ).toMatchObject({ status: "retrying", pdfState });
+      signatures.add(
+        (await getLatestRunAllPollingStatus(PATIENT_ID))?.childSignature,
+      );
+    }
+    expect(signatures.size).toBe(3);
     await notifyCaseRefreshPdfReady(context.env, {
       ...pdf,
       patientId: "different-patient",

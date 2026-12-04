@@ -1,5 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, count, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { caseRefreshReportPdfKey } from "~/lib/case-refresh/report-pdf-key";
 import { db } from "~/lib/database/db.server";
 import {
   analysisAdmissionReservations,
@@ -157,12 +158,9 @@ export async function getAdminOperationsHealth() {
             'completed', 'failed', 'canceled', 'excluded', 'not_applicable'
           )
       ), pdf_status AS (
-        SELECT awaits_pdf, CASE WHEN awaits_pdf = 1 THEN CASE work_type
-          WHEN 'trial_candidate_assessment' THEN (SELECT pdf_key FROM trial_search_pdfs p WHERE p.id = terminal_items.id)
-          WHEN 'guideline_analysis' THEN (SELECT r.pdf_key FROM guideline_jobs j JOIN guideline_analysis_runs r ON r.id = j.result_id WHERE j.id = terminal_items.id)
-          WHEN 'second_opinion' THEN (SELECT r.pdf_key FROM guideline_jobs j JOIN second_opinion_reports r ON r.id = j.result_id WHERE j.id = terminal_items.id)
-          WHEN 'molecular_tumor_board' THEN (SELECT pdf_key FROM molecular_tumor_board_reports r WHERE r.id = terminal_items.id)
-        END END AS pdf_key FROM terminal_items
+        SELECT awaits_pdf, CASE WHEN awaits_pdf = 1 THEN
+          ${caseRefreshReportPdfKey(sql`terminal_items.work_type`, sql`terminal_items.id`)}
+        END AS pdf_key FROM terminal_items
       )
       SELECT count(*) FILTER (WHERE awaits_pdf = 0) AS value,
         count(*) FILTER (WHERE awaits_pdf = 1 AND pdf_key IS NOT 'failed') AS awaitingPdf,

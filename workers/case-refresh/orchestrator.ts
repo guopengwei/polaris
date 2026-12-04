@@ -610,14 +610,16 @@ async function publishArtifact(
   if (!resultArtifactId) {
     throw new Error("case_refresh_result_artifact_missing");
   }
-  if (definition.requiresPdf && (!pdfKey || pdfKey === "failed"))
-    throw new Error("case_refresh_pdf_pending");
+  // Keep the validated report identity available for the PDF worker's completion
+  // notification, including older executions which didn't record a result ref.
   if (input.job.resultRef !== resultArtifactId || input.job.pdfKey !== pdfKey) {
     await db
       .update(llmJobs)
       .set({ resultRef: resultArtifactId, pdfKey, updatedAt: input.occurredAt })
       .where(eq(llmJobs.id, input.job.id));
   }
+  if (definition.requiresPdf && (!pdfKey || pdfKey === "failed"))
+    throw new Error("case_refresh_pdf_pending");
 
   const previousState = await db.query.patientAnalysisState.findFirst({
     where: and(

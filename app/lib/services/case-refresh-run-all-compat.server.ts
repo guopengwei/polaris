@@ -1,5 +1,6 @@
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
+import { caseRefreshReportPdfKey } from "~/lib/case-refresh/report-pdf-key";
 import { isAdminRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
@@ -9,12 +10,18 @@ import {
   type runAllChildJobs,
   type runAllRuns,
 } from "~/lib/database/schema";
+import {
+  type ReportPdfState,
+  resolveReportPdfState,
+} from "~/lib/report-pdf/state";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { requestCaseRefresh } from "./case-refresh.server";
 import { PaymentRequiredError } from "./payment-gate.server";
 
 type Run = typeof runAllRuns.$inferSelect;
-type Child = typeof runAllChildJobs.$inferSelect;
+type Child = typeof runAllChildJobs.$inferSelect & {
+  pdfState?: ReportPdfState;
+};
 
 const TOOL_BY_WORK = {
   guideline_recommendation: "guidelineRecommendation",
@@ -100,9 +107,16 @@ export async function getLatestCaseRefreshRunAllCompatibility(
   if (!refresh) return null;
   const [items, snapshot, latestSnapshot] = await Promise.all([
     db
-      .select()
+      .select({
+        ...getTableColumns(caseRefreshItems),
+        pdfKey: sql<
+          string | null
+        >`CASE WHEN ${caseRefreshItems.status} = 'retrying' AND ${caseRefreshItems.failureCode} = 'pdf_pending'
+          THEN ${caseRefreshReportPdfKey(caseRefreshItems.workType, caseRefreshItems.canonicalJobId)} END`,
+      })
       .from(caseRefreshItems)
-      .where(eq(caseRefreshItems.refreshId, refresh.id)),
+      .where(eq(caseRefreshItems.refreshId, refresh.id))
+      .orderBy(asc(caseRefreshItems.sequence)),
     db.query.patientContextSnapshots.findFirst({
       where: eq(patientContextSnapshots.id, refresh.snapshotId),
     }),
@@ -141,6 +155,13 @@ export async function getLatestCaseRefreshRunAllCompatibility(
       serviceType: SERVICE_BY_WORK[item.workType],
       jobId: item.canonicalJobId ?? item.id,
       status: childStatus(item.status),
+      pdfState:
+        item.status === "retrying" && item.failureCode === "pdf_pending"
+          ? resolveReportPdfState({
+              reportStatus: "completed",
+              pdfKey: item.pdfKey,
+            })
+          : undefined,
       requiresPayment: item.paymentRecordId !== null,
       paymentRecordId: item.paymentRecordId,
       creditsRequired: 0,

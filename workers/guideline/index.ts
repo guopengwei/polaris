@@ -229,6 +229,7 @@ async function handleQueue(
       }
       return {
         status: "completed",
+        resultRef: completedJob.resultId ?? undefined,
         afterCommit: async () => {
           if (payload.type === "analysis" && completedJob.resultId) {
             await enqueueReportPdfJob({

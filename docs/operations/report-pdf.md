@@ -17,7 +17,7 @@ defined by [the font loader](../../workers/pdf/utils/fonts.ts).
 | Script coverage | R2 object key |
 | --- | --- |
 | Extended Latin, combining marks, Greek | `system/fonts/NotoSans-Regular.ttf` |
-| Han, kana, Hangul | `system/fonts/NotoSansCJKsc-Regular.otf` |
+| Han, kana, Hangul, East Asian punctuation and fullwidth forms | `system/fonts/NotoSansCJKsc-Regular.otf` |
 | Arabic | `system/fonts/NotoSansArabic-Regular.ttf` |
 | Thai | `system/fonts/NotoSansThai-Regular.ttf` |
 | Lao | `system/fonts/NotoSansLao-Regular.ttf` |

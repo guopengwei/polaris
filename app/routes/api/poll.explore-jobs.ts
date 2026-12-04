@@ -154,6 +154,7 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
       latestRunAll?.status ?? "",
       formatPollTimestamp(latestRunAll?.updatedAt),
       latestRunAll?.recommendedGuidelineId ?? "",
+      latestRunAll?.childSignature ?? "",
     ].join("|"),
   ].join("~");
 

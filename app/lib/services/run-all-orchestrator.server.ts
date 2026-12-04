@@ -554,9 +554,21 @@ export async function startProxyPatientRunAll(
 export async function getLatestRunAllPollingStatus(
   patientId: string,
   env?: Env,
-): Promise<RunAllRunRow | null> {
+): Promise<(RunAllRunRow & { childSignature?: string }) | null> {
   const caseRefresh = await getLatestCaseRefreshRunAllCompatibility(patientId);
-  if (caseRefresh) return caseRefresh.run;
+  if (caseRefresh) {
+    const childSignature = caseRefresh.children
+      .map((child) =>
+        [
+          child.tool,
+          child.status,
+          child.sanitizedErrorCode,
+          child.pdfState,
+        ].join(":"),
+      )
+      .join(",");
+    return { ...caseRefresh.run, childSignature };
+  }
   let run = await db.query.runAllRuns.findFirst({
     where: eq(runAllRuns.patientId, patientId),
     orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
