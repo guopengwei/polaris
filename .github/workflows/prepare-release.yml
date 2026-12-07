@@ -143,7 +143,7 @@ jobs:
           VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
         run: node scripts/quality/check-required-gates.mjs release
       - run: pnpm build
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         if: inputs.target == 'all'
         with:
           name: prepared-staging-inputs
