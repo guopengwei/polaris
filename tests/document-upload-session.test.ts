@@ -47,6 +47,91 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+it("reserves a report before a slot opens and clears only the submitted draft", async () => {
+  const { result } = renderHook(() => useDocumentUploadSession({}));
+  act(() => result.current.queueFiles(["one", "two", "three"].map(pdf)));
+  await act(() =>
+    result.current.appendRecoveryPages([jpg("1.jpg"), jpg("2.jpg")]),
+  );
+  act(() => {
+    result.current.startRecoveredReportUpload();
+    result.current.startRecoveredReportUpload();
+  });
+  expect(result.current.uploadList).toHaveLength(4);
+  const reportId = result.current.uploadList[3]?.id;
+  if (!reportId) throw new Error("Expected queued report");
+  act(() => UploadRequest.at(0).finish(200, '{"status":"success"}'));
+  act(() => result.current.startRecoveredReportUpload());
+  expect(result.current.uploadList).toHaveLength(4);
+  act(() => UploadRequest.at(3).finish(503, '{"status":"error"}'));
+  act(() => result.current.moveRecoveryPage(1, -1));
+  act(() => result.current.retryUpload(reportId));
+  expect(
+    UploadRequest.at(4)
+      .form.getAll("pages")
+      .map((f) => (f as File).name),
+  ).toEqual(["1.jpg", "2.jpg"]);
+  act(() => UploadRequest.at(4).finish(200, '{"status":"success"}'));
+  expect(result.current.recoveryPages.map((f) => f.name)).toEqual([
+    "2.jpg",
+    "1.jpg",
+  ]);
+  act(() => result.current.startRecoveredReportUpload());
+  act(() => UploadRequest.at(5).finish(200, '{"status":"success"}'));
+  expect(result.current.recoveryPages).toEqual([]);
+});
+
+it("protects one-submission sessions across file, report and retry actions", async () => {
+  const { result } = renderHook(() =>
+    useDocumentUploadSession({ singleSubmission: true }),
+  );
+  await act(() => result.current.appendRecoveryPages(["1", "2"].map(jpg)));
+  act(() => {
+    result.current.queueFiles([pdf("first")]);
+    result.current.queueFiles([pdf("second")]);
+    result.current.startRecoveredReportUpload();
+  });
+  expect(UploadRequest.sent).toHaveLength(1);
+  const firstId = String(UploadRequest.at(0).form.get("idempotencyKey"));
+  act(() => UploadRequest.at(0).dispatchEvent(new Event("error")));
+  act(() => {
+    result.current.startRecoveredReportUpload();
+    result.current.retryUpload(firstId);
+    result.current.queueFiles([pdf("third")]);
+  });
+  expect(UploadRequest.sent).toHaveLength(2);
+  expect(UploadRequest.at(1).form.getAll("pages")).toHaveLength(2);
+  const reportId = result.current.uploadList[1]?.id;
+  if (!reportId) throw new Error("Expected active report");
+  act(() => result.current.cancelUpload(reportId));
+  act(() => result.current.retryUpload(firstId));
+  expect(UploadRequest.sent).toHaveLength(3);
+  expect(UploadRequest.at(2).form.get("idempotencyKey")).toBe(firstId);
+});
+
+it("pauses unsent files and retries while the list is unavailable and resumes once", () => {
+  const { result, rerender } = renderHook(
+    (disabled: boolean) => useDocumentUploadSession({ disabled }),
+    { initialProps: false },
+  );
+  act(() => result.current.queueFiles(["1", "2", "3", "4"].map(pdf)));
+  const id = String(UploadRequest.at(0).form.get("idempotencyKey"));
+  rerender(true);
+  act(() => UploadRequest.at(0).dispatchEvent(new Event("error")));
+  act(() => result.current.retryUpload(id));
+  expect(UploadRequest.sent).toHaveLength(3);
+  expect(result.current.uploadList.map((entry) => entry.status)).toEqual([
+    "error",
+    "uploading",
+    "uploading",
+    "pending",
+  ]);
+  rerender(false);
+  rerender(false);
+  expect(UploadRequest.sent).toHaveLength(4);
+  expect(UploadRequest.at(3).form.get("title")).toBe("4");
+});
+
 it("shares three slots between single files and ordered reports, releasing each exactly once", async () => {
   const receipt = vi.fn();
   const { result } = renderHook(() =>

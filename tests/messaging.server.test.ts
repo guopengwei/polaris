@@ -9,6 +9,7 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from "vitest";
 import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
 import {
@@ -28,7 +29,18 @@ import {
   sendMessage,
   toggleThreadArchive,
 } from "~/lib/services/messaging.server";
+import { loader as pollMessages } from "~/routes/api/poll.messages";
+import { loader as loadSupport } from "~/routes/dashboard/support";
 import { createTestContext } from "./utils/test-env";
+
+const panelUser = vi.hoisted(() => ({
+  id: "panel-caregiver",
+  role: "caregiver_support" as const,
+}));
+
+vi.mock("~/middlewares/auth-guard", () => ({
+  requireUser: vi.fn(async () => ({ user: panelUser })),
+}));
 
 describe("messaging service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
@@ -37,7 +49,7 @@ describe("messaging service", () => {
   };
 
   beforeAll(async () => {
-    context = await createTestContext();
+    context = await createTestContext({ maxBoundParameters: 100 });
     runtime.__CLOUDFLARE_ENV__ = context.env;
   });
 
@@ -623,6 +635,74 @@ describe("messaging service", () => {
 
     expect(storedThread?.unreadCountCaregiver).toBe(0);
     expect(storedThread?.lastMessagePreview).toBe("older message");
+  });
+
+  it("loads and polls a 101-patient support dashboard with bounded message reads", async () => {
+    const now = new Date();
+    const caregiverId = panelUser.id;
+    await context.db.insert(user).values({
+      ...panelUser,
+      name: "Panel caregiver",
+      email: "panel-caregiver@example.test",
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+    for (let index = 0; index < 101; index++) {
+      const patientId = `panel-${index}`;
+      const relationshipId = `link-${index}`;
+      await context.db.insert(user).values({
+        id: patientId,
+        role: "patient",
+        name: patientId,
+        email: `${patientId}@example.test`,
+        emailVerified: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await context.db.insert(patientCaregivers).values({
+        id: relationshipId,
+        patientId,
+        caregiverId,
+        status: "accepted",
+        invitedAt: now,
+        acceptedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await context.db.insert(messageThreads).values({
+        id: `thread-${index}`,
+        patientId,
+        caregiverId,
+        relationshipId,
+        unreadCountCaregiver: 1,
+        createdAt: now,
+        updatedAt: now,
+        lastMessageAt: new Date(now.getTime() + index * 1000),
+      });
+    }
+    const dashboard = await loadSupport({
+      request: new Request("https://polaris.test/dashboard/support"),
+    } as never);
+    expect(dashboard.data.patients).toHaveLength(101);
+    expect(dashboard.data.threads).toHaveLength(101);
+    expect(dashboard.data.threads[0]).toMatchObject({
+      id: "thread-100",
+      patient: { id: "panel-100", name: "panel-100" },
+      caregiver: { id: caregiverId, name: "Panel caregiver" },
+    });
+    const prepare = vi.spyOn(context.env.DB, "prepare");
+    try {
+      const poll = await pollMessages({
+        request: new Request(
+          "https://polaris.test/api/poll/messages?since=1970-01-01",
+        ),
+      } as never);
+      expect(poll.data).toMatchObject({ totalUnread: 101 });
+      expect(prepare).toHaveBeenCalledTimes(1);
+    } finally {
+      prepare.mockRestore();
+    }
   });
 
   it("lists all threads for a patient", async () => {

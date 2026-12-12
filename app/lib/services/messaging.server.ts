@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import { db } from "~/lib/database/db.server";
 import {
   emailNotifications,
@@ -73,17 +74,24 @@ function buildMessagePreview(content: string): string {
   return content.length > 100 ? `${content.substring(0, 100)}...` : content;
 }
 
-async function getActiveCaregiverRelationshipIds(caregiverId: string) {
-  const relationships = await db.query.patientCaregivers.findMany({
-    where: and(
-      eq(patientCaregivers.caregiverId, caregiverId),
-      eq(patientCaregivers.status, "accepted"),
-      isNull(patientCaregivers.deletedAt),
-    ),
-    columns: { id: true },
-  });
+function threadScope(userId: string, userRole: "patient" | "caregiver") {
+  if (userRole === "patient") return eq(messageThreads.patientId, userId);
 
-  return relationships.map((relationship) => relationship.id);
+  // Keep the current relationship filter in the query, even for large panels.
+  const accepted = db
+    .select({ id: patientCaregivers.id })
+    .from(patientCaregivers)
+    .where(
+      and(
+        eq(patientCaregivers.caregiverId, userId),
+        eq(patientCaregivers.status, "accepted"),
+        isNull(patientCaregivers.deletedAt),
+      ),
+    );
+  return and(
+    eq(messageThreads.caregiverId, userId),
+    inArray(messageThreads.relationshipId, accepted),
+  );
 }
 
 async function assertThreadAccess({
@@ -519,81 +527,27 @@ export async function getUserThreads({
   userRole: "patient" | "caregiver";
   includeArchived?: boolean;
 }): Promise<MessageThreadWithParticipants[]> {
-  const conditions = [
+  const patient = alias(user, "patient");
+  const caregiver = alias(user, "caregiver");
+  const archived =
     userRole === "patient"
-      ? eq(messageThreads.patientId, userId)
-      : eq(messageThreads.caregiverId, userId),
-  ];
+      ? messageThreads.archivedByPatient
+      : messageThreads.archivedByCaregiver;
 
-  if (userRole === "caregiver") {
-    const relationshipIds = await getActiveCaregiverRelationshipIds(userId);
-    if (relationshipIds.length === 0) {
-      return [];
-    }
-
-    conditions.push(inArray(messageThreads.relationshipId, relationshipIds));
-  }
-
-  if (!includeArchived) {
-    conditions.push(
-      userRole === "patient"
-        ? eq(messageThreads.archivedByPatient, false)
-        : eq(messageThreads.archivedByCaregiver, false),
-    );
-  }
-
-  const threadList = await db.query.messageThreads.findMany({
-    where: and(...conditions),
-    orderBy: [desc(messageThreads.lastMessageAt)],
-  });
-
-  // Fetch all unique user IDs
-  const patientIds = [...new Set(threadList.map((t) => t.patientId))];
-  const caregiverIds = [...new Set(threadList.map((t) => t.caregiverId))];
-
-  const [patients, caregivers] = await Promise.all([
-    patientIds.length === 0
-      ? Promise.resolve([])
-      : db.query.user.findMany({
-          where:
-            patientIds.length === 1 && patientIds[0]
-              ? eq(user.id, patientIds[0])
-              : or(...patientIds.map((id) => eq(user.id, id))),
-        }),
-    caregiverIds.length === 0
-      ? Promise.resolve([])
-      : db.query.user.findMany({
-          where:
-            caregiverIds.length === 1 && caregiverIds[0]
-              ? eq(user.id, caregiverIds[0])
-              : or(...caregiverIds.map((id) => eq(user.id, id))),
-        }),
-  ]);
-
-  const patientMap = new Map(patients.map((p) => [p.id, p]));
-  const caregiverMap = new Map(caregivers.map((c) => [c.id, c]));
-
-  return threadList.map((thread) => {
-    const patient = patientMap.get(thread.patientId);
-    const caregiver = caregiverMap.get(thread.caregiverId);
-
-    if (!patient || !caregiver) {
-      throw new Error("thread-participants-not-found");
-    }
-
-    return {
-      id: thread.id,
-      patientId: thread.patientId,
-      caregiverId: thread.caregiverId,
-      relationshipId: thread.relationshipId,
-      lastMessageAt: thread.lastMessageAt,
-      lastMessagePreview: thread.lastMessagePreview,
-      unreadCountPatient: thread.unreadCountPatient,
-      unreadCountCaregiver: thread.unreadCountCaregiver,
-      archivedByPatient: thread.archivedByPatient,
-      archivedByCaregiver: thread.archivedByCaregiver,
-      createdAt: thread.createdAt,
-      updatedAt: thread.updatedAt,
+  return db
+    .select({
+      id: messageThreads.id,
+      patientId: messageThreads.patientId,
+      caregiverId: messageThreads.caregiverId,
+      relationshipId: messageThreads.relationshipId,
+      lastMessageAt: messageThreads.lastMessageAt,
+      lastMessagePreview: messageThreads.lastMessagePreview,
+      unreadCountPatient: messageThreads.unreadCountPatient,
+      unreadCountCaregiver: messageThreads.unreadCountCaregiver,
+      archivedByPatient: messageThreads.archivedByPatient,
+      archivedByCaregiver: messageThreads.archivedByCaregiver,
+      createdAt: messageThreads.createdAt,
+      updatedAt: messageThreads.updatedAt,
       patient: {
         id: patient.id,
         name: patient.name,
@@ -606,8 +560,17 @@ export async function getUserThreads({
         email: caregiver.email,
         image: caregiver.image,
       },
-    };
-  });
+    })
+    .from(messageThreads)
+    .innerJoin(patient, eq(messageThreads.patientId, patient.id))
+    .innerJoin(caregiver, eq(messageThreads.caregiverId, caregiver.id))
+    .where(
+      and(
+        threadScope(userId, userRole),
+        includeArchived ? undefined : eq(archived, false),
+      ),
+    )
+    .orderBy(desc(messageThreads.lastMessageAt), messageThreads.id);
 }
 
 /**
@@ -713,8 +676,7 @@ export async function deleteMessage({
 
 /**
  * Lightweight polling query — returns thread IDs updated since a given
- * timestamp and the total unread count. Hits only `messageThreads` (no
- * participant joins) so it's cheap to call every 20 s.
+ * timestamp and the total unread count, without loading participant profiles.
  */
 export async function getThreadUpdates({
   userId,
@@ -731,34 +693,18 @@ export async function getThreadUpdates({
   totalUnread: number;
   cursor: number;
 }> {
-  const relationshipIds =
-    userRole === "caregiver"
-      ? await getActiveCaregiverRelationshipIds(userId)
-      : null;
-  if (relationshipIds?.length === 0)
-    return { updatedThreadIds: [], totalUnread: 0, cursor: cursor ?? 0 };
-  const threads = await db.query.messageThreads.findMany({
-    where: and(
-      eq(
-        userRole === "patient"
-          ? messageThreads.patientId
-          : messageThreads.caregiverId,
-        userId,
-      ),
-      relationshipIds
-        ? inArray(messageThreads.relationshipId, relationshipIds)
-        : undefined,
-    ),
-    columns: {
-      id: true,
-      mutationVersion: true,
-      updatedAt: true,
-      unreadCountPatient: true,
-      unreadCountCaregiver: true,
-      archivedByPatient: true,
-      archivedByCaregiver: true,
-    },
-  });
+  const threads = await db
+    .select({
+      id: messageThreads.id,
+      mutationVersion: messageThreads.mutationVersion,
+      updatedAt: messageThreads.updatedAt,
+      unreadCountPatient: messageThreads.unreadCountPatient,
+      unreadCountCaregiver: messageThreads.unreadCountCaregiver,
+      archivedByPatient: messageThreads.archivedByPatient,
+      archivedByCaregiver: messageThreads.archivedByCaregiver,
+    })
+    .from(messageThreads)
+    .where(threadScope(userId, userRole));
   return {
     updatedThreadIds: threads
       .filter((t) =>

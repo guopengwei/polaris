@@ -20,6 +20,7 @@ type UploadStatus = "pending" | "uploading" | "success" | "error" | "duplicate";
 
 export type UploadEntry = {
   id: string;
+  recoveredReport?: boolean;
   fileName: string;
   size: number;
   progress: number;

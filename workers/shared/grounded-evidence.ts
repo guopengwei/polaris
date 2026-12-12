@@ -1,4 +1,5 @@
 import type { GenerateContentParameters } from "@google/genai";
+import { generateGeminiContent, withGeminiDeadline } from "./gemini-request";
 
 const MAX_QUERIES = 8;
 const MAX_QUERY_CHARS = 240;
@@ -177,6 +178,7 @@ export type GroundedClaimV1 = {
 export type GroundedEvidenceCollectionInput = {
   prompt: string;
   model: string;
+  deadlineAt?: number;
 };
 
 export interface GroundedEvidenceCollector {
@@ -185,14 +187,18 @@ export interface GroundedEvidenceCollector {
   ): Promise<GroundedEvidenceBundleV1>;
 }
 
+type GroundedTransformOptions = {
+  model: string;
+  allowedTopics: GroundedClaimTopic[];
+} & (
+  | { signal?: AbortSignal; deadlineAt?: never }
+  | { signal?: never; deadlineAt: number }
+);
+
 export interface GroundedEvidenceTransformer {
   transform(
     bundle: GroundedEvidenceBundleV1,
-    options: {
-      model: string;
-      allowedTopics: GroundedClaimTopic[];
-      signal?: AbortSignal;
-    },
+    options: GroundedTransformOptions,
   ): Promise<GroundedClaimV1[]>;
 }
 
@@ -573,12 +579,29 @@ export class GoogleInteractionsGroundedEvidenceCollector
   async collect(
     input: GroundedEvidenceCollectionInput,
   ): Promise<GroundedEvidenceBundleV1> {
+    const fetcher = this.options.fetch ?? globalThis.fetch;
+    const { deadlineAt } = input;
+    if (deadlineAt === undefined) return this.request(input, fetcher);
+    // Include body reads and all citation redirects in the original budget.
+    return withGeminiDeadline(deadlineAt, (signal) =>
+      this.request(input, (url, init) => {
+        // A late response from a non-cooperative transport must not start another GET.
+        if (signal.aborted || Date.now() >= deadlineAt)
+          throw new DOMException("Gemini request timed out", "TimeoutError");
+        return fetcher(url, { ...init, signal });
+      }),
+    );
+  }
+
+  private async request(
+    input: GroundedEvidenceCollectionInput,
+    fetcher: typeof globalThis.fetch,
+  ): Promise<GroundedEvidenceBundleV1> {
     let response: unknown;
     try {
       if (!this.options.apiKey.trim()) {
         throw new GroundedEvidenceError("provider_request_failed");
       }
-      const fetcher = this.options.fetch ?? globalThis.fetch;
       const providerResponse = await fetcher(GOOGLE_INTERACTIONS_ENDPOINT, {
         method: "POST",
         headers: {
@@ -598,6 +621,12 @@ export class GoogleInteractionsGroundedEvidenceCollector
       response = await providerResponse.json();
       await resolveProviderCitationRedirects(response, fetcher);
     } catch (error) {
+      if (
+        error instanceof DOMException &&
+        error.name === "TimeoutError" &&
+        input.deadlineAt !== undefined
+      )
+        throw error;
       if (error instanceof GroundedEvidenceError) throw error;
       throw new GroundedEvidenceError("provider_request_failed", error);
     }
@@ -673,15 +702,11 @@ export class GoogleGroundedEvidenceTransformer
 
   async transform(
     bundle: GroundedEvidenceBundleV1,
-    options: {
-      model: string;
-      allowedTopics: GroundedClaimTopic[];
-      signal?: AbortSignal;
-    },
+    options: GroundedTransformOptions,
   ): Promise<GroundedClaimV1[]> {
     let response: unknown;
     try {
-      response = await this.client.models.generateContent({
+      const request: GenerateContentParameters = {
         model: options.model,
         contents: [
           {
@@ -711,8 +736,22 @@ export class GoogleGroundedEvidenceTransformer
           responseSchema: GROUNDED_CLAIMS_RESPONSE_SCHEMA,
           ...(options.signal ? { abortSignal: options.signal } : {}),
         },
-      });
+      };
+      response =
+        options.deadlineAt === undefined
+          ? await this.client.models.generateContent(request)
+          : await generateGeminiContent(
+              this.client.models,
+              request,
+              options.deadlineAt,
+            );
     } catch (error) {
+      if (
+        error instanceof DOMException &&
+        error.name === "TimeoutError" &&
+        options.deadlineAt !== undefined
+      )
+        throw error;
       throw new GroundedEvidenceError("structured_transform_failed", error);
     }
     const parsed = extractGeneratedJson(response);
