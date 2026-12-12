@@ -602,6 +602,29 @@ describe("DocumentUploadPanel", () => {
     expect(request?.body?.getAll("pages")).toHaveLength(2);
   });
 
+  it("disables repeated submissions while a multi-page upload is pending", () => {
+    const { getByRole, getByLabelText } = render(<DocumentUploadPanel />);
+    fireEvent.click(getByRole("button", { name: "Multi-page report" }));
+    fireEvent.change(getByLabelText(/Add pages/i), {
+      target: {
+        files: ["1.jpg", "2.jpg"].map(
+          (name) => new File(["page"], name, { type: "image/jpeg" }),
+        ),
+      },
+    });
+    const submit = getByRole("button", { name: "Upload recovered report" });
+    fireEvent.click(submit);
+    expect(submit.hasAttribute("disabled")).toBe(true);
+    fireEvent.click(submit);
+    expect(MockXMLHttpRequest.instances).toHaveLength(1);
+    act(() => MockXMLHttpRequest.instances[0]?.completeFailure());
+    expect(submit.hasAttribute("disabled")).toBe(false);
+    fireEvent.click(getByRole("button", { name: "Try Again" }));
+    expect(submit.hasAttribute("disabled")).toBe(true);
+    fireEvent.click(getByRole("button", { name: "Cancel" }));
+    expect(submit.hasAttribute("disabled")).toBe(false);
+  });
+
   it("retains and retries a failed recovered report with the same pages", () => {
     const { getByRole, container } = render(
       <DocumentUploadPanel recoveredReportEndpoint="/api/documents/recovered-reports" />,

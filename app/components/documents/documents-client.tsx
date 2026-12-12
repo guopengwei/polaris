@@ -148,26 +148,13 @@ export function DocumentsClient({
     await refetchDocuments();
   }, [refetchDocuments]);
 
-  if (documentsError) {
-    return (
-      <div className="py-12 text-center">
-        <p className="mb-4 text-destructive">{listStrings.error.title}</p>{" "}
-        <Button onClick={() => refetchDocuments()} variant="outline">
-          {listStrings.error.retryLabel}
-        </Button>
-      </div>
-    );
-  }
-
-  if (documentsLoading && isStatusSummaryLoading) {
-    return <DocumentsSkeleton />;
-  }
-
   return (
     <PullToRefresh onRefresh={handleRefresh}>
       <div className="space-y-6">
+        {/* A list refresh must not unmount the patient-scoped upload queue. */}
         {allowUpload ? (
           <DocumentUploadPanel
+            disabled={Boolean(documentsError)}
             onUploadComplete={handleUploadComplete}
             onPaymentRequired={onPaymentRequired}
             documentsBasePath={documentsBasePath}
@@ -176,25 +163,37 @@ export function DocumentsClient({
             recoveredReportEndpoint="/api/documents/recovered-reports"
           />
         ) : null}
-        {/* Status Filters */}
-        <DocumentStatusFilters
-          currentStatus={status || "all"}
-          statusSummary={statusSummary}
-        />
+        {documentsError ? (
+          <div className="py-12 text-center">
+            <p className="mb-4 text-destructive">{listStrings.error.title}</p>{" "}
+            <Button onClick={() => refetchDocuments()} variant="outline">
+              {listStrings.error.retryLabel}
+            </Button>
+          </div>
+        ) : documentsLoading && isStatusSummaryLoading ? (
+          <DocumentsSkeleton />
+        ) : (
+          <>
+            <DocumentStatusFilters
+              currentStatus={status || "all"}
+              statusSummary={statusSummary}
+            />
 
-        {/* Documents Table */}
-        <DocumentsTable
-          documents={documents}
-          onDocumentsChanged={handleDocumentsChanged}
-          documentsBasePath={documentsBasePath}
-          canViewDetails={canViewDetails}
-          canDelete={canDeleteDocuments}
-          canEditMetadata={canEditMetadata}
-          isLoading={documentsLoading}
-          hasMore={hasMore}
-          onLoadMore={loadMore}
-          isLoadingMore={isLoadingMore}
-        />
+            {/* Documents Table */}
+            <DocumentsTable
+              documents={documents}
+              onDocumentsChanged={handleDocumentsChanged}
+              documentsBasePath={documentsBasePath}
+              canViewDetails={canViewDetails}
+              canDelete={canDeleteDocuments}
+              canEditMetadata={canEditMetadata}
+              isLoading={documentsLoading}
+              hasMore={hasMore}
+              onLoadMore={loadMore}
+              isLoadingMore={isLoadingMore}
+            />
+          </>
+        )}
       </div>
     </PullToRefresh>
   );

@@ -101,6 +101,30 @@ export function useDocumentUploadSession({
     recoveredReportEndpoint ?? "/api/documents/recovered-reports";
 
   const uploadList = useMemo(() => Array.from(uploads.values()), [uploads]);
+  // Check synchronously: a second click or drop can arrive before React
+  // renders the pending row and disables the relevant controls.
+  const isSubmissionBusy = useCallback(
+    (kind: RetryPayload["kind"]) => {
+      if (singleSubmission) {
+        return (
+          activeRequestsRef.current.size > 0 ||
+          queuedUploadsRef.current.length > 0 ||
+          Array.from(normalizingUploadIdsRef.current).some(
+            (id) => !cancelledUploadIdsRef.current.has(id),
+          )
+        );
+      }
+      return (
+        kind === "recovered-report" &&
+        (queuedUploadsRef.current.some((upload) => "pages" in upload) ||
+          Array.from(activeRequestsRef.current.keys()).some(
+            (id) =>
+              retryPayloadsRef.current.get(id)?.kind === "recovered-report",
+          ))
+      );
+    },
+    [singleSubmission],
+  );
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -248,7 +272,15 @@ export function useDocumentUploadSession({
                     : messages.successTemplate
                   ).replace("{file}", name),
                 );
-              if (recovered) setRecoveryPages([]);
+              if (recovered) {
+                // A retry sends the original snapshot, not a newer draft.
+                setRecoveryPages((draft) =>
+                  draft.length === upload.pages.length &&
+                  draft.every((file, index) => file === upload.pages[index])
+                    ? []
+                    : draft,
+                );
+              }
               scheduleRemoval(id);
             }
             onUploadComplete?.(toDocumentUploadReceipt(name, body));
@@ -339,6 +371,7 @@ export function useDocumentUploadSession({
   const processQueuedUploads = useCallback(() => {
     while (
       mounted.current &&
+      !disabled &&
       activeRequestsRef.current.size < uploadConcurrencyRef.current &&
       queuedUploadsRef.current.length > 0
     ) {
@@ -346,9 +379,12 @@ export function useDocumentUploadSession({
       if (!upload) return;
       startUpload(upload);
     }
-  }, [startUpload]);
+  }, [disabled, startUpload]);
 
   processQueuedUploadsRef.current = processQueuedUploads;
+  useEffect(() => {
+    if (!disabled) processQueuedUploadsRef.current();
+  }, [disabled]);
 
   const queueHeicFile = useCallback(
     (file: File, existingId?: string) => {
@@ -444,6 +480,7 @@ export function useDocumentUploadSession({
 
   const queueFiles = useCallback(
     (files: FileList | File[]) => {
+      if (isSubmissionBusy("document")) return;
       const selectedFiles = singleSubmission
         ? Array.from(files).slice(0, 1)
         : Array.from(files);
@@ -459,7 +496,13 @@ export function useDocumentUploadSession({
       queuedUploadsRef.current.push(...queuedUploads);
       processQueuedUploads();
     },
-    [enqueueUpload, processQueuedUploads, queueHeicFile, singleSubmission],
+    [
+      enqueueUpload,
+      isSubmissionBusy,
+      processQueuedUploads,
+      queueHeicFile,
+      singleSubmission,
+    ],
   );
 
   const appendRecoveryPages = useCallback(
@@ -555,6 +598,7 @@ export function useDocumentUploadSession({
 
   const uploadRecoveredReport = useCallback(
     (pages: File[], existingId?: string) => {
+      if (isSubmissionBusy("recovered-report")) return;
       const messages = tu.messages;
       const recovered = tu.recoveredReport;
 
@@ -589,6 +633,7 @@ export function useDocumentUploadSession({
       setUploads((prev) =>
         new Map(prev).set(id, {
           id,
+          recoveredReport: true,
           fileName: title,
           size: totalSize,
           progress: 0,
@@ -599,7 +644,7 @@ export function useDocumentUploadSession({
       queuedUploadsRef.current.push({ id, pages: [...pages], title });
       processQueuedUploadsRef.current();
     },
-    [disabled, disabledMessage, maxFileSizeMb, tu],
+    [disabled, disabledMessage, isSubmissionBusy, maxFileSizeMb, tu],
   );
 
   const startRecoveredReportUpload = useCallback(() => {
@@ -611,6 +656,8 @@ export function useDocumentUploadSession({
       const payload = retryPayloadsRef.current.get(id);
       if (
         !payload ||
+        disabled ||
+        isSubmissionBusy(payload.kind) ||
         activeRequestsRef.current.has(id) ||
         normalizingUploadIdsRef.current.has(id) ||
         queuedUploadsRef.current.some((upload) => upload.id === id)
@@ -641,7 +688,13 @@ export function useDocumentUploadSession({
       queuedUploadsRef.current.push({ id, file: payload.uploadFile });
       processQueuedUploadsRef.current();
     },
-    [mutateUpload, queueHeicFile, uploadRecoveredReport],
+    [
+      disabled,
+      isSubmissionBusy,
+      mutateUpload,
+      queueHeicFile,
+      uploadRecoveredReport,
+    ],
   );
 
   const cancelUpload = useCallback((id: string) => {

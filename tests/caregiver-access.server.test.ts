@@ -9,6 +9,7 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from "vitest";
 import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
 import { patientCaregivers, user } from "~/lib/database/schema";
@@ -16,13 +17,21 @@ import {
   acceptInvitation,
   getCaregiverPatients,
   getPatientCaregivers,
+  getRelationship,
   hasCaregiverAccess,
   hasCaregiverCapability,
   inviteCaregiver,
   revokeAccess,
   updateCaregiverAccessLevel,
 } from "~/lib/services/caregiver-access.server";
+import { loader as listCaregivers } from "~/routes/api/caregivers";
 import { createTestContext } from "./utils/test-env";
+
+const currentUser = vi.hoisted(() => ({ id: "", role: "patient" }));
+
+vi.mock("~/middlewares/auth-guard", () => ({
+  requireUser: vi.fn(async () => ({ user: currentUser })),
+}));
 
 describe("caregiver access service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
@@ -31,7 +40,7 @@ describe("caregiver access service", () => {
   };
 
   beforeAll(async () => {
-    context = await createTestContext();
+    context = await createTestContext({ maxBoundParameters: 100 });
     runtime.__CLOUDFLARE_ENV__ = context.env;
   });
 
@@ -156,6 +165,90 @@ describe("caregiver access service", () => {
     expect(newUser).toBeUndefined();
     const invitations = await getPatientCaregivers(patientId);
     expect(invitations[0]?.caregiver.email).toBe("newcaregiver@example.com");
+  });
+
+  it("lists registered and email invitations in two reads regardless of panel size", async () => {
+    const patientId = await seedPatient();
+    currentUser.id = patientId;
+    const now = new Date();
+    const prepare = vi.spyOn(context.env.DB, "prepare");
+    const request = new Request("https://polaris.test/api/caregivers");
+    try {
+      for (let index = 1; index <= 101; index++) {
+        const caregiverId = `helper-${index}`;
+        await context.db.insert(user).values({
+          id: caregiverId,
+          email: `${caregiverId}@example.test`,
+          name: caregiverId,
+          emailVerified: true,
+          role: DEFAULT_CAREGIVER_ROLE,
+          createdAt: now,
+          updatedAt: now,
+        });
+        await context.db.insert(patientCaregivers).values({
+          id: `link-${index}`,
+          patientId,
+          caregiverId,
+          status: "accepted",
+          invitedAt: now,
+          acceptedAt: now,
+          createdAt: now,
+          updatedAt: now,
+        });
+        if (index !== 1 && index !== 101) continue;
+        const invitation = await inviteCaregiver({
+          patientId,
+          caregiverEmail: `guest-${index}@example.test`,
+          invitedBy: patientId,
+        });
+        const expected = await getRelationship(invitation.relationshipId);
+        expect(expected?.patient.id).toBe(patientId);
+        prepare.mockClear();
+        const response = await listCaregivers({ request } as never);
+        expect(prepare).toHaveBeenCalledTimes(2);
+        expect(response.data.caregivers).toHaveLength(
+          index + (index === 1 ? 1 : 2),
+        );
+        expect(response.data.caregivers).toContainEqual(expected);
+        expect(response.data.caregivers).toContainEqual(
+          expect.objectContaining({
+            patientId,
+            caregiver: expect.objectContaining({
+              id: caregiverId,
+              name: caregiverId,
+            }),
+          }),
+        );
+      }
+    } finally {
+      prepare.mockRestore();
+    }
+  });
+
+  it("keeps the invitation identity and new relationship when renewing an email invitation", async () => {
+    const patientId = await seedPatient();
+    const request = {
+      patientId,
+      caregiverEmail: "guest@example.test",
+      invitedBy: patientId,
+    };
+    const { relationshipId } = await inviteCaregiver({
+      ...request,
+      relationship: "Friend",
+    });
+    await expect(inviteCaregiver(request)).rejects.toThrow("already-invited");
+    await revokeAccess({ relationshipId, actorId: patientId });
+    const renewed = await inviteCaregiver({
+      ...request,
+      relationship: "Sibling",
+    });
+    expect(renewed.relationshipId).toBe(relationshipId);
+    expect(await getRelationship(relationshipId)).toMatchObject({
+      relationship: "Sibling",
+      status: "pending",
+      accessLevel: "view",
+      revokedAt: null,
+    });
   });
 
   it("allows caregiver to accept invitation", async () => {

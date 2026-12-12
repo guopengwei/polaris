@@ -1133,6 +1133,7 @@ async function processTask(
           });
           groundedEvidenceBundle = await collector.collect({
             model,
+            deadlineAt,
             prompt: buildMolecularTumorBoardExternalEvidencePrompt(
               extractionOutcome.extraction,
               jobLanguage,
@@ -1156,10 +1157,11 @@ async function processTask(
             );
         }
         const transformer = new GoogleGroundedEvidenceTransformer(
-          client.google as never,
+          client.google,
         );
         groundedClaims = await transformer.transform(groundedEvidenceBundle, {
           model,
+          deadlineAt,
           allowedTopics: [
             "treatment_alternative",
             "emerging_therapy",

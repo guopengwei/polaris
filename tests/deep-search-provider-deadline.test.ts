@@ -1,8 +1,10 @@
 import {
   generateDeepSearchReport,
   runDeepSearchRound,
+  runDeepSearchRoundV3,
 } from "@workers/deep-search/gemini-grounding";
 import { translateMarkdownReport } from "@workers/deep-search/index";
+import { buildGroundedEvidenceBundle } from "@workers/shared/grounded-evidence";
 import { expect, it, vi } from "vitest";
 
 it.each(["round", "report", "translation"])(
@@ -45,6 +47,119 @@ it.each(["round", "report", "translation"])(
       expect(request.config.tools).toEqual([{ googleSearch: {} }]);
       expect(vi.getTimerCount()).toBe(0);
     } finally {
+      vi.useRealTimers();
+    }
+  },
+);
+
+const citationRedirect =
+  "https://vertexaisearch.cloud.google.com/grounding-api-redirect/fixture";
+function interaction(url = "https://example.org/study") {
+  const text = "A study reported an outcome.";
+  return {
+    status: "completed",
+    outputs: [
+      { type: "google_search_call", arguments: { queries: ["study"] } },
+      {
+        type: "text",
+        text,
+        annotations: [
+          { type: "url_citation", url, start_index: 0, end_index: text.length },
+        ],
+      },
+    ],
+  };
+}
+
+const round = {
+  roundNumber: 1,
+  intent: "broad",
+  userQuery: "Synthetic research question",
+} as const;
+
+it.each(["collection", "redirect"])(
+  "aborts stalled V3 %s and ignores late redirects without storing evidence",
+  async (phase) => {
+    vi.useFakeTimers();
+    const fetcher = vi.spyOn(globalThis, "fetch");
+    try {
+      let finish!: (response: Response) => void;
+      const late = new Promise<Response>((resolve) => {
+        finish = resolve;
+      });
+      if (phase === "redirect")
+        fetcher.mockResolvedValueOnce(
+          Response.json(interaction(citationRedirect)),
+        );
+      fetcher.mockReturnValue(late);
+      const generateContent = vi.fn();
+      const onBundleCollected = vi.fn();
+      const result = runDeepSearchRoundV3(
+        { google: { models: { generateContent } } as never, apiKey: "fixture" },
+        round,
+        { deadlineAt: Date.now() + 25, onBundleCollected },
+      );
+      const rejected = expect(result).rejects.toMatchObject({
+        name: "TimeoutError",
+      });
+      await vi.advanceTimersByTimeAsync(25);
+      await rejected;
+      expect(fetcher.mock.calls.at(-1)?.[1]?.signal?.aborted).toBe(true);
+      finish(
+        phase === "redirect"
+          ? new Response(null, {
+              status: 302,
+              headers: { location: citationRedirect },
+            })
+          : Response.json(interaction(citationRedirect)),
+      );
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetcher).toHaveBeenCalledTimes(phase === "redirect" ? 2 : 1);
+      expect(onBundleCollected).not.toHaveBeenCalled();
+      expect(generateContent).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      fetcher.mockRestore();
+      vi.useRealTimers();
+    }
+  },
+);
+
+it.each([false, true])(
+  "only grants V3 transformation the remaining attempt time (cached bundle=%s)",
+  async (cached) => {
+    vi.useFakeTimers();
+    const fetcher = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(Response.json(interaction()));
+    try {
+      const generateContent = vi.fn().mockReturnValue(new Promise(() => {}));
+      const result = runDeepSearchRoundV3(
+        { google: { models: { generateContent } } as never, apiKey: "fixture" },
+        round,
+        {
+          deadlineAt: Date.now() + 25,
+          existingBundle: cached
+            ? buildGroundedEvidenceBundle(interaction())
+            : null,
+          onBundleCollected: () =>
+            new Promise((resolve) => setTimeout(resolve, 15)),
+        },
+      );
+      const rejected = expect(result).rejects.toMatchObject({
+        name: "TimeoutError",
+      });
+      await vi.advanceTimersByTimeAsync(25);
+      await rejected;
+      expect(fetcher).toHaveBeenCalledTimes(cached ? 0 : 1);
+      expect(generateContent).toHaveBeenCalledOnce();
+      expect(generateContent.mock.calls[0]?.[0].config).toMatchObject({
+        httpOptions: { timeout: cached ? 25 : 10 },
+        abortSignal: { aborted: true },
+      });
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      fetcher.mockRestore();
       vi.useRealTimers();
     }
   },
