@@ -67,6 +67,7 @@ type DesiredMatch = {
 };
 
 const MATCH_REASON_PREFIX = "Matched cohort filter";
+const COHORT_PAGE_SIZE = 75;
 
 export async function refreshCampaignMatches(
   options: RefreshOptions = {},
@@ -729,6 +730,8 @@ export async function refreshNextCampaignMatchPage(
       inserted: 0,
       updated: 0,
       removed: 0,
+      checkpointAdvanced: false,
+      cycleComplete: true,
     };
   const profiles = await database
     .select({ id: patientProfiles.patientId })
@@ -739,13 +742,14 @@ export async function refreshNextCampaignMatchPage(
         : undefined,
     )
     .orderBy(asc(patientProfiles.patientId))
-    .limit(75);
+    .limit(COHORT_PAGE_SIZE + 1);
+  const page = profiles.slice(0, COHORT_PAGE_SIZE);
   const result = await refreshCampaignMatches({
     ...options,
     campaignIds: [campaignId],
-    patientIds: profiles.map((p) => p.id),
+    patientIds: page.map((p) => p.id),
   });
-  if (profiles.length < 75) {
+  if (profiles.length <= COHORT_PAGE_SIZE) {
     const next = await database.query.dataCampaigns.findFirst({
       where: and(
         eq(dataCampaigns.status, "active"),
@@ -755,8 +759,8 @@ export async function refreshNextCampaignMatchPage(
     });
     campaignId = next?.id ?? null;
     afterPatientId = null;
-  } else afterPatientId = profiles.at(-1)?.id ?? null;
-  await database
+  } else afterPatientId = page.at(-1)?.id ?? null;
+  const committed = await database
     .update(cohortRefreshProgress)
     .set({ campaignId, afterPatientId, revision: progress.revision + 1 })
     .where(
@@ -764,6 +768,11 @@ export async function refreshNextCampaignMatchPage(
         eq(cohortRefreshProgress.id, progress.id),
         eq(cohortRefreshProgress.revision, progress.revision),
       ),
-    );
-  return result;
+    )
+    .returning({ revision: cohortRefreshProgress.revision });
+  return {
+    ...result,
+    checkpointAdvanced: committed.length === 1,
+    cycleComplete: campaignId === null,
+  };
 }

@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import Stripe from "stripe";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
@@ -12,6 +12,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { addCredits } from "./credits.server";
+import { stripeObjectId } from "./stripe-reconciliation.server";
 
 let stripeClient: Stripe | null = null;
 
@@ -19,7 +20,7 @@ type StripeExecutor = Pick<typeof db, "query" | "insert" | "update">;
 
 type MarkCheckoutCompletedArgs = {
   sessionId: string;
-  paymentIntentId?: string;
+  paymentIntentId: string;
   now: Date;
 };
 
@@ -248,7 +249,7 @@ export async function verifyWebhookSignature(
   );
 }
 
-export async function markCheckoutSessionCompletedRecord(
+async function markCheckoutSessionCompletedRecord(
   executor: StripeExecutor,
   { sessionId, paymentIntentId, now }: MarkCheckoutCompletedArgs,
 ): Promise<void> {
@@ -260,115 +261,108 @@ export async function markCheckoutSessionCompletedRecord(
       completedAt: now,
       updatedAt: now,
     })
-    .where(eq(stripeCheckoutSessions.id, sessionId));
+    .where(
+      and(
+        eq(stripeCheckoutSessions.id, sessionId),
+        eq(stripeCheckoutSessions.status, "pending"),
+        or(
+          isNull(stripeCheckoutSessions.paymentIntentId),
+          eq(stripeCheckoutSessions.paymentIntentId, paymentIntentId),
+        ),
+      ),
+    );
 }
 
+/** Called only with a signature-verified Checkout Session. */
 export async function fulfillCheckoutSessionPurchase(
-  args: {
-    sessionId: string;
-    paymentIntentId?: string;
-    userId?: string;
-    credits?: number;
-  },
+  checkout: Pick<
+    Stripe.Checkout.Session,
+    | "id"
+    | "mode"
+    | "payment_status"
+    | "customer"
+    | "payment_intent"
+    | "amount_total"
+    | "currency"
+  >,
   options: FulfillCheckoutSessionPurchaseOptions = {},
-): Promise<void> {
+): Promise<{ manualReview: string } | null> {
   const now = options.now ?? new Date();
-  const session = await db.query.stripeCheckoutSessions.findFirst({
-    where: eq(stripeCheckoutSessions.id, args.sessionId),
-  });
-
-  if (!session) {
-    throw new Error(`checkout_session_not_found:${args.sessionId}`);
-  }
-
-  if (args.userId && session.userId !== args.userId) {
-    throw new Error("checkout_session_user_mismatch");
-  }
-
+  const sessionId = checkout.id;
+  const paymentIntentId = stripeObjectId(checkout.payment_intent);
+  const customerId = stripeObjectId(checkout.customer);
   if (
-    typeof args.credits === "number" &&
-    session.creditsPurchased !== args.credits
+    checkout.mode !== "payment" ||
+    checkout.payment_status !== "paid" ||
+    !stripeObjectId(sessionId)?.startsWith("cs_") ||
+    !paymentIntentId?.startsWith("pi_") ||
+    !customerId?.startsWith("cus_")
   ) {
-    throw new Error("checkout_session_credit_mismatch");
+    return { manualReview: "checkout_payment_unverified" };
   }
-
-  if (session.status === "completed") {
-    return;
-  }
-
-  const userId = session.userId;
-  const creditsPurchased = session.creditsPurchased;
-  const existingPurchase = await db.query.creditTransactions.findFirst({
-    where: and(
-      eq(creditTransactions.userId, userId),
-      eq(creditTransactions.stripeSessionId, args.sessionId),
-      eq(creditTransactions.type, "purchase"),
-    ),
+  const session = await db.query.stripeCheckoutSessions.findFirst({
+    where: eq(stripeCheckoutSessions.id, sessionId),
   });
-
-  // Recover safely if an older fulfillment wrote its unique ledger entry but
-  // did not update the checkout record. The ledger remains the idempotency
-  // source of truth, so this path never increments the wallet again.
-  if (existingPurchase) {
+  if (!session) throw new Error("checkout_session_not_found");
+  if (
+    session.stripeCustomerId !== customerId ||
+    session.amountCents !== checkout.amount_total ||
+    session.currency !== checkout.currency ||
+    !Number.isSafeInteger(session.creditsPurchased) ||
+    session.creditsPurchased <= 0 ||
+    session.amountCents <= 0 ||
+    (session.paymentIntentId !== null &&
+      session.paymentIntentId !== paymentIntentId) ||
+    !["pending", "completed"].includes(session.status)
+  ) {
+    return { manualReview: "checkout_identity_conflict" };
+  }
+  // Trust the persisted wallet owner and quantity, never arbitrary metadata.
+  const purchase = () =>
+    db.query.creditTransactions.findFirst({
+      where: eq(creditTransactions.stripeSessionId, sessionId),
+    });
+  let evidence = await purchase();
+  if (!evidence && session.status === "pending") {
+    await addCredits(
+      session.userId,
+      session.creditsPurchased,
+      sessionId,
+      paymentIntentId,
+    );
+    evidence = await purchase();
+  }
+  if (
+    !evidence ||
+    evidence.userId !== session.userId ||
+    evidence.type !== "purchase" ||
+    evidence.amount !== session.creditsPurchased ||
+    evidence.stripePaymentIntentId !== paymentIntentId
+  ) {
+    return { manualReview: "checkout_purchase_not_verified" };
+  }
+  if (session.status !== "completed") {
     await markCheckoutSessionCompletedRecord(db, {
-      sessionId: args.sessionId,
-      paymentIntentId: args.paymentIntentId,
+      sessionId,
+      paymentIntentId,
       now,
     });
-    return;
   }
-
-  await addCredits(
-    userId,
-    creditsPurchased,
-    args.sessionId,
-    args.paymentIntentId,
-  );
-  const persistedPurchase = await db.query.creditTransactions.findFirst({
-    where: and(
-      eq(creditTransactions.userId, userId),
-      eq(creditTransactions.stripeSessionId, args.sessionId),
-      eq(creditTransactions.type, "purchase"),
-    ),
-  });
-  if (!persistedPurchase) {
-    throw new Error(`checkout_purchase_evidence_missing:${args.sessionId}`);
-  }
-  await markCheckoutSessionCompletedRecord(db, {
-    sessionId: args.sessionId,
-    paymentIntentId: args.paymentIntentId,
-    now,
-  });
-
-  // A concurrent delivery may have won the unique ledger claim and completed
-  // the session immediately before this batch. Treat only that verified state
-  // as success; every other partial outcome fails closed for Stripe to retry.
   const persistedSession = await db.query.stripeCheckoutSessions.findFirst({
-    where: eq(stripeCheckoutSessions.id, args.sessionId),
+    where: eq(stripeCheckoutSessions.id, sessionId),
   });
-  if (persistedSession?.status === "completed") {
-    return;
+  if (
+    persistedSession?.status !== "completed" ||
+    persistedSession.paymentIntentId !== paymentIntentId
+  ) {
+    return { manualReview: "checkout_fulfillment_incomplete" };
   }
-
-  throw new Error(`checkout_fulfillment_incomplete:${args.sessionId}`);
+  return null;
 }
 
 /**
- * Mark a checkout session as completed
- */
-export async function markCheckoutSessionCompleted(
-  sessionId: string,
-  paymentIntentId?: string,
-): Promise<void> {
-  await markCheckoutSessionCompletedRecord(db, {
-    sessionId,
-    paymentIntentId,
-    now: new Date(),
-  });
-}
-
-/**
- * Mark a checkout session as expired
+ * Mark a checkout session as completed only through verified fulfillment.
+ * Late expiry notices must never overwrite a completed receipt.
  */
 export async function markCheckoutSessionExpired(
   sessionId: string,
@@ -380,7 +374,12 @@ export async function markCheckoutSessionExpired(
       status: "expired",
       updatedAt: now,
     })
-    .where(eq(stripeCheckoutSessions.id, sessionId));
+    .where(
+      and(
+        eq(stripeCheckoutSessions.id, sessionId),
+        eq(stripeCheckoutSessions.status, "pending"),
+      ),
+    );
 }
 
 /**

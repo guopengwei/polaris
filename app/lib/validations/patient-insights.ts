@@ -1,6 +1,7 @@
 import { z } from "zod/v3";
 
 import { parseLocaleAwareFiniteNumber } from "~/lib/clinical/number-parser";
+import { isLanguageCode } from "~/lib/i18n/config";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 
@@ -62,9 +63,14 @@ function createObservationDateField(
 export function createBiomarkerEntrySchema(
   dictionary: TranslationDictionary,
   language: LanguageCode = "en",
+  inputLanguage?: FormDataEntryValue | null,
 ) {
   const messages = dictionary.validation.patientInsights;
-  const locale = getIntlLocaleTag(language);
+  // Parse in the displayed form locale, which may differ from a managed
+  // patient's AI preference. Never use this field for authorization.
+  const locale = getIntlLocaleTag(
+    isLanguageCode(inputLanguage) ? inputLanguage : language,
+  );
   const optionalNumericField = createOptionalNumericField(messages, locale);
   const requiredNumericField = createRequiredNumericField(messages, locale);
   const observationDateField = createObservationDateField(messages);

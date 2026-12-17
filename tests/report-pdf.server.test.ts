@@ -2,10 +2,13 @@ import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { llmJobs, user } from "~/lib/database/schema";
+import { EDUCATION_CONTRACT_VERSION } from "~/lib/pro-reports/artifacts";
+import { buildPdfPresentationKey } from "~/lib/report-pdf/presentation";
 import {
   getAnalysisReportDistributionBlock,
   resolveReportPdfRecord,
 } from "~/lib/services/report-pdf.server";
+import { educationFixture } from "./utils/education-fixtures";
 import { createTestContext } from "./utils/test-env";
 
 describe("report-pdf.server patient education", () => {
@@ -29,7 +32,19 @@ describe("report-pdf.server patient education", () => {
     const patientId = randomUUID();
     const jobId = randomUUID();
     const now = new Date();
-    const pdfKey = `reports/${patientId}/patient-education/${jobId}.pdf`;
+    if (!context) throw new Error("Missing fixture");
+    const education = await educationFixture(context.env.R2, patientId, jobId);
+    const pdfKey = buildPdfPresentationKey({
+      patientId,
+      reportId: jobId,
+      reportType: "patient-education",
+    });
+    await context.env.R2.put(pdfKey, "Synthetic PDF", {
+      customMetadata: {
+        educationSourceRef: education.resultRef,
+        educationContractVersion: String(EDUCATION_CONTRACT_VERSION),
+      },
+    });
 
     await context?.db.insert(user).values({
       id: patientId,
@@ -54,13 +69,12 @@ describe("report-pdf.server patient education", () => {
       status: "completed",
       phase: "default",
       priority: "interactive",
-      attempt: 1,
+
       maxAttempts: 5,
       sweepAttempts: 0,
       traceId: randomUUID(),
       idempotencyKey: `patient_education:${patientId}`,
-      payload: null,
-      resultRef: `pro-reports/patient-education/${jobId}.md`,
+      ...education,
       pdfKey,
       lastError: null,
       availableAt: now,
@@ -86,7 +100,23 @@ describe("report-pdf.server patient education", () => {
       pdfKey,
       state: "ready",
       fileName: `patient-education-${jobId}.pdf`,
+      promptVersion: EDUCATION_CONTRACT_VERSION,
+      schemaVersion: EDUCATION_CONTRACT_VERSION,
     });
+    await context.env.R2.put(pdfKey, "Legacy PDF");
+    expect(
+      await resolveReportPdfRecord({
+        reportType: "patient-education",
+        reportId: jobId,
+      }),
+    ).toMatchObject({ state: "failed", pdfKey: "failed" });
+    await context.env.R2.delete(education.resultRef);
+    expect(
+      await resolveReportPdfRecord({
+        reportType: "patient-education",
+        reportId: jobId,
+      }),
+    ).toBeNull();
   });
 
   it("does not report unfinished patient education analysis as PDF generation", async () => {

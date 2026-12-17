@@ -294,6 +294,7 @@ async function normalizeR2Value(
 }
 
 function createMemoryR2(): R2Bucket {
+  const metadata = new Map<string, Record<string, string>>();
   const store = new Map<string, Uint8Array>();
 
   function createObject(key: string, payload: Uint8Array): R2ObjectBody {
@@ -307,7 +308,7 @@ function createMemoryR2(): R2Bucket {
       range: undefined,
       uploaded: new Date(),
       httpMetadata: undefined,
-      customMetadata: undefined,
+      customMetadata: metadata.get(key),
       body: null,
       text: async () => new TextDecoder().decode(payload),
       json: async () => JSON.parse(new TextDecoder().decode(payload)),
@@ -332,8 +333,22 @@ function createMemoryR2(): R2Bucket {
       if (!value) return null;
       return createObject(key, value);
     },
-    async put(key: string, value: Parameters<R2Bucket["put"]>[1]) {
+    async put(
+      key: string,
+      value: Parameters<R2Bucket["put"]>[1],
+      options?: R2PutOptions,
+    ) {
       const bytes = await normalizeR2Value(value);
+      if (
+        options?.onlyIf &&
+        "etagDoesNotMatch" in options.onlyIf &&
+        options.onlyIf.etagDoesNotMatch === "*" &&
+        store.has(key)
+      )
+        return null;
+      if (options?.customMetadata)
+        metadata.set(key, { ...options.customMetadata });
+      else metadata.delete(key);
       store.set(key, bytes);
       return createObject(key, bytes);
     },
@@ -350,7 +365,10 @@ function createMemoryR2(): R2Bucket {
       };
     },
     async delete(keys: string | string[]) {
-      for (const key of Array.isArray(keys) ? keys : [keys]) store.delete(key);
+      for (const key of Array.isArray(keys) ? keys : [keys]) {
+        store.delete(key);
+        metadata.delete(key);
+      }
     },
   } as unknown as R2Bucket;
 }

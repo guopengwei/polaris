@@ -1,4 +1,11 @@
 import {
+  auditedPayoutOrders,
+  holdPayout,
+  matchedPaymentRecord,
+  signedObligation,
+  signedRewardType,
+} from "@workers/shared/payout-receipt";
+import {
   createPaymentQueueMessage,
   enqueuePaymentMessage,
 } from "@workers/shared/queues";
@@ -83,23 +90,32 @@ async function finishPaymentBatch(
       INSERT INTO payment_records (id, batch_id, ledger_entry_id, patient_id, campaign_id, consent_id, payment_method,
         processor, amount_cents, currency, created_at, updated_at)
       SELECT lower(hex(randomblob(16))), i.batch_id, r.id, r.patient_id, r.campaign_id, r.consent_id,
-        CASE WHEN c.reward_type IS NULL OR c.reward_type = '' OR instr(c.reward_type, 'gift_card') > 0 THEN 'gift_card' ELSE c.reward_type END,
+        ${signedRewardType},
         ${batch.processor}, i.amount_cents, i.currency, unixepoch(), unixepoch()
       FROM payment_batch_items i JOIN reward_ledger_entries r ON r.id = i.ledger_entry_id
-        JOIN data_campaigns c ON c.id = r.campaign_id
-      WHERE i.batch_id = ${batchId} AND EXISTS (SELECT 1 FROM payment_batches WHERE id = ${batchId} AND status = 'building')
+        JOIN data_exports e ON e.id=r.export_id
+      WHERE i.batch_id = ${batchId} AND ${signedObligation} AND EXISTS (SELECT 1 FROM payment_batches WHERE id = ${batchId} AND status = 'building')
       ON CONFLICT(ledger_entry_id) DO NOTHING`);
-    // A historical duplicate with no remaining members can be retired. A conflicting financial
-    // record must remain visible to recovery without submitting an incomplete batch.
+    // A single parent transition commits the exact membership and its audits.
+    // Incomplete historical obligations require human review, not a fallback.
     await database.run(sql`
-      UPDATE payment_batches SET status = CASE WHEN EXISTS
-          (SELECT 1 FROM payment_batch_items WHERE batch_id = ${batchId}) THEN 'pending' ELSE 'canceled' END,
-        updated_at = unixepoch()
-      WHERE id = ${batchId} AND status = 'building' AND NOT EXISTS
-        (SELECT 1 FROM payment_batch_items i WHERE i.batch_id = ${batchId} AND NOT EXISTS
-          (SELECT 1 FROM payment_records p WHERE p.ledger_entry_id = i.ledger_entry_id AND p.batch_id = i.batch_id))
-        AND NOT EXISTS (SELECT 1 FROM payment_records p WHERE p.batch_id = ${batchId} AND NOT EXISTS
-          (SELECT 1 FROM payment_batch_items i WHERE i.ledger_entry_id = p.ledger_entry_id AND i.batch_id = p.batch_id))`);
+      UPDATE payment_batches SET status = CASE
+        WHEN NOT EXISTS (SELECT 1 FROM payment_batch_items WHERE batch_id=${batchId}) THEN 'canceled'
+        WHEN (SELECT count(*) FROM payment_batch_items WHERE batch_id=${batchId}) BETWEEN 1 AND 200
+          AND (SELECT count(*) FROM payment_batch_items WHERE batch_id=${batchId})=
+              (SELECT count(*) FROM payment_records WHERE batch_id=${batchId})
+          AND (SELECT count(*) FROM payment_batch_items WHERE batch_id=${batchId})=
+              (SELECT count(*) FROM payment_batch_items i
+                JOIN reward_ledger_entries r ON r.id=i.ledger_entry_id
+                JOIN data_exports e ON e.id=r.export_id
+                JOIN payment_records p ON p.ledger_entry_id=r.id
+                WHERE i.batch_id=${batchId} AND p.processor=${batch.processor} AND p.campaign_id=${campaignId}
+                  AND ${signedObligation} AND ${matchedPaymentRecord})
+          THEN 'pending' ELSE 'reconciliation_required' END,
+        metadata=json_set(metadata,'$.admissionCount',(SELECT count(*) FROM payment_batch_items WHERE batch_id=${batchId})),
+        updated_at=unixepoch()
+      WHERE id=${batchId} AND status='building'
+        AND EXISTS (SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='audit_payment_batch')`);
   }
 
   const saved =
@@ -110,7 +126,7 @@ async function finishPaymentBatch(
       : batch;
   if (!saved || saved.status === "canceled")
     return { status: "noop", batchId: null, itemCount: 0, queued: false };
-  if (saved.status === "building")
+  if (saved.status === "building" || saved.status === "reconciliation_required")
     throw new Error(`payment_batch_records_incomplete:${batchId}`);
   const [items] = await database
     .select({ total: count() })
@@ -139,6 +155,10 @@ async function dispatchPaymentBatch(
       "unparsedBatchMetadata" in metadata
     )
       return false;
+    if (!(await auditedPayoutOrders(database, batch.id))) {
+      await holdPayout(database, batch.id);
+      return false;
+    }
     delete metadata.payoutRecovery;
     await enqueuePaymentMessage(
       queue,

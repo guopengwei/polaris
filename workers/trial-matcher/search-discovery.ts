@@ -1,6 +1,8 @@
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RateLimiter } from "@workers/shared/rate-limit";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
+import { isUsableTrialCondition } from "~/lib/services/trial-matching/condition";
 import {
   clampTrialAssessmentLimit,
   DEFAULT_TRIAL_ASSESSMENT_LIMIT,
@@ -8,7 +10,6 @@ import {
 import type { TrialAssessmentBatcher } from "./assessment-batching";
 import {
   CTGOV_BATCH_SIZE,
-  DEFAULT_CONTEXT_HASH,
   DEFAULT_LOCATION_FALLBACK,
   MAX_CONTEXT_CHARS,
   MAX_ENHANCED_EVIDENCE_SOURCE_CHARS,
@@ -37,6 +38,7 @@ import {
   evaluateTrialInclusion,
   incrementDeferredReasonCounts,
   isBroadConditionTerm,
+  matchesRequiredLocation,
   normalizeAge,
   scoreTrial,
 } from "./search-criteria";
@@ -99,7 +101,11 @@ export class TrialSearchDiscovery {
     provisionalCount: number;
     preAssessmentReasons: Record<number, string[]>;
   }> {
-    const contextHash = input.contextHash ?? DEFAULT_CONTEXT_HASH;
+    const contextHash =
+      input.contextHash ??
+      (await sha256Hex(
+        stableStringify([input.patientId, input.contextSummary]),
+      ));
     const searchCacheKey = this.buildSearchTermsCacheKey(
       contextHash,
       input.language,
@@ -120,6 +126,11 @@ export class TrialSearchDiscovery {
         ),
         input.searchOverrides,
       );
+    if (
+      !isUsableTrialCondition(searchTerms.condition) ||
+      isBroadConditionTerm(searchTerms.condition)
+    )
+      throw new Error("trial-condition-required");
     if (!cachedTerms) {
       this.setSearchTermsCache(searchCacheKey, searchTerms);
     }
@@ -127,6 +138,7 @@ export class TrialSearchDiscovery {
     const trials = await this.searchClinicalTrials(
       searchTerms,
       input.searchOverrides?.therapyFocus,
+      Boolean(input.strictLocation),
     );
     if (trials.length === 0) {
       await beforePersist?.();
@@ -145,7 +157,21 @@ export class TrialSearchDiscovery {
     }
 
     const assessmentLimit = this.resolveAssessmentLimit(input.assessmentLimit);
-    const limitedTrials = trials.slice(0, assessmentLimit);
+    const candidates = trials.map((trial) => ({
+      trial,
+      check: evaluatePreAssessment(
+        trial,
+        searchTerms,
+        Boolean(input.strictLocation),
+      ),
+    }));
+    candidates.sort(
+      (a, b) =>
+        Number(b.check.allowAssessment) - Number(a.check.allowAssessment),
+    );
+    const limitedTrials = candidates
+      .slice(0, assessmentLimit)
+      .map((item) => item.trial);
     const pendingAssessments: PendingTrialAssessment[] = [];
     const preAssessmentReasons = new Map<number, string[]>();
 
@@ -153,11 +179,8 @@ export class TrialSearchDiscovery {
       const trial = limitedTrials[index];
       if (!trial) continue;
 
-      const preAssessment = evaluatePreAssessment(
-        trial,
-        searchTerms,
-        Boolean(input.strictLocation),
-      );
+      const preAssessment = candidates[index]?.check;
+      if (!preAssessment) continue;
       preAssessmentReasons.set(index, preAssessment.reasons);
 
       if (preAssessment.allowAssessment) {
@@ -168,7 +191,7 @@ export class TrialSearchDiscovery {
 
     const provisionalCount = limitedTrials.length
       ? await this.publication.publishProvisional(
-          input,
+          { ...input, searchTerms },
           limitedTrials,
           preAssessmentReasons,
           beforePersist,
@@ -235,7 +258,25 @@ export class TrialSearchDiscovery {
     guidelineSeed?: string | null,
     promptVersion?: number,
   ): Promise<TrialSearchTerms> {
-    let raw: string | null = null;
+    const validate = (raw: string) => {
+      const parsed = trialSearchTermsResponseSchema.safeParse(
+        parseGeminiJson(raw),
+      );
+      if (
+        !parsed.success ||
+        !isUsableTrialCondition(parsed.data.condition) ||
+        isBroadConditionTerm(parsed.data.condition)
+      )
+        throw new Error("trial-search-criteria-invalid");
+      const terms = this.normalizeSearchTerms(parsed.data, patientContext);
+      if (
+        terms.demographics.minAge !== undefined &&
+        terms.demographics.maxAge !== undefined &&
+        terms.demographics.minAge > terms.demographics.maxAge
+      )
+        throw new Error("trial-search-criteria-invalid");
+      return terms;
+    };
     const safeContext = truncateWithWarning(
       this.model.logger,
       patientContext,
@@ -250,11 +291,12 @@ export class TrialSearchDiscovery {
     });
 
     try {
-      raw = await generateTrialModelContent(
+      const raw = await generateTrialModelContent(
         this.model,
         prompt,
         {
           maxTokens: 65536,
+          validateResponse: validate,
           responseMimeType: "application/json",
         },
         {
@@ -269,27 +311,17 @@ export class TrialSearchDiscovery {
           ttlSeconds: 60 * 60 * 6, // 6h
         },
       );
-      const parsedResult = trialSearchTermsResponseSchema.safeParse(
-        parseGeminiJson(raw),
-      );
-      const parsed = parsedResult.success ? parsedResult.data : undefined;
-      this.model.logger.info("Extracted trial search terms", {
-        condition: parsed?.condition,
-        biomarkerCount: parsed?.biomarkers?.length ?? 0,
-      });
-
-      return this.normalizeSearchTerms(parsed ?? {}, patientContext);
+      return validate(raw);
     } catch (error) {
-      this.model.logger.error("Failed to extract search terms", {
-        error: error instanceof Error ? error.message : "unknown-error",
-      });
-      return this.normalizeSearchTerms({}, patientContext);
+      this.model.logger.warn("Trial search criteria unavailable");
+      throw error;
     }
   }
 
   private async searchClinicalTrials(
     searchTerms: TrialSearchTerms,
     therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any",
+    strictLocation = false,
   ): Promise<ClinicalTrial[]> {
     const basePlans = this.buildSearchQueries(searchTerms, therapyFocus);
     const aggregate = new Map<string, ClinicalTrial>();
@@ -334,6 +366,13 @@ export class TrialSearchDiscovery {
                 incrementDeferredReasonCounts(filterCounts, inclusion.reasons);
                 continue;
               }
+              // A remote or unverified site must not consume the registry
+              // collection cap when the search requires a local opening.
+              if (
+                strictLocation &&
+                !matchesRequiredLocation(searchTerms.location, trial)
+              )
+                continue;
               const scored = scoreTrial(trial, searchTerms, {
                 conditionMatchers,
                 highSpecificityTerms,
@@ -405,10 +444,7 @@ export class TrialSearchDiscovery {
     parsed: Partial<TrialSearchTerms>,
     patientContext: string,
   ): TrialSearchTerms {
-    const condition =
-      this.cleanCondition(parsed.condition ?? "") ||
-      this.deriveConditionFromContext(patientContext) ||
-      "Cancer";
+    const condition = this.cleanCondition(parsed.condition ?? "");
 
     const biomarkers = this.normalizeKeywords(parsed.biomarkers);
     const keywords = this.normalizeKeywords(parsed.keywords).filter(
@@ -557,9 +593,8 @@ export class TrialSearchDiscovery {
         ? overrides.location.trim()
         : base.location;
 
-    const conditionKeywords = base.conditionKeywords.includes(condition)
-      ? base.conditionKeywords
-      : [condition, ...base.conditionKeywords];
+    const changed = condition.toLowerCase() !== base.condition.toLowerCase();
+    const conditionKeywords = changed ? [condition] : base.conditionKeywords;
 
     return {
       ...base,
@@ -567,26 +602,13 @@ export class TrialSearchDiscovery {
       conditionKeywords: Array.from(new Set(conditionKeywords)),
       biomarkers,
       mutationKeywords,
-      keywords,
+      keywords: changed && !overrides.keywords?.length ? [condition] : keywords,
       negativeKeywords,
-      cancerSubtype,
+      cancerSubtype:
+        changed && !overrides.cancerSubtype ? undefined : cancerSubtype,
       treatmentStatus,
       location,
     };
-  }
-
-  private deriveConditionFromContext(context: string): string | null {
-    const normalized = context.toLowerCase();
-    if (
-      normalized.includes("cholangiocarcinoma") ||
-      normalized.includes("bile duct")
-    ) {
-      return "Cholangiocarcinoma";
-    }
-    if (normalized.includes("colorectal")) return "Colorectal Cancer";
-    if (normalized.includes("lung cancer")) return "Lung Cancer";
-    if (normalized.includes("breast cancer")) return "Breast Cancer";
-    return null;
   }
 
   private deriveLocationFromContext(context: string): string | null {

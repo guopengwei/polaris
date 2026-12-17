@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PatientActionList } from "~/components/patient/attention/action-list";
 import { en } from "~/lib/i18n/locales/en";
+import { enAttention } from "~/lib/i18n/workspace-copy/en";
 import type { PatientAction, PatientActions } from "~/lib/patient-actions";
 
 vi.mock("~/lib/i18n/context", () => ({
@@ -68,9 +69,13 @@ describe("document attention presentation", () => {
   });
 });
 
-it.each(["resuming", "saved_pending"])(
-  "closes date confirmation after %s without overwriting clinical facts",
-  async (state) => {
+it.each([
+  ["resuming", "missing_clinical_dates"],
+  ["saved_pending", "missing_clinical_dates"],
+  ["saved", "manual_review"],
+])(
+  "closes %s review of %s without overwriting unrelated facts",
+  async (state, reasonCode) => {
     const { createMemoryRouter, RouterProvider, Link } = await import(
       "react-router"
     );
@@ -85,7 +90,7 @@ it.each(["resuming", "saved_pending"])(
       return Response.json({ success: true, state });
     });
     const details = {
-      issue,
+      issue: { ...issue, reasonCode },
       evidence: [
         {
           documentId: "lab",
@@ -141,29 +146,53 @@ it.each(["resuming", "saved_pending"])(
     render(<RouterProvider router={router} />);
     const opener = screen.getByRole("link", { name: "Open review" });
     await userEvent.click(opener);
-    const date = await screen.findByLabelText("Date");
-    expect(screen.queryByLabelText("Diagnoses")).toBeNull();
-    expect(screen.queryByLabelText("Treatments")).toBeNull();
-    expect(screen.queryByLabelText("Medications")).toBeNull();
-    expect(screen.queryByLabelText("Reason")).toBeNull();
-    expect((date as HTMLInputElement).value).toBe("");
-    await userEvent.click(
-      screen.getByRole("button", { name: "Confirm clinical dates" }),
-    );
-    expect(submit).not.toHaveBeenCalled();
-    expect(date.getAttribute("aria-invalid")).toBe("true");
-    fireEvent.change(date, { target: { value: "2025-09-16" } });
-    await userEvent.click(screen.getByRole("checkbox"));
-    await userEvent.click(
-      screen.getByRole("button", { name: "Confirm clinical dates" }),
-    );
-    await waitFor(() => expect(submit).toHaveBeenCalledOnce());
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(submit.mock.calls[0]?.[0].decision).toEqual({
-      type: "document_date",
-      date: "2025-09-16",
-      appliesToUndated: true,
-    });
+    if (reasonCode === "manual_review") {
+      await screen.findByRole("heading", { name: enAttention.document });
+      const button = screen.getByRole("button", {
+        name: enAttention.saveReview,
+      });
+      expect(button.getAttribute("type")).toBe("submit");
+      fireEvent.change(screen.getByLabelText("Diagnoses"), {
+        target: { value: "Synthetic diagnosis" },
+      });
+      fireEvent.change(screen.getByLabelText("Reason"), {
+        target: { value: "Synthetic review" },
+      });
+      await userEvent.click(button);
+      await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+      expect(submit.mock.calls[0]?.[0]).toMatchObject({
+        issueId: issue.id,
+        intent: "resolve",
+        decision: {
+          type: "document",
+          facts: { diagnoses: ["Synthetic diagnosis"] },
+        },
+      });
+    } else {
+      const date = await screen.findByLabelText("Date");
+      expect(screen.queryByLabelText("Diagnoses")).toBeNull();
+      expect(screen.queryByLabelText("Treatments")).toBeNull();
+      expect(screen.queryByLabelText("Medications")).toBeNull();
+      expect(screen.queryByLabelText("Reason")).toBeNull();
+      expect((date as HTMLInputElement).value).toBe("");
+      await userEvent.click(
+        screen.getByRole("button", { name: "Confirm clinical dates" }),
+      );
+      expect(submit).not.toHaveBeenCalled();
+      expect(date.getAttribute("aria-invalid")).toBe("true");
+      fireEvent.change(date, { target: { value: "2025-09-16" } });
+      await userEvent.click(screen.getByRole("checkbox"));
+      await userEvent.click(
+        screen.getByRole("button", { name: "Confirm clinical dates" }),
+      );
+      await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(submit.mock.calls[0]?.[0].decision).toEqual({
+        type: "document_date",
+        date: "2025-09-16",
+        appliesToUndated: true,
+      });
+    }
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(router.state.location.search).toBe("?status=manual_review");
     await waitFor(() => expect(document.activeElement).toBe(opener));
@@ -464,6 +493,99 @@ it("selects a diagnosis by document and job even when labels match", async () =>
         candidates,
       ),
     ).toBe(false);
+  } finally {
+    dispose();
+  }
+});
+
+it("submits just the edited row and requires a disposition for each unresolved observation", async () => {
+  const { fireEvent, waitFor } = await import("@testing-library/react");
+  const submit = vi.fn();
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+    submit(JSON.parse(String(init?.body)));
+    return Response.json({ success: true, state: "saved" });
+  });
+  const dispose = await showDecision({
+    issue: { ...issue, reasonCode: "unresolved_lab_results" },
+    evidence: [
+      {
+        documentId: "lab",
+        sourceJobId: "source-12",
+        title: "Blood work",
+        contentType: "text/plain",
+        text: "Source text",
+        entities: [],
+        documentDate: "2025-01-01",
+        timelineEvents: [],
+        labResults: [
+          {
+            reviewId: "lab-keep",
+            name: "CEA",
+            type: "numeric",
+            value: 99,
+            unit: "ng/mL",
+            abnormalFlag: true,
+            observedAt: "2025-06-01",
+            observedAtSource: "upload_date",
+            observedAtConfidence: "low",
+          },
+          {
+            reviewId: "lab-edit",
+            name: "KRAS",
+            type: "qualitative",
+            value: "Pending",
+            observedAt: "2025-01-01",
+          },
+        ],
+        unresolvedLabs: [
+          {
+            id: "0:labResults:4",
+            text: "Ambiguous source value",
+            disposition: "unresolved_value",
+          },
+        ],
+      },
+    ],
+  });
+  try {
+    await screen.findByText("Ambiguous source value");
+    expect(screen.getByText(/upload_date/)).toBeDefined();
+    fireEvent.change(screen.getByDisplayValue("Pending"), {
+      target: { value: "Not detected" },
+    });
+    fireEvent.change(screen.getByLabelText("Reason"), {
+      target: { value: "Compared with source" },
+    });
+    const save = screen.getByRole("button", { name: "Save reviewed record" });
+    fireEvent.click(save);
+    expect(submit).not.toHaveBeenCalled();
+    const correction = screen.getAllByRole("button", {
+      name: /Enter manually · Value/,
+    })[0];
+    if (!correction) throw new Error("missing numeric entry");
+    fireEvent.click(correction);
+    for (const [suffix, value] of [
+      ["name", "CEA"],
+      ["value", "1.234"],
+      ["unit", "ng/mL"],
+    ]) {
+      const field = document.getElementById(`lab-2-${suffix}`);
+      if (!field) throw new Error("missing entry field");
+      fireEvent.change(field, { target: { value } });
+    }
+    fireEvent.click(save);
+    await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+    const facts = submit.mock.calls[0]?.[0].decision.facts;
+    expect(facts.labResults).toMatchObject([
+      { reviewId: "lab-edit", value: "Not detected" },
+      { reviewId: "correction:0:labResults:4", value: 1.234 },
+    ]);
+    expect(facts).toMatchObject({
+      removedLabIds: [],
+      sourceJobId: "source-12",
+      documentDate: null,
+    });
+    expect(facts.timelineEvents).toBeUndefined();
   } finally {
     dispose();
   }

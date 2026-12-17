@@ -66,7 +66,7 @@ export function PatientEducationCard({
     reportId: artifactId ?? null,
     reportStatus: artifactStatus ?? null,
     pdfKey,
-    isEnabled: Boolean(job),
+    isEnabled: Boolean(job && result),
   });
 
   const emailDialogLabels = useMemo(
@@ -109,6 +109,11 @@ export function PatientEducationCard({
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
+        {!result && job?.status === "completed" ? (
+          <p role="status" className="text-destructive text-sm">
+            {reportPdfActions.emailDialog.errors.reportNotFound}
+          </p>
+        ) : null}
         {isCompleted ? (
           <>
             <div className="rounded-lg border border-border/60 bg-background p-4">

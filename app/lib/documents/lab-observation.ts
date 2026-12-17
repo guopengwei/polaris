@@ -6,6 +6,7 @@ export type LabOccurrence = {
   section: "labResults" | "biomarkers";
   index: number;
   raw: unknown;
+  candidateIndex?: number;
   disposition:
     | "accepted"
     | "filtered"

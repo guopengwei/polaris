@@ -16,6 +16,7 @@ import {
   emailNotifications,
   messages,
   messageThreads,
+  notificationPreferences,
   patientCaregivers,
   user,
 } from "~/lib/database/schema";
@@ -443,7 +444,8 @@ describe("messaging service", () => {
   });
 
   it("denies caregiver messaging while the relationship remains view-only", async () => {
-    const { caregiverId, relationshipId } = await seedPatientAndCaregiver();
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
 
     await context.db
       .update(patientCaregivers)
@@ -454,9 +456,12 @@ describe("messaging service", () => {
       })
       .where(eq(patientCaregivers.id, relationshipId));
 
+    await expect(
+      getOrCreateThread({ relationshipId, userId: caregiverId }),
+    ).rejects.toThrow("thread-access-denied");
     const thread = await getOrCreateThread({
       relationshipId,
-      userId: caregiverId,
+      userId: patientId,
     });
 
     await expect(
@@ -846,6 +851,86 @@ describe("messaging service", () => {
     expect(patientMessages).toHaveLength(1);
   });
 
+  it("keeps history patient-owned across re-grants and fences caregiver reads, receipts, archive and deletion", async () => {
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+    const message = await sendMessage({
+      threadId: thread.id,
+      senderId: caregiverId,
+      senderRole: "caregiver",
+      content: "prior grant",
+    });
+    const grant = await context.db.query.patientCaregivers.findFirst({
+      where: eq(patientCaregivers.id, relationshipId),
+    });
+    if (!grant) throw new Error("missing fixture");
+    await context.db
+      .update(patientCaregivers)
+      .set({ status: "revoked", revokedAt: new Date(), deletedAt: new Date() })
+      .where(eq(patientCaregivers.id, relationshipId));
+    await context.db
+      .insert(patientCaregivers)
+      .values({ ...grant, id: randomUUID() });
+    const request = {
+      threadId: thread.id,
+      userId: caregiverId,
+      userRole: "caregiver" as const,
+    };
+    for (const op of [
+      () => getThreadMessages(request),
+      () => markMessagesAsRead(request),
+      () => toggleThreadArchive({ ...request, archived: true }),
+      () => deleteMessage({ messageId: message.id, userId: caregiverId }),
+    ])
+      await expect(op()).rejects.toThrow("thread-access-denied");
+    expect(
+      await getThreadMessages({ threadId: thread.id, userId: patientId }),
+    ).toHaveLength(1);
+  });
+  it("opens aggregate View conversations by thread or relationship without writing a receipt", async () => {
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+    await sendMessage({
+      threadId: thread.id,
+      senderId: patientId,
+      senderRole: "patient",
+      content: "view-only",
+    });
+    await context.db
+      .update(patientCaregivers)
+      .set({ role: "view" })
+      .where(eq(patientCaregivers.id, relationshipId));
+    const { loader } = await import("~/routes/dashboard/messages");
+    const previous = panelUser.id;
+    panelUser.id = caregiverId;
+    try {
+      for (const query of [
+        `threadId=${thread.id}`,
+        `relationshipId=${relationshipId}`,
+      ]) {
+        const response = await loader({
+          request: new Request(
+            `https://polaris.test/dashboard/support/messages?${query}`,
+          ),
+        } as never);
+        expect(response.data.canWriteMessages).toBe(false);
+        expect(response.data.messages).toHaveLength(1);
+      }
+      expect(await context.db.query.messages.findFirst()).toMatchObject({
+        readByCaregiver: false,
+      });
+    } finally {
+      panelUser.id = previous;
+    }
+  });
   it("archives and unarchives threads", async () => {
     const { patientId, relationshipId } = await seedPatientAndCaregiver();
 
@@ -986,6 +1071,90 @@ describe("messaging service", () => {
     expect(updates.totalUnread).toBe(0);
   });
 
+  it.each(["never", "withdrawn", "disabled", "category", "unchanged"])(
+    "checks message mail authority and preferences at dispatch: %s",
+    async (change) => {
+      const { patientId, caregiverId, relationshipId } =
+        await seedPatientAndCaregiver();
+      const thread = await getOrCreateThread({
+        relationshipId,
+        userId: patientId,
+      });
+      const now = new Date();
+      await context.db.insert(notificationPreferences).values({
+        userId: caregiverId,
+        email: "caregiver@example.com",
+        frequency: "immediate",
+        createdAt: now,
+        updatedAt: now,
+      });
+      const post = () =>
+        sendMessage({
+          threadId: thread.id,
+          senderId: patientId,
+          senderRole: "patient",
+          content: "synthetic message",
+        });
+      await post();
+      expect(await context.db.select().from(emailNotifications)).toHaveLength(
+        1,
+      );
+      if (change === "withdrawn")
+        await context.db
+          .update(patientCaregivers)
+          .set({ status: "revoked", revokedAt: now })
+          .where(eq(patientCaregivers.id, relationshipId));
+      if (change === "category")
+        await context.db
+          .update(notificationPreferences)
+          .set({ categories: '{"messages":false}' });
+      if (change === "disabled")
+        await context.db
+          .update(notificationPreferences)
+          .set({ enabled: false });
+      if (change === "never") {
+        await context.db
+          .update(notificationPreferences)
+          .set({ frequency: "never" });
+        await post();
+        expect(await context.db.select().from(emailNotifications)).toHaveLength(
+          1,
+        );
+      }
+      const { processEmailNotifications } = await import(
+        "~/lib/jobs/process-email-notifications.server"
+      );
+      const send = vi
+        .fn()
+        .mockResolvedValue({ success: true, messageId: "mock" });
+      await processEmailNotifications(undefined, {
+        database: context.db,
+        send,
+      });
+      expect(send).toHaveBeenCalledTimes(change === "unchanged" ? 1 : 0);
+      expect(
+        (await context.db.query.emailNotifications.findFirst())?.status,
+      ).toBe(change === "unchanged" ? "sent" : "cancelled");
+    },
+  );
+
+  it("coalesces scheduled notices for one daily thread slot", async () => {
+    const { patientId, relationshipId } = await seedPatientAndCaregiver();
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+    for (const content of ["one", "two"])
+      await sendMessage({
+        threadId: thread.id,
+        senderId: patientId,
+        senderRole: "patient",
+        content,
+      });
+    const queued = await context.db.select().from(emailNotifications);
+    expect(queued).toHaveLength(1);
+    expect(queued[0]?.scheduledAt?.getTime()).toBeGreaterThan(Date.now());
+  });
   it("queues email notification when message is sent", async () => {
     const { patientId, relationshipId } = await seedPatientAndCaregiver();
 

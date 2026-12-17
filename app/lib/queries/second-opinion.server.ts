@@ -11,8 +11,12 @@ import { db } from "~/lib/database/db.server";
 import { guidelineJobs, secondOpinionReports } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { projectSecondOpinionPdfKey } from "~/lib/report-pdf/presentation";
 import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
-import { normalizeSecondOpinionPayload } from "~/lib/second-opinion/contract";
+import {
+  normalizeSecondOpinionPayload,
+  patientSecondOpinionProjection,
+} from "~/lib/second-opinion/contract";
 
 export type SecondOpinionReportView =
   Partial<AnalysisReportGroundingSidecar> & {
@@ -100,7 +104,10 @@ export async function fetchSecondOpinionReports(
     .orderBy(desc(secondOpinionReports.generatedAt));
 
   return rows.map((row) => {
-    const report = normalizeSecondOpinionPayload(safeParseJson(row.report));
+    const report = normalizeSecondOpinionPayload(
+      safeParseJson(row.report),
+      row.language ?? DEFAULT_LANGUAGE,
+    );
     const status =
       row.status === "completed" && !report
         ? "failed"
@@ -114,8 +121,10 @@ export async function fetchSecondOpinionReports(
       contextHash: row.contextHash,
       questionHash: row.questionHash,
       language: row.language ?? DEFAULT_LANGUAGE,
-      pdfKey: row.pdfKey ?? null,
-      report: includeCandidAssessment ? report : redactReport(report),
+      pdfKey: projectSecondOpinionPdfKey(row),
+      report: includeCandidAssessment
+        ? report
+        : patientSecondOpinionProjection(report),
       questions: safeParseJson<string[]>(row.questions) ?? [],
       status,
       currentStage: row.currentStage,
@@ -181,8 +190,14 @@ export async function fetchSecondOpinionJobs(
     const jobStatus = row.job.status as SecondOpinionJobView["status"];
     const opinionReport = normalizeSecondOpinionPayload(
       safeParseJson(row.opinionReport),
+      row.job.language ?? DEFAULT_LANGUAGE,
     );
-    const jobReport = extractReportPayload(parsedResult);
+    const nested = isRecord(parsedResult) && "report" in parsedResult;
+    const jobReport = normalizeSecondOpinionPayload(
+      nested ? parsedResult.report : parsedResult,
+      row.job.language ?? DEFAULT_LANGUAGE,
+    );
+    const sharedReport = patientSecondOpinionProjection(jobReport);
     const opinionCompletedAt =
       row.opinionGeneratedAt ?? row.opinionUpdatedAt ?? null;
     const opinionCompletedAfterJob =
@@ -218,7 +233,9 @@ export async function fetchSecondOpinionJobs(
       payload: safeParseJson<Record<string, unknown>>(row.job.payload),
       result: includeCandidAssessment
         ? parsedResult
-        : redactResultPayload(parsedResult),
+        : nested && sharedReport
+          ? { report: sharedReport }
+          : sharedReport,
       queuedAt: toIsoString(row.job.queuedAt) ?? new Date().toISOString(),
       startedAt: toIsoString(row.job.startedAt),
       completedAt: toIsoString(completedAt),
@@ -234,43 +251,6 @@ function safeParseJson<T = unknown>(value: string | null): T | null {
   } catch {
     return null;
   }
-}
-
-function redactReport(
-  report: SecondOpinionPayload | null,
-): SecondOpinionPayload | null {
-  if (!report) return null;
-  return { ...report, candidAssessment: "" };
-}
-
-function extractReportPayload(result: unknown): SecondOpinionPayload | null {
-  if (!isRecord(result)) return null;
-  return normalizeSecondOpinionPayload(
-    "report" in result ? result.report : result,
-  );
-}
-
-function redactResultPayload(result: unknown): unknown {
-  if (!isRecord(result)) return result;
-
-  if ("candidAssessment" in result) {
-    return { ...result, candidAssessment: "" };
-  }
-
-  if ("report" in result && isRecord(result.report)) {
-    const report = result.report as Record<string, unknown>;
-    if ("candidAssessment" in report) {
-      return {
-        ...result,
-        report: {
-          ...report,
-          candidAssessment: "",
-        },
-      };
-    }
-  }
-
-  return result;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -2,7 +2,7 @@ import {
   finalizeJobPayment as finalizeSharedJobPayment,
   refundJobPaymentRecord,
 } from "@workers/shared/payment";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { isAdminRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -159,6 +159,9 @@ async function resolveExistingJobPayment(input: {
   }
 
   if (
+    (record.paymentStatus !== "reserved" &&
+      record.paymentStatus !== "free_trial" &&
+      record.paymentStatus !== "charged") ||
     record.creditsCharged !== input.creditsRequired ||
     !record.reservationTransactionId
   ) {
@@ -208,6 +211,7 @@ export async function processJobPayment(
   jobId: string | null,
   serviceType: ServiceType,
   creditsRequired = CREDITS_PER_ANALYSIS,
+  admission?: "professional" | "recovery",
 ): Promise<PaymentResult> {
   if (!Number.isSafeInteger(creditsRequired) || creditsRequired <= 0) {
     throw new Error("invalid_credit_amount");
@@ -277,6 +281,9 @@ export async function processJobPayment(
       .insert(jobPaymentRecords)
       .values({
         id: claimedPaymentId,
+        metadata: admission
+          ? JSON.stringify({ pendingAdmission: admission })
+          : null,
         userId,
         serviceType,
         jobId: provisionalJobId,
@@ -326,10 +333,12 @@ export async function processJobPayment(
   }
 
   const client = getPaymentD1Client();
-  let reservation: Awaited<ReturnType<typeof persistCreditReservation>>;
-  try {
-    reservation = await persistCreditReservation({
+  // Retrying the exact claim covers lost D1 acknowledgements on either side
+  // of the trigger. An unknown result stays reserving for the reconciler.
+  const reserve = () =>
+    persistCreditReservation({
       client,
+      paymentRecordId: claimedPayment.id,
       userId,
       serviceType,
       jobId: provisionalJobId,
@@ -338,18 +347,7 @@ export async function processJobPayment(
         claimedPayment.reservationTransactionId ?? reservationTransactionId,
       now,
     });
-  } catch (error) {
-    await db
-      .update(jobPaymentRecords)
-      .set({ paymentStatus: "reservation_failed", updatedAt: now })
-      .where(
-        and(
-          eq(jobPaymentRecords.id, claimedPayment.id),
-          eq(jobPaymentRecords.paymentStatus, "reserving"),
-        ),
-      );
-    throw error;
-  }
+  const reservation = await reserve().catch(reserve);
 
   if (!reservation.canProceed) {
     await db
@@ -359,6 +357,7 @@ export async function processJobPayment(
         and(
           eq(jobPaymentRecords.id, claimedPayment.id),
           eq(jobPaymentRecords.paymentStatus, "reserving"),
+          sql`NOT EXISTS (SELECT 1 FROM credit_transactions t WHERE t.id = ${jobPaymentRecords.reservationTransactionId})`,
         ),
       );
     return {
@@ -374,15 +373,36 @@ export async function processJobPayment(
 
   const paymentStatus: JobPaymentStatus =
     reservation.type === "free_trial" ? "free_trial" : "reserved";
-  await db
-    .update(jobPaymentRecords)
-    .set({ paymentStatus, updatedAt: now })
-    .where(
-      and(
-        eq(jobPaymentRecords.id, claimedPayment.id),
-        eq(jobPaymentRecords.paymentStatus, "reserving"),
-      ),
-    );
+  const promote = () =>
+    db
+      .update(jobPaymentRecords)
+      .set({ paymentStatus, updatedAt: now })
+      .where(
+        and(
+          eq(jobPaymentRecords.id, claimedPayment.id),
+          eq(jobPaymentRecords.paymentStatus, "reserving"),
+        ),
+      )
+      .returning({ id: jobPaymentRecords.id });
+  const [promoted] = await promote().catch(promote);
+  if (!promoted) {
+    const record = await findJobPaymentRecord(serviceType, provisionalJobId);
+    if (
+      !record ||
+      record.id !== claimedPayment.id ||
+      record.paymentStatus !== paymentStatus
+    ) {
+      throw new Error("job_payment_claim_lost");
+    }
+    return resolveExistingJobPayment({
+      record,
+      userRole,
+      userId,
+      jobId: provisionalJobId,
+      serviceType,
+      creditsRequired,
+    });
+  }
 
   return {
     canProceed: true,

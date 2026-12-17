@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
 import {
   buildRoleAwareWelcomeMessage,
   getMultilingualPrompts,
@@ -138,7 +138,7 @@ export async function listAssistantThreads(
     return [];
   }
 
-  const sessionIds = sessions.map((session) => session.id);
+  const sessionScope = JSON.stringify(sessions.map((session) => session.id));
 
   const [messageCounts, messages] = await Promise.all([
     db
@@ -147,7 +147,9 @@ export async function listAssistantThreads(
         count: sql<number>`count(*)`,
       })
       .from(assistantMessages)
-      .where(inArray(assistantMessages.sessionId, sessionIds))
+      .where(
+        sql`${assistantMessages.sessionId} IN (SELECT value FROM json_each(${sessionScope}))`,
+      )
       .groupBy(assistantMessages.sessionId),
     db
       .select({
@@ -158,8 +160,18 @@ export async function listAssistantThreads(
         createdAt: assistantMessages.createdAt,
       })
       .from(assistantMessages)
-      .where(inArray(assistantMessages.sessionId, sessionIds))
-      .orderBy(asc(assistantMessages.createdAt)),
+      .where(sql`${assistantMessages.id} IN (
+        SELECT (SELECT m.id FROM assistant_messages AS m
+          WHERE m.session_id = scope.value
+          ORDER BY m.created_at DESC, m.id DESC LIMIT 1)
+        FROM json_each(${sessionScope}) AS scope
+        UNION ALL
+        SELECT (SELECT m.id FROM assistant_messages AS m
+          WHERE m.session_id = scope.value AND m.role = 'user'
+          ORDER BY m.created_at ASC, m.id ASC LIMIT 1)
+        FROM json_each(${sessionScope}) AS scope
+      )`)
+      .orderBy(asc(assistantMessages.createdAt), asc(assistantMessages.id)),
   ]);
 
   const previewMap = new Map<string, string>();

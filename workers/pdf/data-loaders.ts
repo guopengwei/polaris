@@ -29,6 +29,11 @@ import {
   resolveKnownLanguageCode,
 } from "~/lib/i18n/config";
 import { formatCountTranslation, formatTranslation } from "~/lib/i18n/format";
+import { readEducationSource } from "~/lib/pro-reports/artifacts";
+import {
+  readTrialRanking,
+  registryLocationSummary,
+} from "~/lib/trial-ranking-evidence";
 import type { ReportPdfQueueMessage } from "~/lib/validations/report-pdf";
 
 import {
@@ -241,6 +246,7 @@ async function loadSecondOpinionReport(
   const localization = resolvePdfLocalization(row.language ?? message.language);
 
   const detailMarkdown = composeSecondOpinionMarkdown({
+    language: row.language ?? localization.language,
     report: toMarkdown(row.report),
     dictionary: localization.dictionary,
   });
@@ -416,52 +422,22 @@ async function loadPatientEducationReport(
   message: ReportPdfQueueMessage,
 ): Promise<LoadedReportData> {
   const db = getWorkerDb(env);
-  const row = await db
-    .select({
-      id: llmJobs.id,
-      patientId: llmJobs.patientId,
-      status: llmJobs.status,
-      resultRef: llmJobs.resultRef,
-      payload: llmJobs.payload,
-    })
-    .from(llmJobs)
-    .where(
-      and(
-        eq(llmJobs.id, message.reportId),
-        eq(llmJobs.patientId, message.patientId),
-        eq(llmJobs.worker, "pro-reports"),
-        eq(llmJobs.jobType, "patient_education"),
-      ),
-    )
-    .limit(1)
-    .then((rows) => rows[0] ?? null);
-
-  if (!row) {
-    throw new PdfWorkerError(
-      `patient-education report ${message.reportId} not found`,
-      false,
-    );
-  }
-
+  const row = await db.query.llmJobs.findFirst({
+    where: and(
+      eq(llmJobs.id, message.reportId),
+      eq(llmJobs.patientId, message.patientId),
+      eq(llmJobs.worker, "pro-reports"),
+      eq(llmJobs.jobType, "patient_education"),
+    ),
+  });
+  if (!row) throw new PdfWorkerError("Patient education not found", false);
   assertCompletedStatus("patient-education", row.id, row.status);
-
-  if (!row.resultRef) {
+  const markdown = await readEducationSource(getR2Binding(env), row);
+  if (!markdown || !row.resultRef)
     throw new PdfWorkerError(
-      `patient-education report ${row.id} has no renderable content`,
+      "Patient education is missing or incompatible",
       false,
     );
-  }
-
-  const object = await getR2Binding(env).get(row.resultRef);
-  if (!object) {
-    throw new PdfWorkerError(
-      `patient-education report ${row.id} content is missing`,
-      false,
-    );
-  }
-
-  const markdown = toMarkdown(await object.text());
-  assertMarkdownPresent("patient-education", row.id, markdown);
   const localization = resolveArtifactLocalization(
     [row.payload],
     message.language,
@@ -480,6 +456,7 @@ async function loadPatientEducationReport(
     requestedLanguage: localization.requestedLanguage,
     fallbackReason: localization.fallbackReason,
     title: presentation.title,
+    educationSourceRef: row.resultRef,
     markdown,
   };
 }
@@ -575,14 +552,27 @@ async function loadTrialSearchReport(
       .map((item) => `- ${item}`)
       .join("\n");
 
+    const missing = parseStringArray(match.missingInformation)
+      .map((item) => `- ${item}`)
+      .join("\n");
+    const location = registryLocationSummary({
+      ...match,
+      sites: readTrialRanking(match.scoreBreakdown)?.sites,
+    });
     const parts = [
       `## ${index + 1}. ${match.trialTitle}`,
       `NCT: ${match.nctId}`,
-      `${statusLabel}: ${match.trialStatus ?? unknownLabel}`,
-      `${locationLabel}: ${match.location ?? unknownLabel}`,
+      `Study ${statusLabel}: ${match.trialStatus ?? unknownLabel}`,
+      `${locationLabel}: ${location} · ${match.registryUpdatedAt?.toISOString().slice(0, 10) ?? unknownLabel}`,
       `${decisionLabel}: ${match.decision}`,
     ];
 
+    if (missing)
+      parts.push(
+        dictionary.dashboard.trials.eligibility.labels.nextSteps +
+          ":\n" +
+          missing,
+      );
     if (match.rationale) {
       parts.push(`${rationaleLabel}: ${match.rationale}`);
     }
@@ -792,8 +782,10 @@ export async function persistPdfKey(
           ),
         );
       return;
-    case "patient-education":
-      await db
+    case "patient-education": {
+      if (!data.educationSourceRef)
+        throw new PdfWorkerError("Missing education source", false);
+      const [accepted] = await db
         .update(llmJobs)
         .set({ pdfKey, updatedAt: now })
         .where(
@@ -802,9 +794,15 @@ export async function persistPdfKey(
             eq(llmJobs.patientId, data.patientId),
             eq(llmJobs.worker, "pro-reports"),
             eq(llmJobs.jobType, "patient_education"),
+            eq(llmJobs.status, "completed"),
+            eq(llmJobs.resultRef, data.educationSourceRef),
           ),
-        );
+        )
+        .returning({ id: llmJobs.id });
+      if (!accepted)
+        throw new PdfWorkerError("Education source changed", false);
       return;
+    }
     case "trial-search": {
       const contextHash = data.contextHash;
       const promptVersion = data.promptVersion;

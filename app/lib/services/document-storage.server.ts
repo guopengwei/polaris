@@ -5,7 +5,10 @@ import {
 } from "@workers/doc/dispatch";
 import { type Env, getR2Binding } from "@workers/shared/bindings";
 import { createDocumentQueueMessage } from "@workers/shared/queues";
-import { retireUnlinkedUpload } from "@workers/shared/upload-intents";
+import {
+  reconcileOriginalUploadOwner,
+  retireUnlinkedUpload,
+} from "@workers/shared/upload-intents";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { isValidDateString } from "~/lib/clinical/date-utils";
 import { CREDITS_PER_DOCUMENT_UPLOAD } from "~/lib/constants/credits";
@@ -314,7 +317,7 @@ export async function uploadPatientDocument({
   });
 
   const documentId = crypto.randomUUID();
-  const storageKey = buildStorageKey(patientId, sanitizedName, documentId);
+  const storageKey = `documents/${patientId}/${documentId}`;
   const now = new Date();
   const jobId = crypto.randomUUID();
   const executionEngine = documentExecutionEngine(env, jobId, file.type);
@@ -377,16 +380,23 @@ export async function uploadPatientDocument({
     };
 
     try {
-      await r2.put(storageKey, fileBuffer, {
-        httpMetadata: {
-          contentType: file.type || "application/octet-stream",
-          contentDisposition: buildContentDisposition(sanitizedName),
-        },
-        customMetadata: {
-          filename: sanitizedName,
-          uploadedBy: actorId === null ? "anonymous_upload_link" : patientId,
-        },
-      });
+      try {
+        await r2.put(storageKey, fileBuffer, {
+          httpMetadata: {
+            contentType: file.type || "application/octet-stream",
+            contentDisposition: buildContentDisposition(sanitizedName),
+          },
+          customMetadata: {
+            filename: sanitizedName,
+            uploadedBy: actorId === null ? "anonymous_upload_link" : patientId,
+          },
+        });
+      } finally {
+        await reconcileOriginalUploadOwner(
+          getDocumentStorageD1Client(),
+          patientId,
+        );
+      }
       log.info("binary_persisted", {
         sizeBytes: file.size,
         mimeType: file.type,
@@ -1379,14 +1389,6 @@ function resolveTitle(
   }
   const withoutExtension = fallback.replace(/\.[^/.]+$/, "");
   return withoutExtension || untitledFallback;
-}
-
-function buildStorageKey(
-  patientId: string,
-  filename: string,
-  documentId: string,
-) {
-  return `documents/${patientId}/${documentId}-${filename}`;
 }
 
 function buildContentDisposition(filename: string) {

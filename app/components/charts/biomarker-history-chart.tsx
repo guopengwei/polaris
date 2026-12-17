@@ -7,6 +7,12 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import {
+  groupBiomarkerSeries,
+  isNumericReading,
+  type NumericReading,
+  seriesLabel,
+} from "~/lib/patient-insights/biomarker-series";
+import {
   formatPatientDateDisplayText,
   isLowConfidenceUploadDate,
 } from "~/lib/services/patient-dashboard/types";
@@ -14,9 +20,15 @@ import type { PatientBiomarkerReading } from "~/lib/services/patient-dashboard.s
 
 interface BiomarkerHistoryChartProps {
   data: PatientBiomarkerReading[];
-  unit?: string;
-  referenceMin?: number | null;
-  referenceMax?: number | null;
+}
+
+function rangeText(reading: NumericReading) {
+  const min = reading.referenceMin;
+  const max = reading.referenceMax;
+  if (min == null && max == null) return "";
+  const range =
+    min == null ? `≤ ${max}` : max == null ? `≥ ${min}` : `${min} – ${max}`;
+  return `${range} ${reading.unit}`.trim();
 }
 
 function formatAxisNumber(value: number) {
@@ -35,12 +47,22 @@ function parseObservedAt(value: string) {
   return Number.isNaN(timestamp) ? new Date(normalized) : new Date(timestamp);
 }
 
-export function BiomarkerHistoryChart({
-  data,
-  unit,
-  referenceMin,
-  referenceMax,
-}: BiomarkerHistoryChartProps) {
+export function BiomarkerHistoryChart({ data }: BiomarkerHistoryChartProps) {
+  const copy = useTranslations().dashboard.biomarkers;
+  const series = Object.entries(
+    groupBiomarkerSeries(data.filter(isNumericReading)),
+  );
+  if (!series.length) return <p>{copy.assistantSummary.emptyNoNumeric}</p>;
+  return (
+    <>
+      {series.map(([key, rows]) => (
+        <SeriesChart key={key} data={rows} />
+      ))}
+    </>
+  );
+}
+
+function SeriesChart({ data }: { data: NumericReading[] }) {
   const dictionary = useTranslations();
   const { language } = useI18n();
   const localeTag = getIntlLocaleTag(language);
@@ -88,31 +110,9 @@ export function BiomarkerHistoryChart({
   }, [localeTag]);
 
   const computed = useMemo(() => {
-    const numericData = data.filter(
-      (reading) =>
-        typeof reading.value === "number" && Number.isFinite(reading.value),
+    const numericData = data.filter((reading) =>
+      Number.isFinite(parseObservedAt(reading.observedAt).getTime()),
     );
-
-    if (numericData.length === 0) {
-      return {
-        chartData: [] as Array<
-          PatientBiomarkerReading & {
-            date: number;
-            displayDate: string;
-            axisDateLabel: string;
-            isAbnormal: boolean;
-          }
-        >,
-        resolvedReferenceRange: null as {
-          min: number | null;
-          max: number | null;
-        } | null,
-        domainMin: 0,
-        domainMax: 1,
-        padding: 1,
-      };
-    }
-
     const knownDateData = numericData.filter(
       (reading) => !isLowConfidenceUploadDate(reading),
     );
@@ -126,13 +126,6 @@ export function BiomarkerHistoryChart({
       : [...numericData];
 
     const resolvedReferenceRange = (() => {
-      if (referenceMin != null || referenceMax != null) {
-        return {
-          min: referenceMin ?? null,
-          max: referenceMax ?? null,
-        };
-      }
-
       const readingWithRange = sortedData.find(
         (reading) =>
           reading.referenceMin != null || reading.referenceMax != null,
@@ -224,8 +217,6 @@ export function BiomarkerHistoryChart({
     data,
     dateFormatter,
     dateUnknown,
-    referenceMin,
-    referenceMax,
     uploadedDateDetailTemplate,
   ]);
 
@@ -254,7 +245,8 @@ export function BiomarkerHistoryChart({
     return () => observer.disconnect();
   }, []);
 
-  if (computed.chartData.length === 0) {
+  const first = computed.chartData[0];
+  if (!first) {
     return (
       <div className="flex h-[300px] items-center justify-center text-muted-foreground text-sm">
         {dictionary.dashboard.biomarkers.assistantSummary.emptyNoNumeric}
@@ -296,7 +288,7 @@ export function BiomarkerHistoryChart({
     paddingTop + (1 - (value - yMin) / yRange) * plotHeight;
 
   const points = computed.chartData.map((point) => {
-    const value = point.value ?? 0;
+    const value = point.value;
     return {
       ...point,
       value,
@@ -328,7 +320,8 @@ export function BiomarkerHistoryChart({
       : null;
 
   const activePoint = activeIndex != null ? points[activeIndex] : null;
-  const displayUnit = unit ?? activePoint?.unit ?? "";
+  const label = seriesLabel(first);
+  const referenceLabel = dictionary.dashboard.biomarkers.table.referenceRange;
 
   return (
     <div ref={containerRef} className="relative h-[300px] w-full">
@@ -338,7 +331,7 @@ export function BiomarkerHistoryChart({
             viewBox={`0 0 ${width} ${height}`}
             className="h-full w-full"
             role="img"
-            aria-label={dictionary.dashboard.biomarkers.pageTitle}
+            aria-label={label}
           >
             <rect
               x={0}
@@ -382,13 +375,15 @@ export function BiomarkerHistoryChart({
               />
             ) : null}
 
-            <polyline
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              points={polylinePoints}
-              className={lineClassName}
-            />
+            {!isLowConfidenceUploadDate(first) && (
+              <polyline
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                points={polylinePoints}
+                className={lineClassName}
+              />
+            )}
 
             {points.map((point, index) => {
               const isActive = index === activeIndex;
@@ -450,7 +445,8 @@ export function BiomarkerHistoryChart({
 
           <div className="absolute inset-0">
             {points.map((point, index) => {
-              const dotAriaLabel = `${point.displayDate}: ${point.value} ${unit ?? point.unit ?? ""}`;
+              const range = rangeText(point);
+              const dotAriaLabel = `${point.displayDate}: ${point.value} ${point.unit}${range ? `, ${referenceLabel}: ${range}` : ""}`;
 
               return (
                 <button
@@ -490,13 +486,11 @@ export function BiomarkerHistoryChart({
                     activePoint.isAbnormal ? "text-destructive" : "text-primary"
                   }`}
                 >
-                  {activePoint.value} {displayUnit}
+                  {activePoint.value} {activePoint.unit}
                 </div>
-                {activePoint.referenceMin != null &&
-                activePoint.referenceMax != null ? (
+                {rangeText(activePoint) ? (
                   <div className="text-muted-foreground text-xs">
-                    {dictionary.dashboard.biomarkers.table.referenceRange}:{" "}
-                    {activePoint.referenceMin} - {activePoint.referenceMax}
+                    {referenceLabel}: {rangeText(activePoint)}
                   </div>
                 ) : null}
               </div>

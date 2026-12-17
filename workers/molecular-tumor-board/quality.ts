@@ -2,6 +2,7 @@ import {
   type MtbResult,
   mtbResultV1Schema,
 } from "~/lib/analysis-report/mtb-result";
+import { MTB_ATTRIBUTES } from "./attribute-evidence";
 import { PROMPT_VERSION } from "./constants";
 
 type ReportSectionRequirement = {
@@ -512,6 +513,15 @@ export function assessMtbResultQuality(result: MtbResult) {
   return {
     isValid:
       mtbResultV1Schema.safeParse(result).success &&
+      result.alterations.every((a) =>
+        MTB_ATTRIBUTES.every(
+          (key) =>
+            a[key] === null ||
+            a.evidence.some(
+              (e) => e.factId && e.verifiedAttributes?.includes(key),
+            ),
+        ),
+      ) &&
       (evidenceCovered === findings.length ||
         (result.summary.assessmentStatus !== "assessed" &&
           result.dataGaps.length > 0)),

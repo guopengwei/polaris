@@ -1,15 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   dataCampaigns,
@@ -20,7 +12,10 @@ import {
   timelineEvents,
   user,
 } from "~/lib/database/schema";
-import { toggleCampaignConsent } from "~/lib/services/data-marketplace.server";
+import {
+  getMarketplaceSnapshot,
+  toggleCampaignConsent,
+} from "~/lib/services/data-marketplace.server";
 import { generatePatientDataExport } from "~/lib/services/patient-data-export.server";
 import { createTestContext } from "./utils/test-env";
 
@@ -68,7 +63,7 @@ describe("patient data export service", () => {
   });
 
   it.each(["support_audit_entries", "reward_ledger_entries"])(
-    "repairs interruption at %s without duplicate exports or changed reward terms",
+    "rolls back interruption at %s without duplicate exports or changed reward terms",
     async (failedTable) => {
       const now = new Date();
       const patientId = randomUUID();
@@ -116,6 +111,9 @@ describe("patient data export service", () => {
         campaignId,
         commandId: randomUUID(),
         observedRevision: "new",
+        offerToken: (await getMarketplaceSnapshot(patientId)).campaigns.find(
+          (c) => c.id === campaignId,
+        )?.offerToken,
         consentGiven: true,
       });
 
@@ -147,20 +145,21 @@ describe("patient data export service", () => {
           context.db,
         );
 
-      const prepare = context.env.DB.prepare.bind(context.env.DB);
-      const interruption = vi
-        .spyOn(context.env.DB, "prepare")
-        .mockImplementation((query) => {
-          if (query.startsWith(`insert into "${failedTable}"`))
-            throw new Error("injected persistence interruption");
-          return prepare(query);
-        });
+      await context.env.DB.exec(
+        `CREATE TRIGGER fail_export BEFORE INSERT ON ${failedTable} BEGIN SELECT RAISE(ABORT,'interruption'); END;`,
+      );
       try {
         await expect(produce()).rejects.toThrow();
       } finally {
-        interruption.mockRestore();
+        await context.env.DB.exec("DROP TRIGGER fail_export");
       }
-      expect(await context.db.select().from(dataExports)).toHaveLength(1);
+      expect(await context.db.select().from(dataExports)).toHaveLength(0);
+      expect(await context.db.select().from(rewardLedgerEntries)).toHaveLength(
+        0,
+      );
+      expect(await context.db.select().from(supportAuditEntries)).toHaveLength(
+        1,
+      );
       await context.db
         .update(dataCampaigns)
         .set({ rewardAmountCents: 2500 })

@@ -91,6 +91,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
   });
   const requestId = resolveRequestId(request, crypto.randomUUID());
   let streamStartedAt: number | null = null;
+  let recordSetupFailure: (() => Promise<unknown>) | undefined;
 
   try {
     if (!isPatientRole(user.role) && !isCaregiverRole(user.role)) {
@@ -300,6 +301,28 @@ export async function action({ request, context }: ActionFunctionArgs) {
       );
     }
 
+    // Admission already committed. Record a terminal incomplete receipt if
+    // context/model setup fails before the streaming persistence handler owns it.
+    recordSetupFailure = () =>
+      createAssistantMessage({
+        id: assistantMessageId,
+        sessionId,
+        patientId,
+        actorId: null,
+        actorRole: "assistant",
+        audience,
+        role: "assistant",
+        content: "",
+        tokenCount: 0,
+        metadata: JSON.stringify({
+          source: "workspace-ai-sdk",
+          operationId,
+          language,
+          finishReason: "error",
+          safetyStatus: "incomplete",
+        }),
+      });
+
     const sanitizedHistory = completedHistory(existingMessages);
     const promptTokensEstimate = estimateTokenUsage(userMessageContent);
 
@@ -495,6 +518,15 @@ ${supplementalContext}
       return data({ error: error.message }, { status: 429 });
     }
     const failure = error instanceof Error ? error : new Error(String(error));
+    if (recordSetupFailure) {
+      try {
+        await recordSetupFailure();
+      } catch {
+        // A lost acknowledgement cannot justify running this operation again.
+        // A retry can recover a stored receipt, or age out a pending one.
+        logger.warn("Assistant setup failure receipt unavailable");
+      }
+    }
     if (streamStartedAt != null) {
       metrics.record("streaming.operation", {
         dims: {

@@ -164,11 +164,23 @@ describe("campaign export worker", () => {
 
   it("processes a queued export job and marks it completed", async () => {
     const { jobId, campaignId, patientId, requesterId } = await seedJob();
-    vi.mocked(generatePatientDataExport).mockResolvedValue({
-      exportId: randomUUID(),
-      recordCount: 7,
-      sections: ["documents"],
-      payload: {},
+    vi.mocked(generatePatientDataExport).mockImplementation(async () => {
+      await context.db
+        .update(campaignExportJobs)
+        .set({
+          status: "completed",
+          recordCount: 7,
+          executionToken: null,
+          leaseExpiresAt: null,
+          completedAt: new Date(),
+        })
+        .where(eq(campaignExportJobs.id, jobId));
+      return {
+        exportId: randomUUID(),
+        recordCount: 7,
+        sections: ["documents"],
+        payload: {},
+      };
     });
 
     const message = createCampaignExportQueueMessage({
@@ -428,11 +440,23 @@ describe("campaign export worker", () => {
     vi.mocked(generatePatientDataExport).mockRejectedValueOnce(
       new Error("transient D1 failure"),
     );
-    vi.mocked(generatePatientDataExport).mockResolvedValue({
-      exportId: "recovered",
-      recordCount: 1,
-      sections: [],
-      payload: {},
+    vi.mocked(generatePatientDataExport).mockImplementation(async () => {
+      await context.db
+        .update(campaignExportJobs)
+        .set({
+          status: "completed",
+          recordCount: 1,
+          executionToken: null,
+          leaseExpiresAt: null,
+          completedAt: new Date(),
+        })
+        .where(eq(campaignExportJobs.id, jobId));
+      return {
+        exportId: "recovered",
+        recordCount: 1,
+        sections: [],
+        payload: {},
+      };
     });
     const message = createCampaignExportQueueMessage({
       jobId,
@@ -487,11 +511,23 @@ describe("campaign export worker", () => {
         payload: JSON.stringify(message),
       })
       .where(eq(campaignExportJobs.id, jobId));
-    vi.mocked(generatePatientDataExport).mockResolvedValue({
-      exportId: "recovered",
-      recordCount: 1,
-      sections: [],
-      payload: {},
+    vi.mocked(generatePatientDataExport).mockImplementation(async () => {
+      await context.db
+        .update(campaignExportJobs)
+        .set({
+          status: "completed",
+          recordCount: 1,
+          executionToken: null,
+          leaseExpiresAt: null,
+          completedAt: new Date(),
+        })
+        .where(eq(campaignExportJobs.id, jobId));
+      return {
+        exportId: "recovered",
+        recordCount: 1,
+        sections: [],
+        payload: {},
+      };
     });
     const batch = createMessageBatch([message]);
     await worker.queue(batch, env, createExecutionContext());

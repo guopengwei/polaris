@@ -111,7 +111,11 @@ export async function claimResolutionCommand(
         )) OR
         (? LIKE 'failure:%' AND EXISTS (SELECT 1 FROM case_refresh_items i INNER JOIN case_refreshes r ON r.id = i.refresh_id WHERE 'failure:' || i.id = ? AND r.patient_id = ? AND i.revision = ? AND i.status = 'failed'))
       )
-      AND (? NOT IN ('resolve', 'retry') OR json_extract(?, '$.snapshotId') IS NULL OR json_extract(?, '$.snapshotId') = (SELECT id FROM patient_context_snapshots WHERE patient_id = ? ORDER BY generated_at DESC, created_at DESC, rowid DESC LIMIT 1))
+      AND (? NOT IN ('resolve', 'retry') OR json_type(?, '$.snapshotId') IS NULL OR EXISTS (
+        SELECT 1 FROM patient_snapshot_selection s
+        WHERE s.dirty = 0 AND s.snapshot_id IS json_extract(?, '$.snapshotId')
+          AND s.patient_id = ?
+      ))
       AND (? = 0 OR (
         ? <= ?
         AND NOT EXISTS (SELECT 1 FROM patient_resolution_commands c WHERE COALESCE(json_extract(c.evidence_references, '$.recoveryRootIssueId'), c.issue_id) = ? AND c.command_kind = 'retry' AND c.created_at > ? - 300)

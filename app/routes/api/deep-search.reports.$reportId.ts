@@ -8,7 +8,10 @@ import {
 } from "~/lib/analysis-report/viewer-compatibility";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { getDeepSearchReport } from "~/lib/services/deep-search-worker.server";
+import {
+  getDeepSearchReport,
+  listDeepSearchReports,
+} from "~/lib/services/deep-search-worker.server";
 import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 
 export async function loader({ request, params, context }: LoaderFunctionArgs) {
@@ -32,6 +35,19 @@ export async function loader({ request, params, context }: LoaderFunctionArgs) {
     feature: "deep-search",
     requireManage: false,
   });
+
+  const headers = { "Cache-Control": "private, no-store" };
+  if (url.searchParams.get("view") === "summary") {
+    // Observe a single authorized history row, including reports outside
+    // the recent-results window. Never return rounds or full text for polls.
+    const [summary] = await listDeepSearchReports(patientId, {
+      reportId,
+      limit: 1,
+    });
+    if (!summary)
+      throw new Response(errorsT.reportNotFound, { status: 404, headers });
+    return data({ patientId, report: summary }, { headers });
+  }
 
   const report = await getDeepSearchReport(patientId, reportId, language);
   if (!report) {
@@ -80,5 +96,5 @@ export async function loader({ request, params, context }: LoaderFunctionArgs) {
     );
   }
 
-  return data(report);
+  return data({ ...report, patientId }, { headers });
 }

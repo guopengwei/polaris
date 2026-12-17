@@ -3,20 +3,19 @@ import {
   createDocumentRecoveryQueueMessage,
   enqueueDocumentMessage,
 } from "@workers/shared/queues";
+import { and, eq, sql } from "drizzle-orm";
 import { CREDITS_PER_DOCUMENT_UPLOAD } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
 import {
-  documentAuditEntries,
-  documentProcessingJobs,
   documentRecoveryBatches,
-  documentRecoveryPages,
+  documentStageCandidates,
   documents,
+  jobPaymentRecords,
 } from "~/lib/database/schema";
 import { serializeDocumentMetadata } from "~/lib/documents/metadata-contracts";
 import {
   assertRecoveredReportPageCount,
   isRecoveredReportImageMime,
-  RECOVERED_REPORT_JOB_TYPE,
   RECOVERED_REPORT_SOURCE_TYPE,
   type RecoveredReportSourceType,
 } from "~/lib/documents/recovery";
@@ -85,6 +84,39 @@ export async function uploadRecoveredReport(
 
   const payerUserId = options.billingUserId ?? options.patientId;
   const userRole = options.userRole ?? "patient";
+  const checksum = await hashText(
+    preparedPages.map((page) => page.checksum).join(":"),
+  );
+  // Existing patient/checksum uniqueness is the receipt key. Scope replay to
+  // the original principal and payer, including the exact public upload link.
+  const readReceipt = async () => {
+    const [receipt] = await db
+      .select({ documentId: documents.id, batchId: documentRecoveryBatches.id })
+      .from(documents)
+      .innerJoin(
+        documentRecoveryBatches,
+        eq(documentRecoveryBatches.recoveredDocumentId, documents.id),
+      )
+      .innerJoin(
+        jobPaymentRecords,
+        eq(jobPaymentRecords.id, documentRecoveryBatches.paymentRecordId),
+      )
+      .where(
+        and(
+          eq(documents.patientId, options.patientId),
+          eq(documents.checksum, checksum),
+          eq(documentRecoveryBatches.sourceType, sourceType),
+          eq(jobPaymentRecords.userId, payerUserId),
+          sql`${documents.uploadedBy} IS ${options.actorId}`,
+          sql`json_extract(${documents.metadata},'$.uploadLinkId') IS ${options.sourceMetadata?.uploadLinkId ?? null}`,
+          sql`json_extract(${documents.metadata},'$.acceptedRecovery')=1`,
+        ),
+      )
+      .limit(1);
+    return receipt;
+  };
+  const prior = await readReceipt();
+  if (prior) return { ...prior, warnings: [] };
   const eligibility = await checkPaymentEligibility(
     payerUserId,
     userRole,
@@ -118,6 +150,7 @@ export async function uploadRecoveredReport(
     jobId,
     "document_ingestion",
     CREDITS_PER_DOCUMENT_UPLOAD,
+    "recovery",
   );
   if (!payment.canProceed) {
     throw new PaymentRequiredError(
@@ -128,8 +161,28 @@ export async function uploadRecoveredReport(
   }
 
   const manifestStorageKey = `recovered-reports/${options.patientId}/${batchId}/manifest.json`;
-  const storedKeys: string[] = [];
+  const inventory = preparedPages.map((page) => ({
+    pageNumber: page.pageNumber,
+    originalFileName: page.originalFileName,
+    checksum: page.checksum,
+    contentType: page.contentType,
+    sizeBytes: page.sizeBytes,
+    storageKey: page.storageKey(options.patientId, batchId),
+  }));
+  const keys = [
+    manifestStorageKey,
+    ...inventory.map((page) => page.storageKey),
+  ];
+  let committing = false;
   try {
+    await db.insert(documentStageCandidates).values(
+      keys.map((outputKey) => ({
+        outputKey,
+        documentId,
+        patientId: options.patientId,
+        cleanupAfter: new Date(Date.now() + 30 * 60_000),
+      })),
+    );
     for (const page of preparedPages) {
       const storageKey = page.storageKey(options.patientId, batchId);
       await r2.put(storageKey, page.buffer, {
@@ -140,7 +193,6 @@ export async function uploadRecoveredReport(
           pageNumber: String(page.pageNumber),
         },
       });
-      storedKeys.push(storageKey);
     }
 
     await r2.put(
@@ -150,117 +202,76 @@ export async function uploadRecoveredReport(
         batchId,
         recoveredDocumentId: documentId,
         pageCount: preparedPages.length,
-        pages: preparedPages.map((page) => ({
-          pageNumber: page.pageNumber,
-          originalFileName: page.originalFileName,
-          checksum: page.checksum,
-          contentType: page.contentType,
-          sizeBytes: page.sizeBytes,
-          storageKey: page.storageKey(options.patientId, batchId),
-        })),
+        pages: inventory,
       }),
       {
         httpMetadata: { contentType: "application/json" },
       },
     );
-    storedKeys.push(manifestStorageKey);
-
-    const persistenceStatements = [
-      db.insert(documents).values({
-        id: documentId,
-        patientId: options.patientId,
-        title: resolveRecoveredTitle(options.title),
-        documentType: "Recovered report",
-        sourceType: RECOVERED_REPORT_SOURCE_TYPE,
-        storageKey: manifestStorageKey,
-        checksum: await hashText(
-          preparedPages.map((page) => page.checksum).join(":"),
-        ),
-        contentType: "application/vnd.polaris.recovered-report",
-        sizeBytes: preparedPages.reduce((sum, page) => sum + page.sizeBytes, 0),
-        language,
-        status: "pending",
-        priority: "standard",
-        version: 1,
-        uploadedBy: options.actorId,
-        uploadedAt: now,
-        archivedAt: null,
-        metadata: serializeDocumentMetadata({
-          recoveryBatchId: batchId,
-          pageCount: preparedPages.length,
-          sourceType,
-          ...(options.sourceMetadata ?? {}),
-        }),
-        createdAt: now,
-        updatedAt: now,
-      }),
-      db.insert(documentProcessingJobs).values({
-        id: jobId,
-        documentId,
-        patientId: options.patientId,
-        jobType: RECOVERED_REPORT_JOB_TYPE,
-        status: "queued",
-        priority: "standard",
-        attempts: 0,
-        maxAttempts: 5,
-        lastError: null,
-        traceId,
-        payload: JSON.stringify({ batchId, pageCount: preparedPages.length }),
-        queuedAt: now,
-        startedAt: null,
-        completedAt: null,
-        updatedAt: now,
-      }),
-      db.insert(documentRecoveryBatches).values({
-        id: batchId,
-        patientId: options.patientId,
-        recoveredDocumentId: documentId,
-        uploadedBy: options.actorId,
-        sourceType,
-        status: "queued",
+    committing = true;
+    await db.insert(documents).values({
+      id: documentId,
+      patientId: options.patientId,
+      title: resolveRecoveredTitle(options.title),
+      documentType: "Recovered report",
+      sourceType: RECOVERED_REPORT_SOURCE_TYPE,
+      storageKey: manifestStorageKey,
+      checksum,
+      contentType: "application/vnd.polaris.recovered-report",
+      sizeBytes: preparedPages.reduce((sum, page) => sum + page.sizeBytes, 0),
+      language,
+      status: "pending",
+      priority: "standard",
+      version: 1,
+      uploadedBy: options.actorId,
+      uploadedAt: now,
+      archivedAt: null,
+      metadata: serializeDocumentMetadata({
+        ...(options.sourceMetadata ?? {}),
+        recoveryBatchId: batchId,
         pageCount: preparedPages.length,
-        language,
-        priority: "standard",
-        paymentRecordId: payment.paymentRecordId ?? null,
-        lastError: null,
-        recoveryMetadata: JSON.stringify({
+        sourceType,
+        acceptedRecovery: 1,
+        intake: {
+          version: 1,
+          jobId,
+          traceId,
+          paymentId: payment.paymentRecordId,
+          payer: payerUserId,
+          pages: inventory,
           sourceMetadata: options.sourceMetadata ?? {},
-        }),
-        queuedAt: now,
-        startedAt: null,
-        completedAt: null,
-        createdAt: now,
-        updatedAt: now,
+        },
       }),
-      ...preparedPages.map((page) =>
-        db.insert(documentRecoveryPages).values({
-          id: crypto.randomUUID(),
-          batchId,
-          patientId: options.patientId,
-          pageNumber: page.pageNumber,
-          storageKey: page.storageKey(options.patientId, batchId),
-          checksum: page.checksum,
-          contentType: page.contentType,
-          sizeBytes: page.sizeBytes,
-          originalFileName: page.originalFileName,
-          qualityMetadata: null,
-          createdAt: now,
-          updatedAt: now,
-        }),
-      ),
-      db.insert(documentAuditEntries).values({
-        id: crypto.randomUUID(),
-        documentId,
-        action: "recovered_report_upload",
-        actorId: options.actorId,
-        notes: `Uploaded recovered report with ${preparedPages.length} pages`,
-        createdAt: now,
-      }),
-    ];
-    for (const statement of persistenceStatements) {
-      await statement;
+      createdAt: now,
+      updatedAt: now,
+    });
+  } catch (error) {
+    // Never clean up or compensate on a failed receipt read. Uncommitted
+    // staging candidates and their reservation have independent sweepers.
+    const receipt = committing ? await readReceipt() : undefined;
+    if (receipt?.batchId === batchId)
+      return { ...receipt, warnings: ["dispatch_pending"] };
+    if (committing) {
+      // Fence a delayed INSERT before compensating. A successful publication
+      // removed these markers in its own statement; never unlink those keys.
+      const fenced = await db
+        .update(documentStageCandidates)
+        .set({ cleanupAfter: new Date() })
+        .where(eq(documentStageCandidates.documentId, documentId))
+        .returning({ key: documentStageCandidates.outputKey });
+      if (fenced.length !== keys.length) throw error;
     }
+    if (payment.paymentRecordId)
+      await refundPaymentRecord(
+        payment.paymentRecordId,
+        "recovered_report_upload_failed",
+      );
+    await Promise.all(keys.map((key) => r2.delete(key).catch(() => undefined)));
+    if (receipt) return { ...receipt, warnings: [] };
+    throw error;
+  }
 
+  try {
     const message = createDocumentRecoveryQueueMessage({
       jobId,
       batchId,
@@ -275,17 +286,8 @@ export async function uploadRecoveredReport(
     await enqueueDocumentMessage(queue, message);
 
     return { documentId, batchId, warnings: [] };
-  } catch (error) {
-    await Promise.all(
-      storedKeys.map((key) => r2.delete(key).catch(() => undefined)),
-    );
-    if (payment.paymentRecordId) {
-      await refundPaymentRecord(
-        payment.paymentRecordId,
-        "recovered_report_upload_failed",
-      );
-    }
-    throw error;
+  } catch {
+    return { documentId, batchId, warnings: ["dispatch_pending"] };
   }
 }
 

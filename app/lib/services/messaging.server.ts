@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   emailNotifications,
@@ -74,24 +75,29 @@ function buildMessagePreview(content: string): string {
   return content.length > 100 ? `${content.substring(0, 100)}...` : content;
 }
 
+// Repeat the exact grant identity at the D1 read/write boundary; a new grant
+// for the same people never inherits the prior conversation.
+function activeGrant(
+  thread:
+    | Pick<MessageThread, "patientId" | "caregiverId" | "relationshipId">
+    | typeof messageThreads,
+  manage = false,
+) {
+  return sql`EXISTS(SELECT 1 FROM patient_caregivers g
+    JOIN user p ON p.id=g.patient_id JOIN user c ON c.id=g.caregiver_id
+    WHERE g.id=${thread.relationshipId} AND g.patient_id=${thread.patientId} AND g.caregiver_id=${thread.caregiverId}
+      AND g.status='accepted' AND g.revoked_at IS NULL AND g.deleted_at IS NULL
+      AND p.banned=0 AND c.banned=0 AND p.role='patient'
+      AND c.role IN ('caregiver_support','caregiver_family_doctor','caregiver_oncologist')
+      AND NOT (p.is_proxy=1 AND p.proxy_owner_id IS c.id)
+      AND ${manage ? sql`g.role='manage' AND g.manage_confirmed_at IS NOT NULL AND g.manage_confirmed_by=g.patient_id` : sql`1`})`;
+}
+
 function threadScope(userId: string, userRole: "patient" | "caregiver") {
   if (userRole === "patient") return eq(messageThreads.patientId, userId);
-
-  // Keep the current relationship filter in the query, even for large panels.
-  const accepted = db
-    .select({ id: patientCaregivers.id })
-    .from(patientCaregivers)
-    .where(
-      and(
-        eq(patientCaregivers.caregiverId, userId),
-        eq(patientCaregivers.status, "accepted"),
-        isNull(patientCaregivers.revokedAt),
-        isNull(patientCaregivers.deletedAt),
-      ),
-    );
   return and(
     eq(messageThreads.caregiverId, userId),
-    inArray(messageThreads.relationshipId, accepted),
+    activeGrant(messageThreads),
   );
 }
 
@@ -117,7 +123,10 @@ async function assertThreadAccess({
     thread.patientId,
   );
 
-  if (!access.capabilities[capability]) {
+  if (
+    access.relationship?.id !== thread.relationshipId ||
+    !access.capabilities[capability]
+  ) {
     throw new Error("thread-access-denied");
   }
 
@@ -200,26 +209,24 @@ export async function getOrCreateThread({
 
   // Create thread if it doesn't exist
   if (!thread) {
-    const now = new Date();
-    const threadId = crypto.randomUUID();
-
-    await db.insert(messageThreads).values({
-      id: threadId,
-      patientId: relationship.patientId,
-      caregiverId: relationship.caregiverId,
-      relationshipId,
-      lastMessageAt: null,
-      lastMessagePreview: null,
-      unreadCountPatient: 0,
-      unreadCountCaregiver: 0,
-      archivedByPatient: false,
-      archivedByCaregiver: false,
-      createdAt: now,
-      updatedAt: now,
-    });
-
+    const isCaregiver = relationship.caregiverId === userId;
+    if (isCaregiver) {
+      const access = await resolvePatientWorkspaceAccessForActor(
+        userId,
+        relationship.patientId,
+      );
+      if (
+        access.relationship?.id !== relationshipId ||
+        !access.capabilities["message.write"]
+      )
+        throw new Error("thread-access-denied");
+    }
+    const guard = activeGrant({ ...relationship, relationshipId }, isCaregiver);
+    await db.run(sql`INSERT INTO message_threads (id, patient_id, caregiver_id, relationship_id, created_at, updated_at)
+      SELECT ${crypto.randomUUID()},${relationship.patientId},${relationship.caregiverId},${relationshipId},unixepoch(),unixepoch()
+      WHERE ${guard} ON CONFLICT(relationship_id) DO NOTHING`);
     thread = await db.query.messageThreads.findFirst({
-      where: eq(messageThreads.id, threadId),
+      where: eq(messageThreads.relationshipId, relationshipId),
     });
 
     if (!thread) {
@@ -227,6 +234,12 @@ export async function getOrCreateThread({
     }
   }
 
+  if (
+    thread.patientId !== relationship.patientId ||
+    thread.caregiverId !== relationship.caregiverId
+  )
+    throw new Error("thread-access-denied");
+  await assertThreadAccess({ thread, userId });
   // Fetch participant details
   const [patient, caregiver] = await Promise.all([
     db.query.user.findFirst({ where: eq(user.id, thread.patientId) }),
@@ -299,20 +312,6 @@ export async function sendMessage({
     throw new Error("sender-role-mismatch");
   }
 
-  const activeRelationship = await db.query.patientCaregivers.findFirst({
-    where: and(
-      eq(patientCaregivers.id, thread.relationshipId),
-      eq(patientCaregivers.status, "accepted"),
-      isNull(patientCaregivers.revokedAt),
-      isNull(patientCaregivers.deletedAt),
-    ),
-    columns: { id: true },
-  });
-
-  if (!activeRelationship) {
-    throw new Error("thread-access-denied");
-  }
-
   // Sanitize content
   const sanitizedContent = content.trim();
   if (!sanitizedContent) {
@@ -326,24 +325,15 @@ export async function sendMessage({
   const now = new Date();
   const messageId = crypto.randomUUID();
 
-  // Insert message
-  await db.insert(messages).values({
-    id: messageId,
-    threadId,
-    senderId,
-    senderRole,
-    content: sanitizedContent,
-    contentType,
-    readByPatient: senderRole === "patient",
-    readByCaregiver: senderRole === "caregiver",
-    readByPatientAt: senderRole === "patient" ? now : null,
-    readByCaregiverAt: senderRole === "caregiver" ? now : null,
-    editedAt: null,
-    deletedAt: null,
-    metadata: null,
-    createdAt: now,
-    updatedAt: now,
-  });
+  const timestamp = Math.floor(now.getTime() / 1000);
+  const inserted = await db.get<{ id: string }>(sql`
+    INSERT INTO messages (id,thread_id,sender_id,sender_role,content,content_type,read_by_patient,read_by_caregiver,
+      read_by_patient_at,read_by_caregiver_at,created_at,updated_at)
+    SELECT ${messageId},${threadId},${senderId},${senderRole},${sanitizedContent},${contentType},
+      ${Number(senderRole === "patient")},${Number(senderRole === "caregiver")},
+      ${senderRole === "patient" ? timestamp : null},${senderRole === "caregiver" ? timestamp : null},${timestamp},${timestamp}
+    WHERE ${activeGrant(thread, senderRole === "caregiver")} RETURNING id`);
+  if (!inserted) throw new Error("thread-access-denied");
 
   await syncThreadUnreadCounts(threadId, now);
   await syncThreadPreview(threadId, now);
@@ -415,13 +405,14 @@ export async function getThreadMessages({
     throw new Error("thread-not-found");
   }
 
-  await assertThreadAccess({ thread, userId });
+  const actorRole = await assertThreadAccess({ thread, userId });
 
   // Fetch messages in chronological order (oldest first)
   const messageList = await db.query.messages.findMany({
     where: and(
       eq(messages.threadId, threadId),
       isNull(messages.deletedAt),
+      actorRole === "caregiver" ? activeGrant(thread) : undefined,
       messageIds ? inArray(messages.id, messageIds.slice(0, 75)) : undefined,
       before
         ? or(
@@ -475,7 +466,14 @@ export async function markMessagesAsRead({
     where: eq(messageThreads.id, threadId),
   });
   if (!thread) throw new Error("thread-not-found");
-  await assertThreadAccess({ thread, userId, capability: "message.write" });
+  if (
+    (await assertThreadAccess({
+      thread,
+      userId,
+      capability: "message.write",
+    })) !== userRole
+  )
+    throw new Error("thread-access-denied");
   const now = new Date();
   const unreadColumn =
     userRole === "patient" ? messages.readByPatient : messages.readByCaregiver;
@@ -507,6 +505,7 @@ export async function markMessagesAsRead({
           eq(messages.threadId, threadId),
           eq(unreadColumn, false),
           isNull(messages.deletedAt),
+          userRole === "caregiver" ? activeGrant(thread, true) : undefined,
           inArray(messages.id, ids.slice(offset, offset + 75)),
         ),
       )
@@ -598,31 +597,30 @@ export async function toggleThreadArchive({
     throw new Error("thread-not-found");
   }
 
-  await assertThreadAccess({
-    thread,
-    userId,
-    capability: "message.write",
-  });
-
-  const now = new Date();
-
-  if (userRole === "patient") {
-    await db
-      .update(messageThreads)
-      .set({
-        archivedByPatient: archived,
-        updatedAt: now,
-      })
-      .where(eq(messageThreads.id, threadId));
-  } else {
-    await db
-      .update(messageThreads)
-      .set({
-        archivedByCaregiver: archived,
-        updatedAt: now,
-      })
-      .where(eq(messageThreads.id, threadId));
-  }
+  if (
+    (await assertThreadAccess({
+      thread,
+      userId,
+      capability: "message.write",
+    })) !== userRole
+  )
+    throw new Error("thread-access-denied");
+  const [changed] = await db
+    .update(messageThreads)
+    .set({
+      ...(userRole === "patient"
+        ? { archivedByPatient: archived }
+        : { archivedByCaregiver: archived }),
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(messageThreads.id, threadId),
+        userRole === "caregiver" ? activeGrant(thread, true) : undefined,
+      ),
+    )
+    .returning({ id: messageThreads.id });
+  if (!changed) throw new Error("thread-access-denied");
 }
 
 /**
@@ -651,7 +649,7 @@ export async function deleteMessage({
     throw new Error("thread-not-found");
   }
 
-  await assertThreadAccess({
+  const actorRole = await assertThreadAccess({
     thread,
     userId,
     capability: "message.write",
@@ -664,13 +662,21 @@ export async function deleteMessage({
 
   const now = new Date();
 
-  await db
+  const [changed] = await db
     .update(messages)
     .set({
       deletedAt: now,
       updatedAt: now,
     })
-    .where(eq(messages.id, messageId));
+    .where(
+      and(
+        eq(messages.id, messageId),
+        eq(messages.threadId, thread.id),
+        actorRole === "caregiver" ? activeGrant(thread, true) : undefined,
+      ),
+    )
+    .returning({ id: messages.id });
+  if (!changed) throw new Error("thread-access-denied");
 
   await syncThreadUnreadCounts(message.threadId, now);
   await syncThreadPreview(message.threadId, now);
@@ -731,6 +737,26 @@ export async function getThreadUpdates({
   };
 }
 
+// Digest preferences have no timezone or weekday field. Use UTC, with
+// Monday as the weekly boundary; collapse notices for the same thread/slot.
+function nextMessageSlot(
+  now: Date,
+  frequency: "daily" | "weekly",
+  digestTime: string,
+) {
+  const slot = new Date(now);
+  slot.setUTCHours(
+    Number(digestTime.slice(0, 2)),
+    Number(digestTime.slice(3)),
+    0,
+    0,
+  );
+  if (slot <= now) slot.setUTCDate(slot.getUTCDate() + 1);
+  if (frequency === "weekly")
+    slot.setUTCDate(slot.getUTCDate() + ((8 - slot.getUTCDay()) % 7));
+  return slot;
+}
+
 /**
  * Queue an email notification for a new message, respecting the
  * recipient's notification preferences.
@@ -759,7 +785,17 @@ export async function queueMessageNotification({
 
   const recipientUserId = resolvedRecipient?.userId ?? recipientId;
   const prefs = await getNotificationPreferencesForUser(recipientUserId);
-  if (!prefs.enabled || !prefs.categories.messages) return;
+  if (
+    !prefs.enabled ||
+    !prefs.categories.messages ||
+    prefs.frequency === "never"
+  )
+    return;
+  if (
+    senderId !==
+    (senderRole === "patient" ? thread.patientId : thread.caregiverId)
+  )
+    return;
 
   const sender = await db.query.user.findFirst({
     where: eq(user.id, senderId),
@@ -784,24 +820,49 @@ export async function queueMessageNotification({
     getMergedDictionary(messageLanguage).emails.templates.message_received
       .subject;
 
-  await db.insert(emailNotifications).values({
-    id: crypto.randomUUID(),
-    recipientUserId,
-    to: recipient.email,
-    subject: messageSubject,
-    template: "message_received",
-    data: JSON.stringify({
-      patientId: thread.patientId,
-      sentTime: now.toISOString(),
-      messageUrl,
-      language: requestedLanguage,
-    }),
-    priority: "normal",
-    scheduledAt: null,
-    status: "pending",
-    retryCount: 0,
-    lastError: null,
-    createdAt: now,
-    sentAt: null,
-  });
+  const digestTime = prefs.digestTime ?? "09:00";
+  const scheduledAt =
+    prefs.frequency === "immediate"
+      ? null
+      : nextMessageSlot(now, prefs.frequency, digestTime);
+  const id = scheduledAt
+    ? await sha256Hex(
+        JSON.stringify([
+          "message-notice:v1",
+          recipientUserId,
+          threadId,
+          thread.relationshipId,
+          prefs.frequency,
+          scheduledAt.toISOString(),
+        ]),
+      )
+    : crypto.randomUUID();
+  await db
+    .insert(emailNotifications)
+    .values({
+      id,
+      recipientUserId,
+      to: recipient.email,
+      subject: messageSubject,
+      template: "message_received",
+      data: JSON.stringify({
+        patientId: thread.patientId,
+        grantId: thread.relationshipId,
+        threadId,
+        senderRole,
+        frequency: prefs.frequency,
+        digestTime,
+        sentTime: now.toISOString(),
+        messageUrl,
+        language: requestedLanguage,
+      }),
+      priority: "normal",
+      scheduledAt,
+      status: "pending",
+      retryCount: 0,
+      lastError: null,
+      createdAt: now,
+      sentAt: null,
+    })
+    .onConflictDoNothing({ target: emailNotifications.id });
 }

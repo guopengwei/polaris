@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-
 import {
   clinicalTrialMatches,
   deepResearchRequests,
   deepResearchTrials,
   user,
 } from "~/lib/database/schema";
+import { serializeTrialRanking } from "~/lib/trial-ranking-evidence";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -65,6 +65,62 @@ describe("clinical trials service", () => {
 
     return patientId;
   }
+
+  it("uses dated, same-site evidence without exposing the saved policy", async () => {
+    const patientId = await seedPatient();
+    const sites = Array.from({ length: 6 }, (_, i) => ({
+      city: `City ${i}`,
+      country: i === 5 ? "Canada" : "United States",
+      status: i === 5 ? "recruiting" : "not yet recruiting",
+    }));
+    const scoreBreakdown = serializeTrialRanking(
+      [{ factor: "Location", score: 4, evidence_refs: [] }],
+      sites,
+      {
+        strictLocation: true,
+        searchTerms: {
+          condition: "private-search-condition",
+          location: "Canada",
+          biomarkers: [],
+          conditionKeywords: [],
+          keywords: [],
+          mutationKeywords: [],
+          negativeKeywords: [],
+          demographics: {},
+        },
+      },
+    );
+    for (const [i, registryUpdatedAt] of [
+      new Date(),
+      new Date("2000-01-01"),
+      null,
+    ].entries()) {
+      const nctId = `NCT0000000${i}`;
+      await context.db.insert(clinicalTrialMatches).values({
+        id: randomUUID(),
+        patientId,
+        nctId,
+        trialTitle: "Study",
+        trialStatus: "Recruiting",
+        location: "United States",
+        registryUpdatedAt,
+        scoreBreakdown,
+        decision: "Not Assessed",
+        rankingScore: 0,
+        matchedAt: new Date(),
+        createdAt: new Date(),
+      });
+      const trial = await getPatientTrialDetail(patientId, nctId);
+      expect(trial?.recruitingCountries).toEqual(i === 0 ? ["Canada"] : []);
+      expect(trial?.location).toContain(
+        i === 0 ? "Canada [recruiting]" : "local recruitment unverified",
+      );
+      expect(trial?.scoreBreakdown).toMatchObject([
+        { factor: "Location", score: 4 },
+      ]);
+      expect(JSON.stringify(trial)).not.toContain("private-search-condition");
+    }
+  });
 
   it("returns combined trial matches ordered by score", async () => {
     const { db } = context;
@@ -409,6 +465,18 @@ describe("clinical trials service", () => {
     const published = await getPublishedPatientTrialMatches(patientId, null);
 
     expect(published.map((trial) => trial.nctId)).toEqual(["NCT-LEGACY"]);
+    expect(
+      await getPatientTrialDetail(patientId, "NCT-PROVISIONAL"),
+    ).toBeNull();
+    expect(
+      await getPatientTrialDetail(patientId, "NCT-PROVISIONAL", {
+        contextHash: "current-snapshot",
+        promptVersion: 3,
+        schemaVersion: 2,
+        resultSetId: "running-job",
+        matchCount: 0,
+      }),
+    ).toBeNull();
   });
 
   it("does not resurrect a legacy result after a completed empty run", async () => {

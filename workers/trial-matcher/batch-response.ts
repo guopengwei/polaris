@@ -103,43 +103,6 @@ export function normalizeDecision(
   return "Unknown";
 }
 
-/** Require a verified criterion with the right polarity for a directional screening result. */
-export function guardCompactTrialDecision(
-  assessment: TrialAssessment,
-  language?: string,
-): TrialAssessment {
-  const findings = assessment.criteria_assessments ?? [];
-  const hasConflict = findings.some(
-    (f) =>
-      (f.criterion_kind === "inclusion" && f.result === "not_met") ||
-      (f.criterion_kind === "exclusion" && f.result === "met"),
-  );
-  const incomplete = findings.some(
-    (f) => !f.criterion_kind || f.result === "unclear",
-  );
-  const hasSupport = findings.some(
-    (f) => f.criterion_kind === "inclusion" && f.result === "met",
-  );
-  if (
-    (assessment.decision === "Potential Fit" &&
-      (incomplete || !hasSupport || hasConflict)) ||
-    (assessment.decision === "Likely Ineligible" && !hasConflict)
-  ) {
-    const copy = getMergedDictionary(
-      resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
-    ).common.aiFallbacks;
-    return {
-      ...assessment,
-      decision: "More Information Needed",
-      rationale: copy.manualReviewRequired,
-      matched_criteria: [],
-      relevanceScore: undefined,
-      score_breakdown: [],
-    };
-  }
-  return assessment;
-}
-
 export function toStringArray(value: unknown): string[] {
   if (!value) {
     return [];

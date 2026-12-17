@@ -2,6 +2,10 @@ import { createAlertDispatcher } from "@workers/shared/alerts";
 import type { Env } from "@workers/shared/bindings";
 import { z } from "zod";
 import type { Logger } from "~/lib/observability/logger";
+import {
+  trialSearchTermsSchema,
+  trialSiteSchema,
+} from "~/lib/trial-ranking-evidence";
 import type {
   ClinicalTrial,
   TrialAssessment,
@@ -14,24 +18,6 @@ const KV_TTL_SECONDS = 3600;
 const CHECKPOINT_SCHEMA_VERSION = 1;
 const MANIFEST_SCHEMA_VERSION = 1;
 const CHECKPOINT_PREFIX = "trial-match-checkpoints/";
-
-const trialSearchTermsSchema = z.object({
-  condition: z.string(),
-  biomarkers: z.array(z.string()),
-  location: z.string(),
-  conditionKeywords: z.array(z.string()),
-  keywords: z.array(z.string()),
-  mutationKeywords: z.array(z.string()),
-  cancerSubtype: z.string().optional(),
-  negativeKeywords: z.array(z.string()),
-  staging: z.string().optional(),
-  treatmentStatus: z.string().optional(),
-  demographics: z.object({
-    sex: z.enum(["male", "female", "other"]).optional(),
-    minAge: z.number().finite().optional(),
-    maxAge: z.number().finite().optional(),
-  }),
-});
 
 const clinicalTrialSchema = z.object({
   nct_id: z.string(),
@@ -54,6 +40,7 @@ const clinicalTrialSchema = z.object({
   warningSignals: z.array(z.string()).optional(),
   diseaseMatchFactor: z.number().finite().optional(),
   originTag: z.string().optional(),
+  sites: z.array(trialSiteSchema).optional(),
   registryUpdatedAt: z.string().optional(),
 });
 

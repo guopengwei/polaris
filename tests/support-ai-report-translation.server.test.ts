@@ -111,7 +111,9 @@ it("isolates bindings and model identity and recovers from cache initialization 
   const translate = (env: Env) =>
     guideline({ ...pair, env, runId: "run", payload: g });
   await expect(translate(a)).rejects.toThrow("keyring unavailable");
-  sdk.generate.mockResolvedValue({ text: JSON.stringify(g) });
+  sdk.generate.mockImplementation(async ({ contents }) => ({
+    text: contents[0].parts[0].text.split("\n")[2],
+  }));
   const first = await translate(a);
   expect(first).toMatchObject({
     cached: false,
@@ -125,7 +127,9 @@ it("isolates bindings and model identity and recovers from cache initialization 
     derivative: first?.derivative,
   });
   expect(await translate(b)).toMatchObject({ cached: false });
-  sdk.generate.mockResolvedValue({ text: JSON.stringify(so) });
+  sdk.generate.mockImplementation(async ({ contents }) => ({
+    text: contents[0].parts[0].text.split("\n")[2],
+  }));
   const opts = { ...pair, env: b, reportId: "second", payload: so };
   const soFirst = await second(opts);
   expect(soFirst).toMatchObject({
@@ -248,7 +252,9 @@ it("uses each request's encrypted D1 cache, retaining revision, TTL and key rota
         sourceLanguage: "es",
         targetLanguage: "en",
       });
-    sdk.generate.mockResolvedValue({ text: JSON.stringify(payload) });
+    sdk.generate.mockImplementation(async ({ contents }) => ({
+      text: contents[0].parts[0].text.split("\n")[2],
+    }));
     const baseline = await call(a.env);
     expect(baseline?.cached).toBe(false);
     expect(await call(b.env)).toMatchObject({ cached: false });
@@ -296,3 +302,115 @@ it("uses each request's encrypted D1 cache, retaining revision, TTL and key rota
     b.dispose();
   }
 });
+
+it.each(["guideline", "second"])(
+  "binds %s prose to its exact source revision on cold and cached reads",
+  async (family) => {
+    const g = createGuidelineAnalysisPayload();
+    g.diagnosis.criticalDataGaps = [
+      { missingTest: "Alpha", rationale: "Review first", urgency: "immediate" },
+      { missingTest: "Beta", rationale: "Review second", urgency: "moderate" },
+    ];
+    const so = createFallbackSecondOpinionReport({
+      executiveSummary: "Review of available records.",
+      diagnosticCertaintyExplanation: "Evidence is limited.",
+      diagnosticQuality: "Records incomplete.",
+      treatmentAssessment: "Review the current plan.",
+      alignmentWithStandards: "Review guidelines.",
+      candidAssessment: "More information is needed.",
+    });
+    so.redFlags = [
+      { flag: "Alpha", severity: "critical", reasoning: "Review first" },
+      { flag: "Beta", severity: "moderate", reasoning: "Review second" },
+    ];
+    so.evidenceBindings = [
+      {
+        statement: "Alpha",
+        sourceRef: "synthetic:1",
+        quote: "Unchanged excerpt",
+      },
+    ];
+    const env = {
+      ENVIRONMENT: "staging",
+      GEMINI_MODEL: "test",
+      GEMINI_API_KEY: "fake",
+    } as Env;
+    const pair = {
+      env,
+      sourceLanguage: "es" as const,
+      targetLanguage: "en" as const,
+    };
+    const call = () =>
+      family === "guideline"
+        ? guideline({ ...pair, payload: g, runId: "report" })
+        : second({ ...pair, payload: so, reportId: "report" });
+    const before = JSON.stringify([g, so]);
+    let cached: string | undefined;
+    const write = vi.fn();
+    vi.spyOn(EncryptedLlmCache, "fromEnv").mockResolvedValue({
+      read: async () => (cached ? { response: cached } : null),
+      write,
+    } as unknown as EncryptedLlmCache);
+    sdk.generate.mockImplementationOnce(async ({ contents }) => {
+      const text = contents[0].parts[0].text.split("\n")[2];
+      expect(text).not.toMatch(
+        /Unchanged excerpt|synthetic:1|severity|urgency|complianceScore/u,
+      );
+      return { text: text.replace("Alpha", "First").replace("Beta", "Second") };
+    });
+    const valid = await call();
+    expect(valid?.translated).toMatchObject(
+      family === "guideline"
+        ? {
+            diagnosis: {
+              criticalDataGaps: [
+                { missingTest: "First", urgency: "immediate" },
+                { missingTest: "Second", urgency: "moderate" },
+              ],
+            },
+          }
+        : {
+            redFlags: [
+              { flag: "First", severity: "critical" },
+              { flag: "Second", severity: "moderate" },
+            ],
+            evidenceBindings: so.evidenceBindings,
+          },
+    );
+    cached = write.mock.calls[0]?.[0].response;
+    expect(await call()).toMatchObject({
+      cached: true,
+      translated: valid?.translated,
+    });
+    const leaves = JSON.parse(cached ?? "[]");
+    const reordered = [...leaves];
+    const a = leaves.findIndex((row: { text: string }) => row.text === "First");
+    const b = leaves.findIndex(
+      (row: { text: string }) => row.text === "Second",
+    );
+    [reordered[a], reordered[b]] = [reordered[b], reordered[a]];
+    write.mockClear();
+    sdk.generate.mockReset();
+    for (const invalid of [
+      reordered,
+      leaves.slice(1),
+      [...leaves, { id: "new", text: "new" }],
+      [leaves[1], ...leaves.slice(1)],
+      [{ ...leaves[0], id: "changed" }, ...leaves.slice(1)],
+      [{ ...leaves[0], severity: "critical" }, ...leaves.slice(1)],
+      [{ ...leaves[0], text: " " }, ...leaves.slice(1)],
+      valid?.translated,
+    ]) {
+      cached = undefined;
+      const text = JSON.stringify(invalid);
+      sdk.generate.mockResolvedValueOnce({ text });
+      expect(await call()).toBeNull();
+      sdk.generate.mockClear();
+      cached = text;
+      expect(await call()).toBeNull();
+      expect(sdk.generate).not.toHaveBeenCalled();
+      expect(write).not.toHaveBeenCalled();
+    }
+    expect(JSON.stringify([g, so])).toBe(before);
+  },
+);

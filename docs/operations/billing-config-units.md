@@ -44,3 +44,46 @@ the displayed allowance under the release procedure. Promote the same binding
 values with the application. To revert, restore the recorded Worker version
 and its paired bindings together. Previously recorded checkout amounts,
 ledger entries and refunds are read from their existing records.
+
+## Admission and reconciliation (0107 and 0109)
+
+Apply the export publication and billing migrations before enabling the
+corresponding writers. Drain old writers first. Verify the new triggers in
+staging, including a deliberately rejected audit and a lost queue response.
+A rollback must stop new admissions and drain or reconcile pending jobs before
+reverting workers. Do not undo the triggers or replay a provider submission.
+
+- A wallet reservation is identified by payment ID, user, service, job,
+  transaction and exact amount. Unknown writes stay recoverable. Check the
+  scheduled payment reconciler for unresolved claims. A queued report or a
+  committed recovery receipt is admitted even if the queue did not reply.
+  Retry delivery from the stored job. Never delete committed page keys or
+  issue a second debit to fix a delivery problem.
+- For an interrupted administrative adjustment, retry in the same browser
+  tab with the original fields. Only the operation identifier persists in
+  session storage. After a lost tab, inspect the ledger and its matching
+  support audit before initiating another adjustment.
+- Payout admission requires the export-bound consent revision, receipt hash,
+  reward type, amount and currency; only gift_card and tango_amazon_gift_card
+  are mapped. Missing terms, conflicting members and incomplete audits need
+  manual reconciliation. Do not substitute current campaign terms. Before
+  rollout, confirm the processor accepts the ordered paymentId, rewardType,
+  amountCents and currency contract and deduplicates by payment-batch ID.
+- Configure the signed Stripe endpoint for checkout completion, expiry,
+  charge.refunded, refund events and charge dispute lifecycle events. Route
+  pending integration_dead_letters in queue stripe-wallet-review to the
+  billing owner. Confirm delivery and alerts with synthetic events first.
+  Unverified checkout evidence and open reviews for a known payment intent
+  block new fulfillment. Missing customer or payment identifiers require
+  manual matching. A 2xx for a review means stored, not resolved.
+- Group reviews by payment intent and original charge. Check the current
+  provider outcome, original session and purchase, refunds, disputes,
+  reservations, usage and earlier corrections. A charge's refunded total is
+  cumulative; do not add it to individual refunds. Resolve duplicates once.
+  There is no automated debit, forced negative balance, restriction on
+  previously credited funds or processor refund here. For unused credits,
+  obtain approval for any exact unused adjustment before recording it against
+  the review. Escalate consumed, reserved, partially refunded, disputed or
+  ambiguous amounts for a separate decision. Record the reviewer, decision,
+  linked adjustment ID if applicable and acknowledgement time. Mark related
+  reviews resolved only after verifying the ledger and provider outcome.

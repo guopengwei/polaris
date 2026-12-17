@@ -258,7 +258,7 @@ describe("versioned Trial Candidate Assessment persistence", () => {
         patientId,
         enabled: true,
       }),
-    ).resolves.toEqual(result.assessment);
+    ).resolves.toBeNull();
 
     await expect(
       recordShadowConsumptionAttempt(context.db, "assessment-generated-shadow"),
@@ -271,6 +271,15 @@ describe("versioned Trial Candidate Assessment persistence", () => {
       status: "shutdown",
     });
 
+    // Failure before telemetry is written must not expose the package.
+    await context.db.delete(trialCandidateShadowRuns).run();
+    await expect(
+      getTrialCandidateAssessment(context.db, {
+        assessmentId: result.assessment.id,
+        patientId,
+        enabled: true,
+      }),
+    ).resolves.toBeNull();
     const active = await createAndSaveActiveTrialCandidateAssessment(
       context.db,
       {

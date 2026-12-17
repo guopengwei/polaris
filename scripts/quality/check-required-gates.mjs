@@ -53,7 +53,9 @@ async function main(mode, env) {
     const response = await fetch(url, { cache: "no-store", redirect: "error" });
     if (!response.ok)
       throw new Error("Cannot verify deployed staging revision");
-    return assertRevision(head, (await response.json()).commit);
+    assertRevision(head, (await response.json()).commit);
+    if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `sha=${head}\n`);
+    return;
   }
   if (mode === "assert" && env.GATE_MODE === "release-core")
     assertRelease(env.GITHUB_REF, head, env.GITHUB_SHA);

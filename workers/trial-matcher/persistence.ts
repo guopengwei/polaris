@@ -2,6 +2,10 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { clinicalTrialMatches } from "~/lib/database/schema";
+import {
+  serializeTrialRanking,
+  type TrialRankingPolicy,
+} from "~/lib/trial-ranking-evidence";
 import type { ClinicalTrial, TrialAssessment } from "./types";
 
 export type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
@@ -15,6 +19,7 @@ export function createTrialMatchRecord({
   promptVersion,
   schemaVersion,
   resultSetId,
+  policy,
 }: {
   patientId: string;
   trial: ClinicalTrial;
@@ -24,6 +29,7 @@ export function createTrialMatchRecord({
   promptVersion: number;
   schemaVersion: number;
   resultSetId?: string;
+  policy?: TrialRankingPolicy;
 }): InsertClinicalTrialMatch {
   const now = new Date();
   return {
@@ -43,9 +49,11 @@ export function createTrialMatchRecord({
     criteriaAssessments: assessment.criteria_assessments
       ? JSON.stringify(assessment.criteria_assessments)
       : null,
-    scoreBreakdown: assessment.score_breakdown
-      ? JSON.stringify(assessment.score_breakdown)
-      : null,
+    scoreBreakdown: serializeTrialRanking(
+      assessment.score_breakdown,
+      trial.sites,
+      policy,
+    ),
     promptVersion,
     schemaVersion,
     registryUpdatedAt:

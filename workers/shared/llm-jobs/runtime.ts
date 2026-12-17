@@ -343,6 +343,9 @@ function guardedProcessingWrite(input: LlmJobWriteGuard) {
     eq(llmJobs.status, "processing"),
     eq(llmJobs.attempt, input.attempt),
     eq(llmJobs.traceId, input.traceId),
+    input.requireLiveLease
+      ? sql`${llmJobs.leaseExpiresAt} > unixepoch() AND ${llmJobs.terminalOutcome} IS NULL`
+      : undefined,
   );
 }
 

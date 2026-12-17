@@ -1,5 +1,5 @@
 import type { Env } from "@workers/shared/bindings";
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 
 import {
   isCaregiverRole,
@@ -559,7 +559,7 @@ async function fetchSupportCounts(patientIds: string[]) {
     })
     .from(patientCaregivers)
     .where(
-      inArray(patientCaregivers.patientId, Array.from(new Set(patientIds))),
+      sql`${patientCaregivers.patientId} IN (SELECT value FROM json_each(${JSON.stringify([...new Set(patientIds)])}))`,
     )
     .groupBy(patientCaregivers.patientId);
 
@@ -692,7 +692,7 @@ async function fetchLatestDiagnoses(patientIds: string[]) {
     .from(documentEntities)
     .where(
       and(
-        inArray(documentEntities.patientId, uniquePatientIds),
+        sql`${documentEntities.patientId} IN (SELECT value FROM json_each(${JSON.stringify(uniquePatientIds)}))`,
         eq(documentEntities.entityType, "diagnosis"),
       ),
     )

@@ -35,13 +35,14 @@ import {
 } from "~/lib/services/trial-candidate-assessment-request.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
-  extractCountriesFromLocation,
+  selectedTrialPublication,
+  trialRunSelection,
+} from "~/lib/services/trial-matching/selection.server";
+import {
   normalizeTrialPhase,
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
 import {
-  getLatestCompletedTrialMatchingJob,
-  getLatestTrialMatchingJob,
   type TrialMatchingJobSummary,
   triggerSingleTrialAssessment,
   triggerTrialMatchingJob,
@@ -51,7 +52,6 @@ import {
   resolveAssessmentPresentationPermissions,
 } from "~/lib/trial-candidate-assessment";
 import { isClinicalTrialResultsExperienceEnabled } from "~/lib/trial-results/activation";
-import { selectCandidateResultsForExperience } from "~/lib/trial-results/presentation";
 import {
   resolveStagingTrialResultsQaView,
   type StagingTrialResultsQaView,
@@ -87,7 +87,6 @@ type LoaderData = {
 };
 
 const ASSESSMENT_LIMIT = DEFAULT_TRIAL_ASSESSMENT_LIMIT;
-const SURFACE_TRIAL_LIMIT = 30;
 
 export { meta };
 
@@ -132,10 +131,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   } catch {
     runtimeEnv = undefined;
   }
-  const [job, publishedJob] = await Promise.all([
-    getLatestTrialMatchingJob(patientId),
-    getLatestCompletedTrialMatchingJob(patientId),
-  ]);
+  const { job, publishedJob, selected } = await trialRunSelection(
+    request,
+    patientId,
+  );
   const allTrials = await getPublishedPatientTrialMatches(
     patientId,
     publishedJob ? { ...publishedJob, resultSetId: publishedJob.id } : null,
@@ -147,16 +146,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const canGenerateCurrentAssessment =
     canRequestCurrentTrialCandidateAssessment(user.role);
   const recruitingTrials = allTrials.filter((trial) => trial.isRecruiting);
-  const trials = selectCandidateResultsForExperience(
-    recruitingTrials,
-    trialResultsExperienceEnabled,
-    SURFACE_TRIAL_LIMIT,
-  );
+  const trials = recruitingTrials;
 
   const countries = Array.from(
     new Set(
       trials
-        .flatMap((trial) => extractCountriesFromLocation(trial.location))
+        .flatMap((trial) => trial.recruitingCountries ?? [])
         .filter((value): value is string => Boolean(value)),
     ),
   ).sort((a, b) => a.localeCompare(b));
@@ -184,11 +179,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       columns: { primaryDiagnosis: true },
     }),
   ]);
-  const latestCandidateAssessmentId =
-    await getLatestAccessibleTrialCandidateAssessmentId({
-      patientId,
-      actorRole: user.role,
-    });
+  const latestCandidateAssessmentId = selected
+    ? null
+    : await getLatestAccessibleTrialCandidateAssessmentId({
+        patientId,
+        actorRole: user.role,
+      });
   const assessmentPermissions = resolveAssessmentPresentationPermissions({
     role: user.role,
     patientId,
@@ -290,7 +286,8 @@ export async function action({
       return data({ error: actionsT.shareSummaryError }, { status: 400 });
     }
 
-    const publishedJob = await getLatestCompletedTrialMatchingJob(
+    const publishedJob = await selectedTrialPublication(
+      request,
       proxyPatient.id,
     );
     const trials = await getPublishedPatientTrialMatches(
@@ -413,7 +410,7 @@ export async function action({
           assessmentFormat: "current" as const,
         });
       }
-      const { jobId } = await triggerTrialMatchingJob(env, {
+      const { jobId, cached } = await triggerTrialMatchingJob(env, {
         patientId: proxyPatient.id,
         requestedBy: billingUserId,
         userRole: user.role,
@@ -425,6 +422,7 @@ export async function action({
       return data({
         success: true,
         jobId,
+        cached,
         assessmentFormat: "legacy" as const,
       });
     } catch (error) {
@@ -482,7 +480,8 @@ export async function action({
     }
 
     const normalizedNctId = nctId.trim().toUpperCase();
-    const publishedJob = await getLatestCompletedTrialMatchingJob(
+    const publishedJob = await selectedTrialPublication(
+      request,
       proxyPatient.id,
     );
     const match = await getPublishedPatientTrialMatchById(

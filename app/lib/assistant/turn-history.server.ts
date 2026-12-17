@@ -7,6 +7,10 @@ import { storedTurnResponse } from "./turn-stream.server";
 
 type Message = typeof assistantMessages.$inferSelect;
 
+// Allow long responses and interrupted writes to settle without replaying the
+// provider. A never-finished claim can eventually be shown as incomplete.
+const OPERATION_PENDING_MAX_AGE_MS = 30 * 60_000;
+
 function parseMetadata(row: Message): Record<string, unknown> {
   try {
     return JSON.parse(row.metadata ?? "{}") ?? {};
@@ -113,11 +117,14 @@ export async function assistantTurn(scope: {
     const reply = rows.find(
       (row) => row.id === assistantMessageId && row.role === "assistant",
     );
-    if (!reply)
+    if (!reply) {
+      if (Date.now() - user.createdAt.getTime() >= OPERATION_PENDING_MAX_AGE_MS)
+        return storedTurnResponse(operationId, "", "incomplete");
       return Response.json(
         { code: "assistant_operation_pending" },
         { status: 409 },
       );
+    }
     return storedTurnResponse(
       operationId,
       reply.content,

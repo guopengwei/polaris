@@ -5,7 +5,7 @@ import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseJsonc } from "../deploy-all-workers.mjs";
 
-import { verifyPreparedManifest } from "./manifest.mjs";
+import { assertCurrentManifest } from "./verify-qualified-graph.mjs";
 
 const projectRoot = resolve(import.meta.dirname, "../..");
 const manifestPath = resolve(
@@ -14,7 +14,15 @@ const manifestPath = resolve(
 );
 const environment = process.argv[3] ?? "staging";
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-verifyPreparedManifest(manifest, process.env.RELEASE_MANIFEST_SIGNING_KEY);
+assertCurrentManifest(
+  manifest,
+  process.env.RELEASE_MANIFEST_SIGNING_KEY,
+  environment,
+  execFileSync("git", ["rev-parse", "HEAD"], {
+    cwd: projectRoot,
+    encoding: "utf8",
+  }).trim(),
+);
 
 function quote(value) {
   if (value === null || value === undefined) return "NULL";

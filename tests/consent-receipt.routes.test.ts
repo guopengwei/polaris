@@ -17,7 +17,10 @@ import {
   supportAuditEntries,
   user,
 } from "~/lib/database/schema";
-import { toggleCampaignConsent } from "~/lib/services/data-marketplace.server";
+import {
+  getMarketplaceSnapshot,
+  toggleCampaignConsent,
+} from "~/lib/services/data-marketplace.server";
 import { createTestContext } from "./utils/test-env";
 
 describe("consent receipt routes", () => {
@@ -98,6 +101,9 @@ describe("consent receipt routes", () => {
     const consent = await toggleCampaignConsent({
       commandId: randomUUID(),
       observedRevision: "new",
+      offerToken: (await getMarketplaceSnapshot(patientId)).campaigns.find(
+        (c) => c.id === campaignId,
+      )?.offerToken,
       patientId,
       actorId: patientId,
       campaignId,
@@ -176,6 +182,9 @@ describe("consent receipt routes", () => {
     const consent = await toggleCampaignConsent({
       commandId: randomUUID(),
       observedRevision: "new",
+      offerToken: (await getMarketplaceSnapshot(patientId)).campaigns.find(
+        (c) => c.id === campaignId,
+      )?.offerToken,
       patientId,
       actorId: patientId,
       campaignId,

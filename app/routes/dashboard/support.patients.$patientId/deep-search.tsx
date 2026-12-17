@@ -16,6 +16,7 @@ import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once";
+import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -169,7 +170,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function SupportPatientDeepSearchRoute() {
-  const { patientId, reports, canManage } = useLoaderData<typeof loader>();
+  const data = useLoaderData<typeof loader>();
+  return <ScopedDeepSearch key={data.patientId} {...data} />;
+}
+
+function ScopedDeepSearch({ patientId, reports, canManage }: LoaderData) {
   const fetcher = useFetcher<ActionResult>({
     key: `support-deep-search-${patientId}`,
   });
@@ -322,8 +327,10 @@ export default function SupportPatientDeepSearchRoute() {
                 ) : null}
 
                 <div className="min-w-0 flex-1">
-                  {selectedReport ? (
-                    <DeepSearchReportViewComponent
+                  {selectedReportId ? (
+                    <SelectedReport
+                      key={JSON.stringify([patientId, selectedReportId])}
+                      reportId={selectedReportId}
                       report={selectedReport}
                       patientId={patientId}
                     />
@@ -346,6 +353,84 @@ export default function SupportPatientDeepSearchRoute() {
   );
 }
 
+function reportUrl(patientId: string, reportId: string) {
+  return `/api/deep-search/reports/${encodeURIComponent(reportId)}?patientId=${encodeURIComponent(patientId)}`;
+}
+
+function reportRevision(report: DeepSearchReportSummary) {
+  return JSON.stringify([
+    report.id,
+    report.status,
+    report.createdAt,
+    report.updatedAt,
+    report.completedAt,
+    report.promptVersion,
+    report.schemaVersion,
+    report.pdfKey,
+  ]);
+}
+
+function SelectedReport({
+  report,
+  patientId,
+  reportId,
+}: {
+  report: DeepSearchReportSummary | null;
+  patientId: string;
+  reportId: string;
+}) {
+  const [observed, setObserved] = useState<DeepSearchReportSummary | null>(
+    null,
+  );
+  const revalidator = useRevalidator();
+  const { common } = useTranslations();
+  const current =
+    observed &&
+    (!report ||
+      (observed.createdAt === report.createdAt &&
+        isActiveOrPendingLlmJobStatus(report.status) &&
+        observed.updatedAt >= report.updatedAt))
+      ? observed
+      : report;
+  // An admission receipt can precede (or fall outside) the latest list.
+  const active = !current || isActiveOrPendingLlmJobStatus(current.status);
+  useTargetedPolling<
+    { patientId: string; report: DeepSearchReportSummary },
+    DeepSearchReportSummary
+  >({
+    url: active ? `${reportUrl(patientId, reportId)}&view=summary` : null,
+    isEnabled: active,
+    pendingItems: current ? [current] : [],
+    getQueuedAt: (item) => item.startedAt ?? item.createdAt,
+    intervals: { shortMs: 5000, mediumMs: 7000, longMs: 10000 },
+    onData(payload) {
+      const next = payload?.report;
+      if (
+        !active ||
+        !next ||
+        payload.patientId !== patientId ||
+        next.id !== reportId ||
+        (current &&
+          (current.createdAt !== next.createdAt ||
+            next.updatedAt < current.updatedAt))
+      )
+        return;
+      setObserved(next);
+      if (!isActiveOrPendingLlmJobStatus(next.status))
+        void revalidator.revalidate();
+    },
+  });
+  return current ? (
+    <DeepSearchReportViewComponent
+      key={reportRevision(current)}
+      report={current}
+      patientId={patientId}
+    />
+  ) : (
+    <output>{common.status.processing}</output>
+  );
+}
+
 function DeepSearchReportViewComponent({
   report,
   patientId,
@@ -358,28 +443,46 @@ function DeepSearchReportViewComponent({
   );
   const translations = useTranslations();
   const t = translations.supportWorkspace.deepSearch;
-  const [showModal, setShowModal] = useState(false);
-  const [_isLoading, setIsLoading] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const revalidator = useRevalidator();
+  useEffect(() => () => request.current?.abort(), []);
 
   const loadFullReport = async () => {
-    if (fullReport) {
-      setShowModal(true);
-      return;
-    }
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setFullReport(null);
+    setFailed(false);
     setIsLoading(true);
     try {
-      const response = await fetch(
-        `/api/deep-search/reports/${report.id}?patientId=${patientId}`,
-      );
-      if (response.ok) {
-        const data = (await response.json()) as DeepSearchReportView;
-        setFullReport(data);
-        setShowModal(true);
+      const response = await fetch(reportUrl(patientId, report.id), {
+        signal: controller.signal,
+        cache: "no-store",
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) throw new Error("Report unavailable");
+      const payload = (await response.json()) as DeepSearchReportView & {
+        patientId: string;
+      };
+      if (controller.signal.aborted) return;
+      if (
+        payload?.patientId !== patientId ||
+        !payload.report ||
+        reportRevision(payload.report) !== reportRevision(report) ||
+        !Array.isArray(payload.citations)
+      ) {
+        void revalidator.revalidate();
+        setFailed(true);
+        return;
       }
-    } catch (error) {
-      logger.error("Failed to load report", undefined, error);
+      setFullReport(payload);
+    } catch {
+      if (!controller.signal.aborted) setFailed(true);
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) setIsLoading(false);
     }
   };
 
@@ -394,14 +497,14 @@ function DeepSearchReportViewComponent({
           hasNewerPatientSnapshot: false,
           contextSummary: null,
           fullReport: null,
-          metadata: null,
+          metadata: report.phase ? { phase: report.phase } : null,
         }}
         rounds={[]}
       />
     );
   }
 
-  if (report.status === "failed") {
+  if (report.status !== "completed") {
     return (
       <Alert variant="destructive">
         <AlertTitle>{t.failed.title}</AlertTitle>
@@ -413,12 +516,20 @@ function DeepSearchReportViewComponent({
   return (
     <>
       <DeepSearchReportCard report={report} onSelect={loadFullReport} />
-      {showModal && fullReport && (
+      {isLoading && <output>{translations.common.status.processing}</output>}
+      {failed && (
+        <p role="alert" className="text-destructive">
+          {translations.errors.boundary.unexpectedDetail}
+        </p>
+      )}
+      {fullReport && (
         <DeepSearchReportModal
           report={fullReport.report}
           citations={fullReport.citations}
-          open={showModal}
-          onOpenChange={setShowModal}
+          open
+          onOpenChange={(open) => {
+            if (!open) setFullReport(null);
+          }}
         />
       )}
     </>

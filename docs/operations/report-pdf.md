@@ -105,11 +105,17 @@ character. Validate representative clinical text and extreme cells visually.
 
 ## Immutable derivatives
 
-Presentation version 2 writes
+For all families except Second Opinion, presentation version 2 writes
 `reports/{patientId}/{reportType}/{reportId}/presentation-v2.pdf` and includes
 `presentationVersion` and `sourceReportId` in R2 metadata. The source report
 stays unchanged, and previous R2 objects remain intact. Retries reuse an existing
-version-2 object only for that exact source artifact.
+current-version object only for that exact source artifact.
+
+Second Opinion uses `presentation-v3.pdf` for the patient-safe shared derivative.
+Older keys are unavailable for download or email, even to a caregiver; use the
+existing free PDF retry for a valid structured source. Unstructured or unsafe
+reports cannot be rendered. Do not resubmit a queued email with a substituted
+attachment. Drain previous PDF and mail workers before enabling delivery.
 
 Before [migration 0105](database.md#workflow-and-report-migrations), pause PDF
 publication and drain old writers. The new Worker [registers ownership](../../app/lib/services/report-pdf-ownership.server.ts)

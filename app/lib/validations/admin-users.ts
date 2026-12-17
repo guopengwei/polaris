@@ -39,6 +39,7 @@ export function createAdminUserSchemas(dictionary: TranslationDictionary) {
 
   const adminUserCreditAdjustmentSchema = z.object({
     intent: z.literal("admin:user:credits-adjust"),
+    operationId: z.string().uuid(),
     userId: userIdField,
     amount: amountField,
     reason: reasonField,

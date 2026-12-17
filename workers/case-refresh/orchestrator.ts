@@ -15,7 +15,6 @@ import type {
   RefreshItemStatus,
 } from "~/lib/case-refresh/types";
 import { getWorkloadDefinition } from "~/lib/case-refresh/workloads";
-import { sha256Hex } from "~/lib/crypto/hash";
 import {
   analysisArtifactProvenance,
   caseRefreshDependencies,
@@ -51,7 +50,7 @@ import {
   recoverAdmittedItems,
   recoverDispatchFailure,
 } from "./recovery";
-import { planReleaseRefreshes } from "./release-refresh";
+import { planReleaseRefreshes, releaseItemSelected } from "./release-refresh";
 import { handleSnapshotChanged } from "./snapshot-refresh";
 
 type WorkerDb = ReturnType<typeof getWorkerDb>;
@@ -288,6 +287,34 @@ export async function admitReadyCaseRefreshItems(
         if (!linked) return;
         return;
       }
+      const selection =
+        intent.trigger === "release_change"
+          ? releaseItemSelected(refresh.patientId, item.id, workType)
+          : undefined;
+      if (selection) {
+        const [skipped] = await db
+          .update(caseRefreshItems)
+          .set({
+            status: "excluded",
+            terminalReason: "release_selection_changed",
+            completedAt: new Date(),
+            updatedAt: new Date(),
+            revision: sql`${caseRefreshItems.revision} + 1`,
+          })
+          .where(
+            and(
+              eq(caseRefreshItems.id, item.id),
+              eq(caseRefreshItems.revision, item.revision),
+              sql`NOT ${selection}`,
+            ),
+          )
+          .returning({ id: caseRefreshItems.id });
+        if (skipped) {
+          await releaseAdmission(db, item.id, new Date());
+          result.terminal++;
+          return;
+        }
+      }
       const applicable = await definition.isApplicable({
         db,
         env,
@@ -330,6 +357,7 @@ export async function admitReadyCaseRefreshItems(
             eq(caseRefreshItems.id, item.id),
             eq(caseRefreshItems.revision, item.revision),
             inArray(caseRefreshItems.status, ["planned", "retrying"]),
+            selection,
             sql`EXISTS (SELECT 1 FROM case_refreshes r WHERE r.id=${refresh.id} AND r.planning_revision=r.initialized_revision)`,
           ),
         )
@@ -685,7 +713,7 @@ async function publishArtifact(
           sql<string>`${input.refresh.releaseSetId}`,
           selectedResultReleaseIds(db),
         ),
-        sql`${input.refresh.snapshotId} = COALESCE((SELECT snapshot_id FROM patient_snapshot_heads WHERE patient_id=${input.refresh.patientId}), (SELECT id FROM patient_context_snapshots WHERE patient_id=${input.refresh.patientId} ORDER BY generated_at DESC,created_at DESC,rowid DESC LIMIT 1))`,
+        sql`${input.refresh.snapshotId} = (SELECT snapshot_id FROM patient_snapshot_selection WHERE patient_id=${input.refresh.patientId} AND dirty=0)`,
         sql`EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.id=${input.item.id} AND i.revision=${input.item.revision} AND i.status IN ('planned','admitted','queued','running','retrying'))`,
       ),
     );
@@ -877,55 +905,6 @@ async function handleCanonicalTransition(
   }
   await reconcileTerminalProjections(db, refresh.id);
   await updateParentState(db, refresh.id, new Date());
-}
-
-export async function reconcileSnapshotDrift(
-  env: Env,
-  limit = 50,
-): Promise<number> {
-  const db = getWorkerDb(env);
-  const rows = await env.DB.prepare(
-    `SELECT state.patient_id AS patientId,
-            state.snapshot_id AS previousSnapshotId,
-            latest.id AS currentSnapshotId
-     FROM patient_analysis_state state
-     INNER JOIN patient_context_snapshots latest
-       ON latest.id = COALESCE((SELECT snapshot_id FROM patient_snapshot_heads WHERE patient_id = state.patient_id), (
-         SELECT candidate.id
-         FROM patient_context_snapshots candidate
-         WHERE candidate.patient_id = state.patient_id
-         ORDER BY candidate.generated_at DESC, candidate.created_at DESC, candidate.rowid DESC
-         LIMIT 1
-       ))
-     WHERE (state.artifact_id IS NOT NULL OR state.currentness = 'refreshing' OR state.reason_code = 'patient_snapshot_changed')
-       AND (state.snapshot_id IS NULL OR state.snapshot_id != latest.id)
-       AND state.currentness IN ('current', 'stale', 'refreshing')
-       AND state.report_family IN ('guideline_recommendation', 'guideline_analysis', 'second_opinion', 'trial_candidate_assessment', 'molecular_tumor_board')
-     GROUP BY state.patient_id
-     LIMIT ?`,
-  )
-    .bind(limit)
-    .all<{
-      patientId: string;
-      previousSnapshotId: string | null;
-      currentSnapshotId: string;
-    }>();
-  for (const row of rows.results) {
-    const eventId = await sha256Hex(
-      `snapshot-drift:${row.patientId}:${row.currentSnapshotId}`,
-    );
-    await handleSnapshotChanged(db, {
-      version: 1,
-      type: "snapshot_changed",
-      eventId,
-      patientId: row.patientId,
-      previousSnapshotId: row.previousSnapshotId,
-      currentSnapshotId: row.currentSnapshotId,
-      changedInsightIds: [],
-      occurredAt: Date.now(),
-    });
-  }
-  return rows.results.length;
 }
 
 export async function processCaseRefreshMessage(

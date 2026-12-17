@@ -24,6 +24,7 @@ import {
   serializeExtractionMetadata,
   serializeInsightMetadata,
 } from "~/lib/documents/metadata-contracts";
+import { stageReviewCandidates } from "~/lib/documents/review-candidates";
 import {
   extractStructuredInsights,
   resolveStructuredDateFallback,
@@ -299,10 +300,13 @@ export async function processDocumentRecoveryMessage(
 
     const unresolvedLabs = needsLabReview(structured);
     ingestion.extractionMetadata.labOccurrences = structured.labOccurrences;
-    if (unresolvedLabs)
+    if (unresolvedLabs) {
+      ingestion.extractionMetadata.reviewCandidates =
+        stageReviewCandidates(structured);
       ingestion.warnings.push(
         "Review invalid or ambiguous lab results against the source.",
       );
+    }
     const published = await upsertRecoveredInsight(
       env,
       message,

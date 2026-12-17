@@ -1,8 +1,12 @@
 import { getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import {
+  currentEducationPdf,
+  EDUCATION_CONTRACT_VERSION,
+} from "~/lib/pro-reports/artifacts";
+import {
   buildPdfPresentationKey,
-  PDF_PRESENTATION_VERSION,
+  pdfPresentationVersion,
 } from "~/lib/report-pdf/presentation";
 import {
   confirmPdfDerivative,
@@ -43,7 +47,16 @@ export async function generateAndStorePdf(
   const data = await loadReportData(env, message);
   const pdfKey = buildPdfPresentationKey(message);
   const db = getWorkerDb(env);
-  if (await getR2Binding(env).head(pdfKey)) {
+  const existing = await getR2Binding(env).head(pdfKey);
+  if (
+    existing &&
+    (message.reportType !== "patient-education" ||
+      (existing.size &&
+        currentEducationPdf(
+          existing.customMetadata,
+          data.educationSourceRef ?? null,
+        )))
+  ) {
     await registerPdfDerivative(db, message, false);
     await persistPdfKey(env, data, pdfKey);
     return { pdfKey };
@@ -54,8 +67,14 @@ export async function generateAndStorePdf(
   try {
     await getR2Binding(env).put(pdfKey, bytes, {
       customMetadata: {
-        presentationVersion: String(PDF_PRESENTATION_VERSION),
+        presentationVersion: String(pdfPresentationVersion(message.reportType)),
         sourceReportId: message.reportId,
+        ...(data.educationSourceRef
+          ? {
+              educationContractVersion: String(EDUCATION_CONTRACT_VERSION),
+              educationSourceRef: data.educationSourceRef,
+            }
+          : {}),
       },
       httpMetadata: {
         contentType: "application/pdf",

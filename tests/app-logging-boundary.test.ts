@@ -59,10 +59,18 @@ it("retains UX feedback categories and a single local console transport", async 
 it("keeps Stripe session IDs and signature failures out of logs without changing webhook processing", async () => {
   const info = vi.spyOn(console, "info").mockImplementation(() => {});
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
-  const sessionId = "cs_test_private-fixture";
+  const session = {
+    id: "cs_test_private-fixture",
+    payment_intent: "pi_test",
+    customer: "cus_private-fixture",
+    mode: "payment",
+    payment_status: "paid",
+    amount_total: 500,
+    currency: "usd",
+  };
   stripe.verifyWebhookSignature.mockReturnValueOnce({
     type: "checkout.session.completed",
-    data: { object: { id: sessionId, payment_intent: "pi_test" } },
+    data: { object: session },
   });
   const args = (): ActionFunctionArgs => ({
     url: new URL("https://fixture.test/webhook"),
@@ -76,10 +84,13 @@ it("keeps Stripe session IDs and signature failures out of logs without changing
     }),
   });
   expect((await stripeWebhook(args())).status).toBe(200);
-  expect(stripe.fulfillCheckoutSessionPurchase).toHaveBeenCalledWith({
-    sessionId,
-    paymentIntentId: "pi_test",
+  expect(stripe.fulfillCheckoutSessionPurchase).toHaveBeenCalledWith(session);
+  stripe.verifyWebhookSignature.mockReturnValueOnce({
+    type: "checkout.session.expired",
+    data: { object: { id: session.id } },
   });
+  expect((await stripeWebhook(args())).status).toBe(200);
+  expect(stripe.markCheckoutSessionExpired).toHaveBeenCalledWith(session.id);
   stripe.verifyWebhookSignature.mockImplementationOnce(() => {
     throw new Error("private-token");
   });

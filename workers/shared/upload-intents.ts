@@ -77,3 +77,19 @@ export async function cleanupAbandonedUploads(
   if (errors) throw new Error("document_upload_cleanup_pending");
   return retired;
 }
+
+// Runs for both confirmed and ambiguous PUTs. If D1 already erased the owner,
+// the intent may be gone; reopen the independent prefix sweep instead. Do not
+// shorten a writer drain, or let a concurrently finishing sweep hide this signal.
+export async function reconcileOriginalUploadOwner(
+  db: D1Database,
+  patientId: string,
+) {
+  const erased = await db
+    .prepare(`UPDATE artifact_deletion_jobs
+    SET status='pending',completed_at=NULL,updated_at=unixepoch()
+    WHERE source_type='account' AND source_id=? RETURNING id`)
+    .bind(patientId)
+    .first();
+  if (erased) throw new Error("upload_owner_erased");
+}

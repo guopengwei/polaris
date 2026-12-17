@@ -15,13 +15,14 @@ const POLL_DELAYS_MS = [1_500, 3_000, 5_000, 10_000] as const;
 
 export function useTrialAssessmentJob(input: {
   patientId: string | null;
+  singleTrial?: boolean;
   assessmentId: string | null;
   onCompleted: (assessmentId: string) => void;
   onFailed?: (errorCode: string | null) => void;
 }) {
   const url =
     input.patientId && input.assessmentId
-      ? `/api/patients/${encodeURIComponent(input.patientId)}/trial-candidate-assessments/${encodeURIComponent(input.assessmentId)}/status`
+      ? `/api/patients/${encodeURIComponent(input.patientId)}/trial-candidate-assessments/${encodeURIComponent(input.assessmentId)}/status${input.singleTrial ? "?single=1" : ""}`
       : null;
   const [observed, setObserved] = useState<{
     url: string;
@@ -60,7 +61,14 @@ export function useTrialAssessmentJob(input: {
           headers: { Accept: "application/json" },
           signal,
         });
-        if (!response.ok) return;
+        if (signal.aborted) return;
+        if (!response.ok) {
+          if ([400, 401, 403, 404, 410].includes(response.status)) {
+            setObserved({ url, status: "failed" });
+            input.onFailed?.(null);
+          }
+          return;
+        }
         const result = (await response.json()) as AssessmentStatusResponse;
         if (signal.aborted || result.assessmentId !== input.assessmentId)
           return;

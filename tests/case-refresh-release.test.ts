@@ -1,7 +1,7 @@
 import { processCaseRefreshMessage } from "@workers/case-refresh/orchestrator";
 import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   getActiveReleaseSet,
@@ -47,7 +47,7 @@ describe("Case Refresh release activation", () => {
       },
       {
         id: "release-prepared",
-        gitSha: "new",
+        gitSha: "a".repeat(40),
         lockfileDigest: "sha256:new-lock",
         migrationHighWaterMark: "0069",
         manifestDigest: "sha256:new-manifest",
@@ -95,11 +95,25 @@ describe("Case Refresh release activation", () => {
   });
 
   afterAll(() => {
+    vi.unstubAllEnvs();
     delete runtime.__CLOUDFLARE_ENV__;
     context.dispose();
   });
 
   it("switches the canonical pointer once and rejects stale activation", async () => {
+    runtime.__CLOUDFLARE_ENV__ = { ...context.env, ENVIRONMENT: "staging" };
+    vi.stubEnv("POLARIS_BUILD_SHA", "b".repeat(40));
+    await expect(
+      activateReleaseSet({
+        actorId: "admin_user_default",
+        releaseSetId: "release-prepared",
+        expectedActiveReleaseSetId: null,
+        expectedRevision: 0,
+        reason: "different browser-qualified revision",
+      }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(await context.db.select().from(releaseSetEvents)).toHaveLength(0);
+    vi.stubEnv("POLARIS_BUILD_SHA", "a".repeat(40));
     const receipt = await activateReleaseSet({
       actorId: "admin_user_default",
       releaseSetId: "release-prepared",

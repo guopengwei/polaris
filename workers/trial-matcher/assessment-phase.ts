@@ -48,7 +48,7 @@ export async function processAssessmentPhase(input: {
   if (input.owner && (await parallel.isParallel(message.jobId))) {
     const start = Date.now();
     // A canonical invocation owns several independently durable batches. Stop
-    // starting work after two minutes; await all started work before yielding.
+    // provider work before the two-minute window ends, leaving time to publish.
     const progress = await runParallelAssessments({
       store: parallel,
       jobId: message.jobId,
@@ -63,7 +63,7 @@ export async function processAssessmentPhase(input: {
       globalConcurrency: GLOBAL_TRIAL_BATCH_LIMIT,
       budgetMs: 120_000,
       beforePersist: input.assertOwned,
-      assess: (batch, search) =>
+      assess: (batch, search, deadlineAt) =>
         assessment.run({
           batch,
           contextSummary: search.contextSummary,
@@ -71,6 +71,7 @@ export async function processAssessmentPhase(input: {
           language: search.language,
           guidelineSeed: search.guidelineSeed,
           promptVersion: message.promptVersion,
+          deadlineAt,
         }),
       onProgress: (p) => updateProgress(p.assessed),
     });

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
 import process from "node:process";
@@ -76,6 +77,22 @@ const textExtensions = new Set([
   ".yml",
 ]);
 
+const legacyOperationalArtifacts = new Set(
+  (
+    await readFile(
+      new URL(
+        "../../config/security/legacy-operational-artifacts.sha256",
+        import.meta.url,
+      ),
+      "utf8",
+    )
+  )
+    .split("\n")
+    .filter((line) => /^[0-9a-f]{64}$/u.test(line)),
+);
+const operationalOutput =
+  /^(?:\.scratch\/.*?\.(?:log|pdf|png|jpe?g|webp|zip|tar|gz|jsonl)|.*?\/__pycache__\/[^/]+\.pyc)$/iu;
+
 const findings = [];
 
 for (const file of trackedFiles) {
@@ -90,6 +107,20 @@ for (const file of trackedFiles) {
     bytes = await readFile(file);
   } catch {
     continue;
+  }
+
+  if (operationalOutput.test(file)) {
+    const fingerprint = createHash("sha256")
+      .update(file)
+      .update("\x00")
+      .update(bytes)
+      .digest("hex");
+    if (!legacyOperationalArtifacts.has(fingerprint)) {
+      findings.push({
+        file,
+        reason: "generated operational artifact; keep it out of Git",
+      });
+    }
   }
 
   if (bytes.subarray(0, 16).toString("ascii") === "SQLite format 3\u0000") {

@@ -20,7 +20,7 @@ it("checks migration history, Drizzle structure and all SQL trigger definitions"
   expect(report.declaredTables).toBe(132);
   expect(report.migratedTables).toBe(132);
   expect(report.differences).toHaveLength(6);
-  expect(report.triggers).toHaveLength(86);
+  expect(report.triggers).toHaveLength(100);
   expect(checkReport({ ...report, triggerDigest: "different" })).toContain(
     "triggerDigest",
   );
@@ -47,38 +47,44 @@ it("distinguishes changes to defaults, partial indexes and delete actions", () =
   );
 });
 
-it("detects changes to the SQL, snapshot and journal of released migration 0099", () => {
-  const root = mkdtempSync(join(tmpdir(), "polaris-migration-hash-"));
-  try {
-    mkdirSync(join(root, "drizzle/meta"), { recursive: true });
-    mkdirSync(join(root, "app/lib/database"), { recursive: true });
-    const inputs = [
-      ["drizzle/0099_released.sql", "UPDATE history SET status=1"],
-      ["drizzle/meta/0099_snapshot.json", "{}"],
-      [
-        "drizzle/meta/_journal.json",
-        '{"entries":[{"idx":99,"tag":"0099_released"}]}',
-      ],
-      ["app/lib/database/seed.sql", ""],
-    ] as const;
-    for (const [path, contents] of inputs)
-      writeFileSync(join(root, path), contents);
-    const original = immutableMigrationDigest(root);
-    for (const [path, contents] of inputs.slice(0, 3)) {
-      writeFileSync(
-        join(root, path),
-        path.endsWith("_journal.json")
-          ? contents.replace("released", "replaced")
-          : path.endsWith(".sql")
-            ? contents.replace("status=1", "status=2")
-            : contents + "\n",
-      );
-      expect(immutableMigrationDigest(root)).not.toBe(original);
-      writeFileSync(join(root, path), contents);
+it.each([99, 100])(
+  "detects changes to released SQL, snapshot and journal at %i",
+  (index) => {
+    const prefix = String(index).padStart(4, "0");
+    const root = mkdtempSync(join(tmpdir(), "polaris-migration-hash-"));
+    try {
+      mkdirSync(join(root, "drizzle/meta"), { recursive: true });
+      mkdirSync(join(root, "app/lib/database"), { recursive: true });
+      const inputs = [
+        [`drizzle/${prefix}_released.sql`, "UPDATE history SET status=1"],
+        [`drizzle/meta/${prefix}_snapshot.json`, "{}"],
+        [
+          "drizzle/meta/_journal.json",
+          JSON.stringify({
+            entries: [{ idx: index, tag: `${prefix}_released` }],
+          }),
+        ],
+        ["app/lib/database/seed.sql", ""],
+      ] as const;
+      for (const [path, contents] of inputs)
+        writeFileSync(join(root, path), contents);
+      const original = immutableMigrationDigest(root);
+      for (const [path, contents] of inputs.slice(0, 3)) {
+        writeFileSync(
+          join(root, path),
+          path.endsWith("_journal.json")
+            ? contents.replace("released", "replaced")
+            : path.endsWith(".sql")
+              ? contents.replace("status=1", "status=2")
+              : contents + "\n",
+        );
+        expect(immutableMigrationDigest(root)).not.toBe(original);
+        writeFileSync(join(root, path), contents);
+      }
+      writeFileSync(join(root, "drizzle/0101_pending.sql"), "SELECT 2");
+      expect(immutableMigrationDigest(root)).toBe(original);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
-    writeFileSync(join(root, "drizzle/0100_pending.sql"), "SELECT 2");
-    expect(immutableMigrationDigest(root)).toBe(original);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  },
+);

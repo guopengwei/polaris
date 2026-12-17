@@ -65,12 +65,29 @@ it("runs both security jobs independently of a failed build and checks the same 
   expect(release).toMatch(
     /^concurrency:\n {2}group: polaris-release\n {2}cancel-in-progress: false$/mu,
   );
-  expect(
-    release.match(/if: .*github\.ref == 'refs\/heads\/main'/gu),
-  ).toHaveLength(2);
+  expect(release.match(/github\.ref == 'refs\/heads\/main'/gu)).toHaveLength(2);
   expect(policy).toContain("github.event_name == 'workflow_dispatch'");
   expect(release).toContain("needs: [quality, staging, browser]");
-  expect(release).toContain("needs.browser.result == 'success'");
+  const prepare = release.split("\n  prepare:\n")[1];
+  expect(prepare).toContain("needs.browser.result == 'success' &&");
+  expect(prepare).toContain(
+    "needs.browser.outputs.verified_sha == github.sha &&",
+  );
+  expect(prepare).toContain("verify-qualified-graph.mjs");
+  expect(release.indexOf("  browser:")).toBeLessThan(
+    release.indexOf("Record prepared staging"),
+  );
+  expect(release).toContain("needs: qualify_staging");
+  expect(release.match(/CUTOVER_RECEIPT: /gu)).toHaveLength(2);
+  expect(release).toContain("secrets.CUTOVER_RECEIPT_STAGING");
+  expect(release).toContain("secrets.CUTOVER_RECEIPT_PRODUCTION");
+  const browser = readFileSync(".github/workflows/staging-browser.yml", "utf8");
+  expect(browser).toContain(
+    "inputs.require_attention && !inputs.rehearse_future_activation",
+  );
+  expect(browser.indexOf("pnpm test:e2e")).toBeLessThan(
+    browser.indexOf("- id: qualification"),
+  );
   expect(release.indexOf("check-required-gates.mjs release")).toBeLessThan(
     release.indexOf("ensure-case-refresh-queues"),
   );
@@ -88,7 +105,8 @@ it("requires a complete release browser matrix with no skips", () => {
       "authenticated-journeys.spec.ts": 3,
       "patient-attention.spec.ts": 5,
     }).flatMap(([file, count]) =>
-      Array.from({ length: count }, () => ({
+      Array.from({ length: count }, (_, index) => ({
+        title: `scenario-${index}`,
         project: `chromium-${width}`,
         file,
         passed: true,
@@ -96,6 +114,14 @@ it("requires a complete release browser matrix with no skips", () => {
     ),
   );
   expect(completeBrowserMatrix(results)).toBe(true);
+  const first = results[0];
+  if (!first) throw new Error("missing scenario");
+  expect(completeBrowserMatrix([first, first, ...results.slice(2)])).toBe(
+    false,
+  );
+  expect(
+    completeBrowserMatrix([...results, { ...first, project: "other" }]),
+  ).toBe(false);
   expect(completeBrowserMatrix(results.slice(0, -1))).toBe(false);
   expect(
     completeBrowserMatrix(

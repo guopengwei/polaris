@@ -51,7 +51,7 @@ export function adaptLegacyTrialMatch(
           {
             id: `legacy-site:${legacy.id}`,
             name: legacy.location,
-            status: legacy.trialStatus ?? "unknown",
+            status: "unknown",
             precision: "unknown" as const,
             remoteParticipation: "unknown" as const,
             contacts: [],

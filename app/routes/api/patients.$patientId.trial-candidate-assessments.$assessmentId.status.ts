@@ -1,4 +1,8 @@
 import { sanitizeTransitionError } from "@workers/shared/llm-jobs/runtime";
+import {
+  completedTrialPublication,
+  loadTrialPublicationRows,
+} from "@workers/shared/trial-publication";
 import { and, eq } from "drizzle-orm";
 import { data } from "react-router";
 
@@ -20,6 +24,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     "clinical-report.read",
     "Forbidden",
   );
+  const single = new URL(request.url).searchParams.get("single") === "1";
   const job = await db.query.llmJobs.findFirst({
     columns: {
       id: true,
@@ -31,20 +36,34 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       eq(llmJobs.id, assessmentId),
       eq(llmJobs.patientId, patientId),
       eq(llmJobs.worker, "trial-matcher"),
-      eq(llmJobs.jobType, "trial-candidate-assessment"),
+      eq(
+        llmJobs.jobType,
+        single ? "single-trial-assessment" : "trial-candidate-assessment",
+      ),
     ),
   });
   if (!job) throw new Response(null, { status: 404 });
 
+  let status = job.status === "canceled" ? "failed" : job.status;
+  if (single && status === "completed") {
+    const publication = await completedTrialPublication(db, patientId, job.id);
+    if (
+      !publication ||
+      publication.matchCount < 1 ||
+      (await loadTrialPublicationRows(db, publication)).length !==
+        publication.matchCount
+    )
+      status = "failed";
+  }
   return data(
     {
       assessmentId: job.id,
-      status: job.status,
+      status,
       updatedAt: job.updatedAt.toISOString(),
       errorCode:
         job.status === "failed" ? sanitizeTransitionError(job.lastError) : null,
       destination:
-        job.status === "completed"
+        !single && status === "completed"
           ? `/api/patients/${encodeURIComponent(patientId)}/trial-candidate-assessments/${encodeURIComponent(job.id)}`
           : null,
     },

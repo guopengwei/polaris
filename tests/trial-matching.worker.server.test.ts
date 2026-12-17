@@ -2,21 +2,26 @@ import { randomUUID } from "node:crypto";
 import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-
 import {
   clinicalTrialMatches,
   jobPaymentRecords,
   llmJobs,
   patientContextSnapshots,
+  patientProfiles,
   patientSelfReports,
   trialMatchingJobs,
   user,
 } from "~/lib/database/schema";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import {
+  selectedTrialPublication,
+  trialRunSelection,
+} from "~/lib/services/trial-matching/selection.server";
+import {
   triggerSingleTrialAssessment,
   triggerTrialMatchingJob,
 } from "~/lib/services/trial-matching.worker.server";
+import { serializeTrialRanking } from "~/lib/trial-ranking-evidence";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -53,6 +58,44 @@ describe("trial matching worker service", () => {
     ).ANALYSIS_REPORT_V2_TRIAL_MATCHER = "false";
   });
 
+  it.each([
+    "no lung cancer",
+    "History of lung cancer",
+    "Cancer",
+    "未见肺癌",
+    "肺癌家族史",
+  ])(
+    "rejects unsupported diagnosis %s before charging",
+    async (primaryDiagnosis) => {
+      const { db, env } = context;
+      const patientId = randomUUID();
+      const now = new Date();
+      await db.insert(user).values({
+        id: patientId,
+        name: "Synthetic",
+        email: `${patientId}@example.test`,
+        emailVerified: true,
+        role: "patient",
+        createdAt: now,
+        updatedAt: now,
+      });
+      await db.insert(patientProfiles).values({
+        patientId,
+        primaryDiagnosis,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await expect(
+        triggerTrialMatchingJob(env, {
+          patientId,
+          requestedBy: patientId,
+          userRole: "patient",
+        }),
+      ).rejects.toThrow();
+      expect(await db.query.jobPaymentRecords.findMany()).toHaveLength(0);
+      expect(await db.query.trialMatchingJobs.findMany()).toHaveLength(0);
+    },
+  );
   it("creates a trial matching job and enqueues a queue message", async () => {
     const { db, env } = context;
     const patientId = randomUUID();
@@ -90,6 +133,12 @@ describe("trial matching worker service", () => {
     });
 
     // Add a self-report so that buildPatientContext finds content
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Lung Cancer",
+      createdAt: now,
+      updatedAt: now,
+    });
     await db.insert(patientSelfReports).values({
       id: randomUUID(),
       patientId,
@@ -176,12 +225,38 @@ describe("trial matching worker service", () => {
     await expect(triggerTrialMatchingJob(env, input)).resolves.toEqual({
       jobId: result.jobId,
       paymentRecordId: null,
+      cached: true,
     });
     const different = await triggerTrialMatchingJob(env, {
       ...input,
       language: job?.language === "en" ? "zh" : "en",
     });
     expect(different.jobId).not.toBe(result.jobId);
+    for (const status of ["completed", "failed"] as const) {
+      await db
+        .update(trialMatchingJobs)
+        .set({
+          status,
+          completedAt: new Date(now.getTime() + 1000),
+          startedAt: now,
+        })
+        .where(eq(trialMatchingJobs.id, different.jobId));
+      const cached = await triggerTrialMatchingJob(env, input);
+      expect(cached).toMatchObject({ jobId: result.jobId, cached: true });
+      const request = new Request(
+        `https://polaris.test/dashboard/trials?trialRun=${cached.jobId}`,
+      );
+      expect(await trialRunSelection(request, patientId)).toMatchObject({
+        job: { id: result.jobId, status: "completed" },
+        publishedJob: { id: result.jobId },
+      });
+      expect(await selectedTrialPublication(request, patientId)).toMatchObject({
+        id: result.jobId,
+      });
+      await expect(
+        trialRunSelection(request, "unknown-patient"),
+      ).rejects.toMatchObject({ status: 404 });
+    }
     expect(context.queues.trialMatching.drain()).toHaveLength(1);
   });
 
@@ -204,6 +279,12 @@ describe("trial matching worker service", () => {
       updatedAt: now,
     });
 
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Lung Cancer",
+      createdAt: now,
+      updatedAt: now,
+    });
     await db.insert(patientSelfReports).values({
       id: randomUUID(),
       patientId,
@@ -328,6 +409,12 @@ describe("trial matching worker service", () => {
       createdAt: now,
       updatedAt: now,
     });
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Lung Cancer",
+      createdAt: now,
+      updatedAt: now,
+    });
     await db.insert(patientSelfReports).values({
       id: randomUUID(),
       patientId,
@@ -398,6 +485,12 @@ describe("trial matching worker service", () => {
       updatedAt: now,
     });
 
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Lung Cancer",
+      createdAt: now,
+      updatedAt: now,
+    });
     await db.insert(patientSelfReports).values({
       id: randomUUID(),
       patientId,
@@ -448,6 +541,12 @@ describe("trial matching worker service", () => {
       updatedAt: now,
     });
 
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Lung Cancer",
+      createdAt: now,
+      updatedAt: now,
+    });
     await db.insert(patientSelfReports).values({
       id: randomUUID(),
       patientId,
@@ -517,6 +616,12 @@ describe("trial matching worker service", () => {
       updatedAt: now,
     });
 
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Lung Cancer",
+      createdAt: now,
+      updatedAt: now,
+    });
     await db.insert(patientSelfReports).values({
       id: randomUUID(),
       patientId,
@@ -595,6 +700,12 @@ describe("trial matching worker service", () => {
       banned: false,
       banReason: null,
       banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Lung Cancer",
       createdAt: now,
       updatedAt: now,
     });
@@ -682,6 +793,12 @@ describe("trial matching worker service", () => {
       updatedAt: now,
     });
 
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Lung Cancer",
+      createdAt: now,
+      updatedAt: now,
+    });
     await db.insert(patientSelfReports).values({
       id: randomUUID(),
       patientId,
@@ -705,6 +822,19 @@ describe("trial matching worker service", () => {
       rationale: "Manual review required.",
       matchedCriteria: JSON.stringify([]),
       missingInformation: JSON.stringify(["Manual review required"]),
+      scoreBreakdown: serializeTrialRanking([], [], {
+        strictLocation: true,
+        searchTerms: {
+          condition: "Lung Cancer",
+          location: "London",
+          biomarkers: [],
+          conditionKeywords: [],
+          keywords: [],
+          mutationKeywords: [],
+          negativeKeywords: [],
+          demographics: {},
+        },
+      }),
       contextHash: "ctx-old",
       matchedAt: now,
       createdAt: now,
@@ -785,6 +915,12 @@ describe("trial matching worker service", () => {
       updatedAt: now,
     });
 
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Lung Cancer",
+      createdAt: now,
+      updatedAt: now,
+    });
     await db.insert(patientSelfReports).values({
       id: randomUUID(),
       patientId,
@@ -860,6 +996,12 @@ describe("trial matching worker service", () => {
       banned: false,
       banReason: null,
       banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Lung Cancer",
       createdAt: now,
       updatedAt: now,
     });
@@ -952,6 +1094,12 @@ describe("trial matching worker service", () => {
       updatedAt: now,
     });
 
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Lung Cancer",
+      createdAt: now,
+      updatedAt: now,
+    });
     await db.insert(patientSelfReports).values({
       id: randomUUID(),
       patientId,

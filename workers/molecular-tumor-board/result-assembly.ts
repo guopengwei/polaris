@@ -10,13 +10,14 @@ import {
 } from "~/lib/analysis-report/mtb-result";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { bindMtbDiscussion } from "./discussion-evidence";
 import {
   alterationIdentity,
-  bindMtbFacts,
   bindMtbTier,
   biomarkerIdentity,
   indexMtbSources,
   type MtbSourceProof,
+  projectMtbExtraction,
   verifiedMtbClaims,
 } from "./fact-evidence";
 import type { MtbInterpretation } from "./interpretation";
@@ -47,15 +48,24 @@ export function assembleMtbResult(
   input: MtbSourceProof & {
     extraction: MtbExtraction | null;
     interpretation: MtbInterpretation | null;
+    claims?: GroundedClaimV1[];
     language: LanguageCode;
     groundingStatus: "verified" | "partial";
     bundle: GroundedEvidenceBundleV1 | null;
   },
 ): MtbResult {
-  const { extraction, interpretation, language } = input;
+  const { language } = input;
   const copy =
     getMergedDictionary(language).dashboard.molecularTumorBoard.result;
-  const evidenceFor = bindMtbFacts(extraction, input);
+  const {
+    projected: extraction,
+    rows,
+    evidenceFor,
+  } = projectMtbExtraction(input.extraction, input, copy.gaps.provenance);
+  // A removed attribute may have been repeated anywhere in free text.
+  const interpretation = extraction?.sourceGaps.includes(copy.gaps.provenance)
+    ? null
+    : input.interpretation;
   const alterations = getMtbAlterations(extraction).map(
     ({ id, category, record }) => {
       const interpreted = interpretation?.alterations.find((a) => a.id === id);
@@ -67,8 +77,7 @@ export function assembleMtbResult(
           record.alteration ??
           record.proteinChange ??
           record.hgvs ??
-          (Object.values(record).filter(Boolean).join(" ") ||
-            copy.markdown.unavailable),
+          copy.markdown.unavailable,
         hgvs: record.hgvs ?? null,
         vaf: record.vaf ?? null,
         copyNumber: record.copyNumber ?? null,
@@ -82,6 +91,18 @@ export function assembleMtbResult(
       };
     },
   );
+  const discussion = bindMtbDiscussion(
+    interpretation?.discussionItems ?? [],
+    alterations,
+    rows,
+    verifiedMtbClaims(input),
+    copy.discussion.defaultQuestion,
+  );
+  if (discussion === null) {
+    // An unverifiable quote may also have leaked into the interpretation.
+    // Rebuild the report solely from its independently bound extraction.
+    return assembleMtbResult({ ...input, interpretation: null });
+  }
   const biomarkers = extraction
     ? Object.entries(extraction.biomarkers).flatMap(([key, value]) =>
         (Array.isArray(value) ? value : value ? [value] : []).map((value) => ({
@@ -96,6 +117,7 @@ export function assembleMtbResult(
   if (!interpretation) dataGaps.push(copy.summary.fallback);
   if (
     extraction &&
+    !dataGaps.includes(copy.gaps.provenance) &&
     ((!alterations.length && !biomarkers.length) ||
       [...alterations, ...biomarkers].some((a) => !a.evidence.length))
   )
@@ -133,14 +155,16 @@ export function assembleMtbResult(
     notReported: extraction?.notReportedOrNotFound ?? [],
     dataGaps,
     conflicts: extraction?.conflicts ?? [],
-    discussionItems: interpretation?.discussionItems ?? [
-      {
-        id: "review",
-        question: copy.discussion.defaultQuestion,
-        alterationIds: alterations.map((a) => a.id),
-        evidence: [],
-      },
-    ],
+    discussionItems: discussion.length
+      ? discussion
+      : [
+          {
+            id: "review",
+            question: copy.discussion.defaultQuestion,
+            alterationIds: alterations.map((a) => a.id),
+            evidence: [],
+          },
+        ],
     references: [
       { id: "patient:pathology", title: copy.references.pathology, url: null },
       { id: "patient:genomics", title: copy.references.genomics, url: null },

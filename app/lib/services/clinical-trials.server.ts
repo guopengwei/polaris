@@ -7,6 +7,12 @@ import {
   deepResearchTrials,
 } from "~/lib/database/schema";
 import { en } from "~/lib/i18n/locales/en";
+import {
+  openRegistrySites,
+  readTrialRanking,
+  registryLocationSummary,
+  type TrialSite,
+} from "~/lib/trial-ranking-evidence";
 import { trialRecruitment } from "~/lib/trial-recruitment";
 
 type ClinicalTrialMatchRecord = typeof clinicalTrialMatches.$inferSelect;
@@ -29,11 +35,14 @@ export type TrialMatch = {
   matchedCriteria: string[];
   missingInformation: string[];
   needsAssessment: boolean;
+  resultSetId?: string | null;
   contextHash?: string | null;
   matchedAt: string | null;
   source: TrialSource;
   matchLevel?: string | null;
   isRecruiting: boolean;
+  recruitingCountries?: string[];
+  sites?: TrialSite[];
   originHint?: string | null;
   criteriaAssessments: TrialCriterionAssessment[];
   scoreBreakdown: TrialScoreFactor[];
@@ -61,6 +70,8 @@ export type TrialMatchScope = {
   promptVersion: number;
   schemaVersion: number;
   resultSetId?: string | null;
+  matchCount?: number;
+  createdAt?: string | Date | null;
 };
 
 export type PublishedTrialMatchScope = TrialMatchScope & {
@@ -98,7 +109,10 @@ export async function getPatientTrialMatches(
             ? eq(clinicalTrialMatches.resultSetId, scope.resultSetId)
             : isNull(clinicalTrialMatches.resultSetId),
         )
-      : eq(clinicalTrialMatches.patientId, patientId),
+      : and(
+          eq(clinicalTrialMatches.patientId, patientId),
+          isNull(clinicalTrialMatches.resultSetId),
+        ),
     orderBy: (trial, { desc: orderDesc }) => [
       orderDesc(trial.rankingScore),
       orderDesc(trial.matchedAt),
@@ -210,7 +224,7 @@ export async function getPatientTrialMatchById(
               ? eq(clinicalTrialMatches.resultSetId, scope.resultSetId)
               : isNull(clinicalTrialMatches.resultSetId),
           ]
-        : []),
+        : [isNull(clinicalTrialMatches.resultSetId)]),
     ),
   });
 
@@ -223,6 +237,19 @@ export async function getPatientTrialDetail(
   scope?: TrialMatchScope,
 ): Promise<TrialMatch | null> {
   const normalizedNctId = nctId.trim().toUpperCase();
+  if (scope?.resultSetId) {
+    if (typeof scope.matchCount !== "number") return null;
+    const matches = await getPublishedPatientTrialMatches(patientId, {
+      ...scope,
+      resultSetId: scope.resultSetId,
+      matchCount: scope.matchCount,
+    });
+    return (
+      matches.find(
+        (row) => row.nctId.trim().toUpperCase() === normalizedNctId,
+      ) ?? null
+    );
+  }
 
   const match = await db.query.clinicalTrialMatches.findFirst({
     where: and(
@@ -237,7 +264,7 @@ export async function getPatientTrialDetail(
               ? eq(clinicalTrialMatches.resultSetId, scope.resultSetId)
               : isNull(clinicalTrialMatches.resultSetId),
           ]
-        : []),
+        : [isNull(clinicalTrialMatches.resultSetId)]),
     ),
     orderBy: (table, { desc: orderDesc }) => [
       orderDesc(table.rankingScore),
@@ -262,6 +289,7 @@ export async function getPatientTrialDetail(
     .where(
       and(
         eq(deepResearchRequests.patientId, patientId),
+        eq(deepResearchRequests.status, "completed"),
         sql`upper(${deepResearchTrials.nctId}) = ${normalizedNctId}`,
       ),
     )
@@ -406,7 +434,10 @@ function formatTemplate(template: string, values: Record<string, string>) {
 
 async function fetchDeepResearchTrials(patientId: string) {
   const requests = await db.query.deepResearchRequests.findMany({
-    where: eq(deepResearchRequests.patientId, patientId),
+    where: and(
+      eq(deepResearchRequests.patientId, patientId),
+      eq(deepResearchRequests.status, "completed"),
+    ),
   });
   if (requests.length === 0) {
     return [];
@@ -441,6 +472,17 @@ async function fetchDeepResearchTrials(patientId: string) {
 }
 
 function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
+  const ranking = readTrialRanking(trial.scoreBreakdown);
+  const sites = ranking?.sites ?? [];
+  const recruitingCountries = Array.from(
+    new Set(
+      openRegistrySites({
+        sites,
+        registryUpdatedAt: trial.registryUpdatedAt,
+        status: trial.trialStatus,
+      }).flatMap((site) => (site.country ? [site.country] : [])),
+    ),
+  );
   const matchedCriteriaRaw = parseJsonArray(trial.matchedCriteria);
   const { originHint, filtered } = extractOriginHint(matchedCriteriaRaw);
   const missingInformation = parseJsonArray(trial.missingInformation);
@@ -458,20 +500,27 @@ function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
     phase: trial.phase,
     status: trial.trialStatus,
     sponsor: trial.sponsor,
-    location: trial.location,
+    location: registryLocationSummary({ ...trial, sites }),
+    sites,
+    recruitingCountries,
     decision: trial.decision,
     rankingScore: sanitizeScore(trial.rankingScore),
     rationale: trial.rationale,
     matchedCriteria: filtered,
     missingInformation,
     needsAssessment,
+    resultSetId: trial.resultSetId,
     contextHash: trial.contextHash,
     matchedAt: toIsoString(trial.matchedAt),
     source: "match",
     isRecruiting: isRecruitingStatus(trial.trialStatus),
-    originHint,
+    originHint: trial.resultSetId
+      ? originHint
+      : (originHint ?? "Historical legacy record"),
     criteriaAssessments: parseCriteriaAssessments(trial.criteriaAssessments),
-    scoreBreakdown: parseScoreBreakdown(trial.scoreBreakdown),
+    scoreBreakdown: parseScoreBreakdown(
+      ranking ? JSON.stringify(ranking.factors) : trial.scoreBreakdown,
+    ),
     registryUpdatedAt: toIsoString(trial.registryUpdatedAt),
     promptVersion: trial.promptVersion,
     schemaVersion: trial.schemaVersion,
@@ -498,7 +547,7 @@ function normalizeResearchTrial(
     phase: trial.phase,
     status: trial.status,
     sponsor: trial.sponsor,
-    location: trial.location,
+    location: registryLocationSummary({ location: trial.location }),
     decision: DEEP_RESEARCH_DECISION,
     rankingScore: inferredScore,
     rationale: trial.rationale ?? request.topic ?? null,

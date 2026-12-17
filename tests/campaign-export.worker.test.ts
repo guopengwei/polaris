@@ -203,11 +203,23 @@ describe("campaign export worker", () => {
 
   it("processes a queued export job and marks it completed", async () => {
     const { jobId, campaignId, patientId, requesterId } = await seedJob();
-    vi.mocked(generatePatientDataExport).mockResolvedValue({
-      exportId: randomUUID(),
-      recordCount: 7,
-      sections: ["documents"],
-      payload: {},
+    vi.mocked(generatePatientDataExport).mockImplementation(async () => {
+      await context.db
+        .update(campaignExportJobs)
+        .set({
+          status: "completed",
+          recordCount: 7,
+          executionToken: null,
+          leaseExpiresAt: null,
+          completedAt: new Date(),
+        })
+        .where(eq(campaignExportJobs.id, jobId));
+      return {
+        exportId: randomUUID(),
+        recordCount: 7,
+        sections: ["documents"],
+        payload: {},
+      };
     });
 
     const message = createCampaignExportQueueMessage({

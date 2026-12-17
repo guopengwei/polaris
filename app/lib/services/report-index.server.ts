@@ -6,6 +6,7 @@ import {
   patientSnapshotHeads,
   user,
 } from "~/lib/database/schema";
+import { projectSecondOpinionPdfKey } from "~/lib/report-pdf/presentation";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { patientRoutes, supportPatientRoutes, withQuery } from "~/lib/routes";
 import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
@@ -111,7 +112,10 @@ function normalizeIndexRow(row: IndexRow): NormalizedRow {
     pdfAvailable:
       resolveReportPdfState({
         reportStatus: row.status,
-        pdfKey: row.pdfKey,
+        pdfKey:
+          row.family === "second-opinion"
+            ? projectSecondOpinionPdfKey({ ...row, id: row.artifactId })
+            : row.pdfKey,
       }) === "ready",
     failureText:
       row.status === "failed" ? recoverableFailure(row.lastError) : null,

@@ -21,6 +21,10 @@ vi.mock("@workers/shared/patient-snapshot", () => ({
     summary: "Source",
   }),
 }));
+vi.mock("~/lib/services/report-pdf-ownership.server", () => ({
+  registerReportArtifact: vi.fn(),
+  confirmReportArtifact: vi.fn(),
+}));
 vi.mock("@workers/shared/report-pdf", () => ({
   enqueueReportPdfJob: mock.enqueue,
 }));
@@ -113,7 +117,7 @@ describe("completion boundary review probes", () => {
     });
     const r2 = {
       get: vi.fn(async () => ({ text: async () => "Call the care team if" })),
-      put: vi.fn(),
+      put: vi.fn().mockResolvedValue({}),
     };
     await processPatientEducationJob(
       {} as never,
@@ -131,17 +135,20 @@ describe("completion boundary review probes", () => {
     expect(mock.generate).toHaveBeenCalledOnce();
     expect(mock.generate.mock.calls[0]?.[0].config.tools).toBeUndefined();
     expect(r2.put).toHaveBeenCalledWith(
-      "pro-reports/patient-education/job.md",
+      expect.stringMatching(
+        /^reports\/patient\/professional-source\/patient-education\/job\/attempt-2-[a-f0-9]{64}\.md$/u,
+      ),
       expect.any(String),
       expect.objectContaining({
         customMetadata: expect.objectContaining({
           completion: "STOP",
-          contractVersion: "2",
+          contractVersion: "3",
           snapshotHash: "hash",
         }),
       }),
     );
-    expect(mock.enqueue).toHaveBeenCalledOnce();
+    // Generation alone must not publish a PDF before canonical acceptance.
+    expect(mock.enqueue).not.toHaveBeenCalled();
   });
 
   it.each([500, 502, 503, 429])(

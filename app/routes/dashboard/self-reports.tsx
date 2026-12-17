@@ -77,11 +77,6 @@ import {
 } from "~/lib/patient-insights/self-report-summary";
 import { normalizeProviderCredential } from "~/lib/provider-credentials";
 import {
-  AUDIT_ACTIONS,
-  AUDIT_RESOURCE_TYPES,
-  createAuditEntry,
-} from "~/lib/services/audit-log.server";
-import {
   createSelfReportEntry,
   getPatientSelfReports,
   type PatientSelfReport,
@@ -197,16 +192,12 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
     );
   }
 
+  const entry = submission.value;
+  const acuteRisk = detectSelfReportAcuteRisk(entry);
   try {
-    const entry = submission.value;
-    const acuteRisk = detectSelfReportAcuteRisk({
-      category: entry.category,
-      symptom: entry.symptom,
-      severity: entry.severity,
-      notes: entry.notes,
-    });
     const savedEntry = await createSelfReportEntry({
       patientId: user.id,
+      actorId: user.id,
       category: entry.category,
       recordedAt: entry.recordedAt,
       symptom: entry.symptom,
@@ -214,29 +205,12 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       notes: entry.notes,
     });
 
-    if (acuteRisk) {
-      try {
-        await createAuditEntry({
-          actorId: user.id,
-          patientId: user.id,
-          action: AUDIT_ACTIONS.ACUTE_RISK_DETECTED,
-          resourceType: AUDIT_RESOURCE_TYPES.SELF_REPORT,
-          resourceId: savedEntry.id,
-          metadata: {
-            category: acuteRisk.category,
-            ruleId: acuteRisk.ruleId,
-            responseType: "fixed_emergency_escalation",
-          },
-        });
-      } catch (_error) {
-        logger.error("Self report acute-risk audit failed");
-      }
-
+    if (savedEntry.acuteRisk) {
       return data<SelfReportActionResponse>(
         {
           status: "urgent",
           message: getAcuteRiskResponse(language),
-          riskCategory: acuteRisk.category,
+          riskCategory: savedEntry.acuteRisk.category,
           submission: submission.reply({ resetForm: true }),
         },
         { status: 200 },
@@ -253,6 +227,16 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
     );
   } catch (error) {
     logger.error("Self report entry error", undefined, error);
+    if (acuteRisk) {
+      return data<SelfReportActionResponse>(
+        {
+          status: "urgent",
+          message: `${getAcuteRiskResponse(language)} ${dictionary.dashboard.selfReports.toasts.saveError}`,
+          submission: submission.reply(),
+        },
+        { status: 500 },
+      );
+    }
     return data<SelfReportActionResponse>(
       {
         status: "error",

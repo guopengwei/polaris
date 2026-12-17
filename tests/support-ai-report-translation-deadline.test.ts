@@ -99,7 +99,9 @@ it.each(["guideline", "second"])(
       await assertion;
       expect(signal?.aborted).toBe(true);
       expect(write).not.toHaveBeenCalled();
-      sdk.generate.mockResolvedValueOnce({ text: JSON.stringify(payload) });
+      sdk.generate.mockImplementationOnce(async ({ contents }) => ({
+        text: contents[0].parts[0].text.split("\n")[2],
+      }));
       expect(await translate()).toMatchObject({ cached: false });
       expect(write).toHaveBeenCalledTimes(1);
       expect(sdk.generate.mock.lastCall?.[0].config.tools).toBeUndefined();

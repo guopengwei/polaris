@@ -4,6 +4,7 @@ import { timelineEvents } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { createLogger } from "~/lib/observability/logger";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+import { acceptedTimelineSource } from "~/lib/services/patient-context-eligibility";
 import { getTimelineDisplayText } from "./timeline-language";
 import { buildPatientDateDisplay, type PatientTimelineEvent } from "./types";
 
@@ -17,7 +18,10 @@ export async function getPatientTimeline(
   }: { limit?: number; language?: LanguageCode } = {},
 ): Promise<PatientTimelineEvent[]> {
   const rows = await db.query.timelineEvents.findMany({
-    where: eq(timelineEvents.patientId, patientId),
+    where: and(
+      eq(timelineEvents.patientId, patientId),
+      acceptedTimelineSource(patientId),
+    ),
     orderBy: (event, { asc: orderAsc, desc: orderDesc }) => [
       orderAsc(sql<number>`
         CASE

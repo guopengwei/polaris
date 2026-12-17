@@ -28,6 +28,10 @@ import { requestCaseRefresh } from "./case-refresh.server";
 import { retryFailedCaseRefreshItem } from "./case-refresh-retry.server";
 import { dispatchDocumentRetry } from "./document-retry-dispatch.server";
 import {
+  buildReviewPlan,
+  type ReviewPlan,
+} from "./document-review-plan.server";
+import {
   appendResolutionPhase,
   claimResolutionCommand,
   getResolutionPhase,
@@ -42,6 +46,10 @@ import {
   sameConditionDecision,
 } from "./patient-condition-decision.server";
 import { ensureLatestSnapshot } from "./patient-context.server";
+import {
+  claimMtbRegeneration,
+  waitingForMtbRegistration,
+} from "./patient-mtb-regeneration.server";
 import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
 import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
 import { refundPaymentRecord } from "./payment-gate.server";
@@ -106,6 +114,7 @@ export async function resolvePatientAction(input: {
       (details.issue.group === "resolved" && !details.issue.canResolve))
   )
     throw new Response("stale_evidence", { status: 409 });
+  let reviewPlan: ReviewPlan | undefined;
   if (details && parsed?.success) {
     const selectedDecision = parsed.data;
     const kind = details.issue.kind;
@@ -157,6 +166,14 @@ export async function resolvePatientAction(input: {
         ))
     )
       throw new Response("evidence_reference_required", { status: 422 });
+    if (selectedDecision.type === "document") {
+      const record = details.evidence.find(
+        (row) => `document:${row.documentId}` === details.issue.id,
+      );
+      if (!record)
+        throw new Response("document_reference_required", { status: 422 });
+      reviewPlan = buildReviewPlan(selectedDecision.facts, record);
+    }
     if (type === "guideline") {
       const recommendations: unknown = JSON.parse(
         details.recommendations ?? "[]",
@@ -193,6 +210,7 @@ export async function resolvePatientAction(input: {
     evidenceReferences:
       existing?.evidenceReferences ??
       JSON.stringify({
+        reviewPlan,
         taskId: details?.issue.taskId,
         itemId: details?.issue.itemId,
         refreshId: details?.issue.refreshId,
@@ -327,9 +345,14 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
       return;
     }
   }
+  const regenerateMtb =
+    decision.type === "regenerate" &&
+    evidence.itemId &&
+    evidence.affectedWork?.includes("molecular_tumor_board");
   let snapshotPhase = await getResolutionPhase(command.id, "snapshot_rebuilt");
   if (!snapshotPhase) {
     const snapshot =
+      regenerateMtb ||
       decision.type === "historical_only" ||
       (decision.type === "exclude" && !command.issueId.startsWith("document:"))
         ? await getLatestPatientSnapshot(db, command.patientId)
@@ -366,7 +389,19 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
       evidence.sourceWasResolved || historicalOnly
         ? undefined
         : evidence.refreshId;
-    if (
+    const claimed =
+      regenerateMtb &&
+      evidence.itemId &&
+      snapshotPhase?.snapshotId &&
+      (await claimMtbRegeneration(
+        command,
+        evidence.itemId,
+        snapshotPhase.snapshotId,
+      ));
+    if (claimed) {
+      if (!refreshId || !getRuntimeEnv().CASE_REFRESH_QUEUE)
+        throw new Error("patient_resolution_dispatch_pending");
+    } else if (
       !historicalOnly &&
       (excluded || changed || decision.type === "regenerate")
     ) {
@@ -572,6 +607,17 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
     });
     workPhase = await getResolutionPhase(command.id, "work_resumed");
   }
+  if (
+    regenerateMtb &&
+    evidence.itemId &&
+    evidence.taskId &&
+    (await waitingForMtbRegistration(
+      command.id,
+      evidence.itemId,
+      evidence.taskId,
+    ))
+  )
+    return;
   if (decision.type === "condition") {
     await db
       .update(clinicalReviewTasks)
@@ -794,7 +840,17 @@ async function applyEvidence(
   }
 }
 
-export async function resumePatientResolutionCommands(limit = 25) {
+export async function resumePatientResolutionById(id: string) {
+  const command = await db.query.patientResolutionCommands.findFirst({
+    where: and(
+      eq(patientResolutionCommands.id, id),
+      inArray(patientResolutionCommands.commandKind, ["resolve", "retry"]),
+    ),
+  });
+  if (command) await applyPatientResolutionCommand(command);
+}
+
+export async function pendingPatientResolutionIds(limit = 25) {
   const kv = getRuntimeEnv().APP_KV;
   let cursor: { time: number; id: string } | null = null;
   try {
@@ -805,7 +861,10 @@ export async function resumePatientResolutionCommands(limit = 25) {
   }
   const load = (after: typeof cursor) =>
     db
-      .select()
+      .select({
+        id: patientResolutionCommands.id,
+        createdAt: patientResolutionCommands.createdAt,
+      })
       .from(patientResolutionCommands)
       .where(
         and(
@@ -823,15 +882,6 @@ export async function resumePatientResolutionCommands(limit = 25) {
       .limit(limit);
   let pending = await load(cursor);
   if (!pending.length && cursor) pending = await load(null);
-  let completed = 0;
-  for (const command of pending) {
-    try {
-      await applyPatientResolutionCommand(command);
-      completed++;
-    } catch {
-      /* Remains durable and visible as pending. */
-    }
-  }
   const last = pending.at(-1);
   if (last)
     await kv?.put(
@@ -841,5 +891,18 @@ export async function resumePatientResolutionCommands(limit = 25) {
         id: last.id,
       }),
     );
+  return pending.map((row) => row.id);
+}
+
+export async function resumePatientResolutionCommands(limit = 25) {
+  let completed = 0;
+  for (const id of await pendingPatientResolutionIds(limit)) {
+    try {
+      await resumePatientResolutionById(id);
+      if (await getResolutionPhase(id, "complete")) completed++;
+    } catch {
+      /* Remains durable and visible as pending. */
+    }
+  }
   return completed;
 }

@@ -10,6 +10,7 @@ import {
   LEGACY_ASSESSMENT_NOTICE,
   SCREENING_ONLY_NOTICE,
 } from "~/lib/trial-candidate-assessment/presentation";
+import { siteFreshness } from "~/lib/trial-ranking-evidence";
 
 export function selectCandidateResultsForExperience<T>(
   candidates: T[],
@@ -33,6 +34,9 @@ function legacyFindings(trial: TrialMatch): CriterionFinding[] {
       methodVersion: `legacy/${trial.promptVersion}.${trial.schemaVersion}`,
     }),
   );
+  const recordedGaps = new Set(
+    assessed.flatMap((finding) => finding.missingEvidence),
+  );
   const assessedText = new Set(
     assessed.map((finding) => finding.criterionText.trim().toLocaleLowerCase()),
   );
@@ -54,31 +58,26 @@ function legacyFindings(trial: TrialMatch): CriterionFinding[] {
             },
           ],
   );
-  const unknowns = trial.missingInformation.map(
-    (missing, index): CriterionFinding => ({
-      criterionId: `legacy:${trial.id}:unknown:${index}`,
-      criterionText: missing,
-      criterionKind: "unspecified",
-      state: "unknown",
-      patientEvidenceRefs: [],
-      registryEvidenceRef: `legacy:${trial.id}:unknown:${index}`,
-      missingEvidence: [missing],
-      method: "manual-review",
-      methodVersion: `legacy/${trial.promptVersion}.${trial.schemaVersion}`,
-    }),
-  );
+  const unknowns = trial.missingInformation
+    .filter((gap) => !recordedGaps.has(gap))
+    .map(
+      (missing, index): CriterionFinding => ({
+        criterionId: `legacy:${trial.id}:unknown:${index}`,
+        criterionText: missing,
+        criterionKind: "unspecified",
+        state: "unknown",
+        patientEvidenceRefs: [],
+        registryEvidenceRef: `legacy:${trial.id}:unknown:${index}`,
+        missingEvidence: [missing],
+        method: "manual-review",
+        methodVersion: `legacy/${trial.promptVersion}.${trial.schemaVersion}`,
+      }),
+    );
   return [...assessed, ...matched, ...unknowns];
 }
 
 function legacyCandidate(trial: TrialMatch): CandidatePresentation {
   const criterionFindings = legacyFindings(trial);
-  const locationParts = trial.location
-    ?.split(",")
-    .map((part) => part.trim())
-    .filter(Boolean);
-  const country = locationParts?.at(-1);
-  const city =
-    locationParts && locationParts.length > 1 ? locationParts[0] : undefined;
   return {
     id: trial.id,
     clusterId: `legacy:${trial.nctId}`,
@@ -119,20 +118,37 @@ function legacyCandidate(trial: TrialMatch): CandidatePresentation {
     })),
     interventions: [],
     phases: trial.phase ? [trial.phase] : [],
-    sites: trial.location
-      ? [
-          {
-            id: `legacy-site:${trial.id}`,
-            name: trial.location,
-            status: trial.status ?? "Not reported",
-            ...(country ? { country } : {}),
-            ...(city ? { city } : {}),
-            precision: "unknown",
-            remoteParticipation: "unknown",
-            contacts: [],
-          },
-        ]
-      : [],
+    sites: trial.sites?.length
+      ? trial.sites.map((site, index) => ({
+          id: `legacy-site:${trial.id}:${index}`,
+          name:
+            site.facility ??
+            ([site.city, site.region, site.country]
+              .filter(Boolean)
+              .join(", ") ||
+              "Unknown site"),
+          city: site.city,
+          country: site.country,
+          status:
+            siteFreshness(trial.registryUpdatedAt) === "current"
+              ? site.status || "unknown"
+              : "unknown",
+          precision: "unknown" as const,
+          remoteParticipation: "unknown" as const,
+          contacts: [],
+        }))
+      : trial.location
+        ? [
+            {
+              id: `legacy-site:${trial.id}`,
+              name: trial.location,
+              status: "unknown",
+              precision: "unknown",
+              remoteParticipation: "unknown",
+              contacts: [],
+            },
+          ]
+        : [],
     freshness: "superseded",
     featured: false,
     accountingState: "retained",

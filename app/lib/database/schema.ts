@@ -1627,6 +1627,8 @@ export const trialCandidateAssessments = sqliteTable(
     contractVersion: text("contract_version").notNull(),
     lifecycle: text("lifecycle", {
       enum: [
+        // Publication-only state, independent of telemetry and owner flags.
+        "shadow",
         "current",
         "stale",
         "reassessing",

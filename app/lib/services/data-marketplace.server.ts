@@ -1,3 +1,4 @@
+import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
@@ -50,7 +51,13 @@ export type DataCampaign = {
   title: string;
   description: string | null;
   rewardType: string | null;
-  rewardValue: number | null;
+  rewardValue: number;
+  rewardCurrency: string;
+  purpose: string | null;
+  requestorType: string;
+  usageType: string;
+  termsVersion: string;
+  offerToken: string | null;
   status: string;
   organizationName: string | null;
   createdAt: string;
@@ -110,6 +117,7 @@ export type MarketplaceSnapshot = {
 type ToggleConsentInput = {
   commandId: string;
   observedRevision: string;
+  offerToken?: string | null;
   patientId: string;
   actorId: string;
   campaignId: string;
@@ -186,8 +194,12 @@ export async function getMarketplaceSnapshot(
         .limit(10),
     ]);
 
-  const normalizedCampaigns = campaigns.map((campaign) =>
-    normalizeCampaign(campaign, { titleFallback: campaignTitleFallback }),
+  const normalizedCampaigns = await Promise.all(
+    campaigns.map((campaign) =>
+      normalizeCampaign(campaign, patientId, {
+        titleFallback: campaignTitleFallback,
+      }),
+    ),
   );
   const consentMap = consents.map(normalizeConsent);
   const rewardEntries = rewards.map(normalizeRewardEntry);
@@ -230,6 +242,7 @@ export async function toggleCampaignConsent(
       patientId: input.patientId,
       campaignId: input.campaignId,
       observedRevision: input.observedRevision,
+      offerToken: input.consentGiven ? input.offerToken : null,
       consentGiven: input.consentGiven,
       revokeReason: input.revokeReason ?? null,
       metadata: input.metadata ?? null,
@@ -268,6 +281,7 @@ async function commitConsentChange(
     campaignId,
     consentGiven,
     observedRevision,
+    offerToken,
     messages = DEFAULT_CONSENT_ERROR_MESSAGES,
     payloadHash,
     metadata,
@@ -313,12 +327,22 @@ async function commitConsentChange(
   }
   const consentId = existing?.id ?? nanoid();
 
-  const receipt = buildConsentReceipt({
+  const offer = projectOffer(campaign);
+  // Withdrawal remains possible even if the offer or signing key has changed.
+  if (
+    consentGiven &&
+    (!offerToken || offerToken !== (await signOffer(patientId, offer)))
+  )
+    throw new MarketplaceActionError(messages.consentChangeNotConfirmed, 409);
+  const receipt: ConsentReceipt = {
+    ...offer,
     consentId,
     consentGiven,
-    campaign,
     effectiveAt: now.toISOString(),
-  });
+    ...(consentGiven
+      ? { offerDigest: await sha256Hex(canonicalJsonStringify(offer)) }
+      : {}),
+  };
   const receiptHash = await sha256Hex(canonicalJsonStringify(receipt));
 
   const updatedPayloadHash =
@@ -368,7 +392,7 @@ async function commitConsentChange(
     WHERE ${expectedState}
       AND NOT EXISTS (SELECT 1 FROM consent_events WHERE id=${transitionId})
       AND EXISTS (SELECT 1 FROM data_campaigns WHERE id = ${campaignId}
-        AND ((status='active' AND title IS ${campaign.title} AND organization_name IS ${campaign.organizationName}
+        AND ((status='active' AND title IS ${campaign.title} AND description IS ${campaign.description} AND organization_name IS ${campaign.organizationName}
           AND requestor_type IS ${campaign.requestorType} AND usage_type IS ${campaign.usageType} AND purpose IS ${campaign.purpose}
           AND data_snapshot_version IS ${campaign.dataSnapshotVersion} AND reward_type IS ${campaign.rewardType}
           AND reward_amount_cents IS ${campaign.rewardAmountCents} AND reward_currency IS ${campaign.rewardCurrency})
@@ -391,35 +415,53 @@ async function commitConsentChange(
   };
 }
 
-function normalizeCampaign(
-  campaign: CampaignRecord,
-  copy: { titleFallback: string },
-): DataCampaign {
-  const titleFallback = copy.titleFallback;
-  const metadata =
-    (campaign.metadata
-      ? safeParseJson<Record<string, unknown>>(campaign.metadata)
-      : null) ?? {};
-  const rewardValue =
-    typeof metadata.rewardValueCents === "number"
-      ? Math.round(metadata.rewardValueCents)
-      : null;
-  const organization =
-    typeof metadata.organization === "string"
-      ? metadata.organization
-      : (campaign.organizationName ?? null);
+async function signOffer(
+  patientId: string,
+  offer: ReturnType<typeof projectOffer>,
+) {
+  const secret = getRuntimeEnv().BETTER_AUTH_SECRET;
+  if (!secret) return null;
+  const utf8 = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    utf8.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const digest = await sha256Hex(canonicalJsonStringify(offer));
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    utf8.encode(
+      canonicalJsonStringify(["research-offer:v1", patientId, digest]),
+    ),
+  );
+  return Array.from(new Uint8Array(signature), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
 
+async function normalizeCampaign(
+  campaign: CampaignRecord,
+  patientId: string,
+  copy: { titleFallback: string },
+): Promise<DataCampaign> {
+  const offer = projectOffer(campaign);
+  const metadata = safeParseJson<Record<string, unknown>>(campaign.metadata);
   return {
-    id: campaign.id,
-    title: campaign.title ?? titleFallback,
-    description: campaign.description ?? null,
-    rewardType: campaign.rewardType,
-    rewardValue,
-    status: campaign.status ?? "draft",
-    organizationName: organization,
+    ...offer.campaign,
+    title: offer.campaign.title ?? copy.titleFallback,
+    rewardType: offer.compensation.rewardType,
+    rewardValue: offer.compensation.amountCents,
+    rewardCurrency: offer.compensation.currency,
+    termsVersion: offer.termsVersion,
+    offerToken:
+      campaign.status === "active" ? await signOffer(patientId, offer) : null,
+    status: campaign.status,
     createdAt: ensureIsoString(campaign.createdAt),
     cohortDescription:
-      typeof metadata.cohortDescription === "string"
+      typeof metadata?.cohortDescription === "string"
         ? metadata.cohortDescription
         : null,
   };
@@ -526,7 +568,9 @@ function ensureIsoString(value: number | Date | null | undefined): string {
 export type ConsentReceipt = {
   version: 1;
   consentId: string;
+  offerDigest?: string;
   campaign: {
+    description?: string;
     id: string;
     title: string;
     organizationName: string;
@@ -684,31 +728,24 @@ function isConsentReceipt(value: unknown): value is ConsentReceipt {
   return true;
 }
 
-function buildConsentReceipt(input: {
-  consentId: string;
-  consentGiven: boolean;
-  campaign: CampaignRecord;
-  effectiveAt: string;
-}): ConsentReceipt {
+function projectOffer(campaign: CampaignRecord) {
   return {
     version: 1,
-    consentId: input.consentId,
     campaign: {
-      id: input.campaign.id,
-      title: input.campaign.title,
-      organizationName: input.campaign.organizationName,
-      requestorType: input.campaign.requestorType ?? "academic",
-      usageType: input.campaign.usageType ?? "research",
-      purpose: input.campaign.purpose ?? null,
+      id: campaign.id,
+      title: campaign.title,
+      description: campaign.description,
+      organizationName: campaign.organizationName,
+      requestorType: campaign.requestorType ?? "academic",
+      usageType: campaign.usageType ?? "research",
+      purpose: campaign.purpose ?? null,
     },
-    consentGiven: input.consentGiven,
-    effectiveAt: input.effectiveAt,
-    termsVersion: input.campaign.dataSnapshotVersion ?? "v1",
+    termsVersion: campaign.dataSnapshotVersion ?? "v1",
     compensation: {
       model: "per_export",
-      amountCents: input.campaign.rewardAmountCents ?? 0,
-      currency: input.campaign.rewardCurrency ?? "USD",
-      rewardType: input.campaign.rewardType ?? "unknown",
+      amountCents: campaign.rewardAmountCents ?? 0,
+      currency: campaign.rewardCurrency ?? "USD",
+      rewardType: campaign.rewardType ?? "unknown",
     },
     dataUse: {
       sponsorUse: ["approved_rnd"],
@@ -721,7 +758,10 @@ function buildConsentReceipt(input: {
       cancelsQueuedExports: true,
     },
     retention: "indefinite",
-  };
+  } satisfies Omit<
+    ConsentReceipt,
+    "consentId" | "consentGiven" | "effectiveAt"
+  >;
 }
 
 function mergeConsentMetadata(input: {

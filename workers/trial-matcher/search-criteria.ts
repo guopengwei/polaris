@@ -1,3 +1,4 @@
+import { openRegistrySites } from "~/lib/trial-ranking-evidence";
 import { trialRecruitment } from "~/lib/trial-recruitment";
 import {
   BASKET_TRIAL_DISEASE_MATCH_FACTOR,
@@ -17,7 +18,6 @@ import {
 import type {
   ClinicalTrial,
   LocationMatchTier,
-  ParsedLocation,
   PreAssessmentOutcome,
   TrialInclusionOutcome,
   TrialSearchTerms,
@@ -154,7 +154,7 @@ export function scoreTrial(
   const hasLocationPreference = hasPreferredLocation(searchTerms.location);
   const locationMatchTier = resolveLocationMatchTier(
     searchTerms.location,
-    openSiteLocations(trial),
+    trial,
   );
 
   if (locationMatchTier !== "none") {
@@ -264,10 +264,7 @@ export function evaluatePreAssessment(
 
   const preferredLocation = searchTerms.location?.trim();
   const hasLocationPreference = hasPreferredLocation(preferredLocation);
-  const locationMatchTier = resolveLocationMatchTier(
-    preferredLocation,
-    openSiteLocations(trial),
-  );
+  const locationMatchTier = resolveLocationMatchTier(preferredLocation, trial);
 
   if (strictLocation && hasLocationPreference && locationMatchTier === "none") {
     reasons.push(`Location preference: ${preferredLocation}`);
@@ -535,17 +532,6 @@ export function evaluateTrialInclusion(
   };
 }
 
-function openSiteLocations(trial: ClinicalTrial): string {
-  // Old in-flight checkpoints may lack sites. A summary cannot prove that
-  // any particular site is currently accepting enrollment.
-  return (trial.sites ?? [])
-    .filter((site) => trialRecruitment(site.status) === "open")
-    .map((site) =>
-      [site.city, site.region, site.country].filter(Boolean).join(", "),
-    )
-    .join("; ");
-}
-
 function hasPreferredLocation(location: string | null | undefined): boolean {
   if (typeof location !== "string") {
     return false;
@@ -557,194 +543,57 @@ function hasPreferredLocation(location: string | null | undefined): boolean {
   return !NO_LOCATION_PREFERENCE_TOKENS.has(normalized);
 }
 
+export function matchesRequiredLocation(
+  preference: string,
+  trial: ClinicalTrial,
+) {
+  return (
+    !hasPreferredLocation(preference) ||
+    resolveLocationMatchTier(preference, trial) !== "none"
+  );
+}
 function resolveLocationMatchTier(
   preferredLocation: string | null | undefined,
-  trialLocation: string | null | undefined,
+  trial: ClinicalTrial,
 ): LocationMatchTier {
-  const preferred = parseLocation(preferredLocation ?? "", "preferred");
-  if (!preferred.hasPreference) {
-    return "none";
+  if (!hasPreferredLocation(preferredLocation)) return "none";
+  const parts = (preferredLocation ?? "")
+    .split(/[,，]/u)
+    .map(normalizeLocationText)
+    .filter(Boolean);
+  if (!parts.length) return "none";
+  const countryKey = (value: string) =>
+    COUNTRY_ALIAS_TO_CANONICAL.get(value) ?? value;
+  for (const site of openRegistrySites(trial)) {
+    const country = countryKey(normalizeLocationText(site.country ?? ""));
+    const region = normalizeLocationText(site.region ?? "");
+    const city = normalizeLocationText(site.city ?? "");
+    // Every component must describe the same open site. Short ambiguous
+    // abbreviations cannot independently establish a city or state.
+    let tier: LocationMatchTier = "country";
+    if (
+      parts.every((part) => {
+        if (COUNTRY_ALIAS_TO_CANONICAL.has(part) || country === part)
+          return countryKey(part) === country;
+        if (/^[a-z]{1,2}$/u.test(part) && parts.length === 1) return false;
+        if (city === part) {
+          tier = "city";
+          return true;
+        }
+        if (region === part) {
+          if (tier !== "city") tier = "region";
+          return true;
+        }
+        return false;
+      })
+    )
+      return tier;
   }
-
-  let bestTier: LocationMatchTier = "none";
-  for (const candidate of splitTrialLocationCandidates(trialLocation ?? "")) {
-    const trial = parseLocation(candidate, "trial");
-    const tier = resolveParsedLocationMatchTier(preferred, trial);
-    if (tier === "city") {
-      return "city";
-    }
-    if (tier === "region") {
-      bestTier = "region";
-    } else if (tier === "country" && bestTier === "none") {
-      bestTier = "country";
-    }
-  }
-
-  return bestTier;
-}
-
-function resolveParsedLocationMatchTier(
-  preferred: ParsedLocation,
-  trial: ParsedLocation,
-): LocationMatchTier {
-  if (!trial.normalized || trial.normalized === "not specified") {
-    return "none";
-  }
-
-  if (
-    preferred.normalized &&
-    (trial.normalized.includes(preferred.normalized) ||
-      preferred.normalized.includes(trial.normalized))
-  ) {
-    if (preferred.nonCountryParts.size >= 2) {
-      return "city";
-    }
-    if (preferred.nonCountryParts.size === 1) {
-      return "region";
-    }
-    return "country";
-  }
-
-  const nonCountryMatches = countSetIntersection(
-    preferred.nonCountryParts,
-    trial.nonCountryParts,
-  );
-  if (nonCountryMatches >= 2) {
-    return "city";
-  }
-  if (nonCountryMatches === 1) {
-    return "region";
-  }
-
-  const countryMatches = countSetIntersection(
-    preferred.countryParts,
-    trial.countryParts,
-  );
-  if (
-    countryMatches > 0 &&
-    (preferred.nonCountryParts.size === 0 || preferred.parts.length === 1)
-  ) {
-    return "country";
-  }
-
   return "none";
 }
 
-function splitTrialLocationCandidates(value: string): string[] {
-  const trimmed = value.trim();
-  if (!trimmed) {
-    return [trimmed];
-  }
-  const candidates = trimmed
-    .split(";")
-    .map((part) => part.trim())
-    .filter((part) => part && !/^\+\d+\s+more$/i.test(part));
-  return candidates.length > 0 ? candidates : [trimmed];
-}
-
-function parseLocation(
-  value: string,
-  role: "preferred" | "trial",
-): ParsedLocation {
-  const normalized = normalizeLocationText(value);
-  if (!normalized) {
-    return {
-      normalized: "",
-      parts: [],
-      countryParts: new Set<string>(),
-      nonCountryParts: new Set<string>(),
-      hasPreference: false,
-    };
-  }
-
-  if (role === "preferred" && NO_LOCATION_PREFERENCE_TOKENS.has(normalized)) {
-    return {
-      normalized,
-      parts: [],
-      countryParts: new Set<string>(),
-      nonCountryParts: new Set<string>(),
-      hasPreference: false,
-    };
-  }
-
-  const rawParts = normalized
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean);
-  const coreParts = rawParts.length > 3 ? rawParts.slice(-3) : rawParts;
-  const countryParts = new Set<string>();
-  const nonCountryParts = new Set<string>();
-
-  if (coreParts.length > 0) {
-    const lastPart = coreParts.at(-1);
-    if (lastPart) {
-      const canonicalLast = canonicalizeCountry(lastPart);
-      const lastIsCountry =
-        role === "trial"
-          ? coreParts.length >= 3 || Boolean(canonicalLast)
-          : coreParts.length === 1 || Boolean(canonicalLast);
-      if (lastIsCountry) {
-        countryParts.add(canonicalLast ?? lastPart);
-      } else {
-        nonCountryParts.add(lastPart);
-      }
-    }
-
-    for (let i = 0; i < coreParts.length - 1; i += 1) {
-      const part = coreParts[i];
-      if (!part) continue;
-      nonCountryParts.add(part);
-      const canonicalCountry = canonicalizeCountry(part);
-      if (role === "preferred" && canonicalCountry) {
-        countryParts.add(canonicalCountry);
-      }
-    }
-
-    if (coreParts.length === 1) {
-      const onlyPart = coreParts[0];
-      if (onlyPart) {
-        nonCountryParts.add(onlyPart);
-        const canonicalOnly = canonicalizeCountry(onlyPart);
-        if (canonicalOnly) {
-          countryParts.add(canonicalOnly);
-        }
-      }
-    }
-  }
-
-  return {
-    normalized,
-    parts: coreParts,
-    countryParts,
-    nonCountryParts,
-    hasPreference: true,
-  };
-}
-
-function canonicalizeCountry(value: string): string | null {
-  const normalized = normalizeLocationText(value);
-  if (!normalized) {
-    return null;
-  }
-  const canonical = COUNTRY_ALIAS_TO_CANONICAL.get(normalized);
-  return canonical ?? null;
-}
-
 function normalizeLocationText(value: string): string {
-  return value.toLowerCase().replace(/[.]/g, " ").replace(/\s+/g, " ").trim();
-}
-
-function countSetIntersection(left: Set<string>, right: Set<string>): number {
-  if (left.size === 0 || right.size === 0) {
-    return 0;
-  }
-  let matches = 0;
-  for (const value of left) {
-    if (right.has(value)) {
-      matches += 1;
-    }
-  }
-  return matches;
+  return value.toLowerCase().replace(/[.]/g, "").replace(/\s+/g, " ").trim();
 }
 
 export function dedupeTrials(trials: ClinicalTrial[]): ClinicalTrial[] {

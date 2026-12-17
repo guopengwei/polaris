@@ -2,6 +2,7 @@ import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { clinicalTrialMatches, trialMatchingJobs } from "~/lib/database/schema";
+import { readTrialRanking } from "~/lib/trial-ranking-evidence";
 
 type Database = DrizzleD1Database<typeof schema>;
 type TrialMatchRow = typeof clinicalTrialMatches.$inferSelect;
@@ -34,6 +35,21 @@ function qualifiesForLegacyFallback(publication: TrialPublication): boolean {
   );
 }
 
+export function completedTrialPublication(
+  db: Database,
+  patientId: string,
+  selectedId?: string,
+) {
+  return db.query.trialMatchingJobs.findFirst({
+    where: and(
+      eq(trialMatchingJobs.patientId, patientId),
+      eq(trialMatchingJobs.status, "completed"),
+      selectedId ? eq(trialMatchingJobs.id, selectedId) : undefined,
+    ),
+    orderBy: [desc(trialMatchingJobs.completedAt), sql`rowid DESC`],
+  });
+}
+
 /** Loads exactly one immutable trial publication, with a guarded legacy seam. */
 export async function loadTrialPublicationRows(
   db: Database,
@@ -55,7 +71,9 @@ export async function loadTrialPublicationRows(
       clinicalTrialMatches.id,
     );
 
-  if (scoped.length > 0 || publication.matchCount === 0) return scoped;
+  if (publication.matchCount === 0) return [];
+  if (scoped.length > 0)
+    return scoped.length === publication.matchCount ? scoped : [];
   if (!qualifiesForLegacyFallback(publication)) return [];
 
   const [anyScoped] = await db
@@ -65,7 +83,7 @@ export async function loadTrialPublicationRows(
     .limit(1);
   if (anyScoped) return [];
 
-  return db
+  const legacy = await db
     .select()
     .from(clinicalTrialMatches)
     .where(and(scope, isNull(clinicalTrialMatches.resultSetId)))
@@ -74,6 +92,7 @@ export async function loadTrialPublicationRows(
       clinicalTrialMatches.nctId,
       clinicalTrialMatches.id,
     );
+  return legacy.length === publication.matchCount ? legacy : [];
 }
 
 /** Validate source identity both before reserving payment and before work. */
@@ -100,13 +119,7 @@ export async function loadTrialReassessmentSource(
         eq(clinicalTrialMatches.schemaVersion, input.schemaVersion),
       ),
     }),
-    db.query.trialMatchingJobs.findFirst({
-      where: and(
-        eq(trialMatchingJobs.patientId, input.patientId),
-        eq(trialMatchingJobs.status, "completed"),
-      ),
-      orderBy: [desc(trialMatchingJobs.completedAt), sql`rowid DESC`],
-    }),
+    completedTrialPublication(db, input.patientId),
   ]);
   if (
     !match ||
@@ -120,5 +133,7 @@ export async function loadTrialReassessmentSource(
         latest.schemaVersion !== input.schemaVersion))
   )
     return null;
-  return { match, latest };
+  const policy = readTrialRanking(match.scoreBreakdown)?.policy;
+  if (!policy?.searchTerms.condition.trim()) return null;
+  return { match, latest, policy };
 }

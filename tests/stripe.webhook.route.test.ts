@@ -14,6 +14,7 @@ import {
 import {
   creditBalances,
   creditTransactions,
+  integrationDeadLetters,
   stripeCheckoutSessions,
   user,
 } from "~/lib/database/schema";
@@ -124,6 +125,7 @@ describe("stripe checkout fulfillment", () => {
         sessionId,
         userId: "unexpected-user",
         credits: "400",
+        amountCents: 4000,
         paymentIntentId: "pi_test_source",
       }),
     );
@@ -149,6 +151,12 @@ describe("stripe checkout fulfillment", () => {
       "~/lib/services/stripe.server"
     );
 
+    const verified = createCompletedEvent({
+      sessionId,
+      userId,
+      credits: "25",
+      paymentIntentId: "pi_test_2",
+    }).data.object;
     await context.env.DB.exec(`
       create trigger stripe_checkout_completion_fail
       before update of status on stripe_checkout_sessions
@@ -159,12 +167,7 @@ describe("stripe checkout fulfillment", () => {
     `);
 
     try {
-      await expect(
-        fulfillCheckoutSessionPurchase({
-          sessionId,
-          paymentIntentId: "pi_test_2",
-        }),
-      ).rejects.toThrow();
+      await expect(fulfillCheckoutSessionPurchase(verified)).rejects.toThrow();
     } finally {
       await context.env.DB.exec(
         "drop trigger if exists stripe_checkout_completion_fail",
@@ -175,15 +178,175 @@ describe("stripe checkout fulfillment", () => {
     expect(await countPurchaseTransactions(userId, sessionId)).toBe(1);
     expect(await getCheckoutStatus(sessionId)).toBe("pending");
 
-    await fulfillCheckoutSessionPurchase({
-      sessionId,
-      paymentIntentId: "pi_test_2",
-    });
+    await fulfillCheckoutSessionPurchase(verified);
     expect(await getBalance(userId)).toBe(25);
     expect(await countPurchaseTransactions(userId, sessionId)).toBe(1);
     expect(await getCheckoutStatus(sessionId)).toBe("completed");
   });
 
+  it.each([
+    { payment_status: "unpaid" },
+    { payment_intent: null },
+    { customer: "cus_other" },
+    { amount_total: 1 },
+    { currency: "eur" },
+  ])(
+    "holds signed completion with inconsistent payment evidence: %o",
+    async (patch) => {
+      const userId = randomUUID();
+      const sessionId = `cs_${randomUUID().replaceAll("-", "")}`;
+      await seedPendingCheckoutSession({
+        userId,
+        sessionId,
+        creditsPurchased: 5,
+      });
+      const event = createCompletedEvent({
+        sessionId,
+        userId,
+        credits: "5",
+        paymentIntentId: `pi_${sessionId}`,
+      });
+      Object.assign(event.data.object, patch);
+      stripeServiceMocks.verifyWebhookSignature.mockResolvedValue(event);
+      const { action } = await import("~/routes/api/stripe.webhook");
+      expect(
+        (await action({ request: createWebhookRequest() } as never)).status,
+      ).toBe(200);
+      expect(await getBalance(userId)).toBe(0);
+      expect(await getCheckoutStatus(sessionId)).toBe("pending");
+      expect(
+        (
+          await context.db.query.integrationDeadLetters.findFirst({
+            where: eq(integrationDeadLetters.id, `stripe-review:${event.id}`),
+          })
+        )?.status,
+      ).toBe("pending");
+    },
+  );
+
+  it.each([
+    "charge.refunded",
+    "charge.dispute.created",
+    "charge.dispute.closed",
+    "refund.updated",
+  ])("records %s once, with no automatic balance movement", async (type) => {
+    const event = {
+      id: `evt_${type.replaceAll(".", "_")}`,
+      type,
+      created: 10,
+      livemode: false,
+      data: {
+        object: {
+          id: "ch_abc",
+          object: "charge",
+          payment_intent: { id: "pi_abc" },
+          amount_refunded: 100,
+          currency: "usd",
+          description: "private wording",
+        },
+      },
+    };
+    stripeServiceMocks.verifyWebhookSignature.mockResolvedValue(event);
+    const { action } = await import("~/routes/api/stripe.webhook");
+    for (let i = 0; i < 2; i++)
+      expect(
+        (await action({ request: createWebhookRequest() } as never)).status,
+      ).toBe(200);
+    const reviews = await context.db
+      .select()
+      .from(integrationDeadLetters)
+      .where(eq(integrationDeadLetters.id, `stripe-review:${event.id}`));
+    expect(reviews).toHaveLength(1);
+    expect(reviews[0]?.payload).not.toContain("private wording");
+    expect(JSON.parse(reviews[0]?.payload ?? "{}")).toMatchObject({
+      type,
+      paymentIntentId: "pi_abc",
+      amountMinor: 100,
+    });
+  });
+
+  it("does not fulfill a payment whose dispute arrived first", async () => {
+    const userId = randomUUID();
+    const sessionId = "cs_disputed";
+    await seedPendingCheckoutSession({
+      userId,
+      sessionId,
+      creditsPurchased: 10,
+    });
+    stripeServiceMocks.verifyWebhookSignature
+      .mockResolvedValueOnce({
+        id: "evt_early",
+        type: "charge.dispute.created",
+        data: { object: { id: "dp_early", payment_intent: "pi_early" } },
+      })
+      .mockResolvedValueOnce(
+        createCompletedEvent({
+          sessionId,
+          userId,
+          credits: "10",
+          paymentIntentId: "pi_early",
+        }),
+      );
+    const { action } = await import("~/routes/api/stripe.webhook");
+    for (let i = 0; i < 2; i++)
+      expect(
+        (await action({ request: createWebhookRequest() } as never)).status,
+      ).toBe(200);
+    expect(await getBalance(userId)).toBe(0);
+    expect(await getCheckoutStatus(sessionId)).toBe("pending");
+  });
+
+  it("cannot apply one intent to a second checkout and ignores late expiration", async () => {
+    const userId = randomUUID();
+    const second = randomUUID();
+    const sessionId = "cs_first";
+    await seedPendingCheckoutSession({
+      userId,
+      sessionId,
+      creditsPurchased: 7,
+    });
+    await seedPendingCheckoutSession({
+      userId: second,
+      sessionId: "cs_other",
+      creditsPurchased: 7,
+    });
+    const { action } = await import("~/routes/api/stripe.webhook");
+    for (const id of [sessionId, "cs_other"]) {
+      const event = createCompletedEvent({
+        sessionId: id,
+        userId,
+        credits: "7",
+        paymentIntentId: "pi_shared",
+      });
+      stripeServiceMocks.verifyWebhookSignature.mockResolvedValueOnce(event);
+      expect(
+        (await action({ request: createWebhookRequest() } as never)).status,
+      ).toBe(200);
+    }
+    stripeServiceMocks.verifyWebhookSignature.mockResolvedValueOnce({
+      type: "checkout.session.expired",
+      data: { object: { id: sessionId } },
+    });
+    expect(
+      (await action({ request: createWebhookRequest() } as never)).status,
+    ).toBe(200);
+    expect(await getBalance(userId)).toBe(7);
+    expect(await getBalance(second)).toBe(0);
+    expect(await getCheckoutStatus(sessionId)).toBe("completed");
+  });
+  it("rejects an invalid signature before creating a review", async () => {
+    const rows = await context.db.select().from(integrationDeadLetters);
+    stripeServiceMocks.verifyWebhookSignature.mockRejectedValueOnce(
+      new Error("invalid"),
+    );
+    const { action } = await import("~/routes/api/stripe.webhook");
+    expect(
+      (await action({ request: createWebhookRequest() } as never)).status,
+    ).toBe(400);
+    expect(await context.db.select().from(integrationDeadLetters)).toHaveLength(
+      rows.length,
+    );
+  });
   function createWebhookRequest() {
     return new Request("https://polaris.test/api/stripe/webhook", {
       method: "POST",
@@ -200,6 +363,7 @@ describe("stripe checkout fulfillment", () => {
     userId: string;
     credits: string;
     paymentIntentId: string;
+    amountCents?: number;
   }) {
     return {
       id: `evt_${input.sessionId}`,
@@ -210,6 +374,11 @@ describe("stripe checkout fulfillment", () => {
         object: {
           id: input.sessionId,
           object: "checkout.session",
+          mode: "payment" as const,
+          payment_status: "paid" as const,
+          amount_total: input.amountCents ?? Number(input.credits) * 100,
+          currency: "usd",
+          customer: `cus_${input.sessionId}`,
           metadata: {
             userId: input.userId,
             credits: input.credits,
@@ -250,7 +419,7 @@ describe("stripe checkout fulfillment", () => {
     await context.db.insert(stripeCheckoutSessions).values({
       id: input.sessionId,
       userId: input.userId,
-      stripeCustomerId: null,
+      stripeCustomerId: `cus_${input.sessionId}`,
       status: "pending",
       creditsPurchased: input.creditsPurchased,
       amountCents: input.creditsPurchased * 100,

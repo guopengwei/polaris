@@ -266,6 +266,7 @@ export async function sweepStuckLlmJobs(
             eq(llmJobs.id, job.id),
             eq(llmJobs.status, job.status),
             eq(llmJobs.updatedAt, job.updatedAt),
+            isNull(llmJobs.terminalOutcome),
           ),
         )
         .returning({ id: llmJobs.id });

@@ -1,6 +1,5 @@
 import type { Env } from "@workers/shared/bindings";
 import { format } from "date-fns";
-
 import type {
   CaregiverNotificationPayload,
   SupportNotificationEvent,
@@ -12,8 +11,11 @@ import {
 import { createLogger } from "~/lib/observability/logger";
 import { patientRoutes, supportPatientRoutes } from "~/lib/routes";
 import { createEmailService } from "~/lib/services/email-notifications.server";
-
 import { getRelationship } from "./caregiver-access.server";
+import {
+  caregiverNoticeOrigin,
+  invitationInbox,
+} from "./caregiver-notice-links.server";
 
 type Delivery = "queued" | "sent" | "failed";
 
@@ -92,7 +94,7 @@ export async function sendCaregiverNotification(
       const notificationId = await emailService.sendTemplatedEmail(
         recipient.email,
         getTemplateIdForEvent(payload.event),
-        buildTemplateData(payload, audience),
+        buildTemplateData(payload, env.APP_BASE_URL),
         {
           recipientUserId:
             audience === "patient"
@@ -157,9 +159,9 @@ function getTemplateIdForEvent(event: SupportNotificationEvent): string {
  */
 function buildTemplateData(
   payload: CaregiverNotificationPayload,
-  _audience: "patient" | "caregiver" | "admin",
+  configuredOrigin: string | undefined,
 ): Record<string, unknown> {
-  const baseUrl = process.env.APP_URL || "https://polaris.health";
+  const baseUrl = caregiverNoticeOrigin(configuredOrigin);
 
   const data: Record<string, unknown> = {
     patientId: payload.patientId,
@@ -184,8 +186,18 @@ function buildTemplateData(
       data.newExpirationDate = payload.invitationExpiresAt
         ? format(new Date(payload.invitationExpiresAt), "MMMM d, yyyy")
         : "";
-      data.acceptInvitationUrl = `${baseUrl}${patientRoutes.caregivers()}?accept=${payload.relationshipId}`;
-      break;
+      // A GET only opens the signed-in caregiver inbox. Acceptance requires
+      // its authenticated, grant-specific POST.
+      return {
+        patientId: payload.patientId,
+        relationshipId: payload.relationshipId,
+        patientName: payload.patientName,
+        caregiverName: payload.caregiverName,
+        relationship: payload.relationship ?? "",
+        expirationDate: data.expirationDate,
+        newExpirationDate: data.newExpirationDate,
+        acceptInvitationUrl: invitationInbox(baseUrl),
+      };
 
     case "caregiver.permission_updated":
       data.previousPermission =

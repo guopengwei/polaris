@@ -9,6 +9,8 @@ import { refreshNextCampaignMatchPage } from "~/lib/services/cohort-matcher.serv
 
 type CohortWorkerEnv = Env;
 const COHORT_WORKER_QUEUE_NAME = "polaris-cohort-matcher";
+const MAX_PAGES_PER_TICK = 4;
+const PAGE_WINDOW_MS = 20_000;
 
 export default {
   async fetch(
@@ -38,23 +40,39 @@ export default {
     const db = getWorkerDb(env);
 
     try {
-      const result = await refreshNextCampaignMatchPage({
-        db,
-        logger: context.logger,
-        now: new Date(controller.scheduledTime),
-      });
+      const start = context.now();
+      for (let page = 0; page < MAX_PAGES_PER_TICK; page++) {
+        const result = await refreshNextCampaignMatchPage({
+          db,
+          logger: context.logger,
+          now: new Date(controller.scheduledTime),
+        });
 
-      metrics.record("cohort.matches.refresh", {
-        dims: {
-          worker: "cohort-matcher",
-        },
-        values: {
-          campaigns: result.campaignsProcessed,
-          matches: result.matchesComputed,
-          inserted: result.inserted,
-          removed: result.removed,
-        },
-      });
+        metrics.record("cohort.matches.refresh", {
+          dims: {
+            worker: "cohort-matcher",
+            checkpoint: result.checkpointAdvanced ? "advanced" : "unchanged",
+          },
+          values: {
+            campaigns: result.campaignsProcessed,
+            matches: result.matchesComputed,
+            inserted: result.inserted,
+            removed: result.removed,
+            completedCycles: Number(
+              result.cycleComplete && result.checkpointAdvanced,
+            ),
+          },
+        });
+
+        // Stop when we finish one cycle, another invocation won the cursor,
+        // or the fixed time window is spent. Next tick resumes durable progress.
+        if (
+          result.cycleComplete ||
+          !result.checkpointAdvanced ||
+          context.now() - start >= PAGE_WINDOW_MS
+        )
+          break;
+      }
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
       context.logger.error("Cohort matcher run failed", {

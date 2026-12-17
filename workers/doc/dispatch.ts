@@ -1,6 +1,6 @@
 import type { Env } from "@workers/shared/bindings";
 import {
-  type DocumentQueueMessage,
+  type DocumentQueueEnvelope,
   enqueueDocumentMessage,
 } from "@workers/shared/queues";
 
@@ -36,7 +36,7 @@ export async function retainAuthorizedWorkflowUpload(env: Env, jobId: string) {
 export async function ensureDocumentExecution(
   env: Env,
   jobId: string,
-  legacy?: { queue: Queue; message: DocumentQueueMessage },
+  legacy?: { queue: Queue; message: DocumentQueueEnvelope },
 ) {
   const now = Date.now();
   const job =

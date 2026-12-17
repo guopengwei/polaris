@@ -14,12 +14,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { createLogger } from "~/lib/observability/logger";
-import {
-  AUDIT_ACTIONS,
-  AUDIT_RESOURCE_TYPES,
-  createAuditEntry,
-} from "~/lib/services/audit-log.server";
-import { adjustCredits, getCreditBalance } from "~/lib/services/credits.server";
+import { adjustCredits } from "~/lib/services/credits.server";
 import { createAdminUserSchemas } from "~/lib/validations/admin-users";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { AdminUserCreditsActionResponse } from "~/types/admin-users";
@@ -99,6 +94,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   return data({
     users: usersResult,
+    adminId: user.id,
   });
 }
 
@@ -149,40 +145,22 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   try {
-    await adjustCredits(
+    const balance = await adjustCredits(
       payload.userId,
       payload.amount,
       payload.reason,
       user.id,
+      {
+        transactionId: `admin-adjustment:${payload.operationId}`,
+      },
     );
-    const updatedBalance = await getCreditBalance(payload.userId);
-
-    try {
-      await createAuditEntry({
-        actorId: user.id,
-        patientId: payload.userId,
-        action: AUDIT_ACTIONS.ADJUSTED_CREDITS,
-        resourceType: AUDIT_RESOURCE_TYPES.CREDITS,
-        resourceId: null,
-        metadata: {
-          amount: payload.amount,
-          balanceAfter: updatedBalance.balance,
-        },
-      });
-    } catch (error) {
-      logger.error(
-        "Failed to record credit adjustment audit entry",
-        undefined,
-        error,
-      );
-    }
-
     return data<AdminUserCreditsActionResponse>(
       {
         status: "success",
         message: uiCopy.admin.users.credits.toasts.updated,
         userId: payload.userId,
-        balance: updatedBalance.balance,
+        operationId: payload.operationId,
+        balance,
         submission: submission.reply({ resetForm: true }),
       },
       { headers: { "Cache-Control": "no-store" } },
@@ -212,7 +190,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function UsersPage({
-  loaderData: { users },
+  loaderData: { users, adminId },
 }: Route.ComponentProps) {
   const t = useTranslations();
   const adminT = t.admin;
@@ -229,6 +207,7 @@ export default function UsersPage({
     () => users.find((entry) => entry.id === selectedUserId) ?? null,
     [users, selectedUserId],
   );
+  const [operationId, setOperationId] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
 
   useEffect(() => {
@@ -242,6 +221,17 @@ export default function UsersPage({
     }
 
     if (creditFetcher.data.status === "success") {
+      const { operationId: confirmed, userId } = creditFetcher.data;
+      if (
+        !confirmed ||
+        !userId ||
+        confirmed !== operationId ||
+        userId !== selectedUserId
+      )
+        return;
+      const key = adjustmentKey(adminId, userId);
+      if (sessionStorage.getItem(key) === confirmed)
+        sessionStorage.removeItem(key);
       toast.success(
         creditFetcher.data.message ?? usersT.credits.toasts.updated,
       );
@@ -254,6 +244,9 @@ export default function UsersPage({
       creditFetcher.data.message ?? usersT.credits.toasts.updateFailed,
     );
   }, [
+    adminId,
+    operationId,
+    selectedUserId,
     creditFetcher.state,
     creditFetcher.data,
     usersT.credits.toasts.updated,
@@ -278,6 +271,18 @@ export default function UsersPage({
             key={users.length} // Reset component state when data changes
             data={users}
             onAdjustCredits={(target) => {
+              // Keep the key across dialog closes, reloads and lost responses.
+              // Do not store the amount or free-text reason on the device.
+              try {
+                const key = adjustmentKey(adminId, target.id);
+                const pending =
+                  sessionStorage.getItem(key) ?? crypto.randomUUID();
+                sessionStorage.setItem(key, pending);
+                setOperationId(pending);
+              } catch {
+                toast.error(usersT.credits.toasts.updateFailed);
+                return;
+              }
               setSelectedUserId(target.id);
               setDialogOpen(true);
             }}
@@ -285,6 +290,7 @@ export default function UsersPage({
         </CardContent>
       </Card>
       <AdjustUserCreditsDialog
+        operationId={operationId}
         open={dialogOpen}
         onOpenChange={(next) => {
           if (isSubmitting) return;
@@ -296,4 +302,8 @@ export default function UsersPage({
       />
     </div>
   );
+}
+
+function adjustmentKey(adminId: string, userId: string) {
+  return JSON.stringify(["credit-adjustment", adminId, userId]);
 }

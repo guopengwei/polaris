@@ -12,6 +12,7 @@ import {
   timelineEvents,
   todo,
 } from "~/lib/database/schema";
+import { acceptedTimelineSource } from "../patient-context-eligibility";
 import { getPatientDocuments } from "./documents.server";
 import { determineGuidelineStatus } from "./guidelines.server";
 import { getPatientLabResults } from "./labs.server";
@@ -93,7 +94,12 @@ export async function getPatientDashboardOverview(
     db
       .select({ total: sql<number>`count(*)` })
       .from(timelineEvents)
-      .where(eq(timelineEvents.patientId, patientId)),
+      .where(
+        and(
+          eq(timelineEvents.patientId, patientId),
+          acceptedTimelineSource(patientId),
+        ),
+      ),
     getPatientLabResults(patientId, { limit: 6 }),
     getPatientSelfReports(patientId, { limit: 3 }),
     db

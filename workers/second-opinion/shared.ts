@@ -162,7 +162,10 @@ export async function upsertSecondOpinion(
   },
   logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
 ): Promise<SecondOpinionRow> {
-  const payload = normalizeSecondOpinionPayload(input.payload);
+  const payload = normalizeSecondOpinionPayload(
+    input.payload,
+    normaliseSecondOpinionLanguage(input.language),
+  );
   if (!payload) {
     throw new Error("Refusing to persist an invalid second-opinion report");
   }
@@ -434,7 +437,7 @@ export async function performSecondOpinion(
 
   const raw = getResponseText(response);
   const parsed = parseGeminiJson(raw);
-  const normalized = normalizeSecondOpinionPayload(parsed);
+  const normalized = normalizeSecondOpinionPayload(parsed, language);
   if (!normalized) {
     throw new SecondOpinionOutputValidationError(
       classifySecondOpinionPayloadFailure(parsed),

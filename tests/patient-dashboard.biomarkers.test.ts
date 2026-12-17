@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { biomarkerResults, documents, user } from "~/lib/database/schema";
+import {
+  biomarkerResults,
+  documentProcessingJobs,
+  documents,
+  user,
+} from "~/lib/database/schema";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -12,6 +17,7 @@ describe("patient dashboard biomarker filtering", () => {
 
   const patientId = randomUUID();
   const documentId = randomUUID();
+  const sourceJobId = randomUUID();
 
   beforeAll(async () => {
     context = await createTestContext();
@@ -62,6 +68,15 @@ describe("patient dashboard biomarker filtering", () => {
       createdAt: now,
       updatedAt: now,
     });
+    await context.db.insert(documentProcessingJobs).values({
+      id: sourceJobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "completed",
+      queuedAt: now,
+      updatedAt: now,
+    });
   });
 
   it("shows clinically relevant extracted and manual culture findings", async () => {
@@ -72,6 +87,7 @@ describe("patient dashboard biomarker filtering", () => {
         id: randomUUID(),
         patientId,
         documentId,
+        sourceJobId,
         biomarker: "Aerobic Culture",
         resultType: "qualitative",
         value: null,
@@ -88,6 +104,7 @@ describe("patient dashboard biomarker filtering", () => {
         id: randomUUID(),
         patientId,
         documentId,
+        sourceJobId,
         biomarker: "KRAS",
         resultType: "qualitative",
         value: null,
@@ -146,6 +163,7 @@ describe("patient dashboard biomarker filtering", () => {
         id: randomUUID(),
         patientId,
         documentId,
+        sourceJobId,
         biomarker: "HEMOGLOBIN",
         resultType: "numeric",
         value: 142,
@@ -166,6 +184,7 @@ describe("patient dashboard biomarker filtering", () => {
         id: randomUUID(),
         patientId,
         documentId,
+        sourceJobId,
         biomarker: "KRAS",
         resultType: "qualitative",
         value: null,
@@ -202,6 +221,7 @@ describe("patient dashboard biomarker filtering", () => {
         id: randomUUID(),
         patientId,
         documentId,
+        sourceJobId,
         biomarker: "HEMOGLOBIN",
         resultType: "numeric",
         value: 142,
@@ -222,6 +242,7 @@ describe("patient dashboard biomarker filtering", () => {
         id: randomUUID(),
         patientId,
         documentId,
+        sourceJobId,
         biomarker: "KRAS",
         resultType: "qualitative",
         value: null,

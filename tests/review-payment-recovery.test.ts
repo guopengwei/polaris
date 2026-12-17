@@ -16,6 +16,7 @@ import {
   paymentBatches,
   paymentBatchItems,
 } from "~/lib/database/schema";
+import { resetPaymentWorkerFixture } from "./utils/payout-receipt";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -101,6 +102,7 @@ describe("payments worker", () => {
         updatedAt: now,
       })
       .where(eq(paymentBatchItems.batchId, "batch_001"));
+    await resetPaymentWorkerFixture(db, ADMIN_ID);
     await db.delete(integrationDeadLetters).run();
     context.metrics.drain();
   });

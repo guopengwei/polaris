@@ -23,7 +23,10 @@ import {
   supportAuditEntries,
   user,
 } from "~/lib/database/schema";
-import { toggleCampaignConsent } from "~/lib/services/data-marketplace.server";
+import {
+  getMarketplaceSnapshot,
+  toggleCampaignConsent,
+} from "~/lib/services/data-marketplace.server";
 import { generatePatientDataExport } from "~/lib/services/patient-data-export.server";
 import { createTestContext } from "./utils/test-env";
 
@@ -117,6 +120,9 @@ describe("patient data export service", () => {
       campaignId,
       commandId: randomUUID(),
       observedRevision: "new",
+      offerToken: (await getMarketplaceSnapshot(patientId)).campaigns.find(
+        (c) => c.id === campaignId,
+      )?.offerToken,
       consentGiven: true,
     });
 
@@ -183,6 +189,7 @@ describe("patient data export service", () => {
         requestedBy: patientId,
         status: "processing",
         executionToken: "owner",
+        leaseExpiresAt: new Date(Date.now() + 60_000),
         createdAt: now,
       });
       function applyInterleavedWrite(sql: string, params: string[]) {
@@ -243,6 +250,48 @@ describe("patient data export service", () => {
     },
   );
 
+  it("completes the owned export and its accounting before later withdrawal", async () => {
+    const { patientId, campaignId, now } = await seedConsent();
+    const jobId = randomUUID();
+    await context.db.insert(campaignExportJobs).values({
+      id: jobId,
+      patientId,
+      campaignId,
+      requestedBy: patientId,
+      status: "processing",
+      executionToken: "owner",
+      leaseExpiresAt: new Date(Date.now() + 60_000),
+      createdAt: now,
+    });
+    await generatePatientDataExport(
+      {
+        patientId,
+        campaignId,
+        requestedBy: patientId,
+        releaseApproved: true,
+        execution: { jobId, token: "owner" },
+      },
+      context.db,
+    );
+    const revision =
+      (await getMarketplaceSnapshot(patientId)).consents[0]?.revision ?? "";
+    await toggleCampaignConsent({
+      patientId,
+      actorId: patientId,
+      campaignId,
+      observedRevision: revision,
+      commandId: randomUUID(),
+      consentGiven: false,
+    });
+    expect(
+      await context.db.query.campaignExportJobs.findFirst({
+        where: eq(campaignExportJobs.id, jobId),
+      }),
+    ).toMatchObject({ status: "completed", executionToken: null });
+    expect(await context.db.select().from(dataExports)).toHaveLength(1);
+    expect(await context.db.select().from(rewardLedgerEntries)).toHaveLength(1);
+    expect(await context.db.select().from(supportAuditEntries)).toHaveLength(3);
+  });
   it("exports each document once across extraction revisions and records the reward and audit", async () => {
     const { patientId, campaignId, consentId, receiptHash, now } =
       await seedConsent();

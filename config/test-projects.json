@@ -186,6 +186,7 @@
   "d1-jsdom": [
     "tests/artifact-deletion.server.test.ts",
     "tests/clinical-pipeline/pdf-recovery-history.test.ts",
+    "tests/clinical-pipeline/second-opinion-publication.test.ts",
     "tests/document-date-diagnostics.worker.test.ts",
     "tests/document-recovery.server.test.ts",
     "tests/document-recovery.worker.test.ts",

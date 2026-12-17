@@ -113,6 +113,11 @@ Sources: [evidence validation](../../workers/guideline/evidence.ts),
 
 ## Trial screening against registry criteria
 
+Trial discovery requires a usable resolved diagnosis or an explicit search
+condition. The legacy Run all v2 planner skips the trial step before reserving
+credits when its pinned snapshot lacks a usable condition. Other steps can
+proceed independently.
+
 Trial matching prompt 4 screens every requested candidate against its own numbered registry criteria and the pinned patient record. Gemini returns one result per trial, the count of criteria reviewed, a short rationale, and any criterion conclusions backed by an explicit patient evidence reference. The worker verifies the trial IDs, counts, criterion IDs, and evidence references before it accepts the response. Wrong counts, duplicate findings, and missing trials invalidate the batch.
 
 The worker restores each remaining criterion from the registry as unclear, with a localized site-verification note. When a long registry entry exceeds the evidence budget, a finding can transfer to the full checklist only when the wording and inclusion or exclusion meaning match. Missing information cannot establish a fit or a conflict. A directional screening result requires supporting evidence with the appropriate inclusion or exclusion meaning. The trial site determines eligibility.
@@ -134,6 +139,12 @@ including limitations on applying study findings to the patient. Only exact
 source-bound statements receive manifest attribution. If external evidence
 cannot be verified, the report marks that portion unassessed and records a
 partial result. Search results are checkpointed for the specific job and snapshot.
+
+Every normalized clinical section, including action text and rationale, is
+checked for restricted directives before storage and display. This pattern
+check is not a multilingual medical safety guarantee. Shared report history,
+PDFs and downloads use the patient projection without caregiver-only assessment
+or raw evidence bindings. Authorized caregiver views retain the assessment.
 
 [Second Opinion generation](../../workers/second-opinion/shared.ts) ·
 [Search and citation handling](../../workers/second-opinion/research.ts)

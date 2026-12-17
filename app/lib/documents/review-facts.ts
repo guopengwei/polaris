@@ -14,14 +14,25 @@ const date = z
   });
 export const clinicalReviewDateSchema = date;
 const optionalDate = z.union([date, z.literal("")]);
+const rowId = z.string().min(1).max(256);
+const identity = {
+  reviewId: rowId.optional(),
+  dateConfirmed: z.boolean().optional(),
+};
 export const documentReviewFactsSchema = z.object({
   diagnoses: z.array(fact).max(100),
   treatments: z.array(fact).max(100),
   medications: z.array(fact).max(100),
   documentDate: date.nullable().default(null),
+  // In patch mode absence means retain. Deletion is explicit, including a full clear.
+  removedLabIds: z.array(rowId).max(1000).optional(),
+  removedEventIds: z.array(rowId).max(1000).optional(),
+  excludedLabOccurrences: z.array(rowId).max(1000).optional(),
+  sourceJobId: rowId.nullable().optional(),
   timelineEvents: z
     .array(
       z.object({
+        ...identity,
         eventType: z.enum([
           "diagnosis",
           "treatment",
@@ -42,15 +53,17 @@ export const documentReviewFactsSchema = z.object({
     .array(
       z.discriminatedUnion("type", [
         z.object({
+          ...identity,
           type: z.literal("numeric"),
           name: fact,
           value: z.number().finite(),
-          unit: z.string().max(100),
+          unit: z.string().trim().min(1).max(100),
           referenceMin: z.number().finite().optional(),
           referenceMax: z.number().finite().optional(),
           observedAt: optionalDate,
         }),
         z.object({
+          ...identity,
           type: z.literal("qualitative"),
           name: fact,
           value: fact,
@@ -78,13 +91,15 @@ export function toConfirmedStructuredFacts(
     documentDateConfidence: facts.documentDate ? "high" : null,
     timelineEvents: (facts.timelineEvents ?? []).map((event) => ({
       ...event,
-      eventDateSource: "manual",
-      eventDateConfidence: event.eventDate ? "high" : "unknown",
+      eventDateSource: event.dateConfirmed ? "manual" : "legacy_unknown",
+      eventDateConfidence:
+        event.eventDate && event.dateConfirmed ? "high" : "unknown",
     })),
     labResults: (facts.labResults ?? []).map((result) => ({
       ...result,
-      observedAtSource: "manual",
-      observedAtConfidence: result.observedAt ? "high" : "unknown",
+      observedAtSource: result.dateConfirmed ? "manual" : "legacy_unknown",
+      observedAtConfidence:
+        result.observedAt && result.dateConfirmed ? "high" : "unknown",
     })),
     biomarkers: [],
     dateReview: {

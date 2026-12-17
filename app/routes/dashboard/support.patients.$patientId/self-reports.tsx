@@ -50,6 +50,10 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
+import {
+  detectSelfReportAcuteRisk,
+  getCaregiverAcuteRiskResponse,
+} from "~/lib/clinical/acute-risk";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -80,7 +84,7 @@ const logger = /* @__PURE__ */ createLogger(
 type SelfReportSubmissionResult = SubmissionResult<string[]>;
 
 type SelfReportActionResponse = {
-  status: "success" | "error";
+  status: "success" | "error" | "urgent";
   message: string;
   submission?: SelfReportSubmissionResult;
 };
@@ -165,38 +169,50 @@ export async function action({ request, params }: ActionFunctionArgs) {
     );
   }
 
+  const entry = submission.value;
+  const acuteRisk = detectSelfReportAcuteRisk(entry);
   try {
-    const entry = submission.value;
-
-    await withAuditLog(
+    const savedEntry = await withAuditLog(
       {
         context,
         action: "create_self_report",
         resourceType: "self_report",
         metadata: { category: entry.category, severity: entry.severity },
       },
-      async () => {
-        await createSelfReportEntry({
+      () =>
+        createSelfReportEntry({
           patientId,
+          actorId: context.user.id,
           category: entry.category,
           symptom: entry.symptom,
           notes: entry.notes,
           severity: entry.severity,
           recordedAt: entry.recordedAt,
-        });
-      },
+        }),
     );
 
     return data<SelfReportActionResponse>(
       {
-        status: "success",
-        message: uiCopy.supportWorkspace.selfReports.toasts.success,
+        status: savedEntry.acuteRisk ? "urgent" : "success",
+        message: savedEntry.acuteRisk
+          ? getCaregiverAcuteRiskResponse(language)
+          : uiCopy.supportWorkspace.selfReports.toasts.success,
         submission: submission.reply({ resetForm: true }),
       },
       { status: 200 },
     );
   } catch (error) {
     logger.error("Self-report entry error", undefined, error);
+    if (acuteRisk) {
+      return data<SelfReportActionResponse>(
+        {
+          status: "urgent",
+          message: `${getCaregiverAcuteRiskResponse(language)} ${uiCopy.supportWorkspace.selfReports.toasts.error}`,
+          submission: submission.reply(),
+        },
+        { status: 500 },
+      );
+    }
     return data<SelfReportActionResponse>(
       {
         status: "error",
@@ -378,6 +394,7 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
 
 function SelfReportEntryDialog() {
   const [open, setOpen] = useState(false);
+  const [urgentResponse, setUrgentResponse] = useState<string | null>(null);
   const fetcher = useFetcher<SelfReportActionResponse>();
   const revalidator = useRevalidator();
   const dictionary = useTranslations();
@@ -415,13 +432,22 @@ function SelfReportEntryDialog() {
       toast.success(toasts.success);
       setOpen(false);
       revalidator.revalidate();
+    } else if (fetcher.data.status === "urgent") {
+      setUrgentResponse(fetcher.data.message);
+      revalidator.revalidate();
     } else if (fetcher.data.status === "error") {
       toast.error(fetcher.data.message || toasts.error);
     }
   }, [fetcher.state, fetcher.data, revalidator, toasts]);
 
   return (
-    <ResponsiveDialog open={open} onOpenChange={setOpen}>
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) setUrgentResponse(null);
+        setOpen(next);
+      }}
+    >
       <ResponsiveDialogTrigger asChild>
         <Button>
           <PlusIcon className="me-2 size-4" />
@@ -435,108 +461,131 @@ function SelfReportEntryDialog() {
             {t.description}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
-        <fetcher.Form method="post" {...getFormProps(form)}>
-          <input type="hidden" name="intent" value="self-report:create" />
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor={fields.category.id}>
-                {t.fieldLabels.category}
-              </Label>
-              <Select
-                name={fields.category.name}
-                defaultValue={fields.category.initialValue}
-              >
-                <SelectTrigger id={fields.category.id}>
-                  <SelectValue
-                    placeholder={t.fieldLabels.categoryPlaceholder}
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {SELF_REPORT_CATEGORY_PRESETS.map((cat) => (
-                    <SelectItem key={cat} value={cat}>
-                      {capitalize(cat)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <ErrorList
-                id={fields.category.errorId}
-                errors={fields.category.errors}
-              />
+        {urgentResponse ? (
+          <Alert variant="destructive" role="alert">
+            <AlertTitle>
+              {dictionary.dashboard.selfReports.dialog.urgent.title}
+            </AlertTitle>
+            <AlertDescription>{urgentResponse}</AlertDescription>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                setUrgentResponse(null);
+                setOpen(false);
+              }}
+            >
+              {dictionary.dashboard.selfReports.dialog.urgent.acknowledge}
+            </Button>
+          </Alert>
+        ) : (
+          <fetcher.Form method="post" {...getFormProps(form)}>
+            <input type="hidden" name="intent" value="self-report:create" />
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor={fields.category.id}>
+                  {t.fieldLabels.category}
+                </Label>
+                <Select
+                  name={fields.category.name}
+                  defaultValue={fields.category.initialValue}
+                >
+                  <SelectTrigger id={fields.category.id}>
+                    <SelectValue
+                      placeholder={t.fieldLabels.categoryPlaceholder}
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SELF_REPORT_CATEGORY_PRESETS.map((cat) => (
+                      <SelectItem key={cat} value={cat}>
+                        {capitalize(cat)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <ErrorList
+                  id={fields.category.errorId}
+                  errors={fields.category.errors}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor={fields.symptom.id}>
+                  {t.fieldLabels.symptom}
+                </Label>
+                <Input
+                  {...getInputProps(fields.symptom, { type: "text" })}
+                  placeholder={t.fieldLabels.symptomPlaceholder}
+                />
+                <ErrorList
+                  id={fields.symptom.errorId}
+                  errors={fields.symptom.errors}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor={fields.notes.id}>{t.fieldLabels.notes}</Label>
+                <Input
+                  {...getInputProps(fields.notes, { type: "text" })}
+                  placeholder={t.fieldLabels.notesPlaceholder}
+                />
+                <ErrorList
+                  id={fields.notes.errorId}
+                  errors={fields.notes.errors}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor={fields.severity.id}>
+                  {t.fieldLabels.severity}
+                </Label>
+                <Select
+                  name={fields.severity.name}
+                  defaultValue={fields.severity.initialValue}
+                >
+                  <SelectTrigger id={fields.severity.id}>
+                    <SelectValue
+                      placeholder={t.fieldLabels.severityPlaceholder}
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SELF_REPORT_SEVERITY_OPTIONS.map((severity) => (
+                      <SelectItem key={severity} value={severity}>
+                        {capitalize(severity)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <ErrorList
+                  id={fields.severity.errorId}
+                  errors={fields.severity.errors}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor={fields.recordedAt.id}>
+                  {t.fieldLabels.recordedAt}
+                </Label>
+                <Input
+                  {...getInputProps(fields.recordedAt, { type: "date" })}
+                />
+                <ErrorList
+                  id={fields.recordedAt.errorId}
+                  errors={fields.recordedAt.errors}
+                />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor={fields.symptom.id}>{t.fieldLabels.symptom}</Label>
-              <Input
-                {...getInputProps(fields.symptom, { type: "text" })}
-                placeholder={t.fieldLabels.symptomPlaceholder}
+            <ResponsiveDialogFooter className="mt-6">
+              <ResponsiveDialogClose asChild>
+                <Button type="button" variant="outline">
+                  {t.actions.cancel}
+                </Button>
+              </ResponsiveDialogClose>
+              <LoadingButton
+                type="submit"
+                buttonText={t.actions.submit}
+                loadingText={t.actions.submitting}
+                isPending={fetcher.state !== "idle"}
               />
-              <ErrorList
-                id={fields.symptom.errorId}
-                errors={fields.symptom.errors}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={fields.notes.id}>{t.fieldLabels.notes}</Label>
-              <Input
-                {...getInputProps(fields.notes, { type: "text" })}
-                placeholder={t.fieldLabels.notesPlaceholder}
-              />
-              <ErrorList
-                id={fields.notes.errorId}
-                errors={fields.notes.errors}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={fields.severity.id}>
-                {t.fieldLabels.severity}
-              </Label>
-              <Select
-                name={fields.severity.name}
-                defaultValue={fields.severity.initialValue}
-              >
-                <SelectTrigger id={fields.severity.id}>
-                  <SelectValue
-                    placeholder={t.fieldLabels.severityPlaceholder}
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {SELF_REPORT_SEVERITY_OPTIONS.map((severity) => (
-                    <SelectItem key={severity} value={severity}>
-                      {capitalize(severity)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <ErrorList
-                id={fields.severity.errorId}
-                errors={fields.severity.errors}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={fields.recordedAt.id}>
-                {t.fieldLabels.recordedAt}
-              </Label>
-              <Input {...getInputProps(fields.recordedAt, { type: "date" })} />
-              <ErrorList
-                id={fields.recordedAt.errorId}
-                errors={fields.recordedAt.errors}
-              />
-            </div>
-          </div>
-          <ResponsiveDialogFooter className="mt-6">
-            <ResponsiveDialogClose asChild>
-              <Button type="button" variant="outline">
-                {t.actions.cancel}
-              </Button>
-            </ResponsiveDialogClose>
-            <LoadingButton
-              type="submit"
-              buttonText={t.actions.submit}
-              loadingText={t.actions.submitting}
-              isPending={fetcher.state !== "idle"}
-            />
-          </ResponsiveDialogFooter>
-        </fetcher.Form>
+            </ResponsiveDialogFooter>
+          </fetcher.Form>
+        )}
       </ResponsiveDialogContent>
     </ResponsiveDialog>
   );

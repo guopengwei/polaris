@@ -56,6 +56,20 @@ type RetryPayload =
       pages: File[];
     };
 
+type DraftPage = {
+  id: string;
+  file: File;
+  status: "preparing" | "ready" | "failed";
+  error?: string;
+};
+
+function matchesDraft(draft: DraftPage[], files: File[]) {
+  return (
+    draft.length === files.length &&
+    draft.every((page, i) => page.status === "ready" && page.file === files[i])
+  );
+}
+
 export function useDocumentUploadSession({
   onUploadComplete,
   onPaymentRequired,
@@ -95,7 +109,18 @@ export function useDocumentUploadSession({
   const uploadConcurrencyRef = useRef(getAdaptiveUploadConcurrency());
   const processQueuedUploadsRef = useRef<() => void>(() => undefined);
   const [uploads, setUploads] = useState<Map<string, UploadEntry>>(new Map());
-  const [recoveryPages, setRecoveryPages] = useState<File[]>([]);
+  // Reserve slots synchronously, before decoder promises or another input
+  // event can run. Submit must see the exact version rendered for review.
+  const [draft, setDraft] = useState<DraftPage[]>([]);
+  const draftRef = useRef(draft);
+  const replaceDraft = useCallback((next: DraftPage[]) => {
+    draftRef.current = next;
+    setDraft(next);
+  }, []);
+  const recoveryPages = draft
+    .filter((page) => page.status === "ready")
+    .map((page) => page.file);
+  const recoveryBlocked = recoveryPages.length !== draft.length;
   const tu = useTranslations().dashboard.documents.upload;
   const recoveredEndpoint =
     recoveredReportEndpoint ?? "/api/documents/recovered-reports";
@@ -107,6 +132,8 @@ export function useDocumentUploadSession({
     (kind: RetryPayload["kind"]) => {
       if (singleSubmission) {
         return (
+          (kind === "document" &&
+            draftRef.current.some((page) => page.status !== "ready")) ||
           activeRequestsRef.current.size > 0 ||
           queuedUploadsRef.current.length > 0 ||
           Array.from(normalizingUploadIdsRef.current).some(
@@ -274,12 +301,8 @@ export function useDocumentUploadSession({
                 );
               if (recovered) {
                 // A retry sends the original snapshot, not a newer draft.
-                setRecoveryPages((draft) =>
-                  draft.length === upload.pages.length &&
-                  draft.every((file, index) => file === upload.pages[index])
-                    ? []
-                    : draft,
-                );
+                if (matchesDraft(draftRef.current, upload.pages))
+                  replaceDraft([]);
               }
               scheduleRemoval(id);
             }
@@ -362,6 +385,7 @@ export function useDocumentUploadSession({
       onPaymentRequired,
       onUploadComplete,
       recoveredEndpoint,
+      replaceDraft,
       scheduleRemoval,
       targetPatientId,
       tu,
@@ -507,98 +531,118 @@ export function useDocumentUploadSession({
 
   const appendRecoveryPages = useCallback(
     (files: FileList | File[]) => {
-      const selection = Array.from(files);
+      if (
+        disabled ||
+        isSubmissionBusy("recovered-report") ||
+        !mounted.current
+      ) {
+        if (disabled && disabledMessage) toast.error(disabledMessage);
+        return Promise.resolve();
+      }
+      const { messages, recoveredReport } = tu;
+      const slots = Math.max(0, MAX_RECOVERY_PAGES - draftRef.current.length);
+      const selection: DraftPage[] = Array.from(files)
+        .slice(0, slots)
+        .map((file) => ({
+          id: createUploadIdentifier(),
+          file,
+          status: "preparing",
+        }));
+      // Do not let an overflow upload a silently truncated report either.
+      if (files.length > slots) {
+        const error = recoveredReport.maxPagesMessage;
+        toast.error(error);
+        const overflow = files[slots];
+        if (overflow && draftRef.current.length <= MAX_RECOVERY_PAGES)
+          selection.push({
+            id: createUploadIdentifier(),
+            file: overflow,
+            status: "failed",
+            error,
+          });
+      }
+      replaceDraft([...draftRef.current, ...selection]);
       return prepareInSelectionOrder(async () => {
-        if (!mounted.current) return;
-        const messages = tu.messages;
-        const recovered = tu.recoveredReport;
-
-        if (disabled) {
-          if (disabledMessage) {
-            toast.error(disabledMessage);
-          }
-          return;
-        }
-
-        const acceptedPages: File[] = [];
-        for (const file of selection) {
+        for (const page of selection) {
+          if (!mounted.current) return;
+          if (page.status === "failed" || !draftRef.current.includes(page))
+            continue;
+          let { file } = page;
+          let error: string | undefined;
           if (!isRecoveryPageSelectionAllowed(file)) {
-            toast.error(
-              messages.invalidTypeTemplate.replace("{file}", file.name),
-            );
-            continue;
-          }
-          if (file.size > maxFileSizeMb * 1024 * 1024) {
-            toast.error(
-              messages.tooLargeTemplate
-                .replace("{file}", file.name)
-                .replace("{size}", String(maxFileSizeMb)),
-            );
-            continue;
-          }
-          if (isHeicFile(file)) {
+            error = messages.invalidTypeTemplate.replace("{file}", file.name);
+          } else if (file.size > maxFileSizeMb * 1024 * 1024) {
+            error = messages.tooLargeTemplate
+              .replace("{file}", file.name)
+              .replace("{size}", String(maxFileSizeMb));
+          } else if (isHeicFile(file)) {
             try {
-              acceptedPages.push(await normalizeHeicToJpeg(file));
-              if (!mounted.current) return;
-            } catch (error) {
-              if (!mounted.current) return;
+              file = await normalizeHeicToJpeg(file);
+            } catch (cause) {
+              if (!mounted.current || !draftRef.current.includes(page))
+                continue;
               logger.warn("Recovered page HEIC/HEIF normalization failed", {
-                failure: safeErrorDescriptor(error),
+                failure: safeErrorDescriptor(cause),
               });
-              toast.error(
-                `${file.name}: ${HEIC_NORMALIZATION_LABEL}. ${messages.signatureNotRecognised}`,
-              );
+              error = `${file.name}: ${HEIC_NORMALIZATION_LABEL}. ${messages.signatureNotRecognised}`;
             }
-          } else {
-            acceptedPages.push(file);
           }
+          if (!mounted.current || !draftRef.current.includes(page)) continue;
+          if (error) toast.error(error);
+          replaceDraft(
+            draftRef.current.map((item) =>
+              item === page
+                ? { ...item, file, status: error ? "failed" : "ready", error }
+                : item,
+            ),
+          );
         }
-
-        if (acceptedPages.length === 0) return;
-
-        const availableSlots = MAX_RECOVERY_PAGES - recoveryPages.length;
-        if (availableSlots <= 0) {
-          toast.error(recovered.maxPagesMessage);
-          return;
-        }
-        if (acceptedPages.length > availableSlots) {
-          toast.error(recovered.maxPagesMessage);
-        }
-        setRecoveryPages((prev) => [
-          ...prev,
-          ...acceptedPages.slice(0, MAX_RECOVERY_PAGES - prev.length),
-        ]);
       });
     },
     [
       disabled,
       disabledMessage,
+      isSubmissionBusy,
       maxFileSizeMb,
-      recoveryPages.length,
       prepareInSelectionOrder,
+      replaceDraft,
       tu,
     ],
   );
 
-  const removeRecoveryPage = useCallback((index: number) => {
-    setRecoveryPages((prev) => prev.filter((_, current) => current !== index));
-  }, []);
+  const removeRecoveryPage = useCallback(
+    (index: number) => {
+      if (draftRef.current !== draft || isSubmissionBusy("recovered-report"))
+        return;
+      replaceDraft(draft.filter((_, current) => current !== index));
+    },
+    [draft, isSubmissionBusy, replaceDraft],
+  );
 
-  const moveRecoveryPage = useCallback((index: number, direction: -1 | 1) => {
-    setRecoveryPages((prev) => {
+  const moveRecoveryPage = useCallback(
+    (index: number, direction: -1 | 1) => {
+      if (draftRef.current !== draft || isSubmissionBusy("recovered-report"))
+        return;
       const targetIndex = index + direction;
-      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
-      const next = [...prev];
+      if (targetIndex < 0 || targetIndex >= draft.length) return;
+      const next = [...draft];
       const [page] = next.splice(index, 1);
-      if (!page) return prev;
+      if (!page) return;
       next.splice(targetIndex, 0, page);
-      return next;
-    });
-  }, []);
+      replaceDraft(next);
+    },
+    [draft, isSubmissionBusy, replaceDraft],
+  );
 
   const uploadRecoveredReport = useCallback(
     (pages: File[], existingId?: string) => {
-      if (isSubmissionBusy("recovered-report")) return;
+      if (
+        !mounted.current ||
+        isSubmissionBusy("recovered-report") ||
+        draftRef.current.some((page) => page.status !== "ready") ||
+        (singleSubmission && !matchesDraft(draftRef.current, pages))
+      )
+        return;
       const messages = tu.messages;
       const recovered = tu.recoveredReport;
 
@@ -644,12 +688,20 @@ export function useDocumentUploadSession({
       queuedUploadsRef.current.push({ id, pages: [...pages], title });
       processQueuedUploadsRef.current();
     },
-    [disabled, disabledMessage, isSubmissionBusy, maxFileSizeMb, tu],
+    [
+      disabled,
+      disabledMessage,
+      isSubmissionBusy,
+      maxFileSizeMb,
+      singleSubmission,
+      tu,
+    ],
   );
 
   const startRecoveredReportUpload = useCallback(() => {
-    uploadRecoveredReport(recoveryPages);
-  }, [recoveryPages, uploadRecoveredReport]);
+    if (draft === draftRef.current && !recoveryBlocked)
+      uploadRecoveredReport(recoveryPages);
+  }, [draft, recoveryBlocked, recoveryPages, uploadRecoveredReport]);
 
   const retryUpload = useCallback(
     (id: string) => {
@@ -722,6 +774,17 @@ export function useDocumentUploadSession({
   return {
     uploadList,
     recoveryPages,
+    draft,
+    recoveryBlocked,
+    canRetryDraft: (id: string) => {
+      const payload = retryPayloadsRef.current.get(id);
+      if (payload?.kind === "recovered-report")
+        return (
+          !recoveryBlocked &&
+          (!singleSubmission || matchesDraft(draft, payload.pages))
+        );
+      return !singleSubmission || !draft.length;
+    },
     queueFiles,
     appendRecoveryPages,
     removeRecoveryPage,

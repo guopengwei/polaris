@@ -372,6 +372,84 @@ describe("future-runs-only clinical activation", () => {
     });
   });
 
+  it("preserves an excluded report and refreshes its eligible sibling exactly once", async () => {
+    const { db, env } = context;
+    await db
+      .update(patientAnalysisState)
+      .set({ currentness: "excluded", reasonCode: "historical_only" })
+      .where(eq(patientAnalysisState.id, "old-backlog"));
+    const excluded = () =>
+      db.query.patientAnalysisState.findFirst({
+        where: eq(patientAnalysisState.id, "old-backlog"),
+      });
+    const before = await excluded();
+    await activate("new-release", null, 0, "refresh_existing");
+    expect(await excluded()).toEqual(before);
+    expect(await planReleaseRefreshes(env)).toBe(1);
+    expect(await planReleaseRefreshes(env)).toBe(0);
+    const run = await db.query.caseRefreshes.findFirst();
+    if (!run) throw new Error("missing sibling refresh");
+    await admitReadyCaseRefreshItems(env, run.id);
+    await admitReadyCaseRefreshItems(env, run.id);
+    expect(await excluded()).toEqual(before);
+    expect(await db.select().from(caseRefreshItems)).toMatchObject([
+      { workType: "second_opinion", status: "queued" },
+    ]);
+    expect(await db.select().from(llmJobs)).toHaveLength(1);
+  });
+
+  it("does not reopen an excluded prerequisite or dispatch a newly excluded selected item", async () => {
+    const { db, env } = context;
+    await db.insert(patientAnalysisState).values([
+      {
+        id: "recommendation",
+        patientId,
+        reportFamily: "guideline_recommendation",
+        currentness: "excluded",
+        reasonCode: "user_excluded",
+        artifactId: "rec-old",
+        updatedAt: now,
+      },
+      {
+        id: "analysis",
+        patientId,
+        reportFamily: "guideline_analysis",
+        currentness: "current",
+        artifactId: "analysis-old",
+        updatedAt: now,
+      },
+    ]);
+    await activate("new-release", null, 0, "refresh_existing");
+    expect(await planReleaseRefreshes(env)).toBe(1);
+    const run = await db.query.caseRefreshes.findFirst();
+    if (!run) throw new Error("missing refresh");
+    expect(
+      (await db.select().from(caseRefreshItems)).map((i) => i.workType).sort(),
+    ).toEqual(["second_opinion", "trial_candidate_assessment"]);
+    await db
+      .update(patientAnalysisState)
+      .set({ currentness: "excluded", reasonCode: "user_excluded" })
+      .where(eq(patientAnalysisState.id, "old-backlog"));
+    await admitReadyCaseRefreshItems(env, run.id);
+    expect((await db.select().from(llmJobs)).map((j) => j.worker)).toEqual([
+      "second-opinion",
+    ]);
+    expect(
+      await db.query.caseRefreshItems.findFirst({
+        where: eq(caseRefreshItems.workType, "trial_candidate_assessment"),
+      }),
+    ).toMatchObject({ status: "excluded" });
+    expect(
+      await db.query.patientAnalysisState.findFirst({
+        where: eq(patientAnalysisState.id, "old-backlog"),
+      }),
+    ).toMatchObject({
+      currentness: "excluded",
+      artifactId: "historical-trials",
+    });
+    expect(await planReleaseRefreshes(env)).toBe(0);
+  });
+
   it.each([false, true])(
     "uses fresh rollback work (changed snapshot: %s) and fences old publication",
     async (changed) => {

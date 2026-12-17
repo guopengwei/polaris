@@ -1,4 +1,3 @@
-import { runCaseRefreshReconciler } from "@workers/case-refresh/index";
 import {
   admitReadyCaseRefreshItems,
   processCaseRefreshMessage,
@@ -31,6 +30,8 @@ import {
 import { processEmailNotifications } from "~/lib/jobs/process-email-notifications.server";
 import { getPatientAnalysisState } from "~/lib/services/case-refresh.server";
 import { recoverPaymentBatchDispatches } from "~/lib/services/payment-batches.server";
+import { runRecoveryPass } from "./utils/case-refresh-recovery";
+import { createPaymentLeaseFixture } from "./utils/payout-receipt";
 import { createTestContext } from "./utils/test-env";
 
 vi.mock("~/lib/jobs/todo-reminders.server", () => ({
@@ -141,8 +142,8 @@ it("recovers an interruption after admission", async () => {
   const dispatch = vi
     .spyOn(getWorkloadDefinition("guideline_recommendation"), "dispatch")
     .mockResolvedValue({ status: "not_applicable", reason: "no_condition" });
-  await runCaseRefreshReconciler(context.env);
-  await runCaseRefreshReconciler(context.env);
+  await runRecoveryPass(context.env);
+  await runRecoveryPass(context.env);
   expect(await context.db.query.caseRefreshItems.findFirst()).toMatchObject({
     status: "not_applicable",
     canonicalJobId: null,
@@ -380,7 +381,7 @@ it("settles a failed root projection", async () => {
     failureCode: "provider_unavailable",
     occurredAt: now.getTime(),
   });
-  await runCaseRefreshReconciler(context.env);
+  await runRecoveryPass(context.env);
   expect(await context.db.query.caseRefreshItems.findFirst()).toMatchObject({
     status: "failed",
   });
@@ -459,7 +460,7 @@ it("schedules the newer snapshot while preserving the published artifact", async
     resultArtifactId: "audit-canonical",
     occurredAt: newer.getTime(),
   });
-  await runCaseRefreshReconciler(context.env);
+  await runRecoveryPass(context.env);
   expect(await context.db.query.caseRefreshItems.findFirst()).toMatchObject({
     status: "completed",
   });
@@ -474,16 +475,11 @@ it("schedules the newer snapshot while preserving the published artifact", async
 
 it("recovers lost payment dispatch and expired submission leases", async () => {
   const now = new Date();
-  await context.db.insert(paymentBatches).values({
-    id: "audit-batch",
-    processor: "fixture",
-    submittedBy: "audit-patient",
-    status: "pending",
-    retryAttempts: 3,
-    queueEnqueuedAt: now,
-    createdAt: now,
-    updatedAt: now,
-  });
+  const batchId = await createPaymentLeaseFixture(
+    context.db,
+    "audit-patient",
+    now,
+  );
   const fetchMock = vi.fn().mockResolvedValue(
     new Response(JSON.stringify({ message: "temporarily unavailable" }), {
       status: 503,
@@ -495,7 +491,7 @@ it("recovers lost payment dispatch and expired submission leases", async () => {
     PAYMENT_PROVIDER_API_KEY: "synthetic-fixture",
   });
   const body = createPaymentQueueMessage({
-    batchId: "audit-batch",
+    batchId,
     processor: "fixture",
     submittedBy: "audit-patient",
   });

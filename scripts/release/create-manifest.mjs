@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 
+import { assertRevision } from "../quality/check-required-gates.mjs";
 import { canonical, sha256, signManifest } from "./manifest.mjs";
 
 const projectRoot = resolve(import.meta.dirname, "../..");
@@ -13,10 +14,15 @@ function digestFile(path) {
 }
 
 function parseArgs(argv) {
-  const options = { output: ".scratch/release-manifest.json", versions: null };
+  const options = {
+    output: ".scratch/release-manifest.json",
+    versions: null,
+    environment: null,
+  };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--output") options.output = argv[++index];
+    else if (arg === "--environment") options.environment = argv[++index];
     else if (arg === "--versions") options.versions = argv[++index];
     else throw new Error(`unknown_argument:${arg}`);
   }
@@ -36,13 +42,19 @@ const versions = options.versions
 const contracts = JSON.parse(
   readFileSync(resolve(projectRoot, "config/release-contracts.json"), "utf8"),
 );
+const gitSha = execFileSync("git", ["rev-parse", "HEAD"], {
+  cwd: projectRoot,
+  encoding: "utf8",
+}).trim();
+if (!["staging", "production"].includes(options.environment))
+  throw new Error("release_environment_required");
+assertRevision(gitSha, process.env.BROWSER_VERIFIED_SHA);
 const payload = canonical({
-  schemaVersion: 1,
+  schemaVersion: 2,
   runtimeMode: "case_refresh",
-  gitSha: execFileSync("git", ["rev-parse", "HEAD"], {
-    cwd: projectRoot,
-    encoding: "utf8",
-  }).trim(),
+  gitSha,
+  environment: options.environment,
+  browserVerifiedSha: process.env.BROWSER_VERIFIED_SHA,
   lockfileDigest: digestFile("pnpm-lock.yaml"),
   migrationHighWaterMark: basename(migrations.at(-1) ?? "none.sql", ".sql"),
   wranglerConfigs: Object.fromEntries(

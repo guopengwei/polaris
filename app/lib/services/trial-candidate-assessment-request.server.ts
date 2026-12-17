@@ -6,7 +6,7 @@ import {
 } from "@workers/shared/bindings";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
@@ -42,6 +42,7 @@ import {
   createAndSaveActiveTrialCandidateAssessment,
   createAndSaveShadowTrialCandidateAssessment,
 } from "./trial-candidate-assessment-generation.server";
+import { clampTrialAssessmentLimit } from "./trial-matching/constants";
 
 const CURRENT_POLICY_VERSIONS = {
   conflict: "conflict/1",
@@ -175,6 +176,7 @@ export type TrialCandidateAssessmentSystemGenerationInput = {
   expectedSnapshotId?: string;
   expectedAdmissionId?: string;
   expectedAdmissionEvidenceDigest?: string;
+  assessmentLimit?: number;
   createdAt: Date;
   runtime: TrialCandidateAssessmentRuntime;
 };
@@ -248,7 +250,10 @@ export async function generateCurrentTrialCandidateAssessmentForPatient(
         isNull(trialCandidateShadowRuns.id),
       ),
     )
-    .orderBy(desc(trialCandidateAssessments.createdAt))
+    .orderBy(
+      desc(trialCandidateAssessments.createdAt),
+      sql`trial_candidate_assessments.rowid DESC`,
+    )
     .limit(1);
   const releasedAssessment = released
     ? await createTrialCandidateAssessmentStore({
@@ -289,6 +294,7 @@ export async function generateCurrentTrialCandidateAssessmentForPatient(
     {
       assessmentId: input.assessmentId,
       releasedAssessmentId: released?.id ?? "",
+      assessmentLimit: input.assessmentLimit,
       createdAt,
       contractVersion: TRIAL_CANDIDATE_ASSESSMENT_CONTRACT,
       policyVersions: CURRENT_POLICY_VERSIONS,
@@ -320,7 +326,7 @@ export async function generateCurrentTrialCandidateAssessmentForPatient(
 
 export async function requestCurrentTrialCandidateAssessment(
   db: DrizzleD1Database<typeof schema>,
-  input: { patientId: string; actorRole: string },
+  input: { patientId: string; actorRole: string; assessmentLimit?: number },
 ) {
   if (!canRequestCurrentTrialCandidateAssessment(input.actorRole)) {
     throw new Error("current-trial-assessment-generation-denied");
@@ -329,6 +335,7 @@ export async function requestCurrentTrialCandidateAssessment(
     Record<string, string | undefined>;
   return generateCurrentTrialCandidateAssessmentForPatient(db, {
     assessmentId: crypto.randomUUID(),
+    assessmentLimit: input.assessmentLimit,
     patientId: input.patientId,
     createdAt: new Date(),
     runtime: {
@@ -355,6 +362,7 @@ export async function scheduleCurrentTrialCandidateAssessment(
     actorId: string;
     actorRole: string;
     expectedSnapshotId?: string;
+    assessmentLimit?: number;
   },
 ): Promise<ScheduledTrialCandidateAssessment> {
   const access = await resolvePatientWorkspaceAccessForActor(
@@ -404,6 +412,7 @@ export async function scheduleCurrentTrialCandidateAssessment(
       )
       .orderBy(trialCriterionReviewBatchPublications.id),
   ]);
+  const assessmentLimit = clampTrialAssessmentLimit(input.assessmentLimit);
   const requestKey = await sha256Hex(
     JSON.stringify({
       patientId: input.patientId,
@@ -413,7 +422,8 @@ export async function scheduleCurrentTrialCandidateAssessment(
       policyVersions: CURRENT_POLICY_VERSIONS,
       admissionId: admission.id,
       admissionEvidenceDigest: admission.evidenceDigest,
-      registryPolicy: "active-coverage/2",
+      registryPolicy: "active-coverage/3",
+      assessmentLimit,
       runtime: [
         runtimeEnv.ENVIRONMENT,
         runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING,
@@ -500,6 +510,7 @@ export async function scheduleCurrentTrialCandidateAssessment(
         patientId: input.patientId,
         expectedSnapshotId: snapshot.id,
         expectedSnapshotHash: snapshot.inputHash,
+        assessmentLimit,
         admissionId: admission.id,
         admissionEvidenceDigest: admission.evidenceDigest,
         replacesJobId: replaced?.id ?? null,

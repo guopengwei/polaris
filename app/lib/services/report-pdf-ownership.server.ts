@@ -28,9 +28,27 @@ export async function registerPdfDerivative(
   source: Source,
   uploading: boolean,
 ) {
+  return registerReportArtifact(
+    db,
+    source,
+    buildPdfPresentationKey(source),
+    uploading,
+  );
+}
+
+// A fenced source attempt needs the same account-erasure lifecycle as its PDF,
+// including unsuccessful or late attempts whose key never becomes result_ref.
+export async function registerReportArtifact(
+  db: Database,
+  source: Pick<Source, "patientId" | "reportId">,
+  artifactKey: string,
+  uploading: boolean,
+) {
   requireSegment(source.patientId);
   requireSegment(source.reportId);
-  const artifactKey = buildPdfPresentationKey(source);
+  if (!artifactKey.startsWith(`reports/${source.patientId}/`))
+    throw new Error("invalid-report-storage-key");
+  for (const segment of artifactKey.split("/")) requireSegment(segment);
   const until = uploading ? sql`unixepoch()+1800` : sql`unixepoch()`;
   const [row] = await db
     .insert(reportPdfDerivatives)
@@ -51,11 +69,23 @@ export async function registerPdfDerivative(
 }
 
 export async function confirmPdfDerivative(db: Database, source: Source) {
+  return confirmReportArtifact(
+    db,
+    source.patientId,
+    buildPdfPresentationKey(source),
+  );
+}
+
+export async function confirmReportArtifact(
+  db: Database,
+  patientId: string,
+  artifactKey: string,
+) {
   const registered = await db.query.reportPdfDerivatives.findFirst({
     columns: { artifactKey: true },
     where: and(
-      eq(reportPdfDerivatives.patientId, source.patientId),
-      eq(reportPdfDerivatives.artifactKey, buildPdfPresentationKey(source)),
+      eq(reportPdfDerivatives.patientId, patientId),
+      eq(reportPdfDerivatives.artifactKey, artifactKey),
     ),
   });
   if (registered) return;
@@ -72,7 +102,7 @@ export async function confirmPdfDerivative(db: Database, source: Source) {
     .where(
       and(
         eq(artifactDeletionJobs.sourceType, "account"),
-        eq(artifactDeletionJobs.sourceId, source.patientId),
+        eq(artifactDeletionJobs.sourceId, patientId),
         eq(artifactDeletionJobs.status, "completed"),
       ),
     );
@@ -82,15 +112,16 @@ export async function confirmPdfDerivative(db: Database, source: Source) {
 // Include all pre-registry versions, even if their source report was removed
 // years ago. Persist the actual keys before deletion. Always restart at page
 // one: the successfully processed page no longer exists.
-export async function inventoryAccountReports(
+export async function inventoryAccountPrefix(
   db: Database,
   r2: Pick<R2Bucket, "list">,
   job: { id: string; sourceId: string; sourceType: string },
   now: Date,
+  family: "reports" | "documents",
 ) {
   if (job.sourceType !== "account") return false;
   requireSegment(job.sourceId);
-  const prefix = `reports/${job.sourceId}/`;
+  const prefix = `${family}/${job.sourceId}/`;
   const page = await r2.list({ prefix, limit: 50 });
   const keys = page.objects.map(({ key }) => {
     if (!key.startsWith(prefix)) throw new Error("invalid-report-prefix");

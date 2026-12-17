@@ -113,6 +113,28 @@ describe("trial detail publication scope", () => {
     });
   });
 
+  it("uses the selected run and refuses substitution on a missing receipt", async () => {
+    mocks.requireUser.mockResolvedValue({
+      user: { id: "patient-1", role: "patient" },
+    });
+    const args = {
+      params: { nctId: "NCT06293898" },
+      request: detailRequest(
+        "/dashboard/trials/NCT06293898?trialRun=published-run",
+      ),
+    };
+    await patientLoader(args as never);
+    expect(mocks.getLatestCompletedTrialMatchingJob).toHaveBeenCalledWith(
+      "patient-1",
+      "published-run",
+    );
+    mocks.getLatestCompletedTrialMatchingJob.mockResolvedValueOnce(null);
+    await expect(patientLoader(args as never)).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(mocks.getPatientTrialDetail).toHaveBeenCalledTimes(1);
+  });
+
   it("opens a patient card from the last completed publication after a failed rerun", async () => {
     mocks.requireUser.mockResolvedValue({
       user: { id: "patient-1", role: "patient" },

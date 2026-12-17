@@ -22,6 +22,7 @@ import {
   patientContextSnapshots,
   patientProfiles,
   secondOpinionReports,
+  trialMatchingJobs,
   user,
 } from "~/lib/database/schema";
 
@@ -177,8 +178,12 @@ describe("chat API model context", () => {
       patientId,
       snapshotLevel: "patient",
       inputHash: "ctx-snapshot",
-      documentIds: JSON.stringify(["path-doc", "genomics-doc"]),
-      documentCount: 2,
+      documentIds: JSON.stringify([
+        "path-doc",
+        "genomics-doc",
+        ...Array.from({ length: 148 }, (_, i) => `synthetic-doc-${i}`),
+      ]),
+      documentCount: 150,
       summary: "# Patient Context Snapshot\n\nStage IV lung adenocarcinoma.",
       metadata: null,
       tokenCount: null,
@@ -242,7 +247,33 @@ describe("chat API model context", () => {
       createdAt: now,
       updatedAt: now,
     });
+    const publishedId = randomUUID();
+    await db.insert(trialMatchingJobs).values({
+      id: publishedId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId,
+      contextHash: "ctx-snapshot",
+      status: "completed",
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+      matchCount: 1,
+    });
     await db.insert(clinicalTrialMatches).values({
+      id: randomUUID(),
+      patientId,
+      nctId: "NCT99999999",
+      trialTitle: "Unpublished study",
+      decision: "Unknown",
+      rankingScore: 100,
+      contextHash: "ctx-snapshot",
+      matchedAt: now,
+      createdAt: now,
+      resultSetId: randomUUID(),
+    });
+    await db.insert(clinicalTrialMatches).values({
+      resultSetId: publishedId,
       id: randomUUID(),
       patientId,
       nctId: "NCT00000001",
@@ -347,6 +378,7 @@ describe("chat API model context", () => {
     expect(systemPrompt).not.toContain("Internal clinician-only phrasing");
     expect(systemPrompt).toContain("Trial Search Results");
     expect(systemPrompt).toContain("NCT00000001");
+    expect(systemPrompt).not.toContain("NCT99999999");
     expect(systemPrompt).toContain("Molecular Results");
     expect(systemPrompt).toContain("EGFR exon 19 deletion");
     expect(systemPrompt).toContain("Research Results");
@@ -447,6 +479,31 @@ describe("chat API model context", () => {
     expect(
       await context.db.query.assistantRateLimits.findFirst(),
     ).toMatchObject({ used: 1 });
+  });
+
+  it("settles a pre-stream context failure without repeating or charging the turn twice", async () => {
+    const { send } = await makeChat();
+    mockEnsureLatestSnapshot.mockRejectedValueOnce(
+      new Error("synthetic read failure"),
+    );
+    expect(await send("context-failure")).toMatchObject({
+      init: { status: 500 },
+    });
+    expect(
+      await readAssistantTurn(
+        await send("context-failure"),
+        "context-failure",
+        () => {},
+      ),
+    ).toBe("incomplete");
+    expect(mockStreamText).not.toHaveBeenCalled();
+    expect(await context.db.query.assistantMessages.findMany()).toHaveLength(2);
+    expect(
+      await context.db.query.assistantUsageDaily.findFirst(),
+    ).toMatchObject({
+      prompts: 1,
+      responses: 0,
+    });
   });
 
   it("does not rerun a turn whose receipt is still pending", async () => {

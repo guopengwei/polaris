@@ -11,17 +11,20 @@ import {
 } from "vitest";
 import {
   dataCampaigns,
+  dataExports,
   patientConsents,
   paymentBatches,
   paymentBatchItems,
   paymentRecords,
   rewardLedgerEntries,
+  supportAuditEntries,
   user,
 } from "~/lib/database/schema";
 import {
   createPaymentBatchForCampaign,
   recoverPaymentBatchDispatches,
 } from "~/lib/services/payment-batches.server";
+import { publishTestReward } from "./utils/payout-receipt";
 import { createTestContext } from "./utils/test-env";
 
 describe("payment batch construction recovery", () => {
@@ -97,17 +100,13 @@ describe("payment batch construction recovery", () => {
       updatedAt: now,
     });
     for (const ledgerEntryId of ledgerIds) {
-      await context.db.insert(rewardLedgerEntries).values({
-        id: ledgerEntryId,
+      await publishTestReward(context.db, {
+        ledgerEntryId,
         patientId,
         campaignId,
         consentId,
-        entryType: "campaign_reward",
-        status: "pending",
         amountCents: 500,
-        currency: "USD",
-        createdAt: now,
-        updatedAt: now,
+        now,
       });
     }
     return {
@@ -121,6 +120,73 @@ describe("payment batch construction recovery", () => {
       firstLedgerId,
     };
   }
+  it("pins signed terms and audits once across a failed admission and lost queue reply", async () => {
+    const { campaignId, adminId } = await seedRewards();
+    await context.db.update(dataCampaigns).set({
+      rewardType: "tango_amazon_gift_card",
+      rewardCurrency: "EUR",
+      rewardAmountCents: 42,
+    });
+    const send = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("ack lost"))
+      .mockResolvedValue(undefined);
+    const build = () =>
+      createPaymentBatchForCampaign({
+        campaignId,
+        submittedBy: adminId,
+        processor: "test",
+        db: context.db,
+        queue: { send } as unknown as Queue,
+      });
+    await context.env.DB.exec(
+      "create trigger audit_fail before insert on support_audit_entries begin select raise(abort,'audit failed'); end;",
+    );
+    try {
+      await expect(build()).rejects.toThrow();
+    } finally {
+      await context.env.DB.exec("drop trigger audit_fail");
+    }
+    expect(send).not.toHaveBeenCalled();
+    const first = await build();
+    expect(first.queued).toBe(false);
+    expect(await build()).toMatchObject({
+      batchId: first.batchId,
+      queued: true,
+    });
+    expect(send).toHaveBeenCalledTimes(2);
+    const audits = await context.db
+      .select()
+      .from(supportAuditEntries)
+      .where(eq(supportAuditEntries.action, "queued_payment_batch"));
+    expect(audits).toHaveLength(2);
+    const records = await context.db.select().from(paymentRecords);
+    expect(records).toHaveLength(2);
+    for (const record of records)
+      expect(record).toMatchObject({
+        paymentMethod: "gift_card",
+        currency: "USD",
+        amountCents: 500,
+      });
+  });
+  it("holds legacy awards with missing signed terms for manual review", async () => {
+    const { campaignId, adminId } = await seedRewards();
+    await context.db.update(dataExports).set({ metadata: null });
+    const send = vi.fn();
+    await expect(
+      createPaymentBatchForCampaign({
+        campaignId,
+        submittedBy: adminId,
+        processor: "test",
+        db: context.db,
+        queue: { send } as unknown as Queue,
+      }),
+    ).rejects.toThrow("payment_batch_records_incomplete");
+    expect(send).not.toHaveBeenCalled();
+    expect((await context.db.query.paymentBatches.findFirst())?.status).toBe(
+      "reconciliation_required",
+    );
+  });
   it("elects one batch when two callers build concurrently", async () => {
     const { campaignId, adminId } = await seedRewards();
     const build = () =>

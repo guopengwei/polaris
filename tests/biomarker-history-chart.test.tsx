@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BiomarkerHistoryChart } from "~/components/charts/biomarker-history-chart";
@@ -151,6 +151,62 @@ describe("BiomarkerHistoryChart", () => {
       }),
     ).toBeNull();
     expect(screen.queryByText("Date unknown")).toBeNull();
+  });
+
+  it("splits CRP units, excludes missing and qualitative values, and labels each observed interval", async () => {
+    const base = {
+      ...knownDateReading(),
+      biomarker: "CRP",
+      unit: "mg/L",
+      value: 10,
+      referenceMin: 0,
+      referenceMax: 15,
+    };
+    const { container } = render(
+      <BiomarkerHistoryChart
+        data={[
+          base,
+          { ...base, id: "dl", unit: "mg/dL", value: 1, referenceMax: 1.5 },
+          { ...base, id: "unknown", value: null },
+          {
+            ...base,
+            id: "text",
+            resultType: "qualitative",
+            value: 999,
+            stringValue: "negative",
+          },
+          {
+            ...base,
+            id: "different-range",
+            value: 11,
+            referenceMin: null,
+            referenceMax: 12,
+            observedAt: "2026-01-16",
+          },
+        ]}
+      />,
+    );
+    const first = await screen.findByRole("button", {
+      name: /10 mg\/L, Reference range: 0 – 15 mg\/L/,
+    });
+    expect(
+      screen.getByRole("button", {
+        name: /1 mg\/dL, Reference range: 0 – 1.5 mg\/dL/,
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: /11 mg\/L, Reference range: ≤ 12 mg\/L/,
+      }),
+    ).toBeTruthy();
+    expect(screen.getAllByRole("button")).toHaveLength(3);
+    expect(container.querySelectorAll("svg")).toHaveLength(2);
+    const series = screen.getByRole("img", { name: "CRP · mg/L" });
+    expect(series.querySelectorAll("circle")).toHaveLength(2);
+    expect(series.querySelectorAll("line")).toHaveLength(0);
+    fireEvent.focus(first);
+    expect(screen.getByText("10 mg/L")).toBeTruthy();
+    expect(screen.getByText("Reference range: 0 – 15 mg/L")).toBeTruthy();
   });
 
   it("does not infer abnormal status or a range from the biomarker name", async () => {

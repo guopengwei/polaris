@@ -5,6 +5,7 @@ import {
   isPendingPollingStatus,
 } from "~/lib/services/llm-jobs.server";
 import { assertPatientCapability } from "~/lib/services/patient-access.server";
+import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 function createSignature(
@@ -40,7 +41,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const patientId = patientIdParam?.trim() ?? user.id;
   await assertPatientCapability(user.id, patientId, "clinical-report.read");
 
-  const job = await getLatestTrialMatchingPollingJob(patientId);
+  const selected = url.searchParams.get("trialRun");
+  const job = selected
+    ? await getLatestTrialMatchingJob(patientId, selected)
+    : await getLatestTrialMatchingPollingJob(patientId);
 
   return data({
     signature: createSignature(job),

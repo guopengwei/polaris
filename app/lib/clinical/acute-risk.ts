@@ -235,3 +235,29 @@ export function detectSelfReportAcuteRisk(input: {
 export function getAcuteRiskResponse(language: LanguageCode): string {
   return RESPONSE_BY_LANGUAGE[language] ?? RESPONSE_BY_LANGUAGE.en ?? "";
 }
+
+const CAREGIVER_RESPONSE_BY_LANGUAGE: Partial<Record<LanguageCode, string>> = {
+  en: "The person this report is about may need emergency care. Do not wait for a reply in Polaris. Call the local emergency number now and follow the dispatcher's instructions.",
+  zh: "这份记录所涉及的人可能需要紧急救治。不要等待 Polaris 回复。请立即拨打当地急救电话，并听从调度人员的指引。",
+  "zh-Hant":
+    "這份紀錄所涉及的人可能需要緊急救治。不要等待 Polaris 回覆。請立即撥打當地急救電話，並遵從接線員的指示。",
+  de: "Die Person, um die es in diesem Bericht geht, braucht möglicherweise sofort Hilfe. Warten Sie nicht auf eine Antwort in Polaris. Rufen Sie den örtlichen Notruf an und folgen Sie den Anweisungen der Leitstelle.",
+  fr: "La personne concernée par ce signalement peut avoir besoin de soins urgents. N’attendez pas de réponse dans Polaris. Appelez immédiatement le numéro d’urgence local et suivez les consignes de l’opérateur.",
+  es: "La persona de este informe puede necesitar atención de urgencia. No espere una respuesta en Polaris. Llame ahora al número local de emergencias y siga las instrucciones del operador.",
+  ar: "قد يحتاج الشخص المذكور في هذا التقرير إلى رعاية طارئة. لا تنتظر ردًا في Polaris. اتصل برقم الطوارئ المحلي الآن واتبع تعليمات موظف الطوارئ.",
+  ja: "報告の対象者は緊急の医療を必要としている可能性があります。Polaris の返信を待たず、今すぐ地域の緊急電話番号に電話し、指示に従ってください。",
+  ko: "이 보고서의 대상자는 응급 치료가 필요할 수 있습니다. Polaris의 답변을 기다리지 말고 즉시 현지 응급전화에 연락해 안내에 따르세요.",
+  id: "Orang yang disebut dalam laporan ini mungkin memerlukan perawatan darurat. Jangan menunggu jawaban di Polaris. Hubungi nomor darurat setempat sekarang dan ikuti petunjuk petugas.",
+  ms: "Orang dalam laporan ini mungkin memerlukan rawatan kecemasan. Jangan tunggu jawapan dalam Polaris. Hubungi nombor kecemasan tempatan sekarang dan ikut arahan petugas.",
+  vi: "Người được nêu trong báo cáo này có thể cần cấp cứu. Đừng chờ phản hồi trong Polaris. Hãy gọi ngay số cấp cứu địa phương và làm theo hướng dẫn của tổng đài viên.",
+  th: "บุคคลในรายงานนี้อาจต้องได้รับการดูแลฉุกเฉิน อย่ารอคำตอบใน Polaris ให้โทรหมายเลขฉุกเฉินในพื้นที่ทันทีและทำตามคำแนะนำของเจ้าหน้าที่",
+  sw: "Mtu anayetajwa katika ripoti hii huenda akahitaji huduma ya dharura. Usisubiri jibu ndani ya Polaris. Piga nambari ya dharura ya eneo lako sasa na ufuate maelekezo ya mhudumu.",
+};
+
+export function getCaregiverAcuteRiskResponse(language: LanguageCode): string {
+  return (
+    CAREGIVER_RESPONSE_BY_LANGUAGE[language] ??
+    CAREGIVER_RESPONSE_BY_LANGUAGE.en ??
+    ""
+  );
+}

@@ -1,4 +1,3 @@
-import { runCaseRefreshReconciler } from "@workers/case-refresh/index";
 import {
   admitReadyCaseRefreshItems,
   processCaseRefreshMessage,
@@ -26,6 +25,7 @@ import {
 } from "~/lib/database/schema";
 import { serializePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 import { requestCaseRefresh } from "~/lib/services/case-refresh.server";
+import { runRecoveryPass } from "../utils/case-refresh-recovery";
 import { createTestContext } from "../utils/test-env";
 
 let context: Awaited<ReturnType<typeof createTestContext>>;
@@ -248,7 +248,7 @@ it("repairs a pre-upgrade partial parent only when the authorized request suppli
     createdAt: now,
     updatedAt: now,
   });
-  await runCaseRefreshReconciler(context.env);
+  await runRecoveryPass(context.env);
   expect(await context.db.select().from(caseRefreshItems)).toHaveLength(0);
   expect((await context.db.select().from(caseRefreshes))[0]?.reasonCode).toBe(
     "planning_command_missing",
@@ -506,7 +506,7 @@ it("recovers every durable planning interruption through request retries and cro
       .where(eq(user.id, command.patientId));
     const partial = (await context.db.select().from(caseRefreshes))[0];
     if (!partial) throw new Error("partial fixture missing");
-    if (cut % 2) await runCaseRefreshReconciler(context.env);
+    if (cut % 2) await runRecoveryPass(context.env);
     else await requestCaseRefresh({ ...command, requestedFamilies: requested });
     const refreshed = await context.db.query.caseRefreshes.findFirst({
       where: eq(caseRefreshes.id, partial.id),
@@ -643,7 +643,7 @@ it("lets cron finish an interrupted initializer before admitting work, without l
     const parent = (await context.db.select().from(caseRefreshes))[0];
     expect(parent?.initializedRevision).toBe(0);
     expect(await context.db.select().from(llmJobs)).toHaveLength(0);
-    await runCaseRefreshReconciler(context.env);
+    await runRecoveryPass(context.env);
     expect(await context.db.select().from(llmJobs)).toHaveLength(3);
     const items = await context.db.select().from(caseRefreshItems);
     expect(

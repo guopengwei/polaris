@@ -27,6 +27,7 @@ import {
   user,
 } from "~/lib/database/schema";
 
+import { educationFixture } from "./utils/education-fixtures";
 import { createTestContext } from "./utils/test-env";
 
 function createExecutionContext() {
@@ -193,7 +194,6 @@ describe("pdf worker", () => {
     const patientId = randomUUID();
     const jobId = randomUUID();
     const now = new Date();
-    const resultRef = `pro-reports/patient-education/${jobId}.md`;
 
     await context.db.insert(user).values({
       id: patientId,
@@ -209,10 +209,7 @@ describe("pdf worker", () => {
       updatedAt: now,
     });
 
-    await context.env.R2.put(
-      resultRef,
-      "# Understanding Your Diagnosis\n\nThis is a plain-language summary.",
-    );
+    const education = await educationFixture(context.env.R2, patientId, jobId);
 
     await context.db.insert(llmJobs).values({
       id: jobId,
@@ -223,17 +220,11 @@ describe("pdf worker", () => {
       status: "completed",
       phase: "default",
       priority: "interactive",
-      attempt: 1,
       maxAttempts: 5,
       sweepAttempts: 0,
       traceId: randomUUID(),
       idempotencyKey: `patient_education:${patientId}`,
-      payload: JSON.stringify({
-        patientId,
-        userId: randomUUID(),
-        language: "en",
-      }),
-      resultRef,
+      ...education,
       pdfKey: null,
       lastError: null,
       availableAt: now,

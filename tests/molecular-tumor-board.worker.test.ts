@@ -862,6 +862,115 @@ describe("molecular tumor board worker", () => {
     },
   );
 
+  it.each(["direct", "retry", "refresh"])(
+    "publishes the verified source hash and drops unsupported discussion quotes for %s execution identities",
+    async (kind) => {
+      const env = {
+        ...context.env,
+        LLM_JOB_RUNTIME_V2_MTB: "true",
+        MTB_STRUCTURED_RESULT_V1: "true",
+        ANALYSIS_REPORT_V2_MTB: "true",
+        GROUNDED_EVIDENCE_V1_MTB: "false",
+      };
+      const patientId = await seedPatient();
+      const sources = await seedDocuments(patientId);
+      sources.genomicsReport.extractedText = "KRAS G12D\nMSI: Stable";
+      const started = await startMolecularTumorBoardTask(env, {
+        patientId,
+        userRole: "patient",
+        sources,
+        language: "en",
+      });
+      const receipt =
+        await context.db.query.molecularTumorBoardReports.findFirst({
+          where: eq(molecularTumorBoardReports.id, started.taskId),
+        });
+      expect(receipt?.inputHash).toMatch(/^[a-f0-9]{64}$/u);
+      if (kind !== "direct") {
+        // Vary only the execution key; generation, source and report remain pinned.
+        await context.db
+          .update(aiTasks)
+          .set({
+            idempotencyKey:
+              kind === "refresh"
+                ? "case-refresh-item:" + started.taskId
+                : receipt?.inputHash + ":retry-" + started.taskId,
+          })
+          .where(eq(aiTasks.id, started.taskId));
+      }
+      const extraction = structuredClone(mtbExtraction);
+      extraction.alterations.snvIndel = [{ gene: "KRAS", alteration: "G12D" }];
+      const r = mtbResultFixture();
+      const marker = "Unsupported discussion wording";
+      const interpretation = {
+        summary: r.summary,
+        alterations: r.alterations.map(({ id, tier, clinicalNotes }) => ({
+          id,
+          tier,
+          clinicalNotes,
+        })),
+        discussionItems: [
+          {
+            id: "discussion",
+            question: marker,
+            alterationIds: ["snv_indel-1"],
+            evidence: [
+              { sourceRef: "patient:genomics", locator: "L1", quote: marker },
+            ],
+          },
+        ],
+        limitations: r.limitations,
+      };
+      const response = (data: unknown) =>
+        Response.json({
+          candidates: [
+            { content: { parts: [{ text: JSON.stringify(data) }] } },
+          ],
+        });
+      vi.spyOn(globalThis, "fetch")
+        .mockRejectedValue(new Error("Unexpected request"))
+        .mockResolvedValueOnce(response(extraction))
+        .mockResolvedValueOnce(response(interpretation));
+      const [message] = context.queues.molecularTumorBoard.drain();
+      const execution = createExecutionContext();
+      await molecularTumorBoardWorker.queue(
+        createMessageBatch(message, {
+          attempts: 1,
+          ack: vi.fn(),
+          retry: vi.fn(),
+        }),
+        env,
+        execution,
+      );
+      await execution.flush();
+      const report =
+        await context.db.query.molecularTumorBoardReports.findFirst({
+          where: eq(molecularTumorBoardReports.id, started.taskId),
+        });
+      expect(report?.status).toBe("completed");
+      expect(
+        JSON.parse(report?.reportManifest ?? "{}").inputSnapshot.contentHash,
+      ).toBe(receipt?.inputHash);
+      expect(report?.reportMarkdown).toContain("KRAS");
+      expect(JSON.stringify(report)).not.toContain(marker);
+      const summary = await (
+        await import("~/lib/services/molecular-tumor-board.server")
+      ).listMolecularTumorBoardTasks(patientId);
+      expect(
+        summary[0]?.structuredResult?.discussionItems[0]?.evidence,
+      ).toEqual([]);
+      expect(JSON.stringify(summary)).not.toContain(marker);
+      expect(
+        (await context.db.select().from(analysisLineage)).map(
+          (row) => row.contextHash,
+        ),
+      ).toEqual([receipt?.inputHash, receipt?.inputHash]);
+      expect(
+        JSON.stringify(await context.db.select().from(aiTasks)),
+      ).not.toContain(marker);
+    },
+  );
+
   it("processes canonical llm queue jobs when runtime-v2 is on", async () => {
     (
       context.env as Env & { LLM_JOB_RUNTIME_V2_MTB?: string }

@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { detectSelfReportAcuteRisk } from "~/lib/clinical/acute-risk";
 import { db } from "~/lib/database/db.server";
 import { patientSelfReports } from "~/lib/database/schema";
 import { createLogger } from "~/lib/observability/logger";
@@ -9,6 +10,7 @@ const logger = createLogger("self-reports");
 
 export async function createSelfReportEntry({
   patientId,
+  actorId = patientId,
   category,
   recordedAt,
   symptom,
@@ -16,12 +18,17 @@ export async function createSelfReportEntry({
   notes,
 }: {
   patientId: string;
+  actorId?: string;
   category: string;
   recordedAt: Date;
   symptom: string | null;
   severity: string | null;
   notes: string | null;
-}): Promise<PatientSelfReport> {
+}): Promise<
+  PatientSelfReport & {
+    acuteRisk: ReturnType<typeof detectSelfReportAcuteRisk>;
+  }
+> {
   const now = new Date();
   const entryId = crypto.randomUUID();
   const recordedAtIso = new Date(
@@ -32,6 +39,12 @@ export async function createSelfReportEntry({
     ),
   ).toISOString();
 
+  const acuteRisk = detectSelfReportAcuteRisk({
+    category,
+    symptom,
+    severity,
+    notes,
+  });
   await db.insert(patientSelfReports).values({
     id: entryId,
     patientId,
@@ -40,7 +53,15 @@ export async function createSelfReportEntry({
     severity,
     notes,
     recordedAt: recordedAtIso,
-    metadata: null,
+    metadata: acuteRisk
+      ? JSON.stringify({
+          acuteRiskAudit: {
+            actorId,
+            category: acuteRisk.category,
+            ruleId: acuteRisk.ruleId,
+          },
+        })
+      : null,
     createdAt: now,
     updatedAt: now,
   });
@@ -60,6 +81,7 @@ export async function createSelfReportEntry({
 
   return {
     id: entryId,
+    acuteRisk,
     recordedAt: recordedAtIso,
     category,
     symptom,

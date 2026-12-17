@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { findClinicalDirectiveIssues } from "~/lib/analysis-report/clinical-directives";
 
 const narrative = z.string().trim().min(1);
 const confidence = z.enum(["high", "moderate", "low"]);
@@ -145,8 +146,38 @@ function consistentAssessment(status: unknown, diagnostic: unknown) {
   );
 }
 
+// Walk only schema-parsed, bounded-depth clinical sections. The provider
+// schema, display, persisted reports and historical PDF reader all use this
+// gate, including nested action rationales and fields absent from a manifest.
+function hasDirective(value: unknown, language: string): boolean {
+  if (typeof value === "string")
+    return (
+      findClinicalDirectiveIssues(value.normalize("NFKC"), language).length > 0
+    );
+  return (
+    !!value &&
+    typeof value === "object" &&
+    Object.values(value).some((item) => hasDirective(item, language))
+  );
+}
+
+// The checklist is itself imperative context. Bare medication instructions
+// do not need a modal verb ("should") or an explicit dose to be directives.
+const directAction =
+  /(?:^|[.!?:;\n]\s*|[-•]\s+)(?:please\s+)?(?:start|stop|discontinue|resume|switch|increase|decrease|reduce|double|halve|take|inject|administer)\b(?!\s+(?:notes?|a (?:list|copy|photo)|your (?:records|reports))\b)|(?:开始|停止|停用|改用|加用|服用|注射|减量|加量)(?:服用|使用|注射|药物|化疗|放疗|治疗|\s*\d)/iu;
+
+export function patientSecondOpinionProjection(
+  report: SecondOpinionPayload | null,
+): SecondOpinionPayload | null {
+  if (!report) return null;
+  // Do not forward raw binding metadata to the shared audience.
+  const { evidenceBindings: _bindings, ...display } = report;
+  return { ...display, candidAssessment: "" };
+}
+
 export function normalizeSecondOpinionPayload(
   value: unknown,
+  language = "en",
 ): SecondOpinionPayload | null {
   if (!isRecord(value)) return null;
   // Bindings have a separate historical reader. Parse the clinical sections first.
@@ -163,6 +194,16 @@ export function normalizeSecondOpinionPayload(
   ) {
     return null;
   }
+  if (
+    hasDirective(parsed.data, language) ||
+    parsed.data.patientActions.some(({ action, rationale }) =>
+      [action, rationale].some((text) =>
+        directAction.test(text.normalize("NFKC")),
+      ),
+    )
+  )
+    return null;
+
   // Keep unrecognized fields on valid bindings and discard malformed entries.
   const bindings = Array.isArray(value.evidenceBindings)
     ? value.evidenceBindings.filter(

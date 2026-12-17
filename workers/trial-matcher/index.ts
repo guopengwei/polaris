@@ -66,6 +66,7 @@ import {
 } from "~/lib/services/analysis-report-upgrade.server";
 import { publishCurrentAssessmentAfterTrialMatching } from "~/lib/services/trial-candidate-assessment-auto-publication.server";
 import { generateCurrentTrialCandidateAssessmentForPatient } from "~/lib/services/trial-candidate-assessment-request.server";
+import { trialSearchCondition } from "~/lib/services/trial-matching/condition";
 import {
   assessEligibilityBatch,
   createTrialCandidateAssessmentStore,
@@ -74,6 +75,8 @@ import {
   resolveTrialCandidateAssessmentStagingVersion,
   TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT,
 } from "~/lib/trial-candidate-assessment";
+import { releasedAssessmentFilter } from "~/lib/trial-candidate-assessment/persistence.server";
+import { serializeTrialRanking } from "~/lib/trial-ranking-evidence";
 import { TrialAssessmentBatcher } from "./assessment-batching";
 import { processAssessmentPhase } from "./assessment-phase";
 import { createWorkerTrialMatchCheckpointStore as createCheckpointStore } from "./checkpoint";
@@ -321,6 +324,7 @@ function isTerminalTrialMatcherError(error: Error): boolean {
   const message = error.message.toLowerCase();
   return (
     message.startsWith("trial-reassessment-") ||
+    message === "trial-condition-required" ||
     message.includes("trial matching job not found") ||
     message.includes("no patient context snapshot available") ||
     message.includes(
@@ -350,6 +354,7 @@ function isRetryableTrialMatcherError(error: Error): boolean {
 
   const message = error.message.toLowerCase();
   if (
+    message === "trial-search-criteria-invalid" ||
     message.includes("timeout") ||
     message.includes("timed out") ||
     message.includes("network") ||
@@ -1127,12 +1132,21 @@ async function processSearchPhase(
     contextHash: message.contextHash,
     language,
   });
+  const condition = trialSearchCondition(
+    snapshot.metadata,
+    message.metadata?.searchOverrides?.condition,
+  );
+  if (!condition) throw new Error("trial-condition-required");
   const input = buildMatchTrialsInput(
     message,
     snapshot.summary,
     language,
     guidelineSeed,
   );
+  input.searchOverrides = {
+    ...input.searchOverrides,
+    condition,
+  } as NonNullable<typeof input.searchOverrides>;
   const assertOwned = createCanonicalOwnershipGuard(db, canonicalRuntime);
 
   const result = await runner.discovery.run(input, assertOwned);
@@ -1373,7 +1387,16 @@ async function buildTrialReportReceipt(
     assessmentStatus:
       matches.length === 0
         ? "not_assessed"
-        : matches.some((match) => match.decision === "Not Assessed")
+        : matches.some(
+              (match) =>
+                [
+                  "Not Assessed",
+                  "More Information Needed",
+                  "Unknown",
+                  "Error",
+                ].includes(match.decision) ||
+                (match.missingInformation && match.missingInformation !== "[]"),
+            )
           ? "partial"
           : "assessed",
     bottomLine:
@@ -1497,7 +1520,11 @@ async function processFinalizePhase(
   const assertOwned = createCanonicalOwnershipGuard(db, canonicalRuntime);
 
   const matchCount = await new TrialRankingPublication(db, logger).run({
-    matchInput: input,
+    matchInput: {
+      ...input,
+      searchTerms: checkpoint.searchTerms,
+      strictLocation: checkpoint.strictLocation ?? input.strictLocation,
+    },
     trials: checkpoint.trials,
     assessments: checkpoint.assessedResults,
     pendingAssessments: checkpoint.pendingAssessments,
@@ -1592,6 +1619,7 @@ async function publishCurrentAssessmentForTrialRun(
         Boolean(
           await db.query.trialCandidateAssessments.findFirst({
             where: and(
+              releasedAssessmentFilter(),
               eq(trialCandidateAssessments.id, assessmentId),
               eq(trialCandidateAssessments.patientId, patientId),
             ),
@@ -1751,12 +1779,21 @@ async function processTrialMatchingLegacy(
     contextHash: message.contextHash,
     language,
   });
+  const condition = trialSearchCondition(
+    snapshot.metadata,
+    message.metadata?.searchOverrides?.condition,
+  );
+  if (!condition) throw new Error("trial-condition-required");
   const input = buildMatchTrialsInput(
     message,
     snapshot.summary,
     language,
     guidelineSeed,
   );
+  input.searchOverrides = {
+    ...input.searchOverrides,
+    condition,
+  } as NonNullable<typeof input.searchOverrides>;
   const matchCount = await runner.runCanonical(input);
 
   const completedAt = new Date();
@@ -1852,6 +1889,7 @@ async function processSingleTrialAssessment(
     language,
   });
   const result = await runner.assessSingleTrial({
+    policy: source.policy,
     trialId: message.trialId,
     nctId: message.nctId,
     contextSummary: snapshot.summary,
@@ -1876,36 +1914,63 @@ async function processSingleTrialAssessment(
     updated && Number.isFinite(Date.parse(updated)) ? new Date(updated) : null;
   // Copy-on-write into an unpublished set. Retry never updates a previously
   // visible row, and unchanged siblings keep their original source dates.
-  for (const row of rows) {
-    await db
-      .insert(clinicalTrialMatches)
-      .values({
-        ...row,
-        id: crypto.randomUUID(),
-        resultSetId: message.jobId,
-        createdAt: now,
-        ...(row.id === match.id
-          ? {
-              trialTitle: result.registry.title,
-              trialStatus: result.registry.status,
-              sponsor: result.registry.sponsor ?? null,
-              phase: result.registry.phase ?? null,
-              location: result.registry.location,
-              registryUpdatedAt: updatedAt,
-              decision: result.decision,
-              rationale: result.rationale,
-              matchedCriteria: JSON.stringify(result.matchedCriteria),
-              missingInformation: JSON.stringify(result.missingInformation),
-              criteriaAssessments: JSON.stringify(
-                result.criteriaAssessments ?? [],
-              ),
-              scoreBreakdown: JSON.stringify(result.scoreBreakdown ?? []),
-              rankingScore: result.rankingScore,
-              matchedAt: now,
-            }
-          : {}),
-      })
-      .onConflictDoNothing();
+  const expected = rows.map((row) => ({
+    ...row,
+    id: crypto.randomUUID(),
+    resultSetId: message.jobId,
+    createdAt: now,
+    ...(row.id === match.id
+      ? {
+          trialTitle: result.registry.title,
+          trialStatus: result.registry.status,
+          sponsor: result.registry.sponsor ?? null,
+          phase: result.registry.phase ?? null,
+          location: result.registry.location,
+          registryUpdatedAt: updatedAt,
+          decision: result.decision,
+          rationale: result.rationale,
+          matchedCriteria: JSON.stringify(result.matchedCriteria),
+          missingInformation: JSON.stringify(result.missingInformation),
+          criteriaAssessments: JSON.stringify(result.criteriaAssessments ?? []),
+          scoreBreakdown: serializeTrialRanking(
+            result.scoreBreakdown,
+            result.registry.sites,
+            source.policy,
+          ),
+          rankingScore: result.rankingScore,
+          matchedAt: now,
+        }
+      : {}),
+  }));
+  for (const row of expected) {
+    await db.insert(clinicalTrialMatches).values(row).onConflictDoNothing();
+  }
+  // A prior interrupted attempt may already own some unique slots. Compare
+  // all clinical content, including the complete registry and policy, before
+  // publishing. Only retry-generated identifiers and timestamps may differ.
+  const staged = await loadTrialPublicationRows(db, {
+    ...message,
+    id: message.jobId,
+    matchCount: rows.length,
+  });
+  const contents = (row: (typeof rows)[number]) =>
+    JSON.stringify({
+      ...row,
+      id: undefined,
+      createdAt: undefined,
+      matchedAt: row.nctId === match.nctId ? undefined : row.matchedAt,
+      registryUpdatedAt: row.registryUpdatedAt
+        ? Math.floor(row.registryUpdatedAt.getTime() / 1000)
+        : null,
+    });
+  const expectedContents = new Map(
+    expected.map((row) => [row.nctId, contents(row)]),
+  );
+  if (
+    staged.length !== expected.length ||
+    staged.some((row) => contents(row) !== expectedContents.get(row.nctId))
+  ) {
+    throw new Error("trial-reassessment-staging-mismatch");
   }
   const successor = createTrialMatchingQueueMessage({
     ...message,

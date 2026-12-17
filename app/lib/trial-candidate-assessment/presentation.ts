@@ -1,3 +1,4 @@
+import { matchesTrialSites } from "~/lib/trial-recruitment";
 import type {
   AssessmentPresentation,
   AssessmentPresentationAction,
@@ -386,18 +387,7 @@ function matchesFilters(
       filters.freshness.includes(candidate.freshness)) &&
     (!filters.states?.length ||
       filters.states.includes(candidate.accountingState)) &&
-    (!filters.countries?.length ||
-      candidate.sites.some(
-        (site) => site.country && filters.countries?.includes(site.country),
-      )) &&
-    (!filters.siteIds?.length ||
-      candidate.sites.some((site) => filters.siteIds?.includes(site.id))) &&
-    (filters.maximumDistanceKm === undefined ||
-      candidate.sites.some(
-        (site) =>
-          site.distanceKm !== undefined &&
-          site.distanceKm <= (filters.maximumDistanceKm ?? 0),
-      )) &&
+    matchesTrialSites(candidate.sites, filters) &&
     (!filters.interventionNames?.length ||
       candidate.interventions.some((intervention) =>
         filters.interventionNames?.includes(intervention.sourceName),
@@ -413,10 +403,6 @@ function matchesFilters(
         intervention.mechanisms.some((value) =>
           filters.mechanisms?.includes(value),
         ),
-      )) &&
-    (!filters.recruitmentStatuses?.length ||
-      candidate.sites.some((site) =>
-        filters.recruitmentStatuses?.includes(site.status),
       )) &&
     (!filters.preferenceFit?.length ||
       filters.preferenceFit.includes(preferenceFit))

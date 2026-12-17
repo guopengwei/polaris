@@ -27,6 +27,7 @@ import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { acceptedLabSource } from "~/lib/services/patient-context-eligibility";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { deepSearchPermitted, searchTopic } from "./deep-search-scope.server";
 import {
@@ -136,10 +137,13 @@ export class DeepSearchTriggerError extends Error {
 
 export async function listDeepSearchReports(
   patientId: string,
-  { limit = 25 }: { limit?: number } = {},
+  { limit = 25, reportId }: { limit?: number; reportId?: string } = {},
 ): Promise<DeepSearchReportSummary[]> {
   const rows = await db.query.deepSearchReports.findMany({
-    where: eq(deepSearchReports.patientId, patientId),
+    where: and(
+      eq(deepSearchReports.patientId, patientId),
+      reportId === undefined ? undefined : eq(deepSearchReports.id, reportId),
+    ),
     orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
     limit,
   });
@@ -556,6 +560,7 @@ export async function buildDeepSearchContext(
     where: and(
       eq(biomarkerResults.patientId, patientId),
       eq(biomarkerResults.category, "cancer_biomarker"),
+      acceptedLabSource(patientId),
     ),
     orderBy: (table, { asc: orderAsc, desc: orderDesc }) => [
       orderAsc(sql<number>`

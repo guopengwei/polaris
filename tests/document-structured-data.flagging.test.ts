@@ -203,6 +203,44 @@ describe("biomarker is_flagged logic", () => {
     return otherDocumentId;
   }
 
+  it("uses one qualitative interpretation for flags and relevance", async () => {
+    const values = [
+      "No somatic mutation detected",
+      "No pathogenic mutation detected",
+      "Mutation not detected",
+      "Mutation status indeterminate",
+      "Possible fusion",
+      "未检出突变",
+      "Mutation detected",
+      "Positive (3+)",
+    ];
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured(
+        values.map((value) => ({
+          type: "qualitative",
+          name: "KRAS",
+          observedAt: "2025-08-25",
+          value,
+          abnormalFlag: true,
+          relevanceReasons: ["outside_range"],
+        })),
+      ),
+    });
+    const rows = await ctx.db.select().from(biomarkerResults);
+    expect(rows).toHaveLength(values.length);
+    for (const row of rows) {
+      const positive = ["Mutation detected", "Positive (3+)"].includes(
+        row.stringValue ?? "",
+      );
+      expect(row.isFlagged).toBe(positive);
+      expect(row.relevanceReasons?.includes("outside_range")).toBe(positive);
+    }
+  });
+
   it("flags numeric biomarker above referenceMax when referenceMin is null", async () => {
     await persistStructuredData({
       db: ctx.db,

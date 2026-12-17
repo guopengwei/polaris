@@ -22,3 +22,39 @@ export function trialRecruitment(status?: string | null) {
       return "unknown";
   }
 }
+
+type SiteFilter = {
+  countries?: string[];
+  siteIds?: string[];
+  recruitmentStatuses?: string[];
+  maximumDistanceKm?: number;
+};
+type SiteEvidence = {
+  id: string;
+  country?: string;
+  status: string;
+  distanceKm?: number;
+};
+
+// Never combine the country of one site with the recruitment or distance
+// of a different site in the same study.
+export function matchesTrialSites(sites: SiteEvidence[], filters: SiteFilter) {
+  if (
+    !filters.countries?.length &&
+    !filters.siteIds?.length &&
+    !filters.recruitmentStatuses?.length &&
+    filters.maximumDistanceKm === undefined
+  )
+    return true;
+  return sites.some(
+    (site) =>
+      (!filters.countries?.length ||
+        (site.country && filters.countries.includes(site.country))) &&
+      (!filters.siteIds?.length || filters.siteIds.includes(site.id)) &&
+      (!filters.recruitmentStatuses?.length ||
+        filters.recruitmentStatuses.includes(site.status)) &&
+      (filters.maximumDistanceKm === undefined ||
+        (site.distanceKm !== undefined &&
+          site.distanceKm <= filters.maximumDistanceKm)),
+  );
+}

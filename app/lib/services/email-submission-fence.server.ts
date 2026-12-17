@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { emailNotifications } from "~/lib/database/schema";
 import {
+  caregiverRole,
   isTaskMail,
   ownerId,
   ownerRole,
@@ -10,6 +11,35 @@ import {
 type Receipt = typeof emailNotifications.$inferSelect;
 
 function scope(row: Receipt, data: Record<string, unknown>, now: Date) {
+  if (row.template === "message_received") {
+    if (
+      !row.recipientUserId ||
+      typeof data.grantId !== "string" ||
+      typeof data.threadId !== "string" ||
+      typeof data.patientId !== "string" ||
+      (data.senderRole !== "patient" && data.senderRole !== "caregiver") ||
+      (data.frequency !== "immediate" &&
+        data.frequency !== "daily" &&
+        data.frequency !== "weekly") ||
+      typeof data.digestTime !== "string"
+    )
+      return sql`0`;
+    const recipient =
+      data.senderRole === "patient"
+        ? sql`u.id=g.caregiver_id AND ${caregiverRole}`
+        : sql`u.id=${ownerId} AND ${ownerRole}`;
+    return sql`EXISTS(SELECT 1 FROM message_threads t
+      JOIN patient_caregivers g ON g.id=t.relationship_id AND g.caregiver_id=t.caregiver_id AND g.patient_id=t.patient_id
+      JOIN user p ON p.id=g.patient_id JOIN user c ON c.id=g.caregiver_id JOIN user u ON u.id=${row.recipientUserId}
+      LEFT JOIN notification_preferences prefs ON prefs.user_id=u.id
+      WHERE t.id=${data.threadId} AND g.id=${data.grantId} AND g.patient_id=${data.patientId}
+      AND g.status='accepted' AND g.revoked_at IS NULL AND g.deleted_at IS NULL AND p.role='patient'
+      AND p.banned=0 AND c.banned=0 AND c.role IN ('caregiver_support','caregiver_family_doctor','caregiver_oncologist')
+      AND (${recipient}) AND coalesce(prefs.frequency,'daily')=${data.frequency}
+      AND (${data.frequency}='immediate' OR coalesce(prefs.digest_time,'09:00')=${data.digestTime})
+      AND (prefs.user_id IS NULL OR (prefs.enabled=1 AND CASE WHEN json_valid(prefs.categories)
+        THEN json_type(prefs.categories)='object' AND coalesce(json_extract(prefs.categories,'$.messages'),1)=1 ELSE 0 END)))`;
+  }
   if (isTaskMail(row.template)) return taskSubmissionFence(row, data, now);
   if (
     row.template === "caregiver_invitation_sent" ||
@@ -30,6 +60,7 @@ function scope(row: Receipt, data: Record<string, unknown>, now: Date) {
       (${guest} OR EXISTS(SELECT 1 FROM patient_caregivers g JOIN user u ON u.id=g.caregiver_id
         WHERE g.id=${data.relationshipId} AND g.patient_id=p.id AND g.status='pending'
           AND g.revoked_at IS NULL AND g.deleted_at IS NULL AND u.banned=0 AND u.emailVerified=1
+          AND u.id=${row.recipientUserId} AND ${caregiverRole}
           AND u.email=${row.to} AND (g.invitation_expires_at IS NULL OR g.invitation_expires_at>${seconds}))))`;
   }
   if (row.template === "care_reminder") {

@@ -1,6 +1,6 @@
+import { getR2Binding } from "@workers/shared/bindings";
 import { and, eq } from "drizzle-orm";
 import { hasAuditedGrounding } from "~/lib/analysis-report/grounding-status";
-
 import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
 import {
   type AnalysisReportCompatibility,
@@ -21,9 +21,16 @@ import {
   trialSearchPdfs,
 } from "~/lib/database/schema";
 import {
+  educationJobVersions,
+  educationPdfKey,
+  readEducationSource,
+} from "~/lib/pro-reports/artifacts";
+import { projectSecondOpinionPdfKey } from "~/lib/report-pdf/presentation";
+import {
   type ReportPdfState,
   resolveReportPdfState,
 } from "~/lib/report-pdf/state";
+import { normalizeSecondOpinionPayload } from "~/lib/second-opinion/contract";
 import { reportPdfTypeSchema } from "~/lib/validations/report-pdf";
 
 import { reportDate } from "./report-index-sources.server";
@@ -43,6 +50,7 @@ export type ReportPdfRecord = {
   upgradeEligible: boolean;
   manifestValid: boolean;
   groundingAudited?: boolean;
+  publicationValid?: boolean;
 };
 
 const analysisEngineByReportType: Partial<
@@ -106,7 +114,10 @@ export function getAnalysisReportDistributionBlock(
   | "invalid_report_manifest"
   | "unverified_report_evidence"
   | null {
-  if (record.reportType === "mtb" && !record.groundingAudited)
+  if (
+    record.publicationValid === false ||
+    (record.reportType === "mtb" && !record.groundingAudited)
+  )
     return "unverified_report_evidence";
   if (!record.analysisEngine) return null;
   if (record.compatibility === "unsupported") {
@@ -217,14 +228,18 @@ export function reportPdfRecordFromSource(
   reportType: ReportPdfType,
   row: ReportPdfSource,
 ): ReportPdfRecord {
+  const pdfKey =
+    reportType === "second-opinion"
+      ? projectSecondOpinionPdfKey(row)
+      : row.pdfKey;
   return {
     reportType,
     reportId: row.id,
     patientId: row.patientId,
-    pdfKey: row.pdfKey,
+    pdfKey,
     state: resolveReportPdfState({
       reportStatus: row.status,
-      pdfKey: row.pdfKey,
+      pdfKey,
     }),
     fileName: buildReportPdfFileName(reportType, row.id),
     updatedAt: reportDate(row.updatedAt).toISOString(),
@@ -241,6 +256,7 @@ export async function resolveReportPdfRecord(
     reportId: string;
   },
   database = db,
+  env?: Env,
 ): Promise<ReportPdfRecord | null> {
   const reportId = input.reportId.trim();
   if (!reportId) {
@@ -270,6 +286,8 @@ export async function resolveReportPdfRecord(
       const row = await database.query.secondOpinionReports.findFirst({
         where: eq(secondOpinionReports.id, reportId),
         columns: {
+          report: true,
+          language: true,
           id: true,
           patientId: true,
           pdfKey: true,
@@ -282,7 +300,15 @@ export async function resolveReportPdfRecord(
       });
 
       if (!row) return null;
-      return reportPdfRecordFromSource(input.reportType, row);
+      return {
+        ...reportPdfRecordFromSource(input.reportType, row),
+        publicationValid:
+          row.status !== "completed" ||
+          !!normalizeSecondOpinionPayload(
+            safeParseJson(row.report),
+            row.language,
+          ),
+      };
     }
     case "deep-search": {
       const row = await database.query.deepSearchReports.findFirst({
@@ -363,17 +389,20 @@ export async function resolveReportPdfRecord(
           eq(llmJobs.worker, "pro-reports"),
           eq(llmJobs.jobType, "patient_education"),
         ),
-        columns: {
-          id: true,
-          patientId: true,
-          pdfKey: true,
-          status: true,
-          updatedAt: true,
-        },
       });
-
       if (!row) return null;
-      return reportPdfRecordFromSource(input.reportType, row);
+      if (row.status !== "completed")
+        return reportPdfRecordFromSource(input.reportType, {
+          ...row,
+          pdfKey: null,
+        });
+      const bucket = getR2Binding(env);
+      if (!(await readEducationSource(bucket, row))) return null;
+      const pdfKey = await educationPdfKey(bucket, row);
+      return {
+        ...reportPdfRecordFromSource(input.reportType, { ...row, pdfKey }),
+        ...educationJobVersions,
+      };
     }
     default:
       return null;

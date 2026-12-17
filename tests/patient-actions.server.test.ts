@@ -27,6 +27,7 @@ import {
   trialMatchingJobs,
   trialSearchPdfs,
 } from "~/lib/database/schema";
+import { createFallbackSecondOpinionReport } from "~/lib/second-opinion/report";
 import {
   getPatientActionDetails,
   getPatientActions,
@@ -650,7 +651,16 @@ describe("guided patient actions", () => {
         analysisRunId: "guideline",
         guidelineId: "guideline",
         contextHash: "legacy-second",
-        report: "{}",
+        report: JSON.stringify(
+          createFallbackSecondOpinionReport({
+            executiveSummary: "Synthetic historical summary",
+            diagnosticCertaintyExplanation: "Limited",
+            diagnosticQuality: "Limited",
+            treatmentAssessment: "Limited",
+            alignmentWithStandards: "Limited",
+            candidAssessment: "Not included in the patient view",
+          }),
+        ),
         model: "test",
         pdfKey: "failed",
         generatedAt: updated,

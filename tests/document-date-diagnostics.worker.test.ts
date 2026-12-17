@@ -1,8 +1,10 @@
 import { createHash, randomUUID } from "node:crypto";
+import worker from "@workers/doc";
 import { createDocumentQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import {
+  biomarkerResults,
   documentInsights,
   documentProcessingJobs,
   documents,
@@ -69,6 +71,20 @@ async function checkIncomplete(reason: string) {
         entities: { diagnoses: ["Synthetic diagnosis"] },
         labResults: [
           { name: "CEA", value: "1.234", unit: "ng/mL", date: "2025-09-16" },
+          {
+            name: "KRAS",
+            value: "No somatic mutation detected",
+            date: "2025-09-16",
+            sourcePanel: "Panel B",
+          },
+          { name: "CEA", value: 12, unit: 4, date: "2025-09-16" },
+        ],
+        timelineEvents: [
+          {
+            eventType: "treatment",
+            title: "Valid event",
+            eventDate: "2025-09-16",
+          },
         ],
       }),
     );
@@ -130,7 +146,6 @@ async function checkIncomplete(reason: string) {
     ingestStrategy: "gemini_image",
     priority: "standard",
   });
-  const worker = (await import("@workers/doc")).default;
   await worker.queue(
     {
       queue: "documents",
@@ -177,6 +192,103 @@ async function checkIncomplete(reason: string) {
       JSON.parse(insight?.extractionMetadata ?? "{}").labOccurrences,
     ).toMatchObject([
       { raw: { value: "1.234" }, disposition: "unresolved_value" },
+      { raw: { name: "KRAS" }, disposition: "accepted", candidateIndex: 0 },
+      { raw: { name: "CEA" }, disposition: "invalid_row" },
+    ]);
+    const { getPatientActionDetails } = await import(
+      "~/lib/services/patient-action-queries.server"
+    );
+    const { resolvePatientAction } = await import(
+      "~/lib/services/patient-action-resolution.server"
+    );
+    const { getPatientLabResults, getPatientTimeline } = await import(
+      "~/lib/services/patient-dashboard.server"
+    );
+    const { issue, evidence } = await getPatientActionDetails(
+      patientId,
+      patientId,
+      `document:${documentId}`,
+    );
+    expect(
+      await context.db
+        .select()
+        .from(biomarkerResults)
+        .where(eq(biomarkerResults.documentId, documentId)),
+    ).toHaveLength(0);
+    expect(await getPatientLabResults(patientId)).toHaveLength(0);
+    const record = evidence[0];
+    expect(record?.staged).toBe(true);
+    expect(record?.labResults).toMatchObject([
+      { name: "KRAS", sourcePanel: "Panel B", sourceRows: ["0:labResults:1"] },
+    ]);
+    expect(record?.timelineEvents).toMatchObject([{ title: "Valid event" }]);
+    expect(record?.entities).toMatchObject([
+      { kind: "diagnosis", value: "Synthetic diagnosis" },
+    ]);
+    expect(record?.unresolvedLabs.map((row) => row.id)).toEqual([
+      "0:labResults:0",
+      "0:labResults:2",
+    ]);
+    const input = {
+      patientId,
+      actorId: patientId,
+      issueId: issue.id,
+      expectedRevision: issue.revision,
+      sourceFingerprint: issue.fingerprint,
+      idempotencyKey: "review-mixed",
+      decision: {
+        type: "document",
+        markdown: "Reviewed synthetic source",
+        reason: "Checked original",
+        facts: {
+          diagnoses: ["Synthetic diagnosis"],
+          treatments: [],
+          medications: [],
+          sourceJobId: jobId,
+        },
+      },
+    };
+    await expect(resolvePatientAction(input)).rejects.toMatchObject({
+      status: 422,
+    });
+    expect(await getPatientLabResults(patientId)).toHaveLength(0);
+    const result = await resolvePatientAction({
+      ...input,
+      decision: {
+        ...input.decision,
+        facts: {
+          ...input.decision.facts,
+          labResults: [
+            {
+              reviewId: "correction:0:labResults:0",
+              type: "numeric",
+              name: "CEA",
+              value: 1.234,
+              unit: "ng/mL",
+              observedAt: "2025-09-16",
+              dateConfirmed: true,
+            },
+          ],
+          removedLabIds: [],
+          excludedLabOccurrences: ["0:labResults:2"],
+        },
+      },
+    });
+    expect(result.state).toBe("saved");
+    const labs = await getPatientLabResults(patientId);
+    expect(labs).toHaveLength(2);
+    expect(labs.find((row) => row.biomarker === "KRAS")).toMatchObject({
+      sourcePanel: "Panel B",
+      isFlagged: false,
+      dateSource: "entry_date",
+    });
+    expect(labs.find((row) => row.biomarker === "CEA")).toMatchObject({
+      value: 1.234,
+      dateSource: "manual",
+      dateConfidence: "high",
+    });
+    expect(await getPatientTimeline(patientId)).toMatchObject([
+      { title: "Valid event" },
     ]);
     return;
   }

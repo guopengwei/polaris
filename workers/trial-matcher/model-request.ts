@@ -22,6 +22,7 @@ export async function generateTrialModelContent(
     maxTokens: number;
     responseMimeType?: string;
     timeoutMs?: number;
+    deadlineAt?: number;
     thinkingLevel?: ThinkingLevel;
     validateResponse?: (raw: string) => unknown;
   },
@@ -62,6 +63,10 @@ export async function generateTrialModelContent(
   const requestTimeoutMs = config.timeoutMs ?? TRIAL_MATCHER_MODEL_TIMEOUT_MS;
   let requestError: Error | null = null;
   const requestStarted = Date.now();
+  const requestDeadlineAt = Math.min(
+    requestStarted + requestTimeoutMs,
+    config.deadlineAt ?? Number.POSITIVE_INFINITY,
+  );
 
   try {
     const response = await generateGeminiContent(
@@ -79,7 +84,7 @@ export async function generateTrialModelContent(
           },
         },
       },
-      { timeoutMs: requestTimeoutMs },
+      requestDeadlineAt,
     );
     logger.info("trial_provider_timing", {
       durationMs: Date.now() - requestStarted,

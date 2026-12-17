@@ -20,7 +20,7 @@ describe("assistant workspace services", () => {
   let updateUsageCounters: typeof import("~/lib/services/assistant-workspace.server").updateUsageCounters;
 
   beforeAll(async () => {
-    context = await createTestContext();
+    context = await createTestContext({ maxBoundParameters: 100 });
     (
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
     ).__CLOUDFLARE_ENV__ = context.env;
@@ -63,6 +63,49 @@ describe("assistant workspace services", () => {
     });
     return id;
   }
+
+  it("reads titles and latest previews for histories above the D1 bind limit", async () => {
+    const { db } = context;
+    const patientId = await seedUser();
+    const now = Date.now();
+    for (let i = 0; i < 105; i++) {
+      await db.insert(assistantSessions).values({
+        id: `synthetic-session-${i}`,
+        patientId,
+        sessionType: "patient",
+        status: "active",
+        contextVersion: 1,
+        startedAt: new Date(now - 10_000),
+        lastActiveAt: new Date(now),
+      });
+    }
+    for (const [i, role, content] of [
+      [0, "user", "First synthetic note"],
+      [1, "user", "Intermediate synthetic note"],
+      [2, "assistant", "Last synthetic reply"],
+    ] as const) {
+      await db.insert(assistantMessages).values({
+        id: `synthetic-message-${i}`,
+        sessionId: "synthetic-session-0",
+        patientId,
+        role,
+        content,
+        createdAt: new Date(now - 4000 + i * 1000),
+      });
+    }
+    const { listAssistantThreads } = await import(
+      "~/lib/services/assistant-workspace.server"
+    );
+    const threads = await listAssistantThreads(patientId);
+    expect(threads).toHaveLength(105);
+    expect(
+      threads.find(({ id }) => id === "synthetic-session-0"),
+    ).toMatchObject({
+      title: "First synthetic note",
+      messagePreview: "Last synthetic reply",
+      messageCount: 3,
+    });
+  });
 
   it("creates a new session with an onboarding message", async () => {
     const { db } = context;

@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import { projectLabFlag } from "~/lib/clinical/lab-results";
 import { MEDICATION_RECONCILIATION_NOT_ASSESSED_CONTEXT } from "~/lib/clinical/medication-reconciliation";
 import { resolvePrimaryConditionEvidence } from "~/lib/clinical/primary-condition";
 import { toSnapshotConditionEvidence } from "~/lib/clinical/resolved-condition";
@@ -34,7 +35,11 @@ import {
   hasArchivedPatientRecords,
   snapshotConditionFromDecision,
 } from "./patient-condition-decision.server";
-import { acceptedSource } from "./patient-context-eligibility";
+import {
+  acceptedLabSource,
+  acceptedSource,
+  acceptedTimelineSource,
+} from "./patient-context-eligibility";
 import {
   buildMarkdownTable,
   describeBiomarkerValue,
@@ -614,7 +619,7 @@ async function fetchPatientContextData(
     client.query.biomarkerResults.findMany({
       where: and(
         eq(biomarkerResults.patientId, patientId),
-        sql`(${biomarkerResults.documentId} IS NULL OR ${acceptedSource(sql`${biomarkerResults.documentId}`, sql`${biomarkerResults.sourceJobId}`, "retainedLabSourceJobIds")})`,
+        acceptedLabSource(patientId),
       ),
       orderBy: (result, { asc: orderAsc, desc: orderDesc }) => [
         orderDesc(result.isFlagged),
@@ -647,7 +652,7 @@ async function fetchPatientContextData(
       .where(
         and(
           eq(timelineEvents.patientId, patientId),
-          sql`(${timelineEvents.documentId} IS NULL OR ${acceptedSource(sql`${timelineEvents.documentId}`, sql`${timelineEvents.sourceJobId}`, "retainedTimelineSourceJobIds")})`,
+          acceptedTimelineSource(patientId),
         ),
       )
       .orderBy(
@@ -1173,24 +1178,26 @@ function buildLabResultSection(
   if (labResults.length === 0) {
     return null;
   }
-  const rows = labResults.map((result) => [
-    sanitizeMarkdownText(result.biomarker ?? copy.defaults.unknownBiomarker),
-    sanitizeMarkdownText(
-      describeBiomarkerValue(result, copy.defaults.notReported),
-    ),
-    sanitizeMarkdownText(
-      formatBiomarkerRange(result, copy.defaults.notReported),
-    ),
-    sanitizeMarkdownText(result.category ?? copy.defaults.other),
-    sanitizeMarkdownText(parseLabResultReasons(result.relevanceReasons)),
-    result.isFlagged ? copy.defaults.yes : copy.defaults.no,
-    formatClinicalDateForContext(
-      result.observedAt,
-      result.observedAtSource,
-      result.observedAtConfidence,
-      copy,
-    ),
-  ]);
+  const rows = labResults
+    .map((row) => projectLabFlag(row))
+    .map((result) => [
+      sanitizeMarkdownText(result.biomarker ?? copy.defaults.unknownBiomarker),
+      sanitizeMarkdownText(
+        describeBiomarkerValue(result, copy.defaults.notReported),
+      ),
+      sanitizeMarkdownText(
+        formatBiomarkerRange(result, copy.defaults.notReported),
+      ),
+      sanitizeMarkdownText(result.category ?? copy.defaults.other),
+      sanitizeMarkdownText(parseLabResultReasons(result.relevanceReasons)),
+      result.isFlagged ? copy.defaults.yes : copy.defaults.no,
+      formatClinicalDateForContext(
+        result.observedAt,
+        result.observedAtSource,
+        result.observedAtConfidence,
+        copy,
+      ),
+    ]);
   return [
     copy.headings.labResults ?? copy.headings.biomarkers,
     ...buildMarkdownTable(

@@ -743,6 +743,34 @@
       "when": 1797467704337,
       "tag": "0105_report_derivative_ownership",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "6",
+      "when": 1797475173218,
+      "tag": "0106_case_recovery_fences",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "6",
+      "when": 1797475173219,
+      "tag": "0107_privacy_boundaries",
+      "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "6",
+      "when": 1797475173220,
+      "tag": "0108_self_report_urgent_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "6",
+      "when": 1797475173221,
+      "tag": "0109_billing_admission",
+      "breakpoints": true
     }
   ]
 }

@@ -239,7 +239,6 @@ export function mapStudyToTrial(
     registryUpdatedAt: [
       status?.lastUpdatePostDateStruct?.date,
       status?.lastUpdateSubmitDate,
-      status?.studyFirstSubmitDate,
     ].find(
       (value) =>
         typeof value === "string" && Number.isFinite(Date.parse(value)),

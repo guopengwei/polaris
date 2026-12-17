@@ -1,4 +1,5 @@
 import type { Logger } from "~/lib/observability/logger";
+import { deepSearchFailureCode } from "./deep-search-errors";
 
 export type MetricScope =
   | "app"
@@ -649,10 +650,14 @@ class AnalyticsMetricsDispatcher implements MetricsDispatcher {
         values: options?.values,
       });
 
+      const restricted =
+        this.scope === "deep-search" && Boolean(options?.error);
       const blobs = [
-        sanitiseBlob(options?.traceId),
-        sanitiseBlob(options?.requestId),
-        sanitiseBlob(sanitiseMetricError(options?.error)),
+        restricted ? "" : sanitiseBlob(options?.traceId),
+        restricted ? "" : sanitiseBlob(options?.requestId),
+        restricted
+          ? deepSearchFailureCode(options?.error)
+          : sanitiseBlob(sanitiseMetricError(options?.error)),
         sanitiseBlob(serialiseJson(dims)),
         sanitiseBlob(serialiseJson(options?.values)),
         sanitiseBlob(structured.status),
@@ -672,7 +677,10 @@ class AnalyticsMetricsDispatcher implements MetricsDispatcher {
         this.logger.warn("Failed to write metric", {
           scope: this.scope,
           name,
-          error: failure.message,
+          error:
+            this.scope === "deep-search"
+              ? "metric_write_failed"
+              : failure.message,
         });
       }
     }

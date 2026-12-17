@@ -4,6 +4,7 @@ import type { RateLimiter } from "@workers/shared/rate-limit";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import type { Logger } from "~/lib/observability/logger";
+import type { TrialRankingPolicy } from "~/lib/trial-ranking-evidence";
 import { TrialAssessmentBatcher } from "./assessment-batching";
 import {
   computeRankingScore,
@@ -42,6 +43,7 @@ export class TrialMatchPhaseRunner {
   }
   async assessSingleTrial(input: {
     trialId: string;
+    policy: TrialRankingPolicy;
     nctId: string;
     contextSummary: string;
     contextHash: string;
@@ -69,17 +71,10 @@ export class TrialMatchPhaseRunner {
       throw new Error(`Trial ${input.nctId} not found on ClinicalTrials.gov`);
     }
 
-    // Extract search terms from patient context
-    const searchTerms = await this.discovery.extractSearchTerms(
-      input.contextSummary,
-      input.language,
-      input.guidelineSeed,
-      input.promptVersion,
-    );
-
+    const { searchTerms, strictLocation } = input.policy;
     if (
       trial.nct_id.trim().toUpperCase() !== input.nctId.trim().toUpperCase() ||
-      !evaluatePreAssessment(trial, searchTerms, false).allowAssessment
+      !evaluatePreAssessment(trial, searchTerms, strictLocation).allowAssessment
     ) {
       throw new Error("trial-reassessment-precheck-failed");
     }
@@ -152,7 +147,7 @@ export class TrialMatchPhaseRunner {
       );
     }
     return this.publication.run({
-      matchInput: input,
+      matchInput: { ...input, searchTerms: discovery.searchTerms },
       trials: discovery.trials,
       assessments,
       pendingAssessments: discovery.pendingAssessments,

@@ -57,6 +57,10 @@ type PersistStructuredDataOptions = {
   logger?: PersistLogger;
   preserveTimeline?: boolean;
   preserveLabResults?: boolean;
+  retainLabIds?: string[];
+  retainEventIds?: string[];
+  replaceEventIds?: string[];
+  replaceLabIds?: string[];
   reviewerAuthority?: string;
   expectedAttempt?: number;
   expectedDocumentRevision?: number;
@@ -112,6 +116,10 @@ export async function persistStructuredData({
   logger,
   preserveTimeline = false,
   preserveLabResults = false,
+  retainLabIds,
+  retainEventIds,
+  replaceEventIds,
+  replaceLabIds,
   reviewerAuthority,
   expectedAttempt,
   expectedDocumentRevision,
@@ -208,16 +216,24 @@ export async function persistStructuredData({
       extractedDocumentDateSource,
       extractedDocumentDateConfidence,
     );
+  const explicitCorrection = Boolean(
+    reviewerAuthority &&
+      extractedDocumentDateSource === "manual" &&
+      extractedDocumentDateIsAuthoritative,
+  );
   const shouldPersistDocumentDate =
     extractedDocumentDate.length > 0 &&
-    (currentDocumentDate === null ||
+    (explicitCorrection ||
+      currentDocumentDate === null ||
       (currentDocumentDateIsLowConfidenceUploadFallback &&
         extractedDocumentDateIsAuthoritative));
-  const authoritativeDocumentDate = currentDocumentDateIsAuthoritative
-    ? currentDocumentDate
-    : shouldPersistDocumentDate && extractedDocumentDateIsAuthoritative
-      ? extractedDocumentDate
-      : null;
+  const authoritativeDocumentDate = reviewerAuthority
+    ? null
+    : currentDocumentDateIsAuthoritative
+      ? currentDocumentDate
+      : shouldPersistDocumentDate && extractedDocumentDateIsAuthoritative
+        ? extractedDocumentDate
+        : null;
 
   const timelineRows =
     structured.timelineEvents.length > 0
@@ -283,7 +299,7 @@ export async function persistStructuredData({
               abnormalFlag: labResult.abnormalFlag,
               relevanceReasons: labResult.relevanceReasons ?? [],
             });
-            if (!isEligibleLabResult(classification)) {
+            if (!reviewerAuthority && !isEligibleLabResult(classification)) {
               return null;
             }
 
@@ -294,14 +310,8 @@ export async function persistStructuredData({
                   labResult.observedAtSource,
                   labResult.observedAtConfidence,
                 );
-              const value = labResult.value.toLowerCase();
-              const negativePhrase =
-                /(not\s+detected|no\s+mutation|negative\b|wild[-\s]?type|absent|retained|intact)/i;
-              const positiveSignal =
-                /(positive|detected|mutation|mutated|amplified|fusion|overexpress)/i;
               const isFlagged =
-                labResult.abnormalFlag === true ||
-                (!negativePhrase.test(value) && positiveSignal.test(value));
+                classification.relevanceReasons.includes("outside_range");
 
               return {
                 id: crypto.randomUUID(),
@@ -461,11 +471,33 @@ export async function persistStructuredData({
   const dedupedLabResultRows = labResultRows;
   const dedupedTimelineRows = timelineRows;
 
+  const snapshot = await captureExistingRows(db, documentId);
+  const labRetention = retainLabIds && new Set(retainLabIds);
+  const eventRetention = retainEventIds && new Set(retainEventIds);
+  const retainedLabs = snapshot.biomarkers.filter(
+    (row) =>
+      row.patientId === patientId &&
+      (labRetention?.has(row.id) ?? preserveLabResults),
+  );
+  const retainedEvents = snapshot.timeline.filter(
+    (row) =>
+      row.patientId === patientId &&
+      (eventRetention?.has(row.id) ?? preserveTimeline),
+  );
+  if (
+    (retainLabIds && retainedLabs.length !== retainLabIds.length) ||
+    (retainEventIds && retainedEvents.length !== retainEventIds.length)
+  )
+    throw new StructuredPersistenceError("The reviewed record has changed", {
+      status: 409,
+      code: "review_source_changed",
+    });
   const dateReviewMetadata = buildDateReviewMetadata({
-    lowConfidenceTimelineEvents: dedupedTimelineRows.filter(
-      (row) => row.eventDateConfidence === "low",
-    ).length,
-    lowConfidenceLabResults: dedupedLabResultRows.filter(
+    lowConfidenceTimelineEvents: [
+      ...retainedEvents,
+      ...dedupedTimelineRows,
+    ].filter((row) => row.eventDateConfidence === "low").length,
+    lowConfidenceLabResults: [...retainedLabs, ...dedupedLabResultRows].filter(
       (row) => row.observedAtConfidence === "low",
     ).length,
     omittedLabResultsMissingDate:
@@ -480,7 +512,18 @@ export async function persistStructuredData({
     if (!preserveTimeline)
       await client
         .delete(timelineEvents)
-        .where(eq(timelineEvents.documentId, documentId));
+        .where(
+          and(
+            eq(timelineEvents.documentId, documentId),
+            eq(timelineEvents.patientId, patientId),
+            replaceEventIds
+              ? or(
+                  eq(timelineEvents.sourceJobId, jobId),
+                  sql`${timelineEvents.id} IN (SELECT value FROM json_each(${JSON.stringify(replaceEventIds)}))`,
+                )
+              : undefined,
+          ),
+        );
 
     if (dedupedTimelineRows.length > 0) {
       for (
@@ -499,7 +542,18 @@ export async function persistStructuredData({
     if (!preserveLabResults)
       await client
         .delete(biomarkerResults)
-        .where(eq(biomarkerResults.documentId, documentId));
+        .where(
+          and(
+            eq(biomarkerResults.documentId, documentId),
+            eq(biomarkerResults.patientId, patientId),
+            replaceLabIds
+              ? or(
+                  eq(biomarkerResults.sourceJobId, jobId),
+                  sql`${biomarkerResults.id} IN (SELECT value FROM json_each(${JSON.stringify(replaceLabIds)}))`,
+                )
+              : undefined,
+          ),
+        );
 
     if (dedupedLabResultRows.length > 0) {
       for (
@@ -598,24 +652,17 @@ export async function persistStructuredData({
         insightMetadata: mergeStructuredExtractionDateReview(
           JSON.stringify({
             ...parseInsightMetadata(insightRecord?.insightMetadata),
-            retainedTimelineSourceJobIds: preserveTimeline
-              ? [
-                  ...new Set(
-                    snapshot.timeline
-                      .map((row) => row.sourceJobId)
-                      .filter(Boolean),
-                  ),
-                ]
-              : [],
-            retainedLabSourceJobIds: preserveLabResults
-              ? [
-                  ...new Set(
-                    snapshot.biomarkers
-                      .map((row) => row.sourceJobId)
-                      .filter(Boolean),
-                  ),
-                ]
-              : [],
+            retainedTimelineSourceJobIds: [
+              ...new Set(
+                retainedEvents.map((row) => row.sourceJobId).filter(Boolean),
+              ),
+            ],
+            retainedLabSourceJobIds: [
+              ...new Set(
+                retainedLabs.map((row) => row.sourceJobId).filter(Boolean),
+              ),
+            ],
+            ...(reviewerAuthority ? { structuredReviewJobId: jobId } : {}),
           }),
           dateReviewMetadata,
         ),
@@ -643,13 +690,19 @@ export async function persistStructuredData({
           and(
             eq(documents.id, documentId),
             eq(documents.patientId, patientId),
-            or(
-              isNull(documents.documentDate),
-              and(
-                eq(documents.documentDateSource, "upload_date"),
-                eq(documents.documentDateConfidence, "low"),
-              ),
+            eq(
+              documents.statusVersion,
+              expectedDocumentRevision ?? documentRecord.statusVersion,
             ),
+            explicitCorrection
+              ? undefined
+              : or(
+                  isNull(documents.documentDate),
+                  and(
+                    eq(documents.documentDateSource, "upload_date"),
+                    eq(documents.documentDateConfidence, "low"),
+                  ),
+                ),
           ),
         );
     }
@@ -669,7 +722,6 @@ export async function persistStructuredData({
     return;
   }
 
-  const snapshot = await captureExistingRows(db, documentId);
   try {
     await persistRows(db);
   } catch (error) {

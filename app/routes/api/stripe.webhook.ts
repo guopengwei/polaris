@@ -7,6 +7,10 @@ import {
   markCheckoutSessionExpired,
   verifyWebhookSignature,
 } from "~/lib/services/stripe.server";
+import {
+  isWalletReviewEvent,
+  recordStripeReview,
+} from "~/lib/services/stripe-reconciliation.server";
 
 const logger = /* @__PURE__ */ createLogger("api.stripe.webhook");
 
@@ -44,17 +48,21 @@ export async function action({ request }: ActionFunctionArgs) {
   try {
     event = await verifyWebhookSignature(payload, signature);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "";
     logger.error("Webhook signature verification failed", undefined, err);
-    return new Response(message, { status: 400 });
+    return new Response(null, { status: 400 });
   }
 
   // Handle the event
   try {
+    if (isWalletReviewEvent(event.type)) {
+      await recordStripeReview(event, "refund_or_dispute");
+      return new Response(null, { status: 200 });
+    }
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
-        await handleCheckoutSessionCompleted(session);
+        const review = await fulfillCheckoutSessionPurchase(session);
+        if (review) await recordStripeReview(event, review.manualReview);
         break;
       }
 
@@ -73,29 +81,13 @@ export async function action({ request }: ActionFunctionArgs) {
 
     return new Response(null, { status: 200 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "";
     logger.error(
       "Stripe webhook handler failed",
       { eventType: event.type },
       err,
     );
-    return new Response(message, { status: 500 });
+    return new Response(null, { status: 500 });
   }
-}
-
-/**
- * Handle checkout.session.completed event
- * Add credits to the user's balance
- */
-async function handleCheckoutSessionCompleted(
-  session: Stripe.Checkout.Session,
-): Promise<void> {
-  await fulfillCheckoutSessionPurchase({
-    sessionId: session.id,
-    paymentIntentId: session.payment_intent as string | undefined,
-  });
-
-  logger.info("Checkout fulfillment completed");
 }
 
 /**

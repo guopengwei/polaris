@@ -688,7 +688,76 @@ describe("DocumentUploadPanel", () => {
     ]);
   });
 
-  it("caps recovered reports at fifteen pages", () => {
+  it.each([true, false])(
+    "requires resolution of a delayed HEIC page before managed submission (decode: %s)",
+    async (success) => {
+      let resolve!: (bitmap: ImageBitmap) => void;
+      let reject!: (reason: Error) => void;
+      const deferred = new Promise<ImageBitmap>((ok, fail) => {
+        resolve = ok;
+        reject = fail;
+      });
+      vi.stubGlobal("createImageBitmap", vi.fn().mockReturnValue(deferred));
+      vi.spyOn(URL, "createObjectURL").mockImplementation(() => {
+        throw new Error("no fallback");
+      });
+      vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+        drawImage: vi.fn(),
+      } as unknown as CanvasRenderingContext2D);
+      vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(
+        (callback) => callback(new Blob(["jpeg"], { type: "image/jpeg" })),
+      );
+      const { getByRole, getAllByRole, getByLabelText } = render(
+        <DocumentUploadPanel singleSubmission />,
+      );
+      fireEvent.click(getByRole("button", { name: "Multi-page report" }));
+      const input = getByLabelText(/Add pages/i);
+      const jpg = (name: string) =>
+        new File(["page"], name, { type: "image/jpeg" });
+      fireEvent.change(input, {
+        target: { files: [jpg("1.jpg"), jpg("2.jpg")] },
+      });
+      const submit = getByRole("button", { name: "Upload recovered report" });
+      expect(submit.hasAttribute("disabled")).toBe(false);
+      fireEvent.change(input, {
+        target: {
+          files: [new File(["page"], "3.heic", { type: "image/heic" })],
+        },
+      });
+      fireEvent.change(input, { target: { files: [jpg("4.jpg")] } });
+      expect(submit.hasAttribute("disabled")).toBe(true);
+      fireEvent.click(submit);
+      expect(MockXMLHttpRequest.instances).toHaveLength(0);
+      await act(async () => {
+        if (success)
+          resolve({
+            width: 1,
+            height: 2,
+            close: vi.fn(),
+          } as unknown as ImageBitmap);
+        else reject(new Error("unsupported"));
+      });
+      if (!success) {
+        expect(getByRole("alert").textContent).toContain("3.heic");
+        expect(submit.hasAttribute("disabled")).toBe(true);
+        const remove = getAllByRole("button", { name: "Remove page" })[2];
+        if (!remove) throw new Error("Expected a failed page");
+        fireEvent.click(remove);
+      }
+      expect(submit.hasAttribute("disabled")).toBe(false);
+      fireEvent.click(submit);
+      const pages = MockXMLHttpRequest.instances[0]?.body?.getAll(
+        "pages",
+      ) as File[];
+      expect(pages.map((page) => page.name)).toEqual(
+        success
+          ? ["1.jpg", "2.jpg", "3.jpg", "4.jpg"]
+          : ["1.jpg", "2.jpg", "4.jpg"],
+      );
+    },
+  );
+
+  it("requires explicit resolution for pages above fifteen", () => {
     const { getByRole, container } = render(
       <DocumentUploadPanel recoveredReportEndpoint="/api/documents/recovered-reports" />,
     );
@@ -708,6 +777,13 @@ describe("DocumentUploadPanel", () => {
     fireEvent.change(input, { target: { files } });
     fireEvent.click(getByRole("button", { name: "Upload recovered report" }));
 
+    expect(MockXMLHttpRequest.instances).toHaveLength(0);
+    const remove = getByRole("alert")
+      .closest("li")
+      ?.querySelector('button[aria-label="Remove page"]');
+    if (!remove) throw new Error("Expected a rejected page");
+    fireEvent.click(remove);
+    fireEvent.click(getByRole("button", { name: "Upload recovered report" }));
     const request = MockXMLHttpRequest.instances[0];
     expect(request?.body?.getAll("pages")).toHaveLength(15);
     expect(toast.error).toHaveBeenCalledWith(

@@ -22,12 +22,14 @@ import type { AdminUserCreditsActionResponse } from "~/types/admin-users";
 import type { UserItem } from "./users-table";
 
 export function AdjustUserCreditsDialog({
+  operationId,
   open,
   onOpenChange,
   fetcher,
   user,
   titleTemplate,
 }: {
+  operationId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   fetcher: FetcherWithComponents<AdminUserCreditsActionResponse>;
@@ -46,13 +48,14 @@ export function AdjustUserCreditsDialog({
     : dialogT.titleTemplate.replace("{name}", "—");
 
   const [form, fields] = useForm({
-    id: `admin-user-credit-adjustment-${user?.id ?? "unknown"}`,
+    id: `admin-user-credit-adjustment-${operationId}`,
     constraint: getZodConstraint(schema),
     shouldRevalidate: "onBlur",
     lastResult: fetcher.data?.submission,
     defaultValue: {
       intent: "admin:user:credits-adjust",
       userId: user?.id ?? "",
+      operationId,
     },
     onValidate({ formData }) {
       return parseWithZod(formData, { schema });
@@ -81,6 +84,11 @@ export function AdjustUserCreditsDialog({
           <input
             {...getInputProps(fields.intent, { type: "hidden" })}
             value="admin:user:credits-adjust"
+          />
+          <input
+            name={fields.operationId.name}
+            type="hidden"
+            value={operationId}
           />
           <input
             {...getInputProps(fields.userId, { type: "hidden" })}

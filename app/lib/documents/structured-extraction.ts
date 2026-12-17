@@ -498,6 +498,9 @@ function mergeStructuredExtractionResults(
   const labResults = exactUnique(
     results.flatMap((result) => result.labResults),
   );
+  const mergedIndices = new Map(
+    labResults.map((lab, i) => [JSON.stringify(lab), i]),
+  );
   return {
     clinicalImplications: clinicalImplications || null,
     documentDate: firstDocumentDate?.documentDate ?? null,
@@ -532,7 +535,18 @@ function mergeStructuredExtractionResults(
     },
     labResults,
     biomarkers: labResults,
-    labOccurrences: results.flatMap((result) => result.labOccurrences ?? []),
+    labOccurrences: results.flatMap((result) =>
+      (result.labOccurrences ?? []).map((row) =>
+        row.candidateIndex === undefined
+          ? row
+          : {
+              ...row,
+              candidateIndex: mergedIndices.get(
+                JSON.stringify(result.labResults[row.candidateIndex]),
+              ),
+            },
+      ),
+    ),
     timelineEvents: exactUnique(
       results.flatMap((result) => result.timelineEvents),
     ),
@@ -786,6 +800,7 @@ function normaliseStructuredPayload(
       continue;
     }
     occurrence.disposition = "accepted";
+    occurrence.candidateIndex = labResults.length;
     labResults.push({
       ...(observation.kind === "numeric"
         ? {
