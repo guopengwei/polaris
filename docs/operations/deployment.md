@@ -30,7 +30,7 @@ Production activated these contracts for future runs only at revision 8 on Decem
 
 ## Releasing a commit from main
 
-A push to `main` starts Verify. Dispatch the release workflow on `main` to deploy the verified revision. Both deployment jobs require the full main branch ref. The GitHub production environment also restricts deployments to `main`. One shared concurrency group serializes staging and production releases through browser qualification and manifest recording.
+A push to `main` starts Verify. Dispatch the release workflow on `main` to deploy the verified revision. Deployment jobs require the full main branch ref. The GitHub production environment also restricts deployments to `main`. One shared concurrency group serializes staging and production releases through browser qualification and manifest recording.
 
 ```sh
 gh workflow run prepare-release.yml --ref main -f target=all
@@ -39,7 +39,7 @@ gh run list --workflow prepare-release.yml --limit 3
 
 The [release workflow](../../.github/workflows/prepare-release.yml) checks the
 commit, including the production dependency audit, before writing to staging.
-It builds staging assets, applies pending migrations, deploys immutable Worker
+With `target=all` it builds staging assets, applies pending migrations, deploys immutable Worker
 versions and runs the full staging browser suite. Recording either prepared
 release and any optional rehearsal require all 68 checks on that revision. Record the workflow
 URL, SHA, environment outcomes and live checks in a dated release receipt.
@@ -49,7 +49,7 @@ The immutable deployment script publishes each Worker’s triggers after its ver
 
 ## Release prerequisites
 
-Before dispatching either target, prepare fresh synthetic records and the
+Before dispatching `target=all`, prepare fresh synthetic records and the
 `PLAYWRIGHT_ATTENTION_FIXTURE_JSON` secret in the GitHub staging environment.
 Use the full SHA that the workflow will check out. The browser job runs
 **after staging deployment** and consumes the records. Follow the
@@ -57,9 +57,8 @@ Use the full SHA that the workflow will check out. The browser job runs
 again for a rerun, even at the same SHA.
 
 Review [all pending migrations](database.md#workflow-and-report-migrations)
-for each target that has yet to apply them. Coordinate the
-[writer barrier and signed evidence](database.md#writer-barrier-for-0104-and-0105)
-with the operator for each environment. A successful build cannot establish
+for each target that has yet to apply them. Plan maintenance for incompatible migrations. The full release path also requires
+[signed evidence](database.md#writer-barrier-for-0104-and-0105) for each environment. A successful build cannot establish
 whether old writers are still active.
 
 ### Preflight checks for each environment
@@ -257,8 +256,7 @@ Retain a production D1 Time Travel bookmark before applying it. Verify the new
 default, foreign-key integrity, and preserved report/round/citation counts.
 
 Use `Prepare Case Refresh release` to deploy immutable Worker versions and
-record the signed Hydrogen contracts. `target=production` now requires the
-already-qualified staging graph and a new staging browser pass. Verify the prepared release and complete the existing Admin
+record the signed Hydrogen contracts. Use `target=all` for clinical release preparation. Verify the prepared release and complete the existing Admin
 Operations activation procedure below. Deployment alone does not update the
 active clinical release pointer. Existing reports keep their original model
 provenance; do not bulk-relabel historical artifacts.
@@ -352,22 +350,36 @@ and current-assessment queue-to-publication latency.
 
 Run the manually dispatched `Prepare Case Refresh release` workflow only after
 reviewing all unapplied target migrations. [Remote migration gates](database.md#writer-barrier-for-0104-and-0105)
-require a verified main revision and current evidence of a sustained writer
-freeze. They do not suspend writers themselves. An environment before 0100
+require a verified main revision. Full release preparation also requires signed evidence of a sustained writer freeze. They do not suspend writers themselves. An environment before 0100
 requires a separately reviewed upgrade, including any earlier schema barriers.
 
 With `target=all`, deploy the staging graph, run 68 synthetic browser checks,
 then sign and record the exact staging version set after another live check.
-Optional rehearsal follows that recording. Both targets check the staging
-revision before and after the browser run, and confirm its live recorded graph
+Optional rehearsal follows that recording. This path checks the staging
+revision before and after the browser run, and confirms its live recorded graph
 again before production writes. The production step signs and records the
 qualified revision and environment with its production Worker versions.
 Download and retain the manifest artifact with the qualification evidence.
 
-`target=production` skips staging **deployment**, not verification. It requires
-an existing qualified staging graph at the same commit and fresh staging
-fixtures. Use `target=all` for any activation rehearsal. Neither target
-activates production clinical contracts.
+### Direct production deployment
+
+```sh
+gh workflow run prepare-release.yml --ref main -f target=production
+```
+
+This target runs the core checks and production build, captures the D1
+recovery bookmark, applies pending migrations and verifies traffic for the
+19 deployed versions. It publishes the `direct-production-versions` inventory.
+It skips staging, browser qualification and operator receipts. It does not
+create a signed clinical release, qualify app-only promotion or change the
+active clinical release. Use `target=all` for clinical release preparation.
+
+Plan a maintenance window for incompatible migrations. The direct job
+does not stop live writers. Its durable checks cannot detect every in-flight
+request, upload or delayed delivery. A partial deployment may require
+forward repair. Verify the live revision, migrations and workloads afterward.
+
+### Clinical activation
 
 Before activation, complete the history cohort from Admin Operations and
 verify that it reached `verify/completed` after two zero-delta scans. Confirm
@@ -504,4 +516,4 @@ schedule owner. Its monitor implementations remain separate modules under
 `workers/analytics/`, but they are deployed together through
 `wrangler.analytics.jsonc`.
 
-Release preparation consumes the required checks for its own commit and checks the commit again before the first remote write. Both targets require the synthetic staging browser suite against that revision. The staging website serves the build commit in polaris-revision.json from the Workers asset directory. On December 2, 2026, GitHub confirmed that the production environment uses a custom deployment branch policy with exactly one entry, the branch `main`. The protected-branches-only option was disabled. The workflow declares that environment before using deployment credentials.
+Release preparation consumes the required checks for its own commit and checks the commit again before the first remote write. Only the full release runs the staging browser suite. The staging website serves the build commit in polaris-revision.json from the Workers asset directory. On December 2, 2026, GitHub confirmed that the production environment uses a custom deployment branch policy with exactly one entry, the branch `main`. The protected-branches-only option was disabled. The workflow declares that environment before using deployment credentials.

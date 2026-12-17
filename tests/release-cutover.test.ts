@@ -370,3 +370,22 @@ it("pins the selected pre-0104 review across a prior refresh_existing and coales
     sql.close();
   }
 });
+
+it("deploys production directly without a receipt or staging while retaining database safety checks", () => {
+  const { env, live, run, write } = fixture("production", 101);
+  env.CUTOVER_RECEIPT = "";
+  env.CUTOVER_SIGNING_KEY = "";
+  env.BROWSER_VERIFIED_SHA = "";
+  const direct = () => applyCutover("production-direct", env, sha, run);
+  env.VERIFIED_SHA = "b".repeat(40);
+  expect(direct).toThrow("Revision mismatch");
+  env.VERIFIED_SHA = sha;
+  live.work.activeExports = 1;
+  expect(direct).toThrow("durable_work_outstanding");
+  expect(write).not.toHaveBeenCalled();
+  live.work.activeExports = 0;
+  live.work.historicalReviews = 40;
+  direct();
+  expect(write).toHaveBeenCalledTimes(1);
+  expect(live.names).toEqual(files);
+});

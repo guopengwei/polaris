@@ -147,6 +147,12 @@ the migrated database in place.
 
 ### Writer barrier for 0104 and 0105
 
+The following signed procedure applies to full release preparation.
+[Direct production deployment](deployment.md#direct-production-deployment)
+omits signed freeze evidence and staging qualification. It still checks
+the journal, single-version traffic, durable work, activation stability and
+review assignments. An empty durable queue cannot rule out racing writes.
+
 1. In **each** environment, exclude other deploys and pointer changes.
    Suspend direct HTTP admissions, producers, cron and replay for PDF,
    Case Refresh and research exports (including legacy exporters before 0107), including constituent workers capable of submitting work.

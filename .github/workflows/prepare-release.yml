@@ -87,7 +87,7 @@ jobs:
           path: .scratch/worker-versions-staging.json
   browser:
     needs: [quality, staging]
-    if: always() && !cancelled() && needs.quality.result == 'success' && (needs.staging.result == 'success' || (inputs.target == 'production' && needs.staging.result == 'skipped'))
+    if: always() && !cancelled() && needs.quality.result == 'success' && inputs.target == 'all' && needs.staging.result == 'success'
     uses: ./.github/workflows/staging-browser.yml
     with:
       require_attention: true
@@ -177,9 +177,8 @@ jobs:
       always() && !cancelled() && github.ref == 'refs/heads/main' &&
       needs.quality.result == 'success' && needs.browser.result == 'success' &&
       needs.browser.outputs.verified_sha == github.sha &&
-      ((inputs.target == 'production' && !inputs.rehearse_future_activation && needs.staging.result == 'skipped') ||
-      (inputs.target == 'all' && needs.qualify_staging.result == 'success' &&
-      (!inputs.rehearse_future_activation || needs.rehearsal.result == 'success')))
+      inputs.target == 'all' && needs.qualify_staging.result == 'success' &&
+      (!inputs.rehearse_future_activation || needs.rehearsal.result == 'success')
     runs-on: ubuntu-latest
     environment: production
     env:
@@ -274,12 +273,58 @@ jobs:
             .scratch/release-manifest-legacy-production.json
             .scratch/worker-versions-staging.json
             .scratch/worker-versions-production.json
-      - uses: actions/upload-artifact@v7
-        if: inputs.target == 'production'
+
+  deploy_production:
+    needs: quality
+    if: >-
+      github.ref == 'refs/heads/main' && inputs.target == 'production' &&
+      !inputs.rehearse_future_activation && needs.quality.result == 'success'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      # Vite chunk rendering exceeds the runner's default Node heap.
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify release commit before remote writes
+        env:
+          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
+        run: node scripts/quality/check-required-gates.mjs release
+      - run: pnpm build
+      - name: Ensure Case Refresh queues exist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/release/ensure-case-refresh-queues.mjs production
+      - name: Capture production D1 recovery bookmark
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler d1 time-travel info DB --json
+      - name: Apply production migrations and check durable work
+        env:
+          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/release/cutover.mjs production-direct
+      - name: Deploy dormant immutable production Worker versions
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          node scripts/release/upload-worker-versions.mjs production
+          .scratch/worker-versions-production.json --deploy
+      - uses: actions/upload-artifact@v7
+        with:
+          name: direct-production-versions
           include-hidden-files: true
-          name: case-refresh-release-manifest
-          path: |
-            .scratch/release-manifest-production.json
-            .scratch/release-manifest-legacy-production.json
-            .scratch/worker-versions-production.json
+          if-no-files-found: error
+          path: .scratch/worker-versions-production.json

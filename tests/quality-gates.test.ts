@@ -65,7 +65,7 @@ it("runs both security jobs independently of a failed build and checks the same 
   expect(release).toMatch(
     /^concurrency:\n {2}group: polaris-release\n {2}cancel-in-progress: false$/mu,
   );
-  expect(release.match(/github\.ref == 'refs\/heads\/main'/gu)).toHaveLength(2);
+  expect(release.match(/github\.ref == 'refs\/heads\/main'/gu)).toHaveLength(3);
   expect(policy).toContain("github.event_name == 'workflow_dispatch'");
   expect(release).toContain("needs: [quality, staging, browser]");
   const prepare = release.split("\n  prepare:\n")[1];
@@ -179,4 +179,17 @@ it("rejects missing, stale or shared attention fixtures without printing input",
   if (!duplicate) throw new Error("fixture missing");
   scenarios["supported-375"] = duplicate;
   expect(() => requireAttentionScenarios(fixture(), sha, url)).toThrow();
+});
+
+it("deploys production independently without creating a clinical release manifest", () => {
+  const release = readFileSync(".github/workflows/prepare-release.yml", "utf8");
+  const direct = release.split("\n  deploy_production:\n")[1];
+  expect(direct).toContain("needs: quality");
+  expect(direct).toContain("inputs.target == 'production'");
+  expect(direct).toContain("cutover.mjs production-direct");
+  expect(direct).toContain("time-travel info");
+  expect(direct).toContain("upload-worker-versions.mjs production");
+  expect(direct).not.toMatch(
+    /CUTOVER_|browser|qualified-graph|create-manifest|record-prepared/,
+  );
 });

@@ -224,15 +224,17 @@ export const drainQuery = reviewDrainQuery(false);
 export const pinnedDrainQuery = reviewDrainQuery(true);
 
 export function applyCutover(
-  environment,
+  target,
   env,
   head,
   run = wrangler,
   now = () => Math.floor(Date.now() / 1000),
 ) {
+  const direct = target === "production-direct";
+  const environment = direct ? "production" : target;
   assertRelease(env.GITHUB_REF, head, env.VERIFIED_SHA);
   assertRevision(head, env.GITHUB_SHA);
-  if (environment === "production")
+  if (!direct && environment === "production")
     assertRevision(head, env.BROWSER_VERIFIED_SHA);
   if (
     ![env.GITHUB_RUN_ID, env.GITHUB_RUN_ATTEMPT].every((v) =>
@@ -244,10 +246,11 @@ export function applyCutover(
   const db = inventory(environment, run);
   const pending = db.pending();
   const activeVersions = db.versions();
-  if (!pending.length && hasQualifiedGraph(db.query, activeVersions)) return;
+  if (!direct && !pending.length && hasQualifiedGraph(db.query, activeVersions))
+    return;
   let receipt;
   try {
-    receipt = JSON.parse(env.CUTOVER_RECEIPT || "null");
+    if (!direct) receipt = JSON.parse(env.CUTOVER_RECEIPT || "null");
   } catch {
     throw new Error("cutover_drain_receipt_invalid");
   }
@@ -265,31 +268,43 @@ export function applyCutover(
       rows[0].activationRevision < 0
     )
       throw new Error("cutover_durable_work_outstanding");
-    assertDrainReceipt(
-      receipt,
-      env.CUTOVER_SIGNING_KEY,
-      {
-        environment,
-        gitSha: head,
-        accountId: env.CLOUDFLARE_ACCOUNT_ID,
-        databaseId: db.databaseId,
-        runId: env.GITHUB_RUN_ID,
-        runAttempt: env.GITHUB_RUN_ATTEMPT,
-        activeVersions,
-        pending,
-        activationRevision: rows[0].activationRevision,
-      },
-      now(),
-    );
-    return rows[0].historicalReviews;
+    if (!direct)
+      assertDrainReceipt(
+        receipt,
+        env.CUTOVER_SIGNING_KEY,
+        {
+          environment,
+          gitSha: head,
+          accountId: env.CLOUDFLARE_ACCOUNT_ID,
+          databaseId: db.databaseId,
+          runId: env.GITHUB_RUN_ID,
+          runAttempt: env.GITHUB_RUN_ATTEMPT,
+          activeVersions,
+          pending,
+          activationRevision: rows[0].activationRevision,
+        },
+        now(),
+      );
+    return rows[0];
   }
   if (!same(db.pending(), pending)) throw new Error("cutover_history_changed");
-  const reviews = check(!pending.includes("0104_release_repair.sql"));
+  const before = check(!pending.includes("0104_release_repair.sql"));
   if (pending.length) db.apply();
   if (db.pending().length) throw new Error("cutover_incomplete");
   if (!same(db.versions(), activeVersions))
     throw new Error("cutover_worker_changed");
-  if (check(true) !== reviews) throw new Error("cutover_review_count_changed");
+  const after = check(true);
+  if (before.activationRevision !== after.activationRevision)
+    throw new Error("cutover_activation_changed");
+  if (after.historicalReviews !== before.historicalReviews)
+    throw new Error("cutover_review_count_changed");
+  if (direct) {
+    console.log(
+      "Direct production migration checks passed. No signed drain or staging qualification.",
+      after,
+    );
+    return;
+  }
   console.log(
     "Cutover verified; maintain writer freeze through graph qualification.",
     receipt.manifestDigest,
