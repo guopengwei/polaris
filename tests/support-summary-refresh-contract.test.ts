@@ -1,5 +1,6 @@
 import aiWorker from "@workers/ai";
 import { GeminiAdapter } from "@workers/ai/adapters/gemini";
+import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import { eq } from "drizzle-orm";
 import { RouterContextProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -12,12 +13,14 @@ import {
 } from "~/lib/database/schema";
 import { buildClinicalSummaryIdempotencyKey } from "~/lib/services/clinical-summary.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
+import { action as adminAction } from "~/routes/admin/patients.$patientId";
 import { loader } from "~/routes/dashboard/support.patients.$patientId/summary";
 import { createTestContext } from "./utils/test-env";
 
-// Session resolution and the queue transport are the only external boundaries.
+// Keep the real snapshot, job, cache and publication paths.
 vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: async () => ({ user: { id: "admin", role: "admin" } }),
+  ensureFreshSession: async () => ({ user: { id: "admin", role: "admin" } }),
 }));
 let context: Awaited<ReturnType<typeof createTestContext>>;
 const send = vi.fn();
@@ -205,6 +208,48 @@ async function deliver(body: unknown) {
   );
   expect(ack).toHaveBeenCalledOnce();
 }
+it("regenerates a warm summary once from the admin action and refreshes the same cache entry", async () => {
+  const response = (text: string) =>
+    Response.json({ candidates: [{ content: { parts: [{ text }] } }] });
+  const provider = vi
+    .spyOn(globalThis, "fetch")
+    .mockRejectedValue(new Error("Unexpected provider request"))
+    .mockResolvedValueOnce(response("First summary"))
+    .mockResolvedValueOnce(response("Fresh summary"));
+  const cacheReads = vi.spyOn(EncryptedLlmCache.prototype, "read");
+  await readTask();
+  await deliver(send.mock.calls[0]?.[0]);
+  expect((await read()).text).toBe("First summary");
+  const key = cacheReads.mock.calls[0];
+  if (!key) throw new Error("Expected a summary cache lookup");
+  const cache = await EncryptedLlmCache.fromEnv(context.env);
+  expect((await cache.read(...key))?.response).toBe("First summary");
+
+  const patientId = "patient-fixture";
+  const url = new URL(`https://example.test/admin/patients/${patientId}`);
+  const submitted = await adminAction({
+    request: new Request(url, {
+      method: "POST",
+      headers: { "accept-language": "en" },
+      body: new URLSearchParams({
+        intent: "admin:patient:clinical-summary:regenerate",
+        patientId,
+      }),
+    }),
+    params: { patientId },
+    context: new RouterContextProvider(),
+    pattern: "/admin/patients/:patientId",
+    url,
+  });
+  expect(submitted.data).toMatchObject({ status: "success" });
+  const regeneration = send.mock.calls[1]?.[0];
+  await deliver(regeneration);
+  await deliver(regeneration);
+  expect(provider).toHaveBeenCalledTimes(2);
+  expect(await read()).toMatchObject({ text: "Fresh summary", task: null });
+  expect((await cache.read(...key))?.response).toBe("Fresh summary");
+  expect(send).toHaveBeenCalledTimes(2);
+});
 it.each([
   ["false", "false"],
   ["false", "true"],
