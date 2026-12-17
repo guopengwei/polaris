@@ -112,6 +112,7 @@ jobs:
     needs: staging
     uses: ./.github/workflows/staging-browser.yml
     with:
+      require_attention: true
       rehearse_future_activation: ${{ inputs.rehearse_future_activation }}
     secrets:
       PLAYWRIGHT_PATIENT_EMAIL: ${{ secrets.PLAYWRIGHT_PATIENT_EMAIL }}
