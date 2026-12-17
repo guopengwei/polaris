@@ -10,6 +10,7 @@ import {
   applyCutover,
   drainQuery,
   inventory,
+  pinnedDrainQuery,
   repositoryMigrations,
 } from "../scripts/release/cutover.mjs";
 import { canonical, signManifest } from "../scripts/release/manifest.mjs";
@@ -89,6 +90,7 @@ function fixture(environment = "staging", appliedCount = 104) {
       jobs: 0,
       activeExports: 0,
       unsafeRefreshes: 0,
+      historicalReviews: 0,
       activationRevision: 1,
     },
   };
@@ -114,11 +116,18 @@ function fixture(environment = "staging", appliedCount = 104) {
     const sql = args[args.indexOf("--command") + 1];
     const results = sql?.includes("d1_migrations")
       ? live.names.map((name) => ({ name }))
-      : sql === drainQuery
-        ? [live.work]
-        : live.qualified
-          ? [{ sha }]
-          : [];
+      : sql?.includes("sqlite_schema")
+        ? [
+            {
+              name: "case_refresh_items",
+              sql: "CREATE TABLE case_refresh_items(id)",
+            },
+          ]
+        : sql === drainQuery || sql === pinnedDrainQuery
+          ? [live.work]
+          : live.qualified
+            ? [{ sha }]
+            : [];
     return JSON.stringify([{ success: true, results }]);
   };
   return {
@@ -310,9 +319,16 @@ it("pins the selected pre-0104 review across a prior refresh_existing and coales
     const run = (args: string[], write = false) => {
       if (write) {
         for (const migration of migrations.slice(104)) sql.exec(migration.sql);
-      } else if (args.includes(drainQuery)) {
+      } else if (args.includes(drainQuery) || args.includes(pinnedDrainQuery)) {
         return JSON.stringify([
-          { success: true, results: sql.prepare(drainQuery).all() },
+          {
+            success: true,
+            results: sql
+              .prepare(
+                args.includes(drainQuery) ? drainQuery : pinnedDrainQuery,
+              )
+              .all(),
+          },
         ]);
       }
       return job.run(args, write);

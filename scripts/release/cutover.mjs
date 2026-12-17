@@ -8,6 +8,7 @@ import {
   assertRevision,
 } from "../quality/check-required-gates.mjs";
 import { canonical, verifySignedPayload } from "./manifest.mjs";
+import { pendingMigrations } from "./migration-history.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const config = (name) => parseJsonc(readFileSync(resolve(root, name), "utf8"));
@@ -88,16 +89,8 @@ export function inventory(environment, run = wrangler) {
     return result[0].results;
   };
   const migrations = repositoryMigrations();
-  const pending = () => {
-    const rows = query("SELECT name FROM d1_migrations ORDER BY id");
-    // This barrier is for existing installations through 0100, not a bootstrap.
-    if (
-      rows.length < 101 ||
-      rows.some(({ name }, i) => !name || name !== migrations[i])
-    )
-      throw new Error("cutover_history_mismatch");
-    return migrations.slice(rows.length);
-  };
+  const pending = () =>
+    pendingMigrations(migrations, environment, db.database_id, query);
   const versions = () =>
     Object.fromEntries(
       DEPLOYMENT_ORDER.map((path) => {
@@ -205,15 +198,30 @@ export function assertDrainReceipt(receipt, key, expected, now) {
   assertDrained(researchExports, expected.environment, "exports");
 }
 
-// A linked review may stay open: 0104 explicitly pins its current projection.
-// An unlinked active row would retain revision zero and can no longer coalesce.
-export const drainQuery = `SELECT
+// Use exactly the migration's read-only historical selection. Only counts
+// leave D1. Never pass any migration write statement to the preflight.
+const historicalPins = readFileSync(
+  resolve(root, "drizzle/0104_release_repair.sql"),
+  "utf8",
+).match(/^WITH historical_review_pins AS \(\n {2}SELECT [^;]+?\n\)$/mu)?.[0];
+if (!historicalPins) throw new Error("cutover_review_query_missing");
+
+function reviewDrainQuery(afterPinning) {
+  return `${historicalPins}
+SELECT
   (SELECT count(*) FROM analysis_admission_reservations WHERE state='active' AND lease_expires_at>unixepoch()) AS leases,
   (SELECT count(*) FROM campaign_export_jobs WHERE status IN ('queued','processing') OR lease_expires_at > unixepoch()) AS activeExports,
   (SELECT count(*) FROM llm_jobs WHERE refresh_item_id IS NOT NULL AND status IN ('queued','processing')) AS jobs,
+  (SELECT count(*) FROM historical_review_pins) AS historicalReviews,
   (SELECT count(*) FROM case_refreshes r WHERE status IN ('planned','queued','running') OR
-    (status='waiting_for_review' AND NOT EXISTS(SELECT 1 FROM patient_analysis_state p WHERE p.refresh_id=r.id))) AS unsafeRefreshes,
+    (status='waiting_for_review' AND NOT EXISTS(SELECT 1 FROM patient_analysis_state p WHERE p.refresh_id=r.id)
+      AND NOT EXISTS(SELECT 1 FROM historical_review_pins h WHERE h.refresh_id=r.id
+        ${afterPinning ? "AND h.original_revision = r.activation_revision" : ""}))) AS unsafeRefreshes,
   COALESCE((SELECT revision FROM release_activations WHERE id='global'),0) AS activationRevision`;
+}
+
+export const drainQuery = reviewDrainQuery(false);
+export const pinnedDrainQuery = reviewDrainQuery(true);
 
 export function applyCutover(
   environment,
@@ -243,14 +251,16 @@ export function applyCutover(
   } catch {
     throw new Error("cutover_drain_receipt_invalid");
   }
-  function check() {
-    const rows = db.query(drainQuery);
+  function check(afterPinning) {
+    const rows = db.query(afterPinning ? pinnedDrainQuery : drainQuery);
     if (
       rows.length !== 1 ||
       rows[0].leases !== 0 ||
       rows[0].jobs !== 0 ||
       rows[0].activeExports !== 0 ||
       rows[0].unsafeRefreshes !== 0 ||
+      !Number.isSafeInteger(rows[0].historicalReviews) ||
+      rows[0].historicalReviews < 0 ||
       !Number.isSafeInteger(rows[0].activationRevision) ||
       rows[0].activationRevision < 0
     )
@@ -271,14 +281,15 @@ export function applyCutover(
       },
       now(),
     );
+    return rows[0].historicalReviews;
   }
   if (!same(db.pending(), pending)) throw new Error("cutover_history_changed");
-  check();
+  const reviews = check(!pending.includes("0104_release_repair.sql"));
   if (pending.length) db.apply();
   if (db.pending().length) throw new Error("cutover_incomplete");
   if (!same(db.versions(), activeVersions))
     throw new Error("cutover_worker_changed");
-  check();
+  if (check(true) !== reviews) throw new Error("cutover_review_count_changed");
   console.log(
     "Cutover verified; maintain writer freeze through graph qualification.",
     receipt.manifestDigest,

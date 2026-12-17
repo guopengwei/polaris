@@ -107,6 +107,24 @@ Inspect migration status with the matching `pnpm exec wrangler d1 migrations
 list DB` command and the same `--local`, `--remote`, `--env`, and `--config`
 selection used by the apply command.
 
+### September 7 migration history
+
+Staging and production recorded `0072_mtb_replacement_cohorts.sql` at row 73
+before `0072_patient_self_service_resolution.sql`. The
+[archived SQL](../../tests/fixtures/0072_mtb_replacement_cohorts.sql) comes
+from commit `67b285c9f08282ffd5ced7d71274c3bd3693b75a`. Keep it outside
+`drizzle/` so that fresh databases use the canonical journal. Never replay
+this file or remove the existing migration record.
+
+The [history check](../../scripts/release/migration-history.mjs) verifies
+the exact sequence, target database, timestamp, three cohort tables, four
+indexes and the definition of `case_refresh_items` including
+`requested_language`. Migration 0101 adds two columns to that table.
+[The replay test](../../tests/release-migration-history.test.ts) verifies
+the expected schema at every subsequent step. Review the fingerprint when
+a migration changes any of those objects. Wrangler selects pending files by
+name. At 0100 the next file is 0101 on both installations.
+
 ## Workflow and report migrations
 
 Review the target's pending SQL before starting the release workflow. These
@@ -148,8 +166,9 @@ the migrated database in place.
    applied D1 journal prefix through at least 0100, live single-version 100%
    traffic against the signed inventory, unexpired reservations, open job
    states and activation revision. It repeats inventory and durable checks
-   after apply. Only linked reviews may remain open: 0104 pins a linked
-   selection, but an unlinked active admission would retain revision zero.
+   after apply. Migration 0104 pins each linked selection to the current
+   activation. For a fully superseded review, the migration preserves its
+   original activation under the conditions below.
    Any pending migration requires a drain receipt. A partially deployed
    graph still requires one even with no pending SQL. A complete already
    migrated graph skips this barrier only when all live versions match a
@@ -161,6 +180,22 @@ the migrated database in place.
    writers stopped, reconcile applied SQL and versions, and obtain new
    evidence for the next run. A prior contract rollback does not downgrade
    the database or restore an older writer.
+
+#### Superseded review verification
+
+An unlinked review can remain open only when its release is retired, its
+plan is initialized, every item is settled or waiting on review, and every
+family has a newer selection for the same patient. Both the selected item
+and the newer request must agree with the projection. The activation in
+effect at admission must be unique and match the retired release.
+
+The [release check](../../scripts/release/cutover.mjs) reuses the selection
+in [0104](../../drizzle/0104_release_repair.sql) before and after migration.
+Inspect `historicalReviews` alongside `unsafeRefreshes`. The historical count
+must stay constant and the unsafe count must remain zero. A missing revision
+aborts the SQL. A mismatched revision stops deployment. The backfill changes
+only `case_refreshes.activation_revision`. It leaves review decisions, current
+selections, items, billing and the active release unchanged.
 
 #### Signed drain receipt format
 
