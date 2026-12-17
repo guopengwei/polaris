@@ -3,6 +3,7 @@
 import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { reconcileTransitionalJobPayments } from "@workers/shared/payment";
 import { cleanupAbandonedUploads } from "@workers/shared/upload-intents";
 import { eq } from "drizzle-orm";
 import {
@@ -215,7 +216,7 @@ describe("document upload saga atomicity", () => {
     expect(retry.documentId).toEqual(expect.any(String));
   });
 
-  it("compensates a thrown payment reservation batch", async () => {
+  it("cleans up the upload and reconciles a thrown reservation before retry", async () => {
     const patientId = await seedPatient();
     const idempotencyKey = "payment-reservation-throw";
     const r2Put = vi.spyOn(context.env.R2, "put");
@@ -252,6 +253,13 @@ describe("document upload saga atomicity", () => {
       storageKey,
       error: "upload-payment-reservation-fail",
     });
+    expect(await context.db.select().from(jobPaymentRecords)).toMatchObject([
+      { paymentStatus: "reserving" },
+    ]);
+    expect(await context.db.select().from(creditTransactions)).toHaveLength(0);
+    expect(await reconcileTransitionalJobPayments(context.db, new Date())).toBe(
+      1,
+    );
     expect(await context.db.select().from(jobPaymentRecords)).toMatchObject([
       { paymentStatus: "reservation_failed" },
     ]);
