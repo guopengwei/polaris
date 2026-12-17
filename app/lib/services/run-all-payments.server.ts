@@ -1,5 +1,5 @@
 import { refundJobPaymentRecord } from "@workers/shared/payment";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { isAdminRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -146,27 +146,36 @@ async function reserveChildPayment(input: {
   }
   if (payment.paymentStatus !== "reserving") return null;
 
-  const reservation = await persistCreditReservation({
-    client: getD1Client(),
-    userId: input.userId,
-    serviceType: input.child.serviceType,
-    jobId: input.child.jobId,
-    amount,
-    transactionId: reservationId,
-    now: input.now,
-    metadata: { runAllChildId: input.child.childId },
-  });
+  const reserve = () =>
+    persistCreditReservation({
+      paymentRecordId: payment.id,
+      client: getD1Client(),
+      userId: input.userId,
+      serviceType: input.child.serviceType,
+      jobId: input.child.jobId,
+      amount,
+      transactionId: reservationId,
+      now: input.now,
+      metadata: { runAllChildId: input.child.childId },
+    });
+  const reservation = await reserve().catch(reserve);
   if (!reservation.canProceed) {
     await db
       .update(jobPaymentRecords)
       .set({ paymentStatus: "reservation_failed", updatedAt: input.now })
-      .where(eq(jobPaymentRecords.id, payment.id));
+      .where(
+        and(
+          eq(jobPaymentRecords.id, payment.id),
+          eq(jobPaymentRecords.paymentStatus, "reserving"),
+          sql`NOT EXISTS (SELECT 1 FROM credit_transactions t WHERE t.id = ${jobPaymentRecords.reservationTransactionId})`,
+        ),
+      );
     return null;
   }
 
   const paymentStatus =
     reservation.type === "free_trial" ? "free_trial" : "reserved";
-  await db
+  const [promoted] = await db
     .update(jobPaymentRecords)
     .set({ paymentStatus, updatedAt: input.now })
     .where(
@@ -174,7 +183,18 @@ async function reserveChildPayment(input: {
         eq(jobPaymentRecords.id, payment.id),
         eq(jobPaymentRecords.paymentStatus, "reserving"),
       ),
-    );
+    )
+    .returning({ id: jobPaymentRecords.id });
+  if (
+    !promoted &&
+    !(await db.query.jobPaymentRecords.findFirst({
+      where: and(
+        eq(jobPaymentRecords.id, payment.id),
+        eq(jobPaymentRecords.paymentStatus, paymentStatus),
+      ),
+    }))
+  )
+    throw new Error("run_all_payment_claim_lost");
   return {
     ...input.child,
     paymentStatus,

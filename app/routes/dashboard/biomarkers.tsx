@@ -1,27 +1,15 @@
-import {
-  getFormProps,
-  getInputProps,
-  type SubmissionResult,
-  useForm,
-} from "@conform-to/react";
-import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
-import { ActivityIcon, AlertTriangleIcon, PlusIcon } from "lucide-react";
-import { Fragment, lazy, Suspense, useEffect, useMemo, useState } from "react";
-import {
-  Await,
-  data,
-  href,
-  redirect,
-  useFetcher,
-  useRevalidator,
-  useRouteLoaderData,
-} from "react-router";
-import { toast } from "sonner";
+import { parseWithZod } from "@conform-to/zod/v3";
+import { ActivityIcon, AlertTriangleIcon } from "lucide-react";
+import { Fragment, lazy, Suspense, useMemo, useState } from "react";
+import { Await, data, href, redirect, useRouteLoaderData } from "react-router";
 import { Sparkline } from "~/components/charts/sparkline";
 import { DateConfidenceBadge } from "~/components/documents/inline-document-date";
-import { ErrorList, LoadingButton } from "~/components/forms";
 import { PageHeader } from "~/components/layout/page-header";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
+import {
+  type BiomarkerActionResponse,
+  BiomarkerEntryDialog,
+} from "~/components/patient/biomarker-entry-dialog";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
@@ -31,8 +19,6 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "~/components/ui/hover-card";
-import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
 import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import {
@@ -43,7 +29,6 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-  ResponsiveDialogTrigger,
 } from "~/components/ui/responsive-dialog";
 import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { Skeleton } from "~/components/ui/skeleton";
@@ -72,6 +57,12 @@ import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { createLogger } from "~/lib/observability/logger";
+import {
+  groupBiomarkerSeries,
+  isNumericReading,
+  numericTrend,
+  seriesLabel,
+} from "~/lib/patient-insights/biomarker-series";
 import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
 import {
   selectClinicalBiomarkerTrendReadings,
@@ -82,11 +73,7 @@ import {
   getPatientLabResults,
   type PatientLabResultReading,
 } from "~/lib/services/patient-dashboard.server";
-import {
-  type BiomarkerEntryInput,
-  type BiomarkerEntrySubmission,
-  createBiomarkerEntrySchema,
-} from "~/lib/validations/patient-insights";
+import { createBiomarkerEntrySchema } from "~/lib/validations/patient-insights";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/biomarkers";
 
@@ -104,14 +91,6 @@ function useBiomarkerTranslations() {
   }
   return translations;
 }
-
-type BiomarkerSubmissionResult = SubmissionResult<string[]>;
-
-type BiomarkerActionResponse = {
-  status: "success" | "error";
-  message: string;
-  submission?: BiomarkerSubmissionResult;
-};
 
 type DashboardLayoutLoaderData = {
   assistant: {
@@ -158,7 +137,11 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   const dictionary = getMergedDictionary(language);
   const formData = await request.formData();
   const submission = parseWithZod(formData, {
-    schema: createBiomarkerEntrySchema(dictionary, language),
+    schema: createBiomarkerEntrySchema(
+      dictionary,
+      language,
+      formData.get("inputLanguage"),
+    ),
   });
 
   if (submission.status !== "success") {
@@ -382,7 +365,7 @@ function BiomarkersTable({
   const [selectedBiomarker, setSelectedBiomarker] = useState<string | null>(
     null,
   );
-  const grouped = useMemo(() => groupByBiomarker(readings), [readings]);
+  const grouped = useMemo(() => groupBiomarkerSeries(readings), [readings]);
   const categories = useMemo(
     () => buildBiomarkerCategories(grouped, t.categories),
     [grouped, t.categories],
@@ -463,13 +446,13 @@ function BiomarkersTable({
                 <div className="space-y-3">
                   {category.biomarkers.map((key) => {
                     const history = (grouped[key] ?? []).slice();
-                    if (history.length === 0) {
+                    if (!history[0]) {
                       return null;
                     }
                     return (
                       <BiomarkerCardView
                         key={key}
-                        biomarker={key}
+                        biomarker={history[0].biomarker}
                         history={history}
                         dateFormatter={dateFormatter}
                         formatRelativeTime={formatRelativeTime}
@@ -515,13 +498,13 @@ function BiomarkersTable({
                   </TableRow>
                   {category.biomarkers.map((key) => {
                     const history = (grouped[key] ?? []).slice();
-                    if (history.length === 0) {
+                    if (!history[0]) {
                       return null;
                     }
                     return (
                       <BiomarkerRow
                         key={key}
-                        biomarker={key}
+                        biomarker={history[0].biomarker}
                         history={history}
                         dateFormatter={dateFormatter}
                         formatRelativeTime={formatRelativeTime}
@@ -537,7 +520,6 @@ function BiomarkersTable({
           <BiomarkerHistoryDialog
             open={!!selectedBiomarker}
             onOpenChange={(open) => !open && setSelectedBiomarker(null)}
-            biomarker={selectedBiomarker ?? ""}
             history={
               selectedBiomarker ? (grouped[selectedBiomarker] ?? []) : []
             }
@@ -587,7 +569,8 @@ function BiomarkerCardView({
     latest.resultType,
     latest.isFlagged,
   );
-  const isNumeric = latest.resultType === "numeric";
+  const isNumeric = isNumericReading(latest);
+  const trend = numericTrend(history);
   const description = getBiomarkerDescription(biomarker);
 
   return (
@@ -634,7 +617,7 @@ function BiomarkerCardView({
         ))}
       </div>
 
-      {isNumeric && sorted.length > 1 && (
+      {trend.length > 1 && (
         <div className="mb-3 h-12">
           <button
             type="button"
@@ -648,8 +631,11 @@ function BiomarkerCardView({
             }}
           >
             <Sparkline
-              values={sorted.map((reading) => reading.value ?? 0)}
-              ariaLabel={t.card.trendAria.replace("{biomarker}", biomarker)}
+              values={trend.map((reading) => reading.value)}
+              ariaLabel={t.card.trendAria.replace(
+                "{biomarker}",
+                seriesLabel(latest),
+              )}
             />
           </button>
         </div>
@@ -662,7 +648,7 @@ function BiomarkerCardView({
             <div className="font-semibold">
               {isNumeric
                 ? `${latest.value} ${latest.unit}`
-                : latest.stringValue}
+                : (latest.stringValue ?? "–")}
             </div>
           </div>
         }
@@ -748,7 +734,8 @@ function BiomarkerRow({
     latest.resultType,
     latest.isFlagged,
   );
-  const isNumeric = latest.resultType === "numeric";
+  const isNumeric = isNumericReading(latest);
+  const trend = numericTrend(history);
   const description = getBiomarkerDescription(biomarker);
 
   return (
@@ -794,7 +781,7 @@ function BiomarkerRow({
       </TableCell>
       <TableCell>
         <div className="h-10 min-w-[96px]">
-          {isNumeric && sorted.length > 1 && (
+          {trend.length > 1 && (
             <button
               type="button"
               className="h-full w-full cursor-pointer transition-opacity hover:opacity-80"
@@ -807,8 +794,11 @@ function BiomarkerRow({
               }}
             >
               <Sparkline
-                values={sorted.map((reading) => reading.value ?? 0)}
-                ariaLabel={t.card.trendAria.replace("{biomarker}", biomarker)}
+                values={trend.map((reading) => reading.value)}
+                ariaLabel={t.card.trendAria.replace(
+                  "{biomarker}",
+                  seriesLabel(latest),
+                )}
               />
             </button>
           )}
@@ -817,7 +807,9 @@ function BiomarkerRow({
       <TableCell className="text-right text-sm">
         <div className="flex flex-col items-end gap-0.5">
           <span>
-            {isNumeric ? `${latest.value} ${latest.unit}` : latest.stringValue}
+            {isNumeric
+              ? `${latest.value} ${latest.unit}`
+              : (latest.stringValue ?? "–")}
           </span>
         </div>
       </TableCell>
@@ -860,200 +852,6 @@ function BiomarkerRow({
         </div>
       </TableCell>
     </TableRow>
-  );
-}
-
-function BiomarkerEntryDialog() {
-  const fetcher = useFetcher<BiomarkerActionResponse>({
-    key: "biomarker-entry",
-  });
-  const revalidator = useRevalidator();
-  const [open, setOpen] = useState(false);
-  const [liveMessage, setLiveMessage] = useState<string | null>(null);
-  const isSubmitting = fetcher.state !== "idle";
-  const { dictionary, language } = useI18n();
-  const biomarkerEntrySchema = useMemo(
-    () => createBiomarkerEntrySchema(dictionary, language),
-    [dictionary, language],
-  );
-
-  const [form, fields] = useForm<BiomarkerEntryInput, BiomarkerEntrySubmission>(
-    {
-      id: "biomarker-entry-form",
-      constraint: getZodConstraint(biomarkerEntrySchema),
-      onValidate({ formData }) {
-        return parseWithZod(formData, { schema: biomarkerEntrySchema });
-      },
-      shouldRevalidate: "onBlur",
-      defaultValue: {
-        intent: "biomarker:create",
-        observedAt: new Date().toISOString().slice(0, 10),
-      },
-      lastResult: fetcher.data?.submission,
-    },
-  );
-
-  const t = useBiomarkerTranslations();
-
-  useEffect(() => {
-    if (fetcher.state !== "idle" || !fetcher.data) {
-      return;
-    }
-
-    if (fetcher.data.status === "success") {
-      const message = fetcher.data.message || t.toasts.saved;
-      toast.success(message);
-      setLiveMessage(message);
-      setOpen(false);
-      revalidator.revalidate();
-    } else if (fetcher.data.status === "error") {
-      const message = fetcher.data.message || t.toasts.saveError;
-      toast.error(message);
-      setLiveMessage(message);
-    }
-  }, [fetcher.state, fetcher.data, revalidator, t]);
-
-  return (
-    <ResponsiveDialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!isSubmitting) {
-          setOpen(next);
-        }
-      }}
-    >
-      <ResponsiveDialogTrigger asChild>
-        <Button
-          size="sm"
-          className="min-h-11 md:min-h-9"
-          data-biomarker-trigger
-        >
-          <PlusIcon className="me-2 size-4" aria-hidden />
-          <span className="hidden sm:inline">{t.dialog.trigger}</span>
-          <span className="sm:hidden">
-            {t.dialog.trigger.split(" ")?.[0] ?? t.dialog.trigger}
-          </span>
-        </Button>
-      </ResponsiveDialogTrigger>
-      <ResponsiveDialogContent className="sm:max-w-md">
-        <div aria-live="assertive" className="sr-only">
-          {liveMessage}
-        </div>
-        <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>{t.dialog.title}</ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>
-            {t.dialog.description}
-          </ResponsiveDialogDescription>
-        </ResponsiveDialogHeader>
-        <fetcher.Form
-          method="post"
-          className="space-y-4"
-          {...getFormProps(form)}
-        >
-          <input
-            {...getInputProps(fields.intent, { type: "hidden" })}
-            value="biomarker:create"
-          />
-
-          <div className="space-y-2">
-            <Label htmlFor={fields.biomarker.id}>
-              {t.dialog.form.biomarkerLabel}
-            </Label>
-            <Input
-              placeholder={t.dialog.form.biomarkerPlaceholder}
-              autoComplete="off"
-              {...getInputProps(fields.biomarker, { type: "text" })}
-            />
-            <ErrorList errors={fields.biomarker.errors} />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)]">
-            <div className="space-y-2">
-              <Label htmlFor={fields.value.id}>
-                {t.dialog.form.valueLabel}
-              </Label>
-              <Input
-                inputMode="decimal"
-                autoComplete="off"
-                {...getInputProps(fields.value, { type: "text" })}
-              />
-              <ErrorList errors={fields.value.errors} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={fields.unit.id}>{t.dialog.form.unitLabel}</Label>
-              <Input
-                placeholder={t.dialog.form.unitPlaceholder}
-                autoComplete="off"
-                {...getInputProps(fields.unit, { type: "text" })}
-              />
-              <ErrorList errors={fields.unit.errors} />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor={fields.referenceMin.id}>
-                {t.dialog.form.refMinLabel}
-              </Label>
-              <Input
-                inputMode="decimal"
-                placeholder={t.dialog.form.optionalPlaceholder}
-                {...getInputProps(fields.referenceMin, { type: "text" })}
-              />
-              <ErrorList errors={fields.referenceMin.errors} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={fields.referenceMax.id}>
-                {t.dialog.form.refMaxLabel}
-              </Label>
-              <Input
-                inputMode="decimal"
-                placeholder={t.dialog.form.optionalPlaceholder}
-                {...getInputProps(fields.referenceMax, { type: "text" })}
-              />
-              <ErrorList errors={fields.referenceMax.errors} />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor={fields.observedAt.id}>
-              {t.dialog.form.observedLabel}
-            </Label>
-            <Input {...getInputProps(fields.observedAt, { type: "date" })} />
-            <ErrorList errors={fields.observedAt.errors} />
-          </div>
-
-          <ResponsiveDialogFooter className="flex items-center gap-2">
-            <ResponsiveDialogClose asChild>
-              <Button type="button" variant="outline" disabled={isSubmitting}>
-                {t.dialog.form.cancel}
-              </Button>
-            </ResponsiveDialogClose>
-            <LoadingButton
-              buttonText={t.dialog.form.saveButton}
-              loadingText={t.dialog.form.saving}
-              isPending={isSubmitting}
-            />
-          </ResponsiveDialogFooter>
-        </fetcher.Form>
-      </ResponsiveDialogContent>
-    </ResponsiveDialog>
-  );
-}
-
-function groupByBiomarker(readings: PatientLabResultReading[]) {
-  return readings.reduce<Record<string, PatientLabResultReading[]>>(
-    (acc, reading) => {
-      const key = normalizeBiomarkerName(reading.biomarker);
-      let list = acc[key];
-      if (!list) {
-        list = [];
-        acc[key] = list;
-      }
-      list.push(reading);
-      return acc;
-    },
-    {},
   );
 }
 
@@ -1291,18 +1089,18 @@ function BiomarkerSkeleton() {
 function BiomarkerHistoryDialog({
   open,
   onOpenChange,
-  biomarker,
   history,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  biomarker: string;
   history: PatientLabResultReading[];
 }) {
   const t = useBiomarkerTranslations();
   const historyCopy = t.historyDialog;
-  const latest = selectLatestClinicalBiomarkerReading(history);
-  const count = history.length;
+  const trend = numericTrend(history);
+  const latest = trend.at(-1);
+  const biomarker = latest ? seriesLabel(latest) : "";
+  const count = trend.length;
 
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
@@ -1318,12 +1116,7 @@ function BiomarkerHistoryDialog({
         <div className="py-6">
           {latest ? (
             <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
-              <BiomarkerHistoryChart
-                data={history}
-                unit={latest.unit}
-                referenceMin={latest.referenceMin}
-                referenceMax={latest.referenceMax}
-              />
+              <BiomarkerHistoryChart data={trend} />
             </Suspense>
           ) : (
             <div className="flex h-[300px] items-center justify-center text-muted-foreground">

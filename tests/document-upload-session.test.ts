@@ -413,3 +413,31 @@ it("cancels queued preparations when their patient workspace closes", async () =
     ["new.jpg"],
   );
 });
+
+it("rejects a submit callback captured before a same-turn page selection or reordering", async () => {
+  const { result } = renderHook(() =>
+    useDocumentUploadSession({ singleSubmission: true }),
+  );
+  await act(() =>
+    result.current.appendRecoveryPages([jpg("1.jpg"), jpg("2.jpg")]),
+  );
+  const early = result.current.startRecoveredReportUpload;
+  await act(async () => {
+    const append = result.current.appendRecoveryPages([jpg("3.jpg")]);
+    early();
+    await append;
+  });
+  expect(UploadRequest.sent).toHaveLength(0);
+  const stale = result.current.startRecoveredReportUpload;
+  act(() => {
+    result.current.moveRecoveryPage(2, -1);
+    stale();
+  });
+  expect(UploadRequest.sent).toHaveLength(0);
+  act(() => result.current.startRecoveredReportUpload());
+  expect(
+    UploadRequest.at(0)
+      .form.getAll("pages")
+      .map((file) => (file as File).name),
+  ).toEqual(["1.jpg", "3.jpg", "2.jpg"]);
+});

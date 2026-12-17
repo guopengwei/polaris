@@ -1,3 +1,18 @@
+import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router";
+import { toast } from "sonner";
+import { useTrialRunSelection } from "~/lib/hooks/use-trial-run-selection";
+
+vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+vi.mock("~/lib/i18n/context", () => ({
+  useI18n: () => ({
+    language: "en",
+    dictionary: {
+      dashboard: { trials: { actions: { assessError: "Unable to assess" } } },
+    },
+  }),
+}));
+
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useTrialAssessmentJob } from "~/lib/hooks/use-trial-assessment-job";
@@ -78,3 +93,51 @@ it("ignores a delayed completion from the previous patient and delivers the curr
     "/api/patients/b/trial-candidate-assessments/second/status",
   ]);
 });
+
+it.each(["completed", "failed", "missing"])(
+  "retains the prior publication until the selected single-trial operation is %s",
+  async (status) => {
+    vi.useFakeTimers();
+    const fetchStatus = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({ assessmentId: "job-new", status: "queued" }),
+      )
+      .mockResolvedValueOnce(
+        status === "missing"
+          ? new Response(null, { status: 404 })
+          : Response.json({ assessmentId: "job-new", status }),
+      );
+    vi.stubGlobal("fetch", fetchStatus);
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <MemoryRouter
+        initialEntries={["/dashboard/trials?trialRun=job-old&cached=1"]}
+      >
+        {children}
+      </MemoryRouter>
+    );
+    const { result, unmount } = renderHook(
+      () => useTrialRunSelection("patient"),
+      { wrapper },
+    );
+    expect(result.current.cachedLabel).toBe("Cached search results");
+    await act(async () =>
+      result.current.observeTrial("job-new", "trial", "job-old"),
+    );
+    expect(result.current.pendingTrialId).toBe("trial");
+    expect(result.current.suffix).toContain("trialRun=job-old");
+    expect(fetchStatus.mock.calls[0]?.[0]).toBe(
+      "/api/patients/patient/trial-candidate-assessments/job-new/status?single=1",
+    );
+    await act(() => vi.advanceTimersByTimeAsync(1500));
+    expect(result.current.pendingTrialId).toBeNull();
+    if (status === "completed") {
+      expect(result.current.suffix).toBe("?trialRun=job-new");
+      expect(result.current.cachedLabel).toBeNull();
+    } else {
+      expect(result.current.suffix).toBe("?trialRun=job-old&cached=1");
+      expect(toast.error).toHaveBeenCalledWith("Unable to assess");
+    }
+    unmount();
+  },
+);

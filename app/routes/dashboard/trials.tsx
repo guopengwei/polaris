@@ -24,6 +24,7 @@ import {
   areSetsEqual,
   cn,
   deriveTherapyCategory,
+  filterTrialResults,
   formatTemplate,
   generateTrialsCSV,
   TRIAL_JOB_POLL_INTERVALS,
@@ -54,16 +55,13 @@ import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signatu
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
 import { useTrialAssessmentJob } from "~/lib/hooks/use-trial-assessment-job";
+import { useTrialRunSelection } from "~/lib/hooks/use-trial-run-selection";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import type { TrialMatch } from "~/lib/services/clinical-trials.server";
-import {
-  getTrialMatchingProgress,
-  locationMatchesCountry,
-  normalizeTrialPhase,
-} from "~/lib/services/trial-matching/view-utils";
+import { getTrialMatchingProgress } from "~/lib/services/trial-matching/view-utils";
 import {
   handleTrialsPageAction,
   loadTrialsPage,
@@ -188,6 +186,7 @@ export default function TrialsRoute({
         error?: string;
         jobId?: string;
         assessmentId?: string;
+        cached?: boolean;
         assessmentFormat?: "current" | "legacy";
         status?: "queued" | "processing" | "completed" | "failed";
       }
@@ -199,6 +198,8 @@ export default function TrialsRoute({
       }
   >();
   const assessmentPatientId = proxyPatientId ?? user.id;
+  const { suffix, selectRun, observeTrial, pendingTrialId, cachedLabel } =
+    useTrialRunSelection(assessmentPatientId);
   const onAssessmentCompleted = useCallback(
     (assessmentId: string) => {
       setPendingAssessmentId(null);
@@ -318,29 +319,11 @@ export default function TrialsRoute({
     };
   }, [pdfExportTrialIds]);
 
-  const filteredTrials = useMemo(() => {
-    return trials
-      .filter((trial) => {
-        // Country filter
-        const countryMatches =
-          countryFilter === "all" ||
-          locationMatchesCountry(trial.location, countryFilter);
-
-        // Decision filter
-        const decisionMatches =
-          decisionFilter === "all" ||
-          trial.decision?.toLowerCase() === decisionFilter.toLowerCase();
-
-        // Phase filter
-        const trialPhase = normalizeTrialPhase(trial.phase);
-        const phaseMatches =
-          phaseFilter === "all" ||
-          trialPhase?.toLowerCase() === phaseFilter.toLowerCase();
-
-        return countryMatches && decisionMatches && phaseMatches;
-      })
-      .sort((a, b) => (b.rankingScore ?? 0) - (a.rankingScore ?? 0)); // Sort by score descending
-  }, [trials, countryFilter, decisionFilter, phaseFilter]);
+  const filteredTrials = useMemo(
+    () =>
+      filterTrialResults(trials, countryFilter, decisionFilter, phaseFilter),
+    [trials, countryFilter, decisionFilter, phaseFilter],
+  );
   const groupedTrials = useMemo(() => {
     const buckets: Record<
       "targeted" | "immunotherapy" | "cell" | "other",
@@ -415,9 +398,9 @@ export default function TrialsRoute({
     }
     shareFetcher.submit(formData, {
       method: "post",
-      action: trialsBasePath,
+      action: trialsBasePath + suffix,
     });
-  }, [selectedTrialIds, shareFetcher, t, trialsBasePath]);
+  }, [selectedTrialIds, shareFetcher, t, trialsBasePath, suffix]);
 
   const handleExportCsv = useCallback(() => {
     if (selectedTrialIds.size === 0) {
@@ -479,13 +462,14 @@ export default function TrialsRoute({
 
   const handleViewTrialDetails = useCallback(
     (trial: TrialMatch) => {
-      navigate(`${trialsBasePath}/${trial.nctId}`);
+      navigate(`${trialsBasePath}/${trial.nctId}${suffix}`);
     },
-    [navigate, trialsBasePath],
+    [navigate, trialsBasePath, suffix],
   );
 
   const handleAssessTrial = useCallback(
     (trial: TrialMatch) => {
+      if (pendingTrialId || assessingTrialId) return;
       setAssessingTrialId(trial.id);
       const formData = new FormData();
       formData.append("_intent", "assess-single-trial");
@@ -494,30 +478,45 @@ export default function TrialsRoute({
       formData.append("language", language);
       assessFetcher.submit(formData, {
         method: "post",
-        action: trialsBasePath,
+        action: trialsBasePath + suffix,
       });
     },
-    [assessFetcher, language, trialsBasePath],
+    [
+      assessFetcher,
+      language,
+      trialsBasePath,
+      suffix,
+      pendingTrialId,
+      assessingTrialId,
+    ],
   );
 
   // Handle assess fetcher result
   useEffect(() => {
     const submitting = assessFetcher.state !== "idle";
     if (wasAssessing.current && !submitting) {
-      if (assessFetcher.data?.success) {
-        toast.success(t.toasts.assessmentStarted);
-        setAssessingTrialId(null);
-        revalidator.revalidate();
-      } else if (assessFetcher.data?.error) {
-        toast.error(assessFetcher.data.error);
-        setAssessingTrialId(null);
-      }
+      const receipt = assessFetcher.data;
+      if (
+        receipt?.success &&
+        receipt.jobId &&
+        receipt.assessedTrialId === assessingTrialId &&
+        assessingTrialId
+      ) {
+        const source = trials.find((trial) => trial.id === assessingTrialId);
+        if (source) {
+          toast.success(t.toasts.assessmentStarted);
+          observeTrial(receipt.jobId, assessingTrialId, source.resultSetId);
+        }
+      } else if (receipt?.error) toast.error(receipt.error);
+      setAssessingTrialId(null);
     }
     wasAssessing.current = submitting;
   }, [
     assessFetcher.data,
     assessFetcher.state,
-    revalidator,
+    observeTrial,
+    trials,
+    assessingTrialId,
     t.toasts.assessmentStarted,
   ]);
 
@@ -556,7 +555,7 @@ export default function TrialsRoute({
     const isSubmitting = matchFetcher.state !== "idle";
     if (wasMatchSubmitting.current && !isSubmitting) {
       if (matchFetcher.data?.success) {
-        toast.success(t.toasts.matchingStarted);
+        if (!matchFetcher.data.cached) toast.success(t.toasts.matchingStarted);
         if (
           matchFetcher.data.assessmentFormat === "current" &&
           matchFetcher.data.assessmentId
@@ -566,8 +565,9 @@ export default function TrialsRoute({
           } else {
             setPendingAssessmentId(matchFetcher.data.assessmentId);
           }
+        } else if (matchFetcher.data.jobId) {
+          selectRun(matchFetcher.data.jobId, matchFetcher.data.cached);
         }
-        revalidator.revalidate();
       } else if (
         matchFetcher.data?.error &&
         matchFetcher.data.error !== "payment_required"
@@ -579,13 +579,16 @@ export default function TrialsRoute({
   }, [
     matchFetcher.data,
     matchFetcher.state,
-    revalidator,
+    selectRun,
     onAssessmentCompleted,
     t.toasts.matchingStarted,
   ]);
 
   useTargetedPolling<{ signature: string }, (typeof pendingJobs)[number]>({
-    url: pendingJobs.length > 0 ? trialJobsPollUrl : null,
+    url:
+      pendingJobs.length > 0 && job
+        ? `${trialJobsPollUrl + (proxyPatientId ? "&" : "?")}trialRun=${encodeURIComponent(job.id)}`
+        : null,
     isEnabled: pendingJobs.length > 0,
     pendingItems: pendingJobs,
     getQueuedAt: (currentJob) => currentJob.startedAt ?? currentJob.queuedAt,
@@ -723,7 +726,10 @@ export default function TrialsRoute({
           { count: String(job.matchCount) },
         )
       : matchesCopy.none;
-  const matchingButtonDisabled = isMatchSubmitting || isJobRunning;
+  const matchingButtonDisabled =
+    isMatchSubmitting ||
+    isJobRunning ||
+    Boolean(pendingTrialId || assessingTrialId);
 
   if (trialResultsExperienceEnabled) {
     const execution = resolveTrialResultsExecution(job ?? {});
@@ -736,6 +742,7 @@ export default function TrialsRoute({
       );
     return (
       <>
+        {cachedLabel && <p role="status">{cachedLabel}</p>}
         <TrialAssessmentProgress preview={loaderData.assessmentPreview} />
         <ClinicalTrialResultsExperience
           presentation={trialResultsPresentation}
@@ -874,7 +881,7 @@ export default function TrialsRoute({
           onToggleTrial={handleToggleTrial}
           onViewDetails={handleViewTrialDetails}
           onAssessTrial={handleAssessTrial}
-          assessingTrialId={assessingTrialId}
+          assessingTrialId={pendingTrialId ?? assessingTrialId}
           isJobRunning={isJobRunning}
           t={t}
         />
@@ -884,6 +891,7 @@ export default function TrialsRoute({
 
   return (
     <>
+      {cachedLabel && <p role="status">{cachedLabel}</p>}
       {pdfExportTrialIds ? (
         <div className="print-report-root hidden print:block print:p-8 print:pt-0">
           <PrintReportHeader
@@ -973,7 +981,9 @@ export default function TrialsRoute({
                         <dt className="text-muted-foreground">
                           {t.detailModal.labels.status}
                         </dt>
-                        <dd className="text-foreground">{trial.status}</dd>
+                        <dd className="text-foreground">
+                          Study: {trial.status}
+                        </dd>
                       </>
                     ) : null}
                     {trial.decision ? (

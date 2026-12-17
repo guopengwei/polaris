@@ -14,6 +14,7 @@ export type LlmJobPriority = (typeof LLM_JOB_PRIORITIES)[number];
 export type { LlmJobQueueMessage as LlmJobMessage } from "../queues";
 
 export type LlmJobWriteGuard = {
+  readonly requireLiveLease?: boolean;
   readonly jobId: string;
   readonly attempt: number;
   readonly traceId: string;

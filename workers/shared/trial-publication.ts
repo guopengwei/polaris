@@ -83,7 +83,7 @@ export async function loadTrialPublicationRows(
     .limit(1);
   if (anyScoped) return [];
 
-  return db
+  const legacy = await db
     .select()
     .from(clinicalTrialMatches)
     .where(and(scope, isNull(clinicalTrialMatches.resultSetId)))
@@ -92,6 +92,7 @@ export async function loadTrialPublicationRows(
       clinicalTrialMatches.nctId,
       clinicalTrialMatches.id,
     );
+  return legacy.length === publication.matchCount ? legacy : [];
 }
 
 /** Validate source identity both before reserving payment and before work. */

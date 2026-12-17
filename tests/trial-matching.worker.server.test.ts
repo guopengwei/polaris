@@ -14,6 +14,10 @@ import {
 } from "~/lib/database/schema";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import {
+  selectedTrialPublication,
+  trialRunSelection,
+} from "~/lib/services/trial-matching/selection.server";
+import {
   triggerSingleTrialAssessment,
   triggerTrialMatchingJob,
 } from "~/lib/services/trial-matching.worker.server";
@@ -221,12 +225,38 @@ describe("trial matching worker service", () => {
     await expect(triggerTrialMatchingJob(env, input)).resolves.toEqual({
       jobId: result.jobId,
       paymentRecordId: null,
+      cached: true,
     });
     const different = await triggerTrialMatchingJob(env, {
       ...input,
       language: job?.language === "en" ? "zh" : "en",
     });
     expect(different.jobId).not.toBe(result.jobId);
+    for (const status of ["completed", "failed"] as const) {
+      await db
+        .update(trialMatchingJobs)
+        .set({
+          status,
+          completedAt: new Date(now.getTime() + 1000),
+          startedAt: now,
+        })
+        .where(eq(trialMatchingJobs.id, different.jobId));
+      const cached = await triggerTrialMatchingJob(env, input);
+      expect(cached).toMatchObject({ jobId: result.jobId, cached: true });
+      const request = new Request(
+        `https://polaris.test/dashboard/trials?trialRun=${cached.jobId}`,
+      );
+      expect(await trialRunSelection(request, patientId)).toMatchObject({
+        job: { id: result.jobId, status: "completed" },
+        publishedJob: { id: result.jobId },
+      });
+      expect(await selectedTrialPublication(request, patientId)).toMatchObject({
+        id: result.jobId,
+      });
+      await expect(
+        trialRunSelection(request, "unknown-patient"),
+      ).rejects.toMatchObject({ status: 404 });
+    }
     expect(context.queues.trialMatching.drain()).toHaveLength(1);
   });
 

@@ -117,6 +117,10 @@ describe("Clinical Trial Results presentation adapters", () => {
       audience: "patient",
       trials: [
         legacyTrial({
+          missingInformation: [
+            "Current ECOG status",
+            "Confirm infection status",
+          ],
           criteriaAssessments: [
             {
               criterion: "EGFR mutation required",

@@ -4,7 +4,6 @@ import {
 } from "@workers/shared/trial-publication";
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-
 import type * as databaseSchema from "~/lib/database/schema";
 import {
   deepSearchReports,
@@ -13,6 +12,10 @@ import {
   patientContextSnapshots,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import {
+  readTrialRanking,
+  registryLocationSummary,
+} from "~/lib/trial-ranking-evidence";
 import { formatDateLabel } from "~/lib/utils";
 import { getPatientAnalysisState } from "./case-refresh.server";
 
@@ -320,7 +323,10 @@ function buildTrialSearchSection(
         : null,
       match.resultSetId ? null : "Historical legacy record",
       match.sponsor,
-      match.location,
+      registryLocationSummary({
+        ...match,
+        sites: readTrialRanking(match.scoreBreakdown)?.sites,
+      }),
     ].filter(Boolean);
     lines.push(
       "",

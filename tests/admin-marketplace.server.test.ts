@@ -122,8 +122,9 @@ describe("admin marketplace service", () => {
       updatedAt: now,
     });
 
+    const exportId = randomUUID();
     await context.db.insert(dataExports).values({
-      id: randomUUID(),
+      id: exportId,
       patientId,
       campaignId,
       exportDate: now,
@@ -139,7 +140,7 @@ describe("admin marketplace service", () => {
       validationReportKey: null,
       recordCount: 12,
       paymentStatus: "pending",
-      paymentReference: null,
+      paymentReference: ledgerEntryId,
       createdAt: now,
     });
 
@@ -161,7 +162,22 @@ describe("admin marketplace service", () => {
       completedAt: null,
     });
 
+    await context.db
+      .update(dataExports)
+      .set({
+        metadata: JSON.stringify({
+          publicationVersion: 1,
+          consentId,
+          consentRevision: "revision-1",
+          consentReceiptHash: "synthetic-receipt",
+          rewardType: "gift_card",
+          rewardAmountCents: 5000,
+          rewardCurrency: "USD",
+        }),
+      })
+      .where(eq(dataExports.id, exportId));
     await context.db.insert(rewardLedgerEntries).values({
+      exportId,
       id: ledgerEntryId,
       patientId,
       campaignId,

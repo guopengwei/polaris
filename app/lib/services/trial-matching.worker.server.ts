@@ -100,9 +100,13 @@ function isTrialMatcherRuntimeV2Enabled(env: EnvWithTrialMatchingQueue) {
 
 export async function getLatestTrialMatchingJob(
   patientId: string,
+  selectedId?: string,
 ): Promise<TrialMatchingJobSummary | null> {
   const job = await db.query.trialMatchingJobs.findFirst({
-    where: eq(trialMatchingJobs.patientId, patientId),
+    where: and(
+      eq(trialMatchingJobs.patientId, patientId),
+      selectedId ? eq(trialMatchingJobs.id, selectedId) : undefined,
+    ),
     orderBy: (table, { desc: orderDesc }) => [
       orderDesc(table.createdAt),
       sql`rowid DESC`,
@@ -150,6 +154,7 @@ export async function getLatestCompletedTrialMatchingJob(
 }
 
 export type TrialMatchingJobResult = {
+  cached?: boolean;
   jobId: string;
   paymentRecordId: string | null;
 };
@@ -254,7 +259,8 @@ export async function triggerTrialMatchingJob(
       limit,
       versions,
     );
-    if (cached) return { jobId: cached.id, paymentRecordId: null };
+    if (cached)
+      return { jobId: cached.id, paymentRecordId: null, cached: true };
   }
   const existingGeneration = await db.query.trialMatchingJobs.findFirst({
     where: eq(trialMatchingJobs.generationKey, generationKey),

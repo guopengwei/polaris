@@ -1,6 +1,6 @@
-import type { SubmissionResult } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod/v3";
 import { data, href } from "react-router";
+import type { BiomarkerActionResponse } from "~/components/patient/biomarker-entry-dialog";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
@@ -18,14 +18,6 @@ import type { Route } from "./+types/biomarkers";
 const logger = /* @__PURE__ */ createLogger(
   "dashboard.managed-patients.$proxyPatientId.biomarkers",
 );
-
-type BiomarkerSubmissionResult = SubmissionResult<string[]>;
-
-type BiomarkerActionResponse = {
-  status: "success" | "error";
-  message: string;
-  submission?: BiomarkerSubmissionResult;
-};
 
 export const meta: Route.MetaFunction = ({ data, matches }) => {
   const fallbackTitle =
@@ -87,7 +79,11 @@ export async function action({ request, params }: Route.ActionArgs) {
   const dictionary = getMergedDictionary(language);
   const formData = await request.formData();
   const submission = parseWithZod(formData, {
-    schema: createBiomarkerEntrySchema(dictionary, language),
+    schema: createBiomarkerEntrySchema(
+      dictionary,
+      language,
+      formData.get("inputLanguage"),
+    ),
   });
 
   if (submission.status !== "success") {

@@ -11,7 +11,6 @@ import {
   patientConsents,
   paymentBatches,
   paymentBatchItems,
-  paymentRecords,
   rewardLedgerEntries,
   user,
 } from "~/lib/database/schema";
@@ -21,7 +20,6 @@ import { getAdminAuditEntries } from "~/lib/services/admin-audit.server";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
-  createAuditEntries,
   createAuditEntry,
 } from "~/lib/services/audit-log.server";
 import {
@@ -451,31 +449,6 @@ export async function queueCampaignPayout(options: {
 
   if (result.status === "noop" || !result.batchId) {
     throw new AdminMarketplaceActionError(messages.noPendingRewards);
-  }
-
-  const payments = await db
-    .select({
-      patientId: paymentRecords.patientId,
-    })
-    .from(paymentRecords)
-    .where(eq(paymentRecords.batchId, result.batchId));
-
-  if (payments.length > 0) {
-    await createAuditEntries(
-      payments.map((payment) => ({
-        actorId: options.actorId,
-        patientId: payment.patientId,
-        action: AUDIT_ACTIONS.QUEUED_PAYMENT_BATCH,
-        resourceType: AUDIT_RESOURCE_TYPES.DATA_CAMPAIGN,
-        resourceId: options.campaignId,
-        metadata: {
-          batchId: result.batchId,
-          itemCount: result.itemCount,
-          queued: result.queued,
-          processor: options.processor ?? "tango",
-        },
-      })),
-    );
   }
 
   return result;

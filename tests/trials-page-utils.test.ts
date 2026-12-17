@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   areSetsEqual,
   deriveTherapyCategory,
+  filterTrialResults,
   formatTemplate,
   generateTrialsCSV,
   parseList,
@@ -115,4 +116,18 @@ describe("trials page utilities", () => {
       }),
     ).toBe("2 trials: 2");
   });
+});
+
+it("filters before limiting and ignores display text when filtering by country", () => {
+  const trials = Array.from({ length: 31 }, (_, index) =>
+    trial({
+      id: String(index),
+      location: "Canada",
+      recruitingCountries: index === 30 ? ["Canada"] : ["Japan"],
+    }),
+  );
+  expect(filterTrialResults(trials, "all", "all", "all")).toHaveLength(30);
+  expect(
+    filterTrialResults(trials, "Canada", "all", "all").map((row) => row.id),
+  ).toEqual(["30"]);
 });

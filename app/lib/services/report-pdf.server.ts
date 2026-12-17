@@ -1,6 +1,6 @@
+import { getR2Binding } from "@workers/shared/bindings";
 import { and, eq } from "drizzle-orm";
 import { hasAuditedGrounding } from "~/lib/analysis-report/grounding-status";
-
 import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
 import {
   type AnalysisReportCompatibility,
@@ -20,6 +20,11 @@ import {
   trialMatchingJobs,
   trialSearchPdfs,
 } from "~/lib/database/schema";
+import {
+  educationJobVersions,
+  educationPdfKey,
+  readEducationSource,
+} from "~/lib/pro-reports/artifacts";
 import { projectSecondOpinionPdfKey } from "~/lib/report-pdf/presentation";
 import {
   type ReportPdfState,
@@ -251,6 +256,7 @@ export async function resolveReportPdfRecord(
     reportId: string;
   },
   database = db,
+  env?: Env,
 ): Promise<ReportPdfRecord | null> {
   const reportId = input.reportId.trim();
   if (!reportId) {
@@ -383,17 +389,20 @@ export async function resolveReportPdfRecord(
           eq(llmJobs.worker, "pro-reports"),
           eq(llmJobs.jobType, "patient_education"),
         ),
-        columns: {
-          id: true,
-          patientId: true,
-          pdfKey: true,
-          status: true,
-          updatedAt: true,
-        },
       });
-
       if (!row) return null;
-      return reportPdfRecordFromSource(input.reportType, row);
+      if (row.status !== "completed")
+        return reportPdfRecordFromSource(input.reportType, {
+          ...row,
+          pdfKey: null,
+        });
+      const bucket = getR2Binding(env);
+      if (!(await readEducationSource(bucket, row))) return null;
+      const pdfKey = await educationPdfKey(bucket, row);
+      return {
+        ...reportPdfRecordFromSource(input.reportType, { ...row, pdfKey }),
+        ...educationJobVersions,
+      };
     }
     default:
       return null;

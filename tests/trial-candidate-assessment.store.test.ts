@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-
 import {
   trialCandidateAssessmentCandidateIndex,
   trialCandidateAssessmentDiscoveryDecisions,
@@ -16,6 +15,7 @@ import {
   TRIAL_CANDIDATE_ASSESSMENT_V2_CONTRACT,
   type TrialCandidateAssessment,
 } from "~/lib/trial-candidate-assessment";
+import { matchesTrialSites } from "~/lib/trial-recruitment";
 import { createTestContext } from "./utils/test-env";
 
 function v1Assessment(patientId: string): TrialCandidateAssessment {
@@ -551,4 +551,34 @@ describe("Trial Candidate Assessment store", () => {
       ),
     ).toBeLessThan(2_000_000);
   }, 20_000);
+});
+
+it("requires recruitment, country, and distance on one site", () => {
+  const sites = [
+    { id: "here", country: "Canada", status: "planned", distanceKm: 3 },
+    {
+      id: "far",
+      country: "United States",
+      status: "recruiting",
+      distanceKm: 500,
+    },
+  ];
+  expect(
+    matchesTrialSites(sites, {
+      countries: ["Canada"],
+      recruitmentStatuses: ["recruiting"],
+    }),
+  ).toBe(false);
+  expect(
+    matchesTrialSites(sites, {
+      maximumDistanceKm: 10,
+      recruitmentStatuses: ["recruiting"],
+    }),
+  ).toBe(false);
+  expect(
+    matchesTrialSites(sites, {
+      countries: ["United States"],
+      recruitmentStatuses: ["recruiting"],
+    }),
+  ).toBe(true);
 });

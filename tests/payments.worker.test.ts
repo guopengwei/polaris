@@ -21,8 +21,8 @@ import {
   paymentRecords,
   rewardLedgerEntries,
 } from "~/lib/database/schema";
-
 import { loadMigrations } from "./utils/migration-runner";
+import { resetPaymentWorkerFixture } from "./utils/payout-receipt";
 import { createTestContext } from "./utils/test-env";
 
 type PaymentWorkerModule = typeof import("@workers/payments");
@@ -108,6 +108,7 @@ describe("payments worker", () => {
         updatedAt: now,
       })
       .where(eq(paymentBatchItems.batchId, "batch_001"));
+    await resetPaymentWorkerFixture(db, ADMIN_ID);
     await db.delete(integrationDeadLetters).run();
     context.metrics.drain();
   });
@@ -171,6 +172,14 @@ describe("payments worker", () => {
       throw new Error("fetch mock was not called");
     }
     const [endpoint, options] = call;
+    expect(JSON.parse(String(options?.body)).orders).toEqual([
+      {
+        paymentId: "payrec_001",
+        rewardType: "gift_card",
+        amountCents: 5000,
+        currency: "USD",
+      },
+    ]);
     expect(endpoint).toBe("https://payments.example/batches");
     expect((options?.headers as Record<string, string>)?.Authorization).toBe(
       "Bearer test-provider-token",
@@ -353,6 +362,34 @@ describe("payments worker", () => {
     },
   );
 
+  it("holds a queued order after a signed obligation mismatch", async () => {
+    await context.db
+      .update(paymentRecords)
+      .set({ amountCents: 999 })
+      .where(eq(paymentRecords.id, "payrec_001"));
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock;
+    const batch = createMessageBatch([
+      createPaymentQueueMessage({
+        batchId: "batch_001",
+        processor: "tango-card",
+        submittedBy: ADMIN_ID,
+      }),
+    ]);
+    await paymentModule.queue(batch, env, createExecutionContext());
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(
+      (
+        await context.db.query.paymentBatches.findFirst({
+          where: eq(paymentBatches.id, "batch_001"),
+        })
+      )?.status,
+    ).toBe("reconciliation_required");
+    await context.db
+      .update(paymentRecords)
+      .set({ amountCents: 5000 })
+      .where(eq(paymentRecords.id, "payrec_001"));
+  });
   it("acknowledges non-retryable failures without provider config", async () => {
     env.PAYMENT_PROVIDER_BASE_URL = "";
 

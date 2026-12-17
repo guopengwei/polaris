@@ -1387,7 +1387,16 @@ async function buildTrialReportReceipt(
     assessmentStatus:
       matches.length === 0
         ? "not_assessed"
-        : matches.some((match) => match.decision === "Not Assessed")
+        : matches.some(
+              (match) =>
+                [
+                  "Not Assessed",
+                  "More Information Needed",
+                  "Unknown",
+                  "Error",
+                ].includes(match.decision) ||
+                (match.missingInformation && match.missingInformation !== "[]"),
+            )
           ? "partial"
           : "assessed",
     bottomLine:

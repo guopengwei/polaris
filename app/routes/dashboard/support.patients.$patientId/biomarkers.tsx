@@ -1,24 +1,14 @@
-import {
-  getFormProps,
-  getInputProps,
-  type SubmissionResult,
-  useForm,
-} from "@conform-to/react";
-import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
-import { ActivityIcon, AlertTriangleIcon, PlusIcon } from "lucide-react";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { parseWithZod } from "@conform-to/zod/v3";
+import { ActivityIcon, AlertTriangleIcon } from "lucide-react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
-import {
-  Await,
-  data,
-  useFetcher,
-  useLoaderData,
-  useRevalidator,
-} from "react-router";
-import { toast } from "sonner";
+import { Await, data, useLoaderData } from "react-router";
 import { Sparkline } from "~/components/charts/sparkline";
-import { ErrorList, LoadingButton } from "~/components/forms";
 import { PageHeader } from "~/components/layout/page-header";
+import {
+  type BiomarkerActionResponse,
+  BiomarkerEntryDialog,
+} from "~/components/patient/biomarker-entry-dialog";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -30,8 +20,6 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { MobileRecord, MobileRecordField } from "~/components/ui/data-table";
-import { Input } from "~/components/ui/input";
-import { Label } from "~/components/ui/label";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import {
   ResponsiveDialog,
@@ -41,7 +29,6 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-  ResponsiveDialogTrigger,
 } from "~/components/ui/responsive-dialog";
 import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { Skeleton } from "~/components/ui/skeleton";
@@ -68,9 +55,14 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { createLogger } from "~/lib/observability/logger";
+import {
+  groupBiomarkerSeries,
+  isNumericReading,
+  numericTrend,
+  seriesLabel,
+} from "~/lib/patient-insights/biomarker-series";
 import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
-import { selectClinicalBiomarkerTrendReadings } from "~/lib/services/patient-dashboard/chronology";
 import { formatPatientDateDisplayText } from "~/lib/services/patient-dashboard/types";
 import {
   createBiomarkerReading,
@@ -91,14 +83,6 @@ const BiomarkerHistoryChart = lazy(async () => {
   const mod = await import("~/components/charts/biomarker-history-chart");
   return { default: mod.BiomarkerHistoryChart };
 });
-
-type BiomarkerSubmissionResult = SubmissionResult<string[]>;
-
-type BiomarkerActionResponse = {
-  status: "success" | "error";
-  message: string;
-  submission?: BiomarkerSubmissionResult;
-};
 
 type LoaderData = {
   biomarkersPromise: Promise<PatientLabResultReading[]>;
@@ -163,7 +147,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
   const dictionary = getMergedDictionary(language);
   const biomarkerToasts = dictionary.dashboard.biomarkers.toasts;
   const submission = parseWithZod(formData, {
-    schema: createBiomarkerEntrySchema(dictionary, language),
+    schema: createBiomarkerEntrySchema(
+      dictionary,
+      language,
+      formData.get("inputLanguage"),
+    ),
   });
 
   if (submission.status !== "success") {
@@ -401,7 +389,9 @@ function BiomarkerReadingsTable({
                   {reading.biomarker}
                 </TableCell>
                 <TableCell>
-                  {reading.value !== null ? reading.value : reading.stringValue}{" "}
+                  {isNumericReading(reading)
+                    ? reading.value
+                    : (reading.stringValue ?? "–")}{" "}
                   {reading.unit}
                 </TableCell>
                 <TableCell className="text-muted-foreground text-sm">
@@ -457,42 +447,30 @@ function BiomarkerTrendsGrid({
   const trendsCopy = dictionary.supportWorkspace.biomarkers.trendsPanel;
   const historyCopy = dictionary.dashboard.biomarkers.historyDialog;
   const viewLabel = dictionary.common.actions.view;
-  const [selectedTrend, setSelectedTrend] = useState<{
-    biomarker: string;
-    readings: PatientLabResultReading[];
-  } | null>(null);
-
-  // Group readings by biomarker
-  const grouped = useMemo(() => {
-    const map = new Map<string, PatientLabResultReading[]>();
-    for (const reading of readings) {
-      const key = normalizeBiomarkerName(reading.biomarker);
-      const existing = map.get(key) || [];
-      existing.push(reading);
-      map.set(key, existing);
-    }
-    return map;
-  }, [readings]);
-
-  // Filter to only trendable biomarkers with multiple readings
+  const [selectedKey, setSelectedTrend] = useState<string | null>(null);
   const trendable = useMemo(() => {
-    const result: Array<{
-      biomarker: string;
-      readings: PatientLabResultReading[];
-    }> = [];
-    for (const [biomarker, biomarkerReadings] of grouped.entries()) {
-      const trendReadings =
-        selectClinicalBiomarkerTrendReadings(biomarkerReadings);
-      if (isTrendableBiomarker(biomarker) && trendReadings.length > 1) {
-        result.push({
-          biomarker,
-          readings: trendReadings,
-        });
-      }
-    }
-    return result;
-  }, [grouped]);
-
+    return Object.entries(groupBiomarkerSeries(readings)).flatMap(
+      ([key, history]) => {
+        const series = numericTrend(history);
+        const first = series[0];
+        if (
+          !first ||
+          series.length < 2 ||
+          !isTrendableBiomarker(first.biomarker)
+        )
+          return [];
+        return [
+          {
+            key,
+            biomarker: seriesLabel(first),
+            name: first.biomarker,
+            readings: series,
+          },
+        ];
+      },
+    );
+  }, [readings]);
+  const selectedTrend = trendable.find((item) => item.key === selectedKey);
   if (trendable.length === 0) {
     return <div className="text-muted-foreground">{trendsCopy.empty}</div>;
   }
@@ -500,78 +478,67 @@ function BiomarkerTrendsGrid({
   return (
     <>
       <div className="grid gap-4 md:grid-cols-2">
-        {trendable.map(({ biomarker, readings: biomarkerReadings }) => {
-          const numericValues = biomarkerReadings
-            .map((reading) => reading.value)
-            .filter(
-              (value): value is number =>
-                typeof value === "number" && Number.isFinite(value),
+        {trendable.map(
+          ({ key, biomarker, name, readings: biomarkerReadings }) => {
+            const numericValues = biomarkerReadings.map(
+              (reading) => reading.value,
             );
-          const trendAriaLabel =
-            dictionary.dashboard.biomarkers.card.trendAria.replace(
+            const trendAriaLabel =
+              dictionary.dashboard.biomarkers.card.trendAria.replace(
+                "{biomarker}",
+                biomarker,
+              );
+            const historyAriaLabel = historyCopy.titleTemplate.replace(
               "{biomarker}",
               biomarker,
             );
-          const historyAriaLabel = historyCopy.titleTemplate.replace(
-            "{biomarker}",
-            biomarker,
-          );
 
-          return (
-            <Card key={biomarker}>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">{biomarker}</CardTitle>
-                <CardDescription className="text-xs">
-                  {getBiomarkerDescription(biomarker) ||
-                    trendsCopy.descriptionFallback}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="h-12">
-                  {numericValues.length > 1 ? (
-                    <button
+            return (
+              <Card key={key}>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">{biomarker}</CardTitle>
+                  <CardDescription className="text-xs">
+                    {getBiomarkerDescription(name) ||
+                      trendsCopy.descriptionFallback}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="h-12">
+                    {numericValues.length > 1 ? (
+                      <button
+                        type="button"
+                        className="h-full w-full cursor-pointer transition-opacity hover:opacity-80"
+                        onClick={() => setSelectedTrend(key)}
+                        aria-label={historyAriaLabel}
+                      >
+                        <Sparkline
+                          values={numericValues}
+                          ariaLabel={trendAriaLabel}
+                        />
+                      </button>
+                    ) : (
+                      <div className="flex h-full items-center justify-center rounded-md bg-muted/20 text-muted-foreground text-xs">
+                        {historyCopy.empty}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex justify-end">
+                    <Button
                       type="button"
-                      className="h-full w-full cursor-pointer transition-opacity hover:opacity-80"
-                      onClick={() =>
-                        setSelectedTrend({
-                          biomarker,
-                          readings: biomarkerReadings,
-                        })
-                      }
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSelectedTrend(key)}
                       aria-label={historyAriaLabel}
                     >
-                      <Sparkline
-                        values={numericValues}
-                        ariaLabel={trendAriaLabel}
-                      />
-                    </button>
-                  ) : (
-                    <div className="flex h-full items-center justify-center rounded-md bg-muted/20 text-muted-foreground text-xs">
-                      {historyCopy.empty}
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex justify-end">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setSelectedTrend({
-                        biomarker,
-                        readings: biomarkerReadings,
-                      })
-                    }
-                    aria-label={historyAriaLabel}
-                  >
-                    {viewLabel}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+                      {viewLabel}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          },
+        )}
       </div>
 
       <ResponsiveDialog
@@ -622,176 +589,6 @@ function BiomarkerTrendsGrid({
         </ResponsiveDialogContent>
       </ResponsiveDialog>
     </>
-  );
-}
-
-function BiomarkerEntryDialog() {
-  const [open, setOpen] = useState(false);
-  const fetcher = useFetcher<BiomarkerActionResponse>();
-  const revalidator = useRevalidator();
-  const { dictionary, language } = useI18n();
-  const { dashboard } = dictionary;
-  const dialogCopy = dashboard.biomarkers.dialog;
-  const toasts = dashboard.biomarkers.toasts;
-  const biomarkerEntrySchema = useMemo(
-    () => createBiomarkerEntrySchema(dictionary, language),
-    [dictionary, language],
-  );
-
-  const [form, fields] = useForm({
-    constraint: getZodConstraint(biomarkerEntrySchema),
-    lastResult: fetcher.data?.submission as SubmissionResult,
-    onValidate({ formData }) {
-      return parseWithZod(formData, { schema: biomarkerEntrySchema });
-    },
-    shouldValidate: "onBlur",
-    shouldRevalidate: "onInput",
-  });
-
-  const lastDataRef = useRef(fetcher.data);
-
-  useEffect(() => {
-    if (fetcher.state !== "idle" || !fetcher.data) {
-      return;
-    }
-
-    if (fetcher.data === lastDataRef.current) {
-      return;
-    }
-    lastDataRef.current = fetcher.data;
-
-    if (fetcher.data.status === "success") {
-      toast.success(fetcher.data.message || toasts.saved);
-      setOpen(false);
-      revalidator.revalidate();
-    } else if (fetcher.data.status === "error") {
-      toast.error(fetcher.data.message || toasts.saveError);
-    }
-  }, [
-    fetcher.state,
-    fetcher.data,
-    revalidator,
-    toasts.saved,
-    toasts.saveError,
-  ]);
-
-  return (
-    <ResponsiveDialog open={open} onOpenChange={setOpen}>
-      <ResponsiveDialogTrigger asChild>
-        <Button>
-          <PlusIcon className="me-2 size-4" />
-          {dialogCopy.trigger}
-        </Button>
-      </ResponsiveDialogTrigger>
-      <ResponsiveDialogContent>
-        <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>{dialogCopy.title}</ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>
-            {dialogCopy.description}
-          </ResponsiveDialogDescription>
-        </ResponsiveDialogHeader>
-        <fetcher.Form method="post" {...getFormProps(form)}>
-          <input type="hidden" name="intent" value="biomarker:create" />
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor={fields.biomarker.id}>
-                {dialogCopy.form.biomarkerLabel}
-              </Label>
-              <Input
-                {...getInputProps(fields.biomarker, { type: "text" })}
-                placeholder={dialogCopy.form.biomarkerPlaceholder}
-              />
-              <ErrorList
-                id={fields.biomarker.errorId}
-                errors={fields.biomarker.errors}
-              />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor={fields.value.id}>
-                  {dialogCopy.form.valueLabel}
-                </Label>
-                <Input
-                  {...getInputProps(fields.value, { type: "text" })}
-                  inputMode="decimal"
-                  placeholder={dialogCopy.form.optionalPlaceholder}
-                />
-                <ErrorList
-                  id={fields.value.errorId}
-                  errors={fields.value.errors}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor={fields.unit.id}>
-                  {dialogCopy.form.unitLabel}
-                </Label>
-                <Input
-                  {...getInputProps(fields.unit, { type: "text" })}
-                  placeholder={dialogCopy.form.unitPlaceholder}
-                />
-                <ErrorList
-                  id={fields.unit.errorId}
-                  errors={fields.unit.errors}
-                />
-              </div>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor={fields.referenceMin.id}>
-                  {dialogCopy.form.refMinLabel}
-                </Label>
-                <Input
-                  {...getInputProps(fields.referenceMin, { type: "text" })}
-                  inputMode="decimal"
-                  placeholder={dialogCopy.form.optionalPlaceholder}
-                />
-                <ErrorList
-                  id={fields.referenceMin.errorId}
-                  errors={fields.referenceMin.errors}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor={fields.referenceMax.id}>
-                  {dialogCopy.form.refMaxLabel}
-                </Label>
-                <Input
-                  {...getInputProps(fields.referenceMax, { type: "text" })}
-                  inputMode="decimal"
-                  placeholder={dialogCopy.form.optionalPlaceholder}
-                />
-                <ErrorList
-                  id={fields.referenceMax.errorId}
-                  errors={fields.referenceMax.errors}
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={fields.observedAt.id}>
-                {dialogCopy.form.observedLabel}
-              </Label>
-              <Input {...getInputProps(fields.observedAt, { type: "date" })} />
-              <ErrorList
-                id={fields.observedAt.errorId}
-                errors={fields.observedAt.errors}
-              />
-            </div>
-          </div>
-          <ResponsiveDialogFooter className="mt-6">
-            <ResponsiveDialogClose asChild>
-              <Button type="button" variant="outline">
-                {dialogCopy.form.cancel}
-              </Button>
-            </ResponsiveDialogClose>
-            <LoadingButton
-              type="submit"
-              buttonText={dialogCopy.form.saveButton}
-              loadingText={dialogCopy.form.saving}
-              isPending={fetcher.state !== "idle"}
-            />
-          </ResponsiveDialogFooter>
-        </fetcher.Form>
-      </ResponsiveDialogContent>
-    </ResponsiveDialog>
   );
 }
 

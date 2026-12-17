@@ -1,4 +1,4 @@
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, lte, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -186,10 +186,21 @@ async function settlePayment(
   const transition = action === "charge" ? "charging" : "refunding";
   const terminal = action === "charge" ? "charged" : "refunded";
   const claimed = await claimSettlement(db, payment.id, action, now);
-  if (!claimed || claimed.paymentStatus === terminal) return;
-  if (claimed.paymentStatus !== transition) return;
+  if (claimed?.paymentStatus === terminal) return;
+  if (!claimed || claimed.paymentStatus !== transition) {
+    if (
+      ["his_export", "patient_education"].includes(payment.serviceType) &&
+      !["free_admin", "free_upgrade"].includes(claimed?.paymentStatus ?? "")
+    ) {
+      throw new Error("professional_payment_settlement_conflict");
+    }
+    return;
+  }
 
   if (!claimed.reservationTransactionId) {
+    if (["his_export", "patient_education"].includes(claimed.serviceType))
+      throw new Error("payment_reservation_missing");
+    // Preserve legacy no-ledger settlement for historical non-report owners.
     await db
       .update(jobPaymentRecords)
       .set({ paymentStatus: terminal, updatedAt: now })
@@ -206,6 +217,7 @@ async function settlePayment(
     db,
     claimed.reservationTransactionId,
   );
+  assertReservation(claimed, reservation);
   if (action === "charge") {
     await insertUsage(db, claimed, reservation, now);
     await insertRelease(db, claimed, reservation, now);
@@ -214,7 +226,11 @@ async function settlePayment(
   }
 
   const evidenceId = `${claimed.id}:${action === "charge" ? "usage" : "refund"}`;
-  if (!(await hasLedgerEntry(db, evidenceId))) {
+  if (
+    !(await hasLedgerEntry(db, evidenceId)) ||
+    (action === "charge" &&
+      !(await hasLedgerEntry(db, `${claimed.id}:release`)))
+  ) {
     throw new Error(`payment_settlement_evidence_missing:${claimed.id}`);
   }
   await db
@@ -243,7 +259,11 @@ export async function finalizeJobPayment(
       eq(jobPaymentRecords.serviceType, serviceType),
     ),
   });
-  if (!payment) return;
+  if (!payment) {
+    if (serviceType === "his_export" || serviceType === "patient_education")
+      throw new Error("professional_payment_missing");
+    return;
+  }
   await settlePayment(db, payment, success ? "charge" : "refund", new Date());
 }
 
@@ -259,53 +279,137 @@ export async function refundJobPaymentRecord(
   await settlePayment(db, payment, "refund", new Date(), reason);
 }
 
+function assertReservation(
+  payment: PaymentRecord,
+  reservation: ReservationTransaction,
+) {
+  if (
+    reservation.id !== payment.reservationTransactionId ||
+    reservation.userId !== payment.userId ||
+    reservation.jobId !== payment.jobId ||
+    reservation.serviceType !== payment.serviceType ||
+    reservation.amount !== -payment.creditsCharged ||
+    payment.creditsCharged <= 0 ||
+    (reservation.type !== "free_trial" && reservation.type !== "reservation")
+  ) {
+    throw new Error("payment_reservation_identity_conflict");
+  }
+}
+
+// Never infer admission from a queue acknowledgement. Marked orphan candidates
+// and legacy interrupted claims can be compensated only with no work receipt.
+const noAdmission = sql`NOT EXISTS (SELECT 1 FROM llm_jobs j WHERE j.id=job_payment_records.job_id)
+  AND NOT EXISTS (SELECT 1 FROM document_processing_jobs d WHERE d.id=job_payment_records.job_id)
+  AND NOT EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.payment_record_id=job_payment_records.id)
+  AND NOT EXISTS (SELECT 1 FROM credit_transactions t WHERE t.source_transaction_id=job_payment_records.reservation_transaction_id)`;
+const pendingAdmission = sql`json_extract(CASE WHEN json_valid(job_payment_records.metadata) THEN job_payment_records.metadata END,'$.pendingAdmission') IN ('professional','recovery')`;
+const hasReservation = sql`EXISTS (SELECT 1 FROM credit_transactions t WHERE t.id=job_payment_records.reservation_transaction_id)`;
+
 export async function reconcileTransitionalJobPayments(
   db: PaymentDatabase,
   olderThan: Date,
 ): Promise<number> {
-  const stale = await db.query.jobPaymentRecords.findMany({
-    where: inArray(jobPaymentRecords.paymentStatus, [
-      "reserving",
-      "charging",
-      "refunding",
-    ]),
-  });
+  const stale = await db
+    .select()
+    .from(jobPaymentRecords)
+    .where(
+      and(
+        lte(jobPaymentRecords.updatedAt, olderThan),
+        or(
+          inArray(jobPaymentRecords.paymentStatus, [
+            "reserving",
+            "charging",
+            "refunding",
+          ]),
+          and(
+            noAdmission,
+            or(
+              and(
+                eq(jobPaymentRecords.paymentStatus, "reservation_failed"),
+                hasReservation,
+              ),
+              and(
+                inArray(jobPaymentRecords.paymentStatus, RESERVATION_STATUSES),
+                pendingAdmission,
+              ),
+            ),
+          ),
+        ),
+      ),
+    )
+    .orderBy(asc(jobPaymentRecords.updatedAt))
+    .limit(25);
   let recovered = 0;
+  let conflicts = 0;
   for (const payment of stale) {
-    if (payment.updatedAt > olderThan) continue;
-    if (payment.paymentStatus === "reserving") {
-      const reservation = payment.reservationTransactionId
-        ? await db.query.creditTransactions.findFirst({
-            where: eq(creditTransactions.id, payment.reservationTransactionId),
-          })
-        : null;
+    try {
+      if (
+        payment.paymentStatus === "charging" ||
+        payment.paymentStatus === "refunding"
+      ) {
+        await settlePayment(
+          db,
+          payment,
+          payment.paymentStatus === "charging" ? "charge" : "refund",
+          new Date(),
+        );
+      } else {
+        if (!payment.reservationTransactionId)
+          throw new Error("reservation_identity_missing");
+        const reservation = await db.query.creditTransactions.findFirst({
+          where: eq(creditTransactions.id, payment.reservationTransactionId),
+        });
+        if (reservation) assertReservation(payment, reservation);
+        const unchanged = and(
+          eq(jobPaymentRecords.id, payment.id),
+          eq(jobPaymentRecords.paymentStatus, payment.paymentStatus),
+          eq(jobPaymentRecords.updatedAt, payment.updatedAt),
+          eq(
+            jobPaymentRecords.reservationTransactionId,
+            payment.reservationTransactionId,
+          ),
+        );
+        if (!reservation) {
+          if (payment.paymentStatus !== "reserving")
+            throw new Error("reservation_missing");
+          await db
+            .update(jobPaymentRecords)
+            .set({ paymentStatus: "reservation_failed", updatedAt: new Date() })
+            .where(and(unchanged, sql`NOT (${hasReservation})`));
+        } else {
+          const [claimed] = await db
+            .update(jobPaymentRecords)
+            .set({
+              paymentStatus: sql`CASE WHEN ${noAdmission} THEN 'refunding' ELSE ${reservation.type === "free_trial" ? "free_trial" : "reserved"} END`,
+              updatedAt: new Date(),
+            })
+            .where(unchanged)
+            .returning();
+          if (claimed?.paymentStatus === "refunding")
+            await settlePayment(
+              db,
+              claimed,
+              "refund",
+              new Date(),
+              "unadmitted_reservation",
+            );
+        }
+      }
+      recovered++;
+    } catch {
+      // A corrupt historical receipt must not starve unrelated recoveries.
+      conflicts++;
       await db
         .update(jobPaymentRecords)
-        .set({
-          paymentStatus:
-            reservation?.type === "free_trial"
-              ? "free_trial"
-              : reservation?.type === "reservation"
-                ? "reserved"
-                : "reservation_failed",
-          updatedAt: new Date(),
-        })
+        .set({ updatedAt: new Date() })
         .where(
           and(
             eq(jobPaymentRecords.id, payment.id),
-            eq(jobPaymentRecords.paymentStatus, "reserving"),
+            eq(jobPaymentRecords.updatedAt, payment.updatedAt),
           ),
         );
-      recovered += 1;
-      continue;
     }
-    await settlePayment(
-      db,
-      payment,
-      payment.paymentStatus === "charging" ? "charge" : "refund",
-      new Date(),
-    );
-    recovered += 1;
   }
+  if (conflicts) throw new Error("payment_reconciliation_pending");
   return recovered;
 }

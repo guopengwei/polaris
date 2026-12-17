@@ -15,6 +15,13 @@ import {
   user as userTable,
 } from "~/lib/database/schema";
 import {
+  currentEducationIdentity,
+  EDUCATION_CONTRACT_VERSION,
+  educationJobVersions,
+  educationRequestKey,
+  readEducationSource,
+} from "~/lib/pro-reports/artifacts";
+import {
   type HisExportResult,
   hisExportResultSchema,
 } from "~/lib/pro-reports/his-export";
@@ -155,13 +162,20 @@ export async function getPatientEducationResult(
     return null;
   }
 
-  const object = await getR2Binding(env).get(resultRef);
-  if (!object) {
-    return null;
-  }
-
-  const raw = await object.text();
-  return raw.trim() ? raw : null;
+  // Only canonical winners are displayable. Never treat an attempt key alone
+  // (or an older, mutable job key) as authorization to read its bytes.
+  const id = resultRef.split("/").at(-2);
+  if (!id) return null;
+  const job = await db.query.llmJobs.findFirst({
+    where: and(
+      eq(llmJobs.id, id),
+      eq(llmJobs.worker, "pro-reports"),
+      eq(llmJobs.jobType, "patient_education"),
+      eq(llmJobs.status, "completed"),
+      eq(llmJobs.resultRef, resultRef),
+    ),
+  });
+  return job ? readEducationSource(getR2Binding(env), job) : null;
 }
 
 export async function scheduleHisExportJob(
@@ -246,17 +260,13 @@ export async function schedulePatientEducationJob(
 
   const snapshot = await getLatestPinnedSnapshot(input.patientId);
   if (!snapshot) throw new Error("PATIENT_CONTEXT_NOT_FOUND");
-  const requestKey = await sha256Hex(
-    JSON.stringify({
-      type: "patient_education",
-      patientId: input.patientId,
-      snapshotId: snapshot.id,
-      snapshotHash: snapshot.inputHash,
-      language: input.language,
-      promptVersion: 1,
-      schemaVersion: 1,
-    }),
-  );
+  const source = {
+    patientId: input.patientId,
+    language: input.language,
+    snapshotId: snapshot.id,
+    snapshotHash: snapshot.inputHash,
+  };
+  const requestKey = await educationRequestKey(source);
 
   return scheduleProReportJob({
     env,
@@ -268,11 +278,9 @@ export async function schedulePatientEducationJob(
     creditsRequired: PATIENT_EDUCATION_CREDITS,
     requestKey,
     payload: {
-      patientId: input.patientId,
+      ...source,
       userId: input.userId,
-      language: input.language,
-      snapshotId: snapshot.id,
-      snapshotHash: snapshot.inputHash,
+      contractVersion: EDUCATION_CONTRACT_VERSION,
     },
   });
 }
@@ -331,17 +339,18 @@ async function getLatestProReportStatus(
   const published = await getProfessionalReportArtifact(patientId, jobType);
   return {
     ...job,
+    pdfKey:
+      jobType === "patient_education"
+        ? (published?.artifact.pdfKey ?? null)
+        : job.pdfKey,
     resultRef: published?.resultRef ?? null,
     artifact: published?.artifact ?? null,
   };
 }
 
-async function findReusableProReportJob(requestKey: string) {
+async function findReusableProReportJob(requestKey: string, env?: Env) {
   const [job] = await db
-    .select({
-      id: llmJobs.id,
-      status: llmJobs.status,
-    })
+    .select()
     .from(llmJobs)
     .where(
       and(
@@ -350,9 +359,21 @@ async function findReusableProReportJob(requestKey: string) {
         inArray(llmJobs.status, ["queued", "processing", "completed"]),
       ),
     )
-    .orderBy(desc(llmJobs.createdAt))
+    .orderBy(
+      sql`CASE WHEN ${llmJobs.status} = 'completed' THEN 1 ELSE 0 END`,
+      sql`${llmJobs}.rowid DESC`,
+    )
     .limit(1);
 
+  if (job?.jobType === "patient_education") {
+    if (job.status === "completed") {
+      // A missing or incompatible artifact permits a fresh, explicitly
+      // requested job. Storage exceptions must abort before reserving payment.
+      if (!(await readEducationSource(getR2Binding(env), job))) return null;
+    } else if (!(await currentEducationIdentity(job))) {
+      throw new Error("PATIENT_EDUCATION_UNAVAILABLE");
+    }
+  }
   return job ?? null;
 }
 
@@ -376,7 +397,10 @@ async function scheduleProReportJob(
     throw new Error("PRO_REPORTS_QUEUE binding is not configured");
   }
 
-  const existingJob = await findReusableProReportJob(input.requestKey);
+  const existingJob = await findReusableProReportJob(
+    input.requestKey,
+    input.env,
+  );
   if (existingJob) {
     return existingJob.id;
   }
@@ -395,6 +419,7 @@ async function scheduleProReportJob(
       jobId,
       input.jobType,
       input.creditsRequired,
+      "professional",
     );
 
     if (!paymentResult.canProceed) {
@@ -417,6 +442,7 @@ async function scheduleProReportJob(
       traceId,
       requestKey: input.requestKey,
       idempotencyKey,
+      ...(input.jobType === "patient_education" ? educationJobVersions : {}),
       payload: {
         ...input.payload,
         replacesJobId: replacedJob?.id ?? null,
@@ -425,21 +451,36 @@ async function scheduleProReportJob(
       availableAt: now,
       queuedAt: now,
     });
-
-    await dispatchLlmJob(db, queue, { jobId, worker: "pro-reports" });
-
-    return jobId;
   } catch (error) {
-    if (paymentRecordId) {
-      await refundPaymentRecord(paymentRecordId, `${input.jobType}_error`);
+    if (!paymentRecordId) throw error;
+    // A committed INSERT is the admission point. If readback itself fails,
+    // leave the reservation for the guarded orphan sweep, never guess.
+    const admitted = await db.query.llmJobs.findFirst({
+      where: eq(llmJobs.id, jobId),
+    });
+    if (admitted) {
+      if (
+        admitted.worker !== "pro-reports" ||
+        admitted.jobType !== input.jobType ||
+        admitted.patientId !== input.patientId ||
+        admitted.requestedBy !== input.userId ||
+        admitted.requestKey !== input.requestKey ||
+        admitted.idempotencyKey !== idempotencyKey
+      )
+        throw new Error("pro_report_admission_conflict");
+      return jobId;
     }
-    const message = error instanceof Error ? error.message : String(error);
-    if (message.includes("llm_jobs_active_request_key_unique")) {
-      const winner = await findReusableProReportJob(input.requestKey);
-      if (winner) return winner.id;
-    }
+    await refundPaymentRecord(paymentRecordId, `${input.jobType}_not_admitted`);
+    const winner = await findReusableProReportJob(input.requestKey, input.env);
+    if (winner) return winner.id;
     throw error;
   }
+  // The scheduler owns delivery after durable acceptance, even on a D1
+  // dispatch read failure or a queue acknowledgement timeout.
+  await dispatchLlmJob(db, queue, { jobId, worker: "pro-reports" }).catch(
+    () => undefined,
+  );
+  return jobId;
 }
 
 export { PaymentRequiredError };

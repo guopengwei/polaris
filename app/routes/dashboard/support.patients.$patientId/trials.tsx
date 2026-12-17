@@ -49,6 +49,7 @@ import { db } from "~/lib/database/db.server";
 import { useForegroundTask } from "~/lib/hooks/use-foreground-task";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTrialAssessmentJob } from "~/lib/hooks/use-trial-assessment-job";
+import { useTrialRunSelection } from "~/lib/hooks/use-trial-run-selection";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -72,16 +73,13 @@ import {
   scheduleCurrentTrialCandidateAssessment,
 } from "~/lib/services/trial-candidate-assessment-request.server";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
+import { trialRunSelection } from "~/lib/services/trial-matching/selection.server";
 import {
-  extractCountriesFromLocation,
   getTrialMatchingProgress,
-  locationMatchesCountry,
   normalizeTrialPhase,
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
 import {
-  getLatestCompletedTrialMatchingJob,
-  getLatestTrialMatchingJob,
   type TrialMatchingJobSummary,
   triggerTrialMatchingJob,
 } from "~/lib/services/trial-matching.worker.server";
@@ -156,9 +154,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     runtimeEnv = undefined;
   }
 
-  const [job, publishedJob] = await Promise.all([
-    getLatestTrialMatchingJob(patientId),
-    getLatestCompletedTrialMatchingJob(patientId),
+  const [{ job, publishedJob, selected }] = await Promise.all([
+    trialRunSelection(request, patientId),
     logWorkspaceView({
       actorId: context.user.id,
       patientId,
@@ -178,16 +175,17 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     role: context.user.role,
     patientId,
   });
-  const candidateAssessment = trialResultsExperienceEnabled
-    ? await loadLatestTrialCandidateAssessmentPresentation({
-        patientId,
-        actorRole: context.user.role,
-        audience: "support",
-        canViewSensitiveEvidence:
-          assessmentPermissions.canViewSensitiveEvidence,
-        canAppendDisposition: assessmentPermissions.canAppendDisposition,
-      })
-    : null;
+  const candidateAssessment =
+    !selected && trialResultsExperienceEnabled
+      ? await loadLatestTrialCandidateAssessmentPresentation({
+          patientId,
+          actorRole: context.user.role,
+          audience: "support",
+          canViewSensitiveEvidence:
+            assessmentPermissions.canViewSensitiveEvidence,
+          canAppendDisposition: assessmentPermissions.canAppendDisposition,
+        })
+      : null;
   const trialResultsQaView = resolveStagingTrialResultsQaView({
     request,
     environment: runtimeEnv?.ENVIRONMENT,
@@ -200,7 +198,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const countries = Array.from(
     new Set(
       allTrials
-        .flatMap((trial) => extractCountriesFromLocation(trial.location))
+        .flatMap((trial) => trial.recruitingCountries ?? [])
         .filter((country): country is string => Boolean(country)),
     ),
   ).sort();
@@ -316,6 +314,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         });
         return {
           jobId: legacy.jobId,
+          cached: legacy.cached,
           assessmentLimit: limit,
           assessmentFormat: "legacy" as const,
         };
@@ -364,6 +363,7 @@ function SupportPatientTrialsContent() {
   const isRunning = isActiveOrPendingLlmJobStatus(job?.status);
   // Hide stale results while a new matching run is in progress
   const trials = isRunning && !trialResultsExperienceEnabled ? [] : rawTrials;
+  const { selectRun, cachedLabel } = useTrialRunSelection(patientId);
   const redesignFetcher = useFetcher<ActionData>();
   const redesignRevalidator = useRevalidator();
   const workspace = useOutletContext<{
@@ -416,7 +416,10 @@ function SupportPatientTrialsContent() {
       if (!redesignFetcher.data?.success) {
         setAssessmentFailed(true);
         toast.error(redesignFetcher.data?.error || t.toasts.failed);
-      } else if (redesignFetcher.data.status !== "completed") {
+      } else if (
+        redesignFetcher.data.status !== "completed" &&
+        !redesignFetcher.data.cached
+      ) {
         toast.success(t.toasts.started);
       }
       if (
@@ -429,14 +432,15 @@ function SupportPatientTrialsContent() {
         } else {
           setPendingAssessmentId(redesignFetcher.data.assessmentId);
         }
+      } else if (redesignFetcher.data?.success && redesignFetcher.data.jobId) {
+        selectRun(redesignFetcher.data.jobId, redesignFetcher.data.cached);
       }
-      redesignRevalidator.revalidate();
     }
     wasRedesignSubmitting.current = submitting;
   }, [
     redesignFetcher.data,
     redesignFetcher.state,
-    redesignRevalidator,
+    selectRun,
     onAssessmentCompleted,
     t.toasts.failed,
     t.toasts.started,
@@ -469,6 +473,7 @@ function SupportPatientTrialsContent() {
     );
     return (
       <div className="space-y-4">
+        {cachedLabel && <p role="status">{cachedLabel}</p>}
         {!canManage ? (
           <Alert>
             <AlertTitle>{t.viewOnlyTitle}</AlertTitle>
@@ -522,6 +527,7 @@ function SupportPatientTrialsContent() {
 
   return (
     <div className="space-y-6">
+      {cachedLabel && <p role="status">{cachedLabel}</p>}
       {!canManage && (
         <Alert>
           <AlertTitle>{t.viewOnlyTitle}</AlertTitle>
@@ -827,7 +833,7 @@ function TrialsList({
     return trials.filter((trial) => {
       const countryMatches =
         countryFilter === "all" ||
-        locationMatchesCountry(trial.location, countryFilter);
+        trial.recruitingCountries?.includes(countryFilter);
       if (!countryMatches) {
         return false;
       }

@@ -1,8 +1,13 @@
 import { randomUUID } from "node:crypto";
+import {
+  finalizeJobPayment,
+  reconcileTransitionalJobPayments,
+} from "@workers/shared/payment";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   guidelineJobs,
+  jobPaymentRecords,
   llmJobs,
   patientContextSnapshots,
   patientSnapshotHeads,
@@ -16,6 +21,7 @@ import {
   scheduleHisExportJob,
   schedulePatientEducationJob,
 } from "~/lib/services/pro-reports.server";
+import { educationFixture } from "../utils/education-fixtures";
 import { createTestContext } from "../utils/test-env";
 
 describe("admin caregiver pro toggle", () => {
@@ -306,17 +312,22 @@ describe("pro report scheduling", () => {
       userRole: "caregiver_oncologist",
       language: "en",
     });
-    await context?.db
+    if (!context) throw new Error("Missing fixture");
+    const original = await context.db.query.patientContextSnapshots.findFirst({
+      where: eq(patientContextSnapshots.patientId, patientId),
+    });
+    const education = await educationFixture(context.env.R2, patientId, id, {
+      snapshotId: original?.id,
+      snapshotHash: original?.inputHash,
+    });
+    await context.db
       .update(llmJobs)
       .set({
         status: "completed",
-        resultRef: "report.md",
+        ...education,
         completedAt: new Date(),
       })
       .where(eq(llmJobs.id, id));
-    const original = await context?.db.query.patientContextSnapshots.findFirst({
-      where: eq(patientContextSnapshots.patientId, patientId),
-    });
     const nextId = randomUUID();
     await context?.db
       .insert(patientContextSnapshots)
@@ -339,9 +350,45 @@ describe("pro report scheduling", () => {
     expect(status).toMatchObject({
       id: replacement,
       status: "queued",
-      resultRef: "report.md",
+      resultRef: education.resultRef,
       artifact: { id, stale: true, snapshotId: original?.id },
     });
+  });
+
+  it("keeps admitted work payable across a dispatch write failure", async () => {
+    if (!context) throw new Error("context missing");
+    const caregiverId = await seedCaregiver(context, { isProfessional: true });
+    const patientId = await seedPatient(context);
+    const input = {
+      patientId,
+      userId: caregiverId,
+      userRole: "caregiver_oncologist",
+      language: "en",
+    };
+    await context.env.DB.exec(
+      `create trigger dispatch_failure before update of dispatch_attempts on llm_jobs begin select raise(abort,'dispatch failure'); end;`,
+    );
+    let jobId: string;
+    try {
+      jobId = await schedulePatientEducationJob(context.env, input);
+    } finally {
+      await context.env.DB.exec("drop trigger dispatch_failure");
+    }
+    expect(await schedulePatientEducationJob(context.env, input)).toBe(jobId);
+    await reconcileTransitionalJobPayments(
+      context.db,
+      new Date(Date.now() + 600_000),
+    );
+    const state = () =>
+      context?.db.query.jobPaymentRecords.findFirst({
+        where: eq(jobPaymentRecords.jobId, jobId),
+      });
+    expect((await state())?.paymentStatus).toBe("free_trial");
+    await finalizeJobPayment(context.db, jobId, "patient_education", true);
+    expect((await state())?.paymentStatus).toBe("charged");
+    await expect(
+      finalizeJobPayment(context.db, jobId, "patient_education", false),
+    ).rejects.toThrow("professional_payment_settlement_conflict");
   });
 
   it("schedules patient education for professional caregivers", async () => {

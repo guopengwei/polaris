@@ -30,6 +30,7 @@ export async function consumeLlmJobDelivery(
   input: {
     worker: LlmJobWorker;
     leaseMs: number;
+    requireLiveLease?: boolean;
     consumeAttempt?: boolean;
     retryDelaySeconds: number;
     owner: LlmJobOwnerTerminalizer;
@@ -90,6 +91,7 @@ export async function consumeLlmJobDelivery(
     return;
   }
   const guard = {
+    ...(input.requireLiveLease ? { requireLiveLease: true } : {}),
     jobId: claimed.job.id,
     attempt: claimed.job.attempt,
     traceId: claimed.job.traceId,
@@ -144,7 +146,11 @@ export async function consumeLlmJobDelivery(
                   ? { status: "completed", resultRef: outcome.resultRef }
                   : { status: "failed", code: outcome.code },
             },
-            { ...options, requireNewTransition: true },
+            {
+              ...options,
+              requireNewTransition: true,
+              requireLiveLease: input.requireLiveLease,
+            },
           );
     if (!applied) {
       options.logger?.warn("Skipped stale canonical settlement", guard);

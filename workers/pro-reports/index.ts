@@ -1,13 +1,9 @@
 import { GoogleGenAI } from "@google/genai";
 import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
+import { generateGeminiContent } from "@workers/shared/gemini-request";
+import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/delivery";
 import { createDurableArtifactOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
-import {
-  claimLlmJob,
-  LlmJobEarlyDeliveryError,
-  rescheduleLlmJob,
-  terminalizeLlmJob,
-} from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import { loadSnapshotByIdFromDb } from "@workers/shared/patient-snapshot";
@@ -20,17 +16,17 @@ import { and, eq } from "drizzle-orm";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { getResponseText } from "~/lib/gemini/response";
 import { createLogger } from "~/lib/observability/logger";
-import { hisExportResultSchema } from "~/lib/pro-reports/his-export";
+import { currentEducationIdentity } from "~/lib/pro-reports/artifacts";
 import { HIS_EXPORT_GENERATION_CONFIG, processHisExport } from "./his-export";
 import {
-  EDUCATION_CONTRACT_VERSION,
   PATIENT_EDUCATION_GENERATION_CONFIG,
   processPatientEducation,
 } from "./patient-education";
+import { storeProfessionalAttempt } from "./store-attempt";
 
 const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen" as const;
 const PRO_REPORTS_LEASE_MS = 10 * 60_000;
-const PRO_REPORTS_MAX_ATTEMPTS = 5;
+const PRO_REPORTS_GENERATION_MS = 8 * 60_000;
 
 type ProReportsWorkerEnv = Env & {
   GEMINI_API_KEY?: string;
@@ -101,115 +97,72 @@ export default {
         continue;
       }
 
-      if (canonicalMessage.worker !== "pro-reports") {
-        message.ack();
-        continue;
-      }
-
-      let claimed: Awaited<ReturnType<typeof claimLlmJob>>;
-      try {
-        claimed = await claimLlmJob(db, {
-          jobId: canonicalMessage.jobId,
-          worker: "pro-reports",
-          traceId: canonicalMessage.traceId,
-          dispatchGeneration: canonicalMessage.dispatchGeneration,
-          leaseMs: PRO_REPORTS_LEASE_MS,
-          ownerTerminalizer,
-        });
-      } catch (error) {
-        if (error instanceof LlmJobEarlyDeliveryError) {
-          message.retry({ delaySeconds: error.retryDelaySeconds });
-          continue;
-        }
-        message.retry();
-        continue;
-      }
-
-      if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
-        message.ack();
-        continue;
-      }
-
-      const guard = {
-        jobId: claimed.job.id,
-        attempt: claimed.job.attempt,
-        traceId: claimed.job.traceId,
-      };
-
-      try {
-        const payload = hydrateProReportPayloadFromCanonicalJob(claimed.job);
-        let resultRef: string;
-
-        if (claimed.job.jobType === "his_export") {
-          resultRef = await processHisExportJob(
-            db,
-            r2,
-            env,
-            {
-              id: claimed.job.id,
+      await consumeLlmJobDelivery(db, message, canonicalMessage, {
+        worker: "pro-reports",
+        leaseMs: PRO_REPORTS_LEASE_MS,
+        requireLiveLease: true,
+        owner: ownerTerminalizer,
+        retryDelaySeconds: 30,
+        async execute(job, guard) {
+          try {
+            const payload = hydrateProReportPayloadFromCanonicalJob(job);
+            const attempt = {
+              id: job.id,
               attempt: guard.attempt,
               traceId: guard.traceId,
-            },
-            payload as HisExportPayload,
-          );
-        } else if (claimed.job.jobType === "patient_education") {
-          resultRef = await processPatientEducationJob(
-            db,
-            r2,
-            env,
-            {
-              id: claimed.job.id,
-              attempt: guard.attempt,
-              traceId: guard.traceId,
-            },
-            payload as PatientEducationPayload,
-          );
-        } else {
-          throw new Error(
-            `UNSUPPORTED_PRO_REPORT_JOB_TYPE:${claimed.job.jobType}`,
-          );
-        }
-
-        const completed = await terminalizeLlmJob(db, {
-          jobId: guard.jobId,
-          attempt: guard.attempt,
-          traceId: guard.traceId,
-          owner: ownerTerminalizer,
-          outcome: { status: "completed", result: resultRef, resultRef },
-        });
-        if (!completed) {
-          message.retry();
-          continue;
-        }
-        message.ack();
-      } catch (error) {
-        const code = classifyProReportFailure(error);
-        if (code.retryable && message.attempts < PRO_REPORTS_MAX_ATTEMPTS) {
-          const delaySeconds = Math.min(30 * 2 ** (message.attempts - 1), 600);
-          await rescheduleLlmJob(db, {
-            jobId: guard.jobId,
-            attempt: guard.attempt,
-            traceId: guard.traceId,
-            availableAt: new Date(Date.now() + delaySeconds * 1000),
-            error: code.code,
-          });
-          message.retry({ delaySeconds });
-          continue;
-        }
-        try {
-          const failed = await terminalizeLlmJob(db, {
-            jobId: guard.jobId,
-            attempt: guard.attempt,
-            traceId: guard.traceId,
-            owner: ownerTerminalizer,
-            outcome: { status: "failed", code: code.code },
-          });
-          if (failed) message.ack();
-          else message.retry();
-        } catch {
-          message.retry();
-        }
-      }
+            };
+            if (job.jobType === "his_export") {
+              return {
+                status: "completed",
+                resultRef: await processHisExportJob(
+                  db,
+                  r2,
+                  env,
+                  attempt,
+                  payload as HisExportPayload,
+                ),
+              };
+            }
+            if (job.jobType !== "patient_education")
+              throw new Error("UNSUPPORTED_PRO_REPORT_JOB_TYPE");
+            if (!(await currentEducationIdentity(job)))
+              throw new Error("INVALID_PATIENT_EDUCATION_PAYLOAD");
+            const resultRef = await processPatientEducationJob(
+              db,
+              r2,
+              env,
+              attempt,
+              payload,
+            );
+            return {
+              status: "completed",
+              resultRef,
+              afterCommit: async () => {
+                await enqueueReportPdfJob({
+                  queue: getQueueBinding(env, "pdf"),
+                  logger: createLogger("pro-reports", { jobId: job.id }),
+                  reportType: "patient-education",
+                  reportId: job.id,
+                  patientId: payload.patientId,
+                  language: payload.language,
+                  traceId: guard.traceId,
+                  metadata: { sourceJobId: job.id },
+                });
+              },
+            };
+          } catch (error) {
+            const { code, retryable } = classifyProReportFailure(error);
+            if (retryable && job.attempt < job.maxAttempts) {
+              return {
+                status: "retry",
+                code,
+                delaySeconds: Math.min(30 * 2 ** (job.attempt - 1), 600),
+              };
+            }
+            return { status: "failed", code };
+          }
+        },
+      });
     }
   },
 
@@ -240,18 +193,6 @@ export async function processHisExportJob(
   payload: HisExportPayload,
   options: ProcessHisExportJobOptions = {},
 ): Promise<string> {
-  const resultKey = `pro-reports/his-export/${job.id}.json`;
-  const existing = await r2.get(resultKey);
-  if (existing) {
-    const raw = await existing.text();
-    try {
-      if (hisExportResultSchema.safeParse(JSON.parse(raw)).success) {
-        return resultKey;
-      }
-    } catch {
-      // Regenerate an invalid partial artifact.
-    }
-  }
   const guidelineJob = await db.query.guidelineJobs.findFirst({
     where: and(
       eq(guidelineJobs.id, payload.guidelineJobId),
@@ -303,8 +244,13 @@ export async function processHisExportJob(
         generateGeminiText(env, prompt, HIS_EXPORT_GENERATION_CONFIG, false)),
   });
 
-  await r2.put(resultKey, JSON.stringify(result));
-  return resultKey;
+  return storeProfessionalAttempt(db, r2, {
+    patientId: payload.patientId,
+    reportId: job.id,
+    attempt: job.attempt,
+    type: "his-export",
+    content: JSON.stringify(result),
+  });
 }
 
 export async function processPatientEducationJob(
@@ -315,68 +261,47 @@ export async function processPatientEducationJob(
   payload: PatientEducationPayload,
   options: ProcessPatientEducationJobOptions = {},
 ): Promise<string> {
-  const resultKey = `pro-reports/patient-education/${job.id}.md`;
-  const existing = await r2.get(resultKey);
-  const metadata = existing?.customMetadata;
-  const reusable =
-    existing &&
-    metadata?.contractVersion === String(EDUCATION_CONTRACT_VERSION) &&
-    metadata?.completion === "STOP" &&
-    metadata?.snapshotHash === payload.snapshotHash &&
-    metadata?.snapshotId === payload.snapshotId &&
-    Boolean((await existing.text()).trim());
-  if (!reusable) {
-    if (!payload.snapshotId || !payload.snapshotHash) {
-      throw new Error("INVALID_PATIENT_EDUCATION_PAYLOAD");
-    }
-    const snapshot = await loadSnapshotByIdFromDb(
-      db,
-      payload.patientId,
-      payload.snapshotId,
-    );
-    if (!snapshot || snapshot.inputHash !== payload.snapshotHash) {
-      throw new Error("SNAPSHOT_DRIFT");
-    }
-
-    const result = await processPatientEducation({
-      patientContext: snapshot,
-      language: payload.language,
-      generateContent:
-        options.generateContent ??
-        ((prompt) =>
-          generateGeminiText(
-            env,
-            prompt,
-            PATIENT_EDUCATION_GENERATION_CONFIG,
-            false,
-          )),
-    });
-
-    await r2.put(resultKey, result.markdown, {
-      customMetadata: {
-        contractVersion: String(result.contractVersion),
-        completion: "STOP",
-        status: result.status,
-        snapshotHash: payload.snapshotHash,
-        snapshotId: payload.snapshotId,
-      },
-    });
+  if (!payload.snapshotId || !payload.snapshotHash) {
+    throw new Error("INVALID_PATIENT_EDUCATION_PAYLOAD");
+  }
+  const snapshot = await loadSnapshotByIdFromDb(
+    db,
+    payload.patientId,
+    payload.snapshotId,
+  );
+  if (!snapshot || snapshot.inputHash !== payload.snapshotHash) {
+    throw new Error("SNAPSHOT_DRIFT");
   }
 
-  await enqueueReportPdfJob({
-    queue: getQueueBinding(env, "pdf"),
-    logger: createLogger("pro-reports", { jobId: job.id }),
-    reportType: "patient-education",
-    reportId: job.id,
-    patientId: payload.patientId,
+  const result = await processPatientEducation({
+    patientContext: snapshot,
     language: payload.language,
-    traceId: job.traceId,
-    metadata: {
-      sourceJobId: job.id,
-    },
+    generateContent:
+      options.generateContent ??
+      ((prompt) =>
+        generateGeminiText(
+          env,
+          prompt,
+          PATIENT_EDUCATION_GENERATION_CONFIG,
+          false,
+        )),
   });
 
-  return resultKey;
+  return storeProfessionalAttempt(db, r2, {
+    patientId: payload.patientId,
+    reportId: job.id,
+    attempt: job.attempt,
+    type: "patient-education",
+    content: result.markdown,
+    customMetadata: {
+      contractVersion: String(result.contractVersion),
+      completion: "STOP",
+      status: result.status,
+      snapshotHash: payload.snapshotHash,
+      snapshotId: payload.snapshotId,
+      language: payload.language,
+    },
+  });
 }
 
 function hydrateProReportPayloadFromCanonicalJob(
@@ -471,14 +396,18 @@ async function generateGeminiText(
     apiKey: env.GEMINI_API_KEY,
   });
 
-  const response = await client.models.generateContent({
-    model: env.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      ...config,
-      ...(enableSearch ? { tools: [{ googleSearch: {} }] } : {}),
+  const response = await generateGeminiContent(
+    client.models,
+    {
+      model: env.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL,
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        ...config,
+        ...(enableSearch ? { tools: [{ googleSearch: {} }] } : {}),
+      },
     },
-  });
+    { timeoutMs: PRO_REPORTS_GENERATION_MS },
+  );
 
   if (response.candidates?.[0]?.finishReason !== "STOP") {
     throw new Error("INCOMPLETE_GEMINI_RESPONSE");

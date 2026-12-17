@@ -16,9 +16,11 @@ import {
   paymentBatchItems,
   paymentRecords,
   rewardLedgerEntries,
+  supportAuditEntries,
   user,
 } from "~/lib/database/schema";
 import { createPaymentBatchForCampaign } from "~/lib/services/payment-batches.server";
+import { publishTestReward } from "./utils/payout-receipt";
 import { createTestContext } from "./utils/test-env";
 
 describe("payment batch construction recovery", () => {
@@ -40,7 +42,7 @@ describe("payment batch construction recovery", () => {
 
   afterAll(() => context?.dispose());
 
-  it.each([2, 225])(
+  it.each([2, 12, 13, 200, 225])(
     "resumes an interrupted batch with %i rewards within D1 limits",
     async (count) => {
       const now = new Date("2026-08-14T12:00:00.000Z");
@@ -100,17 +102,13 @@ describe("payment batch construction recovery", () => {
         updatedAt: now,
       });
       for (const ledgerEntryId of ledgerIds) {
-        await context.db.insert(rewardLedgerEntries).values({
-          id: ledgerEntryId,
+        await publishTestReward(context.db, {
+          ledgerEntryId,
           patientId,
           campaignId,
           consentId,
-          entryType: "campaign_reward",
-          status: "pending",
           amountCents: 500,
-          currency: "USD",
-          createdAt: now,
-          updatedAt: now,
+          now,
         });
       }
       await context.db.insert(paymentBatches).values({
@@ -169,7 +167,13 @@ describe("payment batch construction recovery", () => {
         where: eq(paymentBatches.id, batchId),
       });
       expect(batch?.status).toBe("pending");
-      const send = vi.fn();
+      const send = vi.fn(async () => {
+        const rows = await context.db
+          .select()
+          .from(supportAuditEntries)
+          .where(eq(supportAuditEntries.action, "queued_payment_batch"));
+        expect(rows).toHaveLength(Math.min(count, 200));
+      });
       const retry = await createPaymentBatchForCampaign({
         campaignId,
         submittedBy: adminId,

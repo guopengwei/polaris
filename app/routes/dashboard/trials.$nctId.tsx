@@ -16,7 +16,6 @@ import {
   redirect,
   useFetcher,
   useParams,
-  useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
 import { PurchaseCreditsDialog } from "~/components/billing";
@@ -33,8 +32,10 @@ import {
 } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
 import { Separator } from "~/components/ui/separator";
+import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useTrialRunSelection } from "~/lib/hooks/use-trial-run-selection";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -47,10 +48,8 @@ import {
   getPublishedPatientTrialMatchById,
 } from "~/lib/services/clinical-trials.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
-import {
-  getLatestCompletedTrialMatchingJob,
-  triggerSingleTrialAssessment,
-} from "~/lib/services/trial-matching.worker.server";
+import { selectedTrialPublication } from "~/lib/services/trial-matching/selection.server";
+import { triggerSingleTrialAssessment } from "~/lib/services/trial-matching.worker.server";
 import { cn } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/trials.$nctId";
@@ -100,7 +99,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Response(null, { status: 400 });
   }
 
-  const publishedJob = await getLatestCompletedTrialMatchingJob(user.id);
+  const publishedJob = await selectedTrialPublication(request, user.id);
   const trial = await getPatientTrialDetail(
     user.id,
     nctId,
@@ -153,7 +152,7 @@ export async function action({
     }
 
     const normalizedNctId = nctId.trim().toUpperCase();
-    const publishedJob = await getLatestCompletedTrialMatchingJob(user.id);
+    const publishedJob = await selectedTrialPublication(request, user.id);
     const match = await getPublishedPatientTrialMatchById(
       user.id,
       trialId,
@@ -231,9 +230,12 @@ export default function TrialDetailRoute({
     creditBalance?: number;
     freeTrialRemaining?: number;
   }>();
-  const isAssessing = assessFetcher.state !== "idle";
+  const { user } = useAuthUser();
+  const { observeTrial, pendingTrialId, suffix, cachedLabel } =
+    useTrialRunSelection(proxyPatientId ?? user.id);
+  const isAssessing = assessFetcher.state !== "idle" || Boolean(pendingTrialId);
   const wasAssessing = useRef(false);
-  const revalidator = useRevalidator();
+  const submittedTrial = useRef<string | null>(null);
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
 
   const needsAssessment = trial.needsAssessment;
@@ -246,10 +248,15 @@ export default function TrialDetailRoute({
 
   useEffect(() => {
     const submitting = assessFetcher.state !== "idle";
-    if (wasAssessing.current && !submitting) {
-      if (assessFetcher.data?.success) {
+    if (!wasAssessing.current && submitting) submittedTrial.current = trial.id;
+    if (
+      wasAssessing.current &&
+      !submitting &&
+      submittedTrial.current === trial.id
+    ) {
+      if (assessFetcher.data?.success && assessFetcher.data.jobId) {
         toast.success(t.toasts.assessmentStarted);
-        revalidator.revalidate();
+        observeTrial(assessFetcher.data.jobId, trial.id, trial.resultSetId);
       } else if (assessFetcher.data?.error) {
         toast.error(
           assessFetcher.data.error === "payment_required"
@@ -262,7 +269,9 @@ export default function TrialDetailRoute({
   }, [
     assessFetcher.data,
     assessFetcher.state,
-    revalidator.revalidate,
+    observeTrial,
+    trial.id,
+    trial.resultSetId,
     t.matching.paymentRequiredToast,
     t.toasts.assessmentStarted,
   ]);
@@ -278,7 +287,7 @@ export default function TrialDetailRoute({
     ? formatRelativeTime(trial.matchedAt)
     : null;
   const notProvided = detailT.labels.notSpecified;
-  const statusLabel = trial.status ?? notProvided;
+  const statusLabel = trial.status ? `Study: ${trial.status}` : notProvided;
   const phaseLabel = trial.phase ?? notProvided;
   const groupLabel = therapyCategory
     ? detailT.therapyFocus[therapyCategory]
@@ -291,10 +300,11 @@ export default function TrialDetailRoute({
 
   return (
     <>
+      {cachedLabel && <p role="status">{cachedLabel}</p>}
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button variant="ghost" size="sm" asChild>
-            <Link to={trialsBasePath} prefetch="intent">
+            <Link to={trialsBasePath + suffix} prefetch="intent">
               <ArrowLeftIcon
                 className="me-2 size-4 rtl:rotate-180"
                 aria-hidden

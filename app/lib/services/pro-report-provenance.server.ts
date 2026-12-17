@@ -1,6 +1,11 @@
+import { getR2Binding } from "@workers/shared/bindings";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { guidelineJobs, llmJobs } from "~/lib/database/schema";
+import {
+  educationPdfKey,
+  readEducationSource,
+} from "~/lib/pro-reports/artifacts";
 import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
 
 export type ProfessionalReportArtifact = {
@@ -33,6 +38,12 @@ export async function getProfessionalReportArtifact(
     ],
   });
   if (!published) return null;
+  let pdfKey = published.pdfKey;
+  if (jobType === "patient_education") {
+    const bucket = getR2Binding();
+    if (!(await readEducationSource(bucket, published))) return null;
+    pdfKey = await educationPdfKey(bucket, published);
+  }
   let payload: Record<string, unknown> = {};
   try {
     payload = JSON.parse(published.payload ?? "{}");
@@ -73,7 +84,7 @@ export async function getProfessionalReportArtifact(
   ]);
   const artifact: ProfessionalReportArtifact = {
     id: published.id,
-    pdfKey: published.pdfKey,
+    pdfKey,
     completedAt: published.completedAt,
     snapshotId,
     guidelineJobId,

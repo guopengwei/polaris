@@ -5,7 +5,10 @@ import { buildEvidencePacket } from "~/lib/analysis-report/prompt-contract";
 import { MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS } from "~/lib/clinical/medication-reconciliation";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 
-export const EDUCATION_CONTRACT_VERSION = 2;
+import { EDUCATION_CONTRACT_VERSION } from "~/lib/pro-reports/artifacts";
+
+export { EDUCATION_CONTRACT_VERSION };
+
 const SECTION_NAMES = [
   "diagnosis",
   "plan",

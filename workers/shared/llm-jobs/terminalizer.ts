@@ -1,7 +1,7 @@
 import { getRuntimeBindings } from "@workers/shared/bindings";
 import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { finalizeJobPayment, type ServiceType } from "@workers/shared/payment";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { mapCaseRefreshFailure } from "~/lib/case-refresh/failures";
 import type { CanonicalJobTransitionV2 } from "~/lib/case-refresh/types";
@@ -27,6 +27,7 @@ type Database = DrizzleD1Database<typeof schema>;
 export type LlmJobTerminalizationOptions = {
   /** A delivery may publish follow-up work only if it won the terminal write. */
   readonly requireNewTransition?: boolean;
+  readonly requireLiveLease?: boolean;
   readonly mirror?: LlmJobMirror;
   readonly mirrorErrorMode?: LlmJobMirrorErrorMode;
   readonly logger?: Pick<Console, "error" | "warn">;
@@ -247,6 +248,9 @@ export async function terminalizeLlmJob(
     (input.traceId !== undefined && input.traceId !== job.traceId)
   )
     return false;
+  // A durable intent belongs to its original winner. Only recovery may
+  // finish an existing intent, never another live publisher's afterCommit.
+  if (options.requireLiveLease && job.terminalOutcome) return false;
   if (!job.terminalOutcome) {
     const [claimed] = await db
       .update(llmJobs)
@@ -260,6 +264,12 @@ export async function terminalizeLlmJob(
             ? isNull(llmJobs.traceId)
             : eq(llmJobs.traceId, job.traceId),
           isNull(llmJobs.terminalOutcome),
+          options.requireLiveLease
+            ? and(
+                eq(llmJobs.status, "processing"),
+                sql`${llmJobs.leaseExpiresAt} > unixepoch()`,
+              )
+            : undefined,
         ),
       )
       .returning();

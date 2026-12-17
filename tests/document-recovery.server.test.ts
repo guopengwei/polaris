@@ -1,11 +1,20 @@
 import { File as NodeFile } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   documentProcessingJobs,
   documentRecoveryBatches,
   documentRecoveryPages,
+  documentStageCandidates,
   documents,
   jobPaymentRecords,
   user,
@@ -96,6 +105,85 @@ describe("document recovery upload service", () => {
     });
   });
 
+  it("keeps one durable upload across a lost queue receipt, then sweeps ordered pages", async () => {
+    const patientId = await seedPatient(context.db);
+    const input = {
+      patientId,
+      actorId: patientId,
+      env: context.env,
+      pages: [createJpegFile("a.jpg", "A"), createJpegFile("b.jpg", "B")],
+    };
+    if (!context.env.DOCUMENT_QUEUE) throw new Error("queue missing");
+    const send = vi
+      .spyOn(context.env.DOCUMENT_QUEUE, "send")
+      .mockRejectedValueOnce(new Error("queue unavailable"));
+    const accepted = await uploadRecoveredReport(input);
+    send.mockRestore();
+    expect(accepted.warnings).toEqual(["dispatch_pending"]);
+    expect(await uploadRecoveredReport(input)).toMatchObject({
+      documentId: accepted.documentId,
+      batchId: accepted.batchId,
+    });
+    const pages = await context.db.select().from(documentRecoveryPages);
+    expect(pages).toHaveLength(2);
+    for (const page of pages)
+      expect(await context.env.R2.head(page.storageKey)).toBeTruthy();
+    expect(
+      await context.db.select().from(documentStageCandidates),
+    ).toHaveLength(0);
+    const payments = await context.db.select().from(jobPaymentRecords);
+    expect(payments).toHaveLength(1);
+    expect(payments[0]?.paymentStatus).toBe("free_trial");
+    const { sweepUnenqueuedDocumentJobs } = await import("@workers/doc");
+    await sweepUnenqueuedDocumentJobs(context.env, {
+      now: new Date(Date.now() + 600_000),
+    });
+    expect(context.queues.document.drain()).toMatchObject([
+      {
+        type: "multipage_recovery",
+        batchId: accepted.batchId,
+        jobId: payments[0]?.jobId,
+        pageCount: 2,
+      },
+    ]);
+  }, 30000);
+  it.each([
+    "document_processing_jobs",
+    "document_audit_entries",
+    "document_recovery_pages",
+    "document_recovery_batches",
+  ])("rolls back the entire intake when %s fails", async (table) => {
+    const patientId = await seedPatient(context.db);
+    await context.env.DB.exec(
+      `create trigger reject_receipt before insert on ${table} begin select raise(abort,'receipt failed'); end;`,
+    );
+    try {
+      await expect(
+        uploadRecoveredReport({
+          patientId,
+          actorId: patientId,
+          env: context.env,
+          pages: [createJpegFile("a.jpg", "A"), createJpegFile("b.jpg", "B")],
+        }),
+      ).rejects.toThrow();
+    } finally {
+      await context.env.DB.exec("drop trigger reject_receipt");
+    }
+    expect(await context.db.select().from(documents)).toHaveLength(0);
+    expect(await context.db.select().from(documentProcessingJobs)).toHaveLength(
+      0,
+    );
+    expect(await context.db.select().from(documentRecoveryPages)).toHaveLength(
+      0,
+    );
+    expect(
+      await context.db.select().from(documentRecoveryBatches),
+    ).toHaveLength(0);
+    expect(
+      (await context.db.query.jobPaymentRecords.findFirst())?.paymentStatus,
+    ).toBe("refunded");
+    expect(context.queues.document.drain()).toHaveLength(0);
+  });
   it("rejects more than 15 pages before charging", async () => {
     const patientId = await seedPatient(context.db);
     const pages = Array.from({ length: 16 }, (_, index) =>

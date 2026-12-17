@@ -16,6 +16,7 @@ export type LoadedReportData = {
   fallbackReason?: LanguageFallbackReason;
   title: string;
   markdown: string;
+  educationSourceRef?: string;
   notices?: string[];
   contextHash?: string;
   matchCount?: number;

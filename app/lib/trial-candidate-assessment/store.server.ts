@@ -7,6 +7,7 @@ import {
   trialCandidateAssessmentPackages,
   trialCandidateAssessments,
 } from "~/lib/database/schema";
+import { indexMatchesFilters } from "./candidate-index-filter";
 import {
   digestCanonicalJson,
   digestCanonicalText,
@@ -453,57 +454,6 @@ function assertCandidateArtifact(
   return artifact as CandidateArtifact;
 }
 
-function indexMatchesFilters(
-  row: typeof trialCandidateAssessmentCandidateIndex.$inferSelect,
-  filters: CandidateFilters,
-): boolean {
-  const includes = (encoded: string, requested: string[] | undefined) => {
-    if (!requested?.length) return true;
-    const values = parseStringArray(encoded);
-    return values.some((value) => requested.includes(value));
-  };
-  return (
-    (!filters.query?.trim() ||
-      Boolean(
-        row.title
-          ?.toLocaleLowerCase("en-US")
-          .includes(filters.query.trim().toLocaleLowerCase("en-US")),
-      ) ||
-      row.candidateId
-        .toLocaleLowerCase("en-US")
-        .includes(filters.query.trim().toLocaleLowerCase("en-US")) ||
-      Boolean(
-        row.sourceRecordId
-          ?.toLocaleLowerCase("en-US")
-          .includes(filters.query.trim().toLocaleLowerCase("en-US")),
-      )) &&
-    (!filters.tiers?.length ||
-      filters.tiers.some((tier) => tier === row.reviewTier)) &&
-    (!filters.screeningOutlooks?.length ||
-      (row.screeningOutlook !== null &&
-        filters.screeningOutlooks.includes(row.screeningOutlook))) &&
-    includes(row.criterionStates, filters.criterionStates) &&
-    includes(row.phases, filters.phases) &&
-    (!filters.sources?.length || filters.sources.includes(row.source)) &&
-    (!filters.freshness?.length || filters.freshness.includes(row.freshness)) &&
-    (!filters.states?.length ||
-      filters.states.some((state) => state === row.accountingState)) &&
-    includes(row.countries, filters.countries) &&
-    includes(row.siteIds, filters.siteIds) &&
-    (filters.maximumDistanceKm === undefined ||
-      (row.minimumDistanceKm !== null &&
-        row.minimumDistanceKm <= filters.maximumDistanceKm)) &&
-    includes(row.interventionNames, filters.interventionNames) &&
-    includes(row.modalities, filters.modalities) &&
-    includes(row.mechanisms, filters.mechanisms) &&
-    includes(row.recruitmentStatuses, filters.recruitmentStatuses) &&
-    (!filters.preferenceFit?.length ||
-      filters.preferenceFit.some((value) => value === row.preferenceFit)) &&
-    (!filters.lifecycles?.length ||
-      filters.lifecycles.some((value) => value === row.lifecycle))
-  );
-}
-
 async function mapWithConcurrency<T, U>(
   values: T[],
   concurrency: number,
@@ -638,7 +588,16 @@ export function createTrialCandidateAssessmentStore(input: {
           ),
           phases: encodedValues(candidate.phases),
           countries: encodedValues(candidate.sites.map((site) => site.country)),
-          siteIds: encodedValues(candidate.sites.map((site) => site.id)),
+          siteIds: stableJson({
+            sites: candidate.sites.map(
+              ({ id, country, status, distanceKm }) => ({
+                id,
+                country,
+                status,
+                distanceKm,
+              }),
+            ),
+          }),
           minimumDistanceKm:
             distances.length > 0 ? Math.min(...distances) : null,
           interventionNames: encodedValues(
@@ -1003,7 +962,7 @@ export function createTrialCandidateAssessmentStore(input: {
         return fail("trial-assessment-store-integrity-failure");
       }
       const filteredRows = candidateRows.filter((row) =>
-        indexMatchesFilters(row, browse.filters),
+        indexMatchesFilters(row, browse.filters, parseStringArray),
       );
       const pageSize = Math.max(1, Math.min(100, Math.floor(browse.pageSize)));
       const cursorIndex = browse.cursor

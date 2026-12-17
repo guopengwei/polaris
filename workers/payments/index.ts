@@ -6,6 +6,11 @@ import { jsonResponse } from "@workers/shared/http";
 import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
+  auditedPayoutOrders,
+  holdPayout,
+  type ProviderOrder,
+} from "@workers/shared/payout-receipt";
+import {
   assertPaymentQueueMessage,
   type PaymentQueueMessage,
 } from "@workers/shared/queues";
@@ -131,6 +136,7 @@ async function submitPaymentBatch(
   env: PaymentWorkerEnv,
   message: PaymentQueueMessage,
   idempotencyKey: string,
+  orders: ProviderOrder[],
 ) {
   const baseUrl = resolveProviderBaseUrl(env);
   const apiKey = resolveProviderApiKey(env);
@@ -146,6 +152,7 @@ async function submitPaymentBatch(
       batchId: message.batchId,
       processor: message.processor,
       submittedBy: message.submittedBy,
+      orders,
       metadata: {
         ...(message.metadata ?? {}),
         idempotencyKey,
@@ -360,7 +367,22 @@ async function processPaymentMessage(
         "Payment submission retry budget exhausted",
         false,
       );
-    providerResult = await submitPaymentBatch(env, message, idempotencyKey);
+    const orders = await auditedPayoutOrders(db, message.batchId);
+    if (!orders || !batchData.batch.submittedBy) {
+      await holdPayout(db, message.batchId, attempts);
+      return "reconciliation_required" as const;
+    }
+    providerResult = await submitPaymentBatch(
+      env,
+      {
+        ...message,
+        processor: batchData.batch.processor,
+        submittedBy: batchData.batch.submittedBy,
+        metadata: { campaignId: baseMetadata.campaignId },
+      },
+      idempotencyKey,
+      orders,
+    );
   } catch (error) {
     const failure =
       error instanceof PaymentProviderError

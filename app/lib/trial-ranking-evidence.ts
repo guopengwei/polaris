@@ -92,3 +92,33 @@ export function openRegistrySites(trial: {
     (site) => trialRecruitment(site.status) === "open",
   );
 }
+
+export function registryLocationSummary(input: {
+  sites?: TrialSite[];
+  registryUpdatedAt?: Date | string | null;
+  location?: string | null;
+}) {
+  const freshness = siteFreshness(input.registryUpdatedAt);
+  const sites = input.sites ?? [];
+  if (!sites.length)
+    return [input.location, "Local recruitment unverified"]
+      .filter(Boolean)
+      .join(" · ");
+  const labels = new Set(
+    sites.map((site) => {
+      const name =
+        [site.city, site.region, site.country].filter(Boolean).join(", ") ||
+        site.facility ||
+        "Unknown site";
+      return (
+        name +
+        " [" +
+        (freshness === "current"
+          ? site.status || "unknown"
+          : `${freshness} · local recruitment unverified`) +
+        "]"
+      );
+    }),
+  );
+  return Array.from(labels).join("; ");
+}

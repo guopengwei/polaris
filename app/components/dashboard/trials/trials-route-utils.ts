@@ -1,4 +1,6 @@
 import type { TrialMatch } from "~/lib/services/clinical-trials.server";
+import { normalizeTrialPhase } from "~/lib/services/trial-matching/view-utils";
+import { selectCandidateResultsForExperience } from "~/lib/trial-results/presentation";
 
 export const TRIAL_JOB_POLL_INTERVALS = {
   shortMs: 15_000,
@@ -138,4 +140,24 @@ export function formatTemplate(
     const pattern = new RegExp(`\\{${key}\\}`, "g");
     return acc.replace(pattern, value);
   }, template);
+}
+
+export function filterTrialResults(
+  trials: TrialMatch[],
+  country: string,
+  decision: string,
+  phase: string,
+) {
+  const filtered = trials
+    .filter(
+      (trial) =>
+        (country === "all" || trial.recruitingCountries?.includes(country)) &&
+        (decision === "all" ||
+          trial.decision?.toLowerCase() === decision.toLowerCase()) &&
+        (phase === "all" ||
+          normalizeTrialPhase(trial.phase)?.toLowerCase() ===
+            phase.toLowerCase()),
+    )
+    .sort((a, b) => b.rankingScore - a.rankingScore);
+  return selectCandidateResultsForExperience(filtered, false);
 }

@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 
+import { reconcileTransitionalJobPayments } from "@workers/shared/payment";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   creditBalances,
   creditTransactions,
   jobPaymentRecords,
+  supportAuditEntries,
   user,
 } from "~/lib/database/schema";
 import {
@@ -258,6 +260,100 @@ describe("credit wallet atomicity", () => {
         .from(jobPaymentRecords)
         .where(eq(jobPaymentRecords.jobId, "job-payment-fault")),
     ).toHaveLength(0);
+  });
+
+  it.each([0, 200])(
+    "recovers an unacknowledged debit without admitted work (trial used %i)",
+    async (freeTrialUsed) => {
+      const userId = await seedUser({ balance: 40, freeTrialUsed });
+      const jobId = randomUUID();
+      await context.env.DB.exec(`create trigger interrupt_reservation before update of payment_status on job_payment_records
+      when new.payment_status in ('reserved','free_trial') begin select raise(abort,'interrupted'); end;`);
+      try {
+        await expect(
+          processJobPayment(userId, "patient", jobId, "trial_matcher", 20),
+        ).rejects.toThrow();
+      } finally {
+        await context.env.DB.exec("drop trigger interrupt_reservation");
+      }
+      const payment = await context.db.query.jobPaymentRecords.findFirst();
+      expect(payment?.paymentStatus).toBe("reserving");
+      await reconcileTransitionalJobPayments(
+        context.db,
+        new Date(Date.now() + 1000),
+      );
+      await reconcileTransitionalJobPayments(
+        context.db,
+        new Date(Date.now() + 1000),
+      );
+      expect(await readWallet(userId)).toMatchObject({
+        balance: 40,
+        reservedBalance: 0,
+        freeTrialUsed,
+      });
+      expect(await countTransactions(`${payment?.id}:refund`)).toBe(1);
+      await expect(
+        processJobPayment(userId, "patient", jobId, "trial_matcher", 20),
+      ).rejects.toThrow("job_payment_record_invalid");
+    },
+  );
+  it("resumes an interrupted authorization once under the same key", async () => {
+    const userId = await seedUser({ balance: 40, freeTrialUsed: 200 });
+    const jobId = randomUUID();
+    await context.env.DB.exec(`create trigger interrupt_reservation before update of payment_status on job_payment_records
+      when new.payment_status='reserved' begin select raise(abort,'interrupted'); end;`);
+    try {
+      await expect(
+        processJobPayment(userId, "patient", jobId, "trial_matcher", 20),
+      ).rejects.toThrow();
+    } finally {
+      await context.env.DB.exec("drop trigger interrupt_reservation");
+    }
+    const result = await processJobPayment(
+      userId,
+      "patient",
+      jobId,
+      "trial_matcher",
+      20,
+    );
+    expect(result.canProceed).toBe(true);
+    await reconcileTransitionalJobPayments(
+      context.db,
+      new Date(Date.now() + 1000),
+    );
+    expect(await readWallet(userId)).toMatchObject({
+      balance: 20,
+      reservedBalance: 20,
+    });
+    expect(await countTransactions(result.transactionId ?? "")).toBe(1);
+  });
+  it("commits the admin correction with its audit and replays its original balance", async () => {
+    const userId = await seedUser({ balance: 10 });
+    const admin = await seedUser();
+    const transactionId = `admin-adjustment:${randomUUID()}`;
+    const apply = () =>
+      adjustCredits(userId, 5, "Correction", admin, { transactionId });
+    await context.env.DB.exec(
+      `create trigger audit_write_fail before insert on support_audit_entries begin select raise(abort,'audit failed'); end;`,
+    );
+    try {
+      await expect(apply()).rejects.toThrow("audit failed");
+    } finally {
+      await context.env.DB.exec("drop trigger audit_write_fail");
+    }
+    expect(await readWallet(userId)).toMatchObject({ balance: 10 });
+    expect(await apply()).toBe(15);
+    expect(
+      await adjustCredits(userId, 2, "Another correction", admin, {
+        transactionId: `admin-adjustment:${randomUUID()}`,
+      }),
+    ).toBe(17);
+    expect(await apply()).toBe(15);
+    await expect(
+      adjustCredits(userId, 6, "Correction", admin, { transactionId }),
+    ).rejects.toThrow("credit_adjustment_conflict");
+    expect(await readWallet(userId)).toMatchObject({ balance: 17 });
+    expect(await context.db.select().from(supportAuditEntries)).toHaveLength(2);
   });
 
   async function seedUser(

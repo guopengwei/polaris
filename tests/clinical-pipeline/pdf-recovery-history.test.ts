@@ -27,6 +27,7 @@ import { retryReportPdf } from "~/lib/services/patient-report-recovery.server";
 import { loadReportArtifact } from "~/lib/services/report-artifact.server";
 import { getReportIndex } from "~/lib/services/report-index.server";
 import { resolveReportPdfRecord } from "~/lib/services/report-pdf.server";
+import { educationFixture } from "../utils/education-fixtures";
 import { createTestContext } from "../utils/test-env";
 
 vi.mock("~/lib/services/patient-workspace-access-request.server", () => ({
@@ -227,16 +228,19 @@ describe("free PDF recovery language", () => {
           ? randomUUID()
           : await seed(family, "Texto clínico original", "es");
       if (family === "patient-education") {
-        const key = `education/${id}.md`;
-        await context.env.R2.put(key, "Texto clínico original");
+        const education = await educationFixture(
+          context.env.R2,
+          patientId,
+          id,
+          { language: "es", markdown: "Texto clínico original" },
+        );
         await context.db.insert(llmJobs).values({
           id,
           worker: "pro-reports",
           jobType: "patient_education",
           patientId,
           status: "completed",
-          payload: JSON.stringify({ language: "es" }),
-          resultRef: key,
+          ...education,
           pdfKey: "failed",
           availableAt: now,
           queuedAt: now,

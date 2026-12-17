@@ -5,6 +5,7 @@ import type {
   CandidatePresentationPage,
   ScreeningOutlookState,
 } from "~/lib/trial-candidate-assessment/contracts";
+import { matchesTrialSites } from "~/lib/trial-recruitment";
 export interface CandidateBrowseFilterState {
   query: string;
   recruitment: string;
@@ -225,10 +226,10 @@ export function useCandidateBrowser(presentation: AssessmentPresentation) {
       return (
         (!threeAnswerAssessment || !portfolioIds.has(candidate.id)) &&
         searchMatches &&
-        (recruitment === "all" ||
-          recruitmentStates(candidate).includes(recruitment)) &&
-        (country === "all" ||
-          candidateCountries(candidate).includes(country)) &&
+        matchesTrialSites(candidate.sites, {
+          countries: country === "all" ? [] : [country],
+          recruitmentStatuses: recruitment === "all" ? [] : [recruitment],
+        }) &&
         (phase === "all" || candidate.phases.includes(phase)) &&
         (freshness === "all" || candidate.freshness === freshness) &&
         criterionFilterMatches(candidate, criterionState)

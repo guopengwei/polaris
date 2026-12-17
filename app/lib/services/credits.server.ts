@@ -189,6 +189,7 @@ async function readCreditBalanceFromD1(
 
 export async function persistCreditReservation(input: {
   client: D1Database;
+  paymentRecordId?: string;
   userId: string;
   serviceType: ServiceType;
   jobId: string | null;
@@ -268,6 +269,11 @@ export async function persistCreditReservation(input: {
           ?
         from credit_balances as balance
         where balance.user_id = ?
+          and (? is null or exists (
+            select 1 from job_payment_records p where p.id = ? and p.user_id = balance.user_id
+              and p.reservation_transaction_id = ? and p.payment_status = 'reserving'
+              and p.job_id = ? and p.service_type = ? and p.credits_charged = ?
+          ))
           and (
             balance.free_trial_used <= ?
             or balance.balance >= ?
@@ -289,6 +295,12 @@ export async function persistCreditReservation(input: {
         metadata,
         timestamp,
         input.userId,
+        input.paymentRecordId ?? null,
+        input.paymentRecordId ?? null,
+        transactionId,
+        input.jobId,
+        input.serviceType,
+        amount,
         freeTrialThreshold,
         amount,
       )
@@ -517,6 +529,13 @@ export async function addCredits(
       )
       select ?, ?, 'purchase', ?, balance + ?, ?, ?, ?, 'trigger_v1', ?
       from credit_balances where user_id = ?
+      and (? is null or (
+        not exists (select 1 from credit_transactions where stripe_payment_intent_id = ? and type='purchase')
+        and not exists (select 1 from integration_dead_letters where queue_name='stripe-wallet-review'
+          and status='pending' and json_extract(case when json_valid(payload) then payload end,'$.paymentIntentId') = ?)
+        and exists (select 1 from stripe_checkout_sessions s where s.id=? and s.user_id=?
+          and s.status='pending' and s.credits_purchased=? and (s.payment_intent_id is null or s.payment_intent_id=?))
+      ))
       on conflict do nothing
     `)
     .bind(
@@ -529,6 +548,13 @@ export async function addCredits(
       `Purchased ${amount} credit${amount > 1 ? "s" : ""}`,
       toSqlTimestamp(now),
       userId,
+      stripePaymentIntentId ?? null,
+      stripePaymentIntentId ?? null,
+      stripePaymentIntentId ?? null,
+      stripeSessionId,
+      userId,
+      amount,
+      stripePaymentIntentId ?? null,
     )
     .run();
 }
@@ -542,7 +568,7 @@ export async function adjustCredits(
   reason: string,
   adminUserId: string,
   options: CreditMutationOptions = {},
-): Promise<void> {
+): Promise<number> {
   if (!Number.isSafeInteger(amount) || amount === 0) {
     throw new Error("invalid_credit_amount");
   }
@@ -568,7 +594,7 @@ export async function adjustCredits(
     .bind(userId, timestamp, timestamp)
     .run();
 
-  let inserted: { id: string } | null = null;
+  let inserted: { id: string; balanceAfter: number } | null = null;
   try {
     inserted = await client
       .prepare(`
@@ -597,7 +623,7 @@ export async function adjustCredits(
         where balance.user_id = ?
           and (? > 0 or balance.balance >= abs(?))
         on conflict(id) do nothing
-        returning id
+        returning id, balance_after as balanceAfter
       `)
       .bind(
         transactionId,
@@ -610,7 +636,7 @@ export async function adjustCredits(
         amount,
         amount,
       )
-      .first<{ id: string }>();
+      .first<{ id: string; balanceAfter: number }>();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (message.includes("credit_balance_insufficient")) {
@@ -618,12 +644,13 @@ export async function adjustCredits(
     }
     throw error;
   }
-  if (inserted) return;
+  if (inserted) return inserted.balanceAfter;
   const existing = await db.query.creditTransactions.findFirst({
     where: eq(creditTransactions.id, transactionId),
   });
+  if (!existing) throw new Error("insufficient_balance");
   if (
-    existing?.userId !== userId ||
+    existing.userId !== userId ||
     existing.type !== "adjustment" ||
     existing.amount !== amount ||
     existing.description !== reason ||
@@ -631,6 +658,7 @@ export async function adjustCredits(
   ) {
     throw new Error(`credit_adjustment_conflict:${transactionId}`);
   }
+  return existing.balanceAfter;
 }
 
 export type TransactionHistoryEntry = {

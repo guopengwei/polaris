@@ -43,7 +43,6 @@ import { Separator } from "~/components/ui/separator";
 import { Textarea } from "~/components/ui/textarea";
 import type { TrialMatch } from "~/lib/services/clinical-trials.server";
 import {
-  extractCountryFromLocation,
   formatTrialPhaseLabel,
   normalizeTrialPhase,
 } from "~/lib/services/trial-matching/view-utils";
@@ -651,8 +650,7 @@ export function TrialCard({
                   <span className="text-slate-300 dark:text-slate-700">•</span>
                   <span className="flex items-center gap-1">
                     <MapPin className="size-3" />
-                    {extractCountryFromLocation(trial.location) ||
-                      trial.location}
+                    {trial.location}
                   </span>
                 </>
               )}

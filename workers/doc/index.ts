@@ -69,7 +69,7 @@ import {
   ensureDocumentExecution,
   reconcileDocumentExecutions,
 } from "./dispatch";
-import { createRecoveredDocumentQueueMessage } from "./execution-message";
+import { createSweepQueueMessage } from "./execution-message";
 import {
   failDocumentAttempt,
   finalizeDocumentAttempt,
@@ -1233,6 +1233,7 @@ export async function sweepUnenqueuedDocumentJobs(
   const rows = await db
     .select({
       jobId: documentProcessingJobs.id,
+      jobType: documentProcessingJobs.jobType,
       documentId: documentProcessingJobs.documentId,
       patientId: documentProcessingJobs.patientId,
       jobPriority: documentProcessingJobs.priority,
@@ -1260,7 +1261,10 @@ export async function sweepUnenqueuedDocumentJobs(
     )
     .where(
       and(
-        eq(documentProcessingJobs.jobType, "ingest"),
+        inArray(documentProcessingJobs.jobType, [
+          "ingest",
+          "recover_multipage_report",
+        ]),
         eq(documentProcessingJobs.executionEngine, "queue"),
         or(
           and(
@@ -1310,7 +1314,7 @@ export async function sweepUnenqueuedDocumentJobs(
     }
 
     try {
-      const message = createRecoveredDocumentQueueMessage(row);
+      const message = createSweepQueueMessage(row);
       await ensureDocumentExecution(env, row.jobId, { queue, message });
       await db
         .update(documentProcessingJobs)
@@ -1420,10 +1424,10 @@ async function handleScheduled(
   const startedAt = Date.now();
 
   try {
+    await cleanDocumentStageCandidates(getWorkerDb(env), getR2Binding(env));
     if (env.DOCUMENT_WORKFLOW) {
       const repairs = await Promise.allSettled([
         repairWorkflowPublications(env),
-        cleanDocumentStageCandidates(getWorkerDb(env), getR2Binding(env)),
         reconcileDocumentExecutions(env),
       ]);
       if (repairs.some((result) => result.status === "rejected"))

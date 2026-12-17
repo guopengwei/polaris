@@ -281,7 +281,7 @@ export async function parityReport() {
   }
 }
 
-// Schema digests reviewed at migration 0108. Review the report before updating a digest.
+// Schema digests reviewed at migration 0109. Review the report before updating a digest.
 const baseline = {
   migrationDigest:
     "806a8a3650ed8ba2224b8424581709a3ae7539fe885e385d526906f652ad8e4b",
@@ -292,7 +292,7 @@ const baseline = {
   driftDigest:
     "a67f5ebe68f6d5b0898924974facb7f515b2e5d9c9a5b3bf7b24b7bc3b4a37d8",
   triggerDigest:
-    "883c48ab3f6d78aeacd9bc3fd4e4f34bdc7123a5f3458de4f7fac27567be77d4",
+    "6cbcb1d5d6d148db3f6a2eaec621ce7ad232bc5b64afa24b93224d0404e9d36a",
 };
 
 export function checkReport(report) {

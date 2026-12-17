@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { deepSearchReports, user } from "~/lib/database/schema";
-import { getDeepSearchReport } from "~/lib/services/deep-search-worker.server";
+import {
+  getDeepSearchReport,
+  listDeepSearchReports,
+} from "~/lib/services/deep-search-worker.server";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -71,6 +74,28 @@ describe("deep search report service", () => {
     });
 
     const result = await getDeepSearchReport(patientId, reportId, "en");
+    const [summary] = await listDeepSearchReports(patientId, {
+      reportId,
+      limit: 1,
+    });
+    expect(summary).toEqual(
+      expect.objectContaining({
+        id: reportId,
+        status: "failed",
+        updatedAt: result?.report.updatedAt,
+      }),
+    );
+    expect(summary).not.toHaveProperty("fullReport");
+    expect(summary).not.toHaveProperty("metadata");
+    expect(
+      await listDeepSearchReports(randomUUID(), { reportId, limit: 1 }),
+    ).toEqual([]);
+    expect(
+      await listDeepSearchReports(patientId, {
+        reportId: randomUUID(),
+        limit: 1,
+      }),
+    ).toEqual([]);
 
     expect(result?.report.metadata).toEqual({
       phase: "researching",

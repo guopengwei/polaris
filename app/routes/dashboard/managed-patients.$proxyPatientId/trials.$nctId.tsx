@@ -11,10 +11,8 @@ import {
 } from "~/lib/services/clinical-trials.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
-import {
-  getLatestCompletedTrialMatchingJob,
-  triggerSingleTrialAssessment,
-} from "~/lib/services/trial-matching.worker.server";
+import { selectedTrialPublication } from "~/lib/services/trial-matching/selection.server";
+import { triggerSingleTrialAssessment } from "~/lib/services/trial-matching.worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import TrialDetailRoute, { meta } from "~/routes/dashboard/trials.$nctId";
 import type { Route } from "./+types/trials.$nctId";
@@ -67,9 +65,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
-  const publishedJob = await getLatestCompletedTrialMatchingJob(
-    proxyPatient.id,
-  );
+  const publishedJob = await selectedTrialPublication(request, proxyPatient.id);
   const trial = await getPatientTrialDetail(
     proxyPatient.id,
     nctId,
@@ -138,9 +134,7 @@ export async function action({
   }
 
   const normalizedNctId = nctId.trim().toUpperCase();
-  const publishedJob = await getLatestCompletedTrialMatchingJob(
-    proxyPatient.id,
-  );
+  const publishedJob = await selectedTrialPublication(request, proxyPatient.id);
   const match = await getPublishedPatientTrialMatchById(
     proxyPatient.id,
     trialId,

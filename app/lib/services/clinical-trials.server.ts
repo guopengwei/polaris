@@ -7,6 +7,12 @@ import {
   deepResearchTrials,
 } from "~/lib/database/schema";
 import { en } from "~/lib/i18n/locales/en";
+import {
+  openRegistrySites,
+  readTrialRanking,
+  registryLocationSummary,
+  type TrialSite,
+} from "~/lib/trial-ranking-evidence";
 import { trialRecruitment } from "~/lib/trial-recruitment";
 
 type ClinicalTrialMatchRecord = typeof clinicalTrialMatches.$inferSelect;
@@ -29,11 +35,14 @@ export type TrialMatch = {
   matchedCriteria: string[];
   missingInformation: string[];
   needsAssessment: boolean;
+  resultSetId?: string | null;
   contextHash?: string | null;
   matchedAt: string | null;
   source: TrialSource;
   matchLevel?: string | null;
   isRecruiting: boolean;
+  recruitingCountries?: string[];
+  sites?: TrialSite[];
   originHint?: string | null;
   criteriaAssessments: TrialCriterionAssessment[];
   scoreBreakdown: TrialScoreFactor[];
@@ -463,6 +472,17 @@ async function fetchDeepResearchTrials(patientId: string) {
 }
 
 function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
+  const ranking = readTrialRanking(trial.scoreBreakdown);
+  const sites = ranking?.sites ?? [];
+  const recruitingCountries = Array.from(
+    new Set(
+      openRegistrySites({
+        sites,
+        registryUpdatedAt: trial.registryUpdatedAt,
+        status: trial.trialStatus,
+      }).flatMap((site) => (site.country ? [site.country] : [])),
+    ),
+  );
   const matchedCriteriaRaw = parseJsonArray(trial.matchedCriteria);
   const { originHint, filtered } = extractOriginHint(matchedCriteriaRaw);
   const missingInformation = parseJsonArray(trial.missingInformation);
@@ -480,13 +500,16 @@ function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
     phase: trial.phase,
     status: trial.trialStatus,
     sponsor: trial.sponsor,
-    location: trial.location,
+    location: registryLocationSummary({ ...trial, sites }),
+    sites,
+    recruitingCountries,
     decision: trial.decision,
     rankingScore: sanitizeScore(trial.rankingScore),
     rationale: trial.rationale,
     matchedCriteria: filtered,
     missingInformation,
     needsAssessment,
+    resultSetId: trial.resultSetId,
     contextHash: trial.contextHash,
     matchedAt: toIsoString(trial.matchedAt),
     source: "match",
@@ -495,7 +518,9 @@ function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
       ? originHint
       : (originHint ?? "Historical legacy record"),
     criteriaAssessments: parseCriteriaAssessments(trial.criteriaAssessments),
-    scoreBreakdown: parseScoreBreakdown(trial.scoreBreakdown),
+    scoreBreakdown: parseScoreBreakdown(
+      ranking ? JSON.stringify(ranking.factors) : trial.scoreBreakdown,
+    ),
     registryUpdatedAt: toIsoString(trial.registryUpdatedAt),
     promptVersion: trial.promptVersion,
     schemaVersion: trial.schemaVersion,
@@ -522,7 +547,7 @@ function normalizeResearchTrial(
     phase: trial.phase,
     status: trial.status,
     sponsor: trial.sponsor,
-    location: trial.location,
+    location: registryLocationSummary({ location: trial.location }),
     decision: DEEP_RESEARCH_DECISION,
     rankingScore: inferredScore,
     rationale: trial.rationale ?? request.topic ?? null,

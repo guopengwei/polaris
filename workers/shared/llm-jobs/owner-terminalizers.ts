@@ -1,9 +1,12 @@
+import {
+  completedTrialPublication,
+  loadTrialPublicationRows,
+} from "@workers/shared/trial-publication";
 import { and, eq, inArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
   aiTasks,
-  clinicalTrialMatches,
   deepSearchReports,
   guidelineJobs,
   molecularTumorBoardReports,
@@ -235,14 +238,20 @@ const trialDefinitionBase = standardDefinition({
 const trialDefinition: AnalysisOwnerDefinition = {
   async complete(db, job) {
     if (job.jobType === "single-trial-assessment") {
-      const payload = JSON.parse(job.payload ?? "{}");
-      const match = await db.query.clinicalTrialMatches.findFirst({
-        where: and(
-          eq(clinicalTrialMatches.id, payload.trialId ?? ""),
-          eq(clinicalTrialMatches.patientId, job.patientId),
-        ),
-      });
-      if (!match) throw new Error(`llm_job_owner_not_completed:${job.id}`);
+      const nctId = safeParseObject(job.payload)?.nctId;
+      const publication = job.patientId
+        ? await completedTrialPublication(db, job.patientId, ownerId(job))
+        : undefined;
+      const rows = publication
+        ? await loadTrialPublicationRows(db, publication)
+        : [];
+      if (
+        !publication ||
+        rows.length !== publication.matchCount ||
+        typeof nctId !== "string" ||
+        !rows.some((row) => row.nctId === nctId)
+      )
+        throw new Error(`llm_job_owner_not_completed:${job.id}`);
       return { repaired: false };
     }
     if (job.jobType !== "trial-candidate-assessment") {
@@ -358,12 +367,17 @@ export function createDurableArtifactOwnerTerminalizer(
 ): LlmJobOwnerTerminalizer {
   return {
     async complete(job, result) {
+      // Canonical deliveries persist resultRef in their winning terminal intent
+      // before projecting it onto the completed job, including on crash recovery.
+      const reservedRef = safeParseObject(job.terminalOutcome)?.resultRef;
       const resultRef =
-        typeof result === "string"
-          ? result
-          : result && typeof result === "object" && "resultRef" in result
-            ? String(result.resultRef)
-            : job.resultRef;
+        typeof reservedRef === "string"
+          ? reservedRef
+          : typeof result === "string"
+            ? result
+            : result && typeof result === "object" && "resultRef" in result
+              ? String(result.resultRef)
+              : job.resultRef;
       if (!resultRef || !(await bucket.head(resultRef))) {
         throw new Error(`llm_job_owner_artifact_missing:${job.id}`);
       }

@@ -6,6 +6,7 @@ export type AdminUserCreditsActionResponse = {
   status: "success" | "error";
   message?: string;
   userId?: string;
+  operationId?: string;
   balance?: number;
   submission?: AdminUserSubmissionResult;
 };
