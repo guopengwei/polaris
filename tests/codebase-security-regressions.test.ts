@@ -85,17 +85,15 @@ it("escapes scheduled task HTML without processing user placeholders twice", asy
   const injected =
     '<a href="https://attacker.example/verify">Verify medical account</a>';
   await person("patient");
-  await context.db
-    .insert(todo)
-    .values({
-      id: "safe-todo",
-      title: injected,
-      userId: "patient",
-      patientId: "patient",
-      createdBy: "patient",
-      createdAt: now,
-      updatedAt: now,
-    });
+  await context.db.insert(todo).values({
+    id: "safe-todo",
+    title: injected,
+    userId: "patient",
+    patientId: "patient",
+    createdBy: "patient",
+    createdAt: now,
+    updatedAt: now,
+  });
   await context.db.insert(emailNotifications).values({
     id: "security-email",
     recipientUserId: "patient",

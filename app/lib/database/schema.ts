@@ -2080,6 +2080,21 @@ export const trialCandidateReviewDispositions = sqliteTable(
   ],
 );
 
+// Register every immutable PDF generation before issuing the R2 write.
+export const reportPdfDerivatives = sqliteTable(
+  "report_pdf_derivatives",
+  {
+    artifactKey: text("artifact_key").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    writeFenceUntil: integer("write_fence_until", {
+      mode: "timestamp",
+    }).notNull(),
+  },
+  (table) => [index("report_pdf_derivatives_patient_idx").on(table.patientId)],
+);
+
 export const trialSearchPdfs = sqliteTable(
   "trial_search_pdfs",
   {

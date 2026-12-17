@@ -385,14 +385,12 @@ describe("future-runs-only clinical activation", () => {
           where: eq(patientContextSnapshots.id, "current-snapshot"),
         });
         if (!prior) throw new Error("missing fixture snapshot");
-        await db
-          .insert(patientContextSnapshots)
-          .values({
-            ...prior,
-            id: "newer-snapshot",
-            inputHash: "newer-hash",
-            generatedAt: new Date(now.getTime() + 60_000),
-          });
+        await db.insert(patientContextSnapshots).values({
+          ...prior,
+          id: "newer-snapshot",
+          inputHash: "newer-hash",
+          generatedAt: new Date(now.getTime() + 60_000),
+        });
         await db
           .update(caseRefreshes)
           .set({ status: "completed", completedAt: now })
@@ -444,27 +442,23 @@ describe("future-runs-only clinical activation", () => {
     async (limit) => {
       const { db, env } = context;
       const invalid = "000-no-snapshot";
-      await db
-        .insert(user)
-        .values({
-          id: invalid,
-          name: "Unknown snapshot",
-          email: "missing@example.test",
-          role: "patient",
-          emailVerified: false,
-          createdAt: now,
-          updatedAt: now,
-        });
-      await db
-        .insert(patientAnalysisState)
-        .values({
-          id: "bad",
-          patientId: invalid,
-          reportFamily: "second_opinion",
-          currentness: "current",
-          artifactId: "unrepairable",
-          updatedAt: now,
-        });
+      await db.insert(user).values({
+        id: invalid,
+        name: "Unknown snapshot",
+        email: "missing@example.test",
+        role: "patient",
+        emailVerified: false,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await db.insert(patientAnalysisState).values({
+        id: "bad",
+        patientId: invalid,
+        reportFamily: "second_opinion",
+        currentness: "current",
+        artifactId: "unrepairable",
+        updatedAt: now,
+      });
       await activate("new-release", null, 0, "refresh_existing");
       expect(await planReleaseRefreshes(env, undefined, limit, now)).toBe(
         limit - 1,

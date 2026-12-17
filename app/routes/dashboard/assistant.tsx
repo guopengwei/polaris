@@ -68,7 +68,6 @@ import { useAssistantScope } from "~/hooks/use-assistant-scope";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { handleAssistantComposerKeyDown } from "~/lib/assistant/composer-keyboard";
 import { getAssistantMessageContentClassName } from "~/lib/assistant/message-styles";
-import { readAssistantTurn } from "~/lib/assistant/turn-stream";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
@@ -644,6 +643,15 @@ function SessionWorkspace({ loaderData }: AssistantRouteComponentProps) {
             message,
           ]);
         };
+        // Decode only when a prompt has a successful response.
+        const { readAssistantTurn } = await import(
+          "~/lib/assistant/turn-stream"
+        );
+        if (
+          controller.signal.aborted ||
+          controller !== abortControllerRef.current
+        )
+          throw new DOMException("Aborted", "AbortError");
         const terminal = await readAssistantTurn(
           response,
           userMessageId,

@@ -420,7 +420,7 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
       promptVersion: PROMPT_VERSION,
       generatedAt,
     },
-    ttlSeconds: null,
+    ttlSeconds: 86_400,
   });
 
   return { translated, derivative, cached: false };
@@ -561,7 +561,7 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
       promptVersion: PROMPT_VERSION,
       generatedAt,
     },
-    ttlSeconds: null,
+    ttlSeconds: 86_400,
   });
 
   return { translated, derivative, cached: false };

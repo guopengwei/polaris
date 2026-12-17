@@ -1,6 +1,5 @@
 import { and, asc, eq, inArray, isNull, lte, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-
 import type * as schema from "~/lib/database/schema";
 import {
   artifactDeletionItems,
@@ -16,6 +15,7 @@ import {
   documentUploadAttempts,
   user,
 } from "~/lib/database/schema";
+import { inventoryAccountReports } from "./report-pdf-ownership.server";
 
 const PROCESSING_STALE_MS = 15 * 60 * 1000;
 
@@ -305,14 +305,24 @@ export async function processArtifactDeletionJob(input: {
     now,
     job,
   );
+  const failures: Error[] = [];
+  let remainingPrefixPages = false;
+  try {
+    remainingPrefixPages = await inventoryAccountReports(
+      input.db,
+      input.r2,
+      job,
+      now,
+    );
+  } catch {
+    failures.push(new Error("report-inventory-incomplete"));
+  }
   const items = await input.db.query.artifactDeletionItems.findMany({
     where: and(
       eq(artifactDeletionItems.jobId, job.id),
       inArray(artifactDeletionItems.status, ["pending", "failed"]),
     ),
   });
-  const failures: Error[] = [];
-  let remainingPrefixPages = false;
   for (const item of items) {
     try {
       if (item.artifactType === "stage-checkpoint-prefix") {

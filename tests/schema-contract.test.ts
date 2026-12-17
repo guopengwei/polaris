@@ -17,10 +17,10 @@ it("checks migration history, Drizzle structure and all SQL trigger definitions"
       encoding: "utf8",
     }),
   );
-  expect(report.declaredTables).toBe(131);
-  expect(report.migratedTables).toBe(131);
+  expect(report.declaredTables).toBe(132);
+  expect(report.migratedTables).toBe(132);
   expect(report.differences).toHaveLength(6);
-  expect(report.triggers).toHaveLength(78);
+  expect(report.triggers).toHaveLength(86);
   expect(checkReport({ ...report, triggerDigest: "different" })).toContain(
     "triggerDigest",
   );

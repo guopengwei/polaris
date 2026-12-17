@@ -1,0 +1,122 @@
+import { and, eq, sql } from "drizzle-orm";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+import type * as schema from "~/lib/database/schema";
+import {
+  artifactDeletionItems,
+  artifactDeletionJobs,
+  reportPdfDerivatives,
+} from "~/lib/database/schema";
+import { buildPdfPresentationKey } from "~/lib/report-pdf/presentation";
+
+type Database = DrizzleD1Database<typeof schema>;
+type Source = Parameters<typeof buildPdfPresentationKey>[0];
+function requireSegment(value: string) {
+  if (
+    !value ||
+    value === "." ||
+    value === ".." ||
+    /[\\/]/u.test(value) ||
+    value.includes("\u0000")
+  )
+    throw new Error("invalid-report-storage-segment");
+}
+
+// Use the database clock; the erasure job must outlast in-flight queue PUTs
+// even when the writer exits before receiving an acknowledgement.
+export async function registerPdfDerivative(
+  db: Database,
+  source: Source,
+  uploading: boolean,
+) {
+  requireSegment(source.patientId);
+  requireSegment(source.reportId);
+  const artifactKey = buildPdfPresentationKey(source);
+  const until = uploading ? sql`unixepoch()+1800` : sql`unixepoch()`;
+  const [row] = await db
+    .insert(reportPdfDerivatives)
+    .values({
+      artifactKey,
+      patientId: source.patientId,
+      writeFenceUntil: until,
+    })
+    .onConflictDoUpdate({
+      target: reportPdfDerivatives.artifactKey,
+      set: {
+        writeFenceUntil: sql`max(${reportPdfDerivatives.writeFenceUntil}, ${until})`,
+      },
+      setWhere: eq(reportPdfDerivatives.patientId, source.patientId),
+    })
+    .returning({ key: reportPdfDerivatives.artifactKey });
+  if (!row) throw new Error("report-pdf-registration-lost");
+}
+
+export async function confirmPdfDerivative(db: Database, source: Source) {
+  const registered = await db.query.reportPdfDerivatives.findFirst({
+    columns: { artifactKey: true },
+    where: and(
+      eq(reportPdfDerivatives.patientId, source.patientId),
+      eq(reportPdfDerivatives.artifactKey, buildPdfPresentationKey(source)),
+    ),
+  });
+  if (registered) return;
+  // An unusually late acknowledgement after an already completed sweep
+  // needs another pass over the exact same account prefix.
+  await db
+    .update(artifactDeletionJobs)
+    .set({
+      status: "pending",
+      completedAt: null,
+      nextAttemptAt: null,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(artifactDeletionJobs.sourceType, "account"),
+        eq(artifactDeletionJobs.sourceId, source.patientId),
+        eq(artifactDeletionJobs.status, "completed"),
+      ),
+    );
+  throw new Error("report-pdf-owner-gone");
+}
+
+// Include all pre-registry versions, even if their source report was removed
+// years ago. Persist the actual keys before deletion. Always restart at page
+// one: the successfully processed page no longer exists.
+export async function inventoryAccountReports(
+  db: Database,
+  r2: Pick<R2Bucket, "list">,
+  job: { id: string; sourceId: string; sourceType: string },
+  now: Date,
+) {
+  if (job.sourceType !== "account") return false;
+  requireSegment(job.sourceId);
+  const prefix = `reports/${job.sourceId}/`;
+  const page = await r2.list({ prefix, limit: 50 });
+  const keys = page.objects.map(({ key }) => {
+    if (!key.startsWith(prefix)) throw new Error("invalid-report-prefix");
+    return key;
+  });
+  for (let offset = 0; offset < keys.length; offset += 10) {
+    await db
+      .insert(artifactDeletionItems)
+      .values(
+        keys.slice(offset, offset + 10).map((artifactKey) => ({
+          id: crypto.randomUUID(),
+          jobId: job.id,
+          artifactType: "account-artifact",
+          artifactKey,
+          status: "pending" as const,
+          createdAt: now,
+          updatedAt: now,
+        })),
+      )
+      .onConflictDoUpdate({
+        target: [
+          artifactDeletionItems.jobId,
+          artifactDeletionItems.artifactKey,
+        ],
+        set: { status: "pending", completedAt: null, updatedAt: now },
+      });
+  }
+  return page.truncated;
+}

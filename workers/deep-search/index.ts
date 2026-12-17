@@ -654,6 +654,7 @@ async function processDeepSearchTask(
           message.promptVersion >= 3
             ? await runDeepSearchRoundV3(client, roundInput, {
                 searchEnv: context.env,
+                deadlineAt,
                 model: roundModel,
                 existingBundle: groundedEvidenceBundles[index] ?? null,
                 onBundleCollected: async (bundle) => {
@@ -2063,12 +2064,11 @@ function isRetryableDeepSearchError(error: Error): boolean {
     return isRetryableStatus(error.status);
   }
 
-  if (error instanceof DeepSearchGroundingUnavailableError) {
-    return true;
-  }
-
   if (error instanceof GroundedEvidenceError) return true;
+  if (error instanceof DOMException && error.name === "TimeoutError")
+    return true;
 
+  // Includes unavailable grounding and invalid evidence.
   if (error instanceof GeminiStructuredOutputError) {
     return true;
   }

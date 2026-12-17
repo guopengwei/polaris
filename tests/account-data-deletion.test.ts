@@ -1,14 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-
 import {
+  artifactDeletionItems,
   documents,
+  reportPdfDerivatives,
   trialCandidateAssessmentCandidateIndex,
   trialCandidateAssessmentPackages,
   user,
 } from "~/lib/database/schema";
+import { buildPdfPresentationKey } from "~/lib/report-pdf/presentation";
 import { deleteAccountR2Artifacts } from "~/lib/services/account-data-deletion.server";
+import { processArtifactDeletionJob } from "~/lib/services/artifact-deletion.server";
+import {
+  confirmPdfDerivative,
+  registerPdfDerivative,
+} from "~/lib/services/report-pdf-ownership.server";
 import { createTestContext } from "./utils/test-env";
 
 describe("account R2 artifact deletion", () => {
@@ -20,6 +27,75 @@ describe("account R2 artifact deletion", () => {
 
   afterEach(() => context.dispose());
 
+  it("retains a pending manifest through late PDF uploads and sweeps all prior versions only for the erased account", async () => {
+    const patientId = "owner-a";
+    const now = new Date();
+    const later = new Date(now.getTime() + 60 * 60_000);
+    for (const id of [patientId, "owner-ab"])
+      await context.db.insert(user).values({
+        id,
+        name: id,
+        email: id + "@example.test",
+        role: "patient",
+        emailVerified: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+    const source = {
+      patientId,
+      reportId: "report-a",
+      reportType: "guideline" as const,
+    };
+    const key = buildPdfPresentationKey(source);
+    const otherKey = buildPdfPresentationKey({
+      ...source,
+      patientId: "owner-ab",
+    });
+    const history = Array.from(
+      { length: 55 },
+      (_, i) => `reports/${patientId}/guideline/old-${i}/presentation-v1.pdf`,
+    );
+    const jobId = "account:" + patientId;
+    const sweep = { db: context.db, r2: context.env.R2, jobId };
+    await context.env.R2.put(otherKey, "other");
+    for (const version of history) await context.env.R2.put(version, "prior");
+    await registerPdfDerivative(context.db, source, true);
+    await registerPdfDerivative(context.db, source, false);
+    await context.db.delete(user).where(eq(user.id, patientId));
+    expect(await context.db.select().from(reportPdfDerivatives)).toHaveLength(
+      0,
+    );
+    expect(await processArtifactDeletionJob({ ...sweep, now })).toBe("skipped");
+    expect(
+      await context.db.query.artifactDeletionItems.findFirst({
+        where: eq(artifactDeletionItems.jobId, jobId),
+      }),
+    ).toMatchObject({ artifactKey: key, status: "pending" });
+    await expect(
+      registerPdfDerivative(context.db, source, true),
+    ).rejects.toThrow();
+    await context.env.R2.put(key, "already in flight");
+    await expect(confirmPdfDerivative(context.db, source)).rejects.toThrow(
+      "report-pdf-owner-gone",
+    );
+    expect(await processArtifactDeletionJob({ ...sweep, now: later })).toBe(
+      "pending",
+    );
+    expect(await processArtifactDeletionJob({ ...sweep, now: later })).toBe(
+      "completed",
+    );
+    expect(
+      (await context.env.R2.list({ prefix: `reports/${patientId}/` })).objects,
+    ).toHaveLength(0);
+    expect(await context.env.R2.head(otherKey)).not.toBeNull();
+    await context.env.R2.put(key, "late acknowledgement");
+    await expect(confirmPdfDerivative(context.db, source)).rejects.toThrow();
+    expect(await processArtifactDeletionJob({ ...sweep, now: later })).toBe(
+      "completed",
+    );
+    expect(await context.env.R2.head(key)).toBeNull();
+    expect(await context.env.R2.head(otherKey)).not.toBeNull();
+  });
   it("durably inventories managed avatar and medical binaries with DB deletion", async () => {
     const patientId = randomUUID();
     const documentId = randomUUID();

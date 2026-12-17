@@ -257,8 +257,20 @@ for retry budgets, historical-data limits, account erasure and professional sour
 artifact auditing. Analytics has no HTTP operations surface; privileged queries
 remain scheduled-only.
 
-Support report translations use the current request's D1 binding and encryption keyring. Guideline analysis and Second Opinion have separate cache namespaces. Their fingerprints include immutable source revision, artifact identity, language pair, translation rule, prompt version and model. A hit returns the original derivative timestamp. New entries have no expiry. An expired or invalid translated report is regenerated. Unreadable encrypted envelopes and missing keys surface a cache error. The next request initializes its own cache, so correcting the keyring permits recovery without restarting the Worker. Keep older decrypt keys during rotation.
+Support report translations use the current request's D1 binding and encryption keyring. Guideline analysis and Second Opinion have separate cache namespaces. Their fingerprints include immutable source revision, artifact identity, language pair, translation rule, prompt version and model. A hit returns the original derivative timestamp. Translation entries expire after 24 hours. The database rejects writes after source removal, including late cache upserts, and deletes the corresponding namespace and artifact ID when its report is deleted or cascaded. An expired or invalid translated report is regenerated. Unreadable encrypted envelopes and missing keys surface a cache error. The next request initializes its own cache, so correcting the keyring permits recovery without restarting the Worker. Keep older decrypt keys during rotation.
 
 Trial discovery caches public registry pages for 15 minutes under a hash of the full registry URL. It validates each hit and refetches on a miss, expiry, malformed payload or read error. A failed write still returns the fetched page. Trial assessment caches validated candidate findings for six hours. Its key includes the assessment scope, model, context, trial identifier, title, eligibility criteria and registry version. Invalid evidence references or an unreadable entry trigger reassessment of that candidate. A write failure still returns the validated assessment.
 
 Both use the disposable encrypted LLM cache. Each caller owns its namespace, fingerprint, validation and expiry policy. Trial job recovery instead uses the durable checkpoint store described above. The D1 record identifies the R2 object and its integrity metadata across retries.
+
+
+### Erasing report presentations
+
+Apply migration 0105 with the corresponding PDF, cleanup and translation workers.
+Pause PDF publication during cutover and drain old workers first. Every generated
+presentation registers its owner before upload. Account deletion captures the
+keys in the durable manifest and delays cleanup until 30 minutes after the last
+upload intent to outlast in-flight queue writes. A bounded sweep inventories
+the account’s exact reports prefix on each cleanup pass for older versions.
+Do not reuse deleted account IDs. Previously completed erasures and old,
+noncanonical storage layouts require separate operator reconciliation.

@@ -1,11 +1,12 @@
-import type { GenerateContentParameters, GoogleGenAI } from "@google/genai";
+import type { GenerateContentParameters } from "@google/genai";
+
+type GeminiBudget = number | { timeoutMs: number };
 
 /** A non-streaming provider request must settle before the caller's execution budget expires. */
-export async function generateGeminiContent(
-  models: Pick<GoogleGenAI["models"], "generateContent">,
-  request: GenerateContentParameters,
-  budget: number | { timeoutMs: number },
-) {
+export async function withGeminiDeadline<T>(
+  budget: GeminiBudget,
+  invoke: (signal: AbortSignal, remaining: number) => Promise<T>,
+): Promise<T> {
   const now = Date.now();
   const deadlineAt =
     typeof budget === "number" ? budget : now + budget.timeoutMs;
@@ -22,14 +23,7 @@ export async function generateGeminiContent(
   });
   try {
     const response = await Promise.race([
-      models.generateContent({
-        ...request,
-        config: {
-          ...request.config,
-          abortSignal: controller.signal,
-          httpOptions: { ...request.config?.httpOptions, timeout: remaining },
-        },
-      }),
+      invoke(controller.signal, remaining),
       deadline,
     ]);
     if (Date.now() >= deadlineAt) throw timeout;
@@ -37,4 +31,21 @@ export async function generateGeminiContent(
   } finally {
     clearTimeout(timer);
   }
+}
+
+export function generateGeminiContent<T>(
+  models: { generateContent(input: GenerateContentParameters): Promise<T> },
+  request: GenerateContentParameters,
+  budget: GeminiBudget,
+) {
+  return withGeminiDeadline(budget, (abortSignal, timeout) =>
+    models.generateContent({
+      ...request,
+      config: {
+        ...request.config,
+        abortSignal,
+        httpOptions: { ...request.config?.httpOptions, timeout },
+      },
+    }),
+  );
 }

@@ -131,20 +131,18 @@ describe("Case Refresh historical backfill", () => {
   it("inventories invalid rows, never replaces a selected report and counts data changes before convergence", async () => {
     const { db, env } = context;
     const now = new Date("2026-09-05T00:00:00Z");
-    await db
-      .insert(patientContextSnapshots)
-      .values({
-        id: "historical-input",
-        patientId: PATIENT_ID,
-        inputHash: "historic-only",
-        schemaVersion: 1,
-        snapshotLevel: "patient",
-        summary: "fixture",
-        documentCount: 1,
-        generatedAt: now,
-        lastAccessedAt: now,
-        createdAt: now,
-      });
+    await db.insert(patientContextSnapshots).values({
+      id: "historical-input",
+      patientId: PATIENT_ID,
+      inputHash: "historic-only",
+      schemaVersion: 1,
+      snapshotLevel: "patient",
+      summary: "fixture",
+      documentCount: 1,
+      generatedAt: now,
+      lastAccessedAt: now,
+      createdAt: now,
+    });
     const base = {
       patientId: PATIENT_ID,
       patientSnapshotId: "historical-input",
@@ -251,34 +249,30 @@ describe("Case Refresh historical backfill", () => {
     const { db, env } = context;
     const now = new Date("2026-09-06T00:00:00Z");
     const patientId = "admin_user_default";
-    await db
-      .insert(patientContextSnapshots)
-      .values({
-        id: "historic-snapshot",
-        patientId,
-        inputHash: "historic-only-2",
-        schemaVersion: 1,
-        snapshotLevel: "patient",
-        summary: "fixture",
-        documentCount: 1,
-        generatedAt: now,
-        lastAccessedAt: now,
-        createdAt: now,
-      });
-    await db
-      .insert(deepSearchReports)
-      .values({
-        id: "legacy-seed",
-        patientId,
-        patientSnapshotId: "historic-snapshot",
-        status: "completed",
-        userQuery: "fixture",
-        fullReport: "synthetic archived report",
-        pdfKey: "legacy/fixture.pdf",
-        completedAt: now,
-        createdAt: now,
-        updatedAt: now,
-      });
+    await db.insert(patientContextSnapshots).values({
+      id: "historic-snapshot",
+      patientId,
+      inputHash: "historic-only-2",
+      schemaVersion: 1,
+      snapshotLevel: "patient",
+      summary: "fixture",
+      documentCount: 1,
+      generatedAt: now,
+      lastAccessedAt: now,
+      createdAt: now,
+    });
+    await db.insert(deepSearchReports).values({
+      id: "legacy-seed",
+      patientId,
+      patientSnapshotId: "historic-snapshot",
+      status: "completed",
+      userQuery: "fixture",
+      fullReport: "synthetic archived report",
+      pdfKey: "legacy/fixture.pdf",
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
     const { cohortId } = await startCaseRefreshHistoryBackfill({
       env,
       adminUserId: patientId,
