@@ -60,6 +60,7 @@ import {
   type RunAllToolAdapter,
   stringifyRunAllChildPayload,
 } from "./run-all-tool-adapters.server";
+import { isUsableTrialCondition } from "./trial-matching/condition";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "./trial-matching/constants";
 
 const logger = /* @__PURE__ */ createLogger("run-all-orchestrator");
@@ -167,10 +168,12 @@ function createChildPlan(input: {
   payload: ChildPayload;
   creditsRequired?: number;
   requiresPayment?: boolean;
+  skipReason?: string;
   paymentRecordId?: string | null;
   now: Date;
   deterministic?: boolean;
 }): typeof runAllChildJobs.$inferInsert {
+  const requiresPayment = !input.skipReason && (input.requiresPayment ?? true);
   return {
     id: input.deterministic
       ? `${input.runId}:${input.tool}:child`
@@ -181,22 +184,24 @@ function createChildPlan(input: {
     jobId: input.deterministic
       ? `${input.runId}:${input.tool}:job`
       : crypto.randomUUID(),
-    status: input.status,
-    requiresPayment: input.requiresPayment ?? true,
-    paymentRecordId:
-      input.requiresPayment === false
-        ? null
-        : (input.paymentRecordId ??
-          (input.deterministic
-            ? `${input.runId}:${input.tool}:payment`
-            : crypto.randomUUID())),
-    creditsRequired: input.creditsRequired ?? CREDITS_PER_ANALYSIS,
+    status: input.skipReason ? "skipped" : input.status,
+    requiresPayment,
+    paymentRecordId: requiresPayment
+      ? (input.paymentRecordId ??
+        (input.deterministic
+          ? `${input.runId}:${input.tool}:payment`
+          : crypto.randomUUID()))
+      : null,
+    creditsRequired: input.skipReason
+      ? 0
+      : (input.creditsRequired ?? CREDITS_PER_ANALYSIS),
     dependencyTool: input.dependencyTool ?? null,
     payload: stringifyPayload(input.payload),
     dispatchAttempts: 0,
     maxDispatchAttempts: 5,
     nextAttemptAt: null,
-    lastError: null,
+    lastError: input.skipReason ?? null,
+    completedAt: input.skipReason ? input.now : null,
     createdAt: input.now,
     updatedAt: input.now,
   };
@@ -274,6 +279,10 @@ export function buildInitialChildPlans({
       tool: "trials",
       serviceType: "trial_matcher",
       status: isV2 ? "ready" : "blocked",
+      skipReason:
+        isV2 && !isUsableTrialCondition(conditionLabel)
+          ? "trial_condition_unavailable"
+          : undefined,
       dependencyTool: isV2 ? null : "guidelineRecommendation",
       payload: {
         ...basePayload,
@@ -530,21 +539,16 @@ export async function startProxyPatientRunAll(
 
     await dispatchRunAllRun(env, runId);
 
-    return {
-      success: true,
-      runId,
-      startedTools:
-        orchestrationVersion === 2
-          ? [
-              "guidelineRecommendation",
-              "trials",
-              ...(includeMolecularTumorBoard
-                ? (["molecularTumorBoard"] as const)
-                : []),
-            ]
-          : ["guidelineRecommendation"],
-      skippedTools: includeMolecularTumorBoard ? [] : ["molecularTumorBoard"],
-    };
+    const startedTools: RunAllTool[] = ["guidelineRecommendation"];
+    const skippedTools: RunAllTool[] = [];
+    if (orchestrationVersion === 2) {
+      const trials = childPlans.find((child) => child.tool === "trials");
+      if (trials?.status === "skipped") skippedTools.push("trials");
+      else startedTools.push("trials");
+      if (includeMolecularTumorBoard) startedTools.push("molecularTumorBoard");
+    }
+    if (!includeMolecularTumorBoard) skippedTools.push("molecularTumorBoard");
+    return { success: true, runId, startedTools, skippedTools };
   } catch (error) {
     logger.error("Failed to start run-all orchestration", undefined, error);
     return { success: false, error: "server_error" };

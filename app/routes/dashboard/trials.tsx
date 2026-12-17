@@ -982,7 +982,7 @@ export default function TrialsRoute({
                           {t.detailModal.labels.status}
                         </dt>
                         <dd className="text-foreground">
-                          Study: {trial.status}
+                          {trial.nctId} · {trial.status}
                         </dd>
                       </>
                     ) : null}

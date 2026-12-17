@@ -287,7 +287,9 @@ export default function TrialDetailRoute({
     ? formatRelativeTime(trial.matchedAt)
     : null;
   const notProvided = detailT.labels.notSpecified;
-  const statusLabel = trial.status ? `Study: ${trial.status}` : notProvided;
+  const statusLabel = trial.status
+    ? `${trial.nctId} · ${trial.status}`
+    : notProvided;
   const phaseLabel = trial.phase ?? notProvided;
   const groupLabel = therapyCategory
     ? detailT.therapyFocus[therapyCategory]

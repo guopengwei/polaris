@@ -457,7 +457,7 @@ describe("run-all orchestrator", () => {
     }
   });
 
-  it("starts independent v2 tools when no supported condition can be resolved", async () => {
+  it("skips v2 trials without reserving credits when no condition can be resolved", async () => {
     const requests: CapturedWorkerRequest[] = [];
     const env = context.env as Env & {
       RUN_ALL_ORCHESTRATION_V2?: string;
@@ -517,9 +517,26 @@ describe("run-all orchestrator", () => {
       lastError: "guideline_recommendation_not_applicable",
     });
     expect(children.find((child) => child.tool === "trials")).toMatchObject({
-      status: "running",
-      lastError: null,
+      status: "skipped",
+      lastError: "trial_condition_unavailable",
+      requiresPayment: false,
+      creditsRequired: 0,
+      paymentRecordId: null,
+      dispatchAttempts: 0,
     });
+    expect(started.startedTools).not.toContain("trials");
+    expect(started.skippedTools).toContain("trials");
+    expect(context.queues.trialMatching.drain()).toHaveLength(0);
+    expect(
+      await context.db.query.trialMatchingJobs.findFirst({
+        where: eq(trialMatchingJobs.patientId, patientId),
+      }),
+    ).toBeUndefined();
+    expect(
+      await context.db.query.jobPaymentRecords.findFirst({
+        where: eq(jobPaymentRecords.serviceType, "trial_matcher"),
+      }),
+    ).toBeUndefined();
   });
 
   it("forces admin recovery runs onto the latest orchestration version", async () => {
