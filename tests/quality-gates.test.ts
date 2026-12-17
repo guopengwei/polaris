@@ -89,6 +89,15 @@ it("runs both security jobs independently of a failed build and checks the same 
   expect(browser).toContain(
     "inputs.require_attention && !inputs.rehearse_future_activation",
   );
+  expect(browser).toContain(
+    "PLAYWRIGHT_ATTENTION_FIXTURE_JSON:\n        required: false",
+  );
+  const fixtureBinding =
+    "PLAYWRIGHT_ATTENTION_FIXTURE_JSON: ${{ secrets.PLAYWRIGHT_ATTENTION_FIXTURE_JSON }}";
+  expect(
+    release.split("\n  browser:\n")[1]?.split("\n  qualify_staging:")[0],
+  ).toContain(fixtureBinding);
+  expect(browser).toContain(fixtureBinding);
   expect(browser.indexOf("pnpm test:e2e")).toBeLessThan(
     browser.indexOf("- id: qualification"),
   );

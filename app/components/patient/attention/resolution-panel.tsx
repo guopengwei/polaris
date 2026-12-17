@@ -80,18 +80,23 @@ export function PatientResolutionPanel({ patientId }: { patientId: string }) {
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
+          // A deep link has no opener. Focusing an arbitrary matching row
+          // loses focus when revalidation moves it into Resolved.
           const trigger = openingTrigger.current?.isConnected
             ? openingTrigger.current
-            : lastIssueId.current
+            : openingTrigger.current && lastIssueId.current
               ? Array.from(
                   document.querySelectorAll<HTMLElement>(
                     `[data-attention-trigger="${CSS.escape(lastIssueId.current)}"]`,
                   ),
                 ).find((element) => element.getClientRects().length > 0)
               : null;
-          (trigger ?? document.getElementById("app-main-content"))?.focus({
-            preventScroll: true,
-          });
+          trigger?.focus({ preventScroll: true });
+          if (!trigger || document.activeElement !== trigger) {
+            document.getElementById("app-main-content")?.focus({
+              preventScroll: true,
+            });
+          }
         }}
       >
         <SheetHeader style={{ paddingInlineEnd: "3rem" }}>

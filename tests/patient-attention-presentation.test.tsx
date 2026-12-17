@@ -250,7 +250,14 @@ it("keeps diagnosis entries and the command key after a lost response", async ()
     [
       {
         path: "/dashboard/guidelines",
-        element: <PatientResolutionPanel patientId="patient" />,
+        element: (
+          <main id="app-main-content" tabIndex={-1}>
+            <button type="button" data-attention-trigger="review:condition">
+              Review condition
+            </button>
+            <PatientResolutionPanel patientId="patient" />
+          </main>
+        ),
         errorElement: <p>Oops! Something went wrong</p>,
       },
       {
@@ -276,6 +283,12 @@ it("keeps diagnosis entries and the command key after a lost response", async ()
   );
   try {
     render(<RouterProvider router={router} />);
+    // A direct link has no opener. The issue may still be visible until
+    // revalidation moves it into the collapsed list of resolved actions.
+    const transient = screen.getByText("Review condition");
+    vi.spyOn(transient, "getClientRects").mockReturnValue([
+      new DOMRect(0, 0, 100, 40),
+    ] as unknown as DOMRectList);
     await userEvent.type(
       await screen.findByRole("textbox", { name: "Confirm diagnosis" }),
       "Example diagnosis",
@@ -307,6 +320,9 @@ it("keeps diagnosis entries and the command key after a lost response", async ()
     expect(requests[0]).toBe(requests[1]);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(router.state.location.search).toBe("");
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("main")),
+    );
   } finally {
     transport.mockRestore();
     router.dispose();

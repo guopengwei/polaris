@@ -18,6 +18,8 @@ on:
         required: false
         default: false
     secrets:
+      PLAYWRIGHT_ATTENTION_FIXTURE_JSON:
+        required: false
       PLAYWRIGHT_PATIENT_EMAIL:
         required: true
       PLAYWRIGHT_PATIENT_PASSWORD:
@@ -66,10 +68,12 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/quality/check-required-gates.mjs staging
       - run: pnpm test:e2e
-        if: inputs.rehearse_future_activation == false
+        if: inputs.require_attention && !inputs.rehearse_future_activation
         env:
-          PLAYWRIGHT_REQUIRE_ATTENTION: ${{ inputs.require_attention }}
-          PLAYWRIGHT_ATTENTION_FIXTURE_JSON: ${{ inputs.require_attention && secrets.PLAYWRIGHT_ATTENTION_FIXTURE_JSON || '' }}
+          PLAYWRIGHT_REQUIRE_ATTENTION: "true"
+          PLAYWRIGHT_ATTENTION_FIXTURE_JSON: ${{ secrets.PLAYWRIGHT_ATTENTION_FIXTURE_JSON }}
+      - run: pnpm test:e2e
+        if: ${{ !inputs.require_attention && !inputs.rehearse_future_activation }}
       - id: qualification
         if: inputs.require_attention && !inputs.rehearse_future_activation
         run: node scripts/quality/check-required-gates.mjs staging
