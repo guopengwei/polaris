@@ -95,6 +95,7 @@ describe("payments worker", () => {
         submittedAt: null,
         submissionLeaseExpiresAt: null,
         retryAttempts: 0,
+        metadata: null,
         updatedAt: now,
       })
       .where(eq(paymentBatches.id, "batch_001"));
@@ -181,6 +182,57 @@ describe("payments worker", () => {
       "application/json",
     );
   });
+
+  it.each([
+    ["empty receipt", () => Response.json({})],
+    [
+      "unknown status",
+      () => Response.json({ status: "queued", reference: "ref-001" }),
+    ],
+    ["missing reference", () => Response.json({ status: "reconciled" })],
+    ["non-JSON receipt", () => new Response("not-json")],
+    [
+      "transport outcome unknown",
+      () => {
+        throw new TypeError("connection lost");
+      },
+    ],
+  ])(
+    "holds %s for reconciliation without resubmission",
+    async (_label, receipt) => {
+      env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
+      env.PAYMENT_PROVIDER_API_KEY = "test-provider-token";
+      const fetchMock = vi.fn(async () => receipt());
+      globalThis.fetch = fetchMock;
+      const payload = createPaymentQueueMessage({
+        batchId: "batch_001",
+        processor: "tango-card",
+        submittedBy: ADMIN_ID,
+      });
+      const execution = createExecutionContext();
+      for (const tryNumber of [1, 2]) {
+        const batch = createMessageBatch([payload], tryNumber);
+        await paymentModule.queue(batch, env, execution);
+        expect(batch.messages[0]?.ack).toHaveBeenCalledOnce();
+        expect(batch.messages[0]?.retry).not.toHaveBeenCalled();
+      }
+      await execution.flush();
+      expect(fetchMock).toHaveBeenCalledOnce();
+      const row = await context.db.query.paymentBatches.findFirst({
+        where: eq(paymentBatches.id, "batch_001"),
+      });
+      expect(row?.status).toBe("reconciliation_required");
+      expect(row?.submittedAt).toBeNull();
+      expect(JSON.parse(row?.metadata ?? "{}").submission.idempotencyKey).toBe(
+        "payment-batch:batch_001",
+      );
+      const items = await context.db.query.paymentBatchItems.findMany({
+        where: eq(paymentBatchItems.batchId, "batch_001"),
+      });
+      expect(items.length).toBeGreaterThan(0);
+      expect(items.every(({ status }) => status === "pending")).toBe(true);
+    },
+  );
 
   it("projects a reconciled batch to the patient and admin records, including replay of older pending rows", async () => {
     const { db } = context;

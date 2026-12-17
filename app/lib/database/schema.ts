@@ -2502,6 +2502,7 @@ export const paymentBatches = sqliteTable(
         "building",
         "pending",
         "submitting",
+        "reconciliation_required",
         "submitted",
         "reconciled",
         "failed",

@@ -151,7 +151,8 @@ async function submitPaymentBatch(
         idempotencyKey,
       },
     }),
-  });
+  }).catch(() => null);
+  if (!response) return { status: "reconciliation_required" } as const;
 
   if (!response.ok) {
     const category = await paymentProviderErrorCategory(response);
@@ -162,21 +163,28 @@ async function submitPaymentBatch(
     );
   }
 
-  const data = (await response.json()) as {
-    status?: string;
-    reference?: string;
-  };
-
-  if (data.status === "failed") {
+  const data: unknown = await response.json().catch(() => null);
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { status: "reconciliation_required" } as const;
+  }
+  const receipt = data as Record<string, unknown>;
+  if (receipt.status === "failed") {
     throw new PaymentProviderError(
       "Payment provider rejected the batch",
       false,
     );
   }
+  if (
+    (receipt.status !== "submitted" && receipt.status !== "reconciled") ||
+    typeof receipt.reference !== "string" ||
+    !receipt.reference.trim()
+  ) {
+    return { status: "reconciliation_required" } as const;
+  }
   return {
-    status: typeof data.status === "string" ? data.status : "submitted",
-    reference: typeof data.reference === "string" ? data.reference : null,
-  };
+    status: receipt.status,
+    reference: receipt.reference.trim(),
+  } as const;
 }
 
 async function paymentProviderErrorCategory(
@@ -248,6 +256,9 @@ async function processPaymentMessage(
     await recordPaymentDeadLetter(env, message, error, attempts);
     await markPaymentBatchDeadLettered(env, message, error, attempts);
     return;
+  }
+  if (batchData.batch.status === "reconciliation_required") {
+    return "reconciliation_required" as const;
   }
   if (batchData.batch.status === "canceled") {
     logger.info("Skipping payment batch; status is not pending", {
@@ -402,14 +413,15 @@ async function processPaymentMessage(
   }
 
   const completedAt = new Date();
-  const providerStatus =
-    providerResult.status === "reconciled" ? "reconciled" : "submitted";
-  const successMetadata = {
+  const providerStatus = providerResult.status;
+  const needsReconciliation = providerStatus === "reconciliation_required";
+  const receiptMetadata = {
     ...metadataWithoutLastError,
     provider: {
-      status: providerResult.status ?? "submitted",
-      reference: providerResult.reference ?? null,
-      submittedAt: completedAt.toISOString(),
+      status: providerStatus,
+      reference: needsReconciliation ? null : providerResult.reference,
+      observedAt: completedAt.toISOString(),
+      submittedAt: needsReconciliation ? null : completedAt.toISOString(),
     },
     submission: {
       idempotencyKey,
@@ -423,11 +435,11 @@ async function processPaymentMessage(
     .update(paymentBatches)
     .set({
       status: providerStatus,
-      submittedAt: completedAt,
-      retryAttempts: 0,
+      submittedAt: needsReconciliation ? null : completedAt,
+      retryAttempts: needsReconciliation ? attempts : 0,
       submissionLeaseExpiresAt: null,
       updatedAt: completedAt,
-      metadata: JSON.stringify(successMetadata),
+      metadata: JSON.stringify(receiptMetadata),
     })
     .where(
       and(
@@ -443,12 +455,16 @@ async function processPaymentMessage(
   metrics.record("payments.batch_processed", {
     dims: {
       processor: message.processor,
-      status: providerResult.status ?? "submitted",
+      status: providerStatus,
     },
     values: {
       itemCount: batchData.itemCount,
     },
   });
+  if (needsReconciliation) {
+    logger.warn("Payment receipt requires reconciliation");
+    return "reconciliation_required" as const;
+  }
 }
 
 async function handleQueue(
@@ -477,7 +493,7 @@ async function handleQueue(
     });
     const start = context.now();
     try {
-      await processPaymentMessage(
+      const outcome = await processPaymentMessage(
         env,
         payload,
         metrics,
@@ -487,7 +503,7 @@ async function handleQueue(
       metrics.queueJob({
         queue: "PAYMENT_QUEUE",
         jobType: "payment_batch",
-        status: "succeeded",
+        status: outcome === "reconciliation_required" ? "failed" : "succeeded",
         durationMs: context.now() - start,
         attempts: message.attempts,
         traceId: context.traceId,
