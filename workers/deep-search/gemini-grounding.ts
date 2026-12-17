@@ -294,11 +294,14 @@ export async function runDeepSearchRoundV3(
   input: DeepSearchRoundInput,
   options?: {
     model?: string;
+    deadlineAt?: number;
     existingBundle?: GroundedEvidenceBundleV1 | null;
     onBundleCollected?: (bundle: GroundedEvidenceBundleV1) => Promise<void>;
   },
 ): Promise<DeepSearchRoundResult> {
   const model = options?.model ?? ROUND_MODEL;
+  const deadlineAt =
+    options?.deadlineAt ?? Date.now() + DEEP_SEARCH_ATTEMPT_BUDGET_MS;
   let bundle = options?.existingBundle ?? null;
   if (!bundle) {
     const collector = new GoogleInteractionsGroundedEvidenceCollector({
@@ -306,16 +309,16 @@ export async function runDeepSearchRoundV3(
     });
     bundle = await collector.collect({
       model,
+      deadlineAt,
       prompt: buildGroundedRoundCollectionPrompt(input),
     });
     await options?.onBundleCollected?.(bundle);
   }
 
-  const transformer = new GoogleGroundedEvidenceTransformer(
-    client.google as never,
-  );
+  const transformer = new GoogleGroundedEvidenceTransformer(client.google);
   const claims = await transformer.transform(bundle, {
     model,
+    deadlineAt,
     allowedTopics: [
       "treatment_alternative",
       "trial",

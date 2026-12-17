@@ -71,6 +71,11 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [mode, setMode] = useState<"single" | "multipage">("single");
   const tu = useTranslations().dashboard.documents.upload;
+  const busy = singleSubmission && uploadList.some(isUploading);
+  const reportBusy =
+    busy ||
+    uploadList.some((entry) => entry.recoveredReport && isUploading(entry));
+  const inputDisabled = disabled || busy;
   const handleFileSelect = useCallback(
     (event: FormEvent<HTMLInputElement>) => {
       const files = Array.from(event.currentTarget.files ?? []);
@@ -100,6 +105,7 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
       event.preventDefault();
       event.stopPropagation();
       setIsDragging(false);
+      if (busy) return;
       if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
         if (mode === "multipage") {
           void appendRecoveryPages(event.dataTransfer.files);
@@ -108,7 +114,7 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
         }
       }
     },
-    [appendRecoveryPages, mode, queueFiles],
+    [appendRecoveryPages, busy, mode, queueFiles],
   );
 
   const acceptAttr =
@@ -155,15 +161,15 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
           type="file"
           accept={acceptAttr}
           multiple={mode === "multipage" || !singleSubmission}
-          disabled={disabled}
+          disabled={inputDisabled}
           className="peer sr-only"
           onChange={handleFileSelect}
         />
         <label
           htmlFor={fileInputId}
-          aria-disabled={disabled || undefined}
+          aria-disabled={inputDisabled || undefined}
           className={`group block w-full rounded-lg border-2 border-dashed p-6 text-center transition peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring/50 peer-focus-visible:ring-offset-2 ${
-            disabled
+            inputDisabled
               ? "cursor-not-allowed opacity-60"
               : "cursor-pointer hover:border-primary/60"
           } ${
@@ -209,7 +215,7 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
             <button
               type="button"
               className="inline-flex items-center justify-center rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground text-sm shadow-xs transition hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
-              disabled={recoveryPages.length < 2}
+              disabled={disabled || reportBusy || recoveryPages.length < 2}
               onClick={startRecoveredReportUpload}
             >
               {tu.recoveredReport.upload}
@@ -304,6 +310,9 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
               entry={entry}
               documentsBasePath={documentsBasePath}
               showDetailLinks={showDetailLinks}
+              retryDisabled={
+                disabled || (entry.recoveredReport ? reportBusy : busy)
+              }
               onRetry={() => retryUpload(entry.id)}
               onCancel={() => cancelUpload(entry.id)}
             />
@@ -314,16 +323,22 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
   );
 }
 
+function isUploading(entry: UploadEntry) {
+  return entry.status === "pending" || entry.status === "uploading";
+}
+
 function UploadRow({
   entry,
   documentsBasePath,
   showDetailLinks,
+  retryDisabled,
   onRetry,
   onCancel,
 }: {
   entry: UploadEntry;
   documentsBasePath: string;
   showDetailLinks: boolean;
+  retryDisabled: boolean;
   onRetry: () => void;
   onCancel: () => void;
 }) {
@@ -367,8 +382,7 @@ function UploadRow({
     uploading: "bg-primary",
     pending: "bg-primary",
   }[entry.status];
-  const isInProgress =
-    entry.status === "pending" || entry.status === "uploading";
+  const isInProgress = isUploading(entry);
 
   return (
     <div
@@ -438,7 +452,8 @@ function UploadRow({
           {entry.status === "error" ? (
             <button
               type="button"
-              className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground text-sm transition hover:bg-primary/90"
+              className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground text-sm transition hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
+              disabled={retryDisabled}
               onClick={onRetry}
             >
               {retryLabel}

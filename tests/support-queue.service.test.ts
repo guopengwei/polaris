@@ -15,9 +15,13 @@ import {
   patientAttentionEvents,
   patientCaregivers,
   patientProfiles,
+  todo,
   user,
 } from "~/lib/database/schema";
-import { getCaregiverPatients } from "~/lib/services/caregiver-access.server";
+import {
+  getCaregiverPatients,
+  getUpcomingCaregiverTasks,
+} from "~/lib/services/caregiver-access.server";
 import { getReportIndex } from "~/lib/services/report-index.server";
 import { getSupportQueue } from "~/lib/services/support-queue.server";
 import { readSupportQueueStreamState } from "~/lib/services/support-queue-stream.server";
@@ -278,6 +282,20 @@ describe("Support Queue Service", () => {
         }
         expect(new Set(statements).size).toBe(1);
         expect(await getCaregiverPatients(caregiverId)).toHaveLength(101);
+        await context.db.insert(todo).values({
+          id: "overview-task",
+          title: "Review",
+          userId: patientId1,
+          patientId: patientId1,
+          createdBy: patientId1,
+          createdAt: now,
+          updatedAt: now,
+        });
+        prepare.mockClear();
+        expect(await getUpcomingCaregiverTasks(caregiverId)).toMatchObject([
+          { id: "overview-task", patientId: patientId1 },
+        ]);
+        expect(prepare).toHaveBeenCalledTimes(1);
         expect(
           (await getReportIndex({ scope: "support", patientIds: ids })).total,
         ).toBe(0);

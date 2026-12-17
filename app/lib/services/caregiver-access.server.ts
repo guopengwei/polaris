@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, eq, gt, isNull, lte, or, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { mapCaregiverAccessLevelToRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -138,14 +138,13 @@ export async function inviteCaregiver({
       (existing.status === "pending" &&
         isInvitationExpired(existing.invitationExpiresAt, now))
     ) {
-      const restoredAccessLevel = resolveRelationshipAccessLevel(existing);
-      await db
+      const [renewed] = await db
         .update(patientCaregivers)
         .set({
           status: "pending",
           relationship: relationship ?? existing.relationship,
-          accessLevel: restoredAccessLevel,
-          role: mapCaregiverAccessLevelToRole(restoredAccessLevel),
+          accessLevel: "view",
+          role: "view",
           manageConfirmedAt: null,
           manageConfirmedBy: null,
           invitedBy,
@@ -155,7 +154,20 @@ export async function inviteCaregiver({
           revokedAt: null,
           updatedAt: now,
         })
-        .where(eq(patientCaregivers.id, existing.id));
+        .where(
+          and(
+            eq(patientCaregivers.id, existing.id),
+            eq(patientCaregivers.patientId, patientId),
+            eq(patientCaregivers.caregiverId, caregiver.id),
+            isNull(patientCaregivers.deletedAt),
+            eq(patientCaregivers.status, existing.status),
+            existing.status === "pending"
+              ? lte(patientCaregivers.invitationExpiresAt, now)
+              : undefined,
+          ),
+        )
+        .returning({ id: patientCaregivers.id });
+      if (!renewed) throw new Error("already-invited");
       return { relationshipId: existing.id, isNewCaregiver };
     }
 
@@ -218,14 +230,23 @@ export async function resendInvitation({
   const now = new Date();
   const expiresAt = buildInvitationExpiry(now);
 
-  await db
+  const [updated] = await db
     .update(patientCaregivers)
     .set({
       invitedAt: now,
       invitationExpiresAt: expiresAt,
       updatedAt: now,
     })
-    .where(eq(patientCaregivers.id, relationshipId));
+    .where(
+      and(
+        eq(patientCaregivers.id, relationshipId),
+        eq(patientCaregivers.status, "pending"),
+        isNull(patientCaregivers.deletedAt),
+        eq(patientCaregivers.patientId, patientId),
+      ),
+    )
+    .returning({ id: patientCaregivers.id });
+  if (!updated) throw new Error("invitation-not-pending");
 }
 
 /**
@@ -260,14 +281,27 @@ export async function acceptInvitation({
     throw new Error("invitation-expired");
   }
 
-  await db
+  const [updated] = await db
     .update(patientCaregivers)
     .set({
       status: "accepted",
       acceptedAt: now,
       updatedAt: now,
     })
-    .where(eq(patientCaregivers.id, relationshipId));
+    .where(
+      and(
+        eq(patientCaregivers.id, relationshipId),
+        eq(patientCaregivers.status, "pending"),
+        isNull(patientCaregivers.deletedAt),
+        eq(patientCaregivers.caregiverId, caregiverId),
+        or(
+          isNull(patientCaregivers.invitationExpiresAt),
+          gt(patientCaregivers.invitationExpiresAt, now),
+        ),
+      ),
+    )
+    .returning({ id: patientCaregivers.id });
+  if (!updated) throw new Error("invitation-not-pending");
 }
 
 /**
@@ -321,103 +355,18 @@ export async function revokeAccess({
 export async function getPatientCaregivers(
   patientId: string,
 ): Promise<CaregiverRelationshipWithUsers[]> {
-  const relationships = await db
-    .select({
-      id: patientCaregivers.id,
-      patientId: patientCaregivers.patientId,
-      caregiverId: patientCaregivers.caregiverId,
-      status: patientCaregivers.status,
-      relationship: patientCaregivers.relationship,
-      role: patientCaregivers.role,
-      accessLevel: patientCaregivers.accessLevel,
-      manageConfirmedAt: patientCaregivers.manageConfirmedAt,
-      manageConfirmedBy: patientCaregivers.manageConfirmedBy,
-      invitedBy: patientCaregivers.invitedBy,
-      invitedAt: patientCaregivers.invitedAt,
-      invitationExpiresAt: patientCaregivers.invitationExpiresAt,
-      acceptedAt: patientCaregivers.acceptedAt,
-      revokedAt: patientCaregivers.revokedAt,
-      deletedAt: patientCaregivers.deletedAt,
-      createdAt: patientCaregivers.createdAt,
-      updatedAt: patientCaregivers.updatedAt,
-      patientName: user.name,
-      patientEmail: user.email,
-    })
-    .from(patientCaregivers)
-    .innerJoin(user, eq(patientCaregivers.patientId, user.id))
-    .where(
-      and(
-        eq(patientCaregivers.patientId, patientId),
-        isNull(patientCaregivers.deletedAt),
-      ),
-    )
-    .orderBy(patientCaregivers.createdAt);
-
-  // Fetch caregiver details separately
-  const caregiverIds = relationships.map((r) => r.caregiverId);
-  const caregivers =
-    caregiverIds.length === 0
-      ? []
-      : await db.query.user.findMany({
-          where:
-            caregiverIds.length === 1 && caregiverIds[0]
-              ? eq(user.id, caregiverIds[0])
-              : or(...caregiverIds.map((id) => eq(user.id, id))),
-        });
-
-  const caregiverMap = new Map(caregivers.map((c) => [c.id, c]));
-
-  const existing: CaregiverRelationshipWithUsers[] = relationships.map((r) => {
-    const caregiver = caregiverMap.get(r.caregiverId);
-    if (!caregiver) {
-      throw new Error(`Caregiver ${r.caregiverId} not found`);
-    }
-
-    return {
-      id: r.id,
-      patientId: r.patientId,
-      caregiverId: r.caregiverId,
-      status: r.status as CaregiverRelationshipStatus,
-      relationship: r.relationship,
-      accessLevel: resolveRelationshipAccessLevel(r),
-      permissionRole: r.role,
-      manageConfirmationState:
-        r.role === "manage"
-          ? resolveRelationshipAccessLevel(r) === "edit"
-            ? "confirmed"
-            : "pending"
-          : "not-required",
-      manageConfirmedAt: r.manageConfirmedAt,
-      manageConfirmedBy: r.manageConfirmedBy,
-      invitedBy: r.invitedBy,
-      invitedAt: r.invitedAt,
-      invitationExpiresAt: r.invitationExpiresAt,
-      acceptedAt: r.acceptedAt,
-      revokedAt: r.revokedAt,
-      deletedAt: r.deletedAt,
-      createdAt: r.createdAt,
-      updatedAt: r.updatedAt,
-      patient: {
-        id: r.patientId,
-        name: r.patientName,
-        email: r.patientEmail,
-      },
-      caregiver: {
-        id: caregiver.id,
-        name: caregiver.name,
-        email: caregiver.email,
-        image: caregiver.image,
-      },
-    };
-  });
-  return [...existing, ...(await listEmailInvitations(patientId))];
+  const relationships = await readRelationships(
+    eq(patientCaregivers.patientId, patientId),
+  );
+  return [...relationships, ...(await listEmailInvitations(patientId))];
 }
 
-/**
- * Get all patients a caregiver has access to.
- */
-export async function getCaregiverPatients(
-  caregiverId: string,
+export function getCaregiverPatients(caregiverId: string) {
+  return readRelationships(eq(patientCaregivers.caregiverId, caregiverId));
+}
+
+async function readRelationships(
+  scope: SQL,
 ): Promise<CaregiverRelationshipWithUsers[]> {
   const patient = alias(user, "patient");
   const relationships = await db
@@ -448,26 +397,22 @@ export async function getCaregiverPatients(
     .from(patientCaregivers)
     .innerJoin(patient, eq(patient.id, patientCaregivers.patientId))
     .innerJoin(user, eq(patientCaregivers.caregiverId, user.id))
-    .where(
-      and(
-        eq(patientCaregivers.caregiverId, caregiverId),
-        isNull(patientCaregivers.deletedAt),
-      ),
-    )
+    .where(and(scope, isNull(patientCaregivers.deletedAt)))
     .orderBy(patientCaregivers.createdAt);
 
   return relationships.map((r) => {
+    const accessLevel = resolveRelationshipAccessLevel(r);
     return {
       id: r.id,
       patientId: r.patientId,
       caregiverId: r.caregiverId,
-      status: r.status as CaregiverRelationshipStatus,
+      status: r.status,
       relationship: r.relationship,
-      accessLevel: resolveRelationshipAccessLevel(r),
+      accessLevel,
       permissionRole: r.role,
       manageConfirmationState:
         r.role === "manage"
-          ? resolveRelationshipAccessLevel(r) === "edit"
+          ? accessLevel === "edit"
             ? "confirmed"
             : "pending"
           : "not-required",
@@ -582,85 +527,10 @@ export async function hasCaregiverCapability({
 export async function getRelationship(
   relationshipId: string,
 ): Promise<CaregiverRelationshipWithUsers | null> {
-  const relationship = await db
-    .select({
-      id: patientCaregivers.id,
-      patientId: patientCaregivers.patientId,
-      caregiverId: patientCaregivers.caregiverId,
-      status: patientCaregivers.status,
-      relationship: patientCaregivers.relationship,
-      role: patientCaregivers.role,
-      accessLevel: patientCaregivers.accessLevel,
-      manageConfirmedAt: patientCaregivers.manageConfirmedAt,
-      manageConfirmedBy: patientCaregivers.manageConfirmedBy,
-      invitedBy: patientCaregivers.invitedBy,
-      invitedAt: patientCaregivers.invitedAt,
-      invitationExpiresAt: patientCaregivers.invitationExpiresAt,
-      acceptedAt: patientCaregivers.acceptedAt,
-      revokedAt: patientCaregivers.revokedAt,
-      deletedAt: patientCaregivers.deletedAt,
-      createdAt: patientCaregivers.createdAt,
-      updatedAt: patientCaregivers.updatedAt,
-    })
-    .from(patientCaregivers)
-    .where(eq(patientCaregivers.id, relationshipId))
-    .limit(1);
-
-  if (!relationship || relationship.length === 0) {
-    return emailInvitationView(relationshipId);
-  }
-
-  const r = relationship[0];
-  if (!r) {
-    return null;
-  }
-
-  // Fetch patient and caregiver details
-  const [patient, caregiver] = await Promise.all([
-    db.query.user.findFirst({ where: eq(user.id, r.patientId) }),
-    db.query.user.findFirst({ where: eq(user.id, r.caregiverId) }),
-  ]);
-
-  if (!patient || !caregiver) {
-    return null;
-  }
-
-  return {
-    id: r.id,
-    patientId: r.patientId,
-    caregiverId: r.caregiverId,
-    status: r.status as CaregiverRelationshipStatus,
-    relationship: r.relationship,
-    accessLevel: resolveRelationshipAccessLevel(r),
-    permissionRole: r.role,
-    manageConfirmationState:
-      r.role === "manage"
-        ? resolveRelationshipAccessLevel(r) === "edit"
-          ? "confirmed"
-          : "pending"
-        : "not-required",
-    manageConfirmedAt: r.manageConfirmedAt,
-    manageConfirmedBy: r.manageConfirmedBy,
-    invitedBy: r.invitedBy,
-    invitedAt: r.invitedAt,
-    invitationExpiresAt: r.invitationExpiresAt,
-    acceptedAt: r.acceptedAt,
-    revokedAt: r.revokedAt,
-    deletedAt: r.deletedAt,
-    createdAt: r.createdAt,
-    updatedAt: r.updatedAt,
-    patient: {
-      id: patient.id,
-      name: patient.name,
-      email: patient.email,
-    },
-    caregiver: {
-      id: caregiver.id,
-      name: caregiver.name,
-      email: caregiver.email,
-      image: caregiver.image,
-    },
-  };
+  const [relationship] = await readRelationships(
+    eq(patientCaregivers.id, relationshipId),
+  );
+  return relationship ?? emailInvitationView(relationshipId);
 }
 
 export async function getUpcomingCaregiverTasks(
@@ -669,17 +539,6 @@ export async function getUpcomingCaregiverTasks(
 ): Promise<
   Array<SupportTaskItem & { patientId: string; patientName: string }>
 > {
-  const relationships = await db.query.patientCaregivers.findMany({
-    where: and(
-      eq(patientCaregivers.caregiverId, caregiverId),
-      eq(patientCaregivers.status, "accepted"),
-    ),
-  });
-
-  if (relationships.length === 0) return [];
-
-  const patientIds = relationships.map((r) => r.patientId);
-
   const rows = await db
     .select({
       id: todo.id,
@@ -693,9 +552,16 @@ export async function getUpcomingCaregiverTasks(
     })
     .from(todo)
     .innerJoin(user, eq(todo.patientId, user.id))
+    .innerJoin(
+      patientCaregivers,
+      eq(patientCaregivers.patientId, todo.patientId),
+    )
     .where(
       and(
-        inArray(todo.patientId, patientIds),
+        eq(patientCaregivers.caregiverId, caregiverId),
+        eq(patientCaregivers.status, "accepted"),
+        isNull(patientCaregivers.deletedAt),
+        eq(user.banned, false),
         eq(todo.completed, false),
         isNull(todo.deletedAt),
       ),
