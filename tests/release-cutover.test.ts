@@ -29,58 +29,16 @@ const versions = Object.fromEntries(
     `abc12345-abcd-abcd-abcd-${String(i + 1).padStart(12, "0")}`,
   ]),
 );
-const now = 1_800_000_000;
-const lane = (name: string, suffix: string) => ({
-  queue: `${name}${suffix}`,
-  deadLetterQueue: `${name}-dead-letter${suffix}`,
-  producersPaused: true,
-  consumersPaused: true,
-  httpPaused: true,
-  cronPaused: true,
-  replayPaused: true,
-  inFlight: 0,
-  leases: 0,
-  queued: 0,
-  delayed: 0,
-  deadLetters: 0,
-});
 const sign = (body: object) => signManifest(canonical(body), key);
-const signed = (body: object) => JSON.stringify(sign(body));
 function fixture(environment = "staging", appliedCount = 104) {
-  const suffix = environment === "staging" ? "-staging" : "";
-  const expected = {
-    purpose: "polaris-writer-drain-v1",
-    environment,
-    gitSha: sha,
-    observedAt: now - 10,
-    runId: "123",
-    runAttempt: "1",
-    accountId: "b".repeat(32),
-    databaseId: inventory(environment).databaseId,
-    activeVersions: versions,
-    pending: files.slice(appliedCount),
-    activationRevision: 1,
-    evidenceDigest: `sha256:${"a".repeat(64)}`,
-    holdUntilGraphVerified: true,
-    pdf: lane("polaris-report-pdf", suffix),
-    caseRefresh: lane("polaris-case-refresh", suffix),
-    researchExports: {
-      ...lane("polaris-campaign-exports", suffix),
-      deadLetterQueue: suffix
-        ? `polaris-campaign-exports-dead-letter${suffix}`
-        : null,
-    },
-  };
   const env = {
     GITHUB_SHA: sha,
     VERIFIED_SHA: sha,
     BROWSER_VERIFIED_SHA: sha,
     GITHUB_REF: "refs/heads/main",
-    GITHUB_RUN_ID: expected.runId,
-    GITHUB_RUN_ATTEMPT: expected.runAttempt,
-    CLOUDFLARE_ACCOUNT_ID: expected.accountId,
-    CUTOVER_SIGNING_KEY: key,
-    CUTOVER_RECEIPT: signed(expected),
+    GITHUB_RUN_ID: "123",
+    GITHUB_RUN_ATTEMPT: "1",
+    CLOUDFLARE_ACCOUNT_ID: "b".repeat(32),
   };
   const live = {
     names: files.slice(0, appliedCount),
@@ -134,18 +92,15 @@ function fixture(environment = "staging", appliedCount = 104) {
   };
   return {
     env,
-    expected,
     write,
     live,
     run,
-    apply: () => applyCutover(environment, env, sha, run, () => now),
+    apply: () => applyCutover(environment, env, sha, run),
   };
 }
 
 it("applies staging SQL without a freeze and still checks durable work and activation", () => {
-  const { apply, env, write, live } = fixture("staging", 101);
-  env.CUTOVER_RECEIPT = "";
-  env.CUTOVER_SIGNING_KEY = "";
+  const { apply, write, live } = fixture("staging", 101);
   live.work.jobs = 1;
   expect(apply).toThrow("durable_work_outstanding");
   expect(write).not.toHaveBeenCalled();
@@ -169,57 +124,8 @@ it("applies staging SQL without a freeze and still checks durable work and activ
   expect(changed.apply).toThrow("activation_changed");
 });
 
-it("requires an exact, current production drain before applying the journal", () => {
-  const { apply, env, write, expected } = fixture("production");
-  for (const invalid of [
-    "",
-    "not JSON",
-    signed({ ...expected, gitSha: "b".repeat(40) }),
-    signed({ ...expected, accountId: "a".repeat(32) }),
-    signed({ ...expected, databaseId: "wrong" }),
-    signed({ ...expected, environment: "wrong" }),
-    signed({ ...expected, runAttempt: "2" }),
-    signed({ ...expected, pending: [] }),
-    signed({
-      ...expected,
-      activeVersions: { ...versions, "wrangler.pdf.jsonc": "different" },
-    }),
-    signed({ ...expected, observedAt: now - 901 }),
-    signed({ ...expected, observedAt: now + 1 }),
-    signed({ ...expected, holdUntilGraphVerified: false }),
-    signed({ ...expected, activationRevision: 2 }),
-    signed({ ...expected, pdf: { ...expected.pdf, inFlight: 1 } }),
-    signed({ ...expected, pdf: { ...expected.pdf, delayed: 1 } }),
-    signed({ ...expected, pdf: { ...expected.pdf, deadLetters: 1 } }),
-    signed({ ...expected, pdf: { ...expected.pdf, leases: 1 } }),
-    signed({
-      ...expected,
-      caseRefresh: { ...expected.caseRefresh, httpPaused: false },
-    }),
-    signed({
-      ...expected,
-      caseRefresh: { ...expected.caseRefresh, producersPaused: false },
-    }),
-    signed({
-      ...expected,
-      caseRefresh: { ...expected.caseRefresh, cronPaused: false },
-    }),
-    signed({
-      ...expected,
-      caseRefresh: { ...expected.caseRefresh, delayed: 1 },
-    }),
-    signed({ ...expected, caseRefresh: undefined }),
-    signed({
-      ...expected,
-      researchExports: { ...expected.researchExports, leases: 1 },
-    }),
-    signed(expected).replace("drain-v1", "drain-v2"),
-  ]) {
-    env.CUTOVER_RECEIPT = invalid;
-    expect(apply).toThrow();
-  }
-  expect(write).not.toHaveBeenCalled();
-  env.CUTOVER_RECEIPT = signed(expected);
+it("applies production migrations after browser qualification without operator input", () => {
+  const { apply, write } = fixture("production", 110);
   apply();
   expect(write).toHaveBeenCalledExactlyOnceWith([
     "d1",
@@ -232,7 +138,7 @@ it("requires an exact, current production drain before applying the journal", ()
   ]);
 });
 
-it("rejects missing staging qualification, drift, split traffic, live admissions and a changed release", () => {
+it("rejects missing staging qualification, drift, split traffic, live admissions and unsafe refreshes", () => {
   const { env, apply, live, write } = fixture("production", 105);
   env.BROWSER_VERIFIED_SHA = "";
   expect(apply).toThrow("Revision mismatch");
@@ -246,42 +152,39 @@ it("rejects missing staging qualification, drift, split traffic, live admissions
   live.work.activeExports = 1;
   expect(apply).toThrow("durable_work");
   live.work.activeExports = 0;
-  live.work.activationRevision = 2;
-  expect(apply).toThrow("scope_mismatch");
+  live.work.unsafeRefreshes = 1;
+  expect(apply).toThrow("durable_work");
+  live.work.unsafeRefreshes = 0;
   live.names.splice(9, 1);
   expect(apply).toThrow("history_mismatch");
   expect(write).not.toHaveBeenCalled();
 });
 
-it("stops if a writer changes during apply or evidence ages out before release", () => {
+it("stops if Worker traffic or historical reviews change during apply", () => {
   const job = fixture("staging", 105);
   job.write.mockImplementationOnce(() => {
     job.live.versions["wrangler.pdf.jsonc"] =
       "00000000-abcd-abcd-abcd-000000000001";
   });
   expect(job.apply).toThrow("worker_changed");
-  const later = fixture("production");
-  const clock = vi
-    .fn()
-    .mockReturnValueOnce(now)
-    .mockReturnValue(now + 901);
-  expect(() =>
-    applyCutover("production", later.env, sha, later.run, clock),
-  ).toThrow("evidence_expired");
+  const later = fixture("production", 110);
+  later.write.mockImplementationOnce(() => {
+    later.live.work.historicalReviews++;
+  });
+  expect(later.apply).toThrow("review_count_changed");
 });
 
-it("requires a production receipt after a failed graph rollout", () => {
-  const { apply, env, live, write } = fixture("production", files.length);
-  env.CUTOVER_RECEIPT = "";
-  expect(apply).toThrow("receipt_required");
-  live.qualified = true;
+it("checks outstanding production work even if the schema is current", () => {
+  const { apply, live, write } = fixture("production", files.length);
+  live.work.jobs = 1;
+  expect(apply).toThrow("durable_work");
+  live.work.jobs = 0;
   apply();
   expect(write).not.toHaveBeenCalled();
 });
 
 it("keeps staging graph qualification separate from migration checks", () => {
-  const { apply, env, live, write, run } = fixture("staging", files.length);
-  env.CUTOVER_RECEIPT = "";
+  const { apply, live, write, run } = fixture("staging", files.length);
   apply();
   expect(() => assertStagingQualified(sha, inventory("staging", run))).toThrow(
     "unqualified",
@@ -369,7 +272,7 @@ it("pins the selected pre-0104 review across a prior refresh_existing and coales
       }
       return job.run(args, write);
     };
-    applyCutover("staging", job.env, sha, run, () => now);
+    applyCutover("staging", job.env, sha, run);
     sql.exec(`INSERT INTO case_refreshes(id,patient_id,trigger,actor_kind,billing_owner_id,snapshot_id,release_set_id,policy_version,status,idempotency_key,created_at,updated_at,activation_revision)
       VALUES('new','p','operator','user','p','snap','r','v','planned','retry',2,2,1) ON CONFLICT DO NOTHING;
       UPDATE patient_analysis_state SET currentness='current', artifact_id='result' WHERE refresh_id='old';`);
@@ -407,24 +310,28 @@ it("pins the selected pre-0104 review across a prior refresh_existing and coales
   }
 });
 
-it("allows only code-only direct production deploys and retains durable-work checks", () => {
-  const { env, live, run, write } = fixture("production", 101);
-  env.CUTOVER_RECEIPT = "";
-  env.CUTOVER_SIGNING_KEY = "";
+it("applies pending SQL once on direct production deploys after automated checks", () => {
+  const { env, live, run, write } = fixture("production", 110);
   env.BROWSER_VERIFIED_SHA = "";
   const direct = () => applyCutover("production-direct", env, sha, run);
   env.VERIFIED_SHA = "b".repeat(40);
   expect(direct).toThrow("Revision mismatch");
   env.VERIFIED_SHA = sha;
-  expect(direct).toThrow("cutover_direct_pending_migrations");
-  expect(write).not.toHaveBeenCalled();
-  live.names = files;
   live.work.activeExports = 1;
   expect(direct).toThrow("durable_work_outstanding");
   expect(write).not.toHaveBeenCalled();
   live.work.activeExports = 0;
   live.work.historicalReviews = 40;
   direct();
-  expect(write).not.toHaveBeenCalled();
+  direct();
+  expect(write).toHaveBeenCalledExactlyOnceWith([
+    "d1",
+    "migrations",
+    "apply",
+    "DB",
+    "--remote",
+    "--config",
+    "wrangler.jsonc",
+  ]);
   expect(live.names).toEqual(files);
 });

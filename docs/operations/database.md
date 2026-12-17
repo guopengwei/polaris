@@ -126,9 +126,8 @@ name. At 0100 the next file is 0101 on both installations.
 ## Workflow and report migrations
 
 Review the target's pending SQL before starting the release workflow. These
-migrations change existing data, indexes and write paths. For production, apply the
-[writer barrier](#writer-barrier-for-0104-and-0105) before the migration batch.
-Do not release the barrier between migrations or during a partial rollout.
+migrations change existing data, indexes and write paths. Both deployment paths use the
+[automated migration checks](#automated-migration-checks).
 
 | Migration | What changes |
 | --- | --- |
@@ -143,51 +142,20 @@ and [report erasure](../architecture/data-and-storage.md#erasing-report-presenta
 before retrying interrupted work. Deploying an earlier Worker version leaves
 the migrated database in place.
 
-### Writer barrier for 0104 and 0105
+### Automated migration checks
 
-Staging applies pending migrations without pausing writers or requiring a
-signed receipt. The release workflow checks migration history, Worker traffic,
-durable work, review counts and activation stability. These checks cannot
-exclude concurrent writes. Use isolated synthetic data and verify all 68
-browser checks before production.
+The release workflow captures a D1 recovery bookmark and checks the verified
+main revision, ordered migration history, single-version traffic on all 19
+Workers and outstanding database work. Active admission leases, active
+exports, pending refresh jobs or unsafe refreshes stop the migration. After
+applying pending SQL, it checks the journal and Worker inventory again and
+verifies that the activation revision and historical review count stayed
+constant. The workflow does not require an operator receipt or pause writers.
 
-The following signed procedure applies to production during full release preparation.
-[Direct production deployment](deployment.md#direct-production-deployment)
-omits signed freeze evidence and staging qualification and refuses pending SQL. It still checks
-the journal, single-version traffic, durable work, activation stability and
-review assignments. An empty durable queue cannot rule out racing writes.
-
-1. In **production**, exclude other deploys and pointer changes.
-   Suspend direct HTTP admissions, producers, cron and replay for PDF,
-   Case Refresh and research exports (including legacy exporters before 0107), including constituent workers capable of submitting work.
-   Drain consumers, then keep delivery paused. Confirm zero active writers,
-   leases, outstanding uploads, queued and delayed deliveries, and DLQ items.
-   Account for every retry; never discard messages to make the check pass.
-   Verify that the freeze survives trigger updates. Missing telemetry blocks
-   the release: D1 counts alone cannot establish HTTP or legacy R2 drain.
-2. Capture the target's current migration history, global activation revision,
-   all 19 active version IDs, freeze controls and zero counts in a restricted
-   evidence bundle. The operator must attest these observations, not copy a
-   test receipt. Set `CUTOVER_RECEIPT_PRODUCTION` in the GitHub
-   `production` environment before the production job starts. The receipt must
-   remain current after migration.
-3. [The gate](../../scripts/release/cutover.mjs) checks the approved main SHA,
-   applied D1 journal prefix through at least 0100, live single-version 100%
-   traffic against the signed inventory, unexpired reservations, open job
-   states and activation revision. It repeats inventory and durable checks
-   after apply. Migration 0104 pins each linked selection to the current
-   activation. For a fully superseded review, the migration preserves its
-   original activation under the conditions below.
-   Any pending production migration requires a drain receipt. A partially deployed
-   graph still requires one even with no pending SQL. A complete already
-   migrated graph skips this barrier only when all live versions match a
-   single recorded signed release at the exact current watermark.
-4. Maintain the freeze until the immutable graph uploader confirms all 19
-   new versions at 100%. Before resuming, verify the admission revision,
-   selected projection and registration-before-upload path. On any failure, keep incompatible
-   writers stopped, reconcile applied SQL and versions, and obtain new
-   evidence for the next run. A prior contract rollback does not downgrade
-   the database or restore an older writer.
+Concurrent requests can arrive between checks. Review compatibility with
+live writers before deploying and coordinate maintenance for incompatible
+changes. If a rollout fails, inspect the journal and deployed versions before
+retrying. A clinical pointer rollback leaves the schema and binaries unchanged.
 
 #### Exact graph qualification and recovery
 
@@ -198,7 +166,7 @@ database serializes deployment generations. A completed deployment proves all
 re-reads the live inventory and attaches the matching signed manifest to that
 generation. Forward activation and the pointer compare-and-swap run in one
 D1 statement; attestation expires after 24 hours. Rerun protected preparation
-if it has aged out. The direct code-only lane and standalone promotions do
+if it has aged out. Direct production deployments and standalone promotions do
 not renew browser qualification.
 
 Use managed deploy commands for every traffic mutation. Raw Wrangler version
@@ -245,30 +213,6 @@ count must stay constant and the unsafe count must remain zero. A missing revisi
 aborts the SQL. A mismatched revision stops deployment. The backfill changes
 only `case_refreshes.activation_revision`. It leaves review decisions, current
 selections, items, billing and the active release unchanged.
-
-#### Signed drain receipt format
-
-For production, an independent operator uses the dedicated protected `CUTOVER_SIGNING_KEY`
-and [signManifest(canonical(payload), key)](../../scripts/release/manifest.mjs).
-Supply the resulting JSON, including `manifestDigest` and `signature`. Do not
-store evidence, receipts or keys in the repository or in workflow inputs.
-The payload has these exact fields; unknown, omitted or stale claims fail:
-
-- `purpose`: `polaris-writer-drain-v1`; `holdUntilGraphVerified`: true;
-  `observedAt`: integer UTC epoch seconds, age 0–900 seconds;
-  `evidenceDigest`: `sha256:` followed by the 64 lowercase hexadecimal digits
-  of the evidence bundle's SHA-256. Retain that bundle privately for review.
-- `environment`, `accountId`, `databaseId`, `gitSha`, `runId` and `runAttempt`
-  as strings, `activationRevision` as a number (zero without a pointer),
-  `pending` as the exact ordered list of outstanding SQL filenames, and
-  `activeVersions` mapping every Wrangler source filename to its version UUID.
-- `pdf`, `caseRefresh` and `researchExports`: one object per lane. Each contains
-  `queue` and `deadLetterQueue` from the target's consumer config (use null for
-  the export worker's absent DLQ), booleans
-  `producersPaused`, `consumersPaused`, `httpPaused`, `cronPaused` and
-  `replayPaused` (all true), plus numeric `inFlight`, `leases`, `queued`,
-  `delayed` and `deadLetters` (all zero). These are signed observations,
-  not autonomous queue controls or verification of the private bundle.
 
 ## Document queue leases (0100)
 

@@ -1,5 +1,5 @@
 import type { GoogleGenAI } from "@google/genai";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { TrialAssessmentBatcher } from "~/../workers/trial-matcher/assessment-batching";
 import type { Logger } from "~/lib/observability/logger";
 
@@ -71,6 +71,12 @@ describe("trial assessment provider timeout recovery", () => {
   it.each([408, 504, 524])(
     "recovers HTTP %s by assessing both halves with complete evidence",
     async (status) => {
+      // The provider gets the time remaining on the request deadline.
+      // Keep synchronous setup from consuming a millisecond of that budget.
+      const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now());
+      onTestFinished(() => {
+        clock.mockRestore();
+      });
       generateContent
         .mockRejectedValueOnce(Object.assign(new Error("timeout"), { status }))
         .mockResolvedValueOnce(response(trials.slice(0, 2)))

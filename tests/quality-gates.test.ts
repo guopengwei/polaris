@@ -82,9 +82,8 @@ it("runs both security jobs independently of a failed build and checks the same 
     .split("\n  staging:\n")[1]
     ?.split("\n  browser:\n")[0];
   expect(staging).toContain("pnpm db:apply:staging");
-  expect(staging).not.toContain("CUTOVER_");
-  expect(prepare).toContain("secrets.CUTOVER_RECEIPT_PRODUCTION");
-  expect(prepare).toContain("secrets.CUTOVER_SIGNING_KEY");
+  expect(release).not.toContain("CUTOVER_");
+  expect(prepare).toContain("pnpm db:apply-prod");
   const browser = readFileSync(".github/workflows/staging-browser.yml", "utf8");
   expect(browser).toContain(
     "inputs.require_attention && !inputs.rehearse_future_activation",
@@ -201,6 +200,9 @@ it("deploys production independently without creating a clinical release manifes
   expect(direct).toContain("inputs.target == 'production'");
   expect(direct).toContain("cutover.mjs production-direct");
   expect(direct).toContain("time-travel info");
+  expect(direct?.indexOf("time-travel info")).toBeLessThan(
+    direct?.indexOf("cutover.mjs production-direct") ?? -1,
+  );
   expect(direct).toContain("upload-worker-versions.mjs production");
   expect(direct).not.toMatch(
     /CUTOVER_|browser|qualified-graph|create-manifest|record-prepared/,

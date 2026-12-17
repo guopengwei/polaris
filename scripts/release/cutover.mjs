@@ -7,7 +7,7 @@ import {
   assertRelease,
   assertRevision,
 } from "../quality/check-required-gates.mjs";
-import { canonical, verifySignedPayload } from "./manifest.mjs";
+import { canonical } from "./manifest.mjs";
 import { pendingMigrations } from "./migration-history.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -46,13 +46,7 @@ function targetArgs(environment) {
 }
 
 function wrangler(args, write = false) {
-  // Never pass the drain evidence or its verification key to a subprocess.
-  const {
-    CUTOVER_RECEIPT,
-    CUTOVER_SIGNING_KEY,
-    RELEASE_MANIFEST_SIGNING_KEY,
-    ...env
-  } = process.env;
+  const { RELEASE_MANIFEST_SIGNING_KEY, ...env } = process.env;
   return execFileSync("pnpm", ["exec", "wrangler", ...args], {
     cwd: root,
     encoding: "utf8",
@@ -138,66 +132,6 @@ export function hasQualifiedGraph(query, versions, gitSha) {
   );
 }
 
-function assertDrained(lane, environment, worker) {
-  const source = config(`wrangler.${worker}.jsonc`);
-  const queues = (environment === "staging" ? source.env.staging : source)
-    .queues;
-  const [consumer] = queues.consumers;
-  if (
-    !consumer?.queue ||
-    (worker !== "exports" && !consumer.dead_letter_queue) ||
-    queues.consumers.length !== 1 ||
-    !same(lane, {
-      queue: consumer.queue,
-      deadLetterQueue: consumer.dead_letter_queue ?? null,
-      producersPaused: true,
-      consumersPaused: true,
-      httpPaused: true,
-      cronPaused: true,
-      replayPaused: true,
-      inFlight: 0,
-      leases: 0,
-      queued: 0,
-      delayed: 0,
-      deadLetters: 0,
-    })
-  )
-    throw new Error(`cutover_not_drained:${worker}`);
-}
-
-export function assertDrainReceipt(receipt, key, expected, now) {
-  if (!key || !receipt) throw new Error("cutover_drain_receipt_required");
-  verifySignedPayload(receipt, key);
-  const {
-    caseRefresh,
-    researchExports,
-    pdf,
-    observedAt,
-    evidenceDigest,
-    signature,
-    manifestDigest,
-    ...claims
-  } = receipt;
-  if (
-    !Number.isSafeInteger(observedAt) ||
-    observedAt > now ||
-    now - observedAt > 900
-  )
-    throw new Error("cutover_drain_evidence_expired");
-  if (
-    !/^sha256:[a-f0-9]{64}$/u.test(evidenceDigest) ||
-    !same(claims, {
-      purpose: "polaris-writer-drain-v1",
-      holdUntilGraphVerified: true,
-      ...expected,
-    })
-  )
-    throw new Error("cutover_drain_scope_mismatch");
-  assertDrained(caseRefresh, expected.environment, "case-refresh");
-  assertDrained(pdf, expected.environment, "pdf");
-  assertDrained(researchExports, expected.environment, "exports");
-}
-
 // Use exactly the migration's read-only historical selection. Only counts
 // leave D1. Never pass any migration write statement to the preflight.
 const historicalPins = readFileSync(
@@ -262,19 +196,11 @@ SELECT
 export const drainQuery = reviewDrainQuery(historicalPins);
 export const pinnedDrainQuery = reviewDrainQuery(pinnedHistoricalReviews);
 
-export function applyCutover(
-  target,
-  env,
-  head,
-  run = wrangler,
-  now = () => Math.floor(Date.now() / 1000),
-) {
-  const direct = target === "production-direct";
-  const environment = direct ? "production" : target;
+export function applyCutover(target, env, head, run = wrangler) {
+  const environment = target === "production-direct" ? "production" : target;
   assertRelease(env.GITHUB_REF, head, env.VERIFIED_SHA);
   assertRevision(head, env.GITHUB_SHA);
-  const requireDrain = target === "production";
-  if (requireDrain) assertRevision(head, env.BROWSER_VERIFIED_SHA);
+  if (target === "production") assertRevision(head, env.BROWSER_VERIFIED_SHA);
   if (
     ![env.GITHUB_RUN_ID, env.GITHUB_RUN_ATTEMPT].every((v) =>
       /^[1-9]\d*$/u.test(v),
@@ -284,18 +210,7 @@ export function applyCutover(
     throw new Error("cutover_run_identity_required");
   const db = inventory(environment, run);
   const pending = db.pending();
-  // Production schema changes always require the signed cutover.
-  if (direct && pending.length)
-    throw new Error("cutover_direct_pending_migrations");
   const activeVersions = db.versions();
-  if (!direct && !pending.length && hasQualifiedGraph(db.query, activeVersions))
-    return;
-  let receipt;
-  try {
-    if (requireDrain) receipt = JSON.parse(env.CUTOVER_RECEIPT || "null");
-  } catch {
-    throw new Error("cutover_drain_receipt_invalid");
-  }
   function check(afterPinning) {
     const rows = db.query(afterPinning ? pinnedDrainQuery : drainQuery);
     if (
@@ -310,23 +225,6 @@ export function applyCutover(
       rows[0].activationRevision < 0
     )
       throw new Error("cutover_durable_work_outstanding");
-    if (requireDrain)
-      assertDrainReceipt(
-        receipt,
-        env.CUTOVER_SIGNING_KEY,
-        {
-          environment,
-          gitSha: head,
-          accountId: env.CLOUDFLARE_ACCOUNT_ID,
-          databaseId: db.databaseId,
-          runId: env.GITHUB_RUN_ID,
-          runAttempt: env.GITHUB_RUN_ATTEMPT,
-          activeVersions,
-          pending,
-          activationRevision: rows[0].activationRevision,
-        },
-        now(),
-      );
     return rows[0];
   }
   if (!same(db.pending(), pending)) throw new Error("cutover_history_changed");
@@ -340,21 +238,11 @@ export function applyCutover(
     throw new Error("cutover_activation_changed");
   if (after.historicalReviews !== before.historicalReviews)
     throw new Error("cutover_review_count_changed");
-  if (environment === "staging") {
-    console.log("Staging migration checks passed.", after);
-    return;
-  }
-  if (direct) {
-    console.log(
-      "Direct production checks passed. No pending SQL; no staging qualification.",
-      after,
-    );
-    return;
-  }
-  console.log(
-    "Cutover verified; maintain writer freeze through graph qualification.",
-    receipt.manifestDigest,
-  );
+  console.log("Migration checks passed", {
+    environment,
+    applied: pending.length,
+    ...after,
+  });
 }
 
 if (

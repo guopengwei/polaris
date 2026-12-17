@@ -30,10 +30,10 @@ Production activated these contracts for future runs only at revision 8 on Decem
 
 ## Releasing a commit from main
 
-A push to `main` starts Verify. Dispatch the release workflow on `main` to deploy the verified revision. Deployment jobs require the full main branch ref. The GitHub production environment also restricts deployments to `main`. One shared concurrency group serializes staging and production releases through browser qualification and manifest recording.
+A push to `main` starts Verify. Use [direct production deployment](#direct-production-deployment) for a normal rollout including pending migrations. Use `target=all` for clinical release preparation. Dispatch the release workflow on `main` to deploy the verified revision. Deployment jobs require the full main branch ref. The GitHub production environment also restricts deployments to `main`. One shared concurrency group serializes staging and production releases through browser qualification and manifest recording.
 
 ```sh
-gh workflow run prepare-release.yml --ref main -f target=all
+gh workflow run prepare-release.yml --ref main -f target=production
 gh run list --workflow prepare-release.yml --limit 3
 ```
 
@@ -57,8 +57,8 @@ Use the full SHA that the workflow will check out. The browser job runs
 again for a rerun, even at the same SHA.
 
 Review [all pending migrations](database.md#workflow-and-report-migrations)
-for each target that has yet to apply them. Plan maintenance for incompatible migrations. The production migration job requires
-[signed evidence](database.md#writer-barrier-for-0104-and-0105). A successful build cannot establish
+for each target that has yet to apply them. Plan maintenance for incompatible migrations. Both targets use
+[automated migration checks](database.md#automated-migration-checks). A successful build cannot establish
 whether old writers are still active.
 
 ### Preflight checks for each environment
@@ -349,10 +349,8 @@ and current-assessment queue-to-publication latency.
 ## Case Refresh release preparation and cutover
 
 Run the manually dispatched `Prepare Case Refresh release` workflow only after
-reviewing all unapplied target migrations. [Remote migration gates](database.md#writer-barrier-for-0104-and-0105)
-require a verified main revision. Staging checks durable work and applies migrations
-with writers running. The production cutover requires signed evidence of a
-sustained writer freeze. The workflow does not suspend writers itself. An environment before 0100
+reviewing all unapplied target migrations. [Automated migration checks](database.md#automated-migration-checks)
+require a verified main revision and run with writers active. An environment before 0100
 requires a separately reviewed upgrade, including any earlier schema barriers.
 
 With `target=all`, deploy the staging graph, run 68 synthetic browser checks,
@@ -370,13 +368,15 @@ gh workflow run prepare-release.yml --ref main -f target=production
 ```
 
 This target runs the core checks and production build, captures the D1
-recovery bookmark, rejects pending migrations and verifies traffic for the
+recovery bookmark, applies pending migrations and verifies traffic for the
 19 deployed versions. It publishes the `direct-production-versions` inventory.
 It skips staging, browser qualification and operator receipts. It does not
 create a signed clinical release, qualify app-only promotion or change the
 active clinical release. Use `target=all` for clinical release preparation.
 
-Use the signed cutover for pending production SQL. A direct code deployment still requires compatibility with existing writers and consumers during a rolling deployment; durable checks cannot detect every in-flight request. A partial deployment may require forward repair.
+Check pending SQL for compatibility with the current writers and consumers.
+Durable work checks cannot detect every in-flight request. A partial
+deployment may require forward repair.
 
 ### Clinical activation
 
