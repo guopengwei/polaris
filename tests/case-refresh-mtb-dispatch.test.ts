@@ -1,12 +1,17 @@
+import { runCaseRefreshReconciler } from "@workers/case-refresh/index";
 import { admitReadyCaseRefreshItems } from "@workers/case-refresh/orchestrator";
 import { loadPinnedTumorBoardSources } from "@workers/molecular-tumor-board/sources";
+import { sweepStuckMolecularTumorBoardTasks } from "@workers/molecular-tumor-board/sweeper";
 import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { settleStoppedCaseWork } from "~/lib/case-refresh/execution";
+import { getWorkloadDefinition } from "~/lib/case-refresh/workloads";
 import {
   aiTasks,
   caseRefreshes,
   caseRefreshItems,
+  creditTransactions,
   llmJobs,
   molecularTumorBoardReports,
   patientContextSnapshots,
@@ -14,6 +19,8 @@ import {
   releaseSets,
   user,
 } from "~/lib/database/schema";
+import { operateCaseRefresh } from "~/lib/services/case-refresh-operations.server";
+import { processJobPayment } from "~/lib/services/payment-gate.server";
 import releases from "../config/release-contracts.json";
 import { createTestContext } from "./utils/test-env";
 
@@ -81,12 +88,13 @@ describe("Case Refresh molecular tumor board dispatch", () => {
     });
   });
   afterEach(() => {
+    vi.restoreAllMocks();
     delete runtime.__CLOUDFLARE_ENV__;
     context.dispose();
   });
 
-  async function refresh() {
-    const id = crypto.randomUUID();
+  async function refresh(forcedId?: string) {
+    const id = forcedId ?? crypto.randomUUID();
     const now = new Date();
     await context.db.insert(patientContextSnapshots).values({
       id,
@@ -126,6 +134,29 @@ describe("Case Refresh molecular tumor board dispatch", () => {
     });
     return id;
   }
+
+  it("requires review rather than marking unreadable evidence not applicable", async () => {
+    const { getTumorBoardSources } = await import(
+      "~/lib/services/molecular-tumor-board.server"
+    );
+    const { TumorBoardSourceUnavailable } = await import(
+      "~/lib/services/tumor-board-source-text.server"
+    );
+    vi.mocked(getTumorBoardSources).mockRejectedValueOnce(
+      new TumorBoardSourceUnavailable(),
+    );
+    const id = await refresh();
+    await admitReadyCaseRefreshItems(context.env, id);
+    expect(
+      await context.db.query.caseRefreshItems.findFirst({
+        where: eq(caseRefreshItems.id, id),
+      }),
+    ).toMatchObject({
+      status: "review_required",
+      terminalReason: "molecular_tumor_board_sources_unreadable",
+    });
+    expect(await context.db.select().from(aiTasks)).toEqual([]);
+  });
 
   it("dispatches a new refresh with identical documents after an earlier report completes", async () => {
     const first = await refresh();
@@ -268,4 +299,239 @@ describe("Case Refresh molecular tumor board dispatch", () => {
       }),
     ).toMatchObject({ status: "running" });
   });
+
+  async function paidRefresh() {
+    const id = await refresh();
+    const payment = await processJobPayment(
+      "mtb-dispatch-patient",
+      "patient",
+      id,
+      "molecular_tumor_board",
+    );
+    if (!payment.paymentRecordId) throw new Error("missing payment");
+    await context.db
+      .update(caseRefreshItems)
+      .set({ paymentRecordId: payment.paymentRecordId })
+      .where(eq(caseRefreshItems.id, id));
+    return id;
+  }
+
+  it("does not advance the generation or refund if registration already committed", async () => {
+    const id = await paidRefresh();
+    const definition = getWorkloadDefinition("molecular_tumor_board");
+    const original = definition.dispatch;
+    vi.spyOn(definition, "dispatch").mockImplementationOnce(async (input) => {
+      await original(input);
+      throw new Error("dispatch receipt lost");
+    });
+    await admitReadyCaseRefreshItems(context.env, id);
+    await admitReadyCaseRefreshItems(context.env, id);
+    const [canonical] = await context.db.select().from(llmJobs);
+    expect(canonical?.id).toBeTruthy();
+    expect(await context.db.query.caseRefreshItems.findFirst()).toMatchObject({
+      canonicalJobId: canonical?.id,
+      status: "queued",
+      retryGeneration: 1,
+      dispatchFailures: 0,
+    });
+    expect(await context.db.select().from(llmJobs)).toHaveLength(1);
+    expect(
+      (await context.db.query.jobPaymentRecords.findFirst())?.paymentStatus,
+    ).toBe("free_trial");
+  });
+
+  it("settles a never-dispatched reservation exactly once after three attempts", async () => {
+    const id = await paidRefresh();
+    vi.spyOn(
+      getWorkloadDefinition("molecular_tumor_board"),
+      "dispatch",
+    ).mockRejectedValue(new Error("queue unavailable"));
+    for (let count = 0; count < 3; count++)
+      await admitReadyCaseRefreshItems(context.env, id);
+    await settleStoppedCaseWork(context.db);
+    expect(await context.db.query.caseRefreshItems.findFirst()).toMatchObject({
+      status: "failed",
+      retryGeneration: 1,
+      dispatchFailures: 3,
+      canonicalJobId: null,
+      terminalReason: "dispatch_exhausted",
+    });
+    expect(
+      await context.db.query.analysisAdmissionReservations.findFirst(),
+    ).toMatchObject({ state: "released" });
+    expect(await context.db.query.jobPaymentRecords.findFirst()).toMatchObject({
+      paymentStatus: "refunded",
+    });
+    expect(
+      await context.db
+        .select()
+        .from(creditTransactions)
+        .where(eq(creditTransactions.type, "refund")),
+    ).toHaveLength(1);
+  });
+
+  it.each(["cancel", "exclude"] as const)(
+    "releases undispatched credit on operator %s and fences late registration",
+    async (action) => {
+      const id = await paidRefresh();
+      const now = new Date();
+      await context.db.insert(user).values({
+        id: "fixture-admin",
+        name: "Admin",
+        email: "admin@example.test",
+        emailVerified: true,
+        role: "admin",
+        createdAt: now,
+        updatedAt: now,
+      });
+      await operateCaseRefresh({
+        actorId: "fixture-admin",
+        action,
+        refreshId: id,
+        expectedRevision: 1,
+        reason: "stop",
+      });
+      await settleStoppedCaseWork(context.db);
+      expect(
+        await context.db.query.jobPaymentRecords.findFirst(),
+      ).toMatchObject({ paymentStatus: "refunded" });
+      expect(
+        await context.db
+          .select()
+          .from(creditTransactions)
+          .where(eq(creditTransactions.type, "refund")),
+      ).toHaveLength(1);
+      await expect(
+        context.db
+          .insert(llmJobs)
+          .values({
+            id: crypto.randomUUID(),
+            worker: "molecular-tumor-board",
+            jobType: "molecular_tumor_board",
+            patientId: "mtb-dispatch-patient",
+            refreshItemId: id,
+            idempotencyKey: `case-refresh-item:${id}`,
+            status: "queued",
+            queuedAt: now,
+            availableAt: now,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .run(),
+      ).rejects.toThrow();
+      expect(await context.db.select().from(llmJobs)).toHaveLength(0);
+    },
+  );
+
+  it.each(["molecular_tumor_board_reports", "llm_jobs"])(
+    "resumes an interrupted %s insert without legacy rediscovery",
+    async (table) => {
+      const id = await paidRefresh();
+      await context.env.DB.exec(`CREATE TRIGGER simulated_stop BEFORE INSERT ON ${table}
+      BEGIN SELECT RAISE(ABORT, 'interrupted'); END;`);
+      await admitReadyCaseRefreshItems(context.env, id);
+      await context.env.DB.exec("DROP TRIGGER simulated_stop;");
+      const [partial] = await context.db.select().from(aiTasks);
+      expect(partial?.id).toBeTruthy();
+      expect(await context.db.select().from(llmJobs)).toHaveLength(0);
+      expect(
+        await sweepStuckMolecularTumorBoardTasks(
+          context.db,
+          context.queues.molecularTumorBoard,
+          {
+            nowMs: Date.now() + 60 * 60_000,
+          },
+        ),
+      ).toEqual({ requeued: 0, markedFailed: 0 });
+      expect(context.queues.molecularTumorBoard.drain()).toHaveLength(0);
+      await admitReadyCaseRefreshItems(context.env, id);
+      expect(await context.db.query.caseRefreshItems.findFirst()).toMatchObject(
+        { status: "queued", retryGeneration: 1, canonicalJobId: partial?.id },
+      );
+      expect(await context.db.select().from(llmJobs)).toHaveLength(1);
+      expect(await context.db.select().from(aiTasks)).toHaveLength(1);
+      expect(
+        await context.db.select().from(molecularTumorBoardReports),
+      ).toHaveLength(1);
+      expect(context.queues.molecularTumorBoard.drain()).toHaveLength(1);
+    },
+  );
+
+  it("reaches a ready result behind 100 pending PDFs without touching settled partials", async () => {
+    const now = new Date();
+    const dormant = await refresh("settled-partial");
+    await context.db
+      .update(caseRefreshItems)
+      .set({ status: "failed" })
+      .where(eq(caseRefreshItems.id, dormant));
+    await context.db
+      .update(caseRefreshes)
+      .set({ status: "partial" })
+      .where(eq(caseRefreshes.id, dormant));
+    const original = await context.db.query.caseRefreshes.findFirst({
+      where: eq(caseRefreshes.id, dormant),
+    });
+    for (let index = 0; index <= 100; index++) {
+      const id = await refresh(`fixture-pdf-${String(index).padStart(3, "0")}`);
+      await context.db.insert(llmJobs).values({
+        id,
+        worker: "molecular-tumor-board",
+        jobType: "molecular_tumor_board",
+        patientId: "mtb-dispatch-patient",
+        refreshItemId: id,
+        status: "completed",
+        releaseSetId: "mtb-dispatch-release",
+        policyVersion: "fixture",
+        promptVersion: releases.families.molecular_tumor_board.promptVersion,
+        schemaVersion: releases.families.molecular_tumor_board.schemaVersion,
+        resultRef: id,
+        queuedAt: now,
+        availableAt: now,
+        completedAt: now,
+        updatedAt: now,
+        createdAt: now,
+      });
+      await context.db.insert(molecularTumorBoardReports).values({
+        id,
+        patientId: "mtb-dispatch-patient",
+        pathologyDocumentId: "p",
+        genomicsDocumentId: "g",
+        inputHash: id,
+        status: "completed",
+        agent: "fixture",
+        reportMarkdown: "fixture report",
+        pdfKey: index === 100 ? "fixture.pdf" : null,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await context.db
+        .update(caseRefreshItems)
+        .set({ status: "queued", canonicalJobId: id })
+        .where(eq(caseRefreshItems.id, id));
+    }
+    expect(
+      (await runCaseRefreshReconciler(context.env, now)).terminalJobs,
+    ).toBe(100);
+    const ready = eq(caseRefreshItems.id, "fixture-pdf-100");
+    expect(
+      await context.db.query.caseRefreshItems.findFirst({ where: ready }),
+    ).toMatchObject({ status: "queued" });
+    await runCaseRefreshReconciler(
+      context.env,
+      new Date(now.getTime() + 60_000),
+    );
+    expect(
+      await context.db.query.caseRefreshItems.findFirst({ where: ready }),
+    ).toMatchObject({ status: "completed" });
+    expect(
+      await context.db.query.caseRefreshItems.findFirst({
+        where: eq(caseRefreshItems.id, "fixture-pdf-000"),
+      }),
+    ).toMatchObject({ status: "retrying", failureCode: "pdf_pending" });
+    expect(
+      await context.db.query.caseRefreshes.findFirst({
+        where: eq(caseRefreshes.id, dormant),
+      }),
+    ).toEqual(original);
+  }, 30000);
 });

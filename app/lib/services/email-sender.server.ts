@@ -62,9 +62,9 @@ function getEmailCopy(language?: LanguageCode) {
 
 export async function sendEmail(
   message: EmailMessage,
+  runtimeEnv: EmailWorkerEnv = env as EmailWorkerEnv,
 ): Promise<EmailSendResult> {
   try {
-    const runtimeEnv = env as EmailWorkerEnv;
     const messageId = await sendEmailMessage(runtimeEnv, message);
 
     return {

@@ -91,6 +91,7 @@ import {
 } from "./persistence";
 import {
   buildDeterministicMolecularTumorBoardReport,
+  buildMolecularTumorBoardEvidencePacket,
   buildMolecularTumorBoardExtractionPrompt,
   buildMtbInterpretationPrompt,
   runMolecularTumorBoardExtractionPass,
@@ -100,8 +101,8 @@ import {
   assessMolecularTumorBoardReportQuality,
   assessMtbResultQuality,
 } from "./quality";
-import { finalizeMtbResult } from "./result-assembly";
-import { buildMtbResultManifest } from "./result-manifest";
+import { assembleMtbResult, finalizeMtbResult } from "./result-assembly";
+import { buildMtbResultManifest, mtbManifestFindings } from "./result-manifest";
 import { loadPinnedTumorBoardSources } from "./sources";
 import {
   DEFAULT_MAX_MTB_PROCESSING_SECONDS,
@@ -742,6 +743,15 @@ async function processTask(
     return; // Don't retry, it's gone
   }
 
+  // A legacy notification (including a poll) cannot acquire a preparing
+  // direct start or a Case Refresh generation before/after registration.
+  if (
+    !context.executionGuard &&
+    (task.idempotencyKey?.startsWith("case-refresh-item:") ||
+      (task.mtbStartState && task.mtbStartState !== "legacy"))
+  )
+    return;
+
   if (task.status === "completed" || task.status === "failed") {
     logger.info("Task already final", {
       taskStatus: task.status,
@@ -1010,13 +1020,28 @@ async function processTask(
       sourceJobId: source.sourceJobId,
     }));
 
+    // Enforce complete role coverage before even reusing a cached result.
+    if (payload.promptVersion >= ENHANCED_PROMPT_VERSION) {
+      buildMolecularTumorBoardEvidencePacket({
+        pathologyReport: pathology,
+        genomicsReport: genomics,
+      });
+    }
+    const sourceProof = {
+      sourceDigest: payload.sourcePackage?.digest ?? "",
+      sourceText: {
+        "patient:pathology": pathology.extractedText,
+        "patient:genomics": genomics.extractedText,
+      },
+    };
     const runExtractionPass = shouldRunTwoPassExtraction(
       context.env,
       payload.promptVersion,
     );
     const extractionInputDigest = await sha256Hex(
       JSON.stringify({
-        source: payload.sourcePackage?.digest,
+        source: sourceProof.sourceDigest,
+        evidenceContract: "mtb-exact-facts-v1",
         model,
         language: jobLanguage,
         promptVersion: payload.promptVersion,
@@ -1109,7 +1134,8 @@ async function processTask(
     let groundingFailureCode: GroundedEvidenceError["code"] | null = null;
     const researchInputDigest = await sha256Hex(
       JSON.stringify({
-        source: payload.sourcePackage?.digest,
+        source: sourceProof.sourceDigest,
+        evidenceContract: "mtb-exact-facts-v1",
         extraction: extractionOutcome.extraction,
         language: jobLanguage,
         promptVersion: payload.promptVersion,
@@ -1235,10 +1261,8 @@ async function processTask(
         language: jobLanguage,
         groundingStatus,
         bundle: groundedEvidenceBundle,
-        sourceText: {
-          "patient:pathology": pathology.extractedText,
-          "patient:genomics": genomics.extractedText,
-        },
+        ...sourceProof,
+        claims: groundedClaims,
       });
       structuredResult = finalized.result;
       tierDowngrades = finalized.tierDowngrades;
@@ -1285,28 +1309,22 @@ async function processTask(
           url: source.url,
         }))
       : [];
-    const provenanceFindings =
-      extractionOutcome.extraction?.factProvenance?.map((fact) => ({
-        statement: `${fact.fact} (${fact.sourceRef}, ${fact.locator})`,
-        priority: "high" as const,
-        certainty: "high" as const,
-        evidenceRefs: [fact.sourceRef],
-      })) ?? [];
-    const alterationFindings = extractionOutcome.extraction
-      ? [
-          ...extractionOutcome.extraction.alterations.snvIndel,
-          ...extractionOutcome.extraction.alterations.cnv,
-          ...extractionOutcome.extraction.alterations.fusionRearrangement,
-        ]
-          .slice(0, 20)
-          .map((alteration) => ({
-            statement: Object.values(alteration).filter(Boolean).join(" "),
-            priority: "high" as const,
-            certainty: "moderate" as const,
-            evidenceRefs: ["patient:genomics"],
-          }))
-          .filter((finding) => Boolean(finding.statement))
-      : [];
+    const facts =
+      structuredResult ??
+      assembleMtbResult({
+        ...sourceProof,
+        language: jobLanguage,
+        extraction: extractionOutcome.extraction,
+        interpretation: null,
+        groundingStatus,
+        bundle: groundedEvidenceBundle,
+      });
+    const provenanceFindings = mtbManifestFindings(facts);
+    const incompleteFacts =
+      !provenanceFindings.length ||
+      [...facts.alterations, ...facts.biomarkers].some(
+        (item) => !item.evidence.length,
+      );
     const groundedFindings = groundedClaims.map((claim) => ({
       statement: claim.statement,
       priority: "standard" as const,
@@ -1334,25 +1352,31 @@ async function processTask(
               task.idempotencyKey ?? `${message.taskId}:${traceId}`,
             assessmentStatus:
               groundingStatus === "partial" ||
+              incompleteFacts ||
               extractionOutcome.extraction?.sourceGaps.length
                 ? "partial"
                 : "assessed",
             bottomLine:
               provenanceFindings[0]?.statement ??
-              alterationFindings[0]?.statement ??
               "Molecular findings require clinician review in tumor context.",
-            keyFindings: [
-              ...provenanceFindings,
-              ...alterationFindings,
-              ...groundedFindings,
-            ].slice(0, 30),
-            dataGaps:
-              extractionOutcome.extraction?.sourceGaps.map((details) => ({
-                title: details,
-                details,
-                priority: "high" as const,
-                evidenceRefs: ["patient:pathology", "patient:genomics"],
-              })) ?? [],
+            keyFindings: [...provenanceFindings, ...groundedFindings].slice(
+              0,
+              30,
+            ),
+            dataGaps: [
+              ...(extractionOutcome.extraction?.sourceGaps ?? []),
+              ...(incompleteFacts
+                ? [
+                    getMergedDictionary(jobLanguage).dashboard
+                      .molecularTumorBoard.result.gaps.provenance,
+                  ]
+                : []),
+            ].map((details) => ({
+              title: details,
+              details,
+              priority: "high" as const,
+              evidenceRefs: [],
+            })),
             discussionItems: [
               ...(extractionOutcome.extraction?.conflicts?.map((conflict) => ({
                 question: `Resolve conflicting ${conflict.topic} values across source reports.`,
@@ -1369,7 +1393,7 @@ async function processTask(
                 question:
                   "Which regulatory status, resistance mechanisms, and therapy limitations apply?",
                 priority: "high",
-                evidenceRefs: directReferences.map((source) => source.id),
+                evidenceRefs: [],
               },
             ],
             limitations: [

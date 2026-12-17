@@ -8,7 +8,7 @@
     "deploy": "node scripts/deploy.mjs",
     "deploy:all": "node ./scripts/deploy-all-workers.mjs",
     "deploy:all:staging": "node ./scripts/deploy-all-workers.mjs --env staging",
-    "deploy:all:production": "node ./scripts/deploy-all-workers.mjs",
+    "deploy:all:production": "node ./scripts/deploy-all-workers.mjs --env production",
     "deploy:all:dry-run": "node ./scripts/deploy-all-workers.mjs --dry-run",
     "deploy:version": "pnpm build && WRANGLER_LOG_PATH=.wrangler/logs wrangler versions upload",
     "deploy:promote": "WRANGLER_LOG_PATH=.wrangler/logs wrangler versions deploy",

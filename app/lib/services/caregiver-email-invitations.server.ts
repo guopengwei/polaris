@@ -12,13 +12,14 @@ export async function inviteCaregiverEmail(input: {
 }) {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + TTL);
+  const id = crypto.randomUUID();
   const [invitation] = await db
     .insert(caregiverEmailInvitations)
     .values({
-      id: crypto.randomUUID(),
+      id,
       patientId: input.patientId,
       email: input.email,
-      relationship: input.relationship,
+      relationship: input.relationship ?? null,
       invitedBy: input.invitedBy,
       invitedAt: now,
       expiresAt,
@@ -31,8 +32,11 @@ export async function inviteCaregiverEmail(input: {
         caregiverEmailInvitations.email,
       ],
       set: {
+        id,
+        createdAt: now,
+        legacyUserId: null,
         status: "pending",
-        relationship: input.relationship,
+        relationship: input.relationship ?? null,
         invitedBy: input.invitedBy,
         invitedAt: now,
         expiresAt,
@@ -135,9 +139,6 @@ export async function mutateEmailInvitation(
       ),
     )
     .returning({ id: caregiverEmailInvitations.id });
-  if (!updated)
-    throw new Error(
-      intent === "resend" ? "invitation-not-pending" : "already-revoked",
-    );
-  return true;
+  // Verification may have moved the same ID to the bound table between reads.
+  return !!updated;
 }

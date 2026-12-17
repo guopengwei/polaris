@@ -32,6 +32,8 @@ export const enAttention = {
   historical: "Historical report",
   review: "Review",
   retry: "Retry free",
+  previousDraft: "Previous draft",
+  manualEntry: "Enter manually",
   saveLater: "Save for later",
   skip: "Skip this analysis",
   reason: "Reason",

@@ -26,6 +26,12 @@ import {
   buildReportEmailText,
 } from "~/lib/services/report-email.server";
 import type { NotificationWorkerEnv } from "./index";
+import {
+  currentReportAuthority,
+  type ReportAuthority,
+  reportRevision,
+  reportSubmissionFence,
+} from "./report-delivery-authority";
 
 const MAX_REPORT_EMAIL_ATTEMPTS = 5;
 const REPORT_EMAIL_LEASE_MS = 10 * 60_000;
@@ -87,7 +93,7 @@ async function recordNotificationDeadLetter(
   await db.insert(integrationDeadLetters).values({
     id: crypto.randomUUID(),
     queueName: NOTIFICATION_DEAD_LETTER_QUEUE,
-    payload: JSON.stringify(payload),
+    payload: JSON.stringify({ traceId: payload.traceId, type: payload.type }),
     lastError: error.message,
     attempts,
     status: "pending",
@@ -110,7 +116,7 @@ export async function processReportEmailDelivery(
   const subject = buildReportEmailSubject(message.reportType, language);
   const now = new Date();
 
-  await persistReportEmailDelivery(env, message);
+  // The queue can only wake a surviving outbox row. Never recreate authority from it.
 
   const leaseToken = crypto.randomUUID();
   const leaseExpiresAt = new Date(now.getTime() + REPORT_EMAIL_LEASE_MS);
@@ -127,6 +133,12 @@ export async function processReportEmailDelivery(
     .where(
       and(
         eq(emailNotifications.id, deliveryKey),
+        eq(emailNotifications.template, "report_email"),
+        eq(emailNotifications.idempotencyKey, deliveryKey),
+        or(
+          isNull(emailNotifications.scheduledAt),
+          lte(emailNotifications.scheduledAt, now),
+        ),
         or(
           eq(emailNotifications.status, "pending"),
           and(
@@ -142,6 +154,8 @@ export async function processReportEmailDelivery(
     .returning({
       id: emailNotifications.id,
       attempts: emailNotifications.retryCount,
+      data: emailNotifications.data,
+      to: emailNotifications.to,
     });
 
   if (claimedNotification.length === 0) {
@@ -154,12 +168,17 @@ export async function processReportEmailDelivery(
       .where(eq(emailNotifications.id, deliveryKey))
       .limit(1);
 
-    if (existingNotification?.status === "sent") {
+    if (
+      !existingNotification ||
+      existingNotification.status === "cancelled" ||
+      existingNotification.status === "pending"
+    )
+      return;
+    if (existingNotification.status === "sent") {
       logger.info("Skipping duplicate report email delivery", {
         deliveryKey,
         reportType: message.reportType,
         reportId: message.reportId,
-        to: message.to,
       });
       return;
     }
@@ -174,7 +193,6 @@ export async function processReportEmailDelivery(
         deliveryKey,
         reportType: message.reportType,
         reportId: message.reportId,
-        to: message.to,
       });
       return;
     }
@@ -212,11 +230,43 @@ export async function processReportEmailDelivery(
         false,
         0,
       );
+    const receipt = claimedNotification[0];
+    const cancel = async () => {
+      await db
+        .update(emailNotifications)
+        .set({
+          status: "cancelled",
+          leaseToken: null,
+          leaseExpiresAt: null,
+          lastError: "report_authority_changed",
+          updatedAt: new Date(),
+        })
+        .where(and(owned, eq(emailNotifications.status, "processing")));
+    };
+    const data = receipt?.data ? JSON.parse(receipt.data) : null;
+    if (
+      !receipt?.data ||
+      !data?.revision ||
+      !data.objectIdentity ||
+      receipt.to !== normalizeEmailAddress(message.to) ||
+      data.recipient !== receipt.to ||
+      data.reportType !== message.reportType ||
+      data.reportId !== message.reportId ||
+      data.requestedBy !== message.requestedBy ||
+      data.patientId !== message.patientId ||
+      data.traceId !== message.traceId ||
+      data.queuedAt !== message.queuedAt ||
+      data.pdfR2Key !== message.pdfR2Key ||
+      data.language !== message.language ||
+      data.fileName !== message.fileName
+    )
+      return cancel();
     const pdfObject = await getR2Binding(env).get(message.pdfR2Key);
     if (!pdfObject) {
-      throw new Error(`PDF object not found: ${message.pdfR2Key}`);
+      throw new Error("PDF object not found");
     }
 
+    if (data.objectIdentity !== objectIdentity(pdfObject)) return cancel();
     const pdfBytes = await pdfObject.arrayBuffer();
     const html = buildReportEmailHtml({
       reportType: message.reportType,
@@ -231,10 +281,23 @@ export async function processReportEmailDelivery(
     const filename =
       message.fileName ?? `${message.reportType}-${message.reportId}.pdf`;
 
-    if (!(await beginEmailSubmission(db, deliveryKey, leaseToken, new Date())))
-      return;
+    const current = await currentReportAuthority(env, message);
+    if (!current || data.revision !== reportRevision(current)) return cancel();
+    if (
+      !(await beginEmailSubmission(
+        db,
+        deliveryKey,
+        leaseToken,
+        new Date(),
+        sql`
+      ${emailNotifications.template}='report_email' AND ${emailNotifications.to}=${receipt.to}
+      AND ${emailNotifications.data}=${receipt.data}
+      AND ${reportSubmissionFence(current)}`,
+      ))
+    )
+      return cancel();
     const providerMessageId = await sendEmailMessage(env, {
-      to: message.to,
+      to: receipt.to,
       subject,
       html,
       text,
@@ -260,8 +323,6 @@ export async function processReportEmailDelivery(
       deliveryKey,
       reportType: message.reportType,
       reportId: message.reportId,
-      patientId: message.patientId,
-      to: message.to,
       providerMessageId,
     });
   } catch (error) {
@@ -389,10 +450,19 @@ export async function recoverReportEmails(
   }
 }
 
+function objectIdentity(object: R2Object) {
+  return JSON.stringify([object.key, object.version, object.etag, object.size]);
+}
+
 export async function persistReportEmailDelivery(
   env: Env,
   message: ReportEmailQueueMessage,
+  approved?: ReportAuthority,
 ) {
+  const authority = approved ?? (await currentReportAuthority(env, message));
+  if (!authority) return false;
+  const object = await getR2Binding(env).head(message.pdfR2Key);
+  if (!object?.etag) return false;
   const db = getWorkerDb(env);
   const deliveryKey = buildReportEmailDeliveryKey(message);
   const language = isLanguageCode(message.language)
@@ -400,7 +470,7 @@ export async function persistReportEmailDelivery(
     : undefined;
   const subject = buildReportEmailSubject(message.reportType, language);
   const now = new Date();
-  await db
+  const inserted = await db
     .insert(emailNotifications)
     .values({
       id: deliveryKey,
@@ -408,6 +478,9 @@ export async function persistReportEmailDelivery(
       subject,
       template: "report_email",
       data: JSON.stringify({
+        revision: reportRevision(authority),
+        recipient: normalizeEmailAddress(message.to),
+        objectIdentity: objectIdentity(object),
         language: message.language,
         reportType: message.reportType,
         reportId: message.reportId,
@@ -430,5 +503,7 @@ export async function persistReportEmailDelivery(
       updatedAt: now,
       sentAt: null,
     })
-    .onConflictDoNothing();
+    .onConflictDoNothing()
+    .returning({ id: emailNotifications.id });
+  return inserted.length === 1;
 }

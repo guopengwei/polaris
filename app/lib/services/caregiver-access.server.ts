@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull, lte, or, type SQL } from "drizzle-orm";
+import { and, eq, gt, isNull, or, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { mapCaregiverAccessLevelToRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -11,6 +11,10 @@ import {
   listEmailInvitations,
   mutateEmailInvitation,
 } from "./caregiver-email-invitations.server";
+import {
+  createCaregiverGrant,
+  revokedGrant,
+} from "./caregiver-lifecycle.server";
 
 export type CaregiverRelationshipStatus = "pending" | "accepted" | "revoked";
 
@@ -111,9 +115,7 @@ export async function inviteCaregiver({
     where: eq(user.email, trimmedEmail),
   });
 
-  const isNewCaregiver = !caregiver;
-
-  if (!caregiver)
+  if (!caregiver?.emailVerified)
     return inviteCaregiverEmail({
       patientId,
       email: trimmedEmail,
@@ -121,82 +123,14 @@ export async function inviteCaregiver({
       invitedBy,
     });
 
-  // Check for existing relationship
-  const existing = await db.query.patientCaregivers.findFirst({
-    where: and(
-      eq(patientCaregivers.patientId, patientId),
-      eq(patientCaregivers.caregiverId, caregiver.id),
-    ),
-  });
-
-  const now = new Date();
-  const expiresAt = buildInvitationExpiry(now);
-
-  if (existing) {
-    if (
-      existing.status === "revoked" ||
-      (existing.status === "pending" &&
-        isInvitationExpired(existing.invitationExpiresAt, now))
-    ) {
-      const [renewed] = await db
-        .update(patientCaregivers)
-        .set({
-          status: "pending",
-          relationship: relationship ?? existing.relationship,
-          accessLevel: "view",
-          role: "view",
-          manageConfirmedAt: null,
-          manageConfirmedBy: null,
-          invitedBy,
-          invitedAt: now,
-          invitationExpiresAt: expiresAt,
-          acceptedAt: null,
-          revokedAt: null,
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(patientCaregivers.id, existing.id),
-            eq(patientCaregivers.patientId, patientId),
-            eq(patientCaregivers.caregiverId, caregiver.id),
-            isNull(patientCaregivers.deletedAt),
-            eq(patientCaregivers.status, existing.status),
-            existing.status === "pending"
-              ? lte(patientCaregivers.invitationExpiresAt, now)
-              : undefined,
-          ),
-        )
-        .returning({ id: patientCaregivers.id });
-      if (!renewed) throw new Error("already-invited");
-      return { relationshipId: existing.id, isNewCaregiver };
-    }
-
-    throw new Error("already-invited");
-  }
-
-  // Create new relationship
-  const relationshipId = crypto.randomUUID();
-  await db.insert(patientCaregivers).values({
-    id: relationshipId,
+  const relationshipId = await createCaregiverGrant({
     patientId,
     caregiverId: caregiver.id,
-    status: "pending",
-    relationship: relationship ?? null,
-    accessLevel: "view",
-    role: "view",
-    manageConfirmedAt: null,
-    manageConfirmedBy: null,
     invitedBy,
-    invitedAt: now,
-    invitationExpiresAt: expiresAt,
-    acceptedAt: null,
-    revokedAt: null,
-    deletedAt: null,
-    createdAt: now,
-    updatedAt: now,
+    relationship: relationship ?? null,
+    duplicateError: "already-invited",
   });
-
-  return { relationshipId, isNewCaregiver };
+  return { relationshipId, isNewCaregiver: false };
 }
 
 /**
@@ -241,6 +175,8 @@ export async function resendInvitation({
       and(
         eq(patientCaregivers.id, relationshipId),
         eq(patientCaregivers.status, "pending"),
+        isNull(patientCaregivers.revokedAt),
+        isNull(patientCaregivers.acceptedAt),
         isNull(patientCaregivers.deletedAt),
         eq(patientCaregivers.patientId, patientId),
       ),
@@ -292,6 +228,8 @@ export async function acceptInvitation({
       and(
         eq(patientCaregivers.id, relationshipId),
         eq(patientCaregivers.status, "pending"),
+        isNull(patientCaregivers.revokedAt),
+        isNull(patientCaregivers.acceptedAt),
         isNull(patientCaregivers.deletedAt),
         eq(patientCaregivers.caregiverId, caregiverId),
         or(
@@ -337,16 +275,23 @@ export async function revokeAccess({
   }
 
   const now = new Date();
-  await db
+  const [updated] = await db
     .update(patientCaregivers)
-    .set({
-      status: "revoked",
-      manageConfirmedAt: null,
-      manageConfirmedBy: null,
-      revokedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(patientCaregivers.id, relationshipId));
+    .set(revokedGrant(now))
+    .where(
+      and(
+        eq(patientCaregivers.id, relationshipId),
+        eq(patientCaregivers.patientId, relationship.patientId),
+        eq(patientCaregivers.caregiverId, relationship.caregiverId),
+        isNull(patientCaregivers.deletedAt),
+        or(
+          eq(patientCaregivers.status, "accepted"),
+          eq(patientCaregivers.status, "pending"),
+        ),
+      ),
+    )
+    .returning({ id: patientCaregivers.id });
+  if (!updated) throw new Error("already-revoked");
 }
 
 /**
@@ -406,7 +351,7 @@ async function readRelationships(
       id: r.id,
       patientId: r.patientId,
       caregiverId: r.caregiverId,
-      status: r.status,
+      status: r.revokedAt ? "revoked" : r.status,
       relationship: r.relationship,
       accessLevel,
       permissionRole: r.role,
@@ -462,6 +407,12 @@ export async function updateCaregiverAccessLevel({
     throw new Error("forbidden");
   }
 
+  if (
+    relationship.status !== "accepted" ||
+    relationship.deletedAt ||
+    relationship.revokedAt
+  )
+    throw new Error("relationship-not-found");
   const currentAccessLevel = resolveRelationshipAccessLevel(relationship);
 
   if (currentAccessLevel === accessLevel) {
@@ -469,7 +420,7 @@ export async function updateCaregiverAccessLevel({
   }
 
   const now = new Date();
-  await db
+  const [updated] = await db
     .update(patientCaregivers)
     .set({
       accessLevel,
@@ -478,7 +429,17 @@ export async function updateCaregiverAccessLevel({
       manageConfirmedBy: accessLevel === "edit" ? actorId : null,
       updatedAt: now,
     })
-    .where(eq(patientCaregivers.id, relationshipId));
+    .where(
+      and(
+        eq(patientCaregivers.id, relationshipId),
+        eq(patientCaregivers.patientId, actorId),
+        eq(patientCaregivers.status, "accepted"),
+        isNull(patientCaregivers.deletedAt),
+        isNull(patientCaregivers.revokedAt),
+      ),
+    )
+    .returning({ id: patientCaregivers.id });
+  if (!updated) throw new Error("relationship-not-found");
 }
 
 /**
@@ -560,6 +521,7 @@ export async function getUpcomingCaregiverTasks(
       and(
         eq(patientCaregivers.caregiverId, caregiverId),
         eq(patientCaregivers.status, "accepted"),
+        isNull(patientCaregivers.revokedAt),
         isNull(patientCaregivers.deletedAt),
         eq(user.banned, false),
         eq(todo.completed, false),

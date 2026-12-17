@@ -86,12 +86,6 @@ export const STATUS_FILTER_PARAMS = [
   "ENROLLING_BY_INVITATION",
   "NOT_YET_RECRUITING",
 ] as const;
-export const RECRUITING_STATUS_SET = new Set(
-  ["recruiting", "enrolling by invitation", "not yet recruiting"].map((value) =>
-    value.toLowerCase(),
-  ),
-);
-
 export const DECISION_ORDER = {
   "Likely Eligible": 0,
   "Potential Fit": 1,

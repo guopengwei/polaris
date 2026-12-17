@@ -296,6 +296,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
         patientId: user.id,
         actorId: user.id,
         campaignId,
+        commandId: String(formData.get("commandId") ?? ""),
+        observedRevision: String(formData.get("observedRevision") ?? ""),
         consentGiven,
         messages: uiCopy.dashboard.marketplace.apiErrors,
         revokeReason:
@@ -492,7 +494,7 @@ export default function RndContributionRoute({
   const paymentPanelId = useId();
   const [revocationDialogOpen, setRevocationDialogOpen] = useState(false);
   const [revocationReason, setRevocationReason] = useState("");
-  const [revocationTargetId, setRevocationTargetId] = useState<string | null>(
+  const [revocation, setRevocation] = useState<Record<string, string> | null>(
     null,
   );
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(
@@ -673,10 +675,12 @@ export default function RndContributionRoute({
           // Batch state updates for revocation dialog
           setRevocationDialogOpen(false);
           setRevocationReason("");
-          setRevocationTargetId(null);
+          setRevocation(null);
         }
         revalidator.revalidate();
       } else {
+        revalidator.revalidate();
+        setRevocationDialogOpen(false);
         toast.error(t.toasts.consent.updateFailedTitle, {
           description: consentFetcher.data.message,
         });
@@ -738,23 +742,13 @@ export default function RndContributionRoute({
     (entry) => entry.paymentReference,
   );
 
-  const submitConsentChange = (
-    campaignId: string,
-    allowed: boolean,
-    reason?: string,
-  ) => {
-    const form = new FormData();
-    form.append("intent", "toggle-consent");
-    form.append("campaignId", campaignId);
-    form.append("consentGiven", allowed ? "true" : "false");
-    if (!allowed && reason?.trim()) {
-      form.append("revokeReason", reason.trim());
-    }
-    consentFetcher.submit(form, {
-      method: "post",
-      action: RND_CONTRIBUTION_ROUTE,
-    });
-  };
+  const consentCommand = (campaignId: string, allowed: boolean) => ({
+    intent: "toggle-consent",
+    campaignId,
+    commandId: crypto.randomUUID(),
+    observedRevision: consentMap.get(campaignId)?.revision ?? "new",
+    consentGiven: String(allowed),
+  });
 
   const exportPendingCampaignId =
     typeof exportFetcher.formData?.get("campaignId") === "string"
@@ -1254,12 +1248,20 @@ export default function RndContributionRoute({
                           }
                           const allowed = checked === true;
                           if (allowed) {
-                            submitConsentChange(selectedCampaign.id, true);
+                            consentFetcher.submit(
+                              consentCommand(selectedCampaign.id, true),
+                              {
+                                method: "post",
+                                action: RND_CONTRIBUTION_ROUTE,
+                              },
+                            );
                             setRevocationReason("");
-                            setRevocationTargetId(null);
+                            setRevocation(null);
                             return;
                           }
-                          setRevocationTargetId(selectedCampaign.id);
+                          setRevocation(
+                            consentCommand(selectedCampaign.id, false),
+                          );
                           setRevocationDialogOpen(true);
                         }}
                       />
@@ -1758,7 +1760,7 @@ export default function RndContributionRoute({
           setRevocationDialogOpen(open);
           if (!open) {
             setRevocationReason("");
-            setRevocationTargetId(null);
+            setRevocation(null);
           }
         }}
       >
@@ -1775,13 +1777,9 @@ export default function RndContributionRoute({
             action={RND_CONTRIBUTION_ROUTE}
             className="space-y-3"
           >
-            <input type="hidden" name="intent" value="toggle-consent" />
-            <input
-              type="hidden"
-              name="campaignId"
-              value={revocationTargetId ?? ""}
-            />
-            <input type="hidden" name="consentGiven" value="false" />
+            {Object.entries(revocation ?? {}).map(([name, value]) => (
+              <input key={name} type="hidden" name={name} value={value} />
+            ))}
             <Label htmlFor="revocation-reason">
               {revocationCopy.reasonLabel}
             </Label>
@@ -1819,7 +1817,7 @@ export default function RndContributionRoute({
             <Button
               type="submit"
               form={revocationFormId}
-              disabled={!revocationTargetId || consentFetcher.state !== "idle"}
+              disabled={!revocation || consentFetcher.state !== "idle"}
             >
               {consentFetcher.state !== "idle"
                 ? revocationCopy.submitting

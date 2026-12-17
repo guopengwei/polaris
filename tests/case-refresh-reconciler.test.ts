@@ -297,7 +297,8 @@ describe("Case Refresh reconciler", () => {
         where: eq(caseRefreshes.id, "refresh-reconciler-fairness-50"),
       }),
     ).resolves.toMatchObject({
-      updatedAt: new Date("2026-09-05T02:01:00.000Z"),
+      updatedAt: new Date(base.getTime() + 50_000),
+      nextReconcileAt: new Date("2026-09-05T02:02:00.000Z"),
     });
   });
 });

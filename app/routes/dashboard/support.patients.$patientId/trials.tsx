@@ -338,6 +338,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function SupportPatientTrialsRoute() {
+  const { patientId } = useLoaderData<typeof loader>();
+  return <SupportPatientTrialsContent key={patientId} />;
+}
+
+function SupportPatientTrialsContent() {
   const {
     trials: rawTrials,
     filters,
@@ -369,6 +374,7 @@ export default function SupportPatientTrialsRoute() {
   const [pendingAssessmentId, setPendingAssessmentId] = useState<string | null>(
     null,
   );
+  const [assessmentFailed, setAssessmentFailed] = useState(false);
   const onAssessmentCompleted = useCallback(
     (assessmentId: string) => {
       setPendingAssessmentId(null);
@@ -380,9 +386,10 @@ export default function SupportPatientTrialsRoute() {
   );
   const onAssessmentFailed = useCallback(() => {
     setPendingAssessmentId(null);
+    setAssessmentFailed(true);
     toast.error(t.toasts.failed);
   }, [t.toasts.failed]);
-  useTrialAssessmentJob({
+  const assessmentStatus = useTrialAssessmentJob({
     patientId,
     assessmentId: pendingAssessmentId,
     onCompleted: onAssessmentCompleted,
@@ -400,7 +407,14 @@ export default function SupportPatientTrialsRoute() {
 
   useEffect(() => {
     const submitting = redesignFetcher.state !== "idle";
+    if (submitting) setAssessmentFailed(false);
     if (wasRedesignSubmitting.current && !submitting) {
+      if (!redesignFetcher.data?.success) {
+        setAssessmentFailed(true);
+        toast.error(redesignFetcher.data?.error || t.toasts.failed);
+      } else if (redesignFetcher.data.status !== "completed") {
+        toast.success(t.toasts.started);
+      }
       if (
         redesignFetcher.data?.success &&
         redesignFetcher.data.assessmentFormat === "current" &&
@@ -420,6 +434,8 @@ export default function SupportPatientTrialsRoute() {
     redesignFetcher.state,
     redesignRevalidator,
     onAssessmentCompleted,
+    t.toasts.failed,
+    t.toasts.started,
   ]);
   const trialResultsPresentation = useMemo(
     () =>
@@ -436,8 +452,17 @@ export default function SupportPatientTrialsRoute() {
     [candidateAssessment, canManage, patientId, rawTrials, trialResultsQaView],
   );
 
+  const waitingForCurrent =
+    Boolean(pendingAssessmentId) ||
+    (canGenerateCurrentAssessment && redesignFetcher.state !== "idle");
   if (trialResultsExperienceEnabled) {
-    const execution = resolveTrialResultsExecution(job ?? {});
+    const execution = resolveTrialResultsExecution(
+      waitingForCurrent
+        ? { status: assessmentStatus ?? "queued" }
+        : assessmentFailed
+          ? { status: "failed" }
+          : (job ?? {}),
+    );
     return (
       <div className="space-y-4">
         {!canManage ? (
@@ -463,16 +488,19 @@ export default function SupportPatientTrialsRoute() {
           attempt={trialResultsQaView?.attempt ?? execution.attempt}
           priorSnapshot={
             trialResultsQaView?.priorSnapshot ??
-            Boolean(
-              isRunning &&
-                trialResultsPresentation.candidatePage.items.length > 0 &&
-                job?.snapshotId !== trialResultsPresentation.snapshotId,
-            )
+            (waitingForCurrent ||
+              assessmentFailed ||
+              Boolean(
+                isRunning &&
+                  trialResultsPresentation.candidatePage.items.length > 0 &&
+                  job?.snapshotId !== trialResultsPresentation.snapshotId,
+              ))
           }
           canRerun={
             canManage &&
             !trialResultsQaView &&
             !isRunning &&
+            !waitingForCurrent &&
             redesignFetcher.state === "idle" &&
             (canGenerateCurrentAssessment ||
               trialResultsPresentation.lifecycle === "legacy")
@@ -508,18 +536,34 @@ export default function SupportPatientTrialsRoute() {
         }
       />
 
+      {waitingForCurrent ? (
+        <Alert role="status">
+          <AlertTitle>{t.status.running}</AlertTitle>
+          <AlertDescription>{t.status.processing}</AlertDescription>
+        </Alert>
+      ) : null}
+      {assessmentFailed && (
+        <Alert variant="destructive" role="alert">
+          <AlertTitle>{t.status.failed}</AlertTitle>
+          <AlertDescription>
+            {redesignFetcher.data?.error || t.toasts.failed}
+          </AlertDescription>
+        </Alert>
+      )}
       <Card>
         <CardContent>
           <TrialMatchingSection
-            job={job}
-            trialsCount={trials.length}
+            submitting={redesignFetcher.state !== "idle" || waitingForCurrent}
+            onStart={(form) => redesignFetcher.submit(form, { method: "post" })}
+            job={waitingForCurrent ? null : job}
+            trialsCount={waitingForCurrent ? 0 : trials.length}
             canManage={canManage}
             analysisReportV2Enabled={analysisReportV2Enabled}
           />
         </CardContent>
       </Card>
 
-      {trials.length > 0 ? (
+      {!waitingForCurrent && trials.length > 0 ? (
         <TrialsList trials={trials} filters={filters} />
       ) : null}
     </div>
@@ -527,6 +571,8 @@ export default function SupportPatientTrialsRoute() {
 }
 
 function TrialMatchingSection({
+  submitting,
+  onStart,
   job,
   trialsCount,
   canManage,
@@ -534,12 +580,12 @@ function TrialMatchingSection({
 }: {
   job: TrialMatchingJobSummary | null;
   trialsCount: number;
+  submitting: boolean;
+  onStart: (form: FormData) => void;
   canManage: boolean;
   analysisReportV2Enabled: boolean;
 }) {
   const { user } = useAuthUser();
-  const fetcher = useFetcher<ActionData>();
-  const revalidator = useRevalidator();
   const { language } = useI18n();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.trials;
@@ -601,38 +647,12 @@ function TrialMatchingSection({
     : null;
   const jobProgress = progressInfo?.percent ?? 0;
 
-  const lastDataRef = useRef(fetcher.data);
-
-  useEffect(() => {
-    if (fetcher.state !== "idle" || !fetcher.data) {
-      return;
-    }
-
-    if (fetcher.data === lastDataRef.current) {
-      return;
-    }
-    lastDataRef.current = fetcher.data;
-
-    if (fetcher.data.success) {
-      toast.success(t.toasts.started);
-      revalidator.revalidate();
-    } else {
-      toast.error(fetcher.data.error || t.toasts.failed);
-    }
-  }, [
-    fetcher.state,
-    fetcher.data,
-    revalidator,
-    t.toasts.failed,
-    t.toasts.started,
-  ]);
-
   const handleStartMatching = () => {
     if (!canManage) return;
     const formData = new FormData();
     formData.append("language", language);
     formData.append("assessmentLimit", String(assessmentLimit));
-    fetcher.submit(formData, { method: "post" });
+    onStart(formData);
   };
 
   const handlePrintReportFallback = () => {
@@ -737,7 +757,7 @@ function TrialMatchingSection({
 
           <Button
             onClick={handleStartMatching}
-            disabled={isRunning || fetcher.state !== "idle"}
+            disabled={isRunning || submitting}
           >
             {isRunning ? (
               <>

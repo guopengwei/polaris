@@ -146,6 +146,38 @@ describe("analytics contracts", () => {
     expect(dims.path).toBe("/api/patients/:id/encounters/:id/events/:id");
   });
 
+  it.each([
+    ["/upload/managed-patient/private", "/upload/managed-patient/:token"],
+    [
+      "/api/managed-patient-upload-links/private/documents",
+      "/api/managed-patient-upload-links/:token/documents",
+    ],
+    [
+      "/dashboard/support/patients/private/reports/type/private",
+      "/dashboard/support/patients/:id/*",
+    ],
+    [
+      "/dashboard/managed-patients/private",
+      "/dashboard/managed-patients/:id/*",
+    ],
+    ["/unknown-private/extra", "/unknown"],
+  ])(
+    "emits templates only for %s through both HTTP metric entry points",
+    (path, label) => {
+      const { dataset, points } = createMetricCapture();
+      const metrics = createMetricsDispatcher({ dataset, scope: "app" });
+      metrics.httpRequest({ method: "GET", path, status: 200, durationMs: 1 });
+      metrics.record("http.request", {
+        dims: { path, method: "private", url: path, status: 200 },
+      });
+      expect(points).toHaveLength(2);
+      for (const point of points) {
+        expect(point.blobs?.[6]).toBe(label);
+        expect(JSON.stringify(point)).not.toContain("private");
+      }
+    },
+  );
+
   it("redacts sensitive values from error blobs", () => {
     const { dataset, points } = createMetricCapture();
     const metrics = createMetricsDispatcher({

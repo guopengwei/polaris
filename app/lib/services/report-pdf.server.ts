@@ -235,10 +235,13 @@ export function reportPdfRecordFromSource(
   };
 }
 
-export async function resolveReportPdfRecord(input: {
-  reportType: ReportPdfType;
-  reportId: string;
-}): Promise<ReportPdfRecord | null> {
+export async function resolveReportPdfRecord(
+  input: {
+    reportType: ReportPdfType;
+    reportId: string;
+  },
+  database = db,
+): Promise<ReportPdfRecord | null> {
   const reportId = input.reportId.trim();
   if (!reportId) {
     return null;
@@ -246,7 +249,7 @@ export async function resolveReportPdfRecord(input: {
 
   switch (input.reportType) {
     case "guideline": {
-      const row = await db.query.guidelineAnalysisRuns.findFirst({
+      const row = await database.query.guidelineAnalysisRuns.findFirst({
         where: eq(guidelineAnalysisRuns.id, reportId),
         columns: {
           id: true,
@@ -264,7 +267,7 @@ export async function resolveReportPdfRecord(input: {
       return reportPdfRecordFromSource(input.reportType, row);
     }
     case "second-opinion": {
-      const row = await db.query.secondOpinionReports.findFirst({
+      const row = await database.query.secondOpinionReports.findFirst({
         where: eq(secondOpinionReports.id, reportId),
         columns: {
           id: true,
@@ -282,7 +285,7 @@ export async function resolveReportPdfRecord(input: {
       return reportPdfRecordFromSource(input.reportType, row);
     }
     case "deep-search": {
-      const row = await db.query.deepSearchReports.findFirst({
+      const row = await database.query.deepSearchReports.findFirst({
         where: eq(deepSearchReports.id, reportId),
         columns: {
           id: true,
@@ -300,7 +303,7 @@ export async function resolveReportPdfRecord(input: {
       return reportPdfRecordFromSource(input.reportType, row);
     }
     case "mtb": {
-      const row = await db.query.molecularTumorBoardReports.findFirst({
+      const row = await database.query.molecularTumorBoardReports.findFirst({
         where: eq(molecularTumorBoardReports.id, reportId),
         columns: {
           id: true,
@@ -319,7 +322,7 @@ export async function resolveReportPdfRecord(input: {
       return reportPdfRecordFromSource(input.reportType, row);
     }
     case "trial-search": {
-      const job = await db.query.trialMatchingJobs.findFirst({
+      const job = await database.query.trialMatchingJobs.findFirst({
         where: eq(trialMatchingJobs.id, reportId),
         columns: {
           id: true,
@@ -334,7 +337,7 @@ export async function resolveReportPdfRecord(input: {
 
       if (!job) return null;
 
-      const pdfRow = await db.query.trialSearchPdfs.findFirst({
+      const pdfRow = await database.query.trialSearchPdfs.findFirst({
         where: and(
           eq(trialSearchPdfs.id, reportId),
           eq(trialSearchPdfs.patientId, job.patientId),
@@ -354,7 +357,7 @@ export async function resolveReportPdfRecord(input: {
       });
     }
     case "patient-education": {
-      const row = await db.query.llmJobs.findFirst({
+      const row = await database.query.llmJobs.findFirst({
         where: and(
           eq(llmJobs.id, reportId),
           eq(llmJobs.worker, "pro-reports"),

@@ -6,7 +6,6 @@ import type {
 import { ThinkingLevel } from "@google/genai";
 import { generateGeminiContent } from "@workers/shared/gemini-request";
 import {
-  buildDeidentifiedResearchBrief,
   GoogleGroundedEvidenceTransformer,
   GoogleInteractionsGroundedEvidenceCollector,
   type GroundedEvidenceBundleV1,
@@ -22,6 +21,7 @@ import {
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import { approvedSearchBrief } from "~/lib/services/deep-search-scope.server";
 import {
   type GeminiRoundPayload,
   geminiRoundPayloadSchema,
@@ -30,7 +30,7 @@ import {
 const ROUND_MODEL = DEEP_SEARCH_MODEL;
 const FINAL_REPORT_MODEL = DEEP_SEARCH_FINAL_REPORT_MODEL;
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
-const MAX_PRIOR_INSIGHTS = 5;
+
 const FALLBACK_QUERY_USED = "Query unavailable";
 const MAX_QUERY_USED_CHARS = 70;
 const INSUFFICIENT_EVIDENCE_MARKER =
@@ -39,15 +39,15 @@ const INSUFFICIENT_EVIDENCE_MARKER =
 const ROUND_OBJECTIVES = {
   broad: {
     label: "Round 1 – Landscape Scan",
-    goal: "Survey the latest (≤36 months) treatment options, targeted therapies, and guideline-aligned care pathways relevant to the user question. Prioritise Phase II/III trials, FDA approvals, and consensus statements.",
+    goal: "Survey the latest (≤36 months) treatment options, targeted therapies, and guideline-aligned care pathways relevant to the supplied literature topic. Prioritise Phase II/III trials, FDA approvals, and consensus statements.",
   },
   deep_dive: {
     label: "Round 2 – Deep Dive",
-    goal: "Focus on the top therapies or trials surfaced previously. Extract efficacy data, biomarker eligibility, line-of-therapy fit, and practical considerations for this patient profile.",
+    goal: "Focus on therapies or trials for the supplied literature topic. Extract efficacy data, biomarker eligibility, line-of-therapy fit, and practical considerations for the studied populations.",
   },
   validation: {
     label: "Round 3 – Case Studies & Verification",
-    goal: "Validate prior findings with case studies, registry data, or late-breaking trials that closely match the patient’s biomarkers/stage. Highlight safety considerations and quality-of-life outcomes.",
+    goal: "Validate prior findings with case studies, registry data, or late-breaking trials for the supplied population-level topic. Highlight safety considerations and quality-of-life outcomes.",
   },
 } as const;
 
@@ -73,6 +73,7 @@ export type DeepSearchRoundInput = {
 export type RoundFinding = {
   statement: string;
   rationale?: string;
+  rationaleSourceIds?: string[];
   focus?: string;
   sourceIds: string[];
   assessmentStatus: EvidenceAssessmentStatus;
@@ -191,9 +192,12 @@ export const DEEP_SEARCH_ATTEMPT_BUDGET_MS = 10 * 60_000;
 export async function runDeepSearchRound(
   client: { google: GoogleGenAI },
   input: DeepSearchRoundInput,
-  options?: { model?: string; deadlineAt?: number },
+  options: { searchEnv: object; model?: string; deadlineAt?: number },
 ): Promise<DeepSearchRoundResult> {
-  const prompt = buildRoundPrompt(input);
+  const prompt = buildRoundPrompt(
+    input,
+    approvedSearchBrief(options.searchEnv, input),
+  );
   const { raw, groundingMetadata } = await callGeminiGroundedRound(prompt, {
     google: client.google,
     maxTokens: 65536,
@@ -258,7 +262,10 @@ export async function runDeepSearchRound(
   );
   const referencedSourceIds = new Set([
     ...summarySourceIds,
-    ...keyFindings.flatMap((finding) => finding.sourceIds),
+    ...keyFindings.flatMap((finding) => [
+      ...finding.sourceIds,
+      ...(finding.rationaleSourceIds ?? []),
+    ]),
     ...recommendations.flatMap((recommendation) => recommendation.sourceIds),
     ...contradictions.flatMap((contradiction) => contradiction.sourceIds),
   ]);
@@ -268,7 +275,6 @@ export async function runDeepSearchRound(
   const normalisedSources = groundedSources.filter((source) =>
     referencedSourceIds.has(source.id),
   );
-  const hasAssessedEvidence = referencedSourceIds.size > 0;
 
   return {
     roundNumber: input.roundNumber,
@@ -278,9 +284,8 @@ export async function runDeepSearchRound(
     summary:
       summarySourceIds.length > 0 ? summaryText : INSUFFICIENT_EVIDENCE_MARKER,
     summarySourceIds,
-    assessmentStatus: hasAssessedEvidence
-      ? "assessed"
-      : "insufficient_evidence",
+    assessmentStatus:
+      summarySourceIds.length > 0 ? "assessed" : "insufficient_evidence",
     keyFindings,
     recommendations,
     contradictions,
@@ -292,16 +297,18 @@ export async function runDeepSearchRound(
 export async function runDeepSearchRoundV3(
   client: { google: GoogleGenAI; apiKey: string },
   input: DeepSearchRoundInput,
-  options?: {
+  options: {
+    searchEnv: object;
     model?: string;
     deadlineAt?: number;
     existingBundle?: GroundedEvidenceBundleV1 | null;
     onBundleCollected?: (bundle: GroundedEvidenceBundleV1) => Promise<void>;
   },
 ): Promise<DeepSearchRoundResult> {
-  const model = options?.model ?? ROUND_MODEL;
+  const brief = approvedSearchBrief(options.searchEnv, input);
+  const model = options.model ?? ROUND_MODEL;
   const deadlineAt =
-    options?.deadlineAt ?? Date.now() + DEEP_SEARCH_ATTEMPT_BUDGET_MS;
+    options.deadlineAt ?? Date.now() + DEEP_SEARCH_ATTEMPT_BUDGET_MS;
   let bundle = options?.existingBundle ?? null;
   if (!bundle) {
     const collector = new GoogleInteractionsGroundedEvidenceCollector({
@@ -310,13 +317,13 @@ export async function runDeepSearchRoundV3(
     bundle = await collector.collect({
       model,
       deadlineAt,
-      prompt: buildGroundedRoundCollectionPrompt(input),
+      prompt: buildGroundedRoundCollectionPrompt(input, brief),
     });
     await options?.onBundleCollected?.(bundle);
   }
 
   const transformer = new GoogleGroundedEvidenceTransformer(client.google);
-  const claims = await transformer.transform(bundle, {
+  const selections = await transformer.transform(bundle, {
     model,
     deadlineAt,
     allowedTopics: [
@@ -328,6 +335,20 @@ export async function runDeepSearchRoundV3(
       "resistance",
     ],
   });
+  // A transformer may select several spans in one item. Never attach
+  // their union of references to each individual provider statement.
+  const spans = new Map(bundle.spans.map((span) => [span.id, span]));
+  const claims = selections.flatMap((selection) =>
+    selection.spanRefs.map((ref) => {
+      const span = spans.get(ref);
+      if (!span) throw new DeepSearchGroundingUnavailableError(null);
+      return {
+        statement: span.text.trim(),
+        topic: selection.topic,
+        sourceRefs: span.sourceRefs,
+      };
+    }),
+  );
   if (claims.length === 0) {
     throw new DeepSearchGroundingUnavailableError(null);
   }
@@ -370,14 +391,11 @@ export async function runDeepSearchRoundV3(
   };
 }
 
-function buildGroundedRoundCollectionPrompt(input: DeepSearchRoundInput) {
+function buildGroundedRoundCollectionPrompt(
+  input: DeepSearchRoundInput,
+  brief: string,
+) {
   const objective = ROUND_OBJECTIVES[input.intent];
-  const brief = buildDeidentifiedResearchBrief({
-    clinicalText: input.patientContext,
-    biomarkers: input.biomarkerContext,
-    researchQuestion: input.userQuery,
-    guideline: { clinicalText: input.guidelineSeed },
-  });
   return [
     objective.label,
     objective.goal,
@@ -395,7 +413,7 @@ function buildGroundedRoundCollectionPrompt(input: DeepSearchRoundInput) {
           "Do not repeat the same finding in different wording.",
         ]
       : []),
-    `De-identified research brief: ${brief}`,
+    `Population literature topic only; no patient facts are supplied: ${brief}`,
   ].join("\n\n");
 }
 
@@ -414,7 +432,7 @@ export async function generateDeepSearchReport(
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         config: {
           maxOutputTokens: 65536,
-          tools: [GOOGLE_SEARCH_TOOL],
+
           thinkingConfig: {
             thinkingLevel: ThinkingLevel.MEDIUM,
           },
@@ -440,60 +458,13 @@ export async function generateDeepSearchReport(
   );
 }
 
-function buildRoundPrompt(input: DeepSearchRoundInput): string {
+function buildRoundPrompt(input: DeepSearchRoundInput, brief: string): string {
   const objective = ROUND_OBJECTIVES[input.intent];
   const enhanced = (input.promptVersion ?? 1) >= 2;
-  const prior =
-    input.priorInsights && input.priorInsights.length > 0
-      ? input.priorInsights
-          .slice(-MAX_PRIOR_INSIGHTS)
-          .map((insight, index) => `${index + 1}. ${insight}`)
-          .join("\n")
-      : "No prior findings recorded.";
-
   const languageInstruction =
     input.language && input.language !== "en"
       ? `LANGUAGE: Provide all human-facing content (summaries, statements, rationale, recommendations, diagnoses, treatments, and headings) in ${getLanguageName(input.language)}. Preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.\n\n`
       : "";
-  const evidencePacket = enhanced
-    ? buildEvidencePacket({
-        engine: "deep_search",
-        maxChars: 64_000,
-        sources: [
-          {
-            type: "patient",
-            safeTitle: "Governed patient scenario",
-            content: input.patientContext?.trim() || "Not provided.",
-            freshness: "current",
-          },
-          {
-            type: "patient",
-            safeTitle: "Governed biomarker and laboratory context",
-            content: input.biomarkerContext?.trim() || "Not provided.",
-            freshness: "current",
-          },
-          {
-            type: "patient",
-            safeTitle: "Submitted research question",
-            content: input.userQuery,
-            freshness: "current",
-          },
-          ...(input.priorInsights ?? [])
-            .slice(-MAX_PRIOR_INSIGHTS)
-            .map((insight, index) => ({
-              type: "external" as const,
-              safeTitle: `Prior grounded finding ${index + 1}`,
-              content: insight,
-              freshness: "unknown" as const,
-            })),
-        ],
-      })
-    : null;
-  if (evidencePacket?.truncated) {
-    throw new Error(
-      "Enhanced deep-search evidence packet exceeded the safe bound",
-    );
-  }
   const contract = enhanced
     ? buildCommonAnalysisPromptRules({
         engine: "deep_search",
@@ -510,21 +481,10 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     contract,
     `${languageInstruction}${objective.label}`,
     "",
-    enhanced ? "Source-tagged evidence packet:" : "Context:",
-    enhanced
-      ? (evidencePacket?.text ?? "")
-      : `- Patient scenario: ${input.patientContext?.trim() || "Not provided."}`,
-    enhanced
-      ? ""
-      : `- Biomarkers & labs: ${input.biomarkerContext?.trim() || "Not provided."}`,
-    enhanced ? "" : `- User question: ${input.userQuery}`,
-    enhanced ? "" : formatGuidelineSeed(input.guidelineSeed),
+    `Population literature topic only; no patient facts are supplied: ${brief}`,
     "",
     "Round objective:",
     objective.goal,
-    "",
-    enhanced ? "" : "Prior findings to build on:",
-    enhanced ? "" : prior,
     "",
     "Instructions:",
     "- Use Google Search grounding to pull only reputable clinical sources published within the last 36 months whenever possible.",
@@ -546,7 +506,7 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     "   - Explain potential relevance to the supplied context using conditional language.",
     '   - Include the optional `focus` field with values like "therapy", "trial", "safety", or "diagnostic" to aid filtering.',
     "4. `recommendations` are optional evidence-navigation questions for the treating team, not treatment directives. Omit any item that is not grounded.",
-    "5. `contradictions` must identify materially conflicting grounded claims. Each item needs a concise topic and statement describing both sides. Return an empty array when no grounded contradiction exists; never manufacture one.",
+    "5. Use one atomic statement per summary, finding, rationale and question. Each needs its own full citation span. `contradictions` must identify materially conflicting grounded claims. Each item needs a concise topic and statement describing both sides. Return an empty array when no grounded contradiction exists; never manufacture one.",
     "6. Do not return a `sources` array. The application reads provider grounding metadata and ignores model-authored source URLs.",
     "7. Do not force a minimum number of findings, recommendations, or contradictions. Empty arrays are correct when evidence is insufficient.",
     "8. If evidence is unavailable or grounding is absent, state `Not assessed — insufficient verified evidence` in `roundSummary` and return empty arrays.",
@@ -555,7 +515,7 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     "// The following shows the required structure and provides an example.",
     `{
   "queryUsed": "Focused search string you executed (e.g., 'olaparib BRCA2 metastatic pancreatic cancer second-line therapy')",
-  "roundSummary": "A 2-3 sentence summary referencing why the findings matter for this specific patient context.",
+  "roundSummary": "One independently grounded statement about the search result.",
   "keyFindings": [
     {
       "statement": "A grounded trial reported a progression-free-survival result in a biomarker-defined population.",
@@ -808,11 +768,7 @@ function normaliseProviderUrl(value: string | undefined): string | null {
   if (!value) return null;
   try {
     const url = new URL(value.trim());
-    if (
-      (url.protocol !== "https:" && url.protocol !== "http:") ||
-      url.username ||
-      url.password
-    ) {
+    if (url.protocol !== "https:" || url.username || url.password) {
       return null;
     }
     url.hash = "";
@@ -834,66 +790,36 @@ function resolveGroundedSourceIds(
   const sourceByChunkIndex = new Map(
     sources.map((source) => [source.providerChunkIndex, source.id]),
   );
-  const claimRanges = findClaimByteRanges(rawResponse, trimmedClaim);
+  // A text-only citation must identify one complete, unambiguous JSON
+  // string. When offsets are supplied they are authoritative UTF-8 byte
+  // offsets: a matching substring cannot rescue incomplete or invalid ones.
+  const encoded = JSON.stringify(trimmedClaim);
+  const index = rawResponse.indexOf(encoded);
+  if (index < 0 || rawResponse.indexOf(encoded, index + 1) >= 0) return [];
+  const encoder = new TextEncoder();
+  const start = encoder.encode(rawResponse.slice(0, index + 1)).length;
+  const escaped = encoded.slice(1, -1);
+  const end = start + encoder.encode(escaped).length;
   const sourceIds = new Set<string>();
-
   for (const support of groundingMetadata?.groundingSupports ?? []) {
     const segment = support.segment;
-    const segmentStart = segment?.startIndex;
-    const segmentEnd = segment?.endIndex;
-    const matchesByRange =
-      typeof segmentStart === "number" &&
-      typeof segmentEnd === "number" &&
-      claimRanges.some(
-        (range) => segmentStart < range.end && segmentEnd > range.start,
-      );
-    const matchesByText = segment?.text
-      ? hasMeaningfulTextOverlap(trimmedClaim, segment.text)
-      : false;
-    if (!matchesByRange && !matchesByText) continue;
-
-    for (const index of support.groundingChunkIndices ?? []) {
-      if (!Number.isInteger(index) || index < 0) continue;
-      const sourceId = sourceByChunkIndex.get(index);
-      if (sourceId) sourceIds.add(sourceId);
+    if (!segment || (segment.partIndex ?? 0) !== 0) continue;
+    const hasRange =
+      segment.startIndex !== undefined || segment.endIndex !== undefined;
+    if (hasRange && (segment.startIndex !== start || segment.endIndex !== end))
+      continue;
+    if (!hasRange || segment.text !== undefined) {
+      if (segment.text !== trimmedClaim && segment.text !== escaped) continue;
+    }
+    const indices = support.groundingChunkIndices ?? [];
+    if (!indices.length || indices.some((id) => !sourceByChunkIndex.has(id)))
+      return [];
+    for (const id of indices) {
+      const source = sourceByChunkIndex.get(id);
+      if (source) sourceIds.add(source);
     }
   }
-
   return [...sourceIds];
-}
-
-function findClaimByteRanges(
-  rawResponse: string,
-  claim: string,
-): Array<{ start: number; end: number }> {
-  const escapedClaim = JSON.stringify(claim).slice(1, -1);
-  const ranges: Array<{ start: number; end: number }> = [];
-  let searchFrom = 0;
-  while (searchFrom < rawResponse.length) {
-    const characterIndex = rawResponse.indexOf(escapedClaim, searchFrom);
-    if (characterIndex < 0) break;
-    const start = new TextEncoder().encode(
-      rawResponse.slice(0, characterIndex),
-    ).length;
-    const end = start + new TextEncoder().encode(escapedClaim).length;
-    ranges.push({ start, end });
-    searchFrom = characterIndex + Math.max(escapedClaim.length, 1);
-  }
-  return ranges;
-}
-
-function hasMeaningfulTextOverlap(claim: string, segment: string): boolean {
-  const normalise = (value: string) =>
-    value.toLowerCase().replace(/\s+/g, " ").trim();
-  const normalisedClaim = normalise(claim);
-  const normalisedSegment = normalise(segment);
-  if (Math.min(normalisedClaim.length, normalisedSegment.length) < 16) {
-    return false;
-  }
-  return (
-    normalisedClaim.includes(normalisedSegment) ||
-    normalisedSegment.includes(normalisedClaim)
-  );
 }
 
 function normaliseFindings(
@@ -924,18 +850,17 @@ function normaliseFindings(
             sources,
           )
         : [];
-      const sourceIds =
-        statementSourceIds.length > 0
-          ? [...new Set([...statementSourceIds, ...rationaleSourceIds])]
-          : [];
+      const includeRationale =
+        statementSourceIds.length > 0 && rationaleSourceIds.length > 0;
       return {
         statement:
           statementSourceIds.length > 0
             ? statement
             : INSUFFICIENT_EVIDENCE_MARKER,
-        rationale: rationaleSourceIds.length > 0 ? rawRationale : undefined,
+        rationale: includeRationale ? rawRationale : undefined,
+        rationaleSourceIds: includeRationale ? rationaleSourceIds : [],
         focus: finding?.focus?.trim(),
-        sourceIds,
+        sourceIds: statementSourceIds,
         assessmentStatus:
           statementSourceIds.length > 0
             ? ("assessed" as const)

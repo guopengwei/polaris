@@ -32,6 +32,8 @@ export const idAttention = {
   historical: "Laporan historis",
   review: "Tinjau",
   retry: "Coba lagi gratis",
+  previousDraft: "Draf sebelumnya",
+  manualEntry: "Masukkan manual",
   saveLater: "Simpan untuk nanti",
   skip: "Lewati analisis ini",
   reason: "Alasan",

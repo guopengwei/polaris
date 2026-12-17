@@ -51,6 +51,14 @@ export interface ClinicalTrial {
   phase?: string;
   sponsor?: string;
   location: string;
+  /** Complete registry evidence. The location string is display-only. */
+  sites?: Array<{
+    facility?: string;
+    city?: string;
+    region?: string;
+    country?: string;
+    status: string;
+  }>;
   eligibility_criteria: string;
   conditions?: string[];
   studyType?: string;

@@ -41,14 +41,14 @@ it("does not publish completed intent for unfinished Deep Search", async () => {
   const payload = createDeepSearchQueueMessage({
     reportId: id,
     patientId,
-    userQuery: "evidence",
+    userQuery: "NSCLC evidence",
     contextSummary: "Test patient context",
     language: "en",
   });
   await context.db.insert(deepSearchReports).values({
     id,
     patientId,
-    userQuery: "evidence",
+    userQuery: "NSCLC evidence",
     status: "processing",
     metadata: JSON.stringify({ attempts: 1 }),
     createdAt: old,
@@ -93,7 +93,7 @@ it("does not publish completed intent for unfinished Deep Search", async () => {
         },
       ],
     } as any,
-    context.env,
+    { ...context.env, GROUNDED_EVIDENCE_V1_DEEP_SEARCH: "true" },
     { waitUntil() {}, passThroughOnException() {} } as any,
   );
   const job = await context.db.query.llmJobs.findFirst({

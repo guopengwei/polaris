@@ -2,6 +2,10 @@ import { snapshotPin } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
+import {
+  caseExecutionKey,
+  settleStoppedCaseWork,
+} from "~/lib/case-refresh/execution";
 import { selectedResultReleaseIds } from "~/lib/case-refresh/release";
 import type {
   CanonicalJobTransitionV2,
@@ -42,7 +46,11 @@ import {
   resumeGuidelineSelectionReviews,
 } from "./guideline-selection";
 
-import { reconcileTerminalProjections, recoverAdmittedItems } from "./recovery";
+import {
+  reconcileTerminalProjections,
+  recoverAdmittedItems,
+  recoverDispatchFailure,
+} from "./recovery";
 import { planReleaseRefreshes } from "./release-refresh";
 import { handleSnapshotChanged } from "./snapshot-refresh";
 
@@ -104,7 +112,11 @@ async function updateParentState(
   const refresh = await db.query.caseRefreshes.findFirst({
     where: eq(caseRefreshes.id, refreshId),
   });
-  if (!refresh || refresh.initializedRevision !== refresh.planningRevision)
+  if (
+    !refresh ||
+    ["canceled", "excluded"].includes(refresh.status) ||
+    refresh.initializedRevision !== refresh.planningRevision
+  )
     return;
   const items = await db
     .select({ status: caseRefreshItems.status })
@@ -205,6 +217,7 @@ export async function admitReadyCaseRefreshItems(
     .where(
       and(
         eq(caseRefreshItems.refreshId, refresh.id),
+        sql`${caseRefreshItems.canonicalJobId} IS NULL`,
         inArray(caseRefreshItems.status, ["planned", "retrying"]),
       ),
     )
@@ -223,17 +236,15 @@ export async function admitReadyCaseRefreshItems(
       });
       if (!contract) return;
       const existingJob = await db.query.llmJobs.findFirst({
-        where: item.canonicalJobId
-          ? eq(llmJobs.id, item.canonicalJobId)
-          : and(
-              eq(llmJobs.refreshItemId, item.id),
-              eq(
-                llmJobs.idempotencyKey,
-                item.retryGeneration > 1
-                  ? `case-refresh-item:${item.id}:generation:${item.retryGeneration}`
-                  : `case-refresh-item:${item.id}`,
-              ),
-            ),
+        where: and(
+          eq(llmJobs.refreshItemId, item.id),
+          eq(llmJobs.patientId, refresh.patientId),
+          eq(llmJobs.worker, definition.worker),
+          eq(
+            llmJobs.idempotencyKey,
+            caseExecutionKey(item.id, item.retryGeneration),
+          ),
+        ),
       });
       if (existingJob) {
         if (
@@ -381,12 +392,6 @@ export async function admitReadyCaseRefreshItems(
           if (!transitioned) return;
           result.admitted += 1;
         } else {
-          if (dispatched.status === "not_applicable" && item.paymentRecordId) {
-            await refundPaymentRecord(
-              item.paymentRecordId,
-              "case_refresh_not_applicable",
-            );
-          }
           const [transitioned] = await db
             .update(caseRefreshItems)
             .set({
@@ -414,31 +419,21 @@ export async function admitReadyCaseRefreshItems(
         const failure = await definition.mapFailure({
           error,
           phase: "dispatch",
-          attempt: item.retryGeneration,
+          attempt: item.dispatchFailures + 1,
           retryable: true,
         });
-        await db
-          .update(caseRefreshItems)
-          .set({
-            status: item.retryGeneration >= 3 ? "failed" : "retrying",
-            completedAt: item.retryGeneration >= 3 ? now : null,
-            retryGeneration: sql`${caseRefreshItems.retryGeneration} + 1`,
-            failureCategory: failure.category,
-            failureCode: failure.code,
-            failurePhase: failure.phase,
-            failureRetryable: failure.retryable,
-            diagnosticFingerprint: failure.diagnosticFingerprint,
-            revision: sql`${caseRefreshItems.revision} + 1`,
-            updatedAt: now,
-          })
-          .where(dispatchGuard);
+        if (await recoverDispatchFailure(db, item, failure, now))
+          result.terminal += 1;
       }
     }),
   );
   for (const admission of admissions) {
     if (admission.status === "rejected") throw admission.reason;
   }
-  if (result.terminal) await reconcileDependencies(db, refresh.id, new Date());
+  if (result.terminal) {
+    await settleStoppedCaseWork(db, refresh.id);
+    await reconcileDependencies(db, refresh.id, new Date());
+  }
   await reconcileTerminalProjections(db, refresh.id);
   await updateParentState(db, refresh.id, new Date());
   return result;

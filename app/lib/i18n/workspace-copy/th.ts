@@ -30,6 +30,8 @@ export const thAttention = {
   historical: "รายงานในอดีต",
   review: "ตรวจสอบ",
   retry: "ลองใหม่ฟรี",
+  previousDraft: "ฉบับร่างก่อนหน้า",
+  manualEntry: "ป้อนเอง",
   saveLater: "บันทึกไว้ภายหลัง",
   skip: "ข้ามการวิเคราะห์นี้",
   reason: "เหตุผล",

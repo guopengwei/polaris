@@ -206,6 +206,8 @@ export interface RegistryCriterion {
   /** Stable section identity preserving protocol grouping. */
   groupId?: string;
   groupSourceText?: string;
+  /** UTF-16 offsets in the owning version's rawEligibilityText, end exclusive. */
+  sourceSpan?: { start: number; end: number };
   /** Registry-authored expression retained without clinical reinterpretation. */
   logicSourceText?: string;
   sequence?: number;

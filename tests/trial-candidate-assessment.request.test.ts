@@ -140,6 +140,26 @@ describe("current Trial Candidate Assessment request", () => {
     );
   }
 
+  it("preserves the last good assessment when every registry lane fails", async () => {
+    const patientId = await seedPatient();
+    await seedSourceAdmission();
+    stubClinicalTrialsGov();
+    const request = { patientId, actorRole: "caregiver_oncologist" };
+    const previous = await requestCurrentTrialCandidateAssessment(
+      context.db,
+      request,
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 503 })),
+    );
+    await expect(
+      requestCurrentTrialCandidateAssessment(context.db, request),
+    ).rejects.toThrow("trial-registry-unavailable");
+    const rows = await context.db.query.trialCandidateAssessments.findMany();
+    expect(rows.map((row) => row.id)).toEqual([previous.assessment.id]);
+  });
+
   it("persists a canonical assessment instead of starting a legacy matching job for an authorized clinician", async () => {
     const patientId = await seedPatient();
     await seedSourceAdmission();

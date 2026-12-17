@@ -50,11 +50,17 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       limit: 100,
     });
     if (access.capabilities["message.write"]) {
-      await markMessagesAsRead({
+      const marked = await markMessagesAsRead({
         threadId: currentThread.id,
         userId: access.actor.id,
         userRole,
+        messageIds: messages.map((message) => message.id),
       });
+      // Keep the pre-read count for the divider, but only remove the IDs
+      // acknowledged by this page from the sidebar badge.
+      if (marked > 0) {
+        currentThread.unreadCountCaregiver = Math.max(0, unreadCount - marked);
+      }
     }
   }
 

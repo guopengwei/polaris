@@ -104,7 +104,8 @@ it("retries a stalled V3 search without publishing a report or PDF", async () =>
       payload: JSON.stringify({
         ...payload,
         promptVersion: 3,
-        contextSummary: "Synthetic case",
+        userQuery: "Synthetic evidence query for lung cancer",
+        contextSummary: "Synthetic lung cancer context",
       }),
     })
     .where(eq(llmJobs.id, reportId));
@@ -119,7 +120,12 @@ it("retries a stalled V3 search without publishing a report or PDF", async () =>
   });
   try {
     const pending = deliver();
-    await collecting;
+    await Promise.race([
+      collecting,
+      pending.then(() => {
+        throw new Error("Deep Search completed before starting collection");
+      }),
+    ]);
     await vi.advanceTimersByTimeAsync(DEEP_SEARCH_ATTEMPT_BUDGET_MS);
     const delivery = await pending;
     expect(fetcher.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);

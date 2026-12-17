@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-
 import {
   aiTasks,
   documentInsights,
@@ -19,6 +18,7 @@ import {
   MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_CODE,
   MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_MESSAGE,
 } from "~/lib/services/molecular-tumor-board-release";
+import { recoverInterruptedMtbStarts } from "~/lib/services/molecular-tumor-board-start.server";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -517,6 +517,44 @@ describe("molecular tumor board service", () => {
       documentId: seededSources.genomicsReport.documentId,
       extractedText: "Genomics findings from R2: KRAS mutation detected.",
     });
+  });
+
+  it("retries the exact newer artifact and never substitutes an older report", async () => {
+    const patientId = await seedPatient();
+    await seedDocuments(patientId, { seedKey: "-older" });
+    const newer = await seedDocuments(patientId, {
+      artifactBacked: true,
+      seedKey: "-newer",
+    });
+    const selected = newer.pathologyReport.documentId;
+    await context.db
+      .update(documents)
+      .set({ uploadedAt: new Date(Date.now() + 10000) })
+      .where(eq(documents.id, selected));
+    const r2 = context.env.R2 as unknown as {
+      get: (key: string) => Promise<unknown>;
+    };
+    const original = r2.get;
+    let reads = 0;
+    r2.get = async (key) => {
+      if (key.includes(selected) && key.endsWith(".md")) {
+        if (++reads === 1) throw new Error("transient");
+        if (reads > 2) return null;
+      }
+      return original.call(context.env.R2, key);
+    };
+    try {
+      expect(
+        (await getTumorBoardSources(patientId)).pathologyReport?.documentId,
+      ).toBe(selected);
+      expect(reads).toBe(2);
+      await expect(getTumorBoardSources(patientId)).rejects.toThrow(
+        "molecular_tumor_board_sources_unreadable",
+      );
+      expect(reads).toBe(4);
+    } finally {
+      r2.get = original;
+    }
   });
 
   it("bounds concurrent R2 reads while resolving many source documents", async () => {
@@ -1200,5 +1238,91 @@ describe("molecular tumor board service", () => {
     // If it returns existing in-flight, it doesn't re-enqueue.
     const queueMessages = context.queues.molecularTumorBoard.drain();
     expect(queueMessages).toHaveLength(1);
+  });
+
+  it("races direct replacements under one input claim and reads the completed winner immutably", async () => {
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_MTB?: string }
+    ).LLM_JOB_RUNTIME_V2_MTB = "true";
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const start = () =>
+      startMolecularTumorBoardTask(context.env, {
+        patientId,
+        userRole: "patient",
+        sources,
+        language: "en",
+      });
+    const first = await start();
+    await markTaskFailed(first.taskId);
+    await context.db
+      .update(llmJobs)
+      .set({ status: "failed", completedAt: new Date() })
+      .where(eq(llmJobs.id, first.taskId));
+    context.queues.molecularTumorBoard.drain();
+    const [a, b, c] = await Promise.all([start(), start(), start()]);
+    expect(a.taskId).not.toBe(first.taskId);
+    expect(b).toEqual(a);
+    expect(c).toEqual(a);
+    expect(await start()).toEqual(a);
+    expect(await context.db.select().from(aiTasks)).toHaveLength(2);
+    expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(2);
+    expect(
+      (
+        await context.db.query.jobPaymentRecords.findFirst({
+          where: eq(jobPaymentRecords.jobId, first.taskId),
+        })
+      )?.paymentStatus,
+    ).toBe("refunded");
+    expect(context.queues.molecularTumorBoard.drain()).toHaveLength(1);
+    await context.db
+      .update(aiTasks)
+      .set({ status: "completed" })
+      .where(eq(aiTasks.id, a.taskId));
+    await context.db
+      .update(molecularTumorBoardReports)
+      .set({ status: "completed", reportMarkdown: "fixture" })
+      .where(eq(molecularTumorBoardReports.id, a.taskId));
+    await context.db
+      .update(llmJobs)
+      .set({ status: "completed" })
+      .where(eq(llmJobs.id, a.taskId));
+    const before = await context.db.select().from(aiTasks);
+    expect(await start()).toEqual({
+      taskId: a.taskId,
+      status: "completed",
+      cached: true,
+    });
+    expect(await context.db.select().from(aiTasks)).toEqual(before);
+    expect(context.queues.molecularTumorBoard.drain()).toHaveLength(0);
+  });
+
+  it("expires a pre-publication claim and refunds only that reservation", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const { taskId } = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+    context.queues.molecularTumorBoard.drain();
+    await context.db
+      .update(aiTasks)
+      .set({ mtbStartState: "preparing" })
+      .where(eq(aiTasks.id, taskId));
+    const later = new Date(Date.now() + 20 * 60_000);
+    await recoverInterruptedMtbStarts(context.db, later);
+    await recoverInterruptedMtbStarts(context.db, later);
+    expect(await context.db.query.aiTasks.findFirst()).toMatchObject({
+      status: "failed",
+      mtbStartState: "aborted",
+    });
+    expect(
+      await context.db.query.molecularTumorBoardReports.findFirst(),
+    ).toMatchObject({ status: "failed" });
+    expect(await context.db.query.jobPaymentRecords.findFirst()).toMatchObject({
+      paymentStatus: "refunded",
+    });
   });
 });

@@ -5,7 +5,6 @@ import {
   type CaregiverRole,
   isCaregiverRole,
   isPatientRole,
-  mapCaregiverAccessLevelToRole,
   resolveCaregiverAccessLevel,
 } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -21,9 +20,13 @@ import type {
   CaregiverRelationshipStatus,
 } from "~/lib/services/caregiver-access.server";
 
-const logger = createLogger("admin-caregivers");
+import {
+  changeAdminGrant,
+  createCaregiverGrant,
+  removeAdminGrant,
+} from "./caregiver-lifecycle.server";
 
-const SUPPORT_INVITE_DAYS = 14;
+const logger = createLogger("admin-caregivers");
 
 export type AdminCaregiverErrorCode =
   | "caregiver-delete-failed"
@@ -248,7 +251,7 @@ export async function createAdminCaregiver(
     id: caregiverId,
     name: input.name.trim(),
     email,
-    emailVerified: true,
+    emailVerified: false,
     role: input.role,
     banned: false,
     banReason: null,
@@ -279,17 +282,12 @@ export async function updateAdminCaregiver(
     updates.name = input.name.trim();
   }
 
-  if (input.email !== undefined) {
-    const email = normalizeEmail(input.email);
-    if (email !== existing.email) {
-      const emailOwner = await db.query.user.findFirst({
-        where: eq(user.email, email),
-      });
-      if (emailOwner) {
-        throw new Error("email-already-in-use");
-      }
-    }
-    updates.email = email;
+  // Keep the recovery channel unchanged until proof of the new mailbox exists.
+  if (
+    input.email !== undefined &&
+    normalizeEmail(input.email) !== normalizeEmail(existing.email)
+  ) {
+    throw new Error("email-change-requires-verification");
   }
 
   if (input.role !== undefined) {
@@ -382,54 +380,15 @@ export async function addCaregiverConnection(
     throw new Error("patient-email-not-patient");
   }
 
-  const existingRelationship = await db.query.patientCaregivers.findFirst({
-    where: and(
-      eq(patientCaregivers.patientId, patient.id),
-      eq(patientCaregivers.caregiverId, input.caregiverId),
-    ),
-  });
-
-  if (existingRelationship && existingRelationship.deletedAt === null) {
-    throw new Error("connection-already-exists");
-  }
-
-  const now = new Date();
-  const status = input.status ?? "pending";
-  const updates = {
-    status,
-    relationship: normalizeNullable(input.relationship),
-    accessLevel: input.accessLevel,
-    role: mapCaregiverAccessLevelToRole(input.accessLevel),
-    manageConfirmedAt: null,
-    manageConfirmedBy: null,
-    invitationExpiresAt:
-      status === "pending" ? addDays(now, SUPPORT_INVITE_DAYS) : null,
+  const relationshipId = await createCaregiverGrant({
+    patientId: patient.id,
+    caregiverId: input.caregiverId,
     invitedBy: input.actorId,
-    invitedAt: now,
-    acceptedAt: status === "accepted" ? now : null,
-    revokedAt: status === "revoked" ? now : null,
-    deletedAt: null,
-    updatedAt: now,
-  } satisfies Partial<typeof patientCaregivers.$inferInsert>;
-
-  const relationshipId = existingRelationship?.id ?? crypto.randomUUID();
-
-  if (existingRelationship) {
-    await db
-      .update(patientCaregivers)
-      .set(updates)
-      .where(eq(patientCaregivers.id, existingRelationship.id));
-  } else {
-    await db.insert(patientCaregivers).values({
-      id: relationshipId,
-      patientId: patient.id,
-      caregiverId: input.caregiverId,
-      featureFlags: null,
-      lastAccessedAt: null,
-      createdAt: now,
-      ...updates,
-    });
-  }
+    relationship: normalizeNullable(input.relationship),
+    status: input.status,
+    accessLevel: input.accessLevel,
+    duplicateError: "connection-already-exists",
+  });
 
   const connections = await listCaregiverConnections(input.caregiverId);
   const latest = connections.find((item) => item.id === relationshipId);
@@ -451,46 +410,7 @@ export async function updateCaregiverConnection(
     throw new Error("connection-not-found");
   }
 
-  const now = new Date();
-  const updates: Partial<typeof patientCaregivers.$inferInsert> = {
-    updatedAt: now,
-  };
-
-  if (input.relationship !== undefined) {
-    updates.relationship = normalizeNullable(input.relationship);
-  }
-
-  if (input.accessLevel) {
-    updates.accessLevel = input.accessLevel;
-    updates.role = mapCaregiverAccessLevelToRole(input.accessLevel);
-    updates.manageConfirmedAt = null;
-    updates.manageConfirmedBy = null;
-  }
-
-  if (input.status && input.status !== relationship.status) {
-    updates.status = input.status;
-    if (input.status === "pending") {
-      updates.invitedAt = now;
-      updates.invitationExpiresAt = addDays(now, SUPPORT_INVITE_DAYS);
-      updates.acceptedAt = null;
-      updates.revokedAt = null;
-      updates.deletedAt = null;
-    } else if (input.status === "accepted") {
-      updates.acceptedAt = now;
-      updates.revokedAt = null;
-      updates.deletedAt = null;
-      updates.invitationExpiresAt = null;
-    } else if (input.status === "revoked") {
-      updates.revokedAt = now;
-      updates.manageConfirmedAt = null;
-      updates.manageConfirmedBy = null;
-    }
-  }
-
-  await db
-    .update(patientCaregivers)
-    .set(updates)
-    .where(eq(patientCaregivers.id, input.relationshipId));
+  await changeAdminGrant(relationship, input, "connection-not-found");
 
   const connections = await listCaregiverConnections(input.caregiverId);
   const updated = connections.find((item) => item.id === input.relationshipId);
@@ -512,16 +432,7 @@ export async function removeCaregiverConnection(
     throw new Error("connection-not-found");
   }
 
-  const now = new Date();
-  await db
-    .update(patientCaregivers)
-    .set({
-      status: "revoked",
-      deletedAt: now,
-      revokedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(patientCaregivers.id, input.relationshipId));
+  await removeAdminGrant(relationship, "connection-not-found");
 }
 
 export async function listCaregiverConnections(
@@ -636,10 +547,4 @@ function normalizeNullable(value: string | null | undefined) {
   if (value == null) return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
-}
-
-function addDays(date: Date, days: number) {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result;
 }

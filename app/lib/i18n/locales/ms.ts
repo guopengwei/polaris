@@ -308,6 +308,8 @@ export const ms: TranslationDictionary = {
         viewedDocumentWithTitle: "Melihat dokumen: {title}",
         uploadedDocument: "Memuat naik dokumen",
         uploadedDocumentWithTitle: "Memuat naik dokumen: {title}",
+        markedDocumentReady: "Dokumen ditandakan sebagai sedia.",
+        reviewedSummary: "Ringkasan telah disemak",
         approvedExtraction: "Meluluskan pengekstrakan AI",
         approvedExtractionWithTitle:
           "Meluluskan pengekstrakan AI untuk: {title}",
@@ -3217,14 +3219,14 @@ export const ms: TranslationDictionary = {
         "invalid-action": "Tindakan pantas tidak sah.",
         "status-failed": "Tidak dapat mengemas kini status dokumen.",
         "job-required": "ID kerja diperlukan.",
-        "extraction-failed": "Tidak dapat meluluskan pengekstrakan.",
+        "summary-review-failed": "Semakan ringkasan tidak dapat disimpan.",
         "unsupported-action": "Tindakan tidak disokong.",
       },
       success: {
         "note-added": "Nota ditambah.",
         "status-ready": "Dokumen ditandakan sebagai sedia.",
         "status-flagged": "Dokumen ditandakan untuk susulan.",
-        "extraction-approved": "Pengekstrakan AI diluluskan.",
+        "summary-reviewed": "Ringkasan telah disemak",
       },
     },
     documents: {
@@ -3252,11 +3254,10 @@ export const ms: TranslationDictionary = {
       summary: {
         title: "Ringkasan AI",
         pending: "Ringkasan belum tersedia.",
-        approve: "Luluskan pengekstrakan AI",
-        approving: "Sedang meluluskan…",
+        review: "Tandakan ringkasan telah disemak",
         helper:
-          "Semak dan luluskan ringkasan serta sorotan yang dijana AI sebelum dimuktamadkan.",
-        approved: "Diluluskan",
+          "Hanya semakan ringkasan dan perkara penting direkodkan. Ini tidak mengesahkan setiap fakta klinikal.",
+        reviewed: "Ringkasan telah disemak",
         reviewedTemplate: "Disemak {relative} oleh {team}",
         reviewedByTeam: "pasukan penjaga",
       },

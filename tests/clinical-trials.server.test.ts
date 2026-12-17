@@ -132,6 +132,27 @@ describe("clinical trials service", () => {
     expect(stats.byDecision.reviewing).toBeGreaterThan(0);
   });
 
+  it.each(["尚未评估，请手动重试。", "Assessment deferred. Try again."])(
+    "exposes retry from persisted state independently of wording: %s",
+    async (rationale) => {
+      const patientId = await seedPatient();
+      await context.db.insert(clinicalTrialMatches).values({
+        id: randomUUID(),
+        patientId,
+        nctId: "NCT00000037",
+        trialTitle: "Deferred",
+        decision: "Not Assessed",
+        criteriaAssessments: "[]",
+        rankingScore: 0,
+        rationale,
+        matchedAt: new Date(),
+        createdAt: new Date(),
+      });
+      const detail = await getPatientTrialDetail(patientId, "NCT00000037");
+      expect(detail?.needsAssessment).toBe(true);
+    },
+  );
+
   it("preserves registry-authored criterion kinds from matcher persistence", async () => {
     const patientId = await seedPatient();
     const now = new Date();

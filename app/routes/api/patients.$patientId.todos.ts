@@ -1,15 +1,11 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
-import { emailNotifications, todo, user } from "~/lib/database/schema";
-import { env as appEnv } from "~/lib/env.server";
+import { todo, user } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { managedPatientRoutes, patientRoutes } from "~/lib/routes";
-import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
 import { assertPatientCapability } from "~/lib/services/patient-access.server";
-import { getUserLanguage } from "~/lib/services/user-language.server";
+import { queueCreatedTask } from "~/lib/services/task-mail.server";
 import { createTodoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.todos";
@@ -195,64 +191,7 @@ async function handleCreate(
     updatedAt: now,
   });
 
-  // Get creator info for email
-  const creator = await db
-    .select({ name: user.name })
-    .from(user)
-    .where(eq(user.id, userId))
-    .limit(1);
-
-  const creatorName = creator.length > 0 ? creator[0]?.name : undefined;
-
-  // Queue email notification (proxy patients notify the owning caregiver).
-  const notificationRecipient =
-    await resolveNotificationRecipientUser(patientId);
-
-  if (notificationRecipient) {
-    const priorityColors: Record<string, string> = {
-      low: "#64748b",
-      normal: "#0891b2",
-      high: "#f59e0b",
-      urgent: "#dc2626",
-    };
-
-    const language = await getUserLanguage(notificationRecipient.userId);
-    const todosUrl = notificationRecipient.isProxyTarget
-      ? `${appEnv.APP_BASE_URL}${managedPatientRoutes.tasks(patientId)}`
-      : `${appEnv.APP_BASE_URL}${patientRoutes.tasks()}`;
-    const emailData = {
-      patientId,
-      language,
-      firstName: notificationRecipient.name || "there",
-      title,
-      dueDate: dueDateValue
-        ? new Intl.DateTimeFormat(getIntlLocaleTag(language), {
-            dateStyle: "full",
-            timeStyle: "short",
-          }).format(dueDateValue)
-        : undefined,
-      priority: priority || "normal",
-      priorityColor:
-        priorityColors[priority || "normal"] || priorityColors.normal,
-      category: (category || "other").replace("_", " "),
-      notes: notes || undefined,
-      createdByName: creatorName,
-      todosUrl,
-      todoId,
-    };
-
-    await db.insert(emailNotifications).values({
-      id: crypto.randomUUID(),
-      recipientUserId: notificationRecipient.userId,
-      to: notificationRecipient.email,
-      subject: "",
-      template: "todo_created",
-      priority: "normal",
-      status: "pending",
-      data: JSON.stringify(emailData),
-      createdAt: now,
-    });
-  }
+  await queueCreatedTask(patientId, todoId);
 
   return data({ success: true, todoId }, { status: 201 });
 }

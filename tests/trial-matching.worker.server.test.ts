@@ -48,6 +48,9 @@ describe("trial matching worker service", () => {
     (
       context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
     ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "false";
+    (
+      context.env as Env & { ANALYSIS_REPORT_V2_TRIAL_MATCHER?: string }
+    ).ANALYSIS_REPORT_V2_TRIAL_MATCHER = "false";
   });
 
   it("creates a trial matching job and enqueues a queue message", async () => {
@@ -131,6 +134,55 @@ describe("trial matching worker service", () => {
     expect(job?.contextHash).toBe(message.contextHash);
     expect(job?.assessmentLimit).toBe(3);
     expect(job?.status).toBe("queued");
+
+    const input = {
+      patientId,
+      requestedBy: patientId,
+      userRole: "admin",
+      assessmentLimit: 3,
+    };
+    await expect(triggerTrialMatchingJob(env, input)).resolves.toEqual({
+      jobId: result.jobId,
+      paymentRecordId: null,
+    });
+    await expect(
+      triggerTrialMatchingJob(env, {
+        ...input,
+        searchOverrides: { condition: "Different" },
+      }),
+    ).rejects.toThrow();
+    expect(context.queues.trialMatching.drain()).toHaveLength(0);
+    await db.insert(clinicalTrialMatches).values({
+      id: randomUUID(),
+      patientId,
+      resultSetId: result.jobId,
+      contextHash: message.contextHash,
+      nctId: "NCT00000011",
+      trialTitle: "Scoped search",
+      decision: "Not Assessed",
+      rankingScore: 0,
+      matchedAt: now,
+      createdAt: now,
+    });
+    await db
+      .update(trialMatchingJobs)
+      .set({
+        status: "completed",
+        startedAt: now,
+        completedAt: now,
+        matchCount: 1,
+      })
+      .where(eq(trialMatchingJobs.id, result.jobId));
+    await expect(triggerTrialMatchingJob(env, input)).resolves.toEqual({
+      jobId: result.jobId,
+      paymentRecordId: null,
+    });
+    const different = await triggerTrialMatchingJob(env, {
+      ...input,
+      language: job?.language === "en" ? "zh" : "en",
+    });
+    expect(different.jobId).not.toBe(result.jobId);
+    expect(context.queues.trialMatching.drain()).toHaveLength(1);
   });
 
   it("preserves advanced search overrides in queue metadata", async () => {
@@ -197,7 +249,7 @@ describe("trial matching worker service", () => {
     expect(message.metadata?.searchOverrides).toEqual(searchOverrides);
   });
 
-  it("returns the existing active job without creating payment or queueing", async () => {
+  it("does not reuse an unversioned active job for a different search", async () => {
     const { db, env } = context;
     const patientId = randomUUID();
     const jobId = randomUUID();
@@ -232,17 +284,14 @@ describe("trial matching worker service", () => {
       updatedAt: now,
     });
 
-    const result = await triggerTrialMatchingJob(env, {
-      patientId,
-      requestedBy: patientId,
-      userRole: "admin",
-      assessmentLimit: 8,
-    });
-
-    expect(result).toEqual({
-      jobId,
-      paymentRecordId: null,
-    });
+    await expect(
+      triggerTrialMatchingJob(env, {
+        patientId,
+        requestedBy: patientId,
+        userRole: "admin",
+        assessmentLimit: 8,
+      }),
+    ).rejects.toThrow();
     expect(context.queues.trialMatching.drain()).toHaveLength(0);
 
     const jobs = await db.query.trialMatchingJobs.findMany({
@@ -660,6 +709,22 @@ describe("trial matching worker service", () => {
       matchedAt: now,
       createdAt: now,
     });
+
+    await expect(
+      triggerSingleTrialAssessment(env, {
+        patientId,
+        trialId,
+        nctId: "NCT-SINGLE-1",
+        requestedBy: patientId,
+        userRole: "patient",
+      }),
+    ).rejects.toThrow();
+    expect(await db.query.jobPaymentRecords.findMany()).toHaveLength(0);
+    const { hash } = await updatePatientContextSnapshot(db, patientId);
+    await db
+      .update(clinicalTrialMatches)
+      .set({ contextHash: hash })
+      .where(eq(clinicalTrialMatches.id, trialId));
 
     const first = await triggerSingleTrialAssessment(env, {
       patientId,

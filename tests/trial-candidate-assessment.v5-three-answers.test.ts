@@ -309,6 +309,26 @@ describe("trial-candidate-assessment/5 three-answer seam", () => {
     expect(runTrialCandidateAssessment(imprecise).candidates).toEqual([]);
   });
 
+  it("keeps a clinician-reviewed selected label in discovery without inventing exact precision", () => {
+    const source = assessmentInput();
+    const disease = source.snapshot.evidence[0];
+    if (!disease) throw new Error("disease fixture required");
+    source.registryVersions = [source.registryVersions[0] as RegistryVersion];
+    disease.id = "selected-disease:snapshot";
+    disease.precision = "unknown";
+    disease.evidenceAuthority = "clinician-verified";
+    disease.review = {
+      eventId: "event",
+      decision: "verify",
+      reason: "reviewed",
+      reviewedAt: source.createdAt,
+      reviewedBy: "clinician",
+    };
+    expect(runTrialCandidateAssessment(source).candidates).toHaveLength(1);
+    disease.contradiction = "superseded";
+    expect(runTrialCandidateAssessment(source).candidates).toHaveLength(0);
+  });
+
   it("retains a Resolved Primary Disease only as a Possible fit", () => {
     const source = assessmentInput();
     const disease = source.snapshot.evidence[0];

@@ -15,7 +15,11 @@ import {
   onTestFinished,
   vi,
 } from "vitest";
-import { reminderDeliveries, reminderSchedules } from "~/lib/database/schema";
+import {
+  reminderDeliveries,
+  reminderSchedules,
+  user,
+} from "~/lib/database/schema";
 import {
   calculateNextRun,
   parseChannels,
@@ -610,6 +614,11 @@ describe("notification worker integration", () => {
     const { db } = context;
     const worker = notificationWorkerModule.default;
 
+    // The bootstrap seed uses a retired role. Only a current patient account may receive a digest.
+    await db
+      .update(user)
+      .set({ role: "patient" })
+      .where(eq(user.id, PATIENT_ID));
     const scheduleId = "rem_sched_queue_process";
     const deliveryId = "delivery_to_process";
     const scheduledFor = new Date(Date.now() - 30_000);

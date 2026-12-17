@@ -5,6 +5,7 @@ import {
   getRoleAwarePromptSuggestions,
 } from "~/lib/assistant/prompts";
 import { estimateTokenCount } from "~/lib/assistant/token-estimator";
+import { turnMetadata } from "~/lib/assistant/turn-history.server";
 import { mapCarePersonaToUserRole, type UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
@@ -40,6 +41,8 @@ export type AssistantChatMessage = {
   content: string;
   createdAt: string;
   tokenEstimate: number | null;
+  responseState?: "complete" | "incomplete";
+  operationId?: string;
 };
 
 export type AssistantPromptSuggestion = {
@@ -223,7 +226,7 @@ export async function getAssistantThreadMessages(
         eq(assistantMessages.sessionId, sessionId),
       ),
     )
-    .orderBy(desc(assistantMessages.createdAt))
+    .orderBy(desc(assistantMessages.createdAt), sql`rowid DESC`)
     .limit(limit);
 
   return rows.reverse().map((row) => ({
@@ -231,6 +234,7 @@ export async function getAssistantThreadMessages(
     role: row.role,
     content: row.content,
     createdAt: toIsoString(row.createdAt),
+    ...turnMetadata(row),
     tokenEstimate: row.tokenCount ?? estimateTokenCount(row.content),
   }));
 }
@@ -313,6 +317,7 @@ export async function createAssistantSessionRecord(
           eq(patientCaregivers.patientId, patientId),
           eq(patientCaregivers.caregiverId, options.actorId),
           eq(patientCaregivers.status, "accepted"),
+          isNull(patientCaregivers.revokedAt),
           isNull(patientCaregivers.deletedAt),
         ),
       }),
@@ -505,11 +510,16 @@ export async function createAssistantMessage(
   const tokenCount =
     input.tokenCount ?? estimateTokenCount(input.content ?? "");
 
-  await db.insert(assistantMessages).values({
-    ...input,
-    tokenCount,
-    createdAt,
-  });
+  const inserted = await db
+    .insert(assistantMessages)
+    .values({
+      ...input,
+      tokenCount,
+      createdAt,
+    })
+    .onConflictDoNothing({ target: assistantMessages.id })
+    .returning({ id: assistantMessages.id });
+  if (!inserted.length) return false;
 
   // Ensure the parent session reflects the most recent activity timestamp
   await db
@@ -522,6 +532,7 @@ export async function createAssistantMessage(
       ),
     )
     .run();
+  return true;
 }
 
 export async function updateUsageCounters(

@@ -20,6 +20,7 @@ import {
   timelineEvents,
   user,
 } from "~/lib/database/schema";
+import { toggleCampaignConsent } from "~/lib/services/data-marketplace.server";
 import { generatePatientDataExport } from "~/lib/services/patient-data-export.server";
 import { createTestContext } from "./utils/test-env";
 
@@ -72,7 +73,6 @@ describe("patient data export service", () => {
       const now = new Date();
       const patientId = randomUUID();
       const campaignId = randomUUID();
-      const consentId = randomUUID();
 
       await context.db.insert(user).values({
         id: patientId,
@@ -110,23 +110,13 @@ describe("patient data export service", () => {
         updatedAt: now,
       });
 
-      await context.db.insert(patientConsents).values({
-        id: consentId,
+      const { id: consentId, receiptHash } = await toggleCampaignConsent({
         patientId,
+        actorId: patientId,
         campaignId,
+        commandId: randomUUID(),
+        observedRevision: "new",
         consentGiven: true,
-        consentDate: now,
-        consentFormVersion: "v1",
-        payloadHash: "payload_hash_test",
-        ipAddress: null,
-        userAgent: null,
-        metadata: JSON.stringify({
-          polarisConsentReceiptHash: "receipt_hash_test",
-        }),
-        revokedAt: null,
-        revokeReason: null,
-        createdAt: now,
-        updatedAt: now,
       });
 
       await context.db.insert(timelineEvents).values({
@@ -201,10 +191,12 @@ describe("patient data export service", () => {
       expect(exportRow?.campaignId).toBe(campaignId);
       expect(exportRow?.paymentReference).toBeTruthy();
 
-      const audits = await context.db
-        .select()
-        .from(supportAuditEntries)
-        .where(eq(supportAuditEntries.patientId, patientId));
+      const audits = (
+        await context.db
+          .select()
+          .from(supportAuditEntries)
+          .where(eq(supportAuditEntries.patientId, patientId))
+      ).filter((entry) => entry.action === "exported_data");
 
       expect(audits).toHaveLength(1);
       expect(audits[0]?.action).toBe("exported_data");
@@ -221,7 +213,8 @@ describe("patient data export service", () => {
         jobId: "job_test_123",
         initiatedBy: "patient",
         consentId,
-        consentReceiptHash: "receipt_hash_test",
+        consentReceiptHash: receiptHash,
+        deidentificationPolicyVersion: "structured_allowlist_v2",
       });
 
       const rewardEntry = await context.db.query.rewardLedgerEntries.findFirst({

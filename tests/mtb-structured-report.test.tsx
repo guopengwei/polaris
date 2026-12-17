@@ -54,6 +54,6 @@ describe("structured MTB viewer", () => {
     expect(document.activeElement).toBe(summary);
     await userEvent.click(summary);
     expect(summary.parentElement?.hasAttribute("open")).toBe(true);
-    expect(screen.getByText(/Genomics report · Variants/)).toBeTruthy();
+    expect(screen.getByText(/Genomics report · L1/)).toBeTruthy();
   });
 });

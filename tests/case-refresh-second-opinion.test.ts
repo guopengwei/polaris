@@ -69,6 +69,7 @@ it("dispatches Case Refresh second opinions with the worker's default question i
       workType: "second_opinion",
       sequence: 3,
       admissionWeight: 3,
+      status: "admitted",
       createdAt: now,
       updatedAt: now,
     });

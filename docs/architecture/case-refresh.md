@@ -136,7 +136,21 @@ when an earlier event was accepted. Separate terminal projection repair keeps
 artifact-backed currentness consistent. Admission writes are revision-guarded
 and cannot move an item back from a terminal state.
 
-The one-minute admission scan is a durable round robin. A scanned refresh that
+Migration `0101_case_work_recovery.sql` must be applied before the new writers.
+Dispatch failures count separately from execution generations. Owner registration
+replays the same generation; a committed canonical row wins over an uncertain
+queue acknowledgement. Three confirmed pre-registration failures release the
+reservation and allow a new explicit recovery. An operator stop retires the
+items, capacity and cancelable jobs in the same guarded parent write. The
+reconciler repeats pending refund settlement, excluding any live or completed
+canonical work. Historical ambiguous generations require manual reconciliation.
+
+The one-minute scans rotate independently using `next_reconcile_at`, separate
+from the user-visible modification time. The 100-job mismatch scan includes
+PDF waits without letting them monopolize a page. The parent scan skips settled
+partial results and manual-only waits; explicit retries and new work reactivate
+them. Guideline selection reviews remain eligible for automatic recovery.
+ A scanned refresh that
 remains capacity-blocked advances its scheduling timestamp without changing its
 domain revision. With a 50-refresh scan bound, later refreshes therefore enter
 the next scan instead of being permanently hidden behind the same oldest 50.
@@ -145,7 +159,12 @@ Molecular tumor board dispatch uses the refresh item and execution generation
 as its unique task identity. The report content hash is retained separately, so
 a newer Patient Snapshot can request work against unchanged source documents
 without colliding with an earlier completed or failed task. Prior reports stay
-readable while their replacements run.
+readable while their replacements run. Legacy discovery and delivery exclude
+Case Refresh tasks even before canonical registration. Interactive MTB starts
+claim one patient/input slot before payment; the replacement execution key
+remains distinct. The canonical insert or legacy publication takes ownership.
+After 15 minutes an interrupted, unpublished claim becomes a failed receipt
+and its unconsumed reservation is refunded. Completed cache hits are read-only.
 
 A refresh with completed, failed, or retrying work remains in progress while
 other items wait for capacity. It does not return to planning merely because
@@ -301,3 +320,26 @@ cannot claim a newer item's projection.
 
 The [compatibility register](compatibility-register.md) tracks Run All projections,
 canonical and family queue envelopes, recovery paths and historical readers.
+
+## Activation and inventory repair
+
+Refresh-existing cutovers key work by release, activation revision and patient.
+The active-work uniqueness index includes the revision. Selection and publication
+fences reject owners superseded by a later refresh-existing transition; future-only
+transitions still preserve valid in-flight results. Apply the release-repair
+migration before rolling out the matching app and worker.
+
+Repair processes five patients per scheduled tick. Claims persist before launch;
+a failed patient backs off from one to 64 minutes, independently of the next
+activation. Check the case_refresh.release_repair deferred/quarantined counts and
+case_refresh.recovery_lane failures. A quarantined row remains retryable. Repair
+the missing snapshot rather than replaying an old activation. Operator controls
+apply only to active, unfinished work; terminal rows require the dedicated
+failed-item workflow where eligible.
+
+Historical cohorts inventory ineligible as well as eligible source rows.
+A completed legacy artifact with a usable result and PDF reference can seed
+an empty projection as stale; an unknown snapshot requires review instead.
+A stored reference does not prove object availability. An existing selection
+always wins. Changes to inventory fingerprints interrupt the two stable passes
+required for completion, even if no new source IDs were discovered.

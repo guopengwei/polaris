@@ -35,6 +35,8 @@ import {
   MOLECULAR_TUMOR_BOARD_TASK_TYPE,
 } from "~/lib/services/molecular-tumor-board.server";
 import { writeTumorBoardSourcePackage } from "~/lib/services/molecular-tumor-board-source-package.server";
+import { TumorBoardSourceUnavailable } from "~/lib/services/tumor-board-source-text.server";
+import { caseExecutionKey } from "./execution";
 import { mapCaseRefreshFailure } from "./failures";
 import type {
   CaseRefreshReviewReason,
@@ -112,10 +114,10 @@ function workloadLineage(context: WorkloadContext) {
 }
 
 function generationKey(context: WorkloadContext): string {
-  const base = `case-refresh-item:${context.refreshItemId}`;
-  return (context.executionGeneration ?? 1) > 1
-    ? `${base}:generation:${context.executionGeneration}`
-    : base;
+  return caseExecutionKey(
+    context.refreshItemId,
+    context.executionGeneration ?? 1,
+  );
 }
 
 function alwaysApplicable(): Promise<boolean> {
@@ -168,6 +170,31 @@ async function createCanonicalJob(
   return { status: "queued", canonicalJobId: input.id };
 }
 
+async function reserveGuidelineOwner(
+  context: WorkloadContext,
+  values: typeof guidelineJobs.$inferInsert,
+) {
+  const [owner] = await context.db
+    .insert(guidelineJobs)
+    .values(values)
+    .onConflictDoNothing()
+    .returning({ id: guidelineJobs.id });
+  if (owner) return owner.id;
+  const row = await context.db.query.guidelineJobs.findFirst({
+    where: eq(guidelineJobs.generationKey, generationKey(context)),
+  });
+  if (
+    !row ||
+    row.patientId !== context.patientId ||
+    row.status !== "queued" ||
+    row.payload !== values.payload ||
+    row.type !== values.type
+  ) {
+    throw new Error("case_refresh_guideline_generation_conflict");
+  }
+  return row.id;
+}
+
 async function dispatchGuidelineRecommendation(
   context: WorkloadContext,
 ): Promise<WorkloadDispatchResult> {
@@ -189,7 +216,7 @@ async function dispatchGuidelineRecommendation(
     conditionFingerprint: metadata?.condition?.conditionFingerprint,
     conditionCandidates: metadata?.conditionCandidates,
   };
-  await context.db.insert(guidelineJobs).values({
+  const ownerId = await reserveGuidelineOwner(context, {
     id: jobId,
     type: "recommendation",
     patientId: context.patientId,
@@ -208,7 +235,7 @@ async function dispatchGuidelineRecommendation(
     updatedAt: now,
   });
   return createCanonicalJob(context, definition, {
-    id: jobId,
+    id: ownerId,
     payload,
     legacyTable: "guideline_jobs",
   });
@@ -251,7 +278,7 @@ async function dispatchGuidelineAnalysis(
     language: context.language,
     force: true,
   };
-  await context.db.insert(guidelineJobs).values({
+  const ownerId = await reserveGuidelineOwner(context, {
     id: jobId,
     type: "analysis",
     patientId: context.patientId,
@@ -271,7 +298,7 @@ async function dispatchGuidelineAnalysis(
     updatedAt: now,
   });
   return createCanonicalJob(context, definition, {
-    id: jobId,
+    id: ownerId,
     payload,
     legacyTable: "guideline_jobs",
   });
@@ -299,7 +326,7 @@ async function dispatchSecondOpinion(
     language: context.language,
     force: true,
   };
-  await context.db.insert(guidelineJobs).values({
+  const ownerId = await reserveGuidelineOwner(context, {
     id: jobId,
     type: "second-opinion",
     patientId: context.patientId,
@@ -320,7 +347,7 @@ async function dispatchSecondOpinion(
     updatedAt: now,
   });
   return createCanonicalJob(context, definition, {
-    id: jobId,
+    id: ownerId,
     payload,
     legacyTable: "guideline_jobs",
   });
@@ -342,25 +369,44 @@ async function dispatchTrialAssessment(
     language: context.language,
     force: true,
   };
-  await context.db.insert(trialMatchingJobs).values({
-    id: jobId,
-    patientId: context.patientId,
-    requestedBy: context.billingOwnerId,
-    snapshotId: context.snapshotId,
-    contextHash: context.snapshotHash,
-    language: context.language,
-    promptVersion: context.contract.promptVersion,
-    schemaVersion: context.contract.schemaVersion,
-    generationKey: generationKey(context),
-    assessmentLimit: 100,
-    status: "queued",
-    traceId: crypto.randomUUID(),
-    queuedAt: now,
-    createdAt: now,
-    updatedAt: now,
-  });
+  const [created] = await context.db
+    .insert(trialMatchingJobs)
+    .values({
+      id: jobId,
+      patientId: context.patientId,
+      requestedBy: context.billingOwnerId,
+      snapshotId: context.snapshotId,
+      contextHash: context.snapshotHash,
+      language: context.language,
+      promptVersion: context.contract.promptVersion,
+      schemaVersion: context.contract.schemaVersion,
+      generationKey: generationKey(context),
+      assessmentLimit: 100,
+      status: "queued",
+      traceId: crypto.randomUUID(),
+      queuedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing()
+    .returning({ id: trialMatchingJobs.id });
+  let ownerId = created?.id;
+  if (!ownerId) {
+    const existing = await context.db.query.trialMatchingJobs.findFirst({
+      where: eq(trialMatchingJobs.generationKey, generationKey(context)),
+    });
+    if (
+      !existing ||
+      existing.patientId !== context.patientId ||
+      existing.snapshotId !== context.snapshotId ||
+      existing.contextHash !== context.snapshotHash ||
+      existing.status !== "queued"
+    )
+      throw new Error("case_refresh_trial_generation_conflict");
+    ownerId = existing.id;
+  }
   return createCanonicalJob(context, definition, {
-    id: jobId,
+    id: ownerId,
     payload,
     legacyTable: "trial_matching_jobs",
   });
@@ -369,10 +415,19 @@ async function dispatchTrialAssessment(
 async function dispatchMolecularTumorBoard(
   context: WorkloadContext,
 ): Promise<WorkloadDispatchResult> {
-  const sources = await getTumorBoardSources(context.patientId, {
-    snapshotId: context.snapshotId,
-    snapshotHash: context.snapshotHash,
-  });
+  let sources: Awaited<ReturnType<typeof getTumorBoardSources>>;
+  try {
+    sources = await getTumorBoardSources(context.patientId, {
+      snapshotId: context.snapshotId,
+      snapshotHash: context.snapshotHash,
+    });
+  } catch (error) {
+    if (!(error instanceof TumorBoardSourceUnavailable)) throw error;
+    return {
+      status: "review_required",
+      reason: "molecular_tumor_board_sources_unreadable",
+    };
+  }
   if (!sources.pathologyReport || !sources.genomicsReport) {
     return {
       status: "not_applicable",
@@ -420,38 +475,75 @@ async function dispatchMolecularTumorBoard(
       genomicsDocumentId: sources.genomicsReport.documentId,
     },
   };
-  await context.db.insert(aiTasks).values({
-    id: jobId,
-    patientId: context.patientId,
-    taskType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
-    status: "queued",
-    priority: "background",
-    attempts: 0,
-    // Content identity is shared by reports; execution identity belongs to
-    // this refresh generation, including when the source documents are unchanged.
-    idempotencyKey: generationKey(context),
-    payload: JSON.stringify(payload),
-    traceId: crypto.randomUUID(),
-    queuedAt: now,
-    updatedAt: now,
-  });
-  await context.db.insert(molecularTumorBoardReports).values({
-    id: jobId,
-    patientId: context.patientId,
-    pathologyDocumentId: sources.pathologyReport.documentId,
-    genomicsDocumentId: sources.genomicsReport.documentId,
-    inputHash,
-    status: "queued",
-    agent: context.contract.model,
-    language: context.language,
-    promptVersion: context.contract.promptVersion,
-    schemaVersion: context.contract.schemaVersion,
-    generationKey: generationKey(context),
-    createdAt: now,
-    updatedAt: now,
-  });
+  const [createdTask] = await context.db
+    .insert(aiTasks)
+    .values({
+      id: jobId,
+      patientId: context.patientId,
+      taskType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
+      status: "queued",
+      priority: "background",
+      attempts: 0,
+      // Content identity is shared by reports; execution identity belongs to
+      // this refresh generation, including when the source documents are unchanged.
+      idempotencyKey: generationKey(context),
+      payload: JSON.stringify(payload),
+      traceId: crypto.randomUUID(),
+      queuedAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing()
+    .returning({ id: aiTasks.id });
+  let ownerId = createdTask?.id;
+  if (!ownerId) {
+    const existing = await context.db.query.aiTasks.findFirst({
+      where: eq(aiTasks.idempotencyKey, generationKey(context)),
+    });
+    if (
+      !existing ||
+      existing.patientId !== context.patientId ||
+      existing.taskType !== MOLECULAR_TUMOR_BOARD_TASK_TYPE ||
+      existing.status !== "queued" ||
+      existing.payload !== JSON.stringify(payload)
+    )
+      throw new Error("case_refresh_mtb_generation_conflict");
+    ownerId = existing.id;
+  }
+  const [createdReport] = await context.db
+    .insert(molecularTumorBoardReports)
+    .values({
+      id: ownerId,
+      patientId: context.patientId,
+      pathologyDocumentId: sources.pathologyReport.documentId,
+      genomicsDocumentId: sources.genomicsReport.documentId,
+      inputHash,
+      status: "queued",
+      agent: context.contract.model,
+      language: context.language,
+      promptVersion: context.contract.promptVersion,
+      schemaVersion: context.contract.schemaVersion,
+      generationKey: generationKey(context),
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing()
+    .returning({ id: molecularTumorBoardReports.id });
+  if (!createdReport) {
+    const existing =
+      await context.db.query.molecularTumorBoardReports.findFirst({
+        where: eq(molecularTumorBoardReports.id, ownerId),
+      });
+    if (
+      !existing ||
+      existing.patientId !== context.patientId ||
+      existing.status !== "queued" ||
+      existing.inputHash !== inputHash ||
+      existing.generationKey !== generationKey(context)
+    )
+      throw new Error("case_refresh_mtb_report_conflict");
+  }
   return createCanonicalJob(context, definition, {
-    id: jobId,
+    id: ownerId,
     payload,
     legacyTable: "ai_tasks",
   });

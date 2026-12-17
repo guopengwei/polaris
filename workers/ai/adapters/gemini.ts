@@ -332,7 +332,7 @@ export class GeminiAdapter {
           ],
           config: {
             maxOutputTokens: config.maxOutputTokens ?? 8192,
-            tools: [{ googleSearch: {} }],
+            // Assistant prompts are not population research briefs. No search tools.
             ...(config.context && {
               systemInstruction: {
                 parts: [{ text: config.context }],

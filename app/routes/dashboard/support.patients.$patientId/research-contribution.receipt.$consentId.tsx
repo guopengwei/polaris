@@ -22,7 +22,7 @@ import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.s
 import { usePatientWorkspaceContext } from "./_layout";
 
 type LoaderData = {
-  details: ConsentReceiptDetails;
+  details: Pick<ConsentReceiptDetails, "receipt" | "integrity">;
 };
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -79,7 +79,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     );
   }
 
-  return data<LoaderData>({ details });
+  return data<LoaderData>({
+    details: { receipt: details.receipt, integrity: details.integrity },
+  });
 }
 
 export default function SupportMarketplaceReceiptRoute({

@@ -189,6 +189,53 @@ describe("ClinicalTrials.gov recall-first source adapter", () => {
     ).toEqual(["broad-disease-1", "subtype-1", "optional-expansion-1"]);
   });
 
+  it("keeps one source per study with verifiable offsets and linear criterion growth", async () => {
+    async function sample(count: number) {
+      const raw = [
+        "Inclusion Criteria:",
+        ...Array.from(
+          { length: count },
+          (_, i) =>
+            `- Source ${i}: 病例 · independent criterion${i % 2 === 0 ? "\\n  continuation" : ""}`,
+        ),
+      ].join("\r\n");
+      const studies = Array.from({ length: 10 }, (_, i) => {
+        const entry = study(`NCT${String(i + 1).padStart(8, "0")}`);
+        entry.protocolSection.eligibilityModule.eligibilityCriteria = raw;
+        return entry;
+      });
+      const [lane] = await retrieveClinicalTrialsGovLanes({
+        plan: {
+          diseaseTerms: ["Lung Cancer"],
+          subtypeTerms: [],
+          maxPagesPerLane: 1,
+        },
+        retrievedAt: "2026-08-13T12:00:00.000Z",
+        fetcher: async () => Response.json({ studies }),
+      });
+      expect(lane?.records).toHaveLength(10);
+      for (const record of lane?.records ?? []) {
+        expect(record.rawEligibilityText).toBe(raw);
+        expect(record.criteria).toHaveLength(count);
+        expect(
+          record.criteria.every(
+            ({ sourceSpan, groupSourceText, sourceText }) =>
+              !groupSourceText &&
+              sourceSpan &&
+              raw
+                .slice(sourceSpan.start, sourceSpan.end)
+                .replace(/\\n/gu, "\n") === sourceText,
+          ),
+        ).toBe(true);
+      }
+      return new TextEncoder().encode(JSON.stringify(lane?.records)).byteLength;
+    }
+    const small = await sample(100);
+    const large = await sample(200);
+    expect(large).toBeLessThan(2.2 * small);
+    expect(large).toBeLessThan(1_800_000);
+  });
+
   it("paginates deterministically to source exhaustion and preserves source detail", async () => {
     const fetcher = vi.fn(async (request: RequestInfo | URL) => {
       const url = new URL(String(request));

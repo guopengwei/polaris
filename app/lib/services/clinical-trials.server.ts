@@ -7,6 +7,7 @@ import {
   deepResearchTrials,
 } from "~/lib/database/schema";
 import { en } from "~/lib/i18n/locales/en";
+import { trialRecruitment } from "~/lib/trial-recruitment";
 
 type ClinicalTrialMatchRecord = typeof clinicalTrialMatches.$inferSelect;
 type DeepResearchTrialRecord = typeof deepResearchTrials.$inferSelect;
@@ -443,10 +444,13 @@ function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
   const matchedCriteriaRaw = parseJsonArray(trial.matchedCriteria);
   const { originHint, filtered } = extractOriginHint(matchedCriteriaRaw);
   const missingInformation = parseJsonArray(trial.missingInformation);
-  const needsAssessment = resolveNeedsAssessment({
-    rationale: trial.rationale,
-    missingInformation,
-  });
+  // The decision is persisted independently of localized fallback text.
+  // Older deferred records lack structured assessments.
+  const needsAssessment =
+    trial.decision === "Not Assessed" ||
+    trial.decision === "Error" ||
+    (trial.decision === "More Information Needed" &&
+      trial.criteriaAssessments == null);
   return {
     id: trial.id,
     nctId: trial.nctId,
@@ -587,40 +591,8 @@ function stringArray(value: unknown) {
     : [];
 }
 
-function resolveNeedsAssessment(input: {
-  rationale: string | null | undefined;
-  missingInformation: string[];
-}): boolean {
-  const rationale = input.rationale?.trim();
-  if (!rationale) {
-    return true;
-  }
-  const normalizedRationale = rationale.toLowerCase();
-  if (normalizedRationale.startsWith("manual review required")) {
-    return true;
-  }
-  if (normalizedRationale === "unable to assess eligibility automatically") {
-    return true;
-  }
-  return input.missingInformation.some(
-    (entry) => entry.trim().toLowerCase() === "manual review required",
-  );
-}
-
-const RECRUITING_STATUS_LABELS = new Set(
-  [
-    "recruiting",
-    "enrolling by invitation",
-    "not yet recruiting",
-    "available",
-  ].map((label) => label.toLowerCase()),
-);
-
 function isRecruitingStatus(status: string | null | undefined): boolean {
-  if (!status) {
-    return false;
-  }
-  return RECRUITING_STATUS_LABELS.has(status.trim().toLowerCase());
+  return trialRecruitment(status) === "open";
 }
 
 function extractOriginHint(criteria: string[]): {

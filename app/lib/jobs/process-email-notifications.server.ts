@@ -1,5 +1,6 @@
 import type { Env } from "@workers/shared/bindings";
-import { and, eq, isNull, lte, ne, or } from "drizzle-orm";
+import { getWorkerDb } from "@workers/shared/database";
+import { and, desc, eq, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { db } from "~/lib/database/db.server";
 import type * as schema from "~/lib/database/schema";
@@ -19,8 +20,10 @@ import {
   reconcileAcceptedEmails,
   recordEmailReceipt,
 } from "~/lib/services/email-delivery-receipts.server";
-import { renderEmailNotification } from "~/lib/services/email-notifications.server";
 import { sendEmail } from "~/lib/services/email-sender.server";
+import { emailSubmissionFence } from "~/lib/services/email-submission-fence.server";
+import { renderEmailNotification } from "~/lib/services/notification-renderer.server";
+import { isTaskMail, renderTaskNotice } from "~/lib/services/task-mail.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
 
 const logger = /* @__PURE__ */ createLogger("jobs.process-email-notifications");
@@ -63,7 +66,7 @@ export function appendLocaleAvailabilityNotice(options: {
  * This should be called periodically by the notifications worker
  */
 export async function processEmailNotifications(
-  _env?: Env,
+  env?: Env,
   options: {
     database?: DrizzleD1Database<typeof schema>;
     send?: typeof sendEmail;
@@ -73,8 +76,10 @@ export async function processEmailNotifications(
 ) {
   logger.info("[Email Processor] Starting to process pending emails...");
 
-  const database = options.database ?? db;
-  const send = options.send ?? sendEmail;
+  const database = options.database ?? (env ? getWorkerDb(env) : db);
+  const send =
+    options.send ??
+    ((message: Parameters<typeof sendEmail>[0]) => sendEmail(message, env));
   const selectedAt = options.now ?? new Date();
   await reconcileAcceptedEmails(database, options.notificationId);
   const maxRetries = 3;
@@ -105,6 +110,11 @@ export async function processEmailNotifications(
         ),
       ),
     )
+    .orderBy(
+      desc(sql`${emailNotifications.priority}='high'`),
+      emailNotifications.createdAt,
+      emailNotifications.id,
+    )
     .limit(50); // Process in batches
 
   logger.info("Pending email notifications found", {
@@ -129,6 +139,11 @@ export async function processEmailNotifications(
       .where(
         and(
           eq(emailNotifications.id, candidate.id),
+          ne(emailNotifications.template, "report_email"),
+          or(
+            isNull(emailNotifications.scheduledAt),
+            lte(emailNotifications.scheduledAt, now),
+          ),
           or(
             eq(emailNotifications.status, "pending"),
             and(
@@ -170,9 +185,13 @@ export async function processEmailNotifications(
         ? (JSON.parse(notification.data) as Record<string, unknown>)
         : {};
 
-      const requestedLanguage: LanguageCode = isLanguageCode(data.language)
-        ? data.language
-        : DEFAULT_LANGUAGE;
+      const requestedLanguage: LanguageCode = isLanguageCode(
+        data.requestedLanguage,
+      )
+        ? data.requestedLanguage
+        : isLanguageCode(data.language)
+          ? data.language
+          : DEFAULT_LANGUAGE;
       const languageResolution = resolveLanguagePreference(
         requestedLanguage,
         "stored",
@@ -180,11 +199,9 @@ export async function processEmailNotifications(
       const language = languageResolution.effectiveLanguage;
 
       // Resolve localized templates at send time using the stored language.
-      const template = renderEmailNotification(
-        notification.template,
-        language,
-        data,
-      );
+      const template = isTaskMail(notification.template)
+        ? renderTaskNotice(notification.template, language, env?.APP_BASE_URL)
+        : renderEmailNotification(notification.template, language, data);
 
       if (!template) {
         logger.error("Unknown email template");
@@ -218,15 +235,34 @@ export async function processEmailNotifications(
         fallbackReason: languageResolution.fallbackReason,
       });
 
+      const submittingAt = options.now ?? new Date();
       if (
         !(await beginEmailSubmission(
           database,
           notification.id,
           leaseToken,
-          options.now ?? new Date(),
+          submittingAt,
+          emailSubmissionFence(notification, data, submittingAt),
         ))
-      )
+      ) {
+        await database
+          .update(emailNotifications)
+          .set({
+            status: "cancelled",
+            leaseToken: null,
+            leaseExpiresAt: null,
+            lastError: "delivery_authority_changed",
+            updatedAt: submittingAt,
+          })
+          .where(
+            and(
+              eq(emailNotifications.id, notification.id),
+              eq(emailNotifications.status, "processing"),
+              eq(emailNotifications.leaseToken, leaseToken),
+            ),
+          );
         continue;
+      }
       submissionStarted = true;
       const result = await send({
         to: notification.to,

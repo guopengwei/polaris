@@ -5,7 +5,11 @@ import {
 import { buildMtbInterpretationPrompt } from "@workers/molecular-tumor-board/prompts";
 import { finalizeMtbResult } from "@workers/molecular-tumor-board/result-assembly";
 import { describe, expect, it, vi } from "vitest";
-import { mtbExtraction, mtbResultFixture } from "./fixtures/mtb-result";
+import {
+  mtbExtraction,
+  mtbResultFixture,
+  mtbSource,
+} from "./fixtures/mtb-result";
 
 describe("MTB interpretation", () => {
   it("constrains interpretation and includes registered alteration IDs", () => {
@@ -50,6 +54,7 @@ describe("MTB interpretation", () => {
         language: "en",
         groundingStatus: "partial",
         bundle: null,
+        sourceDigest: mtbSource.sourceDigest,
         sourceText: {
           "patient:pathology": "",
           "patient:genomics": "KRAS G12D",
@@ -112,6 +117,7 @@ describe("MTB interpretation", () => {
       language: "en",
       groundingStatus: "partial",
       bundle: null,
+      sourceDigest: mtbSource.sourceDigest,
       sourceText: { "patient:pathology": "", "patient:genomics": "KRAS G12D" },
     });
     expect(result.summary.plainLanguage).not.toContain("should start");

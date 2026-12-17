@@ -32,6 +32,8 @@ export const myAttention = {
   historical: "ယခင်အစီရင်ခံစာ",
   review: "စစ်ဆေးပါ",
   retry: "အခမဲ့ပြန်ကြိုးစားပါ",
+  previousDraft: "ယခင်မူကြမ်း",
+  manualEntry: "ကိုယ်တိုင်ထည့်ပါ",
   saveLater: "နောက်မှလုပ်ရန်သိမ်းပါ",
   skip: "ဤခွဲခြမ်းစိတ်ဖြာမှုကိုကျော်ပါ",
   reason: "အကြောင်းရင်း",

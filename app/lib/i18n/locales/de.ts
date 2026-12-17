@@ -314,6 +314,8 @@ export const de: TranslationDictionary = {
         viewedDocumentWithTitle: "Dokument angesehen: {title}",
         uploadedDocument: "Dokument hochgeladen",
         uploadedDocumentWithTitle: "Dokument hochgeladen: {title}",
+        markedDocumentReady: "Dokument als bereit markiert.",
+        reviewedSummary: "Zusammenfassung geprüft",
         approvedExtraction: "KI-Extraktion genehmigt",
         approvedExtractionWithTitle: "KI-Extraktion genehmigt für: {title}",
         sentMessage: "Nachricht gesendet",
@@ -3260,14 +3262,15 @@ export const de: TranslationDictionary = {
         "invalid-action": "Ungültige Schnellaktion.",
         "status-failed": "Dokumentstatus konnte nicht aktualisiert werden.",
         "job-required": "Job-ID ist erforderlich.",
-        "extraction-failed": "Extraktion konnte nicht freigegeben werden.",
+        "summary-review-failed":
+          "Prüfung der Zusammenfassung konnte nicht gespeichert werden.",
         "unsupported-action": "Nicht unterstützte Aktion.",
       },
       success: {
         "note-added": "Notiz hinzugefügt.",
         "status-ready": "Dokument als bereit markiert.",
         "status-flagged": "Dokument für Nachverfolgung markiert.",
-        "extraction-approved": "KI-Extraktion freigegeben.",
+        "summary-reviewed": "Zusammenfassung geprüft",
       },
     },
     documents: {
@@ -3295,11 +3298,10 @@ export const de: TranslationDictionary = {
       summary: {
         title: "KI-Zusammenfassung",
         pending: "Zusammenfassung ausstehend.",
-        approve: "KI-Extraktion freigeben",
-        approving: "Wird freigegeben…",
+        review: "Zusammenfassung als geprüft markieren",
         helper:
-          "Prüfen und freigeben, bevor Zusammenfassung und Highlights finalisiert werden.",
-        approved: "Freigegeben",
+          "Nur die Prüfung der Zusammenfassung und der wichtigsten Punkte wird erfasst. Einzelne klinische Angaben werden nicht bestätigt.",
+        reviewed: "Zusammenfassung geprüft",
         reviewedTemplate: "Geprüft {relative} von {team}",
         reviewedByTeam: "Betreuungsteam",
       },

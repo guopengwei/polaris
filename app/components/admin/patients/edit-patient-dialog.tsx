@@ -135,6 +135,7 @@ export function EditPatientDialog({
                 {...getInputProps(fields.email, { type: "email" })}
                 placeholder={t.create.email}
                 autoComplete="email"
+                readOnly
               />
               <ErrorList errors={fields.email.errors} />
             </div>

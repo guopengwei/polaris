@@ -1,12 +1,10 @@
-import {
-  persistReportEmailDelivery,
-  recoverReportEmails,
-} from "@workers/notifications/report-email-delivery";
+import { recoverReportEmails } from "@workers/notifications/report-email-delivery";
 import { createReportEmailQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { emailNotifications } from "~/lib/database/schema";
 import { createLogger } from "~/lib/observability/logger";
+import { queueReportFixture } from "./utils/report-mail-fixture";
 import { createTestContext } from "./utils/test-env";
 
 let context: Awaited<ReturnType<typeof createTestContext>>;
@@ -30,7 +28,7 @@ it.each(["pending", "expired"])(
       language: "es",
       queuedAt: Date.now() - 1000,
     });
-    await persistReportEmailDelivery(context.env, message);
+    await queueReportFixture(context, message);
     if (phase === "expired")
       await context.db.update(emailNotifications).set({
         status: "processing",
@@ -79,7 +77,7 @@ it.each(["receipt write", "unknown acceptance"])(
       language: "en",
       queuedAt: Date.now() - 1000,
     });
-    await persistReportEmailDelivery(context.env, message);
+    await queueReportFixture(context, message);
     await context.env.DB.exec(
       "CREATE TRIGGER prevent_sent BEFORE UPDATE OF status ON email_notifications WHEN NEW.status='sent' BEGIN SELECT RAISE(ABORT,'injected'); END;",
     );
@@ -122,7 +120,7 @@ it("keeps a provider failure pending for bounded recovery and preserves its lang
     language: "es",
     queuedAt: Date.now() - 1000,
   });
-  await persistReportEmailDelivery(context.env, message);
+  await queueReportFixture(context, message);
   await recoverReportEmails(context.env, createLogger("test"));
   expect(await context.db.query.emailNotifications.findFirst()).toMatchObject({
     status: "pending",

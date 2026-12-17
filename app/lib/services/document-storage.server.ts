@@ -5,6 +5,7 @@ import {
 } from "@workers/doc/dispatch";
 import { type Env, getR2Binding } from "@workers/shared/bindings";
 import { createDocumentQueueMessage } from "@workers/shared/queues";
+import { retireUnlinkedUpload } from "@workers/shared/upload-intents";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { isValidDateString } from "~/lib/clinical/date-utils";
 import { CREDITS_PER_DOCUMENT_UPLOAD } from "~/lib/constants/credits";
@@ -36,6 +37,7 @@ import {
 } from "~/lib/services/payment-gate.server";
 import { reportError, reportWarning } from "~/lib/utils/error-reporting.server";
 import { resumeDocumentUploadPayment } from "./document-upload-payment-recovery.server";
+import { readUploadReceipt } from "./document-upload-receipt.server";
 
 const logger = createLogger("document-storage");
 
@@ -165,15 +167,24 @@ export async function uploadPatientDocument({
   const checksum = await computeSha256Hex(fileBuffer);
   log.info("checksum_computed");
 
-  const resolvedIdempotencyKey = resolveUploadIdempotencyKey({
-    idempotencyKey,
-    patientId,
-    checksum,
-  });
-  const existingAttempt = await findUploadAttempt(
-    patientId,
-    resolvedIdempotencyKey,
-  );
+  const { attemptId, existingAttempt, resolvedIdempotencyKey, conflict } =
+    await readUploadReceipt({
+      idempotencyKey,
+      patientId,
+      actorId,
+      billingUserId,
+      checksum,
+      fileType: file.type,
+      resolvedSourceType,
+      uploadLinkId: resolvedSourceMetadata.uploadLinkId,
+      title,
+      documentType,
+      resolvedLanguage,
+    });
+  if (conflict)
+    throw new DocumentStorageError(uploadMessages.uploadFailed, 409, {
+      code: "upload_key_conflict",
+    });
   if (existingAttempt?.documentId && existingAttempt.status !== "failed") {
     if (existingAttempt.jobId) {
       const [job] = await db
@@ -309,7 +320,6 @@ export async function uploadPatientDocument({
   const executionEngine = documentExecutionEngine(env, jobId, file.type);
   const queue = env.DOCUMENT_QUEUE;
   const r2 = getR2Binding(env);
-  const attemptId = existingAttempt?.id ?? crypto.randomUUID();
 
   if (!queue) {
     log.error("queue_missing", { binding: "DOCUMENT_QUEUE" });
@@ -319,36 +329,34 @@ export async function uploadPatientDocument({
     );
   }
 
-  if (
-    existingAttempt?.status === "failed" &&
-    existingAttempt.storageKey &&
-    !existingAttempt.documentId
-  ) {
-    try {
-      await r2.delete(existingAttempt.storageKey);
-      log.info("stale_binary_cleanup_succeeded", {
-        attemptId: existingAttempt.id,
-      });
-    } catch (error) {
-      reportWarning("Failed to cleanup stale upload binary before retry", {
-        attemptId: existingAttempt.id,
-        storageKey: existingAttempt.storageKey,
-        error: getErrorMessage(error),
-      });
-      throw error;
-    }
+  const busy = () =>
+    new DocumentStorageError(uploadMessages.uploadFailed, 503, {
+      code: "upload_in_progress",
+    });
+  if (existingAttempt?.storageKey && !existingAttempt.documentId) {
+    const retired = await retireUnlinkedUpload(
+      getDocumentStorageD1Client(),
+      r2,
+      { id: attemptId, storageKey: existingAttempt.storageKey },
+      "retry_upload",
+      now,
+    );
+    if (!retired) throw busy();
   }
 
   try {
-    await initializeUploadAttempt({
+    const initialized = await initializeUploadAttempt({
       attemptId,
-      existingAttemptId: existingAttempt?.id,
+      existingAttempt,
       patientId,
       billingUserId: billingUserId ?? null,
       actorId,
       idempotencyKey: resolvedIdempotencyKey,
+      storageKey,
+      checksum,
       now,
     });
+    if (!initialized) throw busy();
 
     const cleanupBinary = async (reason: string): Promise<boolean> => {
       try {
@@ -384,28 +392,14 @@ export async function uploadPatientDocument({
         mimeType: file.type,
       });
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      const binaryDeleted = await cleanupBinary("r2_put_failed");
-      await safelyMarkUploadAttemptFailed(attemptId, errorMessage);
-      if (!binaryDeleted) {
-        try {
-          await db
-            .update(documentUploadAttempts)
-            .set({
-              checksum,
-              storageKey,
-              lastError: `${errorMessage}; r2_cleanup_pending`,
-              updatedAt: new Date(),
-            })
-            .where(eq(documentUploadAttempts.id, attemptId));
-        } catch (cleanupStateError) {
-          reportWarning("Failed to record ambiguous R2 upload state", {
-            attemptId,
-            storageKey,
-            error: getErrorMessage(cleanupStateError),
-          });
-        }
-      }
+      await retireUnlinkedUpload(
+        getDocumentStorageD1Client(),
+        r2,
+        { id: attemptId, storageKey },
+        getErrorMessage(error),
+        new Date(),
+        false,
+      );
       throw error;
     }
 
@@ -446,17 +440,14 @@ export async function uploadPatientDocument({
       log.info("processing_job_created", { jobId });
       log.info("audit_entry_recorded");
     } catch (error) {
-      await compensatePersistedUploadFailure({
-        attemptId,
-        documentId,
-        jobId,
-        checksum,
-        storageKey,
-        paymentRecordId: null,
-        failureStage: "persistence",
-        errorMessage: getErrorMessage(error),
-        cleanupBinary,
-      });
+      await retireUnlinkedUpload(
+        getDocumentStorageD1Client(),
+        r2,
+        { id: attemptId, storageKey },
+        getErrorMessage(error),
+        new Date(),
+        false,
+      );
       if (isDuplicateDocumentError(error)) {
         throw new DocumentStorageError(
           uploadMessages.duplicate.alreadyUploadedToast,
@@ -956,76 +947,32 @@ async function persistUploadCreation(input: {
     ingestStrategy: input.ingestStrategy,
   });
 
-  const statements = [
-    client
-      .prepare(`
-        insert into documents (
-          id,
-          patient_id,
-          title,
-          document_type,
-          source_type,
-          storage_key,
-          checksum,
-          content_type,
-          size_bytes,
-          language,
-          status,
-          priority,
-          version,
-          uploaded_by,
-          uploaded_at,
-          archived_at,
-          metadata,
-          created_at,
-          updated_at
-        ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'standard', 1, ?, ?, null, ?, ?, ?)
-        returning id
-      `)
+  try {
+    // A single command inserts document, job, audit and receipt or none.
+    await client
+      .prepare(
+        `INSERT INTO publish_document_upload (
+        attempt_id, document_id, job_id, patient_id, actor_id, storage_key,
+        checksum, title, document_type, source_type, content_type, size_bytes,
+        language, metadata, trace_id, execution_engine, extraction_policy,
+        deadline_at, payload, audit_id, notes, published_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
       .bind(
+        input.attemptId,
         input.documentId,
+        input.jobId,
         input.patientId,
+        input.actorId,
+        input.storageKey,
+        input.checksum,
         input.title,
         input.documentType,
         input.sourceType,
-        input.storageKey,
-        input.checksum,
         input.contentType,
         input.sizeBytes,
         input.language,
-        input.actorId,
-        timestamp,
         input.documentMetadata,
-        timestamp,
-        timestamp,
-      ),
-    client
-      .prepare(`
-        insert into document_processing_jobs (
-          id,
-          document_id,
-          patient_id,
-          job_type,
-          status,
-          priority,
-          attempts,
-          max_attempts,
-          last_error,
-          trace_id,
-          execution_engine,extraction_policy,deadline_at,queue_enqueued_at,
-          queue_enqueue_error,
-          payload,
-          queued_at,
-          started_at,
-          completed_at,
-          updated_at
-        ) values (?, ?, ?, 'ingest', 'queued', 'standard', 0, 5, null, ?, ?, ?, ?, null, null, ?, ?, null, null, ?)
-        returning id
-      `)
-      .bind(
-        input.jobId,
-        input.documentId,
-        input.patientId,
         input.traceId,
         input.executionEngine,
         input.extractionPolicy,
@@ -1033,66 +980,35 @@ async function persistUploadCreation(input: {
           ? input.now.getTime() + 12 * 60_000
           : null,
         jobPayload,
-        timestamp,
-        timestamp,
-      ),
-    client
-      .prepare(`
-        insert into document_audit_entries (
-          id,
-          document_id,
-          action,
-          actor_id,
-          notes,
-          created_at
-        ) values (?, ?, 'upload', ?, ?, ?)
-        returning id
-      `)
-      .bind(
         auditEntryId,
-        input.documentId,
-        input.actorId,
         `Uploaded ${input.sanitizedName}`,
         timestamp,
-      ),
-    client
-      .prepare(`
-        update document_upload_attempts
-        set
-          document_id = ?,
-          job_id = ?,
-          checksum = ?,
-          storage_key = ?,
-          status = 'binary_stored',
-          last_error = null,
-          updated_at = ?
-        where id = ?
-          and patient_id = ?
-          and status = 'initializing'
-        returning id
-      `)
+      )
+      .run();
+  } catch (error) {
+    const receipt = await client
+      .prepare(
+        `SELECT a.id FROM document_upload_attempts a
+       JOIN documents d ON d.id=a.document_id AND d.patient_id=a.patient_id
+         AND d.storage_key=a.storage_key AND d.checksum=a.checksum
+       JOIN document_processing_jobs j ON j.id=a.job_id AND j.document_id=d.id
+         AND j.patient_id=a.patient_id
+       JOIN document_audit_entries e ON e.document_id=d.id AND e.id=?
+       WHERE a.id=? AND a.status='binary_stored' AND a.storage_key=? AND a.checksum=?
+         AND a.document_id=? AND a.job_id=? AND a.patient_id=? AND a.actor_id IS ?`,
+      )
       .bind(
+        auditEntryId,
+        input.attemptId,
+        input.storageKey,
+        input.checksum,
         input.documentId,
         input.jobId,
-        input.checksum,
-        input.storageKey,
-        timestamp,
-        input.attemptId,
         input.patientId,
-      ),
-  ];
-
-  const expectedIds = [
-    input.documentId,
-    input.jobId,
-    auditEntryId,
-    input.attemptId,
-  ];
-  for (const [index, expectedId] of expectedIds.entries()) {
-    const row = await statements[index]?.first<{ id: string }>();
-    if (row?.id !== expectedId) {
-      throw new Error(`document_upload_persistence_incomplete:${index}`);
-    }
+        input.actorId,
+      )
+      .first();
+    if (!receipt) throw error;
   }
 }
 
@@ -1120,7 +1036,7 @@ async function compensatePersistedUploadFailure(input: {
   checksum: string;
   storageKey: string;
   paymentRecordId: string | null;
-  failureStage: "persistence" | "payment";
+  failureStage: "payment";
   errorMessage: string;
   cleanupBinary: (reason: string) => Promise<boolean>;
 }): Promise<void> {
@@ -1169,8 +1085,6 @@ async function compensatePersistedUploadFailure(input: {
           set
             document_id = null,
             job_id = null,
-            checksum = null,
-            storage_key = null,
             payment_record_id = ?,
             status = 'failed',
             last_error = ?,
@@ -1178,11 +1092,6 @@ async function compensatePersistedUploadFailure(input: {
           where id = ?
             and (
               (document_id = ? and job_id = ?)
-              or (
-                document_id is null
-                and job_id is null
-                and status = 'initializing'
-              )
               or (
                 document_id is null
                 and job_id is null
@@ -1218,7 +1127,15 @@ async function compensatePersistedUploadFailure(input: {
     const binaryDeleted = await input.cleanupBinary(
       `${input.failureStage}_failure`,
     );
-    if (!binaryDeleted) {
+    if (binaryDeleted) {
+      await client
+        .prepare(
+          `UPDATE document_upload_attempts SET checksum=NULL,storage_key=NULL
+         WHERE id=? AND storage_key=? AND status='failed' AND document_id IS NULL AND job_id IS NULL`,
+        )
+        .bind(input.attemptId, input.storageKey)
+        .run();
+    } else {
       try {
         await db
           .update(documentUploadAttempts)
@@ -1231,6 +1148,7 @@ async function compensatePersistedUploadFailure(input: {
           .where(
             and(
               eq(documentUploadAttempts.id, input.attemptId),
+              eq(documentUploadAttempts.storageKey, input.storageKey),
               eq(documentUploadAttempts.status, "failed"),
               isNull(documentUploadAttempts.documentId),
               isNull(documentUploadAttempts.jobId),
@@ -1356,110 +1274,67 @@ async function assertNoDuplicate(
   }
 }
 
-function resolveUploadIdempotencyKey({
-  idempotencyKey,
-  patientId,
-  checksum,
-}: {
-  idempotencyKey?: string | null;
-  patientId: string;
-  checksum: string;
-}) {
-  const explicitKey = normalizeOptionalField(idempotencyKey, 120);
-  return explicitKey ?? `checksum:${patientId}:${checksum}`;
-}
-
-async function findUploadAttempt(patientId: string, idempotencyKey: string) {
-  return db.query.documentUploadAttempts.findFirst({
-    where: and(
-      eq(documentUploadAttempts.patientId, patientId),
-      eq(documentUploadAttempts.idempotencyKey, idempotencyKey),
-    ),
-  });
-}
-
 async function initializeUploadAttempt({
   attemptId,
-  existingAttemptId,
+  existingAttempt,
   patientId,
   billingUserId,
   actorId,
   idempotencyKey,
+  storageKey,
+  checksum,
   now,
 }: {
   attemptId: string;
-  existingAttemptId?: string;
+  existingAttempt?: typeof documentUploadAttempts.$inferSelect;
   patientId: string;
   billingUserId: string | null;
   actorId: string | null;
   idempotencyKey: string;
+  storageKey: string;
+  checksum: string;
   now: Date;
 }) {
-  if (existingAttemptId) {
-    await db
-      .update(documentUploadAttempts)
-      .set({
-        billingUserId,
-        actorId,
-        documentId: null,
-        jobId: null,
-        checksum: null,
-        storageKey: null,
-        paymentRecordId: null,
-        status: "initializing",
-        lastError: null,
-        updatedAt: now,
-      })
-      .where(eq(documentUploadAttempts.id, existingAttemptId));
-    return;
-  }
-
-  await db.insert(documentUploadAttempts).values({
-    id: attemptId,
-    patientId,
+  const intent = {
     billingUserId,
     actorId,
-    idempotencyKey,
     documentId: null,
     jobId: null,
-    checksum: null,
-    storageKey: null,
+    checksum,
+    storageKey,
     paymentRecordId: null,
-    status: "initializing",
+    status: "initializing" as const,
     lastError: null,
-    createdAt: now,
     updatedAt: now,
-  });
-}
-
-async function safelyMarkUploadAttemptFailed(
-  attemptId: string,
-  errorMessage: string,
-) {
-  try {
-    const now = new Date();
-    await db
+  };
+  if (existingAttempt) {
+    const [claimed] = await db
       .update(documentUploadAttempts)
-      .set({
-        status: "failed",
-        lastError: errorMessage,
-        updatedAt: now,
-      })
+      .set(intent)
       .where(
         and(
           eq(documentUploadAttempts.id, attemptId),
-          eq(documentUploadAttempts.status, "initializing"),
-          isNull(documentUploadAttempts.documentId),
-          isNull(documentUploadAttempts.jobId),
+          eq(documentUploadAttempts.status, "failed"),
+          sql`${documentUploadAttempts.documentId} IS ${existingAttempt.documentId}`,
+          sql`${documentUploadAttempts.jobId} IS ${existingAttempt.jobId}`,
+          sql`${documentUploadAttempts.storageKey} IS ${existingAttempt.documentId ? existingAttempt.storageKey : null}`,
         ),
-      );
-  } catch (error) {
-    reportWarning("Failed to mark document upload attempt failed", {
-      attemptId,
-      originalError: errorMessage,
-      error: getErrorMessage(error),
-    });
+      )
+      .returning({ id: documentUploadAttempts.id });
+    return Boolean(claimed);
   }
+  const [created] = await db
+    .insert(documentUploadAttempts)
+    .values({
+      ...intent,
+      id: attemptId,
+      patientId,
+      idempotencyKey,
+      createdAt: now,
+    })
+    .onConflictDoNothing()
+    .returning({ id: documentUploadAttempts.id });
+  return Boolean(created);
 }
 
 function getErrorMessage(error: unknown) {

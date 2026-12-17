@@ -116,7 +116,11 @@ export async function processReminderEmail(
   const outbox = await db.query.emailNotifications.findFirst({
     where: eq(emailNotifications.id, id),
   });
-  if (outbox?.status !== "sent" && outbox?.status !== "failed")
+  if (
+    outbox?.status !== "sent" &&
+    outbox?.status !== "failed" &&
+    outbox?.status !== "cancelled"
+  )
     throw new Error("Reminder email pending delivery");
 }
 
@@ -125,11 +129,11 @@ export async function reconcileReminderEmailReceipts(
 ) {
   // Match a durable occurrence ID, never a recipient address or queue attempt.
   await env.DB.prepare(`UPDATE reminder_deliveries SET
-    status = (SELECT e.status FROM email_notifications e WHERE e.id = 'reminder-email:' || reminder_deliveries.id),
+    status = (SELECT CASE WHEN e.status='cancelled' THEN 'canceled' ELSE e.status END FROM email_notifications e WHERE e.id = 'reminder-email:' || reminder_deliveries.id),
     sent_at = (SELECT e.sent_at FROM email_notifications e WHERE e.id = 'reminder-email:' || reminder_deliveries.id),
     error = (SELECT e.last_error FROM email_notifications e WHERE e.id = 'reminder-email:' || reminder_deliveries.id),
     dispatch_lease_expires_at = NULL, updated_at = unixepoch()
     WHERE status IN ('pending', 'queued') AND EXISTS (SELECT 1 FROM email_notifications e
       WHERE e.id = 'reminder-email:' || reminder_deliveries.id
-        AND (e.status = 'failed' OR (e.status = 'sent' AND e.provider_message_id IS NOT NULL)))`).run();
+        AND (e.status IN ('failed','cancelled') OR (e.status = 'sent' AND e.provider_message_id IS NOT NULL)))`).run();
 }

@@ -14,6 +14,9 @@ export const patientDecisionSchema = z.discriminatedUnion("type", [
     type: z.literal("condition"),
     label: z.string().trim().min(1).max(500),
     provenance: z.enum(["record", "personal_knowledge"]),
+    // Absent on historical commands; new record-based submissions
+    // must identify an offered candidate or opt into manual entry.
+    entryMode: z.enum(["candidate", "manual"]).optional(),
     sourceDocumentId: z.string().optional(),
     sourceJobId: z.string().optional(),
     reason: z.string().trim().min(1).max(2000),
@@ -43,6 +46,30 @@ export const patientDecisionSchema = z.discriminatedUnion("type", [
   }),
 ]);
 export type PatientDecision = z.infer<typeof patientDecisionSchema>;
+export function conditionCandidateMatches(
+  decision: Extract<PatientDecision, { type: "condition" }>,
+  candidates: readonly {
+    label: string;
+    sourceDocumentId: string;
+    sourceJobId: string;
+  }[],
+) {
+  if (decision.provenance === "personal_knowledge") {
+    return (
+      decision.entryMode !== "candidate" &&
+      !decision.sourceDocumentId &&
+      !decision.sourceJobId
+    );
+  }
+  if (decision.entryMode === "manual") return true;
+  return candidates.some(
+    (candidate) =>
+      candidate.label.trim() === decision.label &&
+      candidate.sourceDocumentId === decision.sourceDocumentId &&
+      candidate.sourceJobId === decision.sourceJobId,
+  );
+}
+
 export type PatientActionKind =
   | "condition"
   | "document"

@@ -1,25 +1,49 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { settleStoppedCaseWork } from "~/lib/case-refresh/execution";
 import { isAdminRole } from "~/lib/constants/roles";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
-  analysisAdmissionReservations,
   caseRefreshEvents,
   caseRefreshes,
   caseRefreshItems,
   clinicalReviewTasks,
-  llmJobs,
   releaseActivations,
   releaseSetMembers,
   releaseSets,
   user,
 } from "~/lib/database/schema";
 
+type RefreshAction = "pause" | "resume" | "cancel" | "exclude";
+
+// One transition policy supplies both the admin controls and the write guard.
+function allowedActions(
+  row: Pick<
+    typeof caseRefreshes.$inferSelect,
+    "status" | "reasonCode" | "completedAt"
+  >,
+): RefreshAction[] {
+  if (row.completedAt !== null) return [];
+  switch (row.status) {
+    case "planned":
+    case "waiting_for_review":
+    case "queued":
+    case "running":
+      return [
+        row.reasonCode === "operator_paused" ? "resume" : "pause",
+        "cancel",
+        "exclude",
+      ];
+    default:
+      return [];
+  }
+}
+
 export async function operateCaseRefresh(input: {
   refreshId: string;
   actorId: string;
-  action: "pause" | "resume" | "cancel" | "exclude";
+  action: RefreshAction;
   expectedRevision: number;
   reason: string;
 }) {
@@ -36,6 +60,8 @@ export async function operateCaseRefresh(input: {
   if (!actor || !isAdminRole(actor.role))
     throw new Response(null, { status: 403 });
   if (!refresh) throw new Response(null, { status: 404 });
+  if (!allowedActions(refresh).includes(input.action))
+    throw new Response("invalid_refresh_transition", { status: 409 });
   const now = new Date();
   const targetStatus =
     input.action === "cancel"
@@ -56,6 +82,7 @@ export async function operateCaseRefresh(input: {
     .update(caseRefreshes)
     .set({
       status: targetStatus,
+      nextReconcileAt: null,
       reasonCode,
       blockerFingerprint: input.action === "pause" ? fingerprint : null,
       exclusionFingerprint: input.action === "exclude" ? fingerprint : null,
@@ -68,67 +95,18 @@ export async function operateCaseRefresh(input: {
       and(
         eq(caseRefreshes.id, refresh.id),
         eq(caseRefreshes.revision, input.expectedRevision),
+        eq(caseRefreshes.status, refresh.status),
+        sql`${caseRefreshes.completedAt} IS NULL`,
+        sql`${caseRefreshes.reasonCode} IS ${refresh.reasonCode}`,
       ),
     )
     .returning();
   if (!updated) throw new Response("stale_revision", { status: 409 });
 
   if (input.action === "cancel" || input.action === "exclude") {
-    const itemStatus = input.action === "cancel" ? "canceled" : "excluded";
-    await db
-      .update(caseRefreshItems)
-      .set({
-        status: itemStatus,
-        terminalReason: reasonCode,
-        completedAt: now,
-        revision: sql`${caseRefreshItems.revision} + 1`,
-        updatedAt: now,
-      })
-      .where(
-        and(
-          eq(caseRefreshItems.refreshId, refresh.id),
-          inArray(caseRefreshItems.status, [
-            "planned",
-            "blocked",
-            "admitted",
-            "queued",
-            "running",
-            "retrying",
-            "review_required",
-          ]),
-        ),
-      );
-    await db
-      .update(analysisAdmissionReservations)
-      .set({ state: "released", releasedAt: now, updatedAt: now })
-      .where(
-        and(
-          eq(analysisAdmissionReservations.state, "active"),
-          sql`${analysisAdmissionReservations.refreshItemId} IN (
-            SELECT id FROM case_refresh_items WHERE refresh_id = ${refresh.id}
-          )`,
-        ),
-      );
-    await db
-      .update(llmJobs)
-      .set({
-        status: "canceled",
-        failureCategory: "orchestration",
-        failureCode: reasonCode,
-        failurePhase: "operator_action",
-        failureRetryable: false,
-        completedAt: now,
-        leaseExpiresAt: null,
-        updatedAt: now,
-      })
-      .where(
-        and(
-          inArray(llmJobs.status, ["queued", "processing"]),
-          sql`${llmJobs.refreshItemId} IN (
-            SELECT id FROM case_refresh_items WHERE refresh_id = ${refresh.id}
-          )`,
-        ),
-      );
+    // Migration 0101 retires the items, jobs and leases in the parent CAS.
+    // Cron repeats this step if the request stops before the ledger commits.
+    await settleStoppedCaseWork(db, refresh.id);
   }
   await db.insert(caseRefreshEvents).values({
     eventId: crypto.randomUUID(),
@@ -175,6 +153,8 @@ export async function getCaseRefreshOperations(limit = 25) {
         patientId: caseRefreshes.patientId,
         trigger: caseRefreshes.trigger,
         status: caseRefreshes.status,
+        completedAt: caseRefreshes.completedAt,
+        reasonCode: caseRefreshes.reasonCode,
         revision: caseRefreshes.revision,
         releaseSetId: caseRefreshes.releaseSetId,
         snapshotId: caseRefreshes.snapshotId,
@@ -240,6 +220,7 @@ export async function getCaseRefreshOperations(limit = 25) {
   return {
     refreshes: refreshes.map((refresh) => ({
       ...refresh,
+      allowedActions: allowedActions(refresh),
       itemCount: Number(refresh.itemCount),
       updatedAt: refresh.updatedAt.toISOString(),
     })),

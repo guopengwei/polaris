@@ -32,6 +32,8 @@ export const esAttention = {
   historical: "Informe histórico",
   review: "Revisar",
   retry: "Reintentar gratis",
+  previousDraft: "Borrador anterior",
+  manualEntry: "Introducir manualmente",
   saveLater: "Guardar para después",
   skip: "Omitir este análisis",
   reason: "Motivo",

@@ -1,3 +1,4 @@
+import { trialRecruitment } from "~/lib/trial-recruitment";
 import {
   BASKET_TRIAL_DISEASE_MATCH_FACTOR,
   BASKET_TRIAL_TERMS,
@@ -7,7 +8,6 @@ import {
   LOCATION_TIER_SCORE,
   MIN_POSITIVE_FIT_SCORE,
   NO_LOCATION_PREFERENCE_TOKENS,
-  RECRUITING_STATUS_SET,
   STATUS_SCORE_MAP,
   SUBTYPE_MISSING_MATCH_FACTOR,
   THERAPY_THEMES,
@@ -154,7 +154,7 @@ export function scoreTrial(
   const hasLocationPreference = hasPreferredLocation(searchTerms.location);
   const locationMatchTier = resolveLocationMatchTier(
     searchTerms.location,
-    trial.location,
+    openSiteLocations(trial),
   );
 
   if (locationMatchTier !== "none") {
@@ -220,9 +220,16 @@ export function evaluatePreAssessment(
 ): PreAssessmentOutcome {
   const reasons: string[] = [];
 
+  if (
+    !trial.eligibility_criteria?.trim() ||
+    trial.eligibility_criteria === "No eligibility criteria provided."
+  ) {
+    reasons.push("Registry eligibility criteria unavailable");
+  }
+
   if (!isRecruitingStatus(trial.statusKey)) {
     reasons.push(
-      `Status ${trial.status || "Unknown"} is not accepting new patients`,
+      `Status ${trial.status || "Unknown"} does not confirm open recruitment`,
     );
   }
 
@@ -259,7 +266,7 @@ export function evaluatePreAssessment(
   const hasLocationPreference = hasPreferredLocation(preferredLocation);
   const locationMatchTier = resolveLocationMatchTier(
     preferredLocation,
-    trial.location,
+    openSiteLocations(trial),
   );
 
   if (strictLocation && hasLocationPreference && locationMatchTier === "none") {
@@ -528,6 +535,17 @@ export function evaluateTrialInclusion(
   };
 }
 
+function openSiteLocations(trial: ClinicalTrial): string {
+  // Old in-flight checkpoints may lack sites. A summary cannot prove that
+  // any particular site is currently accepting enrollment.
+  return (trial.sites ?? [])
+    .filter((site) => trialRecruitment(site.status) === "open")
+    .map((site) =>
+      [site.city, site.region, site.country].filter(Boolean).join(", "),
+    )
+    .join("; ");
+}
+
 function hasPreferredLocation(location: string | null | undefined): boolean {
   if (typeof location !== "string") {
     return false;
@@ -774,7 +792,7 @@ function getStatusPriority(statusKey?: string): number {
 
 function isRecruitingStatus(statusKey?: string): boolean {
   if (!statusKey) return false;
-  return RECRUITING_STATUS_SET.has(statusKey);
+  return trialRecruitment(statusKey) === "open";
 }
 
 export function normalizeAge(value: unknown): number | undefined {

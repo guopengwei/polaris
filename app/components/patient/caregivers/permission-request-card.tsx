@@ -101,6 +101,7 @@ export function PermissionRequestCard({
                     name="relationshipId"
                     value={request.relationshipId}
                   />
+                  <input type="hidden" name="requestId" value={request.id} />
                   <input type="hidden" name="decision" value="approve" />
                   <Button
                     type="submit"
@@ -124,6 +125,7 @@ export function PermissionRequestCard({
                     name="relationshipId"
                     value={request.relationshipId}
                   />
+                  <input type="hidden" name="requestId" value={request.id} />
                   <input type="hidden" name="decision" value="deny" />
                   <Button
                     type="submit"

@@ -125,6 +125,50 @@ describe("messaging service", () => {
       new Set([...oldest, ...previous, ...latest].map((m) => m.id)).size,
     ).toBe(225);
   });
+  it("keeps the caregiver badge for older rows and arrivals after the delivered page", async () => {
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: caregiverId,
+    });
+    const send = (content: string) =>
+      sendMessage({
+        threadId: thread.id,
+        senderId: patientId,
+        senderRole: "patient",
+        content,
+      });
+    await send("one");
+    await send("two");
+    const page = await getThreadMessages({
+      threadId: thread.id,
+      userId: caregiverId,
+      limit: 1,
+    });
+    const arrived = await send("concurrent arrival");
+    const acknowledge = (messageIds: string[]) =>
+      markMessagesAsRead({
+        threadId: thread.id,
+        userId: caregiverId,
+        userRole: "caregiver",
+        messageIds,
+      });
+    expect(await acknowledge(page.map((m) => m.id))).toBe(1);
+    expect(await acknowledge([])).toBe(0);
+    const threadNow = await context.db.query.messageThreads.findFirst({
+      where: eq(messageThreads.id, thread.id),
+    });
+    expect(threadNow?.unreadCountCaregiver).toBe(2);
+    expect(
+      (
+        await context.db.query.messages.findFirst({
+          where: eq(messages.id, arrived.id),
+        })
+      )?.readByCaregiver,
+    ).toBe(false);
+  });
+
   it("polls deletions, read changes, and archives using server mutation cursors", async () => {
     const { patientId, caregiverId, relationshipId } =
       await seedPatientAndCaregiver();

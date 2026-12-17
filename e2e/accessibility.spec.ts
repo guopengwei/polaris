@@ -14,7 +14,9 @@ const PUBLIC_STATES = [
 
 for (const path of PUBLIC_STATES) {
   test(`${path} has a valid accessible shell`, async ({ page }) => {
-    await page.goto(path);
+    expect((await page.goto(path))?.status()).toBe(
+      path === "/not-a-real-route" ? 404 : 200,
+    );
     await expect(page.locator("main")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveCount(1);
 
@@ -41,7 +43,7 @@ for (const path of PUBLIC_STATES) {
 test("Arabic public shell is RTL without horizontal overflow", async ({
   page,
 }) => {
-  await page.goto("/?lang=ar");
+  expect((await page.goto("/?lang=ar"))?.status()).toBe(200);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,

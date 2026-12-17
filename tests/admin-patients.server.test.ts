@@ -42,6 +42,11 @@ describe("admin patient service", () => {
     });
 
     expect(patient.name).toBe("Test Patient");
+    expect(patient.emailVerified).toBe(false);
+    await expect(
+      updateAdminPatient({ patientId: patient.id, email: uniqueEmail("new") }),
+    ).rejects.toThrow("email-change-requires-verification");
+    expect((await getAdminPatient(patient.id))?.email).toBe(email);
     expect(patient.profile.primaryDiagnosis).toBe("Breast Cancer");
 
     const summaries = await listAdminPatients();

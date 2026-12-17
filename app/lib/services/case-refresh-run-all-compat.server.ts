@@ -102,7 +102,10 @@ export async function getLatestCaseRefreshRunAllCompatibility(
   if (!(await isCaseRefreshCutoverActive())) return null;
   const refresh = await db.query.caseRefreshes.findFirst({
     where: eq(caseRefreshes.patientId, patientId),
-    orderBy: [desc(caseRefreshes.createdAt)],
+    orderBy: [
+      desc(caseRefreshes.createdAt),
+      desc(caseRefreshes.activationRevision),
+    ],
   });
   if (!refresh) return null;
   const [items, snapshot, latestSnapshot] = await Promise.all([

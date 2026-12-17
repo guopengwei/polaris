@@ -713,6 +713,12 @@ local evidence and the remaining environment checks.
   existing terminal records and makes no provider calls. Queue replay reapplies
   the stored outcome. Provider failures retain HTTP status and a diagnostic
   category suitable for logs and dead letters.
+  Missing or unrecognized success receipts and transport interruptions put the
+  batch in `reconciliation_required` without marking its items submitted. An
+  operator must verify the exact batch and idempotency key with the provider
+  before authorizing any correction; do not create a replacement payout or use
+  a different idempotency key. This state is deliberately excluded from queue
+  resubmission and dispatch recovery.
 - Export execution uses a 15-minute lease and at most five execution attempts.
   Transient failures remain queued with a retry delay; scheduled recovery reclaims
   expired leases. Export, audit, and reward identities derive from the job, and

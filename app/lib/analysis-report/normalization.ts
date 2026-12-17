@@ -77,41 +77,25 @@ export async function buildAnalysisReportManifestV2(input: {
   const inputHash = SHA256_PATTERN.test(identity)
     ? identity
     : await sha256(identity);
+  // Bibliography membership never establishes claim-level attribution. In
+  // particular, do not turn an unbound summary into a finding after a caller
+  // deliberately filtered out every candidate.
   const findings = input.keyFindings.flatMap((finding, index) => {
-    const statement =
-      typeof finding === "string" ? finding.trim() : finding.statement.trim();
-    if (!statement) return [];
+    if (typeof finding === "string") return [];
+    const statement = finding.statement.trim();
+    const evidenceRefs = nonEmptyRefs(finding.evidenceRefs);
+    if (!statement || !evidenceRefs.length) return [];
     return [
       {
         id: `finding:${index + 1}`,
         statement,
-        priority:
-          typeof finding === "string"
-            ? index === 0
-              ? ("high" as const)
-              : ("standard" as const)
-            : (finding.priority ?? "standard"),
-        certainty:
-          typeof finding === "string"
-            ? ("moderate" as const)
-            : (finding.certainty ?? "unknown"),
-        evidenceRefs:
-          typeof finding === "string"
-            ? sourceIds
-            : nonEmptyRefs(finding.evidenceRefs),
+        priority: finding.priority ?? "standard",
+        certainty: finding.certainty ?? "unknown",
+        evidenceRefs,
       },
     ];
   });
   const bottomLine = input.bottomLine.trim();
-  if (findings.length === 0 && bottomLine) {
-    findings.push({
-      id: "finding:1",
-      statement: bottomLine,
-      priority: "high",
-      certainty: "moderate",
-      evidenceRefs: sourceIds,
-    });
-  }
 
   return analysisReportManifestV2Schema.parse({
     schemaVersion: versions.schemaVersion,
@@ -144,9 +128,7 @@ export async function buildAnalysisReportManifestV2(input: {
                   ? ("standard" as const)
                   : (gap.priority ?? "standard"),
               evidenceRefs:
-                typeof gap === "string"
-                  ? sourceIds
-                  : nonEmptyRefs(gap.evidenceRefs),
+                typeof gap === "string" ? [] : nonEmptyRefs(gap.evidenceRefs),
             },
           ]
         : [];
@@ -164,9 +146,7 @@ export async function buildAnalysisReportManifestV2(input: {
                   ? ("standard" as const)
                   : (item.priority ?? "standard"),
               evidenceRefs:
-                typeof item === "string"
-                  ? sourceIds
-                  : nonEmptyRefs(item.evidenceRefs),
+                typeof item === "string" ? [] : nonEmptyRefs(item.evidenceRefs),
             },
           ]
         : [];

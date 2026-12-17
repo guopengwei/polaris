@@ -1,7 +1,7 @@
-import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
-import { clinicalTrialMatches } from "~/lib/database/schema";
+import { clinicalTrialMatches, trialMatchingJobs } from "~/lib/database/schema";
 
 type Database = DrizzleD1Database<typeof schema>;
 type TrialMatchRow = typeof clinicalTrialMatches.$inferSelect;
@@ -49,7 +49,11 @@ export async function loadTrialPublicationRows(
     .select()
     .from(clinicalTrialMatches)
     .where(and(scope, eq(clinicalTrialMatches.resultSetId, publication.id)))
-    .orderBy(desc(clinicalTrialMatches.rankingScore));
+    .orderBy(
+      desc(clinicalTrialMatches.rankingScore),
+      clinicalTrialMatches.nctId,
+      clinicalTrialMatches.id,
+    );
 
   if (scoped.length > 0 || publication.matchCount === 0) return scoped;
   if (!qualifiesForLegacyFallback(publication)) return [];
@@ -65,5 +69,56 @@ export async function loadTrialPublicationRows(
     .select()
     .from(clinicalTrialMatches)
     .where(and(scope, isNull(clinicalTrialMatches.resultSetId)))
-    .orderBy(desc(clinicalTrialMatches.rankingScore));
+    .orderBy(
+      desc(clinicalTrialMatches.rankingScore),
+      clinicalTrialMatches.nctId,
+      clinicalTrialMatches.id,
+    );
+}
+
+/** Validate source identity both before reserving payment and before work. */
+export async function loadTrialReassessmentSource(
+  db: Database,
+  input: {
+    trialId: string;
+    nctId: string;
+    patientId: string;
+    snapshotId?: string;
+    contextHash: string;
+    promptVersion: number;
+    schemaVersion: number;
+    language: string;
+  },
+) {
+  const [match, latest] = await Promise.all([
+    db.query.clinicalTrialMatches.findFirst({
+      where: and(
+        eq(clinicalTrialMatches.patientId, input.patientId),
+        eq(clinicalTrialMatches.id, input.trialId),
+        eq(clinicalTrialMatches.contextHash, input.contextHash),
+        eq(clinicalTrialMatches.promptVersion, input.promptVersion),
+        eq(clinicalTrialMatches.schemaVersion, input.schemaVersion),
+      ),
+    }),
+    db.query.trialMatchingJobs.findFirst({
+      where: and(
+        eq(trialMatchingJobs.patientId, input.patientId),
+        eq(trialMatchingJobs.status, "completed"),
+      ),
+      orderBy: [desc(trialMatchingJobs.completedAt), sql`rowid DESC`],
+    }),
+  ]);
+  if (
+    !match ||
+    match.nctId.trim().toUpperCase() !== input.nctId.trim().toUpperCase() ||
+    match.resultSetId !== (latest?.id ?? null) ||
+    (latest &&
+      (latest.snapshotId !== input.snapshotId ||
+        latest.language !== input.language ||
+        latest.contextHash !== input.contextHash ||
+        latest.promptVersion !== input.promptVersion ||
+        latest.schemaVersion !== input.schemaVersion))
+  )
+    return null;
+  return { match, latest };
 }

@@ -493,6 +493,7 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
         } else {
           expect(prompts[0]).not.toContain(study);
           expect(manifest.assessmentStatus).toBe("partial");
+          expect(manifest.keyFindings).toEqual([]);
           expect(
             manifest.sources.map((source: { type: string }) => source.type),
           ).toEqual(["patient"]);

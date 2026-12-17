@@ -18,6 +18,7 @@ export const DOCUMENT_HANDLERS = {
   empty_structured_results: "document",
   empty_structured_results_with_prior_data: "document",
   missing_clinical_dates: "document",
+  unresolved_lab_results: "document",
   missing_extraction_api_key: "configuration",
   phi_ai_processing_not_approved: "configuration",
 } satisfies Record<ManualReviewReason, PatientActionKind>;
@@ -25,6 +26,7 @@ export const BLOCKER_HANDLERS = {
   guideline_selection_required: "guideline",
   guideline_analysis_missing: "dependency",
   molecular_tumor_board_sources_missing: "document",
+  molecular_tumor_board_sources_unreadable: "dependency",
   prerequisite_failed: "dependency",
   missing_condition_evidence: "condition",
   condition_ambiguity: "condition",

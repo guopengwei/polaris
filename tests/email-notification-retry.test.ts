@@ -8,8 +8,15 @@ import {
   it,
   vi,
 } from "vitest";
-import { emailNotifications } from "~/lib/database/schema";
+import {
+  emailNotifications,
+  notificationPreferences,
+  patientCaregivers,
+  todo,
+  user,
+} from "~/lib/database/schema";
 import { processEmailNotifications } from "~/lib/jobs/process-email-notifications.server";
+import { processTodoReminders } from "~/lib/jobs/todo-reminders.server";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -31,7 +38,7 @@ describe("pending email retry processing", () => {
       id,
       to: "patient@example.test",
       subject: "Reminder",
-      template: "todo_due_soon",
+      template: "appointment_reminder",
       data: JSON.stringify({
         title: "Call care team",
         firstName: "Patient",
@@ -116,7 +123,7 @@ describe("pending email retry processing", () => {
       id: "email-retry-1",
       to: "verified@example.com",
       subject: "Reminder",
-      template: "todo_due_soon",
+      template: "appointment_reminder",
       data: JSON.stringify({
         title: "Call care team",
         firstName: "Patient",
@@ -152,7 +159,7 @@ describe("pending email retry processing", () => {
       id: "email-retry-exhausted",
       to: "verified@example.com",
       subject: "Reminder",
-      template: "todo_due_soon",
+      template: "appointment_reminder",
       data: JSON.stringify({
         title: "Call care team",
         firstName: "Patient",
@@ -199,7 +206,7 @@ describe("pending email retry processing", () => {
       id: "email-retry-scheduled",
       to: "verified@example.com",
       subject: "Reminder",
-      template: "todo_due_soon",
+      template: "appointment_reminder",
       data: JSON.stringify({
         title: "Call care team",
         firstName: "Patient",
@@ -225,5 +232,144 @@ describe("pending email retry processing", () => {
 
     expect(send).not.toHaveBeenCalled();
     expect(result).toEqual({ sent: 0, failed: 0, total: 0 });
+  });
+});
+
+describe("task outbox authority", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+  const now = new Date();
+  beforeAll(async () => {
+    context = await createTestContext({ seed: false });
+  });
+  afterAll(() => context.dispose());
+  beforeEach(async () => {
+    const db = context.db;
+    await db.delete(emailNotifications);
+    await db.delete(user);
+    await db.insert(user).values([
+      {
+        id: "patient",
+        role: "patient",
+        name: "Patient",
+        email: "p@example.test",
+        emailVerified: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: "helper",
+        role: "caregiver_support",
+        name: "Caregiver",
+        email: "c@example.test",
+        emailVerified: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+    await db.insert(patientCaregivers).values({
+      id: "eligible",
+      patientId: "patient",
+      caregiverId: "helper",
+      status: "accepted",
+      invitedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(todo).values({
+      id: "task-id",
+      title: "Synthetic private title",
+      notes: "Private clinical notes",
+      userId: "patient",
+      patientId: "patient",
+      createdBy: "patient",
+      dueDate: new Date(now.getTime() + 7200000),
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+  it.each([
+    "revoked",
+    "completed",
+    "deleted",
+    "verified address changed",
+    "disabled",
+    "rescheduled",
+    "allowed",
+  ])("checks current task scope before submission (%s)", async (kind) => {
+    const db = context.db;
+    await processTodoReminders(context.env);
+    const queued = await db.query.emailNotifications.findFirst({
+      where: eq(emailNotifications.recipientUserId, "helper"),
+    });
+    expect(queued?.data).not.toContain("Private clinical notes");
+    expect(queued?.data).not.toContain("Synthetic private title");
+    if (kind === "revoked")
+      await db.update(patientCaregivers).set({ revokedAt: now });
+    if (kind === "completed") await db.update(todo).set({ completed: true });
+    if (kind === "deleted") await db.update(todo).set({ deletedAt: now });
+    if (kind === "verified address changed")
+      await db
+        .update(user)
+        .set({ email: "new@example.test" })
+        .where(eq(user.id, "helper"));
+    if (kind === "disabled")
+      await db.insert(notificationPreferences).values({
+        userId: "helper",
+        email: "c@example.test",
+        enabled: false,
+        createdAt: now,
+        updatedAt: now,
+      });
+    if (kind === "rescheduled")
+      await db.update(todo).set({ dueDate: new Date(now.getTime() + 8400000) });
+    const send = vi
+      .fn()
+      .mockResolvedValue({ success: true, messageId: "delivery" });
+    await processEmailNotifications(context.env, {
+      notificationId: queued?.id,
+      send,
+    });
+    expect(send).toHaveBeenCalledTimes(kind === "allowed" ? 1 : 0);
+    expect(JSON.stringify(send.mock.calls)).not.toMatch(
+      /Synthetic private title|Private clinical notes|task-id/,
+    );
+    expect(
+      (
+        await db.query.emailNotifications.findFirst({
+          where: eq(emailNotifications.recipientUserId, "helper"),
+        })
+      )?.status,
+    ).toBe(kind === "allowed" ? "sent" : "cancelled");
+  });
+  it("bounds generation separately and advances past prior receipts on a missed tick", async () => {
+    const db = context.db;
+    for (let i = 0; i < 16; i++)
+      await db.insert(todo).values({
+        id: `extra-${i}`,
+        title: "Synthetic",
+        userId: "patient",
+        patientId: "patient",
+        createdBy: "patient",
+        dueDate: new Date(now.getTime() + 10800000),
+        createdAt: now,
+        updatedAt: now,
+      });
+    await db.insert(todo).values({
+      id: "urgent",
+      title: "Synthetic",
+      userId: "patient",
+      patientId: "patient",
+      createdBy: "patient",
+      dueDate: new Date(now.getTime() + 900000),
+      createdAt: now,
+      updatedAt: now,
+    });
+    await processTodoReminders(context.env);
+    const first = await db.select().from(emailNotifications);
+    expect(first).toHaveLength(27);
+    expect(first.filter((r) => r.priority === "high")).toHaveLength(2);
+    await processTodoReminders(context.env);
+    await processTodoReminders(context.env);
+    expect(await db.select().from(emailNotifications)).toHaveLength(36);
   });
 });

@@ -10,11 +10,8 @@ import {
   patientResolutionCommands,
 } from "~/lib/database/schema";
 import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
-import {
-  deleteInsightTextArtifacts,
-  deleteReplacedInsightTextArtifacts,
-  writeInsightTextArtifacts,
-} from "~/lib/documents/insight-artifacts";
+import { writeInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
+import { needsLabReview } from "~/lib/documents/lab-observation";
 import {
   serializeExtractionMetadata,
   serializeInsightMetadata,
@@ -256,6 +253,7 @@ export async function updateDocumentMarkdown({
           needsManualReview: true,
           pendingResolutionCommandId: manualReviewId,
           clinicalVerification: undefined,
+          summaryReview: undefined,
           reviewConfirmation: undefined,
         }),
         extractionMetadata: previousInsight?.extractionMetadata,
@@ -340,15 +338,13 @@ export async function updateDocumentMarkdown({
     structured ? structured.clinicalImplications : insight.clinicalImplications,
   );
   const r2 = getR2Binding();
-  const previousArtifactReferences = {
-    markdownStorageKey: insight.markdownStorageKey,
-    extractedTextStorageKey: insight.extractedTextStorageKey,
-  };
+  const publicationId = crypto.randomUUID();
   const artifactReferences = await writeInsightTextArtifacts({
     r2,
     patientId,
     documentId,
     jobId: insight.jobId,
+    revisionId: `review-${publicationId}`,
     markdown: trimmedMarkdown,
     extractedText: trimmedMarkdown,
   });
@@ -357,6 +353,7 @@ export async function updateDocumentMarkdown({
     storage: "r2",
     writtenAt: now.toISOString(),
     source: "manual_review",
+    publicationId,
   });
 
   const updatedMetadata: Record<string, unknown> = {
@@ -376,17 +373,10 @@ export async function updateDocumentMarkdown({
       ? { manualReviewReason: "structured_extraction_failed" }
       : {}),
   };
-  if (authority === "clinician-verified") {
-    updatedMetadata.clinicalVerification = {
-      status: "clinician_verified",
-      scope: "source_fact_by_fact",
-      version: 1,
-      verifiedAt: now.toISOString(),
-      reviewerId: actorId,
-    };
-  } else {
-    delete updatedMetadata.clinicalVerification;
-  }
+  // A reviewer role does not attest every source fact. A manual edit
+  // can preserve untouched rows or include assisted extraction.
+  delete updatedMetadata.clinicalVerification;
+  delete updatedMetadata.summaryReview;
   if (clinicalImplications) {
     updatedMetadata.clinicalImplications = clinicalImplications;
   } else {
@@ -402,13 +392,16 @@ export async function updateDocumentMarkdown({
 
   const updatedExtraction = {
     ...existingExtraction,
+    ...(structured?.labOccurrences
+      ? { labOccurrences: structured.labOccurrences }
+      : {}),
     manualOverride: true,
     reviewerId: actorId,
     reviewedAt: now.toISOString(),
   };
 
   try {
-    await db
+    const published = await db
       .update(documentInsights)
       .set({
         markdown: null,
@@ -436,26 +429,44 @@ export async function updateDocumentMarkdown({
         reviewedBy: actorId,
         updatedAt: now,
       })
-      .where(eq(documentInsights.jobId, insight.jobId));
-  } catch (error) {
-    await deleteInsightTextArtifacts({
-      r2,
-      references: artifactReferences,
-    }).catch(() => undefined);
-    throw error;
-  }
 
-  await deleteReplacedInsightTextArtifacts({
-    r2,
-    previous: previousArtifactReferences,
-    next: artifactReferences,
-  }).catch((error) => {
-    logger.warn("Failed to delete replaced manual review artifacts", {
-      documentId,
-      jobId: insight.jobId,
-      failure: safeErrorDescriptor(error),
+      .where(
+        and(
+          eq(documentInsights.jobId, insight.jobId),
+          eq(documentInsights.patientId, patientId),
+          eq(documentInsights.documentId, documentId),
+          sql`${documentInsights.artifactMetadata} IS ${insight.artifactMetadata}`,
+          sql`EXISTS (SELECT 1 FROM documents d WHERE d.id = ${documentId}
+            AND d.patient_id = ${patientId} AND d.status_version = ${document.statusVersion}
+            AND d.status <> 'archived')`,
+        ),
+      )
+      .returning({ jobId: documentInsights.jobId });
+    if (published.length !== 1)
+      throw new ResolutionSourceChangedError("document_source_changed");
+  } catch (error) {
+    // A lost acknowledgement can follow a successful commit. Only an exact
+    // receipt can finish this review; delayed GC handles all other outcomes.
+    const current = await db.query.documentInsights.findFirst({
+      where: and(
+        eq(documentInsights.jobId, insight.jobId),
+        eq(documentInsights.patientId, patientId),
+        eq(documentInsights.documentId, documentId),
+      ),
+      columns: {
+        artifactMetadata: true,
+        markdownStorageKey: true,
+        extractedTextStorageKey: true,
+      },
     });
-  });
+    if (
+      current?.artifactMetadata !== artifactMetadata ||
+      current.markdownStorageKey !== artifactReferences.markdownStorageKey ||
+      current.extractedTextStorageKey !==
+        artifactReferences.extractedTextStorageKey
+    )
+      throw error;
+  }
 
   if (!structured) {
     await db
@@ -566,6 +577,7 @@ async function rebuildStructuredDataFromManualReview({
 
   if (
     !structured ||
+    needsLabReview(structured) ||
     (structured.dateReview?.omittedLabResultsMissingDate ?? 0) > 0 ||
     (structured.dateReview?.omittedTimelineEventsMissingDate ?? 0) > 0 ||
     !(

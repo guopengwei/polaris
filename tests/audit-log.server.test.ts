@@ -20,10 +20,10 @@ import {
   getAuditDescription,
   logDocumentUpload,
   logDocumentView,
-  logExtractionApproval,
   logMessageSent,
   logMessagesRead,
   logPermissionUpdated,
+  logSummaryReview,
   logTaskCreated,
   logTaskMoved,
   logTaskUpdated,
@@ -285,12 +285,29 @@ describe("audit logging service", () => {
       expect(entries[0]?.action).toBe(AUDIT_ACTIONS.UPLOADED_DOCUMENT);
     });
 
-    it("logExtractionApproval creates correct audit entry", async () => {
+    it("does not render ready or summary-review events as fact verification", () => {
+      expect(
+        getAuditDescription(
+          AUDIT_ACTIONS.MARKED_DOCUMENT_READY,
+          "document",
+          null,
+        ),
+      ).toBe("Document marked as ready.");
+      expect(
+        getAuditDescription(AUDIT_ACTIONS.REVIEWED_SUMMARY, "document", null),
+      ).toBe("Summary reviewed");
+      expect(
+        getAuditDescription(AUDIT_ACTIONS.APPROVED_EXTRACTION, "document", {
+          newStatus: "ready",
+        }),
+      ).toBe("Document marked as ready.");
+    });
+    it("logSummaryReview creates correct audit entry", async () => {
       const { db } = context;
       const { patientId, actorId } = await seedTestUsers();
       const documentId = randomUUID();
 
-      await logExtractionApproval({
+      await logSummaryReview({
         actorId,
         patientId,
         documentId,
@@ -303,7 +320,7 @@ describe("audit logging service", () => {
         .all();
 
       expect(entries).toHaveLength(1);
-      expect(entries[0]?.action).toBe(AUDIT_ACTIONS.APPROVED_EXTRACTION);
+      expect(entries[0]?.action).toBe(AUDIT_ACTIONS.REVIEWED_SUMMARY);
     });
 
     it("logMessageSent creates correct audit entry", async () => {

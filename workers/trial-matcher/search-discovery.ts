@@ -293,6 +293,8 @@ export class TrialSearchDiscovery {
   ): Promise<ClinicalTrial[]> {
     const basePlans = this.buildSearchQueries(searchTerms, therapyFocus);
     const aggregate = new Map<string, ClinicalTrial>();
+    let fetched = 0;
+    let failed = 0;
     const queue: (QueryPlan & { pageToken?: string; pageDepth: number })[] =
       basePlans.map((plan) => ({ ...plan, pageDepth: 0 }));
 
@@ -360,6 +362,7 @@ export class TrialSearchDiscovery {
 
       for (const result of batchResults) {
         if (result.status === "fulfilled") {
+          fetched++;
           for (const trial of result.value.trials) {
             const current = aggregate.get(trial.nct_id);
             if (!current || (trial.fitScore ?? 0) > (current.fitScore ?? 0)) {
@@ -380,26 +383,19 @@ export class TrialSearchDiscovery {
             });
           }
         } else {
-          const reason = result.reason as {
-            plan?: QueryPlan;
-            error?: unknown;
-          };
-          const error =
-            reason?.error instanceof Error
-              ? reason.error.message
-              : reason?.error
-                ? String(reason.error)
-                : result.reason instanceof Error
-                  ? result.reason.message
-                  : "unknown-error";
-          this.model.logger.warn("Failed to fetch ClinicalTrials.gov query", {
-            plan: reason?.plan,
-            error,
+          failed++;
+          this.model.logger.warn("Trial registry query failed", {
+            failed,
+            fetched,
           });
         }
       }
     }
 
+    // Do not mutate publications or finalize charges for an outage.
+    // An incomplete search is retryable even if some pages had hits.
+    if (!fetched) throw new Error("trial-registry-unavailable");
+    if (failed) throw new Error("trial-registry-partial");
     const deduped = dedupeTrials(Array.from(aggregate.values()));
     deduped.sort((a, b) => compareTrials(a, b));
     return deduped;
@@ -781,8 +777,6 @@ export class TrialSearchDiscovery {
     }
     return url.toString();
   }
-
-  // biome-ignore lint/suspicious/noExplicitAny: External API response structure
 }
 
 export function validateDiscoveryResult(

@@ -44,8 +44,7 @@ import {
 } from "~/lib/services/caregiver-access.server";
 import {
   notifyAccessRevoked,
-  notifyInvitationResent,
-  notifyInvitationSent,
+  notifyPendingInvitation,
   notifyPermissionUpdated,
 } from "~/lib/services/caregiver-notifications.server";
 import {
@@ -183,28 +182,18 @@ export async function action({ request, context }: ActionFunctionArgs) {
         invitedBy: user.id,
       });
 
-      // Send notification email
-      const relationshipData = await getRelationship(relationshipId);
-      if (relationshipData) {
-        await notifyInvitationSent(
-          {
-            relationshipId,
-            patientId: user.id,
-            patientName: user.name || t.patientNameFallback,
-            patientEmail: user.email,
-            caregiverId: relationshipData.caregiverId,
-            caregiverName: relationshipData.caregiver.name,
-            caregiverEmail: relationshipData.caregiver.email,
-            timestamp: new Date().toISOString(),
-            relationship: relationshipData.relationship || undefined,
-            invitationExpiresAt:
-              relationshipData.invitationExpiresAt?.toISOString(),
-          },
-          env,
+      const delivery = await notifyPendingInvitation(
+        relationshipId,
+        user.id,
+        env,
+        false,
+      );
+      if (delivery === "failed")
+        return data(
+          { status: "error", delivery, error: actionsT.inviteErrorGeneric },
+          { status: 503 },
         );
-      }
-
-      return data({ status: "success" });
+      return data({ status: "success", delivery });
     } catch (error) {
       const message = resolveCaregiverServiceError(
         error,
@@ -324,8 +313,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
     }
     const relationshipId = formData.get("relationshipId");
     const decision = formData.get("decision");
+    const requestId = formData.get("requestId");
     if (
       typeof relationshipId !== "string" ||
+      typeof requestId !== "string" ||
+      !requestId ||
       (decision !== "approve" && decision !== "deny")
     ) {
       return data({ error: actionsT.invalidRequest }, { status: 400 });
@@ -335,6 +327,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         await approveSupportManageAccess({
           patientId: user.id,
           relationshipId,
+          requestId,
           actorId: user.id,
           env,
         });
@@ -342,6 +335,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         await denySupportManageAccess({
           patientId: user.id,
           relationshipId,
+          requestId,
           actorId: user.id,
           env,
         });
@@ -376,28 +370,18 @@ export async function action({ request, context }: ActionFunctionArgs) {
         patientId: user.id,
       });
 
-      // Send notification email
-      const relationshipData = await getRelationship(relationshipId);
-      if (relationshipData) {
-        await notifyInvitationResent(
-          {
-            relationshipId,
-            patientId: user.id,
-            patientName: user.name || t.patientNameFallback,
-            patientEmail: user.email,
-            caregiverId: relationshipData.caregiverId,
-            caregiverName: relationshipData.caregiver.name,
-            caregiverEmail: relationshipData.caregiver.email,
-            timestamp: new Date().toISOString(),
-            relationship: relationshipData.relationship || undefined,
-            invitationExpiresAt:
-              relationshipData.invitationExpiresAt?.toISOString(),
-          },
-          env,
+      const delivery = await notifyPendingInvitation(
+        relationshipId,
+        user.id,
+        env,
+        true,
+      );
+      if (delivery === "failed")
+        return data(
+          { status: "error", delivery, error: actionsT.resendErrorGeneric },
+          { status: 503 },
         );
-      }
-
-      return data({ status: "success" });
+      return data({ status: "success", delivery });
     } catch (error) {
       const message = resolveCaregiverServiceError(
         error,
@@ -432,7 +416,9 @@ export default function SupportTeamRoute({
   const translations = useTranslations();
   const t = translations.dashboard.caregivers;
 
+  const queuedLabel = `${t.invite.title}: ${translations.dashboard.documents.detail.processing.queued}`;
   const inviteFetcher = useFetcher<{
+    delivery?: "queued" | "sent" | "failed";
     status?: "success" | "error";
     error?: string;
   }>();
@@ -449,6 +435,7 @@ export default function SupportTeamRoute({
     error?: string;
   }>();
   const resendFetcher = useFetcher<{
+    delivery?: "queued" | "sent" | "failed";
     status?: "success" | "error";
     error?: string;
   }>();
@@ -470,11 +457,16 @@ export default function SupportTeamRoute({
     inviteLastData.current = inviteFetcher.data;
 
     if (inviteFetcher.data.status === "success") {
-      toast.success(t.toasts.inviteSent);
+      const message =
+        inviteFetcher.data.delivery === "sent"
+          ? t.toasts.inviteSent
+          : queuedLabel;
+      toast.success(message);
       revalidator.revalidate();
-      setLiveMessage(t.toasts.inviteSent);
+      setLiveMessage(message);
       setIsInviteOpen(false);
     } else if (inviteFetcher.data.error) {
+      revalidator.revalidate();
       toast.error(inviteFetcher.data.error);
       setLiveMessage(inviteFetcher.data.error);
     }
@@ -482,6 +474,7 @@ export default function SupportTeamRoute({
     inviteFetcher.data,
     inviteFetcher.state,
     t.toasts.inviteSent,
+    queuedLabel,
     revalidator,
   ]);
 
@@ -553,10 +546,15 @@ export default function SupportTeamRoute({
     resendLastData.current = resendFetcher.data;
 
     if (resendFetcher.data.status === "success") {
-      toast.success(t.actions.successResend);
+      const message =
+        resendFetcher.data.delivery === "sent"
+          ? t.actions.successResend
+          : queuedLabel;
+      toast.success(message);
       revalidator.revalidate();
-      setLiveMessage(t.actions.successResend);
+      setLiveMessage(message);
     } else if (resendFetcher.data.error) {
+      revalidator.revalidate();
       toast.error(resendFetcher.data.error);
       setLiveMessage(resendFetcher.data.error);
     }
@@ -565,6 +563,7 @@ export default function SupportTeamRoute({
     resendFetcher.state,
     revalidator,
     t.actions.successResend,
+    queuedLabel,
   ]);
 
   // Optimistic invitation from form data

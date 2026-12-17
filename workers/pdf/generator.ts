@@ -1,8 +1,13 @@
 import { getR2Binding } from "@workers/shared/bindings";
+import { getWorkerDb } from "@workers/shared/database";
 import {
   buildPdfPresentationKey,
   PDF_PRESENTATION_VERSION,
 } from "~/lib/report-pdf/presentation";
+import {
+  confirmPdfDerivative,
+  registerPdfDerivative,
+} from "~/lib/services/report-pdf-ownership.server";
 import type { ReportPdfQueueMessage } from "~/lib/validations/report-pdf";
 import { loadReportData, persistPdfKey } from "./data-loaders";
 import {
@@ -37,11 +42,14 @@ export async function generateAndStorePdf(
 ): Promise<{ pdfKey: string }> {
   const data = await loadReportData(env, message);
   const pdfKey = buildPdfPresentationKey(message);
+  const db = getWorkerDb(env);
   if (await getR2Binding(env).head(pdfKey)) {
+    await registerPdfDerivative(db, message, false);
     await persistPdfKey(env, data, pdfKey);
     return { pdfKey };
   }
   const bytes = await renderPdfBytes(env, data);
+  await registerPdfDerivative(db, message, true);
 
   try {
     await getR2Binding(env).put(pdfKey, bytes, {
@@ -60,6 +68,8 @@ export async function generateAndStorePdf(
       }`,
       true,
     );
+  } finally {
+    await confirmPdfDerivative(db, message);
   }
 
   await persistPdfKey(env, data, pdfKey);

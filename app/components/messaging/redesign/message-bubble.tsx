@@ -32,13 +32,13 @@ function MessageBubbleComponent({
   const common = useTranslations().common.actions;
   const formatRelativeTime = useRelativeTimeFormatter();
 
-  let messageStatus: "sending" | "sent" | "delivered" | "read" = "sent";
+  let messageStatus: "sending" | "sent" | "read" = "sent";
   if (isOptimistic) {
     messageStatus = "sending";
   } else if (isOwn) {
     const isReadByOther =
       userRole === "patient" ? message.readByCaregiver : message.readByPatient;
-    messageStatus = isReadByOther ? "read" : "delivered";
+    messageStatus = isReadByOther ? "read" : "sent";
   }
 
   return (
@@ -125,9 +125,6 @@ function MessageBubbleComponent({
             <span className="ms-1">
               {messageStatus === "read" && (
                 <CheckCheckIcon className="size-3 text-primary" />
-              )}
-              {messageStatus === "delivered" && (
-                <CheckCheckIcon className="size-3 text-muted-foreground" />
               )}
               {messageStatus === "sent" && (
                 <CheckIcon className="size-3 text-muted-foreground" />

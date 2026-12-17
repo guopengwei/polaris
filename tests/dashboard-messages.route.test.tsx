@@ -14,6 +14,7 @@ let mockSearchParams = new URLSearchParams();
 let lastMessageListProps:
   | {
       hasMore: boolean;
+      optimisticMessage?: { id: string; content: string };
       messages: Array<{ id: string }>;
       onLoadMore: () => Promise<void>;
     }
@@ -187,6 +188,31 @@ describe("dashboard messages route", () => {
       .calls[0]?.[0] as URLSearchParams;
     expect(nextParams.get("threadId")).toBe("thread-2");
     expect(nextParams.get("includeArchived")).toBe("true");
+  });
+
+  it("renders a pending send only for its matching thread and operation", async () => {
+    const { ConversationView } = await vi.importActual<
+      typeof import("~/components/messaging/redesign/conversation-view")
+    >("~/components/messaging/redesign/conversation-view");
+    const formData = new FormData();
+    formData.set("threadId", "thread-1");
+    formData.set("action", "send");
+    formData.set("content", "Scoped message");
+    formData.set("operationId", "request-1");
+    const show = (id: string) => (
+      <ConversationView
+        thread={createThread({ id })}
+        messages={[{ ...createMessage("m"), threadId: id }]}
+        userId="patient-1"
+        userRole="patient"
+        unreadCount={0}
+        fetcher={{ state: "submitting", formData } as never}
+      />
+    );
+    const { rerender } = render(show("thread-1"));
+    expect(lastMessageListProps?.optimisticMessage?.id).toBe("temp-request-1");
+    rerender(show("thread-2"));
+    expect(lastMessageListProps?.optimisticMessage).toBeNull();
   });
 
   it("resets pagination state when the active thread changes", async () => {

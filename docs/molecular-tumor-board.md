@@ -182,15 +182,28 @@ unsafe interpretation falls back to source facts, unclassified tiers, standard
 discussion questions, and a partial assessment. It does not fail the run solely
 because interpretation is unavailable.
 
-Tiers preserve the reported system (`amp_asco_cap`, `escat`, `oncokb`, or
-`lab_other`); the application does not convert between systems. A source-reported
-tier requires a quote of at most 300 characters and a locator. Verification
-normalizes OCR whitespace, hyphenation, and case, then checks the quote against
-the specific pinned source. An unmatched quote downgrades the tier to
-`unclassified`, adds a data gap, and increments `tierDowngrades`. This is a
-mechanical attribution check, not proof of clinical correctness. External tiers
-require verified grounding and references that resolve to the evidence bundle.
-Structured `ext:` references map to the existing manifest's `external:` IDs.
+Prompts 6–8 reject an empty or truncated 48,000-character evidence packet
+before model calls and cache reuse. The worker treats this as unavailable source
+material, not an assessment. It does not silently drop the second report.
+
+Patient finding citations require an unambiguous matching OCR row in the pinned
+source. A worker-generated fact ID records package SHA-256, source role and
+half-open UTF-16 offsets into that role. Display locators use the actual line.
+An alteration must match the gene and alteration (and distinct HGVS if present);
+a biomarker must match its name and value. Unrecognized layouts and duplicate
+rows are gaps, not guessed citations. A bibliography never supplies missing
+finding references.
+
+A source tier requires a matching quote on that same row identifying the exact
+system and level. AMP/ASCO/CAP, ESCAT and OncoKB labels are supported; ambiguous
+or unnamed lab systems stay unclassified. An external tier requires a verified
+single-span claim ID as locator and a referenced source from that claim. The
+claim must state the tumor type, histology if supplied, stage/grade, variant,
+system and level in the exact form described in the interpretation prompt.
+Free prose, including plausible but ambiguous wording, fails closed. On any
+downgrade the report becomes partial, records a gap, and replaces potentially
+dependent summary, notes, rationales, limitations and questions before Markdown
+and PDF rendering. These are attribution checks, not clinical verification.
 
 “No tier in source reports” is a neutral state. All results carry a standing
 clinician-review notice. Summary, tier rationale, notes, and discussion items

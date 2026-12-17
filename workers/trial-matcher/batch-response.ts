@@ -114,11 +114,15 @@ export function guardCompactTrialDecision(
       (f.criterion_kind === "inclusion" && f.result === "not_met") ||
       (f.criterion_kind === "exclusion" && f.result === "met"),
   );
+  const incomplete = findings.some(
+    (f) => !f.criterion_kind || f.result === "unclear",
+  );
   const hasSupport = findings.some(
     (f) => f.criterion_kind === "inclusion" && f.result === "met",
   );
   if (
-    (assessment.decision === "Potential Fit" && (!hasSupport || hasConflict)) ||
+    (assessment.decision === "Potential Fit" &&
+      (incomplete || !hasSupport || hasConflict)) ||
     (assessment.decision === "Likely Ineligible" && !hasConflict)
   ) {
     const copy = getMergedDictionary(
@@ -194,6 +198,13 @@ export function normalizeCriteriaAssessments(
       criterion,
     ]),
   );
+  // Text-only findings cannot identify a repeated line. Require an ID.
+  for (const criterion of registryCriterionRecords) {
+    if (
+      registryCriteriaByText.get(criterion.normalizedText)?.id !== criterion.id
+    )
+      registryCriteriaByText.delete(criterion.normalizedText);
+  }
   const assessedCriterionIds = new Set<string>();
 
   const normalized = value.flatMap((entry) => {
@@ -315,10 +326,7 @@ export function normalizeBatchCriteria(
   language?: string,
 ) {
   const refs = new Set(["patient:1"]);
-  if (
-    trial.criterionCount === undefined ||
-    trial.safeCriteria === trial.eligibilityCriteria
-  ) {
+  if (!strict || trial.safeCriteria === trial.eligibilityCriteria) {
     return trial.criterionCount === 0
       ? []
       : normalizeCriteriaAssessments(
@@ -346,6 +354,10 @@ export function normalizeBatchCriteria(
   const originals = new Map(
     full.map((criterion) => [criterion.normalizedText, criterion]),
   );
+  for (const criterion of full) {
+    if (originals.get(criterion.normalizedText)?.id !== criterion.id)
+      originals.delete(criterion.normalizedText);
+  }
   const supported = visible.flatMap((finding) => {
     const original = originals.get(
       normalizeRegistryCriterionText(finding.criterion),

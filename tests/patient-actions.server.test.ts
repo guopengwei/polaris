@@ -248,6 +248,19 @@ describe("guided patient actions", () => {
         }),
       ).toMatchObject({ state: "draft" });
       expect(
+        (
+          await getPatientActionDetails(
+            command.patientId,
+            command.actorId,
+            issue.id,
+          )
+        ).draft,
+      ).toMatchObject({
+        revision: issue.revision,
+        fingerprint: issue.fingerprint,
+        decision: JSON.stringify({ label: "unfinished" }),
+      });
+      expect(
         (await getPatientActions("patient-fixture", "patient-fixture")).counts
           .input,
       ).toBe(1);

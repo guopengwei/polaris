@@ -124,6 +124,12 @@ async function resolveRelease(command: RequestCaseRefreshCommand) {
   )
     throw new Error("case_refresh_release_backfill_disabled");
 
+  const activationRevision = active?.activation?.revision ?? 0;
+  if (
+    command.activationRevision !== undefined &&
+    command.activationRevision !== activationRevision
+  )
+    throw new Error("case_refresh_activation_changed");
   const contracts = await db
     .select()
     .from(releaseContracts)
@@ -144,7 +150,7 @@ async function resolveRelease(command: RequestCaseRefreshCommand) {
   }
   const policyVersion = contracts[0]?.policyVersion;
   if (!policyVersion) throw new Error("case_refresh_release_contract_missing");
-  return { release, policyVersion };
+  return { release, policyVersion, activationRevision };
 }
 
 async function resolveRequestedFamilies(
@@ -332,6 +338,7 @@ export async function requestCaseRefresh(
       ? Promise.resolve({
           release: { id: existing.releaseSetId },
           policyVersion: existing.policyVersion,
+          activationRevision: existing.activationRevision,
         })
       : resolveRelease(command),
     resolveRequestedFamilies(command),
@@ -366,6 +373,7 @@ export async function requestCaseRefresh(
         eq(caseRefreshes.patientId, command.patientId),
         eq(caseRefreshes.snapshotId, snapshot.id),
         eq(caseRefreshes.releaseSetId, release.release.id),
+        eq(caseRefreshes.activationRevision, release.activationRevision),
         inArray(caseRefreshes.status, [
           "planned",
           "waiting_for_review",
@@ -390,6 +398,7 @@ export async function requestCaseRefresh(
         snapshotId: snapshot.id,
         releaseSetId: release.release.id,
         policyVersion: release.policyVersion,
+        activationRevision: release.activationRevision,
         status: "planned",
         idempotencyKey: scopedIdempotencyKey,
         reasonCode: command.reasonCode ?? null,
@@ -409,6 +418,7 @@ export async function requestCaseRefresh(
           eq(caseRefreshes.patientId, command.patientId),
           eq(caseRefreshes.snapshotId, snapshot.id),
           eq(caseRefreshes.releaseSetId, release.release.id),
+          eq(caseRefreshes.activationRevision, release.activationRevision),
           inArray(caseRefreshes.status, [
             "planned",
             "waiting_for_review",

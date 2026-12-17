@@ -131,7 +131,7 @@ export async function deriveTumorBoardInputHash(input: {
   sourceIdentity?: unknown;
 }): Promise<string> {
   const combined = JSON.stringify({
-    evidenceContract: "immutable-source-provider-grounding-v2",
+    evidenceContract: "immutable-source-exact-evidence-v3",
     sourceIdentity: input.sourceIdentity ?? null,
     pathology: input.pathologyText,
     genomics: input.genomicsText,

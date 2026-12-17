@@ -166,6 +166,7 @@ export function EditCaregiverDialog({
               {...getInputProps(fields.email, { type: "email" })}
               placeholder={t.create.placeholders.email}
               autoComplete="email"
+              readOnly
             />
             <ErrorList errors={fields.email.errors} />
           </div>

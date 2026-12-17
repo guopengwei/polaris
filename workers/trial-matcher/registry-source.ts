@@ -9,7 +9,9 @@ import { MAX_LOCATION_SUMMARY_ITEMS } from "./constants";
 import { loadRegistryPage } from "./registry-cache";
 import type { ClinicalTrial } from "./types";
 
-function formatLocation(locations: any[] | undefined): string {
+function formatLocation(
+  locations: Record<string, unknown>[] | undefined,
+): string {
   if (!Array.isArray(locations) || locations.length === 0) {
     return "Not specified";
   }
@@ -181,6 +183,17 @@ export function mapStudyToTrial(
     "Untitled trial";
 
   const location = formatLocation(locations);
+  const siteField = (raw: unknown) =>
+    typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
+  const sites: ClinicalTrial["sites"] = Array.isArray(locations)
+    ? locations.filter(Boolean).map((site) => ({
+        facility: siteField(site.facility),
+        city: siteField(site.city),
+        region: siteField(site.state),
+        country: siteField(site.country),
+        status: normalizeStatusKey(site.status),
+      }))
+    : [];
   const normalizedStatus = normalizeStatusKey(status?.overallStatus);
   const phase = formatPhase(design?.phases);
   const sponsor = formatSponsor(sponsorCollaborators);
@@ -209,6 +222,7 @@ export function mapStudyToTrial(
     phase,
     sponsor,
     location,
+    sites,
     eligibility_criteria:
       eligibility?.eligibilityCriteria ?? "No eligibility criteria provided.",
     conditions: Array.isArray(conditions) ? conditions : [],
@@ -222,13 +236,14 @@ export function mapStudyToTrial(
     minAge: parseCtgovAge(eligibility?.minimumAge),
     maxAge: parseCtgovAge(eligibility?.maximumAge),
     originTag,
-    registryUpdatedAt:
-      typeof status?.studyFirstSubmitDate === "string" ||
-      typeof status?.studyFirstSubmitDate === "object"
-        ? (status?.lastUpdateSubmitDate ??
-          status?.lastUpdatePostDateStruct?.date ??
-          status?.studyFirstSubmitDate)
-        : undefined,
+    registryUpdatedAt: [
+      status?.lastUpdatePostDateStruct?.date,
+      status?.lastUpdateSubmitDate,
+      status?.studyFirstSubmitDate,
+    ].find(
+      (value) =>
+        typeof value === "string" && Number.isFinite(Date.parse(value)),
+    ),
   };
 }
 export class TrialRegistrySource {
@@ -287,7 +302,8 @@ export class TrialRegistrySource {
     );
     const trials = (data.studies ?? []).flatMap((study) => {
       const trial = mapStudyToTrial(study, options?.originTag);
-      return trial ? [trial] : [];
+      if (!trial) throw new Error("invalid-registry-study");
+      return [trial];
     });
     return { trials, nextPageToken: data.nextPageToken };
   }

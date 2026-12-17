@@ -181,33 +181,6 @@ export async function publishCriterionReviewBatch(input: {
     await input.db.query.trialCriterionReviewBatchPublications.findFirst({
       where: eq(trialCriterionReviewBatchPublications.id, input.idempotencyKey),
     });
-  if (published) {
-    if (
-      published.patientId !== input.patientId ||
-      published.assessmentId !== input.assessment.id ||
-      published.candidateId !== input.candidateId
-    ) {
-      throw new Error("criterion-review-idempotency-conflict");
-    }
-    if (!published.reassessmentQueuedAt) {
-      await input.enqueueReassessment({
-        patientId: input.patientId,
-        assessmentId: input.assessment.id,
-        reviewBatchId: input.idempotencyKey,
-      });
-      await input.db
-        .update(trialCriterionReviewBatchPublications)
-        .set({ reassessmentQueuedAt: new Date() })
-        .where(
-          eq(trialCriterionReviewBatchPublications.id, input.idempotencyKey),
-        );
-    }
-    return listPublishedCriterionReviewEvents(input.db, {
-      patientId: input.patientId,
-      assessmentId: input.assessment.id,
-      candidateId: input.candidateId,
-    });
-  }
   const priorEvents = await listPublishedCriterionReviewEvents(input.db, {
     patientId: input.patientId,
     assessmentId: input.assessment.id,
@@ -223,12 +196,17 @@ export async function publishCriterionReviewBatch(input: {
       const decision = exception?.decision ?? "confirm";
       const prior = latestByCriterion.get(finding.criterionId);
       if (
+        !published &&
         decision === "correct" &&
         (!exception?.replacementState || exception.priorEventId !== prior?.id)
       ) {
         throw new Error("criterion-review-correction-lineage-required");
       }
-      if (exception?.priorEventId && exception.priorEventId !== prior?.id) {
+      if (
+        !published &&
+        exception?.priorEventId &&
+        exception.priorEventId !== prior?.id
+      ) {
         throw new Error("criterion-review-lineage-conflict");
       }
       return {
@@ -253,6 +231,41 @@ export async function publishCriterionReviewBatch(input: {
       } satisfies CriterionReviewEvent;
     })
     .sort((left, right) => left.criterionId.localeCompare(right.criterionId));
+  if (published) {
+    if (
+      published.patientId !== input.patientId ||
+      published.assessmentId !== input.assessment.id ||
+      published.candidateId !== input.candidateId
+    ) {
+      throw new Error("criterion-review-idempotency-conflict");
+    }
+    const batch = priorEvents.filter(
+      (event) => event.batchId === input.idempotencyKey,
+    );
+    // Historical digests include random IDs and timestamps. Validate that
+    // digest on read, then compare only the caller-controlled event identity.
+    if (
+      batch.length !== events.length ||
+      (await digestCanonicalJson(batch.map(digestValue))) !==
+        (await digestCanonicalJson(events.map(digestValue)))
+    ) {
+      throw new Error("criterion-review-idempotency-conflict");
+    }
+    if (!published.reassessmentQueuedAt) {
+      await input.enqueueReassessment({
+        patientId: input.patientId,
+        assessmentId: input.assessment.id,
+        reviewBatchId: input.idempotencyKey,
+      });
+      await input.db
+        .update(trialCriterionReviewBatchPublications)
+        .set({ reassessmentQueuedAt: new Date() })
+        .where(
+          eq(trialCriterionReviewBatchPublications.id, input.idempotencyKey),
+        );
+    }
+    return batch;
+  }
   for (const event of events) {
     await input.db
       .insert(trialCriterionReviewEvents)

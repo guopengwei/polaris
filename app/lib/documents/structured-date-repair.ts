@@ -3,7 +3,10 @@ import {
   findInternationalDateCandidates,
   parseInternationalDate,
 } from "~/lib/clinical/international-date-parser";
-import type { GeminiStructuredPayload } from "./structured-extraction-schema";
+import {
+  type GeminiStructuredPayload,
+  labRowSchema,
+} from "./structured-extraction-schema";
 
 const correctionsSchema = z.object({
   corrections: z
@@ -77,12 +80,16 @@ ${JSON.stringify(input.payload)}`;
         };
       } else {
         const section = correction.section;
-        const entry = payload[section]?.[correction.index];
-        if (!entry || !input.needsDateCorrection(entry.date)) continue;
+        const row = labRowSchema.safeParse(
+          payload[section]?.[correction.index],
+        );
+        if (!row.success || !input.needsDateCorrection(row.data.date)) continue;
         payload = {
           ...payload,
           [section]: payload[section]?.map((lab, index) =>
-            index === correction.index ? { ...lab, date } : lab,
+            index === correction.index && lab && typeof lab === "object"
+              ? { ...lab, date }
+              : lab,
           ),
         };
       }

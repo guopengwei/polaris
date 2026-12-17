@@ -42,6 +42,7 @@ import {
   createChunkManifest,
 } from "~/lib/documents/chunking";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
+import { needsLabReview } from "~/lib/documents/lab-observation";
 import type { ManualReviewReason } from "~/lib/documents/manual-review";
 import {
   type DocumentOperationObserver,
@@ -854,6 +855,7 @@ export async function processDocumentMessage(
 
             ingestion.extractionMetadata = {
               ...ingestion.extractionMetadata,
+              labOccurrences: structured.labOccurrences,
               dateValidation: {
                 omittedLabResultsMissingDate:
                   structured.dateReview.omittedLabResultsMissingDate,
@@ -865,7 +867,12 @@ export async function processDocumentMessage(
               },
             };
 
-            if (
+            if (needsLabReview(structured)) {
+              manualReviewReason = "unresolved_lab_results";
+              manualReviewDetail =
+                "Review the source: one or more lab rows had invalid or ambiguous values.";
+              structured = null;
+            } else if (
               structured.dateReview.omittedLabResultsMissingDate > 0 ||
               structured.dateReview.omittedTimelineEventsMissingDate > 0
             ) {

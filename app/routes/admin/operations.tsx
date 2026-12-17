@@ -357,34 +357,56 @@ export default function AdminOperationsRoute({
                 </p>
               </div>
               <Badge variant="secondary">{refresh.status}</Badge>
-              <Form method="post" className="flex flex-wrap gap-2">
-                <input type="hidden" name="refreshId" value={refresh.id} />
-                <input
-                  type="hidden"
-                  name="expectedRevision"
-                  value={refresh.revision}
-                />
-                <label className="text-sm">
-                  {common.actions.confirm}
+              {refresh.allowedActions.length > 0 && (
+                <Form method="post" className="flex flex-wrap gap-2">
+                  <input type="hidden" name="refreshId" value={refresh.id} />
                   <input
-                    className="ml-2 rounded-md border bg-background px-3 py-2"
-                    name="reason"
-                    required
+                    type="hidden"
+                    name="expectedRevision"
+                    value={refresh.revision}
                   />
-                </label>
-                <button name="intent" type="submit" value="pause-refresh">
-                  {common.status.pending}
-                </button>
-                <button name="intent" type="submit" value="resume-refresh">
-                  {common.actions.continue}
-                </button>
-                <button name="intent" type="submit" value="cancel-refresh">
-                  {common.actions.cancel}
-                </button>
-                <button name="intent" type="submit" value="exclude-refresh">
-                  {common.actions.remove}
-                </button>
-              </Form>
+                  <label className="text-sm">
+                    {common.actions.confirm}
+                    <input
+                      className="ml-2 rounded-md border bg-background px-3 py-2"
+                      name="reason"
+                      required
+                    />
+                  </label>
+                  <button
+                    disabled={!refresh.allowedActions.includes("pause")}
+                    name="intent"
+                    type="submit"
+                    value="pause-refresh"
+                  >
+                    {common.status.pending}
+                  </button>
+                  <button
+                    disabled={!refresh.allowedActions.includes("resume")}
+                    name="intent"
+                    type="submit"
+                    value="resume-refresh"
+                  >
+                    {common.actions.continue}
+                  </button>
+                  <button
+                    disabled={!refresh.allowedActions.includes("cancel")}
+                    name="intent"
+                    type="submit"
+                    value="cancel-refresh"
+                  >
+                    {common.actions.cancel}
+                  </button>
+                  <button
+                    disabled={!refresh.allowedActions.includes("exclude")}
+                    name="intent"
+                    type="submit"
+                    value="exclude-refresh"
+                  >
+                    {common.actions.remove}
+                  </button>
+                </Form>
+              )}
             </div>
           ))}
         </CardContent>

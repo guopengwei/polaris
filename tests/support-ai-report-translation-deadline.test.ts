@@ -102,6 +102,7 @@ it.each(["guideline", "second"])(
       sdk.generate.mockResolvedValueOnce({ text: JSON.stringify(payload) });
       expect(await translate()).toMatchObject({ cached: false });
       expect(write).toHaveBeenCalledTimes(1);
+      expect(sdk.generate.mock.lastCall?.[0].config.tools).toBeUndefined();
       expect(JSON.stringify(payload)).toBe(before);
     } finally {
       vi.useRealTimers();

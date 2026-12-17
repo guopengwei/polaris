@@ -201,6 +201,7 @@ function DocumentsTab({
         </Card>
       </div>
       <DocumentPreviewSheet
+        key={previewPath}
         document={selected}
         open={selected !== null}
         onOpenChange={(isOpen) => {
@@ -250,10 +251,31 @@ function DocumentPreviewSheet({
     status: "success" | "error";
     message?: string;
     code?: string;
+    operationId?: string;
+    patientId?: string;
+    documentId?: string;
   }>();
+  const { patientId } = useParams();
+  const noteRevision = useRef(0);
+  const submittedNote = useRef<{
+    operationId: string;
+    revision: number;
+  } | null>(null);
   const annotations = detail?.annotations ?? [];
   const insight = detail?.insight;
   const latestJob = detail?.jobs?.[0] ?? null;
+  const review = insight?.insightMetadata?.summaryReview;
+  const reviewedAt =
+    review &&
+    typeof review === "object" &&
+    "scope" in review &&
+    review.scope === "summary_and_highlights" &&
+    "jobId" in review &&
+    review.jobId === insight?.jobId &&
+    "reviewedAt" in review &&
+    typeof review.reviewedAt === "string"
+      ? review.reviewedAt
+      : null;
   const formatRelative = useSupportDocumentsRelativeTime();
   const [noteDraft, setNoteDraft] = useState("");
   const consumedResult = useRef<typeof actionFetcher.data>(undefined);
@@ -265,15 +287,27 @@ function DocumentPreviewSheet({
       consumedResult.current !== actionFetcher.data
     ) {
       consumedResult.current = actionFetcher.data;
+      const receipt = actionFetcher.data;
+      const submission = submittedNote.current;
+      if (
+        receipt.code === "note-added" &&
+        submission &&
+        receipt.operationId === submission.operationId &&
+        receipt.documentId === document?.id &&
+        receipt.patientId === patientId
+      ) {
+        submittedNote.current = null;
+        if (submission.revision === noteRevision.current) setNoteDraft("");
+      }
       onRefresh();
-      setNoteDraft("");
     }
-  }, [actionFetcher.state, actionFetcher.data, onRefresh]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset note when the document changes
-  useEffect(() => {
-    setNoteDraft("");
-  }, [document?.id]);
+  }, [
+    actionFetcher.state,
+    actionFetcher.data,
+    onRefresh,
+    patientId,
+    document?.id,
+  ]);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -337,9 +371,9 @@ function DocumentPreviewSheet({
                       <p className="font-semibold text-muted-foreground text-sm">
                         {t.summary.title}
                       </p>
-                      {insight.reviewedAt ? (
+                      {reviewedAt ? (
                         <Badge variant="secondary" className="text-xs">
-                          {t.summary.approved}
+                          {t.summary.reviewed}
                         </Badge>
                       ) : null}
                     </div>
@@ -354,7 +388,8 @@ function DocumentPreviewSheet({
                       </ul>
                     ) : null}
                     {canApprove &&
-                    !insight.reviewedAt &&
+                    !reviewedAt &&
+                    insight.summary?.trim() &&
                     latestJob?.id === insight.jobId &&
                     resourcePath ? (
                       <div className="mt-3 border-border/60 border-t pt-3">
@@ -367,7 +402,7 @@ function DocumentPreviewSheet({
                           <input
                             type="hidden"
                             name="_intent"
-                            value="approve-extraction"
+                            value="review-summary"
                           />
                           <input
                             type="hidden"
@@ -385,9 +420,7 @@ function DocumentPreviewSheet({
                             variant="outline"
                             disabled={actionFetcher.state !== "idle"}
                           >
-                            {actionFetcher.state !== "idle"
-                              ? t.summary.approving
-                              : t.summary.approve}
+                            {t.summary.review}
                           </Button>
                         </actionFetcher.Form>
                         <p className="mt-2 text-muted-foreground text-xs">
@@ -395,13 +428,10 @@ function DocumentPreviewSheet({
                         </p>
                       </div>
                     ) : null}
-                    {insight.reviewedAt && insight.reviewedBy ? (
+                    {reviewedAt ? (
                       <p className="mt-2 text-muted-foreground text-xs">
                         {t.summary.reviewedTemplate
-                          .replace(
-                            "{relative}",
-                            formatRelative(insight.reviewedAt),
-                          )
+                          .replace("{relative}", formatRelative(reviewedAt))
                           .replace("{team}", t.summary.reviewedByTeam)}
                       </p>
                     ) : null}
@@ -457,6 +487,25 @@ function DocumentPreviewSheet({
                       <actionFetcher.Form
                         method="post"
                         action={resourcePath}
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          if (
+                            !noteDraft.trim() ||
+                            actionFetcher.state !== "idle"
+                          )
+                            return;
+                          const operationId = crypto.randomUUID();
+                          submittedNote.current = {
+                            operationId,
+                            revision: noteRevision.current,
+                          };
+                          const form = new FormData(event.currentTarget);
+                          form.set("operationId", operationId);
+                          void actionFetcher.submit(form, {
+                            method: "post",
+                            action: resourcePath,
+                          });
+                        }}
                         className="mt-3 space-y-2"
                       >
                         <input type="hidden" name="_intent" value="add-note" />
@@ -465,9 +514,10 @@ function DocumentPreviewSheet({
                           placeholder={t.notes.placeholder}
                           rows={3}
                           value={noteDraft}
-                          onChange={(event) =>
-                            setNoteDraft(event.currentTarget.value)
-                          }
+                          onChange={(event) => {
+                            noteRevision.current += 1;
+                            setNoteDraft(event.currentTarget.value);
+                          }}
                         />
                         <Button
                           type="submit"

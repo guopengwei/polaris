@@ -1,7 +1,6 @@
 import type { Env } from "@workers/shared/bindings";
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import {
-  mapCaregiverAccessLevelToRole,
   resolveCaregiverAccessLevel,
   type UserRole,
 } from "~/lib/constants/roles";
@@ -240,15 +239,6 @@ function iso(value: Date | string | number | null | undefined) {
   return null;
 }
 
-function parseMetadata(value: string | null) {
-  if (!value) return null;
-  try {
-    return JSON.parse(value);
-  } catch {
-    return null;
-  }
-}
-
 async function notifyPatientManageAccessRequest({
   env,
   patientId,
@@ -353,6 +343,7 @@ export async function requestSupportAccessElevation({
       eq(patientCaregivers.patientId, patientId),
       eq(patientCaregivers.caregiverId, caregiverId),
       isNull(patientCaregivers.deletedAt),
+      isNull(patientCaregivers.revokedAt),
     ),
   });
 
@@ -394,296 +385,79 @@ export async function requestSupportAccessElevation({
   });
 }
 
-export async function approveSupportManageAccess({
-  patientId,
-  relationshipId,
-  actorId,
-  env,
-}: {
+type ManageDecisionInput = {
   patientId: string;
-  relationshipId: string;
   actorId: string;
+  relationshipId: string;
+  requestId: string;
   env?: Env | null;
-}) {
-  const context = await assertPendingManageAccessRequest({
-    patientId,
-    relationshipId,
-  });
+};
 
-  const previousAccessLevel = hasConfirmedManage(context.relationship)
-    ? "edit"
-    : "view";
-
-  await db
-    .update(patientCaregivers)
-    .set({
-      accessLevel: "edit",
-      role: mapCaregiverAccessLevelToRole("edit"),
-      manageConfirmedAt: new Date(),
-      manageConfirmedBy: actorId,
-      updatedAt: new Date(),
-    })
-    .where(eq(patientCaregivers.id, relationshipId));
-
-  await logManageAccessDecision({
-    patientId,
-    actorId,
-    relationshipId,
-    decision: "approve_manage_access",
-    request: context.request,
-    previousLevel: previousAccessLevel,
-  });
-
-  await notifyCaregiverManageAccessDecision({
-    env,
-    caregiverId: context.relationship.caregiverId,
-    decision: "approved",
-    patientId,
-  });
+export function approveSupportManageAccess(input: ManageDecisionInput) {
+  return settleManageRequest(input, "approve_manage_access");
 }
 
-export async function denySupportManageAccess({
-  patientId,
-  relationshipId,
-  actorId,
-  env,
-}: {
-  patientId: string;
-  relationshipId: string;
-  actorId: string;
-  env?: Env | null;
-}) {
-  const context = await assertPendingManageAccessRequest({
-    patientId,
-    relationshipId,
-  });
+export function denySupportManageAccess(input: ManageDecisionInput) {
+  return settleManageRequest(input, "deny_manage_access");
+}
 
-  await logManageAccessDecision({
-    patientId,
-    actorId,
-    relationshipId,
-    decision: "deny_manage_access",
-    request: context.request,
-    previousLevel: hasConfirmedManage(context.relationship) ? "edit" : "view",
-  });
+// Include decisions in the same ordering as requests: second-resolution timestamps
+// alone cannot distinguish two decisions. Display and mutation share this predicate.
+const pendingRequest = sql`
+  r.resource_type='caregiver_access' AND r.resource_id=g.id AND r.patient_id=g.patient_id
+  AND g.status='accepted' AND g.deleted_at IS NULL AND g.revoked_at IS NULL
+  AND NOT (g.role='manage' AND g.manage_confirmed_at IS NOT NULL AND g.manage_confirmed_by IS g.patient_id)
+  AND ((r.action='request_manage_access' AND r.actor_id=g.caregiver_id)
+    OR (r.action='manage_reconfirmation_required' AND r.actor_id=g.patient_id AND g.role='manage'))
+  AND NOT EXISTS (SELECT 1 FROM support_audit_entries newer
+    WHERE newer.resource_type=r.resource_type AND newer.resource_id=r.resource_id
+      AND newer.patient_id=r.patient_id AND newer.rowid>r.rowid
+      AND newer.action IN ('request_manage_access','manage_reconfirmation_required','approve_manage_access','deny_manage_access'))`;
 
+async function settleManageRequest(
+  { patientId, actorId, relationshipId, requestId, env }: ManageDecisionInput,
+  decision: "approve_manage_access" | "deny_manage_access",
+) {
+  if (actorId !== patientId) throw new Error("forbidden");
+  const id = crypto.randomUUID();
+  // The guarded event and grant projection are one SQLite statement (0102).
+  const result = await db.get<{ metadata: string }>(sql`
+    INSERT INTO support_audit_entries (id,actor_id,patient_id,resource_type,resource_id,action,metadata,created_at)
+    SELECT ${id},${actorId},g.patient_id,'caregiver_access',g.id,${decision},
+      json_object('decisionVersion',1,'decision',${decision},'requestId',r.id,
+        'caregiverId',g.caregiver_id,'requestedLevel','manage','previousLevel','view'),unixepoch()
+    FROM patient_caregivers g JOIN support_audit_entries r ON r.id=${requestId}
+    WHERE g.id=${relationshipId} AND g.patient_id=${patientId} AND ${pendingRequest}
+    RETURNING metadata`);
+  if (!result) throw new Error("manage-access-request-resolved");
   await notifyCaregiverManageAccessDecision({
     env,
-    caregiverId: context.relationship.caregiverId,
-    decision: "denied",
     patientId,
-  });
+    caregiverId: JSON.parse(result.metadata).caregiverId,
+    decision: decision === "approve_manage_access" ? "approved" : "denied",
+  }).catch(() => logger.warn("Manage access notification unavailable"));
 }
 
 export async function getManageAccessRequests(
   patientId: string,
 ): Promise<ManageAccessRequest[]> {
-  const [requests, decisions] = await Promise.all([
-    db
-      .select({
-        id: supportAuditEntries.id,
-        relationshipId: supportAuditEntries.resourceId,
-        caregiverId: supportAuditEntries.actorId,
-        caregiverName: users.name,
-        caregiverEmail: users.email,
-        requestedAt: supportAuditEntries.createdAt,
-        metadata: supportAuditEntries.metadata,
-        role: patientCaregivers.role,
-        accessLevel: patientCaregivers.accessLevel,
-        manageConfirmedAt: patientCaregivers.manageConfirmedAt,
-        manageConfirmedBy: patientCaregivers.manageConfirmedBy,
-      })
-      .from(supportAuditEntries)
-      .leftJoin(
-        patientCaregivers,
-        eq(supportAuditEntries.resourceId, patientCaregivers.id),
-      )
-      .leftJoin(users, eq(supportAuditEntries.actorId, users.id))
-      .where(
-        and(
-          eq(supportAuditEntries.patientId, patientId),
-          inArray(supportAuditEntries.action, [
-            "request_manage_access",
-            "manage_reconfirmation_required",
-          ]),
-          isNull(patientCaregivers.deletedAt),
-        ),
-      )
-      .orderBy(desc(supportAuditEntries.createdAt)),
-    db
-      .select({
-        resourceId: supportAuditEntries.resourceId,
-        action: supportAuditEntries.action,
-        createdAt: supportAuditEntries.createdAt,
-      })
-      .from(supportAuditEntries)
-      .where(
-        and(
-          eq(supportAuditEntries.patientId, patientId),
-          inArray(supportAuditEntries.action, [
-            "approve_manage_access",
-            "deny_manage_access",
-          ]),
-        ),
-      ),
-  ]);
-
-  const decisionsByRelationship = new Map<
-    string,
-    Array<{ action: string; createdAt: Date | null }>
-  >();
-  for (const decision of decisions) {
-    if (!decision.resourceId) continue;
-    const bucket = decisionsByRelationship.get(decision.resourceId) ?? [];
-    bucket.push({
-      action: decision.action,
-      createdAt: decision.createdAt,
-    });
-    decisionsByRelationship.set(decision.resourceId, bucket);
-  }
-
-  return requests
-    .filter(
-      (
-        request,
-      ): request is (typeof requests)[number] & {
-        relationshipId: string;
-      } =>
-        typeof request.relationshipId === "string" &&
-        request.relationshipId.length > 0,
-    )
-    .map((request) => {
-      const relationshipId = request.relationshipId;
-      const requestDate =
-        request.requestedAt instanceof Date
-          ? request.requestedAt
-          : request.requestedAt
-            ? new Date(request.requestedAt)
-            : null;
-      let status: ManageAccessRequest["status"] = "pending";
-      const relationshipDecisions =
-        decisionsByRelationship.get(relationshipId) ?? [];
-      const resolvedDecision = relationshipDecisions.find((decision) => {
-        if (!decision.createdAt || !requestDate) return false;
-        return decision.createdAt.getTime() > requestDate.getTime();
-      });
-      if (resolvedDecision) {
-        status =
-          resolvedDecision.action === "approve_manage_access"
-            ? "granted"
-            : "denied";
-      } else if (
-        resolveCaregiverAccessLevel({
-          role:
-            request.role === "manage" &&
-            request.manageConfirmedAt &&
-            request.manageConfirmedBy === patientId
-              ? "manage"
-              : "view",
-          accessLevel: "view",
-        }) === "edit"
-      ) {
-        status = "granted";
-      }
-      return {
-        id: request.id,
-        relationshipId,
-        caregiverId: request.caregiverId ?? null,
-        caregiverName: request.caregiverName ?? null,
-        caregiverEmail: request.caregiverEmail ?? null,
-        requestedAt: iso(request.requestedAt) ?? new Date().toISOString(),
-        status,
-      };
-    });
-}
-
-async function assertPendingManageAccessRequest({
-  patientId,
-  relationshipId,
-}: {
-  patientId: string;
-  relationshipId: string;
-}) {
-  const relationship = await db.query.patientCaregivers.findFirst({
-    where: eq(patientCaregivers.id, relationshipId),
-  });
-
-  if (!relationship || relationship.patientId !== patientId) {
-    throw new Error("relationship-not-found");
-  }
-
-  if (relationship.status !== "accepted") {
-    throw new Error("caregiver-not-active");
-  }
-
-  const latestRequest = await db.query.supportAuditEntries.findFirst({
-    where: and(
-      eq(supportAuditEntries.patientId, patientId),
-      eq(supportAuditEntries.resourceId, relationshipId),
-      inArray(supportAuditEntries.action, [
-        "request_manage_access",
-        "manage_reconfirmation_required",
-      ]),
-    ),
-    orderBy: desc(supportAuditEntries.createdAt),
-  });
-
-  if (!latestRequest) {
-    throw new Error("manage-access-request-not-found");
-  }
-
-  const latestDecision = await db.query.supportAuditEntries.findFirst({
-    where: and(
-      eq(supportAuditEntries.patientId, patientId),
-      eq(supportAuditEntries.resourceId, relationshipId),
-      inArray(supportAuditEntries.action, [
-        "approve_manage_access",
-        "deny_manage_access",
-      ]),
-    ),
-    orderBy: desc(supportAuditEntries.createdAt),
-  });
-
-  if (
-    latestDecision?.createdAt &&
-    latestRequest.createdAt &&
-    latestDecision.createdAt > latestRequest.createdAt
-  ) {
-    throw new Error("manage-access-request-resolved");
-  }
-
-  return { relationship, request: latestRequest };
-}
-
-async function logManageAccessDecision({
-  patientId,
-  actorId,
-  relationshipId,
-  decision,
-  request,
-  previousLevel,
-}: {
-  patientId: string;
-  actorId: string;
-  relationshipId: string;
-  decision: "approve_manage_access" | "deny_manage_access";
-  request: typeof supportAuditEntries.$inferSelect;
-  previousLevel: string | null;
-}) {
-  await db.insert(supportAuditEntries).values({
-    id: crypto.randomUUID(),
-    actorId,
-    patientId,
-    resourceType: "caregiver_access",
-    resourceId: relationshipId,
-    action: decision,
-    metadata: JSON.stringify({
-      decision,
-      requestedLevel: request.metadata
-        ? (parseMetadata(request.metadata)?.requestedLevel ?? "manage")
-        : "manage",
-      previousLevel,
-    }),
-    createdAt: new Date(),
-  });
+  const requests = await db.all<{
+    id: string;
+    relationshipId: string;
+    caregiverId: string;
+    caregiverName: string;
+    caregiverEmail: string;
+    createdAt: number;
+  }>(sql`
+    SELECT r.id,g.id AS relationshipId,g.caregiver_id AS caregiverId,
+        u.name AS caregiverName,u.email AS caregiverEmail,r.created_at AS createdAt
+    FROM support_audit_entries r JOIN patient_caregivers g ON g.id=r.resource_id
+      JOIN user u ON u.id=g.caregiver_id
+    WHERE r.patient_id=${patientId} AND ${pendingRequest}
+    ORDER BY r.rowid DESC`);
+  return requests.map(({ createdAt, ...request }) => ({
+    ...request,
+    status: "pending",
+    requestedAt: new Date(createdAt * 1000).toISOString(),
+  }));
 }

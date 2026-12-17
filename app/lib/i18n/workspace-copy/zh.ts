@@ -29,6 +29,8 @@ export const zhAttention = {
   historical: "历史报告",
   review: "审核",
   retry: "免费重试",
+  previousDraft: "此前的草稿",
+  manualEntry: "手动输入",
   saveLater: "保存以供稍后处理",
   skip: "跳过此分析",
   reason: "原因",

@@ -17,14 +17,17 @@ it.each(["round", "report", "translation"])(
       const deadlineAt = Date.now() + 25;
       const input = {
         userQuery: "Question",
-        patientContext: "Synthetic context",
+        patientContext: "Synthetic NSCLC context",
       };
       const result =
         kind === "round"
           ? runDeepSearchRound(
               client,
               { ...input, roundNumber: 1, intent: "deep_dive" },
-              { deadlineAt },
+              {
+                deadlineAt,
+                searchEnv: { GROUNDED_EVIDENCE_V1_DEEP_SEARCH: "true" },
+              },
             )
           : kind === "report"
             ? generateDeepSearchReport(
@@ -44,7 +47,9 @@ it.each(["round", "report", "translation"])(
       await assertion;
       const request = generateContent.mock.calls[0]?.[0];
       expect(request.config.abortSignal.aborted).toBe(true);
-      expect(request.config.tools).toEqual([{ googleSearch: {} }]);
+      if (kind === "round")
+        expect(request.config.tools).toEqual([{ googleSearch: {} }]);
+      else expect(request.config.tools).toBeUndefined();
       expect(vi.getTimerCount()).toBe(0);
     } finally {
       vi.useRealTimers();
@@ -71,10 +76,12 @@ function interaction(url = "https://example.org/study") {
   };
 }
 
+const searchEnv = { GROUNDED_EVIDENCE_V1_DEEP_SEARCH: "true" };
+
 const round = {
   roundNumber: 1,
   intent: "broad",
-  userQuery: "Synthetic research question",
+  userQuery: "Synthetic research question for lung cancer",
 } as const;
 
 it.each(["collection", "redirect"])(
@@ -97,7 +104,7 @@ it.each(["collection", "redirect"])(
       const result = runDeepSearchRoundV3(
         { google: { models: { generateContent } } as never, apiKey: "fixture" },
         round,
-        { deadlineAt: Date.now() + 25, onBundleCollected },
+        { deadlineAt: Date.now() + 25, onBundleCollected, searchEnv },
       );
       const rejected = expect(result).rejects.toMatchObject({
         name: "TimeoutError",
@@ -139,6 +146,7 @@ it.each([false, true])(
         round,
         {
           deadlineAt: Date.now() + 25,
+          searchEnv,
           existingBundle: cached
             ? buildGroundedEvidenceBundle(interaction())
             : null,

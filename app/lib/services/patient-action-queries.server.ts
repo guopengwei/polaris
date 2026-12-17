@@ -372,7 +372,8 @@ export async function getPatientActions(
       canResolve: false,
       canRetry:
         access.capabilities["analysis.recover"] &&
-        Boolean(item.canonicalJobId) &&
+        (Boolean(item.canonicalJobId) ||
+          item.terminalReason === "dispatch_exhausted") &&
         refresh.reasonCode !== "operator_paused",
       canExclude: access.capabilities["review.resolve"],
       nextRetryAt: next > now ? next.toISOString() : null,
@@ -638,6 +639,12 @@ export async function getPatientActionDetails(
       issue.kind === "guideline"
         ? JSON.stringify(recommendations)
         : (recommendation?.result ?? null),
-    draft: draft?.decision ?? null,
+    draft: draft
+      ? {
+          decision: draft.decision,
+          revision: draft.sourceRevision,
+          fingerprint: draft.sourceFingerprint,
+        }
+      : null,
   };
 }

@@ -25,6 +25,7 @@ export async function readSupportQueueStreamState(
   const relationshipScope = and(
     eq(patientCaregivers.caregiverId, caregiverId),
     eq(patientCaregivers.status, "accepted"),
+    isNull(patientCaregivers.revokedAt),
     isNull(patientCaregivers.deletedAt),
   );
   const [
@@ -140,7 +141,7 @@ async function readActionRevision(caregiverId: string) {
     revision: number;
   }>(sql`
     WITH scope AS (SELECT pc.patient_id FROM patient_caregivers pc JOIN user u ON u.id = pc.patient_id
-      WHERE pc.caregiver_id = ${caregiverId} AND pc.status = 'accepted' AND pc.deleted_at IS NULL AND coalesce(u.banned,0) = 0),
+      WHERE pc.caregiver_id = ${caregiverId} AND pc.status = 'accepted' AND pc.deleted_at IS NULL AND pc.revoked_at IS NULL AND coalesce(u.banned,0) = 0),
     sources(patient,kind,state,revision) AS (
       SELECT patient_id, 'review', status, revision FROM clinical_review_tasks WHERE patient_id IN scope
       UNION ALL SELECT patient_id, 'document', status, status_version FROM documents WHERE patient_id IN scope

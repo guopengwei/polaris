@@ -107,19 +107,19 @@ barrier before starting the graph deployment.
 The main app is deployed from `build/server/wrangler.json`, not directly from
 the root `wrangler.jsonc`. For a named environment, the script merges the
 source environment block into that built config after the React Router build.
-Set `CLOUDFLARE_ENV=staging` for a staging build so the Vite Cloudflare plugin
-also selects staging during compilation. For an ordinary staging deployment:
+Both manual commands require an explicit `--env staging` or `--env production`
+for writes; `--dry-run` only prints a plan. The named aliases supply the target.
+The script sets `CLOUDFLARE_ENV` for compilation and rejects conflicting values. For an ordinary staging deployment:
 
 ```bash
 CLOUDFLARE_ENV=staging pnpm deploy:all:staging
 ```
 
-`--skip-build` also skips the script's environment merge. When reusing a staging
-build, prepare its deployment config explicitly before deploying:
+`--skip-build` still checks the generated Worker name and environment and merges
+the staging block before any deploy. To reuse a staging build:
 
 ```bash
 CLOUDFLARE_ENV=staging pnpm build
-node --input-type=module -e 'import { prepareAppBuildConfig } from "./scripts/deploy-all-workers.mjs"; prepareAppBuildConfig("staging");'
 pnpm deploy:all:staging --skip-build
 ```
 
@@ -311,7 +311,7 @@ For a notification retry change, also verify that no due email remains
 rows must become `failed` without a provider send, retry counts below the limit
 remain eligible, and future `scheduled_at` rows must remain pending.
 
-`pnpm run deploy` deploys only the built main application. Use it only for an
+`pnpm run deploy --env staging` (or explicit `--env production`) deploys only the built main application. Use it only for an
 intentional app-only release whose Worker interfaces, bindings, queues, and
 schema remain compatible. `deploy:version` and `deploy:promote` expose Wrangler
 version upload/promotion for the main app; they do not version the entire

@@ -1,5 +1,4 @@
-import type { Env, SendEmailBinding } from "@workers/shared/bindings";
-import { sendEmailMessage } from "@workers/shared/email";
+import type { Env } from "@workers/shared/bindings";
 import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod/v3";
 import { db } from "~/lib/database/db.server";
@@ -8,32 +7,25 @@ import {
   notificationPreferences,
   user,
 } from "~/lib/database/schema";
-import {
-  DEFAULT_LANGUAGE,
-  getLanguageMetadata,
-  isLanguageCode,
-} from "~/lib/i18n/config";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { formatTranslation } from "~/lib/i18n/format";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
-import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
+import type { LanguageCode } from "~/lib/i18n/types";
 import { createLogger } from "~/lib/observability/logger";
 import { safeErrorDescriptor } from "~/lib/observability/redaction";
-import { renderCareReminder } from "./care-reminder-template.server";
 import {
-  escapeHtml,
-  sanitizeEmailTemplateUrl,
-  stripControlCharacters,
-} from "./email-template-safety";
+  renderEmailNotification,
+  renderTemplateVariable,
+  resolveEmailTemplate,
+  type TaskReminderTemplateId,
+  taskReminderTemplateIds,
+} from "./notification-renderer.server";
+
+export { renderEmailNotification };
+
+import { isTaskMail } from "./task-mail.server";
 
 const logger = /* @__PURE__ */ createLogger("email-notifications");
-
-type EmailWorkerEnv = Pick<
-  Env,
-  "EMAIL" | "EMAIL_SENDER_NAME" | "EMAIL_SENDER_ADDRESS"
-> & {
-  EMAIL?: SendEmailBinding;
-};
 
 export interface EmailNotification {
   id: string;
@@ -61,39 +53,10 @@ export interface EmailTemplate {
   category: "transactional" | "marketing" | "alert";
 }
 
-type LocalizedTemplate =
-  TranslationDictionary["emails"]["templates"][keyof TranslationDictionary["emails"]["templates"]];
-type TaskReminderCopyBundle = TranslationDictionary["emails"]["taskReminder"];
-type ResolvedEmailTemplate = {
-  subject: string;
-  htmlBody: string;
-  textBody?: string;
-};
 type EmailTemplateMetadata = Pick<
   EmailTemplate,
   "id" | "name" | "variables" | "category"
 >;
-type TaskReminderTemplateId =
-  | "todo_created"
-  | "todo_due_soon"
-  | "todo_due_urgent";
-
-type TemplateRenderMode = "html" | "text" | "subject";
-
-function renderTemplateVariable(
-  key: string,
-  value: unknown,
-  mode: TemplateRenderMode,
-): string {
-  const normalized = /url$/iu.test(key)
-    ? sanitizeEmailTemplateUrl(value)
-    : String(value ?? "");
-  if (mode === "subject") {
-    return stripControlCharacters(normalized);
-  }
-  return mode === "html" ? escapeHtml(normalized) : normalized;
-}
-
 export interface NotificationPreference {
   userId: string;
   email: string;
@@ -124,31 +87,6 @@ function resolveLanguage(
   return DEFAULT_LANGUAGE;
 }
 
-function getLocalizedTemplate(
-  templateId: string,
-  language: LanguageCode,
-): { subject: string; htmlBody: string; textBody?: string } | null {
-  const localized = (
-    getMergedDictionary(language).emails as {
-      templates?: Record<string, LocalizedTemplate>;
-    }
-  ).templates?.[templateId];
-
-  if (!localized) return null;
-
-  return {
-    subject: localized.subject,
-    htmlBody: localized.html,
-    textBody: localized.text,
-  };
-}
-
-const taskReminderTemplateIds = new Set<TaskReminderTemplateId>([
-  "todo_created",
-  "todo_due_soon",
-  "todo_due_urgent",
-]);
-
 const taskReminderPreviewData: Record<string, string> = {
   firstName: "{{firstName}}",
   title: "{{title}}",
@@ -159,162 +97,6 @@ const taskReminderPreviewData: Record<string, string> = {
   createdByName: "{{createdByName}}",
   todosUrl: "{{todosUrl}}",
 };
-
-function getTaskReminderCopy(language: LanguageCode): TaskReminderCopyBundle {
-  return getMergedDictionary(language).emails.taskReminder;
-}
-
-function renderTaskReminderTemplate(
-  templateId: TaskReminderTemplateId,
-  language: LanguageCode,
-  data: Record<string, unknown>,
-): ResolvedEmailTemplate {
-  const copy = getTaskReminderCopy(language);
-  const strings =
-    templateId === "todo_created"
-      ? copy.created
-      : templateId === "todo_due_soon"
-        ? copy.dueSoon
-        : copy.dueUrgent;
-  const replacePlaceholders = (value: string) =>
-    value
-      .replace(
-        "{title}",
-        renderTemplateVariable("title", data.title, "subject"),
-      )
-      .replace(
-        "{name}",
-        renderTemplateVariable("name", data.firstName, "subject"),
-      );
-  const subject = replacePlaceholders(strings.subject);
-  const greeting = copy.common.greeting.replace(
-    "{name}",
-    String(data.firstName ?? ""),
-  );
-  const introWithCreator =
-    templateId === "todo_created" ? copy.created.introWithCreator : undefined;
-  const intro =
-    templateId === "todo_created" && introWithCreator && data.createdByName
-      ? introWithCreator.replace("{creator}", String(data.createdByName ?? ""))
-      : strings.intro;
-
-  const detailRow = (label: string, value?: unknown) => {
-    if (!value) return "";
-    return `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(String(value))}</p>`;
-  };
-
-  const accent =
-    templateId === "todo_due_urgent"
-      ? "#dc2626"
-      : templateId === "todo_due_soon"
-        ? "#f59e0b"
-        : "#0891b2";
-  const panelBg =
-    templateId === "todo_due_urgent"
-      ? "#fef2f2"
-      : templateId === "todo_due_soon"
-        ? "#fffbeb"
-        : "#ecfeff";
-
-  const htmlBody = `
- <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
- <h2 style="color: ${accent};">${strings.heading}</h2>
- <p>${escapeHtml(greeting)}</p>
- <p>${escapeHtml(intro)}</p>
- <div style="background: ${panelBg}; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid ${accent};">
- <h3>${escapeHtml(String(data.title ?? ""))}</h3>
- ${detailRow(copy.common.labels.due, data.dueDate)}
- ${detailRow(copy.common.labels.priority, data.priority)}
- ${detailRow(copy.common.labels.category, data.category)}
- ${detailRow(copy.common.labels.notes, data.notes)}
- ${
-   templateId === "todo_created" && data.createdByName
-     ? detailRow(copy.common.labels.createdBy, data.createdByName)
-     : ""
-}
- </div>
- <p>${escapeHtml(strings.closing)}</p>
- <p><a href="${escapeHtml(sanitizeEmailTemplateUrl(data.todosUrl))}" style="background: ${accent}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">${escapeHtml(
-   copy.common.cta,
- )}</a></p>
- <p>${escapeHtml(copy.common.signature).replace(/\n/g, "<br>")}</p>
- </div>
- `;
-
-  const textLines = [
-    `${copy.common.labels.task}: ${data.title ?? ""}`,
-    data.dueDate ? `${copy.common.labels.due}: ${data.dueDate}` : "",
-    data.priority ? `${copy.common.labels.priority}: ${data.priority}` : "",
-    data.category ? `${copy.common.labels.category}: ${data.category}` : "",
-    data.notes ? `${copy.common.labels.notes}: ${data.notes}` : "",
-    templateId === "todo_created" && data.createdByName
-      ? `${copy.common.labels.createdBy}: ${data.createdByName}`
-      : "",
-  ].filter(Boolean);
-
-  const textBody = `
-${greeting}
-
-${intro}
-
-${textLines.join("\n")}
-
-${strings.closing}
-
-${copy.common.cta}: ${sanitizeEmailTemplateUrl(data.todosUrl)}
-
-${copy.common.signature}
- `.trim();
-
-  return { subject, htmlBody, textBody };
-}
-
-function resolveEmailTemplate(
-  templateId: string,
-  language: LanguageCode,
-  data: Record<string, unknown> = {},
-): ResolvedEmailTemplate | null {
-  if (taskReminderTemplateIds.has(templateId as TaskReminderTemplateId)) {
-    return renderTaskReminderTemplate(
-      templateId as TaskReminderTemplateId,
-      language,
-      data,
-    );
-  }
-
-  return getLocalizedTemplate(templateId, language);
-}
-
-export function renderEmailNotification(
-  templateId: string,
-  language: LanguageCode,
-  data: Record<string, unknown>,
-) {
-  if (templateId === "care_reminder")
-    return renderCareReminder(
-      language,
-      data,
-      sanitizeEmailTemplateUrl(data.dashboardUrl),
-    );
-  const template = resolveEmailTemplate(templateId, language, data);
-  if (!template) return null;
-  if (taskReminderTemplateIds.has(templateId as TaskReminderTemplateId))
-    return template;
-  const render = (value: string, mode: TemplateRenderMode) =>
-    value
-      .replace(/{{#if\s+(\w+)}}([\s\S]*?){{\/if}}/g, (_, key, body) =>
-        data[key] ? body : "",
-      )
-      .replace(/{{#each.*?}}[\s\S]*?{{\/each}}/g, "")
-      .replace(/{{(\w+)}}/g, (_, key) =>
-        renderTemplateVariable(key, data[key], mode),
-      );
-  return {
-    subject: render(template.subject, "subject"),
-    htmlBody: render(template.htmlBody, "html"),
-    textBody: template.textBody ? render(template.textBody, "text") : undefined,
-  };
-}
 
 // Email template definitions
 const emailTemplateCatalog: Record<string, EmailTemplateMetadata> = {
@@ -978,7 +760,7 @@ export class EmailNotificationService {
     await this.storeNotification(emailNotification);
 
     // Process immediately
-    await this.processNotification(id);
+    await this.dispatch(id);
 
     return id;
   }
@@ -1004,18 +786,16 @@ export class EmailNotificationService {
 
   // Process pending notifications
   async processPendingNotifications(): Promise<void> {
-    const pendingNotifications = await this.getPendingNotifications();
+    await this.dispatch();
+  }
 
-    for (const notification of pendingNotifications) {
-      if (
-        notification.scheduledAt &&
-        new Date(notification.scheduledAt) > new Date()
-      ) {
-        continue; // Skip if not yet scheduled
-      }
-
-      await this.processNotification(notification.id);
-    }
+  // Deferred import keeps the renderer available without loading the worker
+  // dispatch path. All actual sends use the same outbox consumer.
+  private async dispatch(notificationId?: string) {
+    const { processEmailNotifications } = await import(
+      "~/lib/jobs/process-email-notifications.server"
+    );
+    await processEmailNotifications(this.env, { notificationId });
   }
 
   // Send templated email
@@ -1118,6 +898,23 @@ export class EmailNotificationService {
   ): Promise<void> {
     try {
       const createdAt = Math.floor(Date.now() / 1000);
+      const scheduled = notification.scheduledAt
+        ? Math.floor(Date.parse(notification.scheduledAt) / 1000)
+        : null;
+      if (scheduled !== null && !Number.isFinite(scheduled))
+        throw new Error("Invalid notification time");
+      const task = isTaskMail(notification.template);
+      const data = notification.data ?? {};
+      const payload = task
+        ? {
+            todoId: data.todoId,
+            patientId: data.patientId,
+            language: data.language,
+            requestedLanguage: data.requestedLanguage,
+            dueAt: data.dueAt,
+            grantId: data.grantId,
+          }
+        : data;
       await this.env.DB.prepare(`
  INSERT INTO email_notifications (
  id, "to", subject, template, data, priority, scheduled_at,
@@ -1127,11 +924,11 @@ export class EmailNotificationService {
         .bind(
           notification.id,
           notification.to,
-          notification.subject,
+          task ? "" : notification.subject,
           notification.template,
-          JSON.stringify(notification.data),
-          notification.priority,
-          notification.scheduledAt ?? null,
+          JSON.stringify(payload),
+          notification.priority ?? "normal",
+          scheduled,
           notification.status,
           notification.retryCount,
           notification.lastError ?? null,
@@ -1143,153 +940,6 @@ export class EmailNotificationService {
       logger.error("Failed to store notification", undefined, error);
       throw error;
     }
-  }
-
-  private async getPendingNotifications(): Promise<EmailNotification[]> {
-    try {
-      const { results } = await this.env.DB.prepare(`
- SELECT * FROM email_notifications
- WHERE status = 'pending' AND template <> 'report_email'
- ORDER BY priority DESC, created_at ASC
- LIMIT 100
- `).all();
-
-      return (results ?? []).map((row) => ({
-        ...row,
-        data: row.data ? JSON.parse(row.data as string) : undefined,
-      })) as EmailNotification[];
-    } catch (error) {
-      logger.error("Failed to get pending notifications", undefined, error);
-      return [];
-    }
-  }
-
-  private async processNotification(notificationId: string): Promise<void> {
-    try {
-      const notification = await this.getNotification(notificationId);
-      if (
-        notification?.status !== "pending" ||
-        notification.template === "report_email"
-      ) {
-        return;
-      }
-
-      const language = resolveLanguage(notification.data);
-      const template = renderEmailNotification(
-        notification.template,
-        language,
-        notification.data ?? {},
-      );
-      const requestedLanguage = isLanguageCode(
-        notification.data?.requestedLanguage,
-      )
-        ? notification.data.requestedLanguage
-        : language;
-      const availabilityNotice =
-        requestedLanguage !== language
-          ? formatTranslation(
-              getMergedDictionary(language).common.localeAvailability
-                .emailNoticeTemplate,
-              {
-                language:
-                  getLanguageMetadata(requestedLanguage)?.label ??
-                  requestedLanguage,
-              },
-            )
-          : null;
-      if (!template) throw new Error("Unknown email template");
-      const htmlBody = availabilityNotice
-        ? `${template.htmlBody}<p>${escapeHtml(availabilityNotice)}</p>`
-        : template.htmlBody;
-      const renderedText = template.textBody ?? "";
-
-      // Send email using your email service (e.g., SendGrid, AWS SES, etc.)
-      const success = await this.sendEmail({
-        to: notification.to,
-        subject: notification.subject,
-        htmlBody,
-        textBody: availabilityNotice
-          ? `${renderedText}\n\n${availabilityNotice}`
-          : renderedText,
-      });
-
-      if (success) {
-        await this.updateNotificationStatus(notificationId, "sent");
-      } else {
-        await this.updateNotificationStatus(
-          notificationId,
-          "failed",
-          "Email sending failed",
-        );
-      }
-    } catch (error) {
-      logger.error("Failed to process notification", undefined, error);
-      await this.updateNotificationStatus(
-        notificationId,
-        "failed",
-        (error as Error).message,
-      );
-    }
-  }
-
-  private async getNotification(id: string): Promise<EmailNotification | null> {
-    try {
-      const result = await this.env.DB.prepare(`
- SELECT * FROM email_notifications WHERE id = ?1
- `)
-        .bind(id)
-        .first();
-
-      return result
-        ? ({
-            ...result,
-            data: JSON.parse(result.data as string),
-          } as EmailNotification)
-        : null;
-    } catch (error) {
-      logger.error("Failed to get notification", undefined, error);
-      return null;
-    }
-  }
-
-  private async updateNotificationStatus(
-    id: string,
-    status: EmailNotification["status"],
-    error?: string,
-  ): Promise<void> {
-    try {
-      await this.env.DB.prepare(`
- UPDATE email_notifications
- SET status = ?1, sent_at = ?2, last_error = ?3
- WHERE id = ?4
- `)
-        .bind(
-          status,
-          status === "sent" ? new Date().toISOString() : null,
-          error || null,
-          id,
-        )
-        .run();
-    } catch (error) {
-      logger.error("Failed to update notification status", undefined, error);
-    }
-  }
-
-  private async sendEmail(email: {
-    to: string;
-    subject: string;
-    htmlBody: string;
-    textBody: string;
-  }): Promise<boolean> {
-    const runtimeEnv = this.env as EmailWorkerEnv;
-    const messageId = await sendEmailMessage(runtimeEnv, {
-      to: email.to,
-      subject: email.subject,
-      html: email.htmlBody,
-      text: email.textBody,
-    });
-
-    return Boolean(messageId);
   }
 }
 

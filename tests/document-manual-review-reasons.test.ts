@@ -12,6 +12,7 @@ describe("manual review metadata", () => {
       "empty_structured_results",
       "empty_structured_results_with_prior_data",
       "missing_clinical_dates",
+      "unresolved_lab_results",
       "missing_extraction_api_key",
       "phi_ai_processing_not_approved",
     ]);

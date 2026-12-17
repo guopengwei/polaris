@@ -6,6 +6,7 @@ import {
   TrialMatchCheckpointArtifactError,
 } from "@workers/trial-matcher/checkpoint";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { loseAcknowledgement } from "./utils/lost-d1-ack";
 import { createTestContext } from "./utils/test-env";
 
 function checkpoint(): TrialMatchCheckpoint {
@@ -68,11 +69,15 @@ describe("D1/R2 trial match checkpoint store", () => {
       db: context.env.DB,
       r2: context.env.R2,
     });
-    const current = { ...checkpoint(), currentBatchIndex: 2 };
+    const current = {
+      ...checkpoint(),
+      assessmentBatches: [[], []],
+      currentBatchIndex: 2,
+    };
     await store.save("job-ordered", current, { phase: "assess", cursor: 2 });
     await store.save(
       "job-ordered",
-      { ...checkpoint(), currentBatchIndex: 1, contextSummary: "stale" },
+      { ...current, currentBatchIndex: 1, contextSummary: "stale" },
       { phase: "assess", cursor: 1 },
     );
     expect(await store.load("job-ordered")).toEqual(current);
@@ -101,7 +106,7 @@ describe("D1/R2 trial match checkpoint store", () => {
     expect(row).toBeNull();
   });
 
-  it("removes the R2 artifact when D1 pointer publication is interrupted", async () => {
+  it("retains the R2 artifact for deferred cleanup when D1 publication is uncertain", async () => {
     const deleteObject = vi.fn();
     const db = {
       prepare: (sql: string) => ({
@@ -128,7 +133,7 @@ describe("D1/R2 trial match checkpoint store", () => {
         cursor: 0,
       }),
     ).rejects.toThrow("D1 publication interrupted");
-    expect(deleteObject).toHaveBeenCalledOnce();
+    expect(deleteObject).not.toHaveBeenCalled();
   });
 
   it("detects digest mismatch and missing R2 objects", async () => {
@@ -139,8 +144,8 @@ describe("D1/R2 trial match checkpoint store", () => {
       notify,
     });
     await store.save("job-corrupt", checkpoint(), {
-      phase: "assess",
-      cursor: 1,
+      phase: "search",
+      cursor: 0,
     });
     await context.env.R2.put(await artifactKey("job-corrupt"), "tampered");
     await expect(store.load("job-corrupt")).rejects.toMatchObject({
@@ -148,8 +153,8 @@ describe("D1/R2 trial match checkpoint store", () => {
     });
 
     await store.save("job-missing", checkpoint(), {
-      phase: "assess",
-      cursor: 1,
+      phase: "search",
+      cursor: 0,
     });
     await context.env.R2.delete(await artifactKey("job-missing"));
     await expect(store.load("job-missing")).rejects.toBeInstanceOf(
@@ -172,11 +177,86 @@ describe("D1/R2 trial match checkpoint store", () => {
           condition: undefined as unknown as string,
         },
       },
-      { phase: "assess", cursor: 1 },
+      { phase: "search", cursor: 0 },
     );
     await expect(store.load("job-schema-invalid")).rejects.toMatchObject({
       kind: "corrupt",
     });
+  });
+
+  it("rolls back the manifest and earlier descriptors if a later descriptor fails", async () => {
+    const { DB: db, R2: r2 } = context.env;
+    const store = new D1R2TrialMatchCheckpointStore({ db, r2 });
+    await db.exec(
+      "CREATE TRIGGER fail_input BEFORE INSERT ON trial_match_assessment_batches WHEN NEW.batch_index=1 BEGIN SELECT RAISE(ABORT,'descriptor fault'); END;",
+    );
+    const initial = { ...checkpoint(), assessmentBatches: [[], []] };
+    await expect(
+      store.save("atomic", initial, { phase: "search", cursor: 0 }),
+    ).rejects.toThrow("descriptor fault");
+    expect(await store.load("atomic")).toBeNull();
+    expect(
+      await db.prepare("SELECT 1 FROM trial_match_assessment_batches").first(),
+    ).toBeNull();
+    await db.exec("DROP TRIGGER fail_input;");
+    const ack = loseAcknowledgement(
+      db,
+      /INSERT INTO publish_trial_checkpoint/u,
+    );
+    try {
+      await store.save("atomic", initial, { phase: "search", cursor: 0 });
+      expect(ack.lost).toHaveBeenCalledOnce();
+      expect(await store.load("atomic")).toEqual(initial);
+    } finally {
+      ack.restore();
+    }
+  });
+
+  it("rolls back a result with a failed cursor and re-reads a committed result on a lost reply", async () => {
+    const { DB: db, R2: r2 } = context.env;
+    const store = new D1R2TrialMatchCheckpointStore({ db, r2 });
+    const initial = { ...checkpoint(), assessmentBatches: [[], []] };
+    await store.save("advance", initial, { phase: "search", cursor: 0 });
+    await db.exec(
+      "CREATE TRIGGER fail_cursor BEFORE UPDATE OF current_batch_index ON trial_match_manifests BEGIN SELECT RAISE(ABORT,'cursor fault'); END;",
+    );
+    const next = { ...initial, currentBatchIndex: 1 };
+    await expect(
+      store.save("advance", next, { phase: "assess", cursor: 1 }),
+    ).rejects.toThrow("cursor fault");
+    expect(await store.load("advance")).toEqual(initial);
+    expect(
+      await db
+        .prepare(
+          "SELECT status FROM trial_match_assessment_batches WHERE batch_index=0",
+        )
+        .first("status"),
+    ).toBe("pending");
+    await db.exec("DROP TRIGGER fail_cursor;");
+    const ack = loseAcknowledgement(
+      db,
+      /UPDATE trial_match_assessment_batches/u,
+    );
+    try {
+      await store.save("advance", next, { phase: "assess", cursor: 1 });
+      expect(ack.lost).toHaveBeenCalledOnce();
+      expect(await store.load("advance")).toEqual(next);
+    } finally {
+      ack.restore();
+    }
+    await expect(
+      store.save(
+        "advance",
+        { ...initial, currentBatchIndex: 3 },
+        { phase: "assess", cursor: 3 },
+      ),
+    ).rejects.toThrow("invalid-cursor");
+    await db.exec(
+      "UPDATE trial_match_assessment_batches SET batch_index=4 WHERE batch_index=1",
+    );
+    await expect(store.load("advance")).rejects.toBeInstanceOf(
+      TrialMatchCheckpointArtifactError,
+    );
   });
 
   it("persists immutable assessment inputs and independently resumable results", async () => {
@@ -257,6 +337,31 @@ describe("D1/R2 trial match checkpoint store", () => {
     ).toBeNull();
     await store.delete("job-legacy");
     expect(await store.load("job-legacy")).toBeNull();
+  });
+
+  it("bounds D1 and R2 calls and resumes scanning an oversized old prefix", async () => {
+    const db = context.env.DB;
+    const r2 = context.env.R2;
+    const kv = context.env.APP_KV;
+    const now = new Date(Date.now() + 48 * 60 * 60_000);
+    for (let i = 0; i < 2105; i++)
+      await r2.put(
+        `trial-match-checkpoints/${String(i).padStart(5, "0")}/v2/blob`,
+        "orphan",
+      );
+    const reads = vi.spyOn(db, "prepare");
+    const deletes = vi.spyOn(r2, "delete");
+    expect(
+      await cleanupOrphanedTrialMatchCheckpointArtifacts({ db, r2, kv, now }),
+    ).toBe(2000);
+    expect(reads).toHaveBeenCalledTimes(4);
+    expect(deletes).toHaveBeenCalledTimes(4);
+    expect(await kv.get("cleanup:v1:checkpoint")).toBeTruthy();
+    expect(
+      await cleanupOrphanedTrialMatchCheckpointArtifacts({ db, r2, kv, now }),
+    ).toBe(105);
+    expect(await kv.get("cleanup:v1:checkpoint")).toBeNull();
+    expect(reads).toHaveBeenCalledTimes(5);
   });
 
   it("sweeps aged pointerless R2 artifacts without deleting live pointers", async () => {

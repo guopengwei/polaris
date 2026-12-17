@@ -112,6 +112,8 @@ describe("data marketplace service", () => {
       [second, ["shared", "shared", "other"]],
     ] as const) {
       const consent = await toggleCampaignConsent({
+        commandId: randomUUID(),
+        observedRevision: "new",
         ...person,
         consentGiven: true,
       });
@@ -158,6 +160,8 @@ describe("data marketplace service", () => {
       const { patientId, actorId, campaignId } = await seedCampaign();
 
       const consent = await toggleCampaignConsent({
+        commandId: randomUUID(),
+        observedRevision: "new",
         patientId,
         actorId,
         campaignId,
@@ -199,6 +203,8 @@ describe("data marketplace service", () => {
       const { patientId, actorId, campaignId } = await seedCampaign();
 
       const initial = await toggleCampaignConsent({
+        commandId: randomUUID(),
+        observedRevision: "new",
         patientId,
         actorId,
         campaignId,
@@ -207,6 +213,8 @@ describe("data marketplace service", () => {
       expect(initial.consentGiven).toBe(true);
 
       const revoked = await toggleCampaignConsent({
+        commandId: randomUUID(),
+        observedRevision: initial.revision,
         patientId,
         actorId,
         campaignId,
@@ -246,6 +254,8 @@ describe("data marketplace service", () => {
     it("rolls back a consent change when its audit cannot be written", async () => {
       const person = await seedCampaign();
       const original = await toggleCampaignConsent({
+        commandId: randomUUID(),
+        observedRevision: "new",
         ...person,
         consentGiven: true,
       });
@@ -254,7 +264,12 @@ describe("data marketplace service", () => {
       );
       try {
         await expect(
-          toggleCampaignConsent({ ...person, consentGiven: false }),
+          toggleCampaignConsent({
+            ...person,
+            commandId: randomUUID(),
+            observedRevision: original.revision,
+            consentGiven: false,
+          }),
         ).rejects.toThrow();
       } finally {
         await context.env.DB.exec("DROP TRIGGER injected_audit_error");
@@ -272,18 +287,26 @@ describe("data marketplace service", () => {
     it("preserves the receipt and history of each committed concurrent change", async () => {
       const person = await seedCampaign();
       const first = await toggleCampaignConsent({
+        commandId: randomUUID(),
+        observedRevision: "new",
         ...person,
         consentGiven: true,
       });
       const attempts = await Promise.allSettled(
         [true, false].map((consentGiven) =>
-          toggleCampaignConsent({ ...person, consentGiven }),
+          toggleCampaignConsent({
+            ...person,
+            commandId: randomUUID(),
+            observedRevision: first.revision,
+            consentGiven,
+          }),
         ),
       );
       const committed = attempts.flatMap((r) =>
         r.status === "fulfilled" ? [r.value] : [],
       );
-      expect(committed).toHaveLength(2);
+      expect(committed).toHaveLength(1);
+      expect(committed[0]?.consentGiven).toBe(false);
       const history = await context.db.select().from(consentEvents);
       expect(history).toHaveLength(committed.length + 1);
       const audits = await context.db.select().from(supportAuditEntries);
@@ -302,12 +325,51 @@ describe("data marketplace service", () => {
       }
     });
 
+    it("replays only an identical current command and never rebases an old grant", async () => {
+      const person = await seedCampaign();
+      const grant = {
+        ...person,
+        commandId: randomUUID(),
+        observedRevision: "new",
+        consentGiven: true,
+      };
+      const first = await toggleCampaignConsent(grant);
+      expect(await toggleCampaignConsent(grant)).toEqual(first);
+      const revoke = {
+        ...person,
+        commandId: randomUUID(),
+        observedRevision: first.revision,
+        consentGiven: false,
+      };
+      const latest = await toggleCampaignConsent(revoke);
+      expect(await toggleCampaignConsent(revoke)).toEqual(latest);
+      await expect(toggleCampaignConsent(grant)).rejects.toMatchObject({
+        statusCode: 409,
+      });
+      await expect(
+        toggleCampaignConsent({
+          ...grant,
+          commandId: randomUUID(),
+          observedRevision: first.revision,
+        }),
+      ).rejects.toMatchObject({ statusCode: 409 });
+      await expect(
+        toggleCampaignConsent({ ...revoke, revokeReason: "different" }),
+      ).rejects.toMatchObject({ statusCode: 409 });
+      expect(
+        (await getMarketplaceSnapshot(person.patientId)).consents,
+      ).toMatchObject([{ revision: latest.revision, consentGiven: false }]);
+      expect(await context.db.select().from(consentEvents)).toHaveLength(2);
+    });
+
     it("cancels queued exports when consent is revoked", async () => {
       const { patientId, actorId, campaignId } = await seedCampaign();
       const now = new Date();
       const jobId = randomUUID();
 
-      await toggleCampaignConsent({
+      const first = await toggleCampaignConsent({
+        commandId: randomUUID(),
+        observedRevision: "new",
         patientId,
         actorId,
         campaignId,
@@ -339,6 +401,8 @@ describe("data marketplace service", () => {
         .where(eq(dataCampaigns.id, campaignId));
       await expect(
         toggleCampaignConsent({
+          commandId: randomUUID(),
+          observedRevision: first.revision,
           patientId,
           actorId,
           campaignId,
@@ -364,6 +428,8 @@ describe("data marketplace service", () => {
           createdAt: now,
         });
       await toggleCampaignConsent({
+        commandId: randomUUID(),
+        observedRevision: first.revision,
         patientId,
         actorId,
         campaignId,
