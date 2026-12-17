@@ -245,6 +245,10 @@ export function applyCutover(
     throw new Error("cutover_run_identity_required");
   const db = inventory(environment, run);
   const pending = db.pending();
+  // Sampling durable jobs cannot establish a writer barrier. Direct deploys
+  // are code-only; every schema change goes through the signed cutover.
+  if (direct && pending.length)
+    throw new Error("cutover_direct_pending_migrations");
   const activeVersions = db.versions();
   if (!direct && !pending.length && hasQualifiedGraph(db.query, activeVersions))
     return;
@@ -300,7 +304,7 @@ export function applyCutover(
     throw new Error("cutover_review_count_changed");
   if (direct) {
     console.log(
-      "Direct production migration checks passed. No signed drain or staging qualification.",
+      "Direct production checks passed. No pending SQL; no staging qualification.",
       after,
     );
     return;

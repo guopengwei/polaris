@@ -195,8 +195,8 @@ function differences(actual, declared) {
   return differences;
 }
 
-// Published watermark: docs/validation/document-queue-recovery-2026-12-03.md.
-const lastReleasedMigration = 100;
+// Published watermark: direct production run 50015432565, revision 10c34f6.
+const lastReleasedMigration = 109;
 
 export function immutableMigrationDigest(directory) {
   const historic = ["drizzle", "drizzle/meta"].flatMap((dir) =>
@@ -284,7 +284,7 @@ export async function parityReport() {
 // Schema digests reviewed at migration 0109. Review the report before updating a digest.
 const baseline = {
   migrationDigest:
-    "806a8a3650ed8ba2224b8424581709a3ae7539fe885e385d526906f652ad8e4b",
+    "c9e64e9880c1f9210ae13de3b5a80dfa11b45705229977d23803463c27cb1f39",
   migratedDigest:
     "1b2f56f2b2effeac3cd9d49e1f973a7b4e62ff196e80cee3f302f46ed6e7d2d5",
   declaredDigest:

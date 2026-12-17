@@ -47,7 +47,7 @@ it("distinguishes changes to defaults, partial indexes and delete actions", () =
   );
 });
 
-it.each([99, 100])(
+it.each([99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109])(
   "detects changes to released SQL, snapshot and journal at %i",
   (index) => {
     const prefix = String(index).padStart(4, "0");
@@ -81,7 +81,7 @@ it.each([99, 100])(
         expect(immutableMigrationDigest(root)).not.toBe(original);
         writeFileSync(join(root, path), contents);
       }
-      writeFileSync(join(root, "drizzle/0101_pending.sql"), "SELECT 2");
+      writeFileSync(join(root, "drizzle/0110_pending.sql"), "SELECT 2");
       expect(immutableMigrationDigest(root)).toBe(original);
     } finally {
       rmSync(root, { recursive: true, force: true });

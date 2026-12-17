@@ -371,7 +371,7 @@ it("pins the selected pre-0104 review across a prior refresh_existing and coales
   }
 });
 
-it("deploys production directly without a receipt or staging while retaining database safety checks", () => {
+it("allows only code-only direct production deploys and retains durable-work checks", () => {
   const { env, live, run, write } = fixture("production", 101);
   env.CUTOVER_RECEIPT = "";
   env.CUTOVER_SIGNING_KEY = "";
@@ -380,12 +380,15 @@ it("deploys production directly without a receipt or staging while retaining dat
   env.VERIFIED_SHA = "b".repeat(40);
   expect(direct).toThrow("Revision mismatch");
   env.VERIFIED_SHA = sha;
+  expect(direct).toThrow("cutover_direct_pending_migrations");
+  expect(write).not.toHaveBeenCalled();
+  live.names = files;
   live.work.activeExports = 1;
   expect(direct).toThrow("durable_work_outstanding");
   expect(write).not.toHaveBeenCalled();
   live.work.activeExports = 0;
   live.work.historicalReviews = 40;
   direct();
-  expect(write).toHaveBeenCalledTimes(1);
+  expect(write).not.toHaveBeenCalled();
   expect(live.names).toEqual(files);
 });

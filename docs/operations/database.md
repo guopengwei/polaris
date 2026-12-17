@@ -53,9 +53,7 @@ structures and immutable inputs. Material differences appear under
 check changes. Source-only moves must preserve the normalized digests.
 A new DDL change requires a reviewed structural diff and a deliberate update
 to the gate. The [parity checker](../../scripts/db/check-schema-parity.mjs)
-pins SQL, snapshots and journal entries through [0100](../validation/document-queue-recovery-2026-12-03.md#production-rollout)
-in its immutable-input digest. The 0100 SQL and snapshot blobs and the journal
-prefix match released commit `2e68af033510a6b7076b110b444eb02baba39163`.
+pins SQL, snapshots and journal entries through 0109 in its immutable-input digest. That is the applied watermark recorded by [production release 50015432565](https://github.com/guopengwei/polaris/actions/runs/50015432565) at commit `10c34f644fe23806d9d19603bca451875bf469bd`.
 After each recorded cutover, advance the watermark to the highest migration
 applied in either environment, verify those inputs against the deployed SHA,
 extend the mutation test and review the new digest before committing it. It replays the entire journal for the schema and trigger checks.
@@ -149,7 +147,7 @@ the migrated database in place.
 
 The following signed procedure applies to full release preparation.
 [Direct production deployment](deployment.md#direct-production-deployment)
-omits signed freeze evidence and staging qualification. It still checks
+omits signed freeze evidence and staging qualification and refuses pending SQL. It still checks
 the journal, single-version traffic, durable work, activation stability and
 review assignments. An empty durable queue cannot rule out racing writes.
 
