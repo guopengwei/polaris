@@ -4,6 +4,7 @@ import {
   ThinkingLevel,
 } from "@google/genai";
 import { resolveGenaiConfig } from "@workers/lib/genai/config";
+import { resolveTextGenerationContract } from "@workers/lib/genai/text-generation-contract";
 import {
   type CircuitBreaker,
   CircuitBreakerOpenError,
@@ -15,6 +16,7 @@ import {
 } from "@workers/shared/llm-cache";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import OpenAI from "openai";
+import { summaryLanguageInstruction } from "~/lib/i18n/summary-language";
 import type { Logger } from "~/lib/observability/logger";
 
 import { AiResponseError, AiTransportError, isRetryableError } from "../errors";
@@ -42,6 +44,7 @@ export interface GeminiPromptConfig {
   readonly ttlSeconds?: number;
   /** Explicit regeneration replaces a warm entry only after provider success. */
   readonly bypassCacheRead?: boolean;
+  readonly validateText?: (text: string) => boolean;
   readonly maxOutputTokens?: number;
   readonly model?: string;
 }
@@ -58,7 +61,6 @@ export interface GeminiResult {
 type GeminiProvider = "google" | "openai";
 type ProviderMode = "google" | "openai";
 
-const DEFAULT_GOOGLE_MODEL = "gemini-4-hydrogen";
 const DEFAULT_MAX_ATTEMPTS = 3;
 const DEFAULT_BACKOFF_BASE_MS = 500;
 const DEFAULT_BACKOFF_MAX_MS = 5_000;
@@ -70,8 +72,8 @@ export class GeminiAdapter {
   private readonly breaker: CircuitBreaker;
   private readonly googleClient?: GoogleGenAI;
   private readonly openAiClient?: OpenAI;
-  private readonly defaultModel: string;
-  private readonly openAiModel?: string;
+  private readonly env: Env;
+  private readonly modelOverride?: string;
   private readonly maxAttempts: number;
   private readonly backoffBaseMs: number;
   private readonly backoffMaxMs: number;
@@ -83,7 +85,8 @@ export class GeminiAdapter {
     this.breaker = options.breaker;
     const config = resolveGenaiConfig(options.env);
     this.providerMode = config.mode;
-    this.openAiModel = config.openAiModel;
+    this.env = options.env;
+    this.modelOverride = options.model;
     const googleApiKey = options.apiKey ?? config.googleApiKey;
     if (this.providerMode !== "openai" && googleApiKey) {
       this.googleClient =
@@ -103,7 +106,6 @@ export class GeminiAdapter {
         "Neither Google nor OpenAI-compatible Gemini providers are configured",
       );
     }
-    this.defaultModel = options.model ?? DEFAULT_GOOGLE_MODEL;
     const resolvedMaxAttempts = resolvePositiveInteger(
       options.maxAttempts,
       DEFAULT_MAX_ATTEMPTS,
@@ -125,11 +127,18 @@ export class GeminiAdapter {
   }
 
   async generateText(config: GeminiPromptConfig): Promise<GeminiResult> {
-    const model = this.resolveRequestedModel(config.model);
+    const contract = resolveTextGenerationContract(this.env, {
+      model: config.model?.trim() || this.modelOverride,
+      maxOutputTokens: config.maxOutputTokens,
+    });
+    const { model, provider, maxOutputTokens } = contract;
+    if (!model)
+      throw new Error("No model configured for the selected AI provider");
     const language = normalizeQueueLanguage(config.language);
     const promptMetadata = semanticPromptMetadata(config.metadata);
     const fingerprint = await hashFingerprint([
-      model,
+      "terminal-text-v1",
+      { model, provider, maxOutputTokens },
       config.prompt,
       config.context ?? "",
       language,
@@ -146,7 +155,10 @@ export class GeminiAdapter {
         error: error instanceof Error ? error.message : String(error),
       });
     }
-    if (cacheHit) {
+    if (
+      cacheHit &&
+      (!config.validateText || config.validateText(cacheHit.response))
+    ) {
       this.logger.debug("Gemini cache hit", {
         namespace: config.namespace,
         cacheKey: cacheHit.cacheKey,
@@ -157,8 +169,21 @@ export class GeminiAdapter {
 
     try {
       const result = await this.breaker.execute(() =>
-        this.invokeWithRetry(model, config, fingerprint),
+        this.invokeWithRetry(
+          model,
+          { ...config, maxOutputTokens },
+          fingerprint,
+        ),
       );
+      if (config.validateText && !config.validateText(result.text)) {
+        throw new AiResponseError(
+          "Generated output did not meet the expected language policy",
+          {
+            status: 502,
+            retryable: false,
+          },
+        );
+      }
       try {
         await this.cache?.write({
           namespace: config.namespace,
@@ -253,55 +278,10 @@ export class GeminiAdapter {
     throw new Error("No Gemini providers are available for this request");
   }
 
-  private resolveRequestedModel(requestedModel?: string): string {
-    const trimmed = requestedModel?.trim();
-    if (trimmed) {
-      return trimmed;
-    }
-    if (
-      this.providerMode === "openai" ||
-      (!this.googleClient && this.openAiClient)
-    ) {
-      return this.requireOpenAiModel();
-    }
-    return this.defaultModel;
-  }
-
-  private resolveOpenAiModel(
-    requestedModel?: string,
-    fallbackModel?: string,
-  ): string {
-    const candidate = requestedModel?.trim();
-    if (candidate) {
-      return candidate;
-    }
-    const configured = this.openAiModel?.trim();
-    if (configured) {
-      return configured;
-    }
-    const fallback = fallbackModel?.trim();
-    if (fallback) {
-      return fallback;
-    }
-    throw new Error(
-      "OPENAI_MODEL must be configured when using the OpenAI-compatible Gemini provider.",
-    );
-  }
-
-  private requireOpenAiModel(): string {
-    const model = this.resolveOpenAiModel(this.openAiModel);
-    if (!model) {
-      throw new Error(
-        "OPENAI_MODEL must be configured when using the OpenAI-compatible Gemini provider.",
-      );
-    }
-    return model;
-  }
-
   private buildPromptPayload(config: GeminiPromptConfig) {
     // Build enhanced prompt with language instruction
     const language = normalizeQueueLanguage(config.language);
-    const languageInstruction = this.buildLanguageInstruction(language);
+    const languageInstruction = summaryLanguageInstruction(language);
     const enhancedPrompt = languageInstruction
       ? `${languageInstruction}\n\n${config.prompt}`
       : config.prompt;
@@ -346,11 +326,7 @@ export class GeminiAdapter {
         });
 
       const finishReason = response.candidates?.[0]?.finishReason;
-      if (
-        finishReason &&
-        finishReason !== "STOP" &&
-        finishReason !== "FINISH_REASON_UNSPECIFIED"
-      ) {
+      if (finishReason !== "STOP") {
         throw new AiResponseError(
           `Gemini response did not complete. Finish reason: ${finishReason}`,
           { status: 502, retryable: finishReason === "MAX_TOKENS" },
@@ -370,27 +346,22 @@ export class GeminiAdapter {
         // text() accessor might throw if the response was blocked
       }
 
-      if (!text) {
-        const candidates = response.candidates;
-        const firstCandidate = candidates?.[0];
-        const safetyRatings = firstCandidate?.safetyRatings;
+      if (!text?.trim()) {
+        const safetyRatings = response.candidates?.[0]?.safetyRatings;
+        this.logger.error("Gemini response missing text", {
+          finishReason,
+          safetyRatings,
+          model,
+          fingerprint,
+        });
 
-        if (!text) {
-          this.logger.error("Gemini response missing text", {
-            finishReason,
-            safetyRatings,
-            model,
-            fingerprint,
-          });
-
-          throw new AiResponseError(
-            `Gemini response did not include text output. Finish reason: ${finishReason || "UNKNOWN"}`,
-            {
-              status: 200,
-              retryable: false,
-            },
-          );
-        }
+        throw new AiResponseError(
+          `Gemini response did not include text output. Finish reason: ${finishReason || "UNKNOWN"}`,
+          {
+            status: 200,
+            retryable: false,
+          },
+        );
       }
 
       const elapsedMs = Date.now() - startedAt;
@@ -450,7 +421,7 @@ export class GeminiAdapter {
     }
 
     try {
-      const targetModel = this.resolveOpenAiModel(config.model, model);
+      const targetModel = model;
       const response = await this.openAiClient.chat.completions.create({
         model: targetModel,
         messages: [
@@ -465,8 +436,18 @@ export class GeminiAdapter {
         max_tokens: config.maxOutputTokens ?? 65536,
       });
 
+      const choice = response.choices?.[0];
+      if (choice?.finish_reason !== "stop" || choice.message?.refusal) {
+        throw new AiResponseError(
+          "OpenAI-compatible Gemini response did not complete",
+          {
+            status: 502,
+            retryable: false,
+          },
+        );
+      }
       const text = extractChatCompletionText(response);
-      if (!text) {
+      if (!text?.trim()) {
         throw new AiResponseError(
           "OpenAI-compatible Gemini response did not include text output",
           {
@@ -500,6 +481,7 @@ export class GeminiAdapter {
         provider: "openai",
       };
     } catch (error) {
+      if (error instanceof AiResponseError) throw error;
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       throw new AiTransportError(
@@ -510,26 +492,6 @@ export class GeminiAdapter {
         },
       );
     }
-  }
-
-  private buildLanguageInstruction(language: string): string {
-    const instructions: Record<string, string> = {
-      en: "Please respond in English.",
-      es: "Por favor responde en español.",
-      fr: "Veuillez répondre en français.",
-      de: "Bitte antworten Sie auf Deutsch.",
-      zh: "请用中文回复。",
-      "zh-Hant": "請用中文回覆。",
-      ja: "日本語で回答してください。",
-      ko: "한국어로 답변해 주세요.",
-      id: "Silakan balas dalam bahasa Indonesia.",
-      ms: "Sila jawab dalam bahasa Melayu.",
-      th: "กรุณาตอบเป็นภาษาไทย",
-      vi: "Vui lòng trả lời bằng tiếng Việt.",
-      ar: "الرجاء الرد باللغة العربية.",
-    };
-
-    return instructions[language] ?? (instructions.en as string);
   }
 
   private computeBackoff(attempt: number): number {

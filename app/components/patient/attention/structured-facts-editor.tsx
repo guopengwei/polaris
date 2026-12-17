@@ -172,12 +172,12 @@ export function StructuredFactsEditor({
                 }
               />
             </Label>
-            {lab.type === "numeric" && (
+            {(lab.type === "numeric" || lab.unit !== undefined) && (
               <Label htmlFor={`lab-${index}-unit`}>
                 {copy.unit}
                 <Input
                   id={`lab-${index}-unit`}
-                  value={lab.unit}
+                  value={lab.unit ?? ""}
                   onChange={(event) =>
                     updateLab(index, { unit: event.target.value })
                   }
@@ -260,6 +260,17 @@ export function StructuredFactsEditor({
             key={event.reviewId}
             className="grid gap-2 rounded-md border p-3 sm:grid-cols-2"
           >
+            {event.reviewId.startsWith("undated:") && (
+              <p className="text-sm sm:col-span-2">
+                {copy.review} · {copy.source}{" "}
+                {event.reviewId.slice("undated:".length)}
+                {event.description && (
+                  <span dir="auto" className="block break-words">
+                    {event.description}
+                  </span>
+                )}
+              </p>
+            )}
             <Label htmlFor={`event-${index}-title`}>
               {copy.name}
               <Input
@@ -329,7 +340,9 @@ export function StructuredFactsEditor({
                 onEvents(events.filter((_, position) => position !== index))
               }
             >
-              {dictionary.common.actions.delete}
+              {event.reviewId.startsWith("undated:")
+                ? copy.confirmSkip
+                : dictionary.common.actions.delete}
             </Button>
           </div>
         ))}

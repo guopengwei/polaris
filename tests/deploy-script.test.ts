@@ -71,7 +71,16 @@ describe.each([
       vi.stubEnv("CLOUDFLARE_ENV", undefined);
       const run = vi.fn();
       const prepare = vi.fn();
-      await main(["--env", env], { run, prepare });
+      const finishGraph = vi.fn();
+      const openGraph = vi.fn(async (_target: string) => finishGraph);
+      await main(["--env", env], { run, prepare, openGraph });
+      expect(openGraph).toHaveBeenCalledWith(env);
+      expect(finishGraph).toHaveBeenCalledOnce();
+      const startOrder = openGraph.mock.invocationCallOrder[0];
+      const deployOrder = run.mock.invocationCallOrder[1];
+      if (startOrder === undefined || deployOrder === undefined)
+        throw new Error("Missing graph fence or deployment call");
+      expect(startOrder).toBeLessThan(deployOrder);
       expect(prepare).toHaveBeenCalledWith(env);
       expect(
         run.mock.calls.map(([cmd, args, vars]) => [

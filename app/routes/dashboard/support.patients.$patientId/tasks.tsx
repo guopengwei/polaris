@@ -4,7 +4,6 @@ import { data, useLoaderData, useParams } from "react-router";
 
 import { PageHeader } from "~/components/layout/page-header";
 import { SupportTaskBoardView } from "~/components/support/task-board";
-import { parseDateInput } from "~/lib/clinical/date-utils";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -19,6 +18,11 @@ import {
   updateSupportTaskMetadata,
 } from "~/lib/services/support-patient-tasks.server";
 import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
+import { readSupportTaskDueDatePatch } from "~/lib/task-due-date";
+import {
+  readTaskOperationId,
+  type TaskMutationReceipt,
+} from "~/lib/task-state";
 import {
   SUPPORT_TASK_COLUMNS,
   SUPPORT_TASK_PRIORITIES,
@@ -107,6 +111,7 @@ export default function SupportPatientTasksRoute() {
         }
       />
       <SupportTaskBoardView
+        key={params.patientId}
         columns={board}
         canManage={canManage}
         patientId={params.patientId}
@@ -131,6 +136,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   const canManage = context.canManage;
   const formData = await request.formData();
   const intent = formData.get("_intent");
+  const operationId = readTaskOperationId(formData);
 
   if (intent === "create-task") {
     if (!canManage) {
@@ -144,8 +150,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
     if (!isTaskColumn(column)) {
       return data({ error: "invalid-column" }, { status: 400 });
     }
+    let taskId: string;
     try {
-      await createSupportTask({
+      taskId = await createSupportTask({
         patientId,
         column,
         title,
@@ -158,7 +165,17 @@ export async function action({ request, params }: ActionFunctionArgs) {
       }
       throw error;
     }
-    return data({ status: "success" });
+    return data({
+      receipt: operationId
+        ? ({
+            status: "success",
+            operationId,
+            patientId,
+            taskId,
+            intent,
+          } satisfies TaskMutationReceipt)
+        : null,
+    });
   }
 
   if (intent === "move-task") {
@@ -208,21 +225,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
     }
     const assignAction = formData.get("assign");
 
-    const hasDueDate = formData.has("dueDate");
-    const dueDateValue = formData.get("dueDate");
-    let dueDate: Date | null | undefined;
-    if (hasDueDate) {
-      if (typeof dueDateValue !== "string") {
-        return data({ error: "invalid-due-date" }, { status: 400 });
-      }
-      dueDate =
-        dueDateValue.trim().length === 0
-          ? null
-          : parseDateInput(dueDateValue.trim());
-      if (dueDate === undefined) {
-        return data({ error: "invalid-due-date" }, { status: 400 });
-      }
+    const dueDatePatch = readSupportTaskDueDatePatch(formData);
+    if (!dueDatePatch.ok) {
+      return data({ error: "invalid-due-date" }, { status: 400 });
     }
+    const dueDate = dueDatePatch.value;
 
     let assigneeId: string | null | undefined;
     if (typeof assignAction === "string" && assignAction.length > 0) {
@@ -290,7 +297,17 @@ export async function action({ request, params }: ActionFunctionArgs) {
       }
       throw error;
     }
-    return data({ status: "success" });
+    return data({
+      receipt: operationId
+        ? ({
+            status: "success",
+            operationId,
+            patientId,
+            taskId,
+            intent,
+          } satisfies TaskMutationReceipt)
+        : null,
+    });
   }
 
   return data({ error: "unsupported-action" }, { status: 400 });

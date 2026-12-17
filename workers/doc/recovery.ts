@@ -18,7 +18,7 @@ import {
   type ChunkManifestEntry,
   createChunkManifest,
 } from "~/lib/documents/chunking";
-import { needsLabReview } from "~/lib/documents/lab-observation";
+import { extractionHold } from "~/lib/documents/extraction-disposition";
 import { createManualReviewMetadata } from "~/lib/documents/manual-review";
 import {
   serializeExtractionMetadata,
@@ -298,14 +298,13 @@ export async function processDocumentRecoveryMessage(
       }),
     });
 
-    const unresolvedLabs = needsLabReview(structured);
+    const hold = extractionHold(structured);
+    ingestion.extractionMetadata.dateValidation = structured.dateReview;
     ingestion.extractionMetadata.labOccurrences = structured.labOccurrences;
-    if (unresolvedLabs) {
+    if (hold) {
       ingestion.extractionMetadata.reviewCandidates =
         stageReviewCandidates(structured);
-      ingestion.warnings.push(
-        "Review invalid or ambiguous lab results against the source.",
-      );
+      ingestion.warnings.push(hold.detail);
     }
     const published = await upsertRecoveredInsight(
       env,
@@ -339,7 +338,7 @@ export async function processDocumentRecoveryMessage(
       .where(eq(documentProcessingJobs.id, message.jobId));
 
     try {
-      if (!unresolvedLabs)
+      if (!hold)
         await persistStructuredData({
           db: getWorkerDb(env),
           documentId: message.recoveredDocumentId,
@@ -549,7 +548,7 @@ async function upsertRecoveredInsight(
 ) {
   return publishDocumentInsight(env, owner, {
     summary: ingestion.summary,
-    clinicalImplications: needsLabReview(structured)
+    clinicalImplications: extractionHold(structured)
       ? null
       : (structured.clinicalImplications?.trim()?.slice(0, 10_000) ?? null),
     highlights: null,
@@ -565,9 +564,7 @@ async function upsertRecoveredInsight(
       needsManualReview: ingestion.warnings.length > 0,
       ...(ingestion.warnings.length > 0
         ? createManualReviewMetadata(
-            needsLabReview(structured)
-              ? "unresolved_lab_results"
-              : "extraction_error",
+            extractionHold(structured)?.reason ?? "extraction_error",
             ingestion.warnings.join("; "),
           )
         : {}),

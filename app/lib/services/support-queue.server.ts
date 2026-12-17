@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type {
   AttentionReason,
   AttentionSeverity,
@@ -17,6 +17,7 @@ import {
 } from "~/lib/database/schema";
 import { fallbackDictionary } from "~/lib/i18n/fallback-dictionary";
 import { getCaregiverPatients } from "~/lib/services/caregiver-access.server";
+import { pendingTask } from "~/lib/task-state.server";
 import type {
   AttentionSummaryEntry,
   PatientQueueItem,
@@ -290,7 +291,7 @@ function queueComparator(sort: QueueSortOption) {
 }
 
 function buildQueueMetrics(
-  relationships: Awaited<ReturnType<typeof getCaregiverPatients>>,
+  relationships: Array<{ patient: { id: string } }>,
   attentionByPatient: Map<string, QueueEvent[]>,
 ): SupportQueueMetrics {
   const eventSets = relationships
@@ -399,8 +400,7 @@ async function fetchTodoCounts(
     .where(
       and(
         sql`${todo.patientId} IN (SELECT value FROM json_each(${JSON.stringify(patientIds)}))`,
-        eq(todo.completed, false),
-        isNull(todo.deletedAt),
+        pendingTask,
       ),
     );
   const map = new Map<string, number>();

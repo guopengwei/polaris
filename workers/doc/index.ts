@@ -41,8 +41,8 @@ import {
   computeSha256Hex,
   createChunkManifest,
 } from "~/lib/documents/chunking";
+import { extractionHold } from "~/lib/documents/extraction-disposition";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
-import { needsLabReview } from "~/lib/documents/lab-observation";
 import type { ManualReviewReason } from "~/lib/documents/manual-review";
 import {
   type DocumentOperationObserver,
@@ -114,6 +114,9 @@ const DEFAULT_STRUCTURED_BACKOFF_MS = 500;
 const DEFAULT_STRUCTURED_BACKOFF_MAX_MS = 5_000;
 const DOCUMENT_UPLOAD_SWEEP_STALENESS_MS = 60_000;
 const DOCUMENT_UPLOAD_SWEEP_LIMIT = 25;
+const DOCUMENT_SOURCE_MISSING_CHECKS = 3;
+const SOURCE_MISSING_TERMINAL = "document_source_missing_reupload_required";
+const SOURCE_MISSING_PROGRESS = "R2 object missing: confirmed checks=";
 const RECOVERABLE_DOCUMENT_PAYMENT_STATUSES = [
   "free_admin",
   "free_trial",
@@ -868,35 +871,13 @@ export async function processDocumentMessage(
               },
             };
 
-            if (needsLabReview(structured)) {
+            const hold = extractionHold(structured);
+            if (hold) {
               ingestion.extractionMetadata.reviewCandidates =
                 stageReviewCandidates(structured);
-              manualReviewReason = "unresolved_lab_results";
-              manualReviewDetail =
-                "Review the source: one or more lab rows had invalid or ambiguous values.";
+              manualReviewReason = hold.reason;
+              manualReviewDetail = hold.detail;
               structured = null;
-            } else if (
-              structured.dateReview.omittedLabResultsMissingDate > 0 ||
-              structured.dateReview.omittedTimelineEventsMissingDate > 0
-            ) {
-              manualReviewReason = "missing_clinical_dates";
-              manualReviewDetail =
-                "One or more clinical observations had no source-supported date; upload time was not substituted.";
-              structured = null;
-            }
-
-            if (
-              structured &&
-              structured.entities.diagnoses.length === 0 &&
-              structured.entities.treatments.length === 0 &&
-              structured.entities.medications.length === 0 &&
-              structured.biomarkers.length === 0 &&
-              structured.timelineEvents.length === 0
-            ) {
-              manualReviewReason = "empty_structured_results";
-              manualReviewDetail =
-                "Structured extraction returned no validated facts; the document was not published as ready.";
-              structured = null; // Never wipe existing rows or publish empty success.
             }
           }
         } catch (error) {
@@ -1234,6 +1215,7 @@ export async function sweepUnenqueuedDocumentJobs(
     .select({
       jobId: documentProcessingJobs.id,
       jobType: documentProcessingJobs.jobType,
+      status: documentProcessingJobs.status,
       documentId: documentProcessingJobs.documentId,
       patientId: documentProcessingJobs.patientId,
       jobPriority: documentProcessingJobs.priority,
@@ -1272,6 +1254,14 @@ export async function sweepUnenqueuedDocumentJobs(
             lt(documentProcessingJobs.updatedAt, cutoff),
           ),
           expiredDocumentQueueClaim(now),
+          and(
+            eq(documentProcessingJobs.status, "failed"),
+            eq(documentProcessingJobs.lastError, SOURCE_MISSING_TERMINAL),
+            inArray(jobPaymentRecords.paymentStatus, [
+              "reserved",
+              "free_trial",
+            ]),
+          ),
         ),
         inArray(
           jobPaymentRecords.paymentStatus,
@@ -1290,30 +1280,86 @@ export async function sweepUnenqueuedDocumentJobs(
   };
 
   for (const row of rows) {
-    const claimed = await claimDocumentJobForSweep(db, row.jobId, cutoff, now);
-    if (!claimed) {
-      continue;
-    }
-
-    const object = await r2.head(row.storageKey);
-    if (!object) {
-      result.missingObjects += 1;
-      await markDocumentJobSweepError(
-        db,
-        row.jobId,
-        `R2 object missing: ${row.storageKey}`,
-        now,
-      );
-      logger?.warn("Stranded document job cannot be re-enqueued", {
-        jobId: row.jobId,
-        documentId: row.documentId,
-        storageKey: row.storageKey,
-        reason: "r2_object_missing",
-      });
-      continue;
-    }
-
+    let sweepAttempt: number | undefined;
     try {
+      if (row.status === "failed") {
+        // Recovers interruption after terminal state but before refund claim.
+        await finalizeJobPayment(db, row.jobId, "document_ingestion", false);
+        continue;
+      }
+      const claim = await claimDocumentJobForSweep(db, row.jobId, cutoff, now);
+      if (!claim) continue;
+      sweepAttempt = claim.attempts;
+
+      let object: R2Object | null;
+      try {
+        object = await r2.head(row.storageKey);
+      } catch {
+        result.failed += 1;
+        await markDocumentJobSweepError(
+          db,
+          row.jobId,
+          sweepAttempt,
+          "document_source_read_unavailable",
+          now,
+        );
+        logger?.warn("Document source lookup temporarily unavailable", {
+          jobId: row.jobId,
+        });
+        continue;
+      }
+      if (!object) {
+        result.missingObjects += 1;
+        const previous = claim.queueEnqueueError;
+        const misses = previous?.startsWith(SOURCE_MISSING_PROGRESS)
+          ? Number(previous.slice(SOURCE_MISSING_PROGRESS.length)) || 0
+          : 0;
+        if (misses + 1 < DOCUMENT_SOURCE_MISSING_CHECKS) {
+          await markDocumentJobSweepError(
+            db,
+            row.jobId,
+            sweepAttempt,
+            `${SOURCE_MISSING_PROGRESS}${misses + 1}`,
+            now,
+          );
+          continue;
+        }
+        const [closed] = await db
+          .update(documentProcessingJobs)
+          // The exhausted interruption trigger projects this to the latest
+          // document/recovery batch in the same transaction.
+          .set({
+            status: "failed",
+            currentStage: "processing_interrupted",
+            attempts: sql`${documentProcessingJobs.maxAttempts}`,
+            lastError: SOURCE_MISSING_TERMINAL,
+            queueEnqueueError: SOURCE_MISSING_TERMINAL,
+            completedAt: now,
+            updatedAt: now,
+          })
+          .where(
+            and(
+              eq(documentProcessingJobs.id, row.jobId),
+              eq(documentProcessingJobs.status, "queued"),
+              eq(documentProcessingJobs.executionEngine, "queue"),
+              eq(documentProcessingJobs.attempts, sweepAttempt),
+              eq(documentProcessingJobs.updatedAt, now),
+              sql`EXISTS (SELECT 1 FROM documents d WHERE d.id=${row.documentId} AND d.storage_key=${row.storageKey})`,
+            ),
+          )
+          .returning({ id: documentProcessingJobs.id });
+        if (closed) {
+          await finalizeJobPayment(db, row.jobId, "document_ingestion", false);
+          logger?.warn(
+            "Document source confirmed missing; re-upload is required",
+            {
+              jobId: row.jobId,
+            },
+          );
+        }
+        continue;
+      }
+
       const message = createSweepQueueMessage(row);
       await ensureDocumentExecution(env, row.jobId, { queue, message });
       await db
@@ -1339,7 +1385,15 @@ export async function sweepUnenqueuedDocumentJobs(
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
       result.failed += 1;
-      await markDocumentJobSweepError(db, row.jobId, failure.message, now);
+      if (sweepAttempt !== undefined) {
+        await markDocumentJobSweepError(
+          db,
+          row.jobId,
+          sweepAttempt,
+          "document_sweep_execution_unconfirmed",
+          now,
+        ).catch(() => undefined);
+      }
       logger?.error("Failed to re-enqueue stranded document job", {
         jobId: row.jobId,
         documentId: row.documentId,
@@ -1356,15 +1410,14 @@ async function claimDocumentJobForSweep(
   jobId: string,
   queuedCutoff: Date,
   now: Date,
-): Promise<boolean> {
-  const updated = await db
+) {
+  const [updated] = await db
     .update(documentProcessingJobs)
     .set({
       status: "queued",
       startedAt: null,
       queueLeaseExpiresAt: null,
       queueEnqueuedAt: null,
-      queueEnqueueError: "document upload sweep claimed job for enqueue",
       updatedAt: now,
     })
     .where(
@@ -1380,14 +1433,18 @@ async function claimDocumentJobForSweep(
         ),
       ),
     )
-    .returning({ id: documentProcessingJobs.id });
+    .returning({
+      attempts: documentProcessingJobs.attempts,
+      queueEnqueueError: documentProcessingJobs.queueEnqueueError,
+    });
 
-  return updated.length > 0;
+  return updated;
 }
 
 async function markDocumentJobSweepError(
   db: ReturnType<typeof getWorkerDb>,
   jobId: string,
+  expectedAttempt: number,
   error: string,
   now: Date,
 ) {
@@ -1398,7 +1455,15 @@ async function markDocumentJobSweepError(
       queueEnqueueError: error,
       updatedAt: now,
     })
-    .where(eq(documentProcessingJobs.id, jobId));
+    .where(
+      and(
+        eq(documentProcessingJobs.id, jobId),
+        eq(documentProcessingJobs.status, "queued"),
+        eq(documentProcessingJobs.executionEngine, "queue"),
+        eq(documentProcessingJobs.attempts, expectedAttempt),
+        eq(documentProcessingJobs.updatedAt, now),
+      ),
+    );
 }
 
 async function handleScheduled(

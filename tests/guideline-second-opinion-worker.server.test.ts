@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import {
   creditBalances,
   creditTransactions,
+  guidelineJobs,
   jobPaymentRecords,
   patientContextSnapshots,
   patientSelfReports,
@@ -29,6 +31,7 @@ type CapturedWorkerRequest = {
 function createJobEchoService(
   requests: CapturedWorkerRequest[],
   fallbackJobId: string,
+  context?: Awaited<ReturnType<typeof createTestContext>>,
 ): Fetcher {
   return {
     async fetch(input: string | Request, init?: RequestInit) {
@@ -37,11 +40,40 @@ function createJobEchoService(
       const body = (await request.json()) as Record<string, unknown>;
       requests.push({ url: request.url, body });
 
+      const jobId = typeof body.jobId === "string" ? body.jobId : fallbackJobId;
+      const contextHash =
+        typeof body.contextHash === "string"
+          ? body.contextHash
+          : typeof body.snapshotHash === "string"
+            ? body.snapshotHash
+            : "ctx-worker";
+      if (context && typeof body.patientId === "string") {
+        const now = new Date();
+        await context.db
+          .insert(guidelineJobs)
+          .values({
+            id: jobId,
+            patientId: body.patientId,
+            type: request.url.endsWith("second-opinion")
+              ? "second-opinion"
+              : "analysis",
+            guidelineId:
+              typeof body.guidelineId === "string"
+                ? body.guidelineId
+                : undefined,
+            contextHash,
+            status: "queued",
+            createdAt: now,
+            updatedAt: now,
+            queuedAt: now,
+          })
+          .onConflictDoNothing();
+      }
       return Response.json({
-        jobId: typeof body.jobId === "string" ? body.jobId : fallbackJobId,
+        jobId,
         queued: true,
         cached: false,
-        contextHash: "ctx-worker",
+        contextHash,
       });
     },
     connect() {
@@ -84,6 +116,7 @@ describe("paid guideline and second-opinion worker services", () => {
     ).GUIDELINE_SERVICE = createJobEchoService(
       requests,
       "worker-generated-guideline",
+      context,
     );
     const patientId = await seedPaidPatientWithContext();
 
@@ -116,6 +149,7 @@ describe("paid guideline and second-opinion worker services", () => {
     ).GUIDELINE_SERVICE = createJobEchoService(
       requests,
       "worker-generated-guideline",
+      context,
     );
     const patientId = await seedPaidPatientWithContext();
 
@@ -128,6 +162,10 @@ describe("paid guideline and second-opinion worker services", () => {
       language: "en",
     });
     expect(failed.paymentRecordId).toEqual(expect.any(String));
+    await context.db
+      .update(guidelineJobs)
+      .set({ status: "failed" })
+      .where(eq(guidelineJobs.id, failed.jobId));
     await refundPaymentRecord(
       failed.paymentRecordId as string,
       "test_terminal_failure",
@@ -197,6 +235,7 @@ describe("paid guideline and second-opinion worker services", () => {
     ).SECOND_OPINION_SERVICE = createJobEchoService(
       requests,
       "worker-generated-second-opinion",
+      context,
     );
     const patientId = await seedPaidPatientWithContext();
 

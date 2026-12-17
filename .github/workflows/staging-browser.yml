@@ -9,6 +9,10 @@ on:
         type: boolean
         required: false
         default: false
+      prepared_release_id:
+        type: string
+        required: false
+        default: ""
       rehearse_future_activation:
         type: boolean
         required: false
@@ -74,6 +78,14 @@ jobs:
         run: pnpm exec playwright test e2e/authenticated-journeys.spec.ts --project=chromium-1440 --grep "administrator representative route" --retries=0 --forbid-only
         env:
           STAGING_FUTURE_ACTIVATION_REHEARSAL: "true"
+          STAGING_PREPARED_RELEASE_ID: ${{ inputs.prepared_release_id }}
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.rehearse_future_activation
+        with:
+          name: staging-activation-rehearsal
+          path: test-results/**/release-rehearsal.json
+          if-no-files-found: ignore
+          retention-days: 7
       - if: inputs.require_attention == false
         run: node scripts/quality/check-required-gates.mjs staging
       - uses: actions/upload-artifact@v4

@@ -8,6 +8,7 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
+import { consumesClaimAttempt } from "@workers/shared/llm-jobs/attempt-policy";
 import { consumeLlmJobDelivery } from "@workers/shared/llm-jobs/delivery";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { executionFence } from "@workers/shared/llm-jobs/execution-fence";
@@ -177,7 +178,7 @@ async function finalizeFailedTrialMatchingJob(
 
 async function synchronizeFailedCanonicalTrialJob(
   db: DrizzleD1Database<typeof schema>,
-  jobId: string,
+  message: LlmJobQueueMessage,
 ): Promise<"failed_synchronized" | "missing" | "stale"> {
   const [job] = await db
     .select({
@@ -188,7 +189,14 @@ async function synchronizeFailedCanonicalTrialJob(
       lastError: llmJobs.lastError,
     })
     .from(llmJobs)
-    .where(eq(llmJobs.id, jobId))
+    .where(
+      and(
+        eq(llmJobs.id, message.jobId),
+        eq(llmJobs.jobType, message.jobType),
+        eq(llmJobs.phase, message.phase),
+        eq(llmJobs.dispatchGeneration, message.dispatchGeneration),
+      ),
+    )
     .limit(1);
 
   if (!job) {
@@ -699,7 +707,7 @@ async function consumeCanonicalTrial(
 ) {
   const single = message.jobType === SINGLE_TRIAL_ASSESSMENT_JOB_TYPE;
   const phase = single ? "assess" : (toTrialPhase(message.phase) ?? "search");
-  if (!single) await synchronizeFailedCanonicalTrialJob(db, message.jobId);
+  if (!single) await synchronizeFailedCanonicalTrialJob(db, message);
   await consumeLlmJobDelivery(
     db,
     delivery,
@@ -707,7 +715,7 @@ async function consumeCanonicalTrial(
     {
       worker: "trial-matcher",
       leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
-      consumeAttempt: single || phase === "search",
+      consumeAttempt: consumesClaimAttempt(message),
       retryDelaySeconds: getGovernedRetryDelaySeconds(delivery.attempts),
       owner: createTrialMatcherOwnerTerminalizer(db),
       async execute(job, guard) {
@@ -753,7 +761,7 @@ async function consumeCanonicalTrial(
               status: "retry",
               code: failure.message,
               delaySeconds: getGovernedRetryDelaySeconds(job.attempt, failure),
-              incrementAttempt: phase !== "search",
+              incrementAttempt: !consumesClaimAttempt(job),
               afterCommit: single
                 ? undefined
                 : async () => {

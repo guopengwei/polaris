@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { reconcileOriginalUploadOwner } from "@workers/shared/upload-intents";
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   artifactDeletionItems,
+  artifactDeletionJobs,
   documents,
   documentUploadAttempts,
   reportPdfDerivatives,
@@ -154,6 +155,67 @@ describe("account R2 artifact deletion", () => {
     expect(await context.env.R2.head(key)).toBeNull();
     expect(await context.env.R2.head(otherKey)).not.toBeNull();
   });
+  it("reopens an active report sweep when a late acknowledgement lands after prefix verification", async () => {
+    const patientId = "late-report-owner";
+    const jobId = `account:${patientId}`;
+    const now = new Date();
+    const later = new Date(now.getTime() + 60 * 60_000);
+    const {
+      db,
+      env: { R2: r2 },
+    } = context;
+    await db.insert(user).values({
+      id: patientId,
+      name: "Synthetic Patient",
+      email: "late-owner@example.test",
+      role: "patient",
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const source = {
+      patientId,
+      reportId: "late-report",
+      reportType: "guideline" as const,
+    };
+    const key = buildPdfPresentationKey(source);
+    await registerPdfDerivative(db, source, true);
+    await db.delete(user).where(eq(user.id, patientId));
+    const read = r2.list.bind(r2);
+    let delayed = false;
+    const intercepted = vi
+      .spyOn(r2, "list")
+      .mockImplementation(async (options) => {
+        const page = await read(options);
+        if (
+          !delayed &&
+          options?.prefix === `reports/${patientId}/` &&
+          options?.limit === 1
+        ) {
+          delayed = true;
+          await r2.put(key, "synthetic delayed write");
+          await expect(confirmPdfDerivative(db, source)).rejects.toThrow(
+            "report-pdf-owner-gone",
+          );
+        }
+        return page;
+      });
+    expect(
+      await processArtifactDeletionJob({ db, r2, jobId, now: later }),
+    ).toBe("pending");
+    expect(delayed).toBe(true);
+    expect(
+      await db.query.artifactDeletionJobs.findFirst({
+        where: eq(artifactDeletionJobs.id, jobId),
+      }),
+    ).toMatchObject({ status: "pending", completedAt: null });
+    intercepted.mockRestore();
+    expect(
+      await processArtifactDeletionJob({ db, r2, jobId, now: later }),
+    ).toBe("completed");
+    expect(await r2.head(key)).toBeNull();
+  });
+
   it("durably inventories managed avatar and medical binaries with DB deletion", async () => {
     const patientId = randomUUID();
     const documentId = randomUUID();

@@ -3,13 +3,9 @@ import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/
 import { db } from "~/lib/database/db.server";
 import { getSnapshotConditionLabel } from "~/lib/documents/metadata-contracts";
 import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
+import { admitDirectPaidJob } from "./direct-paid-admission.server";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import { loadSnapshotByHashFromDb } from "./patient-snapshot-storage.server";
-import {
-  PaymentRequiredError,
-  processJobPayment,
-  refundPaymentRecord,
-} from "./payment-gate.server";
 
 type SecondOpinionWorkerResponse = {
   cached: boolean;
@@ -115,69 +111,46 @@ export async function scheduleSecondOpinionJob(
     language?: string;
   },
 ): Promise<SecondOpinionJobWithPaymentResponse> {
-  let contextHash = input.contextHash;
+  if (!env.SECOND_OPINION_SERVICE || !env.API_AUTH_TOKEN)
+    throw new Error("second_opinion_service_unavailable");
   let guidelineId = input.guidelineId;
   const grounded = env.GROUNDED_EVIDENCE_V1_SECOND_OPINION === "true";
   const canonical = isLlmJobRuntimeV2SecondOpinionEnabled(env);
-  if (canonical || grounded) {
-    const snapshot = contextHash
-      ? await loadSnapshotByHashFromDb(db, input.patientId, contextHash)
-      : await ensureLatestSnapshot(db, input.patientId);
-    if (!snapshot) throw new Error("analysis_source_manifest_required");
-    contextHash = canonical
-      ? requireSnapshotLineage(input.patientId, snapshot).contextHash
-      : snapshot.inputHash;
-    if (grounded) {
-      const condition = getSnapshotConditionLabel(snapshot.metadata);
-      if (!condition) throw new Error("condition_confirmation_required");
-      guidelineId = condition;
-    }
+  const snapshot = input.contextHash
+    ? await loadSnapshotByHashFromDb(db, input.patientId, input.contextHash)
+    : await ensureLatestSnapshot(db, input.patientId);
+  if (!snapshot) throw new Error("analysis_source_manifest_required");
+  const contextHash = canonical
+    ? requireSnapshotLineage(input.patientId, snapshot).contextHash
+    : snapshot.inputHash;
+  if (grounded) {
+    const condition = getSnapshotConditionLabel(snapshot.metadata);
+    if (!condition) throw new Error("condition_confirmation_required");
+    guidelineId = condition;
   }
-  const jobId = crypto.randomUUID();
-  let paymentRecordId: string | null = null;
-  try {
-    const paymentResult = await processJobPayment(
-      input.userId,
-      input.userRole,
-      jobId,
-      "second_opinion",
-    );
-
-    if (!paymentResult.canProceed) {
-      throw new PaymentRequiredError(
-        paymentResult.reason,
-        paymentResult.creditBalance,
-        paymentResult.freeTrialRemaining,
-      );
-    }
-
-    paymentRecordId = paymentResult.paymentRecordId;
-
-    const result = await enqueueSecondOpinionJobWithReservedPayment(env, {
-      jobId,
-      patientId: input.patientId,
-      guidelineId,
+  return admitDirectPaidJob(
+    {
+      ...input,
+      serviceType: "second_opinion",
       contextHash,
-      questions: input.questions,
-      force: input.force,
-      language: input.language,
-    });
-
-    if (paymentRecordId && (!result.queued || result.cached)) {
-      await refundPaymentRecord(
-        paymentRecordId,
-        result.cached ? "second_opinion_cached" : "second_opinion_reused",
-      );
-      return { ...result, paymentRecordId: null };
-    }
-
-    return { ...result, paymentRecordId };
-  } catch (error) {
-    if (paymentRecordId) {
-      await refundPaymentRecord(paymentRecordId, "second_opinion_error");
-    }
-    throw error;
-  }
+      scope: [
+        guidelineId,
+        input.questions ?? [],
+        input.force ?? false,
+        input.language ?? "en",
+      ],
+    },
+    (jobId) =>
+      enqueueSecondOpinionJobWithReservedPayment(env, {
+        jobId,
+        patientId: input.patientId,
+        guidelineId,
+        contextHash,
+        questions: input.questions,
+        force: input.force,
+        language: input.language,
+      }),
+  );
 }
 
 export async function fetchSecondOpinion(
@@ -251,6 +224,5 @@ async function requestSecondOpinionWorker<T>(
   return (await response.json()) as T;
 }
 
+export type { PaymentRequiredError } from "./payment-gate.server";
 export type { SecondOpinionWorkerResponse, SecondOpinionWorkerSecondOpinion };
-
-export { PaymentRequiredError };

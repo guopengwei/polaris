@@ -81,7 +81,18 @@ export async function action({
 
   const url = new URL(request.url);
   try {
-    const scope = url.searchParams.get("scope");
+    const write = url.searchParams.get("write") === "true";
+    const scope =
+      url.searchParams.get("scope") ?? (write ? null : "all-current");
+    if (
+      scope !== "all-current" &&
+      scope !== "failed-trials" &&
+      scope !== "failed-documents"
+    )
+      return Response.json(
+        { error: "case_reprocessing_scope_required" },
+        { status: 400 },
+      );
     const operation =
       scope === "failed-trials"
         ? retryFailedCurrentCaseTrialsBatch
@@ -89,7 +100,7 @@ export async function action({
           ? retryFailedDocumentsBatch
           : runCurrentCaseReprocessingBatch;
     const report = await operation(env, {
-      write: url.searchParams.get("write") === "true",
+      write,
       batchId: url.searchParams.get("batchId") ?? "",
       adminUserId,
       cursor: url.searchParams.get("cursor") ?? undefined,

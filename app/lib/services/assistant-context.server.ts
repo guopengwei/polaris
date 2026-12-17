@@ -1,3 +1,4 @@
+import { snapshotPin } from "@workers/shared/analysis-lineage";
 import {
   completedTrialPublication,
   loadTrialPublicationRows,
@@ -6,6 +7,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as databaseSchema from "~/lib/database/schema";
 import {
+  analysisLineage,
   deepSearchReports,
   guidelineAnalysisRuns,
   molecularTumorBoardReports,
@@ -13,6 +15,7 @@ import {
   secondOpinionReports,
 } from "~/lib/database/schema";
 import {
+  matchedInclusionCriteria,
   readTrialRanking,
   registryLocationSummary,
 } from "~/lib/trial-ranking-evidence";
@@ -29,10 +32,15 @@ const MAX_RESEARCH_REPORTS = 3;
 const MAX_LONG_SECTION_CHARS = 2_400;
 const MAX_MEDIUM_SECTION_CHARS = 1_200;
 
+type AssistantSnapshot = {
+  contextHash: string;
+  documentIds: string[];
+  metadata: string | null;
+};
 export async function buildAssistantSupplementalContext(
   db: PolarisDb,
   patientId: string,
-  currentContext: { contextHash: string; documentIds: string[] },
+  currentContext: AssistantSnapshot,
 ): Promise<string> {
   const [
     guidelines,
@@ -45,7 +53,7 @@ export async function buildAssistantSupplementalContext(
     fetchGuidelineReports(db, patientId, currentContext.contextHash),
     fetchSecondOpinions(db, patientId, currentContext.contextHash),
     fetchTrialMatches(db, patientId, currentContext.contextHash),
-    fetchMolecularReports(db, patientId, currentContext.documentIds),
+    fetchMolecularReports(db, patientId, currentContext),
     fetchResearchReports(db, patientId, currentContext.contextHash),
     getPatientAnalysisState(patientId),
   ]);
@@ -158,21 +166,42 @@ async function fetchTrialMatches(
 function fetchMolecularReports(
   db: PolarisDb,
   patientId: string,
-  documentIds: string[],
+  snapshot: AssistantSnapshot,
 ) {
-  if (documentIds.length === 0) return Promise.resolve([]);
-  // Bind the current document scope once, rather than one variable per ID
-  // for each source join (D1 caps a statement at 100 parameters).
-  const scope = db
-    .$with("assistant_document_scope")
-    .as(
-      db
-        .select({ id: sql<string>`value`.as("id") })
-        .from(sql`json_each(${JSON.stringify(documentIds)})`),
-    );
-  const currentIds = db.select({ id: scope.id }).from(scope);
+  const pin = snapshotPin(patientId, snapshot.contextHash, snapshot.metadata);
+  if (!pin?.sources.length) return Promise.resolve([]);
+  // As in loadSnapshotTumorBoardInputs, only the first (narrative)
+  // revision per document is eligible. Later entries can be retained
+  // solely as provenance for individual historical facts.
+  const documentIds = new Set(snapshot.documentIds);
+  const accepted = new Map<string, (typeof pin.sources)[number]>();
+  for (const ref of pin.sources) {
+    if (documentIds.has(ref.documentId) && !accepted.has(ref.documentId))
+      accepted.set(ref.documentId, ref);
+  }
+  if (!accepted.size) return Promise.resolve([]);
+  const report = molecularTumorBoardReports;
+  const lineage = analysisLineage;
+  // Bind the entire manifest once (D1's 100-parameter limit). Require
+  // exact role coverage and reject partial, mixed, or unknown lineage
+  // *before* applying the report limit.
+  const matches = sql`EXISTS (
+    SELECT 1 FROM ${lineage}
+    LEFT JOIN json_each(${JSON.stringify([...accepted.values()])}) AS accepted
+      ON json_extract(accepted.value, '$.documentId') = ${lineage.documentId}
+     AND json_extract(accepted.value, '$.documentInsightId') = ${lineage.documentInsightId}
+     AND json_extract(accepted.value, '$.sourceJobId') = ${lineage.sourceJobId}
+     AND ${lineage.contextHash} = ${report.inputHash}
+     AND ${lineage.patientId} = ${report.patientId}
+    WHERE ${lineage.analysisType} = 'molecular_tumor_board'
+      AND ${lineage.analysisRunId} = ${report.id}
+    GROUP BY ${lineage.analysisRunId}
+    HAVING count(*) = count(accepted.value)
+      AND count(*) = CASE WHEN ${report.pathologyDocumentId} = ${report.genomicsDocumentId} THEN 1 ELSE 2 END
+      AND max(${lineage.documentId} = ${report.pathologyDocumentId}) = 1
+      AND max(${lineage.documentId} = ${report.genomicsDocumentId}) = 1
+  )`;
   return db
-    .with(scope)
     .select({
       id: molecularTumorBoardReports.id,
       agent: molecularTumorBoardReports.agent,
@@ -188,8 +217,7 @@ function fetchMolecularReports(
       and(
         eq(molecularTumorBoardReports.patientId, patientId),
         eq(molecularTumorBoardReports.status, "completed"),
-        sql`${molecularTumorBoardReports.pathologyDocumentId} IN ${currentIds}`,
-        sql`${molecularTumorBoardReports.genomicsDocumentId} IN ${currentIds}`,
+        matches,
       ),
     )
     .orderBy(
@@ -337,7 +365,7 @@ function buildTrialSearchSection(
     appendIndentedList(
       lines,
       "Matched criteria",
-      parseStringArray(match.matchedCriteria),
+      matchedInclusionCriteria(match),
     );
     appendIndentedList(
       lines,

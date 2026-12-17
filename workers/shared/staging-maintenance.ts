@@ -96,6 +96,9 @@ export function withStagingMaintenance<T extends object>(
       if (env?.ENVIRONMENT !== "staging")
         return queue.call(source, batch, env, ctx);
       const finish = await admit(env.R2, `${name}/queue`);
+      // Native delivery pause is required before an operator closes the
+      // staging barrier. This is only the fallback for an already-delivered
+      // batch or unavailable control storage, and still spends one attempt.
       if (!finish) return batch.retryAll({ delaySeconds: 60 });
       const { tracked, done } = lifetime(ctx, finish);
       try {
@@ -121,8 +124,15 @@ export function withStagingMaintenance<T extends object>(
   return guarded as T;
 }
 
-// Keep original step names for replay, and do all storage I/O inside a step.
-// A held workflow sleeps instead of spending its provider retry budget.
+// Preserve step names for replay. The first two polls retain their original
+// latency. Longer holds back off, so the same workflow can resume its exact
+// stage without burning through the finite durable-step and provider budgets.
+// The staging runbook uses native pause for extended maintenance.
+const maintenancePollDelayMs = (attempt: number) =>
+  Math.min(86_400_000, 30_000 * 2 ** Math.max(0, Math.min(attempt - 1, 12)));
+
+// Keep the writer check within the durable step; a cached admission result
+// cannot let a replayed provider call cross a newly closed barrier.
 export async function runDocumentStep<T extends Rpc.Serializable<T>>(
   env: { ENVIRONMENT?: string; R2: R2Bucket },
   step: Pick<WorkflowStep, "do" | "sleep">,
@@ -147,6 +157,6 @@ export async function runDocumentStep<T extends Rpc.Serializable<T>>(
       ? await step.do(label, options, attempt)
       : await step.do(label, attempt);
     if (value !== paused) return value;
-    await step.sleep(`${label}-wait-for-reopen`, "30 seconds");
+    await step.sleep(`${label}-wait-for-reopen`, maintenancePollDelayMs(index));
   }
 }

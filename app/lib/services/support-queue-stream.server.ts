@@ -1,5 +1,4 @@
 import { and, count, eq, gt, isNull, max, sql, sum } from "drizzle-orm";
-
 import { db } from "~/lib/database/db.server";
 import {
   documents,
@@ -8,6 +7,7 @@ import {
   patientCaregivers,
   todo,
 } from "~/lib/database/schema";
+import { pendingTask } from "~/lib/task-state.server";
 import {
   REPORT_FAMILIES,
   reportSeconds,
@@ -74,13 +74,7 @@ export async function readSupportQueueStreamState(
         patientCaregivers,
         eq(patientCaregivers.patientId, todo.patientId),
       )
-      .where(
-        and(
-          relationshipScope,
-          eq(todo.completed, false),
-          isNull(todo.deletedAt),
-        ),
-      ),
+      .where(and(relationshipScope, pendingTask)),
     db
       .select({
         count: count(documents.id),
@@ -142,16 +136,24 @@ async function readActionRevision(caregiverId: string) {
   }>(sql`
     WITH scope AS (SELECT pc.patient_id FROM patient_caregivers pc JOIN user u ON u.id = pc.patient_id
       WHERE pc.caregiver_id = ${caregiverId} AND pc.status = 'accepted' AND pc.deleted_at IS NULL AND pc.revoked_at IS NULL AND coalesce(u.banned,0) = 0),
-    sources(patient,kind,state,revision) AS (
+    records(patient,kind,state,revision) AS (
       SELECT patient_id, 'review', status, revision FROM clinical_review_tasks WHERE patient_id IN scope
       UNION ALL SELECT patient_id, 'document', status, status_version FROM documents WHERE patient_id IN scope
       UNION ALL SELECT d.patient_id, 'insight', coalesce(i.reviewed_at,0), i.updated_at FROM document_insights i JOIN documents d ON d.id = i.document_id WHERE d.patient_id IN scope
-      UNION ALL SELECT patient_id, 'refresh', status, updated_at FROM case_refreshes WHERE patient_id IN scope
+    ),
+    work(patient,kind,state,revision) AS (
+      SELECT patient_id, 'refresh', status, updated_at FROM case_refreshes WHERE patient_id IN scope
       UNION ALL SELECT r.patient_id, 'item', i.status, i.revision FROM case_refresh_items i JOIN case_refreshes r ON r.id = i.refresh_id WHERE r.patient_id IN scope
       UNION ALL SELECT c.patient_id, 'command', c.command_kind, c.created_at FROM patient_resolution_commands c
         WHERE c.patient_id IN scope AND c.command_kind IN ('retry','resolve')
         AND NOT EXISTS (SELECT 1 FROM patient_resolution_phases p WHERE p.command_id = c.id AND p.phase = 'complete')
-      UNION ALL ${sql.join(reports, sql` UNION ALL `)})
+    ),
+    publications(patient,kind,state,revision) AS (
+      ${sql.join(reports, sql` UNION ALL `)}
+    ),
+    sources AS (
+      SELECT * FROM records UNION ALL SELECT * FROM work UNION ALL SELECT * FROM publications
+    )
     SELECT patient, kind, state, count(*) AS total, sum(revision) AS revision FROM sources
     GROUP BY patient, kind, state ORDER BY patient, kind, state`);
 }

@@ -230,7 +230,7 @@ export const BIOMARKER_REFERENCE_RANGES: Record<
   UREA: { min: 2.5, max: 7.1, unit: "mmol/L" },
   "UREA NITROGEN": { min: 2.5, max: 7.1, unit: "mmol/L" },
   "BUN/CREATININE RATIO": { min: 10, max: 20, unit: "" },
-  EGFR: { min: 90, max: 999, unit: "mL/min/1.73m²" },
+  eGFR: { min: 90, max: 999, unit: "mL/min/1.73m²" },
   "ESTIMATED GFR": { min: 90, max: 999, unit: "mL/min/1.73m²" },
 
   // Metabolic Panel - Liver Function
@@ -392,6 +392,7 @@ export const BIOMARKER_DESCRIPTIONS: Record<string, string> = {
   "5-HIAA":
     "5-HIAA (5-hydroxyindoleacetic acid) is a breakdown product of serotonin. Elevated levels in urine can indicate carcinoid tumors, especially those in the gastrointestinal tract or lungs. It is used for diagnosis and monitoring of carcinoid syndrome.",
   TG: "Thyroglobulin (TG) is a protein produced by the thyroid gland. It is used as a tumor marker primarily to monitor patients with differentiated thyroid cancer (papillary and follicular) after thyroidectomy, to detect residual disease or recurrence.",
+  eGFR: "Estimated glomerular filtration rate (eGFR) is a measure of kidney filtration.",
   // Genetic Mutations & Alterations
   EGFR: "Epidermal Growth Factor Receptor (EGFR) is a protein on the surface of cells that binds to epidermal growth factor, causing the cells to grow and divide. Mutations in the EGFR gene can lead to uncontrolled cell growth and are common in certain cancers, particularly non-small cell lung cancer (NSCLC). Targeted therapies (EGFR inhibitors) are often effective against tumors with these specific mutations.",
   KRAS: "KRAS is a gene that acts as an on/off switch for cell signaling. Mutations in KRAS cause the switch to be permanently 'on,' leading to uncontrolled cell proliferation. KRAS mutations are common in pancreatic, colorectal, and lung cancers. While historically difficult to target, newer therapies like KRAS G12C inhibitors are now available for specific mutations.",
@@ -612,6 +613,15 @@ export function normalizeBiomarkerName(name: string): string {
     .replace(/\s+/g, " ");
 
   normalised = stripSpecimenQualifiers(normalised);
+  // Case is meaningful for these two analytes. Never uppercase the canonical
+  // renal label into the gene symbol when re-normalizing a stored result.
+  if (
+    (/\beGFR\b/u.test(name) &&
+      /^(?:EGFR(?:\s*\(.*\))?|(?:CKD[- ]?EPI|MDRD) EGFR)$/u.test(normalised)) ||
+    normalised === "ESTIMATED GFR" ||
+    normalised === "ESTIMATED GLOMERULAR FILTRATION RATE"
+  )
+    return "eGFR";
   normalised = normalizeCaMarker(normalised)
     .replace(/^CYFRA\s*21[\s-]?1$/, "CYFRA 21-1")
     .replace(/^BETA\s*HCG$/, "BETA-HCG")

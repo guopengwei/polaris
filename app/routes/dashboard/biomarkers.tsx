@@ -40,34 +40,32 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   getBiomarkerDescription,
   normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
-import {
-  assessLabResult,
-  isOutsideRangeAssessment,
-} from "~/lib/clinical/lab-results";
+import { interpretQualitativeResult } from "~/lib/clinical/lab-results";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
-import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { createLogger } from "~/lib/observability/logger";
 import {
+  discordantLabDays,
+  formatLabReadingValue,
   groupBiomarkerSeries,
-  isNumericReading,
+  isAbnormalReading,
+  labReadingAssessment,
+  latestLabReadings,
   numericTrend,
   seriesLabel,
 } from "~/lib/patient-insights/biomarker-series";
 import { composeLabResultSummary } from "~/lib/patient-insights/biomarker-summary";
-import {
-  selectClinicalBiomarkerTrendReadings,
-  selectLatestClinicalBiomarkerReading,
-} from "~/lib/services/patient-dashboard/chronology";
+import { formatBiomarkerDate } from "~/lib/patient-insights/date-format";
+import { getLabHistoryCopy } from "~/lib/patient-insights/lab-history-copy";
+import { isLowConfidenceUploadDate } from "~/lib/services/patient-dashboard/types";
 import {
   createBiomarkerReading,
   getPatientLabResults,
@@ -249,23 +247,11 @@ export default function BiomarkersRoute({
 
 function BiomarkersView({ readings }: { readings: PatientLabResultReading[] }) {
   const { language } = useI18n();
-  const localeTag = getIntlLocaleTag(language);
   const td = useTranslations().dashboard;
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
     null;
   const assistant = layoutData?.assistant ?? null;
-  const formatRelativeTime = useRelativeTimeFormatter();
-  const dateFormatter = useMemo(() => {
-    try {
-      return new Intl.DateTimeFormat(localeTag, { dateStyle: "medium" });
-    } catch {
-      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
-        dateStyle: "medium",
-      });
-    }
-  }, [localeTag]);
-
   const normalizedReadings = useMemo(
     () =>
       readings.map((reading) => ({
@@ -342,23 +328,15 @@ function BiomarkersView({ readings }: { readings: PatientLabResultReading[] }) {
         assistantActive={assistant?.active ?? false}
         meta={meta}
       />
-      <BiomarkersTable
-        readings={normalizedReadings}
-        dateFormatter={dateFormatter}
-        formatRelativeTime={formatRelativeTime}
-      />
+      <BiomarkersTable readings={normalizedReadings} />
     </div>
   );
 }
 
-function BiomarkersTable({
+export function BiomarkersTable({
   readings,
-  dateFormatter,
-  formatRelativeTime,
 }: {
   readings: PatientLabResultReading[];
-  dateFormatter: Intl.DateTimeFormat;
-  formatRelativeTime: (isoString: string) => string;
 }) {
   const t = useBiomarkerTranslations();
   const [showFlaggedOnly, setShowFlaggedOnly] = useState(false);
@@ -454,8 +432,6 @@ function BiomarkersTable({
                         key={key}
                         biomarker={history[0].biomarker}
                         history={history}
-                        dateFormatter={dateFormatter}
-                        formatRelativeTime={formatRelativeTime}
                         onSelect={() => setSelectedBiomarker(key)}
                       />
                     );
@@ -471,7 +447,7 @@ function BiomarkersTable({
                 <TableHead>{t.table.test}</TableHead>
                 <TableHead className="w-[12rem]">{t.table.trend}</TableHead>
                 <TableHead className="text-right">
-                  {t.table.latestValue}
+                  {t.dialog.form.valueLabel}
                 </TableHead>
                 <TableHead className="text-right">
                   {t.table.referenceRange}
@@ -506,8 +482,6 @@ function BiomarkersTable({
                         key={key}
                         biomarker={history[0].biomarker}
                         history={history}
-                        dateFormatter={dateFormatter}
-                        formatRelativeTime={formatRelativeTime}
                         onSelect={() => setSelectedBiomarker(key)}
                       />
                     );
@@ -530,328 +504,225 @@ function BiomarkersTable({
   );
 }
 
-function BiomarkerCardView({
-  biomarker,
-  history,
-  dateFormatter,
-  formatRelativeTime,
-  onSelect,
-}: {
+type BiomarkerSeriesProps = {
   biomarker: string;
   history: PatientLabResultReading[];
-  dateFormatter: Intl.DateTimeFormat;
-  formatRelativeTime: (isoString: string) => string;
   onSelect: () => void;
-}) {
+};
+
+function LabSeriesHeading({
+  biomarker,
+  history,
+  onSelect,
+}: BiomarkerSeriesProps) {
   const t = useBiomarkerTranslations();
-  const sorted = selectClinicalBiomarkerTrendReadings(history);
-  const latest = sorted.at(-1) ?? null;
-  if (!latest) {
-    return null;
-  }
-
-  const observedAtIso = `${latest.observedAt}T00:00:00Z`;
-  const observedDate = parseObservedAt(latest.observedAt);
-  const relativeObserved = observedDate
-    ? formatRelativeTime(observedAtIso)
-    : null;
-  const isLowConfidenceUploadDate =
-    latest.dateConfidence === "low" && latest.dateSource === "upload_date";
-  const lowConfidenceDateDetail = formatTranslation(
-    t.uploadedDateDetailTemplate,
-    { date: latest.observedAt },
-  );
-  const status = resolveThresholdStatus(
-    latest.value,
-    latest.referenceMin,
-    latest.referenceMax,
-    t.status,
-    latest.resultType,
-    latest.isFlagged,
-  );
-  const isNumeric = isNumericReading(latest);
-  const trend = numericTrend(history);
+  const { language } = useI18n();
+  const copy = getLabHistoryCopy(language);
   const description = getBiomarkerDescription(biomarker);
+  const latest = latestLabReadings(history);
+  const reading = latest[0];
+  if (!reading) return null;
+  const reasons = [...new Set(latest.flatMap((item) => item.relevanceReasons))];
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-2">
+        <span className="font-semibold">{biomarker}</span>
+        {description && (
+          <HoverCard>
+            <HoverCardTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex size-11 items-center justify-center rounded-full border border-muted-foreground/30 text-muted-foreground text-xs transition-colors hover:border-primary hover:text-link md:size-5"
+                aria-label={t.card.viewDescriptionAria.replace(
+                  "{biomarker}",
+                  biomarker,
+                )}
+              >
+                ?
+              </button>
+            </HoverCardTrigger>
+            <HoverCardContent className="w-80 max-w-[90vw] text-sm">
+              <p>{description}</p>
+            </HoverCardContent>
+          </HoverCard>
+        )}
+      </div>
+      {reading.sourcePanel && (
+        <p className="text-muted-foreground text-xs">{reading.sourcePanel}</p>
+      )}
+      <div className="flex flex-wrap items-center gap-1">
+        <Badge variant="secondary">
+          {formatLabResultCategory(reading.category)}
+        </Badge>
+        {reasons
+          .filter(
+            (reason) =>
+              reason !== "source_flagged" &&
+              !(
+                reason === "outside_range" &&
+                reading.resultType === "qualitative"
+              ),
+          )
+          .map((reason) => (
+            <Badge key={reason} variant="outline">
+              {formatLabResultReason(reason)}
+            </Badge>
+          ))}
+        {history.some(isAbnormalReading) && !latest.some(isAbnormalReading) && (
+          <Badge variant="destructive">{copy.flaggedInHistory}</Badge>
+        )}
+      </div>
+      {discordantLabDays(history).size > 0 && (
+        <p className="text-muted-foreground text-xs">{copy.discordance}</p>
+      )}
+      <Button
+        type="button"
+        variant="link"
+        size="sm"
+        onClick={onSelect}
+        className="w-fit px-0"
+      >
+        {copy.history}
+        <span className="sr-only">: {seriesLabel(reading)}</span>
+      </Button>
+    </div>
+  );
+}
 
+function LabReadingDate({ reading }: { reading: PatientLabResultReading }) {
+  const { language } = useI18n();
+  const t = useBiomarkerTranslations();
+  if (
+    isLowConfidenceUploadDate(reading) ||
+    !/^\d{4}-\d{2}-\d{2}$/u.test(reading.observedAt)
+  ) {
+    return (
+      <DateConfidenceBadge
+        label={t.dateUnknown}
+        detail={
+          isLowConfidenceUploadDate(reading)
+            ? formatTranslation(t.uploadedDateDetailTemplate, {
+                date: reading.observedAt,
+              })
+            : t.dateUnknown
+        }
+      />
+    );
+  }
+  return <>{formatBiomarkerDate(reading.observedAt, { language })}</>;
+}
+
+function LabReadingStatus({ reading }: { reading: PatientLabResultReading }) {
+  const t = useBiomarkerTranslations();
+  const { language } = useI18n();
+  const status = resolveThresholdStatus(reading, t.status);
+  const inferredPositive =
+    reading.resultType === "qualitative" &&
+    interpretQualitativeResult(reading.stringValue) === "positive";
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <Badge variant={status.variant}>
+        {inferredPositive ? getLabHistoryCopy(language).positive : status.label}
+      </Badge>
+      {status.helper && !inferredPositive && (
+        <span className="text-muted-foreground text-xs">{status.helper}</span>
+      )}
+    </div>
+  );
+}
+
+function SeriesSparkline({
+  history,
+  onSelect,
+}: Pick<BiomarkerSeriesProps, "history" | "onSelect">) {
+  const t = useBiomarkerTranslations();
+  const trend = numericTrend(history);
+  const first = trend[0];
+  if (!first || trend.length < 2) return null;
+  return (
+    <button
+      type="button"
+      className="h-10 w-full cursor-pointer transition-opacity hover:opacity-80"
+      onClick={onSelect}
+    >
+      <Sparkline
+        values={trend.map((reading) => reading.value)}
+        ariaLabel={t.card.trendAria.replace("{biomarker}", seriesLabel(first))}
+      />
+    </button>
+  );
+}
+
+function BiomarkerCardView(props: BiomarkerSeriesProps) {
+  const t = useBiomarkerTranslations();
   return (
     <MobileRecord>
-      <div className="mb-3 flex items-start justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-foreground">{biomarker}</h3>
-            {description && (
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex size-11 items-center justify-center rounded-full border border-muted-foreground/30 text-muted-foreground text-xs transition-colors hover:border-primary hover:text-link md:size-5"
-                    aria-label={t.card.viewDescriptionAria.replace(
-                      "{biomarker}",
-                      biomarker,
-                    )}
-                  >
-                    ?
-                  </button>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-80 max-w-[90vw] text-sm">
-                  <p>{description}</p>
-                </HoverCardContent>
-              </HoverCard>
+      <LabSeriesHeading {...props} />
+      <SeriesSparkline {...props} />
+      {latestLabReadings(props.history).map((reading) => (
+        <div key={reading.id} className="mt-2 space-y-1 border-t pt-2">
+          <MobileRecordField
+            label={t.dialog.form.valueLabel}
+            value={<strong>{formatLabReadingValue(reading)}</strong>}
+          />
+          <MobileRecordField
+            label={t.card.referenceRange}
+            value={renderRange(
+              reading.referenceMin,
+              reading.referenceMax,
+              t.status.noRange,
             )}
-          </div>
-          <p className="text-muted-foreground text-xs">
-            {t.card.readingsCount.replace("{count}", String(history.length))}
-          </p>
+          />
+          <MobileRecordField
+            label={t.card.date}
+            value={<LabReadingDate reading={reading} />}
+          />
+          <MobileRecordField
+            label={t.card.status}
+            value={<LabReadingStatus reading={reading} />}
+          />
         </div>
-        <Badge variant={status.variant}>{status.label}</Badge>
-      </div>
-
-      <div className="mb-3 flex flex-wrap gap-1">
-        <Badge variant="secondary">
-          {formatLabResultCategory(latest.category)}
-        </Badge>
-        {latest.relevanceReasons.map((reason) => (
-          <Badge key={reason} variant="outline">
-            {formatLabResultReason(reason)}
-          </Badge>
-        ))}
-      </div>
-
-      {trend.length > 1 && (
-        <div className="mb-3 h-12">
-          <button
-            type="button"
-            className="h-full w-full cursor-pointer transition-opacity hover:opacity-80"
-            onClick={onSelect}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onSelect();
-              }
-            }}
-          >
-            <Sparkline
-              values={trend.map((reading) => reading.value)}
-              ariaLabel={t.card.trendAria.replace(
-                "{biomarker}",
-                seriesLabel(latest),
-              )}
-            />
-          </button>
-        </div>
-      )}
-
-      <MobileRecordField
-        label={t.card.latestValue}
-        value={
-          <div className="text-right">
-            <div className="font-semibold">
-              {isNumeric
-                ? `${latest.value} ${latest.unit}`
-                : (latest.stringValue ?? "–")}
-            </div>
-          </div>
-        }
-      />
-      <MobileRecordField
-        label={t.card.referenceRange}
-        value={renderRange(
-          latest.referenceMin,
-          latest.referenceMax,
-          t.status.noRange,
-        )}
-      />
-      <MobileRecordField
-        label={t.card.date}
-        value={
-          <div className="text-right">
-            {isLowConfidenceUploadDate || !observedDate ? (
-              <DateConfidenceBadge
-                label={t.dateUnknown}
-                detail={
-                  isLowConfidenceUploadDate
-                    ? lowConfidenceDateDetail
-                    : t.dateUnknown
-                }
-                className="items-end"
-              />
-            ) : (
-              <>
-                <div>{dateFormatter.format(observedDate)}</div>
-                <div className="text-muted-foreground text-xs">
-                  {relativeObserved}
-                </div>
-              </>
-            )}
-          </div>
-        }
-      />
-      {status.helper && (
-        <p className="mt-2 text-muted-foreground text-xs italic">
-          {status.helper}
-        </p>
-      )}
+      ))}
     </MobileRecord>
   );
 }
 
-function BiomarkerRow({
-  biomarker,
-  history,
-  dateFormatter,
-  formatRelativeTime,
-  onSelect,
-}: {
-  biomarker: string;
-  history: PatientLabResultReading[];
-  dateFormatter: Intl.DateTimeFormat;
-  formatRelativeTime: (isoString: string) => string;
-  onSelect: () => void;
-}) {
+function BiomarkerRow(props: BiomarkerSeriesProps) {
   const t = useBiomarkerTranslations();
-  const sorted = selectClinicalBiomarkerTrendReadings(history);
-  const latest = sorted.at(-1) ?? null;
-  if (!latest) {
-    return null;
-  }
-
-  const observedAtIso = `${latest.observedAt}T00:00:00Z`;
-  const observedDate = parseObservedAt(latest.observedAt);
-  const relativeObserved = observedDate
-    ? formatRelativeTime(observedAtIso)
-    : null;
-  const isLowConfidenceUploadDate =
-    latest.dateConfidence === "low" && latest.dateSource === "upload_date";
-  const lowConfidenceDateDetail = formatTranslation(
-    t.uploadedDateDetailTemplate,
-    { date: latest.observedAt },
-  );
-  const status = resolveThresholdStatus(
-    latest.value,
-    latest.referenceMin,
-    latest.referenceMax,
-    t.status,
-    latest.resultType,
-    latest.isFlagged,
-  );
-  const isNumeric = isNumericReading(latest);
-  const trend = numericTrend(history);
-  const description = getBiomarkerDescription(biomarker);
-
+  const latest = latestLabReadings(props.history);
   return (
-    <TableRow>
-      <TableCell>
-        <div className="flex flex-col">
-          <div className="flex items-center gap-2">
-            <span className="font-medium text-sm">{biomarker}</span>
-            {description && (
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-muted-foreground/30 text-[10px] text-muted-foreground transition-colors hover:border-primary hover:text-link"
-                    aria-label={t.card.viewDescriptionAria.replace(
-                      "{biomarker}",
-                      biomarker,
-                    )}
-                  >
-                    ?
-                  </button>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-80 max-w-[90vw] text-sm">
-                  <p>{description}</p>
-                </HoverCardContent>
-              </HoverCard>
-            )}
-          </div>
-          <span className="text-muted-foreground text-xs">
-            {t.card.readingsCount.replace("{count}", String(history.length))}
-          </span>
-          <div className="mt-1 flex flex-wrap gap-1">
-            <Badge variant="secondary">
-              {formatLabResultCategory(latest.category)}
-            </Badge>
-            {latest.relevanceReasons.map((reason) => (
-              <Badge key={reason} variant="outline">
-                {formatLabResultReason(reason)}
-              </Badge>
-            ))}
-          </div>
-        </div>
-      </TableCell>
-      <TableCell>
-        <div className="h-10 min-w-[96px]">
-          {trend.length > 1 && (
-            <button
-              type="button"
-              className="h-full w-full cursor-pointer transition-opacity hover:opacity-80"
-              onClick={onSelect}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelect();
-                }
-              }}
-            >
-              <Sparkline
-                values={trend.map((reading) => reading.value)}
-                ariaLabel={t.card.trendAria.replace(
-                  "{biomarker}",
-                  seriesLabel(latest),
-                )}
-              />
-            </button>
-          )}
-        </div>
-      </TableCell>
-      <TableCell className="text-right text-sm">
-        <div className="flex flex-col items-end gap-0.5">
-          <span>
-            {isNumeric
-              ? `${latest.value} ${latest.unit}`
-              : (latest.stringValue ?? "–")}
-          </span>
-        </div>
-      </TableCell>
-      <TableCell className="text-right text-muted-foreground text-xs">
-        {renderRange(
-          latest.referenceMin,
-          latest.referenceMax,
-          t.status.noRange,
-        )}
-      </TableCell>
-      <TableCell className="text-muted-foreground text-xs">
-        <div className="flex flex-col gap-0.5">
-          {isLowConfidenceUploadDate || !observedDate ? (
-            <DateConfidenceBadge
-              label={t.dateUnknown}
-              detail={
-                isLowConfidenceUploadDate
-                  ? lowConfidenceDateDetail
-                  : t.dateUnknown
-              }
-            />
-          ) : (
+    <>
+      {latest.map((reading, index) => (
+        <TableRow key={reading.id}>
+          {index === 0 && (
             <>
-              <span>{dateFormatter.format(observedDate)}</span>
-              <span className="text-muted-foreground/80">
-                {relativeObserved}
-              </span>
+              <TableCell rowSpan={latest.length}>
+                <LabSeriesHeading {...props} />
+              </TableCell>
+              <TableCell rowSpan={latest.length}>
+                <SeriesSparkline {...props} />
+              </TableCell>
             </>
           )}
-        </div>
-      </TableCell>
-      <TableCell className="text-xs">
-        <div className="flex flex-col gap-1">
-          <Badge variant={status.variant}>{status.label}</Badge>
-          {status.helper ? (
-            <span className="text-[11px] text-muted-foreground">
-              {status.helper}
-            </span>
-          ) : null}
-        </div>
-      </TableCell>
-    </TableRow>
+          <TableCell className="text-right text-sm">
+            {formatLabReadingValue(reading)}
+          </TableCell>
+          <TableCell className="text-right text-muted-foreground text-xs">
+            {renderRange(
+              reading.referenceMin,
+              reading.referenceMax,
+              t.status.noRange,
+            )}
+          </TableCell>
+          <TableCell className="text-muted-foreground text-xs">
+            <LabReadingDate reading={reading} />
+          </TableCell>
+          <TableCell className="text-xs">
+            <LabReadingStatus reading={reading} />
+          </TableCell>
+        </TableRow>
+      ))}
+    </>
   );
 }
 
@@ -886,9 +757,11 @@ function buildBiomarkerCategories(
 
   for (const [name, history] of Object.entries(grouped)) {
     if (!history || history.length === 0) continue;
-    const latest = selectLatestClinicalBiomarkerReading(history);
-    if (!latest) continue;
-    const section = categorizeLabResultSection(latest);
+    const representative = latestLabReadings(history)[0];
+    if (!representative) continue;
+    const section = history.some(isAbnormalReading)
+      ? "needsAttention"
+      : categorizeLabResultSection(representative);
     buckets[section].push(name);
   }
 
@@ -918,18 +791,6 @@ function categorizeLabResultSection(
     return "treatmentMonitoring";
   }
   return "otherRelevant";
-}
-
-function isAbnormalReading(reading: PatientLabResultReading): boolean {
-  return isOutsideRangeAssessment(
-    assessLabResult({
-      resultType: reading.resultType,
-      value: reading.value,
-      referenceMin: reading.referenceMin,
-      referenceMax: reading.referenceMax,
-      isFlagged: reading.isFlagged,
-    }),
-  );
 }
 
 function renderRange(
@@ -970,16 +831,13 @@ function formatLabResultReason(
   switch (reason) {
     case "outside_range":
       return "Outside range";
+    case "source_flagged":
+      return "";
     case "oncology_relevant":
       return "Oncology relevant";
     case "cancer_care_monitoring":
       return "Care monitoring";
   }
-}
-
-function parseObservedAt(value: string) {
-  const timestamp = Date.parse(`${value}T00:00:00Z`);
-  return Number.isNaN(timestamp) ? null : new Date(timestamp);
 }
 
 type ThresholdStatus = {
@@ -1006,20 +864,11 @@ type BiomarkerStatusText = {
 };
 
 function resolveThresholdStatus(
-  value: number | null,
-  min: number | null,
-  max: number | null,
+  reading: PatientLabResultReading,
   copy: BiomarkerStatusText,
-  resultType: "numeric" | "qualitative" | string,
-  isFlagged: boolean,
 ): ThresholdStatus {
-  const assessment = assessLabResult({
-    resultType,
-    value,
-    referenceMin: min,
-    referenceMax: max,
-    isFlagged,
-  });
+  const assessment = labReadingAssessment(reading);
+  const { referenceMin: min, referenceMax: max } = reading;
 
   switch (assessment) {
     case "qualitative":
@@ -1097,33 +946,76 @@ function BiomarkerHistoryDialog({
 }) {
   const t = useBiomarkerTranslations();
   const historyCopy = t.historyDialog;
+  const { language } = useI18n();
+  const copy = getLabHistoryCopy(language);
   const trend = numericTrend(history);
-  const latest = trend.at(-1);
-  const biomarker = latest ? seriesLabel(latest) : "";
-  const count = trend.length;
+  const first = history[0];
+  const biomarker = first ? seriesLabel(first) : "";
+  const listed = [...history].sort(
+    (left, right) =>
+      Number(isLowConfidenceUploadDate(left)) -
+        Number(isLowConfidenceUploadDate(right)) ||
+      right.observedAt.localeCompare(left.observedAt),
+  );
 
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
-      <ResponsiveDialogContent className="sm:max-w-3xl">
+      <ResponsiveDialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle>
             {historyCopy.titleTemplate.replace("{biomarker}", biomarker)}
           </ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            {historyCopy.descriptionTemplate.replace("{count}", String(count))}
+            {t.card.readingsCount.replace("{count}", String(listed.length))}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
-        <div className="py-6">
-          {latest ? (
-            <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
-              <BiomarkerHistoryChart data={trend} />
-            </Suspense>
-          ) : (
-            <div className="flex h-[300px] items-center justify-center text-muted-foreground">
-              {historyCopy.empty}
-            </div>
-          )}
-        </div>
+        {discordantLabDays(history).size > 0 && (
+          <p className="text-muted-foreground text-sm">{copy.discordance}</p>
+        )}
+        {trend.length > 1 && (
+          <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
+            <BiomarkerHistoryChart data={trend} />
+          </Suspense>
+        )}
+        {listed.length ? (
+          <ul className="divide-y">
+            {listed.map((reading) => (
+              <li
+                key={reading.id}
+                className="flex flex-wrap items-start justify-between gap-3 py-2"
+              >
+                <div>
+                  <div className="text-muted-foreground text-xs">
+                    <LabReadingDate reading={reading} />
+                  </div>
+                  <strong className="text-sm">
+                    {formatLabReadingValue(reading)}
+                  </strong>
+                  {reading.clinicalNote && (
+                    <p className="text-muted-foreground text-xs">
+                      {reading.clinicalNote}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <LabReadingStatus reading={reading} />
+                  {reading.resultType === "numeric" && (
+                    <span className="text-muted-foreground text-xs">
+                      {t.card.referenceRange}:{" "}
+                      {renderRange(
+                        reading.referenceMin,
+                        reading.referenceMax,
+                        t.status.noRange,
+                      )}
+                    </span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>{historyCopy.empty}</p>
+        )}
         <ResponsiveDialogFooter>
           <ResponsiveDialogClose asChild>
             <Button variant="outline">{historyCopy.close}</Button>

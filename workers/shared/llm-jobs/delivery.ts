@@ -58,6 +58,8 @@ export async function consumeLlmJobDelivery(
         worker: input.worker,
         traceId: message.traceId,
         dispatchGeneration: message.dispatchGeneration,
+        jobType: message.jobType,
+        phase: message.phase,
         leaseMs: input.leaseMs,
         consumeAttempt: input.consumeAttempt,
         ownerTerminalizer: input.owner,

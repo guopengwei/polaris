@@ -5,6 +5,7 @@ import {
   data,
   Form,
   type MetaFunction,
+  useActionData,
   useLoaderData,
   useSearchParams,
 } from "react-router";
@@ -43,6 +44,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { useWorkflowControlsCopy } from "~/lib/i18n/workflow-controls-copy";
 import {
   type AdminAuditResult,
   exportAuditToCSV,
@@ -62,6 +64,20 @@ function normalizeSelectValue(value: string | null) {
     return undefined;
   }
   return value;
+}
+
+function utcDateBoundary(value: string | null, inclusiveEnd = false) {
+  if (!value) return undefined;
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(value))
+    throw new Response("invalid_audit_date", { status: 400 });
+  const boundary = new Date(`${value}T00:00:00Z`);
+  if (
+    !Number.isFinite(boundary.valueOf()) ||
+    boundary.toISOString().slice(0, 10) !== value
+  )
+    throw new Response("invalid_audit_date", { status: 400 });
+  if (inclusiveEnd) boundary.setUTCDate(boundary.getUTCDate() + 1);
+  return boundary;
 }
 
 type LoaderData = {
@@ -93,8 +109,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   const url = new URL(request.url);
-  const limit = Number(url.searchParams.get("limit")) || 50;
-  const offset = Number(url.searchParams.get("offset")) || 0;
+  const limit = Math.max(
+    1,
+    Math.min(100, Math.trunc(Number(url.searchParams.get("limit"))) || 50),
+  );
+  const offset = Math.max(
+    0,
+    Math.min(100_000, Math.trunc(Number(url.searchParams.get("offset"))) || 0),
+  );
   const action = normalizeSelectValue(url.searchParams.get("action"));
   const resourceType = normalizeSelectValue(
     url.searchParams.get("resourceType"),
@@ -113,8 +135,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
         resourceType,
         actorId,
         patientId,
-        startDate: startDate ? new Date(startDate) : undefined,
-        endDate: endDate ? new Date(endDate) : undefined,
+        startDate: utcDateBoundary(startDate),
+        endDateExclusive: utcDateBoundary(endDate, true),
       },
       { descriptionCopy: uiCopy.common.auditLog.descriptions },
     ),
@@ -161,20 +183,22 @@ export async function action({ request }: ActionFunctionArgs) {
     const startDate = formData.get("startDate") as string | null;
     const endDate = formData.get("endDate") as string | null;
 
-    // Fetch all matching entries (no limit for export)
+    // Reject incomplete exports rather than sending a silent truncation.
     const result = await getAdminAuditEntries(
       {
         action,
         resourceType,
         actorId,
         patientId: patientId || undefined,
-        startDate: startDate ? new Date(startDate) : undefined,
-        endDate: endDate ? new Date(endDate) : undefined,
+        startDate: utcDateBoundary(startDate),
+        endDateExclusive: utcDateBoundary(endDate, true),
         limit: 10000, // Max export limit
       },
       { descriptionCopy: uiCopy.common.auditLog.descriptions },
     );
 
+    if (result.hasMore)
+      return data({ error: "audit_export_narrow_filters" }, { status: 413 });
     // Generate export
     let content: string;
     let contentType: string;
@@ -196,6 +220,7 @@ export async function action({ request }: ActionFunctionArgs) {
     return new Response(content, {
       headers: {
         "Content-Type": contentType,
+        "Cache-Control": "private, no-store",
         "Content-Disposition": `attachment; filename="${filename}"`,
       },
     });
@@ -207,6 +232,8 @@ export async function action({ request }: ActionFunctionArgs) {
 export default function AdminAuditLogRoute() {
   const translations = useTranslations();
   const t = translations.admin.auditLog;
+  const actionResult = useActionData<typeof action>();
+  const workflowCopy = useWorkflowControlsCopy();
   const commonT = translations.common;
   const paginationT = translations.common.pagination;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
@@ -283,6 +310,11 @@ export default function AdminAuditLogRoute() {
         />
       </MetricStrip>
 
+      {actionResult?.error === "audit_export_narrow_filters" && (
+        <p role="alert" className="text-destructive text-sm">
+          {workflowCopy.auditExportLimit}
+        </p>
+      )}
       {/* Export Dialog */}
       <Dialog open={showExportDialog} onOpenChange={setShowExportDialog}>
         <DialogContent className="sm:max-w-2xl">
@@ -295,6 +327,11 @@ export default function AdminAuditLogRoute() {
             onSubmit={() => setShowExportDialog(false)}
           >
             <input type="hidden" name="_intent" value="export" />
+            <input
+              type="hidden"
+              name="patientId"
+              value={searchParams.get("patientId") ?? ""}
+            />
 
             <div className="grid gap-4 md:grid-cols-2">
               <div>
@@ -314,7 +351,7 @@ export default function AdminAuditLogRoute() {
 
               <div>
                 <Label htmlFor="export-actor">{t.export.fields.actor}</Label>
-                <Select name="actorId" defaultValue={ALL_SELECT_VALUE}>
+                <Select name="actorId" defaultValue={actorIdValue}>
                   <SelectTrigger id="export-actor">
                     <SelectValue placeholder={t.common.allActors} />
                   </SelectTrigger>
@@ -333,7 +370,7 @@ export default function AdminAuditLogRoute() {
 
               <div>
                 <Label htmlFor="export-action">{t.export.fields.action}</Label>
-                <Select name="action" defaultValue={ALL_SELECT_VALUE}>
+                <Select name="action" defaultValue={actionValue}>
                   <SelectTrigger id="export-action">
                     <SelectValue placeholder={t.common.allActions} />
                   </SelectTrigger>
@@ -354,7 +391,7 @@ export default function AdminAuditLogRoute() {
                 <Label htmlFor="export-resource">
                   {t.export.fields.resourceType}
                 </Label>
-                <Select name="resourceType" defaultValue={ALL_SELECT_VALUE}>
+                <Select name="resourceType" defaultValue={resourceTypeValue}>
                   <SelectTrigger id="export-resource">
                     <SelectValue placeholder={t.common.allResourceTypes} />
                   </SelectTrigger>
@@ -379,6 +416,7 @@ export default function AdminAuditLogRoute() {
                   type="date"
                   id="export-start"
                   name="startDate"
+                  defaultValue={searchParams.get("startDate") ?? ""}
                   className="w-full"
                 />
               </div>
@@ -389,6 +427,7 @@ export default function AdminAuditLogRoute() {
                   type="date"
                   id="export-end"
                   name="endDate"
+                  defaultValue={searchParams.get("endDate") ?? ""}
                   className="w-full"
                 />
               </div>

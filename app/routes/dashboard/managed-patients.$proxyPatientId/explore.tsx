@@ -38,6 +38,7 @@ import {
   startProxyPatientRunAll,
 } from "~/lib/services/run-all-orchestrator.server";
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
+import { readTaskOperationId } from "~/lib/task-state";
 import { requireUser } from "~/middlewares/auth-guard";
 import type {
   RunAllActionData,
@@ -69,6 +70,7 @@ type ProxyExploreActionData =
         | typeof SCHEDULE_HIS_EXPORT_INTENT
         | typeof SCHEDULE_PATIENT_EDUCATION_INTENT;
       jobId: string;
+      operationId?: string | null;
     }
   | {
       success: false;
@@ -77,6 +79,7 @@ type ProxyExploreActionData =
         | typeof SCHEDULE_HIS_EXPORT_INTENT
         | typeof SCHEDULE_PATIENT_EDUCATION_INTENT;
       error: string;
+      operationId?: string | null;
       creditBalance?: number;
       freeTrialRemaining?: number;
       failedTools?: RunAllToolId[];
@@ -247,6 +250,7 @@ export async function action({
 
   const formData = await request.formData();
   const intent = formData.get("intent");
+  const operationId = readTaskOperationId(formData);
   const normalizedIntent = typeof intent === "string" ? intent : undefined;
 
   try {
@@ -288,6 +292,7 @@ export async function action({
           {
             success: false,
             intent: resolveErrorIntent(normalizedIntent),
+            operationId,
             error: uiCopy.errors.serverConfiguration,
           },
           { status: 500 },
@@ -308,6 +313,7 @@ export async function action({
           {
             success: false,
             intent: SCHEDULE_HIS_EXPORT_INTENT,
+            operationId,
             error: uiCopy.common.messages.invalidRequest,
           },
           { status: 400 },
@@ -326,6 +332,7 @@ export async function action({
       return data<ProxyExploreActionData>({
         success: true,
         intent: SCHEDULE_HIS_EXPORT_INTENT,
+        operationId,
         jobId,
       });
     }
@@ -341,6 +348,7 @@ export async function action({
       return data<ProxyExploreActionData>({
         success: true,
         intent: SCHEDULE_PATIENT_EDUCATION_INTENT,
+        operationId,
         jobId,
       });
     }
@@ -472,6 +480,9 @@ export async function action({
       recommendationJobId: null,
       failedTools: [],
       startedTools: runAll.startedTools,
+      skippedTools: runAll.skippedTools,
+      waitingTools: runAll.waitingTools,
+      reservedTools: runAll.reservedTools,
     });
   } catch (error) {
     if (error instanceof Response) {
@@ -482,6 +493,7 @@ export async function action({
         {
           success: false,
           intent: resolveErrorIntent(normalizedIntent),
+          operationId,
           error: "payment_required",
           creditBalance: error.creditBalance,
           freeTrialRemaining: error.freeTrialRemaining,
@@ -495,6 +507,7 @@ export async function action({
       {
         success: false,
         intent: resolveErrorIntent(normalizedIntent),
+        operationId,
         error:
           error instanceof Error ? error.message : uiCopy.errors.unexpected,
       },

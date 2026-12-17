@@ -278,10 +278,25 @@ async function deployWorker(configPath, envName, run, environment) {
   }
 }
 
+async function openDeploymentGraph(target) {
+  const [{ inventory }, { beginGraphDeployment, finishGraphDeployment }] =
+    await Promise.all([
+      import("./release/cutover.mjs"),
+      import("./release/graph-attestation.mjs"),
+    ]);
+  const db = inventory(target);
+  const generation = beginGraphDeployment(db.query);
+  return () => finishGraphDeployment(db.query, generation, db.versions());
+}
+
 export async function deploy(
   argv,
   configs,
-  { run = execCommand, prepare = prepareBuild } = {},
+  {
+    run = execCommand,
+    prepare = prepareBuild,
+    openGraph = openDeploymentGraph,
+  } = {},
 ) {
   const { env, dryRun, skipBuild } = parseArgs(argv);
   const target = env ?? "production"; // Only a dry run can omit --env.
@@ -309,8 +324,10 @@ export async function deploy(
   if (!skipBuild) await run("pnpm", ["build"], environment);
   // Verify even --skip-build BEFORE deploying the first service.
   prepare(target);
+  const finishGraph = await openGraph(target);
   for (const config of configs)
     await deployWorker(config, deploymentEnv, run, environment);
+  await finishGraph();
 }
 
 export async function main(argv = process.argv.slice(2), dependencies = {}) {

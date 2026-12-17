@@ -5,7 +5,10 @@ import {
   secondOpinionReports,
   user,
 } from "~/lib/database/schema";
-import { fetchSecondOpinionJobs } from "~/lib/queries/second-opinion.server";
+import {
+  fetchSecondOpinionJobs,
+  fetchSecondOpinionReports,
+} from "~/lib/queries/second-opinion.server";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -62,6 +65,7 @@ describe("fetchSecondOpinionJobs", () => {
 
   it("reports stale pending jobs as completed when their report row was already updated", async () => {
     const patientId = randomUUID();
+    const jobId = randomUUID();
     const guidelineId = "current-care-plan";
     const contextHash = "ctx-second-opinion-query-recovered";
     const questionHash = "question-hash-query-recovered";
@@ -85,7 +89,7 @@ describe("fetchSecondOpinionJobs", () => {
     });
 
     await context.db.insert(secondOpinionReports).values({
-      id: randomUUID(),
+      id: `second_opinion:${jobId}`,
       analysisRunId: null,
       patientId,
       guidelineId,
@@ -105,7 +109,7 @@ describe("fetchSecondOpinionJobs", () => {
     });
 
     await context.db.insert(guidelineJobs).values({
-      id: randomUUID(),
+      id: jobId,
       type: "second-opinion",
       patientId,
       guidelineId,
@@ -128,16 +132,29 @@ describe("fetchSecondOpinionJobs", () => {
       updatedAt: queuedAt,
     });
 
+    const [old] = await context.db.select().from(guidelineJobs);
+    if (!old) throw new Error("missing test execution");
+    const nextId = randomUUID();
+    await context.db.insert(guidelineJobs).values({
+      ...old,
+      id: nextId,
+      queuedAt: reportGeneratedAt,
+      updatedAt: reportGeneratedAt,
+    });
     const jobs = await fetchSecondOpinionJobs(patientId, { language: "en" });
 
-    expect(jobs).toHaveLength(1);
-    expect(jobs[0]?.status).toBe("completed");
-    expect(jobs[0]?.currentStage).toBe("completed");
-    expect(jobs[0]?.completedAt).toBe(reportGeneratedAt.toISOString());
+    expect(jobs).toHaveLength(2);
+    expect(jobs.find((job) => job.id === jobId)).toMatchObject({
+      status: "completed",
+      currentStage: "completed",
+      completedAt: reportGeneratedAt.toISOString(),
+    });
+    expect(jobs.find((job) => job.id === nextId)?.status).toBe("processing");
   });
 
   it("does not recover a pending job from a malformed completed report", async () => {
     const patientId = randomUUID();
+    const jobId = randomUUID();
     const guidelineId = "current-care-plan";
     const contextHash = "ctx-invalid-opinion";
     const questionHash = "question-invalid-opinion";
@@ -159,7 +176,7 @@ describe("fetchSecondOpinionJobs", () => {
       updatedAt: queuedAt,
     });
     await context.db.insert(secondOpinionReports).values({
-      id: randomUUID(),
+      id: `second_opinion:${jobId}`,
       analysisRunId: null,
       patientId,
       guidelineId,
@@ -178,7 +195,7 @@ describe("fetchSecondOpinionJobs", () => {
       updatedAt: generatedAt,
     });
     await context.db.insert(guidelineJobs).values({
-      id: randomUUID(),
+      id: jobId,
       type: "second-opinion",
       patientId,
       guidelineId,
@@ -204,5 +221,49 @@ describe("fetchSecondOpinionJobs", () => {
     const [job] = await fetchSecondOpinionJobs(patientId, { language: "en" });
     expect(job?.status).toBe("processing");
     expect(job?.currentStage).not.toBe("completed");
+  });
+  it("provides stable bounded report-history reads above 100 distinct snapshot hashes", async () => {
+    const now = new Date();
+    const patientId = "history-patient";
+    await context.db.insert(user).values({
+      id: patientId,
+      name: "Synthetic",
+      email: "history@example.test",
+      emailVerified: true,
+      role: "patient",
+      createdAt: now,
+      updatedAt: now,
+    });
+    for (let i = 0; i < 101; i++) {
+      const index = String(i).padStart(3, "0");
+      await context.db.insert(secondOpinionReports).values({
+        id: `report-${index}`,
+        patientId,
+        guidelineId: "fixture",
+        model: "fixture-model",
+        contextHash: `context-${index}`,
+        questionHash: "fixture",
+        language: "en",
+        questions: "[]",
+        report: JSON.stringify(validSecondOpinionPayload()),
+        status: "completed",
+        generatedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    for (const [page, expected] of [
+      [0, ["report-100", "report-099"]],
+      [98, ["report-002", "report-001"]],
+      [99, ["report-001", "report-000"]],
+      [100, ["report-000"]],
+      [101, []],
+    ] as const) {
+      const rows = await fetchSecondOpinionReports(patientId, {
+        language: "en",
+        reportPage: page,
+      });
+      expect(rows.map(({ id }) => id)).toEqual(expected);
+    }
   });
 });

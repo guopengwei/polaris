@@ -1,7 +1,16 @@
 import { randomUUID } from "node:crypto";
+import { reconcileTransitionalJobPayments } from "@workers/shared/payment";
 import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   clinicalTrialMatches,
   jobPaymentRecords,
@@ -1069,6 +1078,152 @@ describe("trial matching worker service", () => {
 
     expect(result.jobId).not.toBe(cachedJobId);
     expect(context.queues.trialMatching.drain()).toHaveLength(1);
+  });
+
+  async function seedAtomicTrialSearch() {
+    const { db, env } = context;
+    Object.assign(env, { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER: "true" });
+    const patientId = randomUUID();
+    const now = new Date();
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.test`,
+      name: "Synthetic trial admission",
+      role: "patient",
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Non-small cell lung cancer",
+      createdAt: now,
+      updatedAt: now,
+    });
+    return { patientId, requestedBy: patientId, userRole: "patient" };
+  }
+
+  it("preserves an older owner-only row but does not return it as a runnable direct receipt", async () => {
+    const input = await seedAtomicTrialSearch();
+    const { db, env } = context;
+    Object.assign(env, { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER: "false" });
+    const legacy = await triggerTrialMatchingJob(env, input);
+    context.queues.trialMatching.drain();
+
+    Object.assign(env, { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER: "true" });
+    await expect(triggerTrialMatchingJob(env, input)).rejects.toThrow();
+    expect(await db.query.trialMatchingJobs.findMany()).toMatchObject([
+      { id: legacy.jobId, status: "queued" },
+    ]);
+    expect(await db.query.llmJobs.findMany()).toHaveLength(0);
+    expect(await db.query.jobPaymentRecords.findMany()).toHaveLength(1);
+    expect(context.queues.trialMatching.drain()).toHaveLength(0);
+  });
+
+  it("rolls back both receipt writes and restores credit when the owner cannot be inserted", async () => {
+    const input = await seedAtomicTrialSearch();
+    const { db, env } = context;
+    await env.DB.exec(`CREATE TRIGGER fixture_trial_owner_unavailable
+      BEFORE INSERT ON trial_matching_jobs BEGIN
+        SELECT RAISE(ABORT, 'fixture_trial_owner_unavailable');
+      END;`);
+    try {
+      await expect(triggerTrialMatchingJob(env, input)).rejects.toThrow();
+      expect(await db.query.trialMatchingJobs.findMany()).toHaveLength(0);
+      expect(await db.query.llmJobs.findMany()).toHaveLength(0);
+      expect(await db.query.jobPaymentRecords.findMany()).toMatchObject([
+        { paymentStatus: "refunded" },
+      ]);
+      expect(context.queues.trialMatching.drain()).toHaveLength(0);
+    } finally {
+      await env.DB.exec("DROP TRIGGER fixture_trial_owner_unavailable;");
+    }
+    const accepted = await triggerTrialMatchingJob(env, input);
+    expect(await db.query.trialMatchingJobs.findMany()).toMatchObject([
+      { id: accepted.jobId, status: "queued" },
+    ]);
+    expect(await db.query.llmJobs.findMany()).toMatchObject([
+      { id: accepted.jobId, status: "queued" },
+    ]);
+    expect(context.queues.trialMatching.drain()).toHaveLength(1);
+  });
+
+  it("leaves an uncertain admission for durable credit reconciliation", async () => {
+    const input = await seedAtomicTrialSearch();
+    const { db, env } = context;
+    const prepare = env.DB.prepare.bind(env.DB);
+    const prepareSpy = vi
+      .spyOn(env.DB, "prepare")
+      .mockImplementation((query) => {
+        if (
+          query.startsWith('insert into "llm_jobs"') ||
+          query.includes('inner join "trial_matching_jobs"')
+        )
+          throw new Error("fixture admission database unavailable");
+        return prepare(query);
+      });
+    try {
+      await expect(triggerTrialMatchingJob(env, input)).rejects.toThrow();
+    } finally {
+      prepareSpy.mockRestore();
+    }
+    expect(await db.query.trialMatchingJobs.findMany()).toHaveLength(0);
+    expect(await db.query.jobPaymentRecords.findMany()).toMatchObject([
+      { paymentStatus: "free_trial" },
+    ]);
+    await reconcileTransitionalJobPayments(db, new Date(Date.now() + 60_000));
+    expect(await db.query.jobPaymentRecords.findMany()).toMatchObject([
+      { paymentStatus: "refunded" },
+    ]);
+  });
+
+  it("keeps one accepted owner, canonical receipt and reservation after a lost acknowledgement", async () => {
+    const input = await seedAtomicTrialSearch();
+    const { db, env } = context;
+    const prepare = env.DB.prepare.bind(env.DB);
+    let lostAcknowledgements = 0;
+    const prepareSpy = vi
+      .spyOn(env.DB, "prepare")
+      .mockImplementation((query) => {
+        const statement = prepare(query);
+        if (!query.startsWith('insert into "llm_jobs"')) return statement;
+        const bind = statement.bind.bind(statement);
+        vi.spyOn(statement, "bind").mockImplementation((...args: unknown[]) => {
+          const bound = bind(...args);
+          const raw = bound.raw.bind(bound);
+          vi.spyOn(bound, "raw").mockImplementation(async () => {
+            await raw();
+            lostAcknowledgements++;
+            throw new Error("fixture response lost after durable insert");
+          });
+          return bound;
+        });
+        return statement;
+      });
+    try {
+      const accepted = await triggerTrialMatchingJob(env, input);
+      expect(lostAcknowledgements).toBe(1);
+      await expect(triggerTrialMatchingJob(env, input)).resolves.toEqual({
+        jobId: accepted.jobId,
+        paymentRecordId: null,
+      });
+      expect(await db.query.trialMatchingJobs.findMany()).toMatchObject([
+        { id: accepted.jobId, status: "queued" },
+      ]);
+      expect(await db.query.llmJobs.findMany()).toMatchObject([
+        { id: accepted.jobId, status: "queued" },
+      ]);
+      expect(await db.query.jobPaymentRecords.findMany()).toMatchObject([
+        {
+          id: accepted.paymentRecordId,
+          jobId: accepted.jobId,
+          paymentStatus: "free_trial",
+        },
+      ]);
+      expect(context.queues.trialMatching.drain()).toHaveLength(1);
+    } finally {
+      prepareSpy.mockRestore();
+    }
   });
 
   it("dual-writes canonical trial matcher jobs and enqueues canonical message when runtime-v2 is on", async () => {

@@ -1,3 +1,7 @@
+import {
+  CLINICAL_SUMMARY_OUTPUT_BUDGET,
+  clinicalSummaryGenerationKey,
+} from "@workers/lib/genai/text-generation-contract";
 import { CircuitBreaker } from "@workers/shared/circuit-breaker";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
@@ -28,7 +32,6 @@ import {
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { z } from "zod/v3";
 import {
   aiTaskOutputs,
   aiTasks,
@@ -38,10 +41,20 @@ import {
   patientContextSnapshots,
 } from "~/lib/database/schema";
 import { parseInsightMetadata } from "~/lib/documents/metadata-contracts";
+import { hasExpectedSummaryLanguage } from "~/lib/i18n/summary-language";
 import type { Logger } from "~/lib/observability/logger";
-import { extractClinicalSummaryFromSnapshotMetadata } from "~/lib/services/clinical-summary.server";
+import {
+  CLINICAL_SUMMARY_TASK_TYPE,
+  extractClinicalSummaryFromSnapshotMetadata,
+} from "~/lib/services/clinical-summary.server";
 
 import { GeminiAdapter } from "./adapters/gemini";
+import {
+  ADMIN_CLINICAL_SUMMARY_CONTEXT,
+  assertClinicalSummaryLanguage,
+  buildAdminClinicalSummaryPrompt,
+  parseClinicalSummaryPayload,
+} from "./clinical-summary";
 import { isRetryableError } from "./errors";
 import {
   MAX_AI_PROCESSING_STALENESS_MS,
@@ -74,18 +87,8 @@ const SYSTEM_CONTEXT = [
   "Reference document titles when possible and keep the response under 300 words.",
 ].join(" ");
 
-const ADMIN_CLINICAL_SUMMARY_TASK_TYPE = "admin_clinical_summary";
-const CLINICAL_SUMMARY_PROMPT_VERSION = 2;
 const AI_RUNTIME_V2_RETRY_DELAY_SECONDS = 30;
 const AI_RUNTIME_V2_LEASE_MS = 10 * 60_000;
-
-const ADMIN_CLINICAL_SUMMARY_CONTEXT = [
-  "You are the Polaris oncology assistant.",
-  "Write a comprehensive clinical summary for an internal admin view.",
-  "Base the summary strictly on the provided patient snapshot context.",
-  "Follow the output template, avoid speculation, do not diagnose, and clearly note unknowns.",
-  "Do not include the patient ID. Return Markdown only.",
-].join(" ");
 
 const cacheRegistry = new WeakMap<Env, Promise<EncryptedLlmCache>>();
 const breakerRegistry = new WeakMap<Env, CircuitBreaker>();
@@ -296,68 +299,6 @@ function buildSummaryPrompt(
   };
 }
 
-const clinicalSummaryPayloadSchema = z.object({
-  forceRegenerate: z.boolean().optional(),
-  snapshotId: z.string().min(8),
-  snapshotHash: z.string().min(8),
-  promptVersion: z.number().int().positive().optional(),
-});
-
-function parseClinicalSummaryPayload(message: AiQueueMessage) {
-  const raw = message.payload;
-  const result = clinicalSummaryPayloadSchema.safeParse(raw);
-  if (!result.success) {
-    throw new HttpError(400, "Invalid clinical summary payload", {
-      code: "clinical_summary_payload_invalid",
-      expose: false,
-    });
-  }
-  return {
-    forceRegenerate: result.data.forceRegenerate ?? false,
-    snapshotId: result.data.snapshotId,
-    snapshotHash: result.data.snapshotHash,
-    promptVersion: result.data.promptVersion ?? CLINICAL_SUMMARY_PROMPT_VERSION,
-  };
-}
-
-function buildAdminClinicalSummaryPrompt(input: {
-  snapshotSummary: string;
-  promptVersion: number;
-}): { prompt: string; metadata: Record<string, unknown> } {
-  const prompt = [
-    "Task: Create a comprehensive clinical summary from the patient snapshot context.",
-    "",
-    "Output requirements:",
-    "- Markdown only",
-    "- Output exactly 8 bullets (no headings) in the exact order below",
-    "- No sub-bullets, no tables",
-    "- Each bullet should be 1–2 short sentences (max ~35 words)",
-    "- Prefer concrete details (dates, document titles, values) when present",
-    '- If a detail is missing, write "Unknown" rather than guessing',
-    "- Do not include patient ID",
-    "",
-    "Bullet template (use this exact structure):",
-    "- **Patient overview:** Age/sex (if present) and primary problem/cancer type (if known).",
-    "- **Cancer diagnosis & stage:** Diagnosis, stage, and disease sites (if present).",
-    "- **Histology / pathology:** Key pathology/histology details (if present).",
-    "- **Key biomarkers / genomics:** Important biomarkers/mutations and dates/values (if present).",
-    "- **Treatments to date:** Systemic therapy/surgery/radiation and relevant dates (if present).",
-    "- **Response / imaging:** Latest imaging/response assessment with dates (if present).",
-    "- **Symptoms / toxicities:** Active symptoms, complications, and severity (if present).",
-    "- **Next steps / open questions:** Upcoming actions, pending workup, and clarifications needed.",
-    "",
-    "Patient snapshot context:",
-    input.snapshotSummary.trim(),
-  ].join("\n");
-
-  return {
-    prompt,
-    metadata: {
-      promptVersion: input.promptVersion,
-    },
-  };
-}
-
 function resolveCacheTtl(priority: "background" | "interactive"): number {
   const hours = priority === "interactive" ? 6 : 24;
   return hours * 60 * 60;
@@ -478,8 +419,19 @@ async function processAiMessage(
     let outputCached: boolean | null = null;
     let outputModel: string | null = null;
 
-    if (message.taskType === ADMIN_CLINICAL_SUMMARY_TASK_TYPE) {
+    if (message.taskType === CLINICAL_SUMMARY_TASK_TYPE) {
       const payload = parseClinicalSummaryPayload(message);
+      const generationKey = clinicalSummaryGenerationKey(env);
+      if (payload.generationKey && payload.generationKey !== generationKey) {
+        throw new HttpError(
+          409,
+          "Clinical summary generation contract changed",
+          {
+            code: "clinical_summary_generation_contract_changed",
+            expose: false,
+          },
+        );
+      }
 
       const snapshot = await db.query.patientContextSnapshots.findFirst({
         where: and(
@@ -516,11 +468,12 @@ async function processAiMessage(
             snapshotMetadata: snapshot.metadata ?? null,
             snapshotHash: snapshot.inputHash,
             promptVersion: payload.promptVersion,
+            generationKey,
           });
 
       if (existingSummary) {
         outputCached = true;
-        outputModel = "snapshot_metadata";
+        outputModel = existingSummary.model ?? null;
         const artifact: InsertAiTaskOutput = {
           taskId: message.taskId,
           artifactType: "clinical_summary",
@@ -528,14 +481,16 @@ async function processAiMessage(
           result: JSON.stringify({
             summary: existingSummary.text,
             cached: true,
-            model: "snapshot_metadata",
+            model: existingSummary.model,
+            generationKey,
             snapshotId: snapshot.id,
             snapshotHash: snapshot.inputHash,
             promptVersion: payload.promptVersion,
           }),
           metadata: JSON.stringify({
             cached: true,
-            model: "snapshot_metadata",
+            model: existingSummary.model,
+            generationKey,
             generatedAt: now.toISOString(),
           }),
           createdAt: now,
@@ -565,7 +520,8 @@ async function processAiMessage(
           prompt: prompt.prompt,
           context: ADMIN_CLINICAL_SUMMARY_CONTEXT,
           language,
-          maxOutputTokens: 65536,
+          maxOutputTokens: CLINICAL_SUMMARY_OUTPUT_BUDGET,
+          validateText: (text) => hasExpectedSummaryLanguage(text, language),
           metadata: {
             ...prompt.metadata,
             patientId: message.patientId,
@@ -577,6 +533,7 @@ async function processAiMessage(
           },
           ttlSeconds: resolveCacheTtl(message.priority),
         });
+        assertClinicalSummaryLanguage(result.text, language);
         outputCached = result.cached;
         outputModel = result.model;
 
@@ -584,6 +541,7 @@ async function processAiMessage(
           text: result.text,
           model: result.model,
           language,
+          generationKey,
           promptVersion: payload.promptVersion,
           contextHash: snapshot.inputHash,
           generatedAt: new Date().toISOString(),
@@ -603,6 +561,7 @@ async function processAiMessage(
             summary: result.text,
             cached: result.cached,
             model: result.model,
+            generationKey,
             snapshotId: snapshot.id,
             snapshotHash: snapshot.inputHash,
             promptVersion: payload.promptVersion,
@@ -751,7 +710,7 @@ async function handleQueue(
     if (
       canonical.success &&
       (runtimeV2Enabled ||
-        canonical.data.jobType === ADMIN_CLINICAL_SUMMARY_TASK_TYPE)
+        canonical.data.jobType === CLINICAL_SUMMARY_TASK_TYPE)
     ) {
       // Drain admitted canonical summaries even after the runtime flag is disabled.
       if (
@@ -761,7 +720,7 @@ async function handleQueue(
           where: and(
             eq(llmJobs.id, canonical.data.jobId),
             eq(llmJobs.worker, "ai"),
-            eq(llmJobs.jobType, ADMIN_CLINICAL_SUMMARY_TASK_TYPE),
+            eq(llmJobs.jobType, CLINICAL_SUMMARY_TASK_TYPE),
           ),
         }))
       ) {
@@ -935,7 +894,7 @@ async function handleScheduled(
     const db = getWorkerDb(context.env);
     const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
       worker: "ai",
-      jobType: runtimeV2Enabled ? undefined : ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+      jobType: runtimeV2Enabled ? undefined : CLINICAL_SUMMARY_TASK_TYPE,
       ownerTerminalizer: createAiOwnerTerminalizer(db),
       nowMs: event.scheduledTime,
       maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,

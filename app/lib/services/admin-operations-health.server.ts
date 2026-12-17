@@ -135,6 +135,14 @@ export async function getAdminOperationsHealth() {
             and(
               eq(llmJobs.releaseSetId, activation.activeReleaseSetId),
               eq(llmJobs.status, "failed"),
+              sql`EXISTS (
+                SELECT 1 FROM case_refresh_items i
+                JOIN patient_analysis_state p ON p.refresh_item_id = i.id
+                  AND p.patient_id = ${llmJobs.patientId}
+                WHERE i.id = ${llmJobs.refreshItemId}
+                  AND i.canonical_job_id = ${llmJobs.id}
+                  AND p.currentness = 'failed'
+              )`,
             ),
           )
       : Promise.resolve([{ value: 0 }]),
@@ -152,7 +160,7 @@ export async function getAdminOperationsHealth() {
             ) THEN 1 ELSE 0 END AS awaits_pdf
         FROM llm_jobs jobs
         INNER JOIN case_refresh_items items
-          ON items.id = jobs.refresh_item_id
+          ON items.id = jobs.refresh_item_id AND items.canonical_job_id = jobs.id
         WHERE jobs.status IN ('completed', 'failed', 'canceled')
           AND items.status NOT IN (
             'completed', 'failed', 'canceled', 'excluded', 'not_applicable'

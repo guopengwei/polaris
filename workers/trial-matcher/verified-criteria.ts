@@ -1,6 +1,7 @@
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
+import { indexExplicitRegistryCriteria } from "./criteria";
 import type { TrialAssessment } from "./types";
 
 type Finding = NonNullable<TrialAssessment["criteria_assessments"]>[number];
@@ -59,11 +60,35 @@ function factReference(finding: Finding, context: string): string | null {
   return ref;
 }
 
+// A line can be a factually correct description of an option yet not a
+// requirement. Only a singleton, explicitly headed section can stand alone.
+// Read the complete registry text, not the model's subset or clipped packet.
+// Abstain rather than guessing at cross-section exceptions or cohort scope.
+function standalonePredicates(source: string) {
+  const criteria = indexExplicitRegistryCriteria(source);
+  const standalone = new Map<string, string>();
+  if (
+    criteria.some((criterion) => !criterion.kind) ||
+    /\b(?:if|unless|except\w*|otherwise|alternatively|either|or|cohorts?|arms?|subgroups?|strata|stratum|one of|any of|only for)\b|\[\.\.\.middle omitted/iu.test(
+      source,
+    )
+  )
+    return standalone;
+  for (const kind of ["inclusion", "exclusion"] as const) {
+    const section = criteria.filter((criterion) => criterion.kind === kind);
+    if (section.length === 1 && section[0])
+      standalone.set(kind, section[0].text);
+  }
+  return standalone;
+}
+
 export function guardCompactTrialDecision(
   assessment: TrialAssessment,
   language: string | undefined,
   context: string,
+  registryCriteria: string,
 ): TrialAssessment {
+  const standalone = standalonePredicates(registryCriteria);
   const dictionary = getMergedDictionary(
     resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
   );
@@ -71,7 +96,10 @@ export function guardCompactTrialDecision(
   const labels = dictionary.dashboard.trials.resultsExperience.evidence;
   const findings: Finding[] = (assessment.criteria_assessments ?? []).map(
     (f) => {
-      const fact = factReference(f, context);
+      const fact =
+        f.criterion_kind && standalone.get(f.criterion_kind) === f.criterion
+          ? factReference(f, context)
+          : null;
       if (fact)
         return {
           ...f,

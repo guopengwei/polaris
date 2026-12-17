@@ -269,7 +269,7 @@ it("terminalizes single-trial failures without a nonexistent batch owner", async
     jobId: id,
     worker: "trial-matcher",
     jobType: "single-trial-assessment",
-    phase: "assess",
+    phase: "default",
     attempt: 0,
     dispatchGeneration: 1,
   });

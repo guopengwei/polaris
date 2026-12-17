@@ -1,10 +1,21 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { resolve } from "node:path";
 import { parseJsonc } from "../deploy-all-workers.mjs";
 
+import { inventory } from "./cutover.mjs";
+import {
+  attestPreparedGraph,
+  getGraphAttestation,
+  graphDigest,
+} from "./graph-attestation.mjs";
 import { assertCurrentManifest } from "./verify-qualified-graph.mjs";
 
 const projectRoot = resolve(import.meta.dirname, "../..");
@@ -14,14 +25,23 @@ const manifestPath = resolve(
 );
 const environment = process.argv[3] ?? "staging";
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+const db = inventory(environment);
+const observed = getGraphAttestation(db.query);
+if (
+  observed?.deploying !== 0 ||
+  observed.graphDigest !== graphDigest(manifest.workerVersions)
+)
+  throw new Error("release_graph_deployment_unverified");
+const head = execFileSync("git", ["rev-parse", "HEAD"], {
+  cwd: projectRoot,
+  encoding: "utf8",
+}).trim();
 assertCurrentManifest(
   manifest,
   process.env.RELEASE_MANIFEST_SIGNING_KEY,
   environment,
-  execFileSync("git", ["rev-parse", "HEAD"], {
-    cwd: projectRoot,
-    encoding: "utf8",
-  }).trim(),
+  head,
+  db,
 );
 
 function quote(value) {
@@ -95,5 +115,16 @@ try {
   execFileSync("pnpm", args, { cwd: projectRoot, stdio: "inherit" });
 } finally {
   unlinkSync(sqlPath);
+}
+assertCurrentManifest(
+  manifest,
+  process.env.RELEASE_MANIFEST_SIGNING_KEY,
+  environment,
+  head,
+  db,
+);
+attestPreparedGraph(db.query, observed.generation, manifest, releaseSetId);
+if (process.env.GITHUB_OUTPUT) {
+  appendFileSync(process.env.GITHUB_OUTPUT, `release_id=${releaseSetId}\n`);
 }
 process.stdout.write(`${releaseSetId}\n`);

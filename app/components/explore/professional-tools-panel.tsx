@@ -15,12 +15,14 @@ type ProfessionalReportJob = {
 };
 
 export function ProfessionalToolsPanel({
+  patientScope,
   latestGuideline,
   hisExportJob,
   hisExportResult,
   patientEducationJob,
   patientEducationResult,
 }: {
+  patientScope?: string;
   latestGuideline: {
     id: string;
     completedAt: string | Date | null;
@@ -44,11 +46,13 @@ export function ProfessionalToolsPanel({
   return (
     <div className="grid gap-4 xl:grid-cols-2">
       <HisExportCard
+        key={patientScope}
         latestGuideline={latestGuideline}
         job={hisExportJob}
         result={hisExportResult}
       />
       <PatientEducationCard
+        key={patientScope}
         job={patientEducationJob}
         result={patientEducationResult}
       />

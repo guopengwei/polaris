@@ -51,6 +51,7 @@ export type ReportPdfRecord = {
   manifestValid: boolean;
   groundingAudited?: boolean;
   publicationValid?: boolean;
+  educationSourceRef?: string;
 };
 
 const analysisEngineByReportType: Partial<
@@ -402,6 +403,7 @@ export async function resolveReportPdfRecord(
       return {
         ...reportPdfRecordFromSource(input.reportType, { ...row, pdfKey }),
         ...educationJobVersions,
+        educationSourceRef: row.resultRef ?? undefined,
       };
     }
     default:

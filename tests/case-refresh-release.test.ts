@@ -12,6 +12,7 @@ import {
   patientAnalysisState,
   releaseActivations,
   releaseContracts,
+  releaseGraphAttestations,
   releaseSetEvents,
   releaseSetMembers,
   releaseSets,
@@ -114,6 +115,25 @@ describe("Case Refresh release activation", () => {
     ).rejects.toMatchObject({ status: 409 });
     expect(await context.db.select().from(releaseSetEvents)).toHaveLength(0);
     vi.stubEnv("POLARIS_BUILD_SHA", "a".repeat(40));
+    await expect(
+      activateReleaseSet({
+        actorId: "admin_user_default",
+        releaseSetId: "release-prepared",
+        expectedActiveReleaseSetId: null,
+        expectedRevision: 0,
+        reason: "same commit without qualified graph",
+      }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(await context.db.select().from(releaseSetEvents)).toHaveLength(0);
+    await context.db.insert(releaseGraphAttestations).values({
+      id: "global",
+      generation: "00000000-0000-4000-8000-000000000001",
+      deploying: false,
+      graphDigest: `sha256:${"a".repeat(64)}`,
+      releaseSetId: "release-prepared",
+      manifestDigest: "sha256:new-manifest",
+      verifiedAt: new Date(),
+    });
     const receipt = await activateReleaseSet({
       actorId: "admin_user_default",
       releaseSetId: "release-prepared",

@@ -63,7 +63,7 @@ export async function driftPatients(env: Env) {
     FROM patient_analysis_state state
     JOIN patient_snapshot_selection latest ON latest.patient_id=state.patient_id AND latest.dirty=0
     WHERE latest.snapshot_id IS NOT NULL AND state.snapshot_id IS NOT latest.snapshot_id
-      AND (state.artifact_id IS NOT NULL OR state.currentness = 'refreshing' OR state.reason_code = 'patient_snapshot_changed')
+      AND (state.artifact_id IS NOT NULL OR state.currentness = 'refreshing' OR state.reason_code IN ('patient_snapshot_changed','validated','validated_historical'))
       AND state.currentness IN ('current', 'stale', 'refreshing')
       AND state.report_family IN ('guideline_recommendation', 'guideline_analysis', 'second_opinion', 'trial_candidate_assessment', 'molecular_tumor_board')
       AND state.patient_id > ?

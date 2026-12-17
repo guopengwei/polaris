@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { loadReportData } from "@workers/pdf/data-loaders";
+import { createReportPdfQueueMessage } from "@workers/shared/queues";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   clinicalTrialMatches,
   deepResearchRequests,
   deepResearchTrials,
+  trialMatchingJobs,
   user,
 } from "~/lib/database/schema";
 import { serializeTrialRanking } from "~/lib/trial-ranking-evidence";
@@ -208,6 +211,64 @@ describe("clinical trials service", () => {
       expect(detail?.needsAssessment).toBe(true);
     },
   );
+
+  it("keeps old exclusion-only discovery hits out of deferred lists, details, shares and PDF content", async () => {
+    const patientId = await seedPatient();
+    const now = new Date();
+    const resultSetId = randomUUID();
+    const publication = {
+      patientId,
+      contextHash: "synthetic",
+      promptVersion: 1,
+      schemaVersion: 1,
+      createdAt: now,
+    };
+    await context.db.insert(trialMatchingJobs).values({
+      ...publication,
+      id: resultSetId,
+      requestedBy: patientId,
+      status: "completed",
+      matchCount: 1,
+      completedAt: now,
+      updatedAt: now,
+    });
+    const id = randomUUID();
+    await context.db.insert(clinicalTrialMatches).values({
+      ...publication,
+      id,
+      resultSetId,
+      nctId: "NCT00000038",
+      trialTitle: "Deferred synthetic trial",
+      trialStatus: "Recruiting",
+      decision: "Not Assessed",
+      matchedCriteria: JSON.stringify(["Biomarker: HER2"]),
+      rankingScore: 50,
+      matchedAt: now,
+    });
+    const scope = { ...publication, resultSetId, matchCount: 1 };
+    const trials = await getPublishedPatientTrialMatches(patientId, scope);
+    expect(trials).toMatchObject([
+      { id, matchedCriteria: [], needsAssessment: true },
+    ]);
+    expect(
+      (await getPatientTrialDetail(patientId, "NCT00000038", scope))
+        ?.matchedCriteria,
+    ).toEqual([]);
+    expect(buildTrialShareSummary({ trials, selectedIds: [id] })).not.toContain(
+      "HER2",
+    );
+    const report = await loadReportData(
+      { ...context.env, ANALYSIS_REPORT_V2_TRIAL_MATCHER: "false" },
+      createReportPdfQueueMessage({
+        patientId,
+        reportType: "trial-search",
+        reportId: resultSetId,
+        language: "en",
+      }),
+    );
+    expect(report.markdown).toContain("Deferred synthetic trial");
+    expect(report.markdown).not.toContain("HER2");
+  });
 
   it("preserves registry-authored criterion kinds from matcher persistence", async () => {
     const patientId = await seedPatient();

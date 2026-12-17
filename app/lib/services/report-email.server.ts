@@ -9,6 +9,10 @@ import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 
 export const reportEmailRequestSchema = z.object({
   to: z.string().trim().email(),
+  sourceRevision: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/u)
+    .optional(),
 });
 
 export type ReportEmailRequest = z.infer<typeof reportEmailRequestSchema>;

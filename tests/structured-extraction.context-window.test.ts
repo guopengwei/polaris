@@ -54,7 +54,7 @@ describe("structured extraction - context window evidence", () => {
     const result = await extract("en");
     expect(result).toEqual(await extract("de"));
     expect(result.labResults).toMatchObject([
-      { type: "qualitative", value: "<0,05 ng/mL" },
+      { type: "qualitative", value: "<0,05", unit: "ng/mL" },
       { type: "qualitative", value: "Positive (3+)" },
       { type: "qualitative", value: "p.G12D" },
       { type: "numeric", value: 14.2 },
@@ -78,6 +78,49 @@ describe("structured extraction - context window evidence", () => {
       index: 2,
       observation: { kind: "bound", operator: "<", numericValue: 0.05 },
     });
+  });
+
+  it("keeps the renal bound separate from a gene result, with source units and specimen", async () => {
+    mockGeminiPayload({
+      labResults: [
+        {
+          name: "eGFR",
+          value: ">90",
+          unit: "mL/min/1.73m²",
+          specimen: "serum",
+          sourcePanel: "Renal panel",
+        },
+        {
+          name: "EGFR",
+          qualitativeValue: "Positive",
+          specimen: "tumor tissue",
+          sourcePanel: "Molecular panel",
+        },
+      ],
+    });
+    const result = await extractStructuredInsights({
+      apiKey: "fixture",
+      documentTitle: null,
+      documentText: "Report Date: 2025-01-15",
+    });
+    expect(result.labResults).toMatchObject([
+      {
+        type: "qualitative",
+        name: "eGFR",
+        value: ">90",
+        unit: "mL/min/1.73m²",
+        category: "kidney_electrolytes",
+        sourcePanel: "Renal panel · serum",
+        relevanceReasons: ["cancer_care_monitoring"],
+      },
+      {
+        type: "qualitative",
+        name: "EGFR",
+        value: "Positive",
+        category: "cancer_biomarker",
+        sourcePanel: "Molecular panel · tumor tissue",
+      },
+    ]);
   });
 
   it("uses the report date across chunks while preserving each finding's own date evidence", async () => {

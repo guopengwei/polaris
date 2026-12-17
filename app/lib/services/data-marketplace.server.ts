@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { sha256Hex } from "~/lib/crypto/hash";
@@ -103,6 +103,7 @@ export type MarketplaceSnapshot = {
   campaigns: DataCampaign[];
   consents: CampaignConsent[];
   rewards: RewardLedgerEntry[];
+  settledCompensation: { currency: string; amountCents: number }[];
   exports: DataExportRecord[];
   matches: CampaignMatchRecord[];
   paymentBatches: Array<{
@@ -148,51 +149,76 @@ export async function getMarketplaceSnapshot(
   const campaignTitleFallback =
     options.campaignTitleFallback ??
     en.dashboard.marketplace.cohortMatches.unknownCampaign;
-  const [campaigns, consents, rewards, exports, matches, batches] =
-    await Promise.all([
-      db.query.dataCampaigns.findMany({
-        orderBy: (campaign, { desc: orderDesc }) => [
-          orderDesc(campaign.createdAt),
-        ],
-      }),
-      db.query.patientConsents.findMany({
-        where: eq(patientConsents.patientId, patientId),
-      }),
-      db.query.rewardLedgerEntries.findMany({
-        where: eq(rewardLedgerEntries.patientId, patientId),
-        orderBy: (entry, { desc: orderDesc }) => [orderDesc(entry.createdAt)],
-        limit: 50,
-      }),
-      db.query.dataExports.findMany({
-        columns: exportHistoryColumns,
-        where: eq(dataExports.patientId, patientId),
-        orderBy: (entry, { desc: orderDesc }) => [orderDesc(entry.exportDate)],
-      }),
-      db.query.campaignMatches.findMany({
-        where: eq(campaignMatches.patientId, patientId),
-      }),
-      db
-        .select({
-          id: paymentBatches.id,
-          status: paymentBatches.status,
-          processor: paymentBatches.processor,
-          submittedAt: paymentBatches.submittedAt,
-          itemCount: count(),
-        })
-        .from(rewardLedgerEntries)
-        .innerJoin(
-          paymentBatchItems,
-          eq(paymentBatchItems.ledgerEntryId, rewardLedgerEntries.id),
-        )
-        .innerJoin(
-          paymentBatches,
-          eq(paymentBatches.id, paymentBatchItems.batchId),
-        )
-        .where(eq(rewardLedgerEntries.patientId, patientId))
-        .groupBy(paymentBatches.id)
-        .orderBy(desc(paymentBatches.createdAt), desc(paymentBatches.id))
-        .limit(10),
-    ]);
+  const [
+    campaigns,
+    consents,
+    rewards,
+    settledCompensation,
+    exports,
+    matches,
+    batches,
+  ] = await Promise.all([
+    db.query.dataCampaigns.findMany({
+      orderBy: (campaign, { desc: orderDesc }) => [
+        orderDesc(campaign.createdAt),
+      ],
+    }),
+    db.query.patientConsents.findMany({
+      where: eq(patientConsents.patientId, patientId),
+    }),
+    db.query.rewardLedgerEntries.findMany({
+      where: eq(rewardLedgerEntries.patientId, patientId),
+      orderBy: (entry, { desc: orderDesc }) => [orderDesc(entry.createdAt)],
+      limit: 50,
+    }),
+    db
+      .select({
+        currency: sql<string>`upper(${rewardLedgerEntries.currency})`,
+        amountCents: sql<number>`sum(${rewardLedgerEntries.amountCents})`,
+      })
+      .from(rewardLedgerEntries)
+      .where(
+        and(
+          eq(rewardLedgerEntries.patientId, patientId),
+          inArray(rewardLedgerEntries.status, [
+            "completed",
+            "paid",
+            "reconciled",
+          ]),
+        ),
+      )
+      .groupBy(sql`upper(${rewardLedgerEntries.currency})`)
+      .orderBy(sql`upper(${rewardLedgerEntries.currency})`),
+    db.query.dataExports.findMany({
+      columns: exportHistoryColumns,
+      where: eq(dataExports.patientId, patientId),
+      orderBy: (entry, { desc: orderDesc }) => [orderDesc(entry.exportDate)],
+    }),
+    db.query.campaignMatches.findMany({
+      where: eq(campaignMatches.patientId, patientId),
+    }),
+    db
+      .select({
+        id: paymentBatches.id,
+        status: paymentBatches.status,
+        processor: paymentBatches.processor,
+        submittedAt: paymentBatches.submittedAt,
+        itemCount: count(),
+      })
+      .from(rewardLedgerEntries)
+      .innerJoin(
+        paymentBatchItems,
+        eq(paymentBatchItems.ledgerEntryId, rewardLedgerEntries.id),
+      )
+      .innerJoin(
+        paymentBatches,
+        eq(paymentBatches.id, paymentBatchItems.batchId),
+      )
+      .where(eq(rewardLedgerEntries.patientId, patientId))
+      .groupBy(paymentBatches.id)
+      .orderBy(desc(paymentBatches.createdAt), desc(paymentBatches.id))
+      .limit(10),
+  ]);
 
   const normalizedCampaigns = await Promise.all(
     campaigns.map((campaign) =>
@@ -215,6 +241,7 @@ export async function getMarketplaceSnapshot(
     campaigns: normalizedCampaigns,
     consents: consentMap,
     rewards: rewardEntries,
+    settledCompensation,
     exports: exportEntries,
     matches: matchEntries,
     paymentBatches: paymentSummaries,
@@ -467,7 +494,9 @@ async function normalizeCampaign(
   };
 }
 
-function consentRevision(consent: ConsentRecord) {
+export function consentRevision(
+  consent: Pick<ConsentRecord, "id" | "metadata">,
+) {
   const revision = safeParseJson<Record<string, unknown>>(
     consent.metadata,
   )?.polarisConsentRevision;

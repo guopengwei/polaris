@@ -13,6 +13,9 @@ describe("campaign export release gate", () => {
           patientId: crypto.randomUUID(),
           campaignId: crypto.randomUUID(),
           requestedBy: crypto.randomUUID(),
+          operationId: crypto.randomUUID(),
+          observedConsentRevision: "revision-1",
+          initiatedBy: "patient",
         },
       ),
     ).rejects.toBeInstanceOf(CampaignExportScheduleError);

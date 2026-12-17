@@ -31,7 +31,10 @@ import { runCaseRefreshHistoryBackfillBatch } from "~/lib/services/case-refresh-
 import { pendingPatientResolutionIds } from "~/lib/services/patient-action-resolution.server";
 
 import { processCaseRefreshMessage } from "./orchestrator";
-import { reconcileTerminalProjections } from "./recovery";
+import {
+  reconcileMissingMtbReviews,
+  reconcileTerminalProjections,
+} from "./recovery";
 import {
   caseRepairSchema,
   driftPatients,
@@ -129,7 +132,8 @@ export async function runCaseRefreshReconciler(
       .where(
         and(
           eq(analysisAdmissionReservations.state, "active"),
-          lt(analysisAdmissionReservations.leaseExpiresAt, now),
+          lte(analysisAdmissionReservations.leaseExpiresAt, now),
+          sql`NOT EXISTS (SELECT 1 FROM case_live_admissions live WHERE live.item_id=${analysisAdmissionReservations.refreshItemId})`,
         ),
       )
       .run();
@@ -277,7 +281,6 @@ export async function runCaseRefreshReconciler(
       where: and(
         eq(patientAnalysisState.currentness, "stale"),
         eq(patientAnalysisState.reasonCode, "release_contract_changed"),
-        isNotNull(patientAnalysisState.artifactId),
       ),
     });
     if (!stale) return 0;
@@ -287,6 +290,7 @@ export async function runCaseRefreshReconciler(
       : 0;
   });
   // The only inline row loop is capped at 20 projection CAS updates.
+  await lane("mtb_reviews", () => reconcileMissingMtbReviews(db, now));
   await lane("projections", () => reconcileTerminalProjections(db));
   await lane("dirty", async () => {
     const rows = await db.query.patientSnapshotHeads.findMany({

@@ -32,6 +32,7 @@ export function parseLabResultReasons(
     return parsed.filter(
       (entry): entry is LabResultRelevanceReason =>
         entry === "outside_range" ||
+        entry === "source_flagged" ||
         entry === "oncology_relevant" ||
         entry === "cancer_care_monitoring",
     );
@@ -252,7 +253,7 @@ export async function createBiomarkerReading(params: {
   await db.insert(biomarkerResults).values({
     id: entryId,
     patientId,
-    biomarker,
+    biomarker: classification.name === "eGFR" ? "eGFR" : biomarker,
     resultType,
     value: finalValue,
     stringValue: finalStringValue,
@@ -284,7 +285,7 @@ export async function createBiomarkerReading(params: {
 
   return {
     id: entryId,
-    biomarker,
+    biomarker: classification.name === "eGFR" ? "eGFR" : biomarker,
     resultType,
     value: finalValue,
     stringValue: finalStringValue,
@@ -390,7 +391,7 @@ export async function updateBiomarkerReading(params: {
   await db
     .update(biomarkerResults)
     .set({
-      biomarker,
+      biomarker: classification.name === "eGFR" ? "eGFR" : biomarker,
       resultType,
       value: finalValue,
       stringValue: finalStringValue,

@@ -37,6 +37,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         let closed = false;
         let pollInFlight = false;
         let lastCursor: string | null = null;
+        let lastDegradedNotice = Number.NEGATIVE_INFINITY;
 
         const enqueue = (payload: Record<string, unknown>) => {
           if (closed) {
@@ -66,6 +67,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
           controller.close();
         };
 
+        const showDegraded = () => {
+          const now = Date.now();
+          if (now - lastDegradedNotice < 30_000) return;
+          lastDegradedNotice = now;
+          if (!enqueue({ type: "queue:degraded", ts: now })) closeStream();
+        };
+
         const initialize = async () => {
           try {
             const initialState = await readSupportQueueStreamState(user.id);
@@ -74,6 +82,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
             reportError("support_queue_stream_state_init_failed", error, {
               userId: user.id,
             });
+            showDegraded();
+            return;
           }
 
           if (!enqueue({ type: "connected", ts: Date.now() })) {
@@ -111,6 +121,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
             reportError("support_queue_stream_poll_failed", error, {
               userId: user.id,
             });
+            showDegraded();
           } finally {
             pollInFlight = false;
           }

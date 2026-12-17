@@ -179,6 +179,9 @@ export type RunAllActionData =
       recommendationJobId: string | null;
       failedTools: RunAllToolId[];
       startedTools: RunAllToolId[];
+      skippedTools?: RunAllToolId[];
+      waitingTools?: RunAllToolId[];
+      reservedTools?: RunAllToolId[];
     }
   | {
       success: false;
@@ -1096,6 +1099,7 @@ export default function ExploreRoute() {
 
       {proxyPatientId && isProfessional ? (
         <ProfessionalToolsPanel
+          patientScope={proxyPatientId}
           latestGuideline={latestGuideline}
           hisExportJob={hisExportJob}
           hisExportResult={hisExportResult}

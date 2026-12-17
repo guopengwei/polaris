@@ -1,11 +1,17 @@
-import { claimAdmission } from "@workers/case-refresh/admission";
+import {
+  claimAdmission,
+  releaseAdmission,
+} from "@workers/case-refresh/admission";
 import type { Env } from "@workers/shared/bindings";
+import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   analysisAdmissionReservations,
   caseRefreshes,
   caseRefreshItems,
+  llmJobs,
   patientContextSnapshots,
   releaseSets,
   user,
@@ -154,5 +160,67 @@ describe("Case Refresh admission", () => {
       worker: "guideline",
       weight: 1,
     });
+  });
+  it("counts registered work across the provisional lease cutoff and releases only after terminal work", async () => {
+    const db = context.db;
+    const now = new Date();
+    const firstItem = "item-admission-old";
+    const oldLease = eq(analysisAdmissionReservations.refreshItemId, firstItem);
+    await db
+      .update(analysisAdmissionReservations)
+      .set({ leaseExpiresAt: new Date(now.getTime() + 60_000) })
+      .where(oldLease);
+    await db
+      .update(caseRefreshItems)
+      .set({ status: "admitted" })
+      .where(eq(caseRefreshItems.id, firstItem));
+    await createLlmJob(db, {
+      id: "live-admission-work",
+      worker: "trial-matcher",
+      jobType: "trial-matching",
+      patientId: "admission-patient",
+      refreshItemId: firstItem,
+      releaseSetId: "release-admission-old",
+      idempotencyKey: `case-refresh-item:${firstItem}`,
+      payload: {},
+    });
+    await db
+      .update(caseRefreshItems)
+      .set({ canonicalJobId: "live-admission-work", status: "running" })
+      .where(eq(caseRefreshItems.id, firstItem));
+    await db
+      .update(analysisAdmissionReservations)
+      .set({ leaseExpiresAt: new Date(0) })
+      .where(oldLease);
+    await db
+      .update(llmJobs)
+      .set({ phase: "assess", dispatchGeneration: 2 })
+      .where(eq(llmJobs.id, "live-admission-work"));
+    const other = () =>
+      claimAdmission({
+        env: context.env,
+        db,
+        refreshItemId: "item-admission-active",
+        releaseSetId: "release-admission-active",
+        worker: "trial-matcher",
+        weight: 5,
+        now,
+      });
+    await expect(other()).resolves.toBe(false);
+    await releaseAdmission(db, firstItem, now);
+    expect(
+      await db.query.analysisAdmissionReservations.findFirst({
+        where: oldLease,
+      }),
+    ).toMatchObject({
+      state: "active",
+      leaseToken: "lease-admission-old",
+    });
+    await db
+      .update(llmJobs)
+      .set({ status: "completed" })
+      .where(eq(llmJobs.id, "live-admission-work"));
+    await releaseAdmission(db, firstItem, now);
+    await expect(other()).resolves.toBe(true);
   });
 });

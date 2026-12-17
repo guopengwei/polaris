@@ -5,6 +5,7 @@ const mockRequireUser = vi.fn();
 const mockGetCreditBalance = vi.fn();
 const mockGetTransactionHistory = vi.fn();
 const mockUseAuthUser = vi.fn();
+const mockCheckoutStatus = vi.fn();
 
 type NavLinkMockProps = {
   children: React.ReactNode;
@@ -39,6 +40,10 @@ vi.mock("~/middlewares/auth-guard", () => ({
 vi.mock("~/lib/services/credits.server", () => ({
   getCreditBalance: mockGetCreditBalance,
   getTransactionHistory: mockGetTransactionHistory,
+}));
+
+vi.mock("~/lib/services/stripe.server", () => ({
+  getOwnedCheckoutPaymentStatus: mockCheckoutStatus,
 }));
 
 vi.mock("~/hooks/use-auth-user", () => ({
@@ -119,6 +124,7 @@ describe("settings credits route", () => {
       freeTrialRemaining: 0,
     });
     mockGetTransactionHistory.mockResolvedValue([]);
+    mockCheckoutStatus.mockResolvedValue(null);
     mockUseAuthUser.mockReturnValue({
       user: {
         id: "caregiver-1",
@@ -149,6 +155,7 @@ describe("settings credits route", () => {
     expect(result.data.transactions).toEqual([]);
     expect(mockGetCreditBalance).toHaveBeenCalledWith("caregiver-1");
     expect(mockGetTransactionHistory).toHaveBeenCalledWith("caregiver-1", 10);
+    expect(mockCheckoutStatus).toHaveBeenCalledWith("caregiver-1", null);
   });
 
   it("redirects unsupported roles to account settings", async () => {

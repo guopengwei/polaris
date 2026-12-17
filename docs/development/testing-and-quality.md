@@ -190,7 +190,7 @@ cancelled or unsuccessful. Browser coverage depends on how the run started.
 | Pull request or push to `main` | The workflow expects the browser job to skip. |
 | Manual Verify | Runs against the deployed revision when `PLAYWRIGHT_BASE_URL` is set. Attention fixtures are optional. |
 | Prepare release with `target=all` | Checks the staging SHA before and after the full suite. Production preparation waits for success. |
-| Prepare release with `target=production` | Requires the [same full suite](../operations/deployment.md#case-refresh-release-preparation-and-cutover) against an already-qualified staging deployment of the exact revision. |
+| Prepare release with `target=production` | [Direct code deploy](../operations/deployment.md#direct-production-deployment) skips browser qualification and refuses pending SQL. |
 
 ### Release attention fixtures
 

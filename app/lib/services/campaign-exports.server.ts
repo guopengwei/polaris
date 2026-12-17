@@ -6,12 +6,13 @@ import {
 } from "@workers/shared/queues";
 import { and, eq, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import { nanoid } from "nanoid";
 
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import type * as schema from "~/lib/database/schema";
-import { campaignExportJobs } from "~/lib/database/schema";
+import { campaignExportJobs, patientConsents } from "~/lib/database/schema";
 import { en } from "~/lib/i18n/locales/en";
+import { consentRevision } from "~/lib/services/data-marketplace.server";
 
 export type CampaignExportQueueEnv = {
   CAMPAIGN_EXPORT_QUEUE?: Queue;
@@ -26,7 +27,9 @@ type ScheduleCampaignExportOptions = {
   includeBiomarkers?: boolean;
   includeTimeline?: boolean;
   priority?: "standard" | "urgent";
-  metadata?: Record<string, unknown>;
+  operationId: string;
+  observedConsentRevision: string;
+  initiatedBy: "patient" | "support" | "admin";
 };
 
 export class CampaignExportScheduleError extends Error {
@@ -44,6 +47,7 @@ export type CampaignExportScheduleMessages = {
   releaseNotApproved: string;
   sectionRequired: string;
   startFailed: string;
+  consentChanged?: string;
 };
 
 const DEFAULT_SCHEDULE_MESSAGES: CampaignExportScheduleMessages =
@@ -70,58 +74,124 @@ export async function scheduleCampaignExport(
     throw new CampaignExportScheduleError(messages.sectionRequired);
   }
 
-  const jobId = nanoid();
+  const {
+    campaignId,
+    patientId,
+    requestedBy,
+    operationId,
+    observedConsentRevision,
+    initiatedBy,
+    priority = "standard",
+  } = options;
+  if (
+    !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(
+      operationId,
+    ) ||
+    !observedConsentRevision ||
+    observedConsentRevision.length > 200
+  ) {
+    throw new CampaignExportScheduleError(messages.startFailed, 400);
+  }
+  const [jobId, binding] = await Promise.all([
+    sha256Hex(
+      JSON.stringify(["research-export-id:v1", operationId.toLowerCase()]),
+    ),
+    sha256Hex(
+      JSON.stringify([
+        "research-export-binding:v1",
+        patientId,
+        requestedBy,
+        campaignId,
+        observedConsentRevision,
+        includeDocuments,
+        includeBiomarkers,
+        includeTimeline,
+        priority,
+        initiatedBy,
+      ]),
+    ),
+  ]);
+  const getReceipt = () =>
+    db.query.campaignExportJobs.findFirst({
+      columns: {
+        id: true,
+        requestBinding: true,
+        patientId: true,
+        requestedBy: true,
+      },
+      where: eq(campaignExportJobs.id, jobId),
+    });
+  const readReceipt = (receipt: Awaited<ReturnType<typeof getReceipt>>) => {
+    if (
+      !receipt ||
+      receipt.requestBinding !== binding ||
+      receipt.patientId !== patientId ||
+      receipt.requestedBy !== requestedBy
+    ) {
+      throw new CampaignExportScheduleError(
+        messages.consentChanged ?? messages.startFailed,
+        409,
+      );
+    }
+  };
+  const existing = await getReceipt();
+  if (existing) {
+    readReceipt(existing);
+    return { jobId };
+  }
+  const consent = await db.query.patientConsents.findFirst({
+    where: and(
+      eq(patientConsents.patientId, patientId),
+      eq(patientConsents.campaignId, campaignId),
+      eq(patientConsents.consentGiven, true),
+      isNull(patientConsents.revokedAt),
+    ),
+  });
+  if (!consent || consentRevision(consent) !== observedConsentRevision) {
+    throw new CampaignExportScheduleError(
+      messages.consentChanged ?? messages.startFailed,
+      409,
+    );
+  }
+
   const now = new Date();
+  const timestamp = Math.floor(now.getTime() / 1000);
   const message = createCampaignExportQueueMessage({
     jobId,
-    patientId: options.patientId,
-    campaignId: options.campaignId,
-    requestedBy: options.requestedBy,
+    patientId,
+    campaignId,
+    requestedBy,
     includeDocuments,
     includeBiomarkers,
     includeTimeline,
-    metadata: options.metadata,
+    metadata: { consentRevision: observedConsentRevision, initiatedBy },
   });
-  await db.insert(campaignExportJobs).values({
-    id: jobId,
-    campaignId: options.campaignId,
-    patientId: options.patientId,
-    status: "queued",
-    requestedBy: options.requestedBy,
-    priority: options.priority ?? "standard",
-    payload: JSON.stringify(message),
-    createdAt: now,
-    updatedAt: now,
-  });
-
-  let dispatchResult: CampaignExportDispatchResult;
-  try {
-    dispatchResult = await dispatchCampaignExportJob(
-      db,
-      env.CAMPAIGN_EXPORT_QUEUE,
-      jobId,
-      now,
-    );
-  } catch (error) {
-    const failure = error instanceof Error ? error : new Error(String(error));
-    const failedAt = new Date();
-
-    await db
-      .update(campaignExportJobs)
-      .set({
-        status: "failed",
-        errorCode: "QUEUE_ENQUEUE_FAILED",
-        errorMessage: failure.message,
-        completedAt: failedAt,
-      })
-      .where(eq(campaignExportJobs.id, jobId));
-
-    throw new CampaignExportScheduleError(messages.startFailed, 503);
+  // Audit belongs to the admission statement. An interrupted readback can safely
+  // be retried by operation ID without opening a second job.
+  const admitted = await db.get<{ id: string }>(sql`
+    INSERT INTO campaign_export_jobs(id,campaign_id,patient_id,requested_by,status,priority,
+      payload,request_binding,created_at,updated_at)
+    SELECT ${jobId},${campaignId},${patientId},${requestedBy},'queued',${priority},
+      ${JSON.stringify(message)},${binding},${timestamp},${timestamp}
+    FROM patient_consents
+    WHERE id=${consent.id} AND consent_given=1 AND revoked_at IS NULL
+      AND metadata IS ${consent.metadata}
+      AND EXISTS (SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='audit_research_export_request')
+    ON CONFLICT(id) DO NOTHING RETURNING id`);
+  if (!admitted) {
+    readReceipt(await getReceipt());
+    return { jobId };
   }
 
-  if (dispatchResult === "failed") {
-    throw new CampaignExportScheduleError(messages.startFailed, 503);
-  }
+  // Once admitted, dispatch is best-effort. The durable scan handles an
+  // uncertain enqueue or its acknowledgement; never relabel an accepted job
+  // as failed on a transport exception.
+  await dispatchCampaignExportJob(
+    db,
+    env.CAMPAIGN_EXPORT_QUEUE,
+    jobId,
+    now,
+  ).catch(() => undefined);
 
   return { jobId };
 }
@@ -179,14 +249,23 @@ async function dispatchCampaignExportJob(
       .returning({ id: campaignExportJobs.id });
     return failed.length > 0 ? "failed" : "skipped";
   }
-  await database
+  const [sendable] = await database
     .update(campaignExportJobs)
     .set({
       dispatchAttempts: sql`${campaignExportJobs.dispatchAttempts} + 1`,
       lastDispatchError: null,
       updatedAt: now,
     })
-    .where(eq(campaignExportJobs.id, jobId));
+    .where(
+      and(
+        eq(campaignExportJobs.id, jobId),
+        eq(campaignExportJobs.status, "queued"),
+        isNull(campaignExportJobs.queueEnqueuedAt),
+        eq(campaignExportJobs.payload, job.payload ?? ""),
+      ),
+    )
+    .returning({ id: campaignExportJobs.id });
+  if (!sendable) return "skipped";
   try {
     await enqueueCampaignExportMessage(queue, message);
     await database

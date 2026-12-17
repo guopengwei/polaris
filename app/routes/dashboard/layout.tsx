@@ -2,7 +2,6 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { CalendarClockIcon, UploadCloudIcon, UsersIcon } from "lucide-react";
 import { useMemo } from "react";
 import { data, href, Outlet, useLocation } from "react-router";
-
 import { SupportTeamHeader } from "~/components/caregiver/layout/header";
 import { SupportTeamSidebar } from "~/components/caregiver/layout/sidebar";
 import { DashboardShell } from "~/components/layout/dashboard-shell";
@@ -26,6 +25,7 @@ import { patientRoutes } from "~/lib/routes";
 import { getPatientActions } from "~/lib/services/patient-action-queries.server";
 import { getAssistantSummary } from "~/lib/services/patient-dashboard.server";
 import { getUserLanguagePreference } from "~/lib/services/user-language.server";
+import { pendingTask } from "~/lib/task-state.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
 
@@ -148,7 +148,7 @@ export async function loader({ request }: Route.LoaderArgs) {
             eq(patientCaregivers.status, "accepted"),
             isNull(patientCaregivers.revokedAt),
             isNull(patientCaregivers.deletedAt),
-            eq(todo.completed, false),
+            pendingTask,
           ),
         )
         .then((rows) => Number(rows[0]?.value ?? 0)),

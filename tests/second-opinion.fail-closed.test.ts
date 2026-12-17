@@ -211,3 +211,58 @@ describe("second-opinion generation safety boundary", () => {
     );
   });
 });
+
+it("binds only complete patient records and individual registered study spans", async () => {
+  const record = "2026-01-15: Patient has no evidence of\nmetastatic disease.";
+  const passage = "Study participants did not show a benefit.";
+  const studies = buildGroundedEvidenceBundle({
+    status: "completed",
+    outputs: [
+      { type: "google_search_call", arguments: { queries: ["test"] } },
+      {
+        type: "text",
+        text: passage,
+        annotations: [
+          {
+            type: "url_citation",
+            title: "Test",
+            url: "https://example.org/study",
+            start_index: 0,
+            end_index: passage.length,
+          },
+        ],
+      },
+    ],
+  });
+  const patient = (statement: string) => ({
+    statement,
+    quote: statement,
+    sourceRef: "patient:1",
+  });
+  const study = (statement: string) => ({
+    statement,
+    quote: statement,
+    sourceRef: studies.sources[0]!.id,
+  });
+  const bindings = [
+    patient(record),
+    patient("metastatic disease."),
+    study("show a benefit."),
+    study(passage),
+  ];
+  const generateContent = vi.fn(async () => ({
+    text: JSON.stringify({
+      ...insufficientEvidencePayload(),
+      keyTakeaways: bindings.map((b) => b.statement),
+      evidenceBindings: bindings,
+    }),
+  }));
+  const result = await performSecondOpinion(
+    { google: { models: { generateContent } } } as never,
+    record + "\n\nOther details.",
+    "en",
+    { studies },
+  );
+  expect(result.evidenceBindings).toEqual([patient(record), study(passage)]);
+  expect(result.keyTakeaways).toEqual([record, passage]);
+});

@@ -1,8 +1,5 @@
 import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
-import {
-  assessLabResult,
-  isOutsideRangeAssessment,
-} from "~/lib/clinical/lab-results";
+import { isOutsideRangeAssessment } from "~/lib/clinical/lab-results";
 import { formatTranslation } from "~/lib/i18n/format";
 import { selectLatestClinicalBiomarkerReading } from "~/lib/services/patient-dashboard/chronology";
 import {
@@ -10,7 +7,7 @@ import {
   isLowConfidenceUploadDate,
 } from "~/lib/services/patient-dashboard/types";
 import type { PatientBiomarkerReading } from "~/lib/services/patient-dashboard.server";
-
+import { labReadingAssessment } from "./biomarker-series";
 import { formatBiomarkerDate } from "./date-format";
 
 export type SummaryTone = "info" | "warning" | "critical";
@@ -44,13 +41,13 @@ const defaultBiomarkerSummaryCopy: BiomarkerSummaryCopy = {
     "No biomarker readings captured yet. Add your first lab value so the assistant can surface trends and alerts.",
   dateLabelTemplate: " on {date}",
   flaggedOneTemplate:
-    "Polaris flagged 1 biomarker. {biomarker} measured {value}{unit}{dateLabel}.",
+    "Polaris flagged 1 lab result. {biomarker}: {value}{unit}{dateLabel}.",
   flaggedManyTemplate:
-    "Polaris flagged {count} biomarkers. {biomarker} measured {value}{unit}{dateLabel}.",
+    "Polaris flagged {count} lab results. {biomarker}: {value}{unit}{dateLabel}.",
   inRangeOneTemplate:
-    "This biomarker is trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
+    "This biomarker is within range. {biomarker}: {value}{unit}{dateLabel}.",
   inRangeManyTemplate:
-    "All {count} numeric biomarkers are trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
+    "All {count} numeric readings are within range. {biomarker}: {value}{unit}{dateLabel}.",
   notAssessedOneTemplate:
     "A source reference range was not provided, so Polaris did not assess whether {biomarker} is in range. Latest value: {value}{unit}{dateLabel}.",
   notAssessedManyTemplate:
@@ -116,27 +113,9 @@ export function composeBiomarkerSummary(
     normalisedReadings.map((reading) => reading.normalizedBiomarker),
   ).size;
 
-  if (!latest) {
-    const summary =
-      trackedCount > 0 ? copy.emptyNoNumeric : copy.emptyNoReadings;
-    return {
-      summary,
-      tone: "warning",
-      updatedAt: null,
-      flaggedCount: 0,
-      trackedCount,
-    };
-  }
-
-  const assessedReadings = numericReadings.map((reading) => ({
+  const assessedReadings = normalisedReadings.map((reading) => ({
     reading,
-    assessment: assessLabResult({
-      resultType: reading.resultType,
-      value: reading.value,
-      referenceMin: reading.referenceMin,
-      referenceMax: reading.referenceMax,
-      isFlagged: reading.isFlagged,
-    }),
+    assessment: labReadingAssessment(reading),
   }));
   const flagged = assessedReadings
     .filter(({ assessment }) => isOutsideRangeAssessment(assessment))
@@ -146,9 +125,7 @@ export function composeBiomarkerSummary(
     .map(({ reading }) => reading);
   const latestFlagged = selectLatestClinicalBiomarkerReading(flagged);
 
-  const latestDate = formatSummaryReadingDate(latest, { copy, language });
-
-  if (flagged.length > 0 && latestFlagged) {
+  if (latestFlagged) {
     const flaggedDate = formatSummaryReadingDate(latestFlagged, {
       copy,
       language,
@@ -162,18 +139,32 @@ export function composeBiomarkerSummary(
     const summary = template
       .replace("{count}", String(flagged.length))
       .replace("{biomarker}", latestFlagged.normalizedBiomarker)
-      .replace("{value}", String(latestFlagged.value))
+      .replace(
+        "{value}",
+        String(latestFlagged.value ?? latestFlagged.stringValue ?? "–"),
+      )
       .replace("{unit}", unit)
       .replace("{dateLabel}", dateLabel);
     return {
       summary,
       tone: "critical",
-      updatedAt: resolveSummaryUpdatedAt(latest),
+      updatedAt: resolveSummaryUpdatedAt(latest ?? latestFlagged),
       flaggedCount: flagged.length,
       trackedCount,
     };
   }
 
+  if (!latest) {
+    return {
+      summary: trackedCount > 0 ? copy.emptyNoNumeric : copy.emptyNoReadings,
+      tone: "warning",
+      updatedAt: null,
+      flaggedCount: 0,
+      trackedCount,
+    };
+  }
+
+  const latestDate = formatSummaryReadingDate(latest, { copy, language });
   const latestNotAssessed = selectLatestClinicalBiomarkerReading(notAssessed);
   if (notAssessed.length > 0 && latestNotAssessed) {
     const notAssessedDate = formatSummaryReadingDate(latestNotAssessed, {

@@ -3158,7 +3158,7 @@ describe("structured extraction normalization", () => {
     expect(result.labResults[0]).toMatchObject({
       type: "numeric",
       abnormalFlag: true,
-      relevanceReasons: ["outside_range", "oncology_relevant"],
+      relevanceReasons: ["source_flagged", "oncology_relevant"],
     });
   });
 

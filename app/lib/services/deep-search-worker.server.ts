@@ -2,7 +2,7 @@ import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { createDeepSearchQueueMessage } from "@workers/shared/queues";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
 import { parseAnalysisReportGroundingSidecar } from "~/lib/analysis-report/grounding-sidecar";
 import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
 import {
@@ -18,9 +18,12 @@ import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   biomarkerResults,
+  creditTransactions,
   deepSearchCitations,
   deepSearchReports,
   deepSearchRounds,
+  jobPaymentRecords,
+  llmJobs,
   patientContextSnapshots,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
@@ -41,10 +44,10 @@ import {
   normalizePatientDateSource,
 } from "./patient-dashboard/types";
 import {
+  checkPaymentEligibility,
+  getJobPaymentRecord,
   PaymentRequiredError,
   processJobPayment,
-  refundPaymentRecord,
-  updateJobPaymentRecord,
 } from "./payment-gate.server";
 
 type EnvWithDeepSearchWorker = Env & {
@@ -367,7 +370,7 @@ export async function triggerDeepSearch(
   // Build or refresh snapshot before charging credits
   const snapshot = await ensureLatestSnapshot(db, input.patientId);
   const versions = getRequestedAnalysisReportVersions(env, "deep_search");
-  if (!snapshot?.summary) {
+  if (!snapshot?.summary || snapshot.patientId !== input.patientId) {
     throw new DeepSearchTriggerError(
       "insufficient_data",
       uiCopy.dashboard.deepSearch.errors.insufficientData,
@@ -386,20 +389,11 @@ export async function triggerDeepSearch(
       uiCopy.dashboard.deepSearch.newSearch.toastError,
       422,
     );
-  const reportId = crypto.randomUUID();
-  let paymentRecordId: string | null = null;
-  let reportInserted = false;
-  let enqueued = false;
-  const context =
-    input.context ??
-    (await buildDeepSearchContext(input.patientId, {
-      snapshot,
-      uiLanguage: resolvedLanguage,
-    }));
+  const paymentMode = input.paymentMode ?? "charge";
   const totalRounds = clampDeepSearchRounds(input.totalRounds);
-  const now = new Date();
-  const queryHash = await sha256Hex(input.userQuery.trim());
-  let generationKey = buildVersionedAnalysisKey({
+  const userQuery = input.userQuery.trim();
+  const queryHash = await sha256Hex(userQuery);
+  const legacyKey = buildVersionedAnalysisKey({
     engine: "deep_search",
     ...versions,
     inputHash: snapshot.inputHash,
@@ -409,73 +403,191 @@ export async function triggerDeepSearch(
       "exact-citations-topic-v2:" +
       (input.generationDependencyKey ?? queryHash),
   });
-  const paymentMode = input.paymentMode ?? "charge";
+  const requestKey = `deep-search:${await sha256Hex(
+    JSON.stringify([
+      input.patientId,
+      legacyKey,
+      queryHash,
+      totalRounds,
+      paymentMode,
+      paymentMode === "charge" ? input.requestedBy : null,
+      input.context?.biomarkerContext ?? null,
+    ]),
+  )}`;
+  const executionPrefix = `${requestKey}:`;
+  const findLatest = () =>
+    db
+      .select({
+        id: llmJobs.id,
+        status: llmJobs.status,
+        reportStatus: deepSearchReports.status,
+      })
+      .from(llmJobs)
+      .innerJoin(
+        deepSearchReports,
+        and(
+          eq(deepSearchReports.id, llmJobs.id),
+          eq(deepSearchReports.patientId, llmJobs.patientId),
+          eq(deepSearchReports.generationKey, llmJobs.idempotencyKey),
+        ),
+      )
+      .where(
+        and(
+          eq(llmJobs.worker, "deep-search"),
+          eq(llmJobs.jobType, "deep-search"),
+          eq(llmJobs.patientId, input.patientId),
+          eq(llmJobs.requestKey, requestKey),
+        ),
+      )
+      .orderBy(desc(llmJobs.id))
+      .limit(1)
+      .then(([row]) => row);
 
-  const existing = await db.query.deepSearchReports.findFirst({
-    where: eq(deepSearchReports.generationKey, generationKey),
-  });
-  if (existing && existing.status !== "failed") {
-    return { reportId: existing.id, paymentRecordId: null };
+  const latest = await findLatest();
+  if (latest && canReuseDeepSearch(latest)) {
+    return { reportId: latest.id, paymentRecordId: null };
   }
-  if (existing?.status === "failed") {
-    generationKey = `${generationKey}:retry-${reportId}`;
+  // Older producers used a random replacement ID. Look up usable v2
+  // attempts for this patient before admitting a new attempt on a v3 key.
+  if (!latest && !input.context) {
+    const legacy = await findReusableLegacyDeepSearch({
+      patientId: input.patientId,
+      generationKey: legacyKey,
+      userQuery,
+      totalRounds,
+      ...versions,
+    });
+    if (legacy) return { reportId: legacy.id, paymentRecordId: null };
   }
 
+  const context =
+    input.context ??
+    (await buildDeepSearchContext(input.patientId, {
+      snapshot,
+      uiLanguage: resolvedLanguage,
+    }));
   const analysisLineage = requireSnapshotLineage(input.patientId, snapshot);
+
+  // A payment may exist before admission or after an unacknowledged reply.
+  // Reuse its exact execution ID until it is admitted or fully compensated.
+  const recentPayment =
+    paymentMode === "charge"
+      ? await db.query.jobPaymentRecords.findFirst({
+          columns: {
+            jobId: true,
+            paymentStatus: true,
+            reservationTransactionId: true,
+          },
+          where: and(
+            eq(jobPaymentRecords.serviceType, "deep_search"),
+            eq(jobPaymentRecords.userId, input.requestedBy),
+            gte(jobPaymentRecords.jobId, `${executionPrefix}0`),
+            lt(jobPaymentRecords.jobId, `${executionPrefix}:`),
+          ),
+          orderBy: desc(jobPaymentRecords.jobId),
+        })
+      : undefined;
+  const latestAttempt = latest ? attemptNumber(latest.id) : 0;
+  const paymentAttempt = recentPayment ? attemptNumber(recentPayment.jobId) : 0;
+  if (
+    latest &&
+    recentPayment?.jobId === latest.id &&
+    !["refunded", "free_admin"].includes(recentPayment.paymentStatus)
+  ) {
+    // A normal terminal failure settles before publishing its canonical
+    // status. Do not overlap a reservation if old or inconsistent state did
+    // not complete that settlement.
+    throw new Error("deep_search_payment_reconciliation_pending");
+  }
+  let attempt = latestAttempt + 1;
+  if (recentPayment && paymentAttempt > latestAttempt) {
+    if (
+      recentPayment.paymentStatus === "reservation_failed" &&
+      recentPayment.reservationTransactionId &&
+      (await db.query.creditTransactions.findFirst({
+        columns: { id: true },
+        where: eq(
+          creditTransactions.id,
+          recentPayment.reservationTransactionId,
+        ),
+      }))
+    ) {
+      // A failed claim with an extant ledger reservation must be reconciled
+      // before opening a new one.
+      throw new Error("deep_search_payment_reconciliation_pending");
+    }
+    if (
+      recentPayment.paymentStatus === "refunded" ||
+      recentPayment.paymentStatus === "reservation_failed"
+    ) {
+      const overlappingReceipt = await findLatest();
+      if (
+        overlappingReceipt &&
+        attemptNumber(overlappingReceipt.id) > latestAttempt
+      ) {
+        return { reportId: overlappingReceipt.id, paymentRecordId: null };
+      }
+      attempt = paymentAttempt + 1;
+    } else {
+      attempt = paymentAttempt;
+    }
+  }
+  if (attempt > 999_999_999) throw new Error("deep_search_attempt_limit");
+  const reportId = `${executionPrefix}${String(attempt).padStart(9, "0")}`;
+  const now = new Date();
+  const message = createDeepSearchQueueMessage({
+    reportId,
+    patientId: input.patientId,
+    userQuery,
+    totalRounds,
+    snapshotId: snapshot.id,
+    contextSummary: snapshot.summary,
+    biomarkerContext: context.biomarkerContext,
+    language: resolvedLanguage,
+    ...versions,
+  });
+
+  let paymentRecordId: string | null = null;
   try {
-    // Payment gate: Check and process payment only after confirming data exists
     if (paymentMode === "charge") {
-      const paymentResult = await processJobPayment(
+      if (reportId !== recentPayment?.jobId) {
+        // Do not consume one admission sequence number per insufficient-
+        // credit submission when there is no existing payment to recover.
+        const eligibility = await checkPaymentEligibility(
+          input.requestedBy,
+          input.userRole,
+          "deep_search",
+        );
+        if (
+          !eligibility.canProceed &&
+          !(await getJobPaymentRecord(reportId, "deep_search"))
+        )
+          throw new PaymentRequiredError(
+            eligibility.reason,
+            eligibility.creditBalance,
+            eligibility.freeTrialRemaining,
+          );
+      }
+      const payment = await processJobPayment(
         input.requestedBy,
         input.userRole,
         reportId,
         "deep_search",
+        undefined,
+        "recovery",
       );
-
-      if (!paymentResult.canProceed) {
+      if (!payment.canProceed)
         throw new PaymentRequiredError(
-          paymentResult.reason,
-          paymentResult.creditBalance,
-          paymentResult.freeTrialRemaining,
+          payment.reason,
+          payment.creditBalance,
+          payment.freeTrialRemaining,
         );
-      }
-      paymentRecordId = paymentResult.paymentRecordId;
+      paymentRecordId = payment.paymentRecordId;
     }
 
-    await db.insert(deepSearchReports).values({
-      id: reportId,
-      patientId: input.patientId,
-      patientSnapshotId: snapshot.id ?? context.snapshotId,
-      userQuery: input.userQuery,
-      status: "queued",
-      totalRounds,
-      biomarkerContext: context.biomarkerContext,
-      citationCount: 0,
-      model: DEEP_SEARCH_FINAL_REPORT_MODEL,
-      ...versions,
-      generationKey,
-      metadata: JSON.stringify({
-        requestedBy: input.requestedBy,
-        queuedAt: now.toISOString(),
-        language: resolvedLanguage,
-      }),
-      createdAt: now,
-      updatedAt: now,
-    });
-    reportInserted = true;
-
-    const message = createDeepSearchQueueMessage({
-      reportId,
-      patientId: input.patientId,
-      userQuery: input.userQuery,
-      totalRounds,
-      snapshotId: snapshot.id ?? context.snapshotId ?? undefined,
-      contextSummary: snapshot.summary ?? context.contextSummary,
-      biomarkerContext: context.biomarkerContext,
-      language: resolvedLanguage,
-      ...versions,
-    });
-
+    // Migration 0116 projects the patient-scoped report in the same statement
+    // that admits the canonical job. Its payment guard races safely against
+    // stale-orphan reconciliation. No request path refunds another's claim.
     await createNewLlmJob(db, {
       id: reportId,
       worker: "deep-search",
@@ -484,57 +596,113 @@ export async function triggerDeepSearch(
       requestedBy: input.requestedBy,
       priority: "interactive",
       ...versions,
-      idempotencyKey: generationKey,
-      payload: { ...message, analysisLineage },
+      idempotencyKey: reportId,
+      requestKey,
+      payload: {
+        ...message,
+        analysisLineage,
+        deepSearchAdmission: {
+          contract: "deep-search-owner/1",
+          paymentMode,
+          paymentRecordId,
+          dependencyKey: input.generationDependencyKey ?? null,
+          model: DEEP_SEARCH_FINAL_REPORT_MODEL,
+        },
+      },
       availableAt: now,
       queuedAt: now,
       legacyTable: "deep_search_reports",
       legacyJobId: reportId,
     });
-    await dispatchLlmJob(db, queue, { jobId: reportId, worker: "deep-search" });
-    enqueued = true;
-
-    // Update payment record with the actual job ID
-    if (paymentMode === "charge" && paymentRecordId) {
-      try {
-        await updateJobPaymentRecord(paymentRecordId, {
-          jobId: reportId,
-        });
-      } catch {
-        // Best-effort only: the payment record already uses the reportId as the
-        // jobId when processJobPayment receives a non-null jobId.
-      }
-    }
-
-    return { reportId, paymentRecordId };
   } catch (error) {
-    if (reportInserted && !enqueued) {
-      const failureTime = new Date();
-      await db
-        .update(deepSearchReports)
-        .set({
-          status: "failed",
-          completedAt: failureTime,
-          updatedAt: failureTime,
-          metadata: JSON.stringify({
-            requestedBy: input.requestedBy,
-            language: resolvedLanguage,
-            failedAt: failureTime.toISOString(),
-            reason: "enqueue_failed",
-          }),
-        })
-        .where(
-          and(
-            eq(deepSearchReports.id, reportId),
-            eq(deepSearchReports.patientId, input.patientId),
-          ),
-        );
-    }
-    if (paymentRecordId && !enqueued) {
-      await refundPaymentRecord(paymentRecordId, "deep_search_error");
-    }
-    throw error;
+    // A competing insert or lost acknowledgement can already have admitted
+    // this exact request. Use the durable receipt, not the write response.
+    const receipt = await findLatest();
+    if (!receipt || !canReuseDeepSearch(receipt)) throw error;
+    return { reportId: receipt.id, paymentRecordId: null };
   }
+
+  // Queue acknowledgement is not admission. The scheduled worker owns
+  // dispatch recovery even if this caller loses the reply or exits.
+  try {
+    await dispatchLlmJob(db, queue, { jobId: reportId, worker: "deep-search" });
+  } catch {
+    // A durable canonical receipt remains dispatchable.
+  }
+  return { reportId, paymentRecordId };
+}
+
+function attemptNumber(id: string): number {
+  return Number(id.slice(-9));
+}
+
+function canReuseDeepSearch(receipt: {
+  status: typeof llmJobs.$inferSelect.status;
+  reportStatus: typeof deepSearchReports.$inferSelect.status;
+}): boolean {
+  return (
+    receipt.reportStatus === "completed" ||
+    receipt.status === "queued" ||
+    receipt.status === "processing"
+  );
+}
+
+async function findReusableLegacyDeepSearch(input: {
+  patientId: string;
+  generationKey: string;
+  userQuery: string;
+  totalRounds: number;
+  promptVersion: number;
+  schemaVersion: number;
+}) {
+  const [report] = await db
+    .select({ id: deepSearchReports.id })
+    .from(deepSearchReports)
+    .leftJoin(
+      llmJobs,
+      and(
+        eq(llmJobs.id, deepSearchReports.id),
+        eq(llmJobs.patientId, deepSearchReports.patientId),
+        eq(llmJobs.worker, "deep-search"),
+        eq(llmJobs.jobType, "deep-search"),
+      ),
+    )
+    .where(
+      and(
+        eq(deepSearchReports.patientId, input.patientId),
+        eq(deepSearchReports.promptVersion, input.promptVersion),
+        eq(deepSearchReports.schemaVersion, input.schemaVersion),
+        or(
+          eq(deepSearchReports.generationKey, input.generationKey),
+          and(
+            gte(
+              deepSearchReports.generationKey,
+              `${input.generationKey}:retry-`,
+            ),
+            lt(
+              deepSearchReports.generationKey,
+              `${input.generationKey}:retry.`,
+            ),
+          ),
+        ),
+        sql`trim(${deepSearchReports.userQuery}) = ${input.userQuery}`,
+        sql`COALESCE(json_extract(CASE WHEN json_valid(${llmJobs.payload}) THEN ${llmJobs.payload} END, '$.totalRounds'), ${deepSearchReports.totalRounds}) = ${input.totalRounds}`,
+        or(
+          eq(deepSearchReports.status, "completed"),
+          and(
+            inArray(deepSearchReports.status, ["queued", "processing"]),
+            inArray(llmJobs.status, ["queued", "processing"]),
+          ),
+        ),
+      ),
+    )
+    .orderBy(
+      sql`CASE WHEN ${deepSearchReports.status} = 'completed' THEN 0 ELSE 1 END`,
+      desc(deepSearchReports.createdAt),
+      desc(deepSearchReports.id),
+    )
+    .limit(1);
+  return report;
 }
 
 export async function buildDeepSearchContext(

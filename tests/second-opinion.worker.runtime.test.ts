@@ -973,7 +973,7 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
           jobId,
           worker: "second-opinion",
           jobType: "second-opinion",
-          phase: "initializing",
+          phase: "default",
           attempt: 0,
         }),
         { attempts: 1, ack, retry },

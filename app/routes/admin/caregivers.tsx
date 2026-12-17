@@ -248,7 +248,6 @@ export default function AdminCaregiversRoute() {
         actions={
           <CreateCaregiverDialog
             fetcher={createFetcher}
-            onSuccess={() => revalidator.revalidate()}
             triggerClassName="w-full sm:w-auto"
           />
         }

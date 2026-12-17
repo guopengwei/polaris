@@ -7,6 +7,10 @@ import {
   inventory,
   repositoryMigrations,
 } from "./cutover.mjs";
+import {
+  beginGraphDeployment,
+  finishGraphDeployment,
+} from "./graph-attestation.mjs";
 import { canonical, verifyPreparedManifest } from "./manifest.mjs";
 
 export function assertCurrentManifest(
@@ -74,18 +78,28 @@ if (
     assertStagingQualified(head);
   else if (process.argv.length === 5 && process.argv[2] === "promote") {
     const { RELEASE_MANIFEST_SIGNING_KEY, ...env } = process.env;
+    const environment = process.argv[3];
+    const run = (args, write) =>
+      execFileSync("pnpm", ["exec", "wrangler", ...args], {
+        encoding: "utf8",
+        env,
+        stdio: ["ignore", write ? "inherit" : "pipe", "inherit"],
+      });
+    const db = inventory(environment, run);
+    let generation;
+    const guardedRun = (args, write) => {
+      if (write) generation = beginGraphDeployment(db.query);
+      return run(args, write);
+    };
     promoteQualifiedApp(
       JSON.parse(readFileSync(process.argv[4], "utf8")),
       RELEASE_MANIFEST_SIGNING_KEY,
-      process.argv[3],
+      environment,
       head,
-      (args, write) =>
-        execFileSync("pnpm", ["exec", "wrangler", ...args], {
-          encoding: "utf8",
-          env,
-          stdio: ["ignore", write ? "inherit" : "pipe", "inherit"],
-        }),
+      guardedRun,
     );
+    // Promotion alone does not renew forward activation proof.
+    if (generation) finishGraphDeployment(db.query, generation, db.versions());
   } else
     throw new Error(
       "Expected staging or promote <staging|production> <signed manifest>",

@@ -1,4 +1,3 @@
-import { and, eq, isNull } from "drizzle-orm";
 import { CopyIcon, DownloadIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
@@ -34,17 +33,11 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
-import { db } from "~/lib/database/db.server";
-import { patientConsents } from "~/lib/database/schema";
+import { useExportOperation } from "~/lib/hooks/use-export-operation";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { createLogger } from "~/lib/observability/logger";
-import {
-  AUDIT_ACTIONS,
-  AUDIT_RESOURCE_TYPES,
-  createAuditEntry,
-} from "~/lib/services/audit-log.server";
 import {
   type CampaignExportQueueEnv,
   CampaignExportScheduleError,
@@ -143,21 +136,6 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     );
   }
 
-  const consent = await db.query.patientConsents.findFirst({
-    where: and(
-      eq(patientConsents.patientId, patientId),
-      eq(patientConsents.campaignId, campaignId),
-      eq(patientConsents.consentGiven, true),
-      isNull(patientConsents.revokedAt),
-    ),
-  });
-  if (!consent) {
-    return data<ExportActionResponse>(
-      { status: "error", message: uiCopy.common.messages.forbidden },
-      { status: 403 },
-    );
-  }
-
   const includeDocuments = parseBoolean(formData.get("includeDocuments"), true);
   const includeBiomarkers = parseBoolean(
     formData.get("includeBiomarkers"),
@@ -173,6 +151,11 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
         patientId,
         campaignId,
         requestedBy: user.id,
+        operationId: String(formData.get("operationId") ?? ""),
+        observedConsentRevision: String(
+          formData.get("observedConsentRevision") ?? "",
+        ),
+        initiatedBy: "support",
         includeDocuments,
         includeBiomarkers,
         includeTimeline,
@@ -183,23 +166,10 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
           uiCopy.dashboard.marketplace.toasts.exports.releaseNotApproved,
         sectionRequired: uiCopy.common.messages.invalidRequest,
         startFailed: uiCopy.common.messages.pleaseTryAgain,
+        consentChanged:
+          uiCopy.dashboard.marketplace.apiErrors.consentChangeNotConfirmed,
       },
     );
-
-    await createAuditEntry({
-      actorId: user.id,
-      patientId,
-      action: AUDIT_ACTIONS.REQUESTED_CAMPAIGN_EXPORT,
-      resourceType: AUDIT_RESOURCE_TYPES.DATA_CAMPAIGN,
-      resourceId: campaignId,
-      metadata: {
-        jobId: result.jobId,
-        campaignId,
-        includeDocuments,
-        includeBiomarkers,
-        includeTimeline,
-      },
-    });
 
     return data<ExportActionResponse>({
       status: "success",
@@ -240,6 +210,8 @@ export default function SupportMarketplaceRoute() {
   const commonActions = translations.common.actions;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const exportFetcher = useFetcher<ExportActionResponse>();
+  const { prepare: prepareExport, acknowledge: acknowledgeExport } =
+    useExportOperation();
   const revalidator = useRevalidator();
   const [copiedReferenceId, setCopiedReferenceId] = useState<string | null>(
     null,
@@ -268,6 +240,7 @@ export default function SupportMarketplaceRoute() {
   useEffect(() => {
     if (exportFetcher.state !== "idle" || !exportFetcher.data) return;
     if (exportFetcher.data.status === "success") {
+      acknowledgeExport();
       toast.success(t.toasts.exportCreated, {
         description: exportFetcher.data.recordCount
           ? t.toasts.exportQueuedWithCount.replace(
@@ -282,10 +255,20 @@ export default function SupportMarketplaceRoute() {
         description: exportFetcher.data.message || t.toasts.exportFailed,
       });
     }
-  }, [exportFetcher.data, exportFetcher.state, revalidator, t.toasts]);
+  }, [
+    acknowledgeExport,
+    exportFetcher.data,
+    exportFetcher.state,
+    revalidator,
+    t.toasts,
+  ]);
 
   const handleExport = (campaignId: string) => {
+    if (exportFetcher.state !== "idle") return;
+    const consent = consentByCampaign.get(campaignId);
+    if (!consent?.consentGiven) return;
     const form = new FormData();
+    prepareExport(form, "support", consent.id, consent.revision);
     form.append("intent", "request-export");
     form.append("campaignId", campaignId);
     exportFetcher.submit(form, { method: "post" });

@@ -1,9 +1,13 @@
-import { and, eq, gt, isNull, or, type SQL } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import { mapCaregiverAccessLevelToRole } from "~/lib/constants/roles";
+import { CAREGIVER_ROLE_VALUES, isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { patientCaregivers, todo, user } from "~/lib/database/schema";
-import { resolvePatientWorkspaceAccessForActor } from "~/lib/services/patient-workspace-access.server";
+import {
+  caregiverCapabilities,
+  resolvePatientWorkspaceAccessForActor,
+} from "~/lib/services/patient-workspace-access.server";
+import { pendingTask } from "~/lib/task-state.server";
 import type { SupportTaskItem } from "~/lib/types/support";
 import {
   emailInvitationView,
@@ -21,6 +25,8 @@ export type CaregiverRelationshipStatus = "pending" | "accepted" | "revoked";
 export type CaregiverAccessLevel = "view" | "edit";
 
 export type CaregiverRelationship = {
+  grantRevision?: number;
+  writes?: { documents: boolean; messages: boolean; tasks: boolean };
   id: string;
   patientId: string;
   caregiverId: string;
@@ -306,17 +312,70 @@ export async function getPatientCaregivers(
   return [...relationships, ...(await listEmailInvitations(patientId))];
 }
 
-export function getCaregiverPatients(caregiverId: string) {
-  return readRelationships(eq(patientCaregivers.caregiverId, caregiverId));
+export type ActiveCaregiverGrant = CaregiverRelationshipWithUsers & {
+  status: "accepted";
+};
+export type PendingCaregiverInvite = {
+  accessLevel?: never;
+  id: string;
+  status: "pending";
+  patient: { name: string };
+  invitedAt: Date;
+  invitationExpiresAt: Date | null;
+};
+export type CaregiverRosterEntry =
+  | ActiveCaregiverGrant
+  | PendingCaregiverInvite;
+
+export async function getCaregiverPatients(
+  caregiverId: string,
+): Promise<CaregiverRosterEntry[]> {
+  const grants = await readRelationships(
+    eq(patientCaregivers.caregiverId, caregiverId),
+    true,
+  );
+  return grants.map((g) =>
+    g.status === "accepted"
+      ? { ...g, status: "accepted" }
+      : {
+          id: g.id,
+          status: "pending",
+          patient: { name: g.patient.name },
+          invitedAt: g.invitedAt,
+          invitationExpiresAt: g.invitationExpiresAt,
+        },
+  );
 }
 
 async function readRelationships(
   scope: SQL,
+  roster = false,
 ): Promise<CaregiverRelationshipWithUsers[]> {
   const patient = alias(user, "patient");
+  const eligible = roster
+    ? and(
+        eq(patient.role, "patient"),
+        eq(patient.banned, false),
+        inArray(user.role, CAREGIVER_ROLE_VALUES),
+        eq(user.banned, false),
+        isNull(patientCaregivers.revokedAt),
+        or(
+          eq(patientCaregivers.status, "accepted"),
+          and(
+            eq(patientCaregivers.status, "pending"),
+            isNull(patientCaregivers.acceptedAt),
+            eq(user.emailVerified, true),
+            gt(patientCaregivers.invitationExpiresAt, new Date()),
+          ),
+        ),
+      )
+    : undefined;
   const relationships = await db
     .select({
       id: patientCaregivers.id,
+      grantRevision: patientCaregivers.grantRevision,
+      caregiverRole: user.role,
+      caregiverBanned: user.banned,
       patientId: patientCaregivers.patientId,
       caregiverId: patientCaregivers.caregiverId,
       status: patientCaregivers.status,
@@ -334,7 +393,9 @@ async function readRelationships(
       createdAt: patientCaregivers.createdAt,
       updatedAt: patientCaregivers.updatedAt,
       patientName: patient.name,
-      patientEmail: patient.email,
+      patientEmail: roster
+        ? sql<string>`CASE WHEN ${patientCaregivers.status}='accepted' THEN ${patient.email} ELSE '' END`
+        : patient.email,
       caregiverName: user.name,
       caregiverEmail: user.email,
       caregiverImage: user.image,
@@ -342,12 +403,25 @@ async function readRelationships(
     .from(patientCaregivers)
     .innerJoin(patient, eq(patient.id, patientCaregivers.patientId))
     .innerJoin(user, eq(patientCaregivers.caregiverId, user.id))
-    .where(and(scope, isNull(patientCaregivers.deletedAt)))
+    .where(and(scope, eligible, isNull(patientCaregivers.deletedAt)))
     .orderBy(patientCaregivers.createdAt);
 
   return relationships.map((r) => {
     const accessLevel = resolveRelationshipAccessLevel(r);
+    const permissions = caregiverCapabilities(
+      accessLevel === "edit" &&
+        r.status === "accepted" &&
+        !r.revokedAt &&
+        !r.caregiverBanned &&
+        isCaregiverRole(r.caregiverRole),
+    );
     return {
+      grantRevision: r.grantRevision,
+      writes: {
+        documents: permissions["document.write"],
+        messages: permissions["message.write"],
+        tasks: permissions["task.write"],
+      },
       id: r.id,
       patientId: r.patientId,
       caregiverId: r.caregiverId,
@@ -390,11 +464,13 @@ export async function updateCaregiverAccessLevel({
   relationshipId,
   actorId,
   accessLevel,
+  grantRevision,
 }: {
   relationshipId: string;
   actorId: string;
   accessLevel: CaregiverAccessLevel;
-}): Promise<void> {
+  grantRevision?: number;
+}) {
   const relationship = await db.query.patientCaregivers.findFirst({
     where: eq(patientCaregivers.id, relationshipId),
   });
@@ -415,31 +491,31 @@ export async function updateCaregiverAccessLevel({
     throw new Error("relationship-not-found");
   const currentAccessLevel = resolveRelationshipAccessLevel(relationship);
 
-  if (currentAccessLevel === accessLevel) {
-    return;
-  }
-
-  const now = new Date();
-  const [updated] = await db
-    .update(patientCaregivers)
-    .set({
-      accessLevel,
-      role: mapCaregiverAccessLevelToRole(accessLevel),
-      manageConfirmedAt: accessLevel === "edit" ? now : null,
-      manageConfirmedBy: accessLevel === "edit" ? actorId : null,
-      updatedAt: now,
-    })
-    .where(
-      and(
-        eq(patientCaregivers.id, relationshipId),
-        eq(patientCaregivers.patientId, actorId),
-        eq(patientCaregivers.status, "accepted"),
-        isNull(patientCaregivers.deletedAt),
-        isNull(patientCaregivers.revokedAt),
-      ),
-    )
-    .returning({ id: patientCaregivers.id });
-  if (!updated) throw new Error("relationship-not-found");
+  const observed = grantRevision ?? relationship.grantRevision;
+  if (observed !== relationship.grantRevision)
+    throw new Error("relationship-not-found");
+  if (
+    currentAccessLevel === accessLevel &&
+    relationship.role === (accessLevel === "edit" ? "manage" : "view")
+  )
+    return null;
+  const decision =
+    accessLevel === "edit" ? "approve_manage_access" : "deny_manage_access";
+  const id = crypto.randomUUID();
+  // 0102 projects the decision in the same statement. Its audit row also
+  // resolves all earlier requests on this exact relationship.
+  const applied = await db.get<{ id: string }>(sql`
+    INSERT INTO support_audit_entries (id,actor_id,patient_id,resource_type,resource_id,action,metadata,created_at)
+    SELECT ${id},${actorId},g.patient_id,'caregiver_access',g.id,${decision},
+      json_object('decisionVersion',1,'decision',${decision},'source','patient_toggle',
+        'grantRevision',g.grant_revision,'caregiverId',g.caregiver_id,'previousLevel',${currentAccessLevel}),unixepoch()
+    FROM patient_caregivers g
+    WHERE g.id=${relationshipId} AND g.patient_id=${actorId} AND g.status='accepted'
+      AND g.grant_revision=${observed} AND g.revoked_at IS NULL AND g.deleted_at IS NULL
+      AND EXISTS (SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='apply_caregiver_access_decision')
+    RETURNING id`);
+  if (!applied) throw new Error("relationship-not-found");
+  return applied.id;
 }
 
 /**
@@ -524,8 +600,7 @@ export async function getUpcomingCaregiverTasks(
         isNull(patientCaregivers.revokedAt),
         isNull(patientCaregivers.deletedAt),
         eq(user.banned, false),
-        eq(todo.completed, false),
-        isNull(todo.deletedAt),
+        pendingTask,
       ),
     )
     .orderBy(todo.dueDate, todo.priority)

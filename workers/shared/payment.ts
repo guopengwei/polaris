@@ -296,14 +296,67 @@ function assertReservation(
   }
 }
 
+const admissionMarker = sql`json_extract(CASE WHEN json_valid(job_payment_records.metadata) THEN job_payment_records.metadata END,'$.pendingAdmission')`;
+const directAdmission = sql`${admissionMarker} = 'direct'`;
+const directOwnerExists = sql`EXISTS (SELECT 1 FROM guideline_jobs g
+    WHERE g.id=job_payment_records.job_id AND g.type=CASE job_payment_records.service_type
+      WHEN 'second_opinion' THEN 'second-opinion'
+      WHEN 'guideline_analysis' THEN 'analysis'
+      WHEN 'guideline_recommendation' THEN 'recommendation' END
+    AND g.patient_id=json_extract(CASE WHEN json_valid(job_payment_records.metadata) THEN job_payment_records.metadata END,'$.directAdmission.patientId')
+    AND g.context_hash=json_extract(CASE WHEN json_valid(job_payment_records.metadata) THEN job_payment_records.metadata END,'$.directAdmission.contextHash'))`;
 // Never infer admission from a queue acknowledgement. Marked orphan candidates
 // and legacy interrupted claims can be compensated only with no work receipt.
 const noAdmission = sql`NOT EXISTS (SELECT 1 FROM llm_jobs j WHERE j.id=job_payment_records.job_id)
   AND NOT EXISTS (SELECT 1 FROM document_processing_jobs d WHERE d.id=job_payment_records.job_id)
   AND NOT EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.payment_record_id=job_payment_records.id)
-  AND NOT EXISTS (SELECT 1 FROM credit_transactions t WHERE t.source_transaction_id=job_payment_records.reservation_transaction_id)`;
-const pendingAdmission = sql`json_extract(CASE WHEN json_valid(job_payment_records.metadata) THEN job_payment_records.metadata END,'$.pendingAdmission') IN ('professional','recovery')`;
+  AND NOT EXISTS (SELECT 1 FROM credit_transactions t WHERE t.source_transaction_id=job_payment_records.reservation_transaction_id)
+  AND NOT (coalesce(${directAdmission},0) AND ${directOwnerExists})`;
+const pendingAdmission = sql`${admissionMarker} IN ('professional','recovery','direct')`;
 const hasReservation = sql`EXISTS (SELECT 1 FROM credit_transactions t WHERE t.id=job_payment_records.reservation_transaction_id)`;
+
+export async function refundUnadmittedDirectPayment(
+  db: PaymentDatabase,
+  paymentRecordId: string,
+  reason: string,
+): Promise<void> {
+  await refundUnadmittedPayment(db, paymentRecordId, reason, directAdmission);
+}
+
+export async function refundUnadmittedTrialPayment(
+  db: PaymentDatabase,
+  paymentRecordId: string,
+  reason: string,
+): Promise<void> {
+  await refundUnadmittedPayment(
+    db,
+    paymentRecordId,
+    reason,
+    sql`${admissionMarker} = 'recovery' AND ${jobPaymentRecords.serviceType} = 'trial_matcher'`,
+  );
+}
+
+async function refundUnadmittedPayment(
+  db: PaymentDatabase,
+  paymentRecordId: string,
+  reason: string,
+  admissionFilter: ReturnType<typeof sql>,
+): Promise<void> {
+  const now = new Date();
+  const [receipt] = await db
+    .update(jobPaymentRecords)
+    .set({ paymentStatus: "refunding", updatedAt: now })
+    .where(
+      and(
+        eq(jobPaymentRecords.id, paymentRecordId),
+        admissionFilter,
+        inArray(jobPaymentRecords.paymentStatus, RESERVATION_STATUSES),
+        noAdmission,
+      ),
+    )
+    .returning();
+  if (receipt) await settlePayment(db, receipt, "refund", now, reason);
+}
 
 export async function reconcileTransitionalJobPayments(
   db: PaymentDatabase,

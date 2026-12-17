@@ -551,9 +551,11 @@ function SecondOpinionContent({
     fetcher.submit(formData, { method: "post" });
   };
 
-  // Show progress if there's an active job
+  let progress: React.ReactNode = null;
+  let reportWorkspace: React.ReactNode = null;
+  // Progress is independent of the deliberately selected history item.
   if (relevantJob && isActiveOrPendingLlmJobStatus(relevantJob.status)) {
-    return (
+    progress = (
       <SecondOpinionProgressCard
         job={relevantJob}
         guidelineId={
@@ -596,7 +598,7 @@ function SecondOpinionContent({
         embeddedInWorkspace
       />
     );
-    return (
+    reportWorkspace = (
       <VersionedAnalysisReportWorkspace
         headingLevel="h2"
         enabled={analysisReportV2Enabled}
@@ -696,6 +698,8 @@ function SecondOpinionContent({
           {t.messages.manageRequired}
         </p>
       )}
+      {progress}
+      {reportWorkspace}
     </div>
   );
 }

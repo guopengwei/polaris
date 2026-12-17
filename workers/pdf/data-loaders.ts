@@ -31,6 +31,7 @@ import {
 import { formatCountTranslation, formatTranslation } from "~/lib/i18n/format";
 import { readEducationSource } from "~/lib/pro-reports/artifacts";
 import {
+  matchedInclusionCriteria,
   readTrialRanking,
   registryLocationSummary,
 } from "~/lib/trial-ranking-evidence";
@@ -548,7 +549,7 @@ async function loadTrialSearchReport(
   );
 
   const sections = matches.map((match, index) => {
-    const criteria = parseStringArray(match.matchedCriteria)
+    const criteria = matchedInclusionCriteria(match)
       .map((item) => `- ${item}`)
       .join("\n");
 

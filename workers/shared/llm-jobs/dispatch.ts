@@ -82,7 +82,11 @@ export async function dispatchLlmJob(
     options.scheduleFor && options.scheduleFor > now
       ? options.scheduleFor
       : now;
-  if (current.status !== "queued" || current.availableAt > dueBy) {
+  if (
+    current.status !== "queued" ||
+    current.terminalOutcome ||
+    current.availableAt > dueBy
+  ) {
     recordDispatchMetric(options, "llm_job.dispatch_skipped", current, "state");
     return { disposition: "not_dispatchable", job: current };
   }
@@ -109,6 +113,7 @@ export async function dispatchLlmJob(
         eq(llmJobs.worker, input.worker),
         eq(llmJobs.status, "queued"),
         eq(llmJobs.dispatchGeneration, current.dispatchGeneration),
+        isNull(llmJobs.terminalOutcome),
         isNull(llmJobs.queueEnqueuedAt),
         lte(llmJobs.availableAt, dueBy),
       ),
@@ -239,6 +244,7 @@ export async function recoverPendingLlmJobDispatches(
         options.jobType ? eq(llmJobs.jobType, options.jobType) : undefined,
         eq(llmJobs.status, "queued"),
         isNull(llmJobs.queueEnqueuedAt),
+        isNull(llmJobs.terminalOutcome),
         lte(llmJobs.availableAt, now),
         or(
           lt(llmJobs.dispatchPendingAt, staleAt),
@@ -246,6 +252,7 @@ export async function recoverPendingLlmJobDispatches(
         ),
       ),
     )
+    .orderBy(llmJobs.updatedAt, llmJobs.id)
     .limit(options.limit ?? DEFAULT_LLM_DISPATCH_RECOVERY_LIMIT);
 
   let enqueued = 0;

@@ -25,6 +25,8 @@ vi.mock("react-router", async (importOriginal) => {
   return {
     ...actual,
     useFetcher: () => mockFetcher,
+    useNavigation: () => ({ state: "idle" }),
+    useActionData: () => undefined,
     useRevalidator: () => ({ revalidate: mockRevalidate }),
     useSearchParams: () => [mockSearchParams, mockSetSearchParams] as const,
   };
@@ -136,6 +138,7 @@ vi.mock("~/components/ui/dropdown-menu", () => ({
 }));
 
 vi.mock("~/lib/i18n/context", () => ({
+  useI18n: () => ({ language: "en" }),
   useTranslations: () => ({
     common: {
       actions: { more: "More", back: "Back" },
@@ -188,6 +191,23 @@ describe("dashboard messages route", () => {
       .calls[0]?.[0] as URLSearchParams;
     expect(nextParams.get("threadId")).toBe("thread-2");
     expect(nextParams.get("includeArchived")).toBe("true");
+  });
+
+  it("renders an authorized selected thread even when the active sidebar is empty", async () => {
+    const { default: MessagesRoute } = await import(
+      "~/routes/dashboard/messages"
+    );
+    render(
+      <MessagesRoute
+        loaderData={createLoaderData({
+          threads: [],
+          currentThread: createThread({ archivedByPatient: true }),
+          messages: [],
+        })}
+      />,
+    );
+    expect(screen.getByText("Conversation View")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "pick" })).toBeTruthy();
   });
 
   it("renders a pending send only for its matching thread and operation", async () => {
@@ -334,6 +354,9 @@ describe("dashboard messages route", () => {
 function createLoaderData(
   overrides: Partial<{
     includeArchived: boolean;
+    threads: ReturnType<typeof createThread>[];
+    currentThread: ReturnType<typeof createThread>;
+    messages: ReturnType<typeof createMessage>[];
   }> = {},
 ) {
   return {
@@ -346,13 +369,15 @@ function createLoaderData(
     unreadCount: 0,
     userRole: "patient" as const,
     userId: "patient-1",
-    includeArchived: overrides.includeArchived ?? false,
+    includeArchived: false,
+    ...overrides,
   };
 }
 
 function createThread(
   overrides: Partial<{
     id: string;
+    archivedByPatient: boolean;
   }> = {},
 ) {
   return {
@@ -364,7 +389,7 @@ function createThread(
     lastMessagePreview: "Preview",
     unreadCountPatient: 0,
     unreadCountCaregiver: 1,
-    archivedByPatient: false,
+    archivedByPatient: overrides.archivedByPatient ?? false,
     archivedByCaregiver: false,
     createdAt: new Date("2026-03-08T12:00:00Z"),
     updatedAt: new Date("2026-03-08T12:00:00Z"),

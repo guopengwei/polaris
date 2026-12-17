@@ -295,7 +295,12 @@ export class TrialAssessmentBatcher {
           ),
         };
         return strictEvidence
-          ? guardCompactTrialDecision(assessment, language, safeContext)
+          ? guardCompactTrialDecision(
+              assessment,
+              language,
+              safeContext,
+              eligibilityCriteria,
+            )
           : assessment;
       }
 
@@ -659,7 +664,12 @@ export class TrialAssessmentBatcher {
         results.set(
           trialKeyValue,
           strictEvidence
-            ? guardCompactTrialDecision(mapped, language, safeContext)
+            ? guardCompactTrialDecision(
+                mapped,
+                language,
+                safeContext,
+                trial.eligibilityCriteria,
+              )
             : mapped,
         );
       }

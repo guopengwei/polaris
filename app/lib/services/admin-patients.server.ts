@@ -1,10 +1,7 @@
 import type { Env } from "@workers/shared/bindings";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 
-import {
-  isCaregiverRole,
-  resolveCaregiverAccessLevel,
-} from "~/lib/constants/roles";
+import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
   getFullErrorDetails,
@@ -26,6 +23,7 @@ import { updatePatientContextSnapshot } from "~/lib/services/patient-context.ser
 import { selectPrimaryOncologyDiagnosis } from "~/lib/services/patient-diagnosis.server";
 
 import {
+  adminGrantAccess,
   changeAdminGrant,
   createCaregiverGrant,
   removeAdminGrant,
@@ -97,6 +95,8 @@ export type AdminPatientSummary = {
 };
 
 export type AdminSupportConnection = {
+  grantRevision: number;
+  requestedAccessLevel: CaregiverAccessLevel;
   id: string;
   caregiverId: string;
   caregiverName: string | null;
@@ -148,6 +148,7 @@ export type CreateSupportConnectionInput = {
 };
 
 export type UpdateSupportConnectionInput = {
+  grantRevision: number;
   patientId: string;
   relationshipId: string;
   accessLevel?: CaregiverAccessLevel;
@@ -406,6 +407,11 @@ export async function deleteAdminPatient(
       });
     }
   } catch (error) {
+    const details = getFullErrorDetails(error);
+    if (
+      /research_settlement_required|checkout_settlement_required/u.test(details)
+    )
+      throw new Error("patient-delete-requires-retention-review");
     logger.error("Admin patient deletion failed", {
       patientId,
       error: getFullErrorDetails(error),
@@ -583,7 +589,10 @@ async function listSupportConnections(
       caregiverEmail: user.email,
       status: patientCaregivers.status,
       role: patientCaregivers.role,
-      accessLevel: patientCaregivers.accessLevel,
+      grantRevision: patientCaregivers.grantRevision,
+      manageConfirmedAt: patientCaregivers.manageConfirmedAt,
+      manageConfirmedBy: patientCaregivers.manageConfirmedBy,
+      patientId: patientCaregivers.patientId,
       relationship: patientCaregivers.relationship,
       invitedAt: patientCaregivers.invitedAt,
       acceptedAt: patientCaregivers.acceptedAt,
@@ -605,10 +614,7 @@ async function listSupportConnections(
     caregiverName: row.caregiverName,
     caregiverEmail: row.caregiverEmail,
     status: row.status as CaregiverRelationshipStatus,
-    accessLevel: resolveCaregiverAccessLevel({
-      role: row.role,
-      accessLevel: row.accessLevel,
-    }) as CaregiverAccessLevel,
+    ...adminGrantAccess(row),
     relationship: row.relationship,
     invitedAt: row.invitedAt ?? null,
     acceptedAt: row.acceptedAt ?? null,

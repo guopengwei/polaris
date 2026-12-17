@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { createLlmJobQueueMessage } from "@workers/shared/queues";
+import { recoverTrialAssessmentCompletion } from "@workers/shared/trial-assessment-publication";
+import { consumeCurrentTrialCandidateAssessment } from "@workers/trial-matcher/current-assessment-consumer";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -12,6 +15,7 @@ import {
 } from "vitest";
 
 import {
+  llmJobs,
   patientContextSnapshots,
   patientProfiles,
   trialCandidateAssessments,
@@ -140,6 +144,64 @@ describe("current Trial Candidate Assessment request", () => {
     );
   }
 
+  it.each([0, 1, 2, 3, 4, 5])(
+    "budgets V1 after checking overall status, sites and assessable criteria (rotation %i)",
+    async (rotation) => {
+      const patientId = await seedPatient();
+      await seedSourceAdmission();
+      const studies = Array.from({ length: 6 }, (_, i) => ({
+        protocolSection: {
+          identificationModule: {
+            nctId: `NCT0000000${i + 1}`,
+            briefTitle: "Synthetic",
+          },
+          statusModule: { overallStatus: i < 3 ? "COMPLETED" : "RECRUITING" },
+          contactsLocationsModule: {
+            locations: [
+              { status: i === 3 ? "ACTIVE_NOT_RECRUITING" : "RECRUITING" },
+            ],
+          },
+          eligibilityModule:
+            i === 4
+              ? {}
+              : {
+                  eligibilityCriteria:
+                    "Inclusion Criteria:\n- Confirmed non-small cell lung cancer",
+                },
+        },
+      }));
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () =>
+          Response.json({
+            studies: [
+              ...studies.slice(rotation),
+              ...studies.slice(0, rotation),
+            ],
+          }),
+        ),
+      );
+      const { assessment } = await requestCurrentTrialCandidateAssessment(
+        context.db,
+        {
+          patientId,
+          actorRole: "caregiver_oncologist",
+          assessmentLimit: 5,
+        },
+      );
+      expect(assessment.discoveryCoverage).toMatchObject({
+        discovered: 6,
+        scopeExcluded: 5,
+        assessed: 1,
+        deferred: 0,
+      });
+      expect(assessment.coverage[0]?.retainedRecords).toBe(6);
+      expect(assessment.candidates).toMatchObject([
+        { sourceRecordId: "NCT00000006", featured: true },
+      ]);
+    },
+  );
+
   it("preserves the last good assessment when every registry lane fails", async () => {
     const patientId = await seedPatient();
     await seedSourceAdmission();
@@ -178,6 +240,143 @@ describe("current Trial Candidate Assessment request", () => {
       await context.db.query.trialCandidateAssessments.findMany(),
     ).toHaveLength(1);
     expect(await context.db.query.trialMatchingJobs.findMany()).toHaveLength(0);
+  });
+
+  it.each([1, 3])(
+    "completes redelivery at attempt %i from its immutable publication without another registry request",
+    async (attempt) => {
+      const patientId = await seedPatient();
+      await seedSourceAdmission();
+      stubClinicalTrialsGov();
+      const { assessment } = await requestCurrentTrialCandidateAssessment(
+        context.db,
+        {
+          patientId,
+          actorRole: "caregiver_oncologist",
+        },
+      );
+      const now = new Date(assessment.createdAt);
+      const [job] = await context.db
+        .insert(llmJobs)
+        .values({
+          id: assessment.id,
+          patientId,
+          worker: "trial-matcher",
+          jobType: "trial-candidate-assessment",
+          // Prior publication committed without a terminal intent. Neither an
+          // executable delivery nor an exhausted attempt needs the registry.
+          attempt,
+          maxAttempts: 3,
+          dispatchGeneration: 2,
+          status: "queued",
+          payload: JSON.stringify({
+            patientId,
+            expectedSnapshotId: assessment.snapshotId,
+            admissionId: "admission-ctgov-current",
+            admissionEvidenceDigest: `sha256:${"a".repeat(64)}`,
+            runtime: { environment: "development" },
+          }),
+          availableAt: now,
+          queuedAt: now,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .returning();
+      if (!job) throw new Error("fixture trial job missing");
+      await expect(
+        recoverTrialAssessmentCompletion(context.db, {
+          ...job,
+          payload: JSON.stringify({
+            patientId,
+            expectedSnapshotId: "other-snapshot",
+            runtime: { environment: "development" },
+          }),
+        }),
+      ).resolves.toBeUndefined();
+      const fetchRegistry = vi
+        .fn()
+        .mockRejectedValue(new Error("fixture registry unavailable"));
+      vi.stubGlobal("fetch", fetchRegistry);
+      const ack = vi.fn();
+      const retry = vi.fn();
+      const canonicalMessage = createLlmJobQueueMessage({
+        jobId: assessment.id,
+        worker: "trial-matcher",
+        jobType: "trial-candidate-assessment",
+        phase: "default",
+        attempt,
+        dispatchGeneration: 2,
+      });
+      await consumeCurrentTrialCandidateAssessment({
+        db: context.db,
+        env: context.env,
+        canonicalMessage,
+        message: {
+          id: randomUUID(),
+          body: canonicalMessage,
+          attempts: 4,
+          timestamp: now,
+          ack,
+          retry,
+        } as Message<unknown>,
+        metrics: { record: vi.fn() },
+        requestId: "synthetic-receipt-redelivery",
+      });
+      expect(fetchRegistry).not.toHaveBeenCalled();
+      expect(ack).toHaveBeenCalledOnce();
+      expect(retry).not.toHaveBeenCalled();
+      expect(
+        await context.db.query.llmJobs.findFirst({
+          where: eq(llmJobs.id, assessment.id),
+        }),
+      ).toMatchObject({ status: "completed", resultRef: assessment.id });
+      expect(
+        await context.db.query.trialCandidateAssessments.findMany(),
+      ).toMatchObject([{ id: assessment.id, supersedesAssessmentId: null }]);
+    },
+  );
+
+  it("does not publish a current marker after the exact execution has settled as failed", async () => {
+    const patientId = await seedPatient();
+    await seedSourceAdmission();
+    stubClinicalTrialsGov();
+    const { assessment } = await requestCurrentTrialCandidateAssessment(
+      context.db,
+      { patientId, actorRole: "caregiver_oncologist" },
+    );
+    const marker = await context.db.query.trialCandidateAssessments.findFirst({
+      where: eq(trialCandidateAssessments.id, assessment.id),
+    });
+    if (!marker) throw new Error("missing synthetic marker");
+    const id = randomUUID();
+    const now = new Date(assessment.createdAt);
+    await context.db.insert(llmJobs).values({
+      id,
+      patientId,
+      worker: "trial-matcher",
+      jobType: "trial-candidate-assessment",
+      status: "failed",
+      terminalOutcome: JSON.stringify({ status: "failed" }),
+      payload: JSON.stringify({
+        patientId,
+        expectedSnapshotId: marker.snapshotId,
+      }),
+      availableAt: now,
+      queuedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await expect(
+      context.db
+        .insert(trialCandidateAssessments)
+        .values({ ...marker, id })
+        .run(),
+    ).rejects.toThrow();
+    expect(
+      await context.db.query.trialCandidateAssessments.findFirst({
+        where: eq(trialCandidateAssessments.id, id),
+      }),
+    ).toBeUndefined();
   });
 
   it("discovers Trial Candidates through bilingual aliases before the complete label", async () => {

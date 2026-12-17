@@ -6,6 +6,7 @@ import {
 } from "@workers/shared/queues";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
@@ -35,6 +36,7 @@ type ReportEmailActionResponse =
         | "not_found"
         | "pdf_generating"
         | "pdf_unavailable"
+        | "report_revision_changed"
         | "report_upgrade_required"
         | "unsupported_report_version"
         | "invalid_report_manifest"
@@ -118,6 +120,19 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     record.patientId,
     "document.write",
   );
+
+  if (
+    reportType === "patient-education" &&
+    record.state === "ready" &&
+    (!record.educationSourceRef ||
+      parsedPayload.data.sourceRevision !==
+        (await sha256Hex(record.educationSourceRef)))
+  ) {
+    return data<ReportEmailActionResponse>(
+      { ok: false, error: "report_revision_changed" },
+      { status: 409 },
+    );
+  }
 
   const runtimeEnv = (
     context as unknown as {

@@ -1,5 +1,5 @@
 import { parseWithZod } from "@conform-to/zod/v3";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { data } from "react-router";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -8,6 +8,12 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
+import { readTaskOperationId } from "~/lib/task-state";
+import {
+  activeTask,
+  taskStateForColumn,
+  taskStateForCompletion,
+} from "~/lib/task-state.server";
 import { createTodoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/tasks";
@@ -32,7 +38,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
   const patientId = proxyPatient.id;
   const todos: DashboardTodo[] = await db.query.todo.findMany({
-    where: and(eq(todo.patientId, patientId), isNull(todo.deletedAt)),
+    where: and(eq(todo.patientId, patientId), activeTask),
     orderBy: [desc(todo.createdAt)],
   });
 
@@ -60,12 +66,13 @@ export async function action({ request, params }: Route.ActionArgs) {
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
 
   const formData = await request.formData();
+  const operationId = readTaskOperationId(formData);
   const submission = parseWithZod(formData, {
     schema: createTodoSchema(uiCopy),
   });
 
   if (submission.status !== "success") {
-    return data(submission.reply(), { status: 400 });
+    return data({ ...submission.reply(), operationId }, { status: 400 });
   }
 
   const now = new Date();
@@ -73,9 +80,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   switch (submission.value.intent) {
     case "create": {
       const todoId = crypto.randomUUID();
-      const dueDateValue = submission.value.dueDate
-        ? new Date(submission.value.dueDate)
-        : null;
+      const dueDateValue = submission.value.dueDate ?? null;
 
       await db.insert(todo).values({
         id: todoId,
@@ -87,11 +92,23 @@ export async function action({ request, params }: Route.ActionArgs) {
         priority: submission.value.priority || "normal",
         category: submission.value.category || "other",
         notes: submission.value.notes || null,
-        completed: false,
+        ...taskStateForColumn("todo"),
         createdAt: now,
         updatedAt: now,
       });
-      break;
+      return data({
+        ...submission.reply({ resetForm: true }),
+        operationId,
+        receipt: operationId
+          ? ({
+              status: "success",
+              operationId,
+              patientId: proxyPatient.id,
+              taskId: todoId,
+              intent: "create",
+            } as const)
+          : null,
+      });
     }
 
     case "delete": {
@@ -115,6 +132,7 @@ export async function action({ request, params }: Route.ActionArgs) {
           and(
             eq(todo.id, submission.value.id),
             eq(todo.patientId, proxyPatient.id),
+            activeTask,
           ),
         );
       break;
@@ -134,15 +152,18 @@ export async function action({ request, params }: Route.ActionArgs) {
       await db
         .update(todo)
         .set({
-          completed: formData.has("completed")
-            ? formData.get("completed") === "true"
-            : sql`CASE WHEN completed = 0 THEN 1 ELSE 0 END`,
+          ...taskStateForCompletion(
+            formData.has("completed")
+              ? formData.get("completed") === "true"
+              : null,
+          ),
           updatedAt: now,
         })
         .where(
           and(
             eq(todo.id, submission.value.id),
             eq(todo.patientId, proxyPatient.id),
+            activeTask,
           ),
         );
       break;
@@ -158,7 +179,11 @@ export async function action({ request, params }: Route.ActionArgs) {
     }
   }
 
-  return data(submission.reply({ resetForm: true }));
+  return data({
+    ...submission.reply({ resetForm: true }),
+    operationId,
+    receipt: null,
+  });
 }
 
 async function getTodoOwnership(todoId: string) {
@@ -168,7 +193,7 @@ async function getTodoOwnership(todoId: string) {
       patientId: todo.patientId,
     })
     .from(todo)
-    .where(eq(todo.id, todoId))
+    .where(and(eq(todo.id, todoId), activeTask))
     .limit(1);
 
   return record.at(0) ?? null;

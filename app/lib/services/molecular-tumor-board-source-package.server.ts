@@ -1,5 +1,5 @@
 import { getR2Binding } from "@workers/shared/bindings";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
@@ -29,15 +29,22 @@ export async function loadSnapshotTumorBoardInputs(
   const refs = parsePatientSnapshotMetadata(row.metadata)?.sourceInsights;
   if (!refs) throw new Error("MTB_SNAPSHOT_SOURCES_UNAVAILABLE");
   if (refs.length === 0) return { candidateDocs: [], insights: new Map() };
+  // The manifest lists accepted narrative revisions first. Historical
+  // fact provenance may repeat a document but cannot replace that revision.
+  const allowed = new Map<string, (typeof refs)[number]>();
+  for (const ref of refs) {
+    if (!allowed.has(ref.documentId)) allowed.set(ref.documentId, ref);
+  }
+  const documentIds = JSON.stringify([...allowed.keys()]);
+  const insightIds = JSON.stringify([
+    ...new Set([...allowed.values()].map((ref) => ref.documentInsightId)),
+  ]);
   const [candidateDocs, rows] = await Promise.all([
     db.query.documents.findMany({
       where: and(
         eq(documents.patientId, patientId),
         eq(documents.status, "ready"),
-        inArray(
-          documents.id,
-          refs.map((ref) => ref.documentId),
-        ),
+        sql`${documents.id} IN (SELECT value FROM json_each(${documentIds}))`,
       ),
     }),
     db
@@ -54,20 +61,10 @@ export async function loadSnapshotTumorBoardInputs(
       .where(
         and(
           eq(documentInsights.patientId, patientId),
-          inArray(
-            documentInsights.jobId,
-            refs.map((ref) => ref.documentInsightId),
-          ),
+          sql`${documentInsights.jobId} IN (SELECT value FROM json_each(${insightIds}))`,
         ),
       ),
   ]);
-  // Snapshots list accepted narrative revisions first, then append revisions
-  // retained only for individual historical facts. Those extra provenance
-  // entries must not replace the full document revision used for this report.
-  const allowed = new Map<string, (typeof refs)[number]>();
-  for (const ref of refs) {
-    if (!allowed.has(ref.documentId)) allowed.set(ref.documentId, ref);
-  }
   const insights = new Map(
     rows
       .filter((insight) => {
@@ -131,7 +128,7 @@ export async function deriveTumorBoardInputHash(input: {
   sourceIdentity?: unknown;
 }): Promise<string> {
   const combined = JSON.stringify({
-    evidenceContract: "immutable-source-exact-evidence-v4",
+    evidenceContract: "immutable-source-exact-evidence-v5",
     sourceIdentity: input.sourceIdentity ?? null,
     pathology: input.pathologyText,
     genomics: input.genomicsText,

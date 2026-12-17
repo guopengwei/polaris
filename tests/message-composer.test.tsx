@@ -11,6 +11,7 @@ vi.mock("~/lib/i18n/context", () => ({
     dashboard: {
       messages: {
         pageTitle: "Messages",
+        statusLabels: { sending: "Sending", sent: "Sent", read: "Read" },
         toasts: {
           sent: "Sent",
           sentLive: "Sent message",
@@ -97,6 +98,26 @@ import { MessageComposer } from "~/components/messaging/redesign/message-compose
 describe("messaging composer and touch targets", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("reuses a rejected operation for an unchanged draft", async () => {
+    const submit = vi.fn();
+    const view = (data: unknown = undefined) => (
+      <MessageComposer
+        threadId="thread-1"
+        fetcher={{ state: "idle", data, submit } as never}
+      />
+    );
+    const { getByLabelText, getByRole, rerender } = render(view());
+    fireEvent.change(getByLabelText("Message"), {
+      target: { value: "Retry this message" },
+    });
+    fireEvent.click(getByRole("button", { name: "Send message" }));
+    const operationId = submit.mock.calls[0]?.[0].get("operationId");
+    rerender(view({ status: "error", threadId: "thread-1", operationId }));
+    fireEvent.click(getByRole("button", { name: "Send message" }));
+    expect(submit).toHaveBeenCalledTimes(2);
+    expect(submit.mock.calls[1]?.[0].get("operationId")).toBe(operationId);
   });
 
   it("does not clear the draft until the send succeeds", async () => {

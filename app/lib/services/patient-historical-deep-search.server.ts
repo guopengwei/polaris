@@ -18,6 +18,7 @@ import {
   patientContextSnapshots,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { deepSearchPermitted, searchTopic } from "./deep-search-scope.server";
 import { buildDeepSearchContext } from "./deep-search-worker.server";
 import type { ResolutionCommand } from "./patient-action-commands.server";
 
@@ -26,6 +27,9 @@ export async function regenerateHistoricalDeepSearch(
   command: ResolutionCommand,
   snapshotId: string,
 ) {
+  const env = getRuntimeEnv();
+  if (!deepSearchPermitted(env)) throw new Error("historical_search_disabled");
+  if (!env.DEEP_SEARCH_QUEUE) throw new Error("deep_search_queue_unavailable");
   const evidence = JSON.parse(command.evidenceReferences) as {
     taskId?: string;
   };
@@ -64,8 +68,13 @@ export async function regenerateHistoricalDeepSearch(
   if (!source || !snapshot?.summary)
     throw new Error("historical_search_source_unavailable");
   const analysisLineage = requireSnapshotLineage(command.patientId, snapshot);
-  const env = getRuntimeEnv();
-  if (!env.DEEP_SEARCH_QUEUE) throw new Error("deep_search_queue_unavailable");
+  if (
+    !searchTopic({
+      userQuery: source.userQuery,
+      patientContext: snapshot.summary,
+    })
+  )
+    throw new Error("historical_search_topic_unavailable");
   let language = DEFAULT_LANGUAGE;
   try {
     const metadata = JSON.parse(source.metadata ?? "{}");

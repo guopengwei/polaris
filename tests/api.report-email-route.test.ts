@@ -90,6 +90,36 @@ describe("report email route", () => {
     vi.mocked(getAnalysisReportDistributionBlock).mockReturnValue(null);
   });
 
+  it("rejects a professional email approved for a replaced report revision", async () => {
+    vi.mocked(resolveReportPdfRecord).mockResolvedValue({
+      reportType: "patient-education",
+      reportId: "education-1",
+      patientId: "patient-1",
+      pdfKey: "reports/patient-1/education-1.pdf",
+      educationSourceRef: "published-replacement-source",
+      state: "ready",
+    } as never);
+    const send = vi.fn();
+    const result = (await action({
+      request: new Request(
+        "https://polaris.test/api/reports/patient-education/education-1/email",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            to: "reviewer@example.test",
+            sourceRevision: "a".repeat(64),
+          }),
+        },
+      ),
+      params: { reportType: "patient-education", reportId: "education-1" },
+      context: { cloudflare: { env: { NOTIFICATION_QUEUE: { send } } } },
+    } as never)) as { init?: { status: number }; data: { error?: string } };
+    expect(result.init?.status).toBe(409);
+    expect(result.data.error).toBe("report_revision_changed");
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("returns 405 for GET requests", async () => {
     const result = loader({
       request: new Request(

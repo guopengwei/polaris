@@ -5,6 +5,7 @@ import {
   classifyLabResult,
   isEligibleLabResult,
   normalizeLabResultName,
+  projectLabFlag,
 } from "~/lib/clinical/lab-results";
 
 describe("lab result clinical classification", () => {
@@ -103,6 +104,33 @@ describe("lab result clinical classification", () => {
 
   it("normalizes names through existing biomarker aliases", () => {
     expect(normalizeLabResultName("serum ca125")).toBe("CA 125");
+  });
+
+  it("projects legacy flattened renal bounds without merging them into gene findings", () => {
+    const stored = {
+      biomarker: "EGFR",
+      resultType: "qualitative",
+      stringValue: ">90 mL/min/1.73m²",
+      unit: "",
+      category: "cancer_biomarker",
+      isFlagged: false,
+      relevanceReasons: '["oncology_relevant"]',
+    };
+    expect(projectLabFlag(stored)).toMatchObject({
+      biomarker: "eGFR",
+      stringValue: ">90",
+      unit: "mL/min/1.73m²",
+      category: "kidney_electrolytes",
+      relevanceReasons: '["cancer_care_monitoring"]',
+    });
+    expect(
+      projectLabFlag({ ...stored, stringValue: "Positive" }),
+    ).toMatchObject({
+      biomarker: "EGFR",
+      category: "cancer_biomarker",
+      isFlagged: true,
+    });
+    expect(stored.biomarker).toBe("EGFR");
   });
 
   it("does not infer a reference interval from the biomarker name", () => {

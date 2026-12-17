@@ -1,4 +1,3 @@
-import { and, eq, isNull } from "drizzle-orm";
 import {
   ArrowDownToLineIcon,
   CopyIcon,
@@ -42,6 +41,7 @@ import { toast } from "sonner";
 import { DASHBOARD_SPLIT_PANE_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { ResearchOfferDetails } from "~/components/patient/research-offer-details";
 import { handleRovingFocusKey } from "~/lib/accessibility/roving-focus";
+import { useExportOperation } from "~/lib/hooks/use-export-operation";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
@@ -88,14 +88,7 @@ import {
 } from "~/components/ui/table";
 import { Textarea } from "~/components/ui/textarea";
 import { isPatientRole } from "~/lib/constants/roles";
-import { db } from "~/lib/database/db.server";
-import { patientConsents } from "~/lib/database/schema";
 import { createLogger } from "~/lib/observability/logger";
-import {
-  AUDIT_ACTIONS,
-  AUDIT_RESOURCE_TYPES,
-  createAuditEntry,
-} from "~/lib/services/audit-log.server";
 import {
   type CampaignExportQueueEnv,
   CampaignExportScheduleError,
@@ -354,26 +347,6 @@ export async function action({ request, context }: ActionFunctionArgs) {
   );
   const includeTimeline = parseBoolean(formData.get("includeTimeline"), true);
 
-  const consent = await db.query.patientConsents.findFirst({
-    where: and(
-      eq(patientConsents.patientId, user.id),
-      eq(patientConsents.campaignId, campaignId),
-      eq(patientConsents.consentGiven, true),
-      isNull(patientConsents.revokedAt),
-    ),
-  });
-
-  if (!consent) {
-    return data<ActionResponse>(
-      {
-        intent,
-        status: "error",
-        message: uiCopy.common.messages.forbidden,
-      },
-      { status: 403 },
-    );
-  }
-
   try {
     const queueEnv = (context.cloudflare?.env ?? {}) as CampaignExportQueueEnv;
     const result = await scheduleCampaignExport(
@@ -382,27 +355,21 @@ export async function action({ request, context }: ActionFunctionArgs) {
         patientId: user.id,
         campaignId,
         requestedBy: user.id,
+        operationId: String(formData.get("operationId") ?? ""),
+        observedConsentRevision: String(
+          formData.get("observedConsentRevision") ?? "",
+        ),
+        initiatedBy: "patient",
         includeDocuments,
         includeBiomarkers,
         includeTimeline,
       },
-      uiCopy.dashboard.marketplace.toasts.exports,
+      {
+        ...uiCopy.dashboard.marketplace.toasts.exports,
+        consentChanged:
+          uiCopy.dashboard.marketplace.apiErrors.consentChangeNotConfirmed,
+      },
     );
-
-    await createAuditEntry({
-      actorId: user.id,
-      patientId: user.id,
-      action: AUDIT_ACTIONS.REQUESTED_CAMPAIGN_EXPORT,
-      resourceType: AUDIT_RESOURCE_TYPES.DATA_CAMPAIGN,
-      resourceId: campaignId,
-      metadata: {
-        jobId: result.jobId,
-        campaignId,
-        includeDocuments,
-        includeBiomarkers,
-        includeTimeline,
-      },
-    });
 
     return data<ActionResponse>({
       intent,
@@ -472,6 +439,7 @@ export default function RndContributionRoute({
     campaigns,
     consents,
     rewards,
+    settledCompensation,
     exports,
     paymentBatches,
     matches,
@@ -488,6 +456,8 @@ export default function RndContributionRoute({
   const navigate = useNavigate();
   const consentFetcher = useFetcher<ActionResponse>();
   const exportFetcher = useFetcher<ActionResponse>();
+  const { prepare: prepareExport, acknowledge: acknowledgeExport } =
+    useExportOperation();
   const revalidator = useRevalidator();
   const lastConsentResultRef = useRef<ActionResponse | null>(null);
   const lastExportResultRef = useRef<ActionResponse | null>(null);
@@ -535,46 +505,20 @@ export default function RndContributionRoute({
     }
     return map;
   }, [exports]);
-  const { lifetimeEarningsCents, lifetimeCurrency } = useMemo(() => {
-    const totalsByCurrency = new Map<string, number>();
-    const includedStatuses = new Set([
-      "completed",
-      "paid",
-      "reconciled",
-      "submitted",
-    ]);
-    for (const entry of rewards) {
-      const normalized = entry.status.toLowerCase();
-      if (!includedStatuses.has(normalized)) continue;
-      const current = totalsByCurrency.get(entry.currency) ?? 0;
-      totalsByCurrency.set(entry.currency, current + entry.amountCents);
-    }
-    if (totalsByCurrency.size === 0) {
-      return { lifetimeEarningsCents: 0, lifetimeCurrency: "USD" } as const;
-    }
-    const sortedEntries = [...totalsByCurrency.entries()].sort(
-      (a, b) => b[1] - a[1],
-    );
-    const [currency, cents] = sortedEntries[0] ?? ["USD", 0];
-    return {
-      lifetimeEarningsCents: cents,
-      lifetimeCurrency: currency,
-    } as const;
-  }, [rewards]);
-  const lifetimeEarningsFormatted = useMemo(() => {
-    if (lifetimeEarningsCents <= 0) {
-      return new Intl.NumberFormat(undefined, {
-        style: "currency",
-        currency: lifetimeCurrency,
-        maximumFractionDigits: 2,
-      }).format(0);
-    }
-    return new Intl.NumberFormat(undefined, {
-      style: "currency",
-      currency: lifetimeCurrency,
-      maximumFractionDigits: 2,
-    }).format(lifetimeEarningsCents / 100);
-  }, [lifetimeCurrency, lifetimeEarningsCents]);
+  const lifetimeEarningsFormatted = (
+    settledCompensation.length
+      ? settledCompensation
+      : [{ currency: "USD", amountCents: 0 }]
+  )
+    .map(({ currency, amountCents }) =>
+      /^[A-Z]{3}$/.test(currency)
+        ? new Intl.NumberFormat(undefined, {
+            style: "currency",
+            currency,
+          }).format(amountCents / 100)
+        : `${(amountCents / 100).toLocaleString()} ${currency}`,
+    )
+    .join(" · ");
   // Simple filter operation - no need for useMemo
   const activeConsentCount = consents.filter(
     (consent) => consent.consentGiven,
@@ -638,10 +582,11 @@ export default function RndContributionRoute({
   ];
 
   function handleExportRequest() {
-    if (!selectedCampaign) {
-      return;
-    }
+    if (!selectedCampaign || exportFetcher.state !== "idle") return;
+    const consent = consentMap.get(selectedCampaign.id);
+    if (!consent?.consentGiven) return;
     const form = new FormData();
+    prepareExport(form, "patient", consent.id, consent.revision);
     form.append("intent", "request-export");
     form.append("campaignId", selectedCampaign.id);
     form.append("includeDocuments", "true");
@@ -704,6 +649,7 @@ export default function RndContributionRoute({
     ) {
       lastExportResultRef.current = exportFetcher.data;
       if (exportFetcher.data.status === "success") {
+        acknowledgeExport();
         const exportToasts = t.toasts.exports;
         toast.success(exportToasts.queuedTitle, {
           description: exportFetcher.data.recordCount
@@ -721,7 +667,13 @@ export default function RndContributionRoute({
         });
       }
     }
-  }, [exportFetcher.data, exportFetcher.state, revalidator, t.toasts.exports]);
+  }, [
+    acknowledgeExport,
+    exportFetcher.data,
+    exportFetcher.state,
+    revalidator,
+    t.toasts.exports,
+  ]);
 
   const pendingCampaignId =
     typeof consentFetcher.formData?.get("campaignId") === "string"

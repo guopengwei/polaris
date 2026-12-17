@@ -1,17 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  assessLabResult,
-  isOutsideRangeAssessment,
-} from "~/lib/clinical/lab-results";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import {
   groupBiomarkerSeries,
+  isAbnormalReading,
   isNumericReading,
   type NumericReading,
   seriesLabel,
 } from "~/lib/patient-insights/biomarker-series";
+import { formatBiomarkerDate } from "~/lib/patient-insights/date-format";
 import {
   formatPatientDateDisplayText,
   isLowConfidenceUploadDate,
@@ -75,24 +73,6 @@ function SeriesChart({ data }: { data: NumericReading[] }) {
   });
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-  const dateFormatter = useMemo(() => {
-    try {
-      return new Intl.DateTimeFormat(localeTag, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC",
-      });
-    } catch {
-      return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC",
-      });
-    }
-  }, [localeTag]);
-
   const axisDateFormatter = useMemo(() => {
     try {
       return new Intl.DateTimeFormat(localeTag, {
@@ -148,15 +128,7 @@ function SeriesChart({ data }: { data: NumericReading[] }) {
     })();
 
     const chartData = sortedData.map((reading, index) => {
-      const isAbnormal = isOutsideRangeAssessment(
-        assessLabResult({
-          resultType: reading.resultType,
-          value: reading.value,
-          referenceMin: reading.referenceMin,
-          referenceMax: reading.referenceMax,
-          isFlagged: reading.isFlagged,
-        }),
-      );
+      const isAbnormal = isAbnormalReading(reading);
 
       const parsedDate = parseObservedAt(reading.observedAt);
       const lowConfidenceDateDetail = formatTranslation(
@@ -165,7 +137,7 @@ function SeriesChart({ data }: { data: NumericReading[] }) {
       );
       const displayDate = formatPatientDateDisplayText(reading, {
         storedDate: reading.observedAt,
-        formattedDate: dateFormatter.format(parsedDate),
+        formattedDate: formatBiomarkerDate(reading.observedAt, { language }),
         unknownLabel: dateUnknown,
         unknownDetail: lowConfidenceDateDetail,
       });
@@ -215,7 +187,7 @@ function SeriesChart({ data }: { data: NumericReading[] }) {
   }, [
     axisDateFormatter,
     data,
-    dateFormatter,
+    language,
     dateUnknown,
     uploadedDateDetailTemplate,
   ]);

@@ -113,6 +113,15 @@ export async function generatePatientDataExport(
     revision,
   } = await requireExportReceipt(consent);
 
+  // New admissions are pinned to the consent event observed at request time.
+  // Legacy queued jobs are still subject to the existing final receipt checks.
+  if (
+    metadata?.consentRevision !== undefined &&
+    metadata.consentRevision !== revision
+  ) {
+    throw new DataExportError("consent_required", 409);
+  }
+
   const dateShiftOffset = deriveDateShiftOffset(consent.id);
   const payload: PatientDataExportPayload = {};
   const activeSections: ExportSection[] = [];

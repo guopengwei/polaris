@@ -52,9 +52,11 @@ import {
   supportRoutes,
 } from "~/lib/routes";
 import {
-  type CaregiverRelationshipWithUsers,
+  type ActiveCaregiverGrant,
+  type CaregiverRosterEntry,
   getCaregiverPatients,
   getUpcomingCaregiverTasks,
+  type PendingCaregiverInvite,
 } from "~/lib/services/caregiver-access.server";
 import { getCreditBalance } from "~/lib/services/credits.server";
 import {
@@ -91,7 +93,7 @@ type LoaderData = {
     isProfessional: boolean;
     role: CaregiverRole;
   };
-  patients: CaregiverRelationshipWithUsers[];
+  patients: CaregiverRosterEntry[];
   threads: MessageThreadWithParticipants[];
   priorityItems: PatientQueueItem[];
   upcomingTasks: Array<
@@ -353,8 +355,8 @@ function PatientSections({
   unreadThreads,
   initialTab,
 }: {
-  accepted: CaregiverRelationshipWithUsers[];
-  pending: CaregiverRelationshipWithUsers[];
+  accepted: ActiveCaregiverGrant[];
+  pending: PendingCaregiverInvite[];
   unreadThreads: Set<string>;
   initialTab: "active" | "pending";
 }) {
@@ -423,7 +425,7 @@ function PatientRow({
   relationship,
   unreadThreads,
 }: {
-  relationship: CaregiverRelationshipWithUsers;
+  relationship: ActiveCaregiverGrant;
   unreadThreads: Set<string>;
 }) {
   const { caregiver: t, patients } = useTranslations().dashboard;
@@ -499,7 +501,7 @@ function PatientRow({
 function PendingRow({
   relationship,
 }: {
-  relationship: CaregiverRelationshipWithUsers;
+  relationship: PendingCaregiverInvite;
 }) {
   const { caregiver: t } = useTranslations().dashboard;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
@@ -509,9 +511,6 @@ function PendingRow({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="font-semibold text-sm">{relationship.patient.name}</p>
-            <p className="text-muted-foreground text-xs">
-              {relationship.patient.email}
-            </p>
           </div>
           <Badge
             variant="outline"
@@ -727,7 +726,7 @@ function ProxyPatientCard({
 }
 
 function deriveCaregiverStats(
-  patients: CaregiverRelationshipWithUsers[],
+  patients: CaregiverRosterEntry[],
   threads: MessageThreadWithParticipants[],
 ) {
   const accepted = patients.filter((p) => p.status === "accepted");

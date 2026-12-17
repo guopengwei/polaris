@@ -37,6 +37,9 @@ export function reportRevision({ record, access }: ReportAuthority) {
     access.actor.mode,
     access.relationship?.id,
     access.relationship?.manageConfirmedAt,
+    ...(record.reportType === "patient-education"
+      ? [record.educationSourceRef]
+      : []),
   ]);
 }
 
@@ -99,7 +102,7 @@ export function reportSubmissionFence({
         AND r.pdf_key=${r.pdfKey} AND r.updated_at=${updated} AND r.status='completed'
         AND ${
           r.reportType === "patient-education"
-            ? sql`r.worker='pro-reports' AND r.job_type='patient_education' AND r.prompt_version=${r.promptVersion} AND r.schema_version=${r.schemaVersion}`
+            ? sql`r.worker='pro-reports' AND r.job_type='patient_education' AND r.prompt_version=${r.promptVersion} AND r.schema_version=${r.schemaVersion} AND r.result_ref=${r.educationSourceRef ?? null}`
             : sql`r.prompt_version=${r.promptVersion} AND r.schema_version=${r.schemaVersion}`
         })`;
   const actor = a.actor;

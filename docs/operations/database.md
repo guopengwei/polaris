@@ -53,9 +53,7 @@ structures and immutable inputs. Material differences appear under
 check changes. Source-only moves must preserve the normalized digests.
 A new DDL change requires a reviewed structural diff and a deliberate update
 to the gate. The [parity checker](../../scripts/db/check-schema-parity.mjs)
-pins SQL, snapshots and journal entries through [0100](../validation/document-queue-recovery-2026-12-03.md#production-rollout)
-in its immutable-input digest. The 0100 SQL and snapshot blobs and the journal
-prefix match released commit `2e68af033510a6b7076b110b444eb02baba39163`.
+pins SQL, snapshots and journal entries through 0109 in its immutable-input digest. That is the applied watermark recorded by [production release 50015432565](https://github.com/guopengwei/polaris/actions/runs/50015432565) at commit `10c34f644fe23806d9d19603bca451875bf469bd`.
 After each recorded cutover, advance the watermark to the highest migration
 applied in either environment, verify those inputs against the deployed SHA,
 extend the mutation test and review the new digest before committing it. It replays the entire journal for the schema and trigger checks.
@@ -149,7 +147,7 @@ the migrated database in place.
 
 The following signed procedure applies to full release preparation.
 [Direct production deployment](deployment.md#direct-production-deployment)
-omits signed freeze evidence and staging qualification. It still checks
+omits signed freeze evidence and staging qualification and refuses pending SQL. It still checks
 the journal, single-version traffic, durable work, activation stability and
 review assignments. An empty durable queue cannot rule out racing writes.
 
@@ -203,8 +201,13 @@ current state before closing admission.
 node scripts/release/staging-maintenance.mjs status
 ```
 
-When ready to begin a staging window, save the identifier before issuing
-the hold. Retain it even if the command times out.
+Before issuing a hold, natively pause delivery for every staging queue with a
+guarded consumer. The hold command checks the exact queue IDs and their
+provider pause settings both before and after closing admission; it records
+the initial observation with the R2 hold. Save the window UUID and command
+output, even if the command times out. If the post-close verification fails,
+the hold remains closed. Reconcile delivery and re-read the hold; never treat
+the failed confirmation as a drain receipt.
 
 ```sh
 window_id="$(node -p 'crypto.randomUUID()')"
@@ -217,10 +220,21 @@ The [Worker handlers](../../workers/shared/staging-maintenance.ts) register
 an anonymous marker before checking the hold a second time. The marker
 remains through response streaming, background work and document Workflow
 steps. HTTP admissions return 503 with a 60-second retry interval. Scheduled
-invocations skip application work, queue batches retry and held document
-steps sleep. Triggers stay registered. Verify the 503 responses, native queue
-pauses, queue and Workflow inventories, and all other barrier checks above.
-Account for any retries or work deferred by the control.
+invocations skip application work. Already delivered batches still retry once
+and spend one provider attempt; native pause preserves the retry budget for
+the waiting backlog. Provision the staging export dead-letter queue before
+publishing its binding. Treat queue and DLQ inventories separately from
+persisted job receipts. Reconcile any deferred staging export by its existing
+job identity and status before any bounded replay; do not create another
+export or replay a whole DLQ. Triggers stay registered.
+
+Held document steps keep their original names and back off from 30 seconds to
+daily checks for long holds, without entering extraction or settlement while
+held. This substantially reduces workflow history growth but is not an
+indefinite pause mechanism. For extended windows, inventory and use native
+pause/resume for waiting staging Workflow instances; a sleeping step can still
+take up to its current delay to resume. Verify the 503 responses, provider
+pause, queue and Workflow inventories, and all other barrier checks above.
 
 `tracked` counts registered operations only. Zero cannot establish that work
 started before instrumentation finished. Use independent telemetry for
@@ -230,13 +244,54 @@ clearing markers by age. The control neither signs evidence nor changes
 clinical activation.
 
 Only reopen after verifying a compatible graph and completing the checks
-above. Use the original window UUID. Confirm that delivery is restored,
-the hold is off and the same routes serve normal responses again.
+above. Use the original window UUID. Open the R2 hold before resuming native
+delivery, to avoid burning retries on resumed queues. Confirm the hold is off,
+native delivery is restored, and the same routes serve normal responses
+again.
 
 ```sh
 node scripts/release/staging-maintenance.mjs resume "$window_id"
 node scripts/release/staging-maintenance.mjs status
 ```
+
+#### Exact graph qualification and recovery
+
+The managed Worker uploader, manual deploy commands and qualified app promotion
+invalidate forward activation before changing traffic. Each environment's D1
+database serializes deployment generations. A completed deployment proves all
+19 Workers have exactly one version at 100%. The protected prepare job then
+re-reads the live inventory and attaches the matching signed manifest to that
+generation. Forward activation and the pointer compare-and-swap run in one
+D1 statement; attestation expires after 24 hours. Rerun protected preparation
+if it has aged out. The direct code-only lane and standalone promotions do
+not renew browser qualification.
+
+Use managed deploy commands for every traffic mutation. Raw Wrangler version
+deploys, dashboard traffic changes and other out-of-band writes are not
+attested and can invalidate the database's last observation without notice.
+Restrict the traffic-write credential to managed operators/workflows. An
+emergency write outside this path needs the activation fence closed in advance
+and a full graph verification afterward. Do not rely on SHA equality or
+historical prepared rows after any out-of-band change.
+
+If deployment fails while the generation is open, leave activation blocked.
+Use `node scripts/release/graph-attestation.mjs status <environment>` to
+identify the deployment generation after locating the failed job. Cancel or
+otherwise prove every prior writer for that generation has stopped. Only then
+may an operator run `node scripts/release/graph-attestation.mjs abandon <environment> <generation>`.
+This clears the lock, **not** the mixed-graph blocker. Rerun the managed
+rollout to verify an exact single-version graph, then qualify it if forward
+activation is needed. A pointer-only rollback never deploys old binaries;
+confirm the previous contract is supported by the verified graph before
+selecting it.
+
+A staging rehearsal takes the exact release ID from the qualifying job and
+refuses a baseline whose broad-refresh work could be suspended. Before
+switching, it records the baseline and scope in the rehearsal evidence; the
+activation event includes the baseline ID/revision for durable recovery if
+the runner dies. If a rehearsal is interrupted, use that evidence and the
+current pointer/revision. Restore future-only only if the rehearsal still
+owns that revision; otherwise leave the operator's newer decision intact.
 
 #### Superseded review verification
 
@@ -247,9 +302,11 @@ and the newer request must agree with the projection. The activation in
 effect at admission must be unique and match the retired release.
 
 The [release check](../../scripts/release/cutover.mjs) reuses the selection
-in [0104](../../drizzle/0104_release_repair.sql) before and after migration.
-Inspect `historicalReviews` alongside `unsafeRefreshes`. The historical count
-must stay constant and the unsafe count must remain zero. A missing revision
+in [0104](../../drizzle/0104_release_repair.sql) before the migration. After
+migration it checks the persisted revision against the unique observed
+activation or rollback at admission, alongside settled items and successor
+ownership. Inspect `historicalReviews` alongside `unsafeRefreshes`. The historical
+count must stay constant and the unsafe count must remain zero. A missing revision
 aborts the SQL. A mismatched revision stops deployment. The backfill changes
 only `case_refreshes.activation_revision`. It leaves review decisions, current
 selections, items, billing and the active release unchanged.

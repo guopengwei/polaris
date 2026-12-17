@@ -142,7 +142,7 @@ describe("BiomarkerHistoryChart", () => {
 
     expect(
       await screen.findByRole("button", {
-        name: /Jan 15, 2026: 13\.6 g\/dL/,
+        name: /January 15th, 2026: 13\.6 g\/dL/,
       }),
     ).toBeDefined();
     expect(
@@ -201,7 +201,7 @@ describe("BiomarkerHistoryChart", () => {
     ).toBeTruthy();
     expect(screen.getAllByRole("button")).toHaveLength(3);
     expect(container.querySelectorAll("svg")).toHaveLength(2);
-    const series = screen.getByRole("img", { name: "CRP · mg/L" });
+    const series = screen.getByRole("img", { name: "CRP · mg/L · CBC" });
     expect(series.querySelectorAll("circle")).toHaveLength(2);
     expect(series.querySelectorAll("line")).toHaveLength(0);
     fireEvent.focus(first);

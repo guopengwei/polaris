@@ -55,6 +55,7 @@ export type SupportTaskPriority = (typeof SUPPORT_TASK_PRIORITIES)[number];
 
 export type SupportTaskItem = {
   id: string;
+  completionConflict?: boolean;
   title: string;
   description: string | null;
   dueDate: string | null;

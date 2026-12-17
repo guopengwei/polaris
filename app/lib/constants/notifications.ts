@@ -105,6 +105,7 @@ export type CaregiverNotificationPayload = BaseCaregiverNotificationPayload & {
   cancelledAt?: string;
   revokedAt?: string;
   permissionLevel?: "view" | "edit" | "manage";
+  decisionId?: string;
   previousPermission?: "view" | "edit" | "manage";
   newPermission?: "view" | "edit" | "manage";
   updatedBy?: string;

@@ -3,12 +3,14 @@ import { createLlmJobQueueMessage } from "@workers/shared/queues";
 import trialMatcherWorker from "@workers/trial-matcher";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sha256Hex } from "~/lib/crypto/hash";
 import {
   llmJobs,
   trialCandidateAssessments,
   user,
 } from "~/lib/database/schema";
 import * as assessment from "~/lib/services/trial-candidate-assessment-request.server";
+import { TRIAL_CANDIDATE_ASSESSMENT_CONTRACT } from "~/lib/trial-candidate-assessment/contracts";
 import { createTestContext } from "./utils/test-env";
 
 describe("current candidate assessment canonical queue delivery", () => {
@@ -46,6 +48,7 @@ describe("current candidate assessment canonical queue delivery", () => {
       traceId,
       status: "queued",
       payload: JSON.stringify({
+        patientId,
         expectedSnapshotId: "snapshot-1",
         admissionId: "admission-1",
         admissionEvidenceDigest: "digest-1",
@@ -84,25 +87,36 @@ describe("current candidate assessment canonical queue delivery", () => {
       );
     const read = () =>
       context.db.query.llmJobs.findFirst({ where: eq(llmJobs.id, jobId) });
-    return { jobId, patientId, run, read, ack, retry };
+    return { jobId, patientId, now, run, read, ack, retry };
   }
   it("records the published assessment as the canonical result on completion", async () => {
     const task = await delivery();
+    const contractVersion = TRIAL_CANDIDATE_ASSESSMENT_CONTRACT;
+    const payload = JSON.stringify({
+      id: task.jobId,
+      patientId: task.patientId,
+      snapshotId: "snapshot-1",
+      contractVersion,
+      lifecycle: "current",
+      candidates: [],
+      coverage: [],
+      patientSnapshot: {},
+      registryVersions: [],
+    });
     await context.db.insert(trialCandidateAssessments).values({
       id: task.jobId,
       patientId: task.patientId,
       snapshotId: "snapshot-1",
-      contractVersion: "synthetic",
+      contractVersion,
       lifecycle: "current",
-      payload: "{}",
-      payloadDigest: "synthetic",
+      payload,
+      payloadDigest: await sha256Hex(payload),
       storageFormat: "inline-json/1",
-      createdAt: new Date(),
+      createdAt: task.now,
     });
-    vi.spyOn(
-      assessment,
-      "generateCurrentTrialCandidateAssessmentForPatient",
-    ).mockImplementation(vi.fn());
+    const generate = vi
+      .spyOn(assessment, "generateCurrentTrialCandidateAssessmentForPatient")
+      .mockImplementation(vi.fn());
     await task.run();
     expect(await task.read()).toMatchObject({
       status: "completed",
@@ -111,6 +125,7 @@ describe("current candidate assessment canonical queue delivery", () => {
     });
     expect(task.ack).toHaveBeenCalledOnce();
     expect(task.retry).not.toHaveBeenCalled();
+    expect(generate).not.toHaveBeenCalled();
   });
   it("settles admission failure and ignores a duplicate terminal delivery", async () => {
     const generate = vi.spyOn(

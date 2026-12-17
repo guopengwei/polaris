@@ -179,7 +179,7 @@ export function ConversationView({
       const oldest = allMessages[0];
       if (!oldest) return;
       const res = await fetch(
-        `/api/messages?threadId=${encodeURIComponent(thread.id)}&beforeId=${encodeURIComponent(oldest.id)}&beforeAt=${oldest.createdAt.getTime()}&limit=50&markRead=${canWrite}`,
+        `/api/messages?threadId=${encodeURIComponent(thread.id)}&beforeId=${encodeURIComponent(oldest.id)}&beforeAt=${oldest.createdAt.getTime()}&limit=50`,
         { signal: abortController.signal },
       );
       if (!res.ok) return;
@@ -200,13 +200,6 @@ export function ConversationView({
         // Parse date strings back to Date objects
         const parsed = fetched.map(parseMessageDates);
         setOlderMessages((prev) => [...parsed, ...prev]);
-        if (
-          canWrite &&
-          parsed.some((row) =>
-            userRole === "patient" ? !row.readByPatient : !row.readByCaregiver,
-          )
-        )
-          onReadPage?.();
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
@@ -225,15 +218,7 @@ export function ConversationView({
         setLoadingMore(false);
       }
     }
-  }, [
-    loadingMore,
-    hasMore,
-    allMessages,
-    thread.id,
-    canWrite,
-    userRole,
-    onReadPage,
-  ]);
+  }, [loadingMore, hasMore, allMessages, thread.id]);
 
   return (
     <div className="flex h-full flex-col">
@@ -317,6 +302,8 @@ export function ConversationView({
             optimisticMessage={optimisticMessage}
             unreadCount={unreadCount}
             canMutate={canWrite}
+            receiptThreadId={thread.id}
+            onReadAcknowledged={onReadPage}
           />
         )}
       </div>

@@ -207,6 +207,7 @@ describe("proxy explore run-all action", () => {
       guidelineId: null,
       recommendationJobId: null,
       failedTools: [],
+      skippedTools: [],
       startedTools: ["guidelineRecommendation"],
     });
     expect(mockGetTumorBoardSources).not.toHaveBeenCalled();

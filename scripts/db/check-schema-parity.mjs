@@ -195,8 +195,8 @@ function differences(actual, declared) {
   return differences;
 }
 
-// Published watermark: docs/validation/document-queue-recovery-2026-12-03.md.
-const lastReleasedMigration = 100;
+// Published watermark: direct production run 50015432565, revision 10c34f6.
+const lastReleasedMigration = 109;
 
 export function immutableMigrationDigest(directory) {
   const historic = ["drizzle", "drizzle/meta"].flatMap((dir) =>
@@ -281,18 +281,19 @@ export async function parityReport() {
   }
 }
 
-// Schema digests reviewed at migration 0109. Review the report before updating a digest.
+// Reviewed local replay through 0116. The 0114 partial JSON expression index is
+// SQL-owned because the Drizzle DDL serializer cannot represent this expression.
 const baseline = {
   migrationDigest:
-    "806a8a3650ed8ba2224b8424581709a3ae7539fe885e385d526906f652ad8e4b",
+    "c9e64e9880c1f9210ae13de3b5a80dfa11b45705229977d23803463c27cb1f39",
   migratedDigest:
-    "1b2f56f2b2effeac3cd9d49e1f973a7b4e62ff196e80cee3f302f46ed6e7d2d5",
+    "f7ace00c76bb92eeede6ed47abdd17e4402f46f09275b997db9ca93dcd485719",
   declaredDigest:
-    "01a3c68e5635121f15e1f61ac25f5f042442612557d1c1a0a76aa125a871187c",
+    "f24cd7b7cfa69ca2ce1e5fb23779a0b9a72a54358a815eb4b0e35a19ae5dda9a",
   driftDigest:
-    "a67f5ebe68f6d5b0898924974facb7f515b2e5d9c9a5b3bf7b24b7bc3b4a37d8",
+    "183f59690d7c4e9a1d7e6d9a5be27b7ad61355996fd32e341eb768f486696842",
   triggerDigest:
-    "6cbcb1d5d6d148db3f6a2eaec621ce7ad232bc5b64afa24b93224d0404e9d36a",
+    "14ab01ac9c1a5fe274bba2996dbf8a9fbd397d5b01f7120cb1ac1c008e14bc16",
 };
 
 export function checkReport(report) {

@@ -73,3 +73,18 @@ it("keeps one connection across renders, coalesces updates and catches up on nat
   expect(update).toHaveBeenCalledTimes(4);
   expect(second?.close).toHaveBeenCalledOnce();
 });
+
+it("refreshes server data on an explicitly degraded stream", () => {
+  vi.stubGlobal("EventSource", FakeStream);
+  const update = vi.fn();
+  const { unmount } = renderHook(() =>
+    useSupportQueueStream("caregiver", update),
+  );
+  act(() =>
+    FakeStream.instances[0]?.onmessage?.({
+      data: '{"type":"queue:degraded"}',
+    }),
+  );
+  expect(update).toHaveBeenCalledOnce();
+  unmount();
+});

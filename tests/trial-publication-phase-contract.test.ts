@@ -35,7 +35,8 @@ it("keeps the provisional rows until the final publication owns the write", asyn
       status: "Recruiting",
       statusKey: "recruiting",
       location: "US",
-      eligibility_criteria: "synthetic",
+      eligibility_criteria: "Exclusion Criteria:\n- HER2 positive",
+      matchSignals: ["Biomarker: HER2"],
       fitScore: 60,
     };
     await publisher.publishProvisional(
@@ -45,6 +46,18 @@ it("keeps the provisional rows until the final publication owns the write", asyn
     );
     const before = await context.db.select().from(clinicalTrialMatches);
     expect(before).toHaveLength(1);
+    expect(before[0]?.matchedCriteria).toBe("[]");
+    await publisher.run({
+      matchInput,
+      trials: [trial],
+      assessments: {},
+      pendingAssessments: [],
+      preAssessmentReasons: { 0: ["review"] },
+    });
+    const deferred = await context.db.select().from(clinicalTrialMatches);
+    expect(deferred).toMatchObject([
+      { decision: "Not Assessed", matchedCriteria: "[]" },
+    ]);
     const input = {
       matchInput,
       trials: [trial],
@@ -68,7 +81,7 @@ it("keeps the provisional rows until the final publication owns the write", asyn
       }),
     ).rejects.toThrow("lease lost");
     expect(await context.db.select().from(clinicalTrialMatches)).toEqual(
-      before,
+      deferred,
     );
     expect(await publisher.run(input)).toBe(1);
     expect(await context.db.select().from(clinicalTrialMatches)).toMatchObject([

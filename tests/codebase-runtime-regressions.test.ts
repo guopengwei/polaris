@@ -8,7 +8,7 @@ import {
   createPaymentQueueMessage,
   createReminderQueueMessage,
 } from "@workers/shared/queues";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getWorkloadDefinition } from "~/lib/case-refresh/workloads";
 import {
@@ -154,8 +154,8 @@ it("recovers an interruption after admission", async () => {
   expect(dispatch).toHaveBeenCalledOnce();
 });
 
-it("relinks only the admitted execution generation and renews its capacity without redispatch", async () => {
-  await seedRefresh("admitted", true);
+it("relinks only the admitted execution generation and retains its capacity without redispatch", async () => {
+  await seedRefresh("admitted", false);
   await context.db
     .update(caseRefreshItems)
     .set({ retryGeneration: 2 })
@@ -164,6 +164,7 @@ it("relinks only the admitted execution generation and renews its capacity witho
   for (const generation of [1, 2]) {
     await context.db.insert(llmJobs).values({
       id: `existing-job-${generation}`,
+      releaseSetId: "audit-release",
       worker: "guideline",
       jobType: "recommendation",
       patientId: "audit-patient",
@@ -185,18 +186,26 @@ it("relinks only the admitted execution generation and renews its capacity witho
   );
   await admitReadyCaseRefreshItems(context.env, "audit-refresh");
   expect(await context.db.query.caseRefreshItems.findFirst()).toMatchObject({
+    status: "admitted",
+    canonicalJobId: null,
+  });
+  // Simulate interruption after registration, before the item was linked.
+  await context.db
+    .update(analysisAdmissionReservations)
+    .set({ leaseExpiresAt: new Date(now.getTime() - 60_000) })
+    .where(eq(analysisAdmissionReservations.id, "audit-reservation"));
+  await admitReadyCaseRefreshItems(context.env, "audit-refresh");
+  expect(await context.db.query.caseRefreshItems.findFirst()).toMatchObject({
     status: "queued",
     canonicalJobId: "existing-job-2",
     retryGeneration: 2,
   });
   expect(
     await context.db.query.analysisAdmissionReservations.findFirst(),
-  ).toMatchObject({ state: "active", leaseExpiresAt: expect.any(Date) });
+  ).toMatchObject({ state: "active", leaseToken: "audit-lease" });
   expect(
-    (
-      await context.db.query.analysisAdmissionReservations.findFirst()
-    )?.leaseExpiresAt.getTime(),
-  ).toBeGreaterThan(now.getTime());
+    await context.db.all(sql`SELECT job_id FROM case_live_admissions`),
+  ).toEqual([{ job_id: "existing-job-2" }]);
   expect(dispatch).not.toHaveBeenCalled();
   expect(await context.db.select().from(llmJobs)).toHaveLength(2);
 });

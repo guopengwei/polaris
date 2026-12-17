@@ -209,6 +209,7 @@ export type StructuredNumericLabResult = StructuredLabResultBase & {
 export type StructuredQualitativeLabResult = StructuredLabResultBase & {
   type: "qualitative";
   value: string;
+  unit?: string;
 };
 
 export type StructuredLabResult =
@@ -248,6 +249,7 @@ export type StructuredExtractionResult = {
   timelineEvents: StructuredTimelineEvent[];
   dateReview: StructuredDateReview;
   labOccurrences?: LabOccurrence[];
+  undatedEvents?: (StructuredTimelineEvent & { reviewId: string })[];
 };
 
 type PatientExtractionContextDate = {
@@ -547,6 +549,7 @@ function mergeStructuredExtractionResults(
             },
       ),
     ),
+    undatedEvents: results.flatMap((result) => result.undatedEvents ?? []),
     timelineEvents: exactUnique(
       results.flatMap((result) => result.timelineEvents),
     ),
@@ -642,7 +645,7 @@ Rules:
 - Do NOT extract every normal routine lab row. Normal routine labs should be skipped unless they are oncology-relevant or common cancer-care monitoring labs.
 - For numeric lab results, provide 'value', 'unit', and optionally 'referenceMin' and 'referenceMax' if the document states reference ranges. Copy each printed numeric token exactly as a string, including its decimal separators, grouping and any comparator (<, >, ≤, ≥); never translate or reformat tokens for the requested language.
 - Set 'abnormalFlag' only when the source explicitly marks the result high, low, critical, or abnormal; never infer it from the test name.
-- For qualitative, IHC, and genetic results, provide 'qualitativeValue' with the finding.
+- For qualitative, IHC, and genetic results, provide 'qualitativeValue' with the finding. Preserve explicit specimen type in 'specimen'. Distinguish renal eGFR from the EGFR gene.
 - Include explicitly stated negative/normal oncology-relevant molecular findings when clinically meaningful.
 - A list of genes covered by a panel or an explanatory example is not a positive or negative patient finding. Extract molecular findings only when this page reports the patient's actual result.
 - If the report contains a very large gene panel, do not output hundreds of individual negative genes. Summarize long negative lists in clinicalImplications and output only genes called out in the report interpretation/summary.
@@ -785,7 +788,11 @@ function normaliseStructuredPayload(
             referenceMin: observation.referenceMin,
             referenceMax: observation.referenceMax,
           }
-        : { resultType: "qualitative", stringValue: observation.text }),
+        : {
+            resultType: "qualitative",
+            stringValue: observation.text,
+            unit: entry.unit,
+          }),
       abnormalFlag: entry.abnormalFlag,
       relevanceReasons: normaliseRelevanceReasons(entry.relevanceReasons),
     });
@@ -810,7 +817,11 @@ function normaliseStructuredPayload(
             referenceMin: observation.referenceMin,
             referenceMax: observation.referenceMax,
           }
-        : { type: "qualitative" as const, value: observation.text }),
+        : {
+            type: "qualitative" as const,
+            value: observation.text,
+            ...(entry.unit?.trim() ? { unit: entry.unit.trim() } : {}),
+          }),
       name: classification.name,
       ...(typeof entry.abnormalFlag === "boolean"
         ? { abnormalFlag: entry.abnormalFlag }
@@ -821,14 +832,26 @@ function normaliseStructuredPayload(
       observedAtNote: observedAt.note,
       category: classification.category,
       relevanceReasons: classification.relevanceReasons,
-      sourcePanel: normaliseNullableString(entry.sourcePanel),
+      sourcePanel:
+        [
+          normaliseNullableString(entry.sourcePanel),
+          normaliseNullableString(entry.specimen) ??
+            entry.name.match(
+              /\b(?:serum|plasma|whole blood|blood|urine|csf|tissue|biopsy)\b/iu,
+            )?.[0],
+        ]
+          .filter(Boolean)
+          .join(" · ") || null,
       clinicalNote: normaliseNullableString(entry.clinicalNote),
     });
   }
 
   const timelineEvents: StructuredTimelineEvent[] = [];
+  const undatedEvents: NonNullable<
+    StructuredExtractionResult["undatedEvents"]
+  > = [];
   if (Array.isArray(payload.timelineEvents)) {
-    for (const event of payload.timelineEvents) {
+    for (const [index, event] of payload.timelineEvents.entries()) {
       if (!event?.title) continue;
       const eventType = (event.eventType ?? "").toLowerCase();
       const normalizedType = ALLOWED_EVENT_TYPES.has(eventType)
@@ -837,6 +860,15 @@ function normaliseStructuredPayload(
       const eventDate = dates.observedDate(event.eventDate);
       if (!eventDate) {
         dateReview.omittedTimelineEventsMissingDate += 1;
+        undatedEvents.push({
+          reviewId: `undated:${chunk}:timelineEvents:${index}`,
+          eventDate: "",
+          eventDateSource: "legacy_unknown",
+          eventDateConfidence: "unknown",
+          eventType: normalizedType,
+          title: event.title.trim() || "Medical Event",
+          description: (event.description ?? "").trim(),
+        });
         continue;
       }
       timelineEvents.push({
@@ -861,6 +893,7 @@ function normaliseStructuredPayload(
     labResults,
     biomarkers: labResults,
     timelineEvents,
+    undatedEvents,
     labOccurrences,
     dateReview,
   };

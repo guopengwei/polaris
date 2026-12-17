@@ -16,17 +16,16 @@ import {
   clusterRegistryVersions,
   createTrialCandidateAssessmentStore,
   generateCandidateCorpus,
+  legacyReferralBlock,
   type RegistrySourceAdmission,
   resolveTrialCandidateAssessmentStagingVersion,
   runTrialCandidateAssessment,
-  TRIAL_CANDIDATE_ASSESSMENT_V2_CONTRACT,
-  TRIAL_CANDIDATE_ASSESSMENT_V3_CONTRACT,
-  TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT,
-  TRIAL_CANDIDATE_ASSESSMENT_V5_CONTRACT,
   type TrialAssessmentJobInput,
   type TrialCandidateAssessment,
   validateSourceAdmission,
 } from "~/lib/trial-candidate-assessment";
+import { assessmentContractForVersion } from "~/lib/trial-candidate-assessment/runtime";
+import { trialRecruitment } from "~/lib/trial-recruitment";
 import {
   type ClinicalTrialsGovDiscoveryPlan,
   retrieveClinicalTrialsGovLanes,
@@ -218,15 +217,9 @@ async function createAndSaveTrialCandidateAssessment(
           })
         : null;
   const contractVersion =
-    stagingVersion >= 3
-      ? stagingVersion === 5
-        ? TRIAL_CANDIDATE_ASSESSMENT_V5_CONTRACT
-        : stagingVersion === 4
-          ? TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT
-          : TRIAL_CANDIDATE_ASSESSMENT_V3_CONTRACT
-      : stagingVersion === 2
-        ? TRIAL_CANDIDATE_ASSESSMENT_V2_CONTRACT
-        : input.contractVersion;
+    stagingVersion === 1
+      ? input.contractVersion
+      : assessmentContractForVersion(stagingVersion);
   const policyVersions =
     stagingVersion >= 3
       ? {
@@ -261,10 +254,22 @@ async function createAndSaveTrialCandidateAssessment(
         : input.policyVersions;
   // Bound eligibility assessment after discovery policy, not registry fetch.
   // Preserve full discovery accounting including candidates deferred by budget.
-  const pool = discovery?.registryVersions ?? clusteredVersions;
-  const scores = new Map(
-    discovery?.decisions.map((d) => [d.registryVersionId, d.score]),
-  );
+  // Unbounded V1 audit runs still retain all rows. For a bounded request,
+  // never spend review capacity on a study the portfolio cannot select.
+  const boundedV1 = !discovery && input.assessmentLimit !== undefined;
+  const pool = boundedV1
+    ? clusteredVersions.filter((version) => !legacyReferralBlock(version))
+    : (discovery?.registryVersions ?? clusteredVersions);
+  const scores = discovery
+    ? new Map(discovery.decisions.map((d) => [d.registryVersionId, d.score]))
+    : new Map(
+        pool.map((version) => [
+          version.id,
+          version.sites.filter(
+            (site) => trialRecruitment(site.status) === "open",
+          ).length,
+        ]),
+      );
   const budget =
     input.assessmentLimit === undefined
       ? pool.length
@@ -364,7 +369,15 @@ async function createAndSaveTrialCandidateAssessment(
           ).length,
         }
       : discovery.coverage
-    : undefined;
+    : boundedV1
+      ? {
+          discovered: clusteredVersions.length,
+          scopeExcluded: clusteredVersions.length - pool.length,
+          assessed: selected.length,
+          deferred: pool.length - selected.length,
+          overrideRetained: 0,
+        }
+      : undefined;
   const generatedAssessment = discoveryCoverage
     ? { ...assessed, discoveryCoverage }
     : assessed;

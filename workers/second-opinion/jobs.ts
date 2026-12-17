@@ -9,6 +9,7 @@ import {
 } from "@workers/shared/llm-jobs/runtime";
 import {
   loadLatestSnapshot,
+  loadRequiredSnapshotLineage,
   loadSnapshotByHash,
 } from "@workers/shared/patient-snapshot";
 import { createSecondOpinionQueueMessage } from "@workers/shared/queues";
@@ -431,6 +432,11 @@ async function enqueueSecondOpinionJobMessage(
       promptVersion: job.promptVersion,
       schemaVersion: job.schemaVersion,
       payload: {
+        analysisLineage: await loadRequiredSnapshotLineage(
+          context,
+          job.patientId,
+          job.contextHash,
+        ),
         guidelineId: job.guidelineId,
         snapshotId,
         contextHash: job.contextHash,

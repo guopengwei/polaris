@@ -65,6 +65,7 @@ export const documentReviewFactsSchema = z.object({
         z.object({
           ...identity,
           type: z.literal("qualitative"),
+          unit: z.string().trim().max(100).optional(),
           name: fact,
           value: fact,
           observedAt: optionalDate,

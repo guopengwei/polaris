@@ -67,6 +67,24 @@ export async function getActiveReleaseSet(db: Database) {
     : null;
 }
 
+/** Future-only activations intentionally leave already-admitted work eligible. */
+export async function hasSupersedingBroadActivation(
+  db: Database,
+  revision: number,
+) {
+  const [event] = await db
+    .select({ revision: releaseSetEvents.revision })
+    .from(releaseSetEvents)
+    .where(
+      and(
+        eq(releaseSetEvents.activationScope, "refresh_existing"),
+        sql`${releaseSetEvents.revision} > ${revision}`,
+      ),
+    )
+    .limit(1);
+  return Boolean(event);
+}
+
 /** Release IDs that may still publish or display a selected result for its original snapshot. */
 export function selectedResultReleaseIds(db: Database) {
   return db

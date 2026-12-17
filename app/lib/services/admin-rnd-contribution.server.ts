@@ -26,6 +26,7 @@ import {
   type CampaignExportQueueEnv,
   scheduleCampaignExport,
 } from "~/lib/services/campaign-exports.server";
+import { consentRevision } from "~/lib/services/data-marketplace.server";
 import { createPaymentBatchForCampaign } from "~/lib/services/payment-batches.server";
 
 export { ADMIN_CAMPAIGN_STATUSES, type AdminCampaignStatus };
@@ -51,6 +52,7 @@ export type AdminCampaignSummary = {
 
 export type AdminConsentRecord = {
   id: string;
+  revision: string;
   patientId: string;
   patientName: string | null;
   patientEmail: string | null;
@@ -246,12 +248,13 @@ export async function getAdminMarketplaceDashboard(
   const normalizedConsents: AdminConsentRecord[] = recentConsents.map(
     (row) => ({
       id: row.id,
+      revision: consentRevision(row),
       patientId: row.patientId,
       patientName: row.patientName,
       patientEmail: row.patientEmail,
       campaignId: row.campaignId,
       campaignTitle: row.campaignTitle,
-      consentGiven: Boolean(row.consentGiven),
+      consentGiven: Boolean(row.consentGiven) && !row.revokedAt,
       consentDate: ensureIsoString(row.consentDate),
       revokedAt: toIsoString(row.revokedAt),
       revokeReason: row.revokeReason ?? null,
@@ -382,20 +385,10 @@ export async function requestAdminCampaignExport(options: {
   includeBiomarkers?: boolean;
   includeTimeline?: boolean;
   messages?: AdminMarketplaceErrorMessages;
+  operationId: string;
+  observedConsentRevision: string;
   scheduleMessages?: Parameters<typeof scheduleCampaignExport>[2];
 }) {
-  const messages = options.messages ?? DEFAULT_ADMIN_MARKETPLACE_MESSAGES;
-  const consent = await db.query.patientConsents.findFirst({
-    where: and(
-      eq(patientConsents.patientId, options.patientId),
-      eq(patientConsents.campaignId, options.campaignId),
-    ),
-  });
-
-  if (!consent || !consent.consentGiven) {
-    throw new AdminMarketplaceActionError(messages.patientConsentRequired);
-  }
-
   const includeDocuments = options.includeDocuments ?? true;
   const includeBiomarkers = options.includeBiomarkers ?? true;
   const includeTimeline = options.includeTimeline ?? true;
@@ -409,25 +402,12 @@ export async function requestAdminCampaignExport(options: {
       includeDocuments,
       includeBiomarkers,
       includeTimeline,
-      metadata: { initiatedBy: "admin", actorId: options.actorId },
+      operationId: options.operationId,
+      observedConsentRevision: options.observedConsentRevision,
+      initiatedBy: "admin",
     },
     options.scheduleMessages,
   );
-
-  await createAuditEntry({
-    actorId: options.actorId,
-    patientId: options.patientId,
-    action: AUDIT_ACTIONS.REQUESTED_CAMPAIGN_EXPORT,
-    resourceType: AUDIT_RESOURCE_TYPES.DATA_CAMPAIGN,
-    resourceId: options.campaignId,
-    metadata: {
-      initiatedBy: "admin",
-      jobId: result.jobId,
-      includeDocuments,
-      includeBiomarkers,
-      includeTimeline,
-    },
-  });
 
   return { jobId: result.jobId };
 }
@@ -577,6 +557,7 @@ async function fetchRecentConsents(limit: number) {
       consentDate: patientConsents.consentDate,
       revokedAt: patientConsents.revokedAt,
       revokeReason: patientConsents.revokeReason,
+      metadata: patientConsents.metadata,
       updatedAt: patientConsents.updatedAt,
     })
     .from(patientConsents)

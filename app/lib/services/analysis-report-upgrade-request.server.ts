@@ -24,6 +24,7 @@ import type { GuidelineAnalysisAudience } from "~/lib/guideline/contract";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { hasCaregiverCapability } from "~/lib/services/caregiver-access.server";
+import { deepSearchPermitted } from "~/lib/services/deep-search-scope.server";
 import { triggerDeepSearch } from "~/lib/services/deep-search-worker.server";
 import { enqueueGuidelineAnalysisJobWithReservedPayment } from "~/lib/services/guideline-worker.server";
 import {
@@ -60,6 +61,12 @@ export async function requestPersistedAnalysisReportUpgrade(input: {
   engine: AnalysisReportEngine;
   artifactId: string;
 }): Promise<AnalysisReportUpgradeResult> {
+  if (input.engine === "deep_search" && !deepSearchPermitted(input.env)) {
+    throw new AnalysisReportUpgradeError(
+      "report_upgrade_not_required",
+      "Deep Search upgrades are unavailable while Deep Search is disabled",
+    );
+  }
   if (!isAnalysisReportV2Enabled(input.env, input.engine)) {
     throw new AnalysisReportUpgradeError(
       "report_upgrade_not_required",

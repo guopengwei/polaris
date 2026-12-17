@@ -251,6 +251,26 @@ export async function readableReportPatients(
   );
 }
 
+// Keep the patient-facing permission sheet and the request authorizer on
+// the same per-operation policy during the staged Manage rollout.
+export function caregiverCapabilities(
+  confirmed: boolean,
+  professional = false,
+) {
+  const enabled =
+    confirmed &&
+    releaseEnabled(getRuntimeEnv().CAREGIVER_MANAGE_CAPABILITIES_V1);
+  return {
+    ...withProfessionalCapability(
+      enabled ? MANAGE_CAPABILITIES : VIEW_CAPABILITIES,
+      enabled && professional,
+    ),
+    "review.resolve": confirmed,
+    "document.write": confirmed,
+    "analysis.recover": confirmed,
+  };
+}
+
 function workspaceAccessFromRecords(
   actor: typeof users.$inferSelect,
   patient: Pick<
@@ -376,15 +396,10 @@ function workspaceAccessFromRecords(
     patientId,
     effectiveAccess: effectiveManage ? "manage" : "view",
     confirmationState,
-    capabilities: {
-      ...withProfessionalCapability(
-        effectiveManage ? MANAGE_CAPABILITIES : VIEW_CAPABILITIES,
-        effectiveManage && isProfessional && professionalReleaseEnabled,
-      ),
-      "review.resolve": isConfirmedManage,
-      "document.write": effectiveManage || isConfirmedManage,
-      "analysis.recover": isConfirmedManage,
-    },
+    capabilities: caregiverCapabilities(
+      isConfirmedManage,
+      isProfessional && professionalReleaseEnabled,
+    ),
     relationship: {
       id: relationship.id,
       status: relationship.status,

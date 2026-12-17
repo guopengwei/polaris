@@ -1,4 +1,5 @@
-import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import type { UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { supportAuditEntries, user as users } from "~/lib/database/schema";
@@ -37,7 +38,7 @@ export type AdminAuditEntry = {
 export type AdminAuditFilters = {
   // Time range
   startDate?: Date;
-  endDate?: Date;
+  endDateExclusive?: Date;
 
   // Actor filters
   actorId?: string;
@@ -90,8 +91,10 @@ export async function getAdminAuditEntries(
   if (filters.startDate) {
     conditions.push(gte(supportAuditEntries.createdAt, filters.startDate));
   }
-  if (filters.endDate) {
-    conditions.push(lte(supportAuditEntries.createdAt, filters.endDate));
+  if (filters.endDateExclusive) {
+    conditions.push(
+      lt(supportAuditEntries.createdAt, filters.endDateExclusive),
+    );
   }
 
   // Actor filters
@@ -130,7 +133,9 @@ export async function getAdminAuditEntries(
 
   const total = countResult[0]?.count ?? 0;
 
-  // Fetch entries with joins
+  // Two identities are projected in one statement, so the patient scope
+  // does not expand into unbounded bind parameters.
+  const patientUser = alias(users, "audit_patient");
   const query = db
     .select({
       id: supportAuditEntries.id,
@@ -144,35 +149,18 @@ export async function getAdminAuditEntries(
       actorName: users.name,
       actorEmail: users.email,
       actorRole: users.role,
+      patientName: patientUser.name,
+      patientEmail: patientUser.email,
     })
     .from(supportAuditEntries)
     .leftJoin(users, eq(supportAuditEntries.actorId, users.id))
+    .leftJoin(patientUser, eq(supportAuditEntries.patientId, patientUser.id))
     .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(desc(supportAuditEntries.createdAt))
+    .orderBy(desc(supportAuditEntries.createdAt), desc(supportAuditEntries.id))
     .limit(limit)
     .offset(offset);
 
   const rows = await query;
-
-  // Get patient info for each entry (batch query)
-  const patientIds = [...new Set(rows.map((r) => r.patientId).filter(Boolean))];
-  const patients =
-    patientIds.length === 0
-      ? []
-      : await db
-          .select({
-            id: users.id,
-            name: users.name,
-            email: users.email,
-          })
-          .from(users)
-          .where(
-            patientIds.length === 1 && patientIds[0]
-              ? eq(users.id, patientIds[0])
-              : inArray(users.id, patientIds),
-          );
-
-  const patientMap = new Map(patients.map((p) => [p.id, p]));
 
   // Format entries
   const entries: AdminAuditEntry[] = rows.map((row) => {
@@ -183,7 +171,6 @@ export async function getAdminAuditEntries(
       metadata,
       options?.descriptionCopy,
     );
-    const patient = patientMap.get(row.patientId);
 
     return {
       id: row.id,
@@ -199,8 +186,8 @@ export async function getAdminAuditEntries(
       actorEmail: row.actorEmail ?? null,
       actorRole: (row.actorRole as UserRole | null) ?? null,
       patientId: row.patientId,
-      patientName: patient?.name ?? null,
-      patientEmail: patient?.email ?? null,
+      patientName: row.patientName ?? null,
+      patientEmail: row.patientEmail ?? null,
       metadata,
     };
   });

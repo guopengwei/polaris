@@ -400,6 +400,7 @@ ${snapshot.summary}
       {
         contextHash: snapshot?.inputHash ?? "",
         documentIds: parseSnapshotDocumentIds(snapshot?.documentIds),
+        metadata: snapshot?.metadata ?? null,
       },
     );
     const supplementalContextPrompt = supplementalContext
@@ -426,14 +427,11 @@ ${supplementalContext}
       apiKey: env.GEMINI_API_KEY,
     });
 
-    // Stream the AI response
+    // Full patient context must never be combined with external research tools.
     streamStartedAt = Date.now();
     const result = streamText({
       model: google(env.GEMINI_MODEL),
       messages: await convertToModelMessages(normalizedMessages),
-      tools: {
-        google_search: google.tools.googleSearch({}),
-      },
       system: [systemPrompt, contextPrompt, supplementalContextPrompt]
         .filter(Boolean)
         .join("\n\n"),

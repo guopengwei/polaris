@@ -45,6 +45,7 @@ const snapshot = {
   ],
   consents: [],
   rewards: [],
+  settledCompensation: [],
   exports: [],
   paymentBatches: [],
 };

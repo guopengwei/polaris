@@ -6,6 +6,10 @@ import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import type { MetricsDispatcher } from "@workers/shared/metrics";
 import type { LlmJobQueueMessage } from "@workers/shared/queues";
 import { getGovernedRetryDelaySeconds } from "@workers/shared/retry-policy";
+import {
+  readAssessmentRuntime,
+  recoverTrialAssessmentCompletion,
+} from "@workers/shared/trial-assessment-publication";
 import { generateCurrentTrialCandidateAssessmentForPatient } from "~/lib/services/trial-candidate-assessment-request.server";
 
 type Database = ReturnType<typeof getWorkerDb>;
@@ -14,17 +18,6 @@ type ConsumerEnv = WorkerEnv & {
 };
 
 const LEASE_MS = 15 * 60_000;
-
-function readRuntime(value: unknown) {
-  if (value && typeof value === "object" && !Array.isArray(value)) {
-    return value as Record<string, unknown>;
-  }
-  return safeParseObject(typeof value === "string" ? value : null);
-}
-
-function runtimeFlag(runtime: Record<string, unknown>, key: string) {
-  return typeof runtime[key] === "string" ? String(runtime[key]) : undefined;
-}
 
 export async function consumeCurrentTrialCandidateAssessment(input: {
   db: Database;
@@ -47,6 +40,9 @@ export async function consumeCurrentTrialCandidateAssessment(input: {
         leaseMs: LEASE_MS,
         retryDelaySeconds: getGovernedRetryDelaySeconds(message.attempts),
         async execute(job) {
+          const published = await recoverTrialAssessmentCompletion(db, job);
+          if (published) return published;
+
           try {
             const payload = safeParseObject(job.payload) ?? {};
             const expectedSnapshotId =
@@ -61,7 +57,7 @@ export async function consumeCurrentTrialCandidateAssessment(input: {
               typeof payload.admissionEvidenceDigest === "string"
                 ? payload.admissionEvidenceDigest
                 : "";
-            const runtime = readRuntime(payload.runtime);
+            const runtime = readAssessmentRuntime(payload.runtime);
             if (
               !expectedSnapshotId ||
               !expectedAdmissionId ||
@@ -83,13 +79,7 @@ export async function consumeCurrentTrialCandidateAssessment(input: {
                     ? payload.assessmentLimit
                     : undefined,
                 createdAt: job.createdAt,
-                runtime: {
-                  environment: runtimeFlag(runtime, "environment"),
-                  v2Flag: runtimeFlag(runtime, "v2Flag"),
-                  v3Flag: runtimeFlag(runtime, "v3Flag"),
-                  v4Flag: runtimeFlag(runtime, "v4Flag"),
-                  v5Flag: runtimeFlag(runtime, "v5Flag"),
-                },
+                runtime,
               },
               { artifacts: getR2Binding(env) },
             );
@@ -101,6 +91,11 @@ export async function consumeCurrentTrialCandidateAssessment(input: {
             });
             return { status: "completed", resultRef: job.id };
           } catch (error) {
+            // Publication may have committed before its write acknowledgement,
+            // or a later step failed. The verified receipt remains authoritative.
+            const published = await recoverTrialAssessmentCompletion(db, job);
+            if (published) return published;
+
             const failure =
               error instanceof Error ? error : new Error(String(error));
             const terminal =

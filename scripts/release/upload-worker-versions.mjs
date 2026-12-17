@@ -11,6 +11,12 @@ import {
   resolveDeployConfigPath,
 } from "../deploy-all-workers.mjs";
 
+import { inventory } from "./cutover.mjs";
+import {
+  beginGraphDeployment,
+  finishGraphDeployment,
+} from "./graph-attestation.mjs";
+
 const projectRoot = resolve(import.meta.dirname, "../..");
 
 function wrangler(args, capture) {
@@ -145,13 +151,18 @@ if (
     outputArgument ?? ".scratch/worker-versions.json",
   );
   prepareAppBuildConfig(environment === "production" ? undefined : environment);
+  const deploy = process.argv.includes("--deploy");
+  const db = deploy ? inventory(environment) : null;
+  const proxyDomainVerified =
+    deploy && (await existingProxyDomain(environment));
+  const generation = db && beginGraphDeployment(db.query);
   const versions = uploadWorkerVersions(
     environment,
-    process.argv.includes("--deploy"),
+    deploy,
     wrangler,
-    process.argv.includes("--deploy") &&
-      (await existingProxyDomain(environment)),
+    proxyDomainVerified,
   );
+  if (db && generation) finishGraphDeployment(db.query, generation, versions);
   mkdirSync(dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, `${JSON.stringify(versions, null, 2)}\n`);
 }

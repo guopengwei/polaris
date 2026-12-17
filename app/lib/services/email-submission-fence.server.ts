@@ -11,6 +11,37 @@ import {
 type Receipt = typeof emailNotifications.$inferSelect;
 
 function scope(row: Receipt, data: Record<string, unknown>, now: Date) {
+  if (
+    row.template === "manage_access_request_decision" ||
+    row.template === "caregiver_permission_updated"
+  ) {
+    if (
+      !row.recipientUserId ||
+      typeof data.patientId !== "string" ||
+      typeof data.relationshipId !== "string" ||
+      typeof data.decisionId !== "string" ||
+      (data.decision !== "approved" && data.decision !== "denied")
+    )
+      return sql`0`;
+    const decision =
+      data.decision === "approved"
+        ? "approve_manage_access"
+        : "deny_manage_access";
+    const permission =
+      data.decision === "approved"
+        ? sql`g.role='manage' AND g.manage_confirmed_at IS NOT NULL AND g.manage_confirmed_by=g.patient_id`
+        : sql`g.role='view' AND g.manage_confirmed_at IS NULL AND g.manage_confirmed_by IS NULL`;
+    return sql`EXISTS(SELECT 1 FROM support_audit_entries d
+      JOIN patient_caregivers g ON g.id=d.resource_id AND g.patient_id=d.patient_id
+      JOIN user p ON p.id=g.patient_id JOIN user u ON u.id=g.caregiver_id
+      WHERE d.id=${data.decisionId} AND d.actor_id=p.id AND d.resource_type='caregiver_access'
+        AND d.action=${decision} AND p.id=${data.patientId} AND p.role='patient' AND p.banned=0
+        AND g.id=${data.relationshipId} AND g.status='accepted' AND g.deleted_at IS NULL AND g.revoked_at IS NULL
+        AND u.id=${row.recipientUserId} AND ${caregiverRole} AND (${permission})
+        AND NOT EXISTS (SELECT 1 FROM support_audit_entries n WHERE n.resource_id=d.resource_id
+          AND n.resource_type=d.resource_type AND n.patient_id=d.patient_id AND n.rowid>d.rowid
+          AND n.action IN ('approve_manage_access','deny_manage_access','manage_reconfirmation_required')))`;
+  }
   if (row.template === "message_received") {
     if (
       !row.recipientUserId ||

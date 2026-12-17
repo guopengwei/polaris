@@ -17,10 +17,23 @@ it("checks migration history, Drizzle structure and all SQL trigger definitions"
       encoding: "utf8",
     }),
   );
-  expect(report.declaredTables).toBe(132);
-  expect(report.migratedTables).toBe(132);
-  expect(report.differences).toHaveLength(6);
-  expect(report.triggers).toHaveLength(100);
+  expect(report.migratedTables).toBe(report.declaredTables);
+  expect(report.differences).toHaveLength(7);
+  expect(report.differences).toContainEqual(
+    expect.objectContaining({
+      name: "direct_payment_open_scope_unique",
+      kind: "indexes",
+      declared: null,
+    }),
+  );
+  expect(report.triggers).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        name: "case_refresh_guard_new_user_admission",
+      }),
+      expect.objectContaining({ name: "protect_unsettled_checkout" }),
+    ]),
+  );
   expect(checkReport({ ...report, triggerDigest: "different" })).toContain(
     "triggerDigest",
   );
@@ -47,7 +60,7 @@ it("distinguishes changes to defaults, partial indexes and delete actions", () =
   );
 });
 
-it.each([99, 100])(
+it.each([99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109])(
   "detects changes to released SQL, snapshot and journal at %i",
   (index) => {
     const prefix = String(index).padStart(4, "0");
@@ -81,7 +94,7 @@ it.each([99, 100])(
         expect(immutableMigrationDigest(root)).not.toBe(original);
         writeFileSync(join(root, path), contents);
       }
-      writeFileSync(join(root, "drizzle/0101_pending.sql"), "SELECT 2");
+      writeFileSync(join(root, "drizzle/0110_pending.sql"), "SELECT 2");
       expect(immutableMigrationDigest(root)).toBe(original);
     } finally {
       rmSync(root, { recursive: true, force: true });

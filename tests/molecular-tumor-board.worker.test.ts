@@ -442,10 +442,13 @@ describe("molecular tumor board worker", () => {
       GROUNDED_EVIDENCE_V1_MTB: "true",
       MTB_MAX_PROCESSING_SECONDS: "1",
     };
+    const sources = await seedDocuments(patientId);
+    sources.genomicsReport.extractedText =
+      "KRAS G12D | Classification: Pathogenic\nMSI: Stable";
     const started = await startMolecularTumorBoardTask(env, {
       patientId,
       userRole: "patient",
-      sources: await seedDocuments(patientId),
+      sources,
       language: "en",
       paymentMode: "reserved",
     });
@@ -505,10 +508,13 @@ describe("molecular tumor board worker", () => {
       MTB_STRUCTURED_RESULT_V1: "false",
       GROUNDED_EVIDENCE_V1_MTB: "true",
     };
+    const sources = await seedDocuments(patientId);
+    sources.genomicsReport.extractedText =
+      "KRAS G12D | Classification: Pathogenic\nMSI: Stable";
     const started = await startMolecularTumorBoardTask(env, {
       patientId,
       userRole: "patient",
-      sources: await seedDocuments(patientId),
+      sources,
       language: "en",
       paymentMode: "reserved",
     });
@@ -628,7 +634,7 @@ describe("molecular tumor board worker", () => {
   });
 
   it.each([false, true])(
-    "honors a queued record-only v8 report after enabling search, with interpretation fallback=%s",
+    "honors queued record-only v8 after enabling search and skips interpretation for unbound identities=%s",
     async (fallback) => {
       const env = context.env as Env & {
         MTB_STRUCTURED_RESULT_V1?: string;
@@ -646,6 +652,12 @@ describe("molecular tumor board worker", () => {
       try {
         const patientId = await seedPatient();
         const sources = await seedDocuments(patientId);
+        const extraction = structuredClone(mtbExtraction);
+        extraction.alterations.snvIndel = [
+          { gene: "KRAS", alteration: "G12D" },
+        ];
+        if (!fallback)
+          sources.genomicsReport.extractedText = "KRAS G12D\nMSI: Stable";
         const started = await startMolecularTumorBoardTask(env, {
           patientId,
           userRole: "patient",
@@ -673,7 +685,7 @@ describe("molecular tumor board worker", () => {
         const fetchSpy = vi
           .spyOn(globalThis, "fetch")
           .mockRejectedValue(new Error("Unexpected provider request"))
-          .mockResolvedValueOnce(response(JSON.stringify(mtbExtraction)))
+          .mockResolvedValueOnce(response(JSON.stringify(extraction)))
           .mockResolvedValueOnce(
             response(fallback ? "invalid" : JSON.stringify(interpretation)),
           );
@@ -695,13 +707,17 @@ describe("molecular tumor board worker", () => {
         expect(report?.status).toBe("completed");
         expect(report?.promptVersion).toBe(8);
         expect(report?.resultSchema).toBe("mtb-result/v1");
-        // The returned fixture's exact G12D/MSI rows are not in these sources.
+        // Only a proven source row can appear in any published projection.
         const manifest = JSON.parse(report?.reportManifest ?? "{}");
         expect(manifest.assessmentStatus).toBe("partial");
-        expect(manifest.keyFindings).toEqual([]);
-        expect(
-          parseMtbResult(report?.structuredResult)?.alterations[0]?.gene,
-        ).toBe("KRAS");
+        expect(manifest.keyFindings).toHaveLength(fallback ? 0 : 2);
+        const result = parseMtbResult(report?.structuredResult);
+        expect(result?.alterations).toHaveLength(fallback ? 0 : 1);
+        if (fallback) {
+          expect(result?.biomarkers).toEqual([]);
+          expect(report?.reportMarkdown).not.toContain("KRAS");
+          expect(result?.dataGaps.length).toBeGreaterThan(0);
+        }
         expect(report?.reportMarkdown).toContain("## Molecular alterations");
         expect(report?.reportMarkdown).not.toContain("## 10. Clinical Trials");
         const output = await context.db.query.aiTaskOutputs.findFirst({
@@ -714,8 +730,10 @@ describe("molecular tumor board worker", () => {
           "~/lib/services/molecular-tumor-board.server"
         );
         const tasks = await service.listMolecularTumorBoardTasks(patientId);
-        expect(tasks[0]?.structuredResult?.alterations[0]?.gene).toBe("KRAS");
-        expect(fetchSpy).toHaveBeenCalledTimes(2);
+        expect(tasks[0]?.structuredResult?.alterations).toHaveLength(
+          fallback ? 0 : 1,
+        );
+        expect(fetchSpy).toHaveBeenCalledTimes(fallback ? 1 : 2);
         expect(retry).not.toHaveBeenCalled();
         expect(ack).toHaveBeenCalled();
       } finally {
@@ -1847,6 +1865,8 @@ describe("molecular tumor board worker", () => {
 
     const patientId = await seedPatient();
     const sources = await seedDocuments(patientId);
+    sources.genomicsReport.extractedText =
+      "KRAS p.G12D | Classification: Pathogenic | VAF: 22%";
 
     const started = await startMolecularTumorBoardTask(context.env, {
       patientId,
@@ -1859,6 +1879,9 @@ describe("molecular tumor board worker", () => {
     expect(queueMessage).toBeTruthy();
 
     const extractionJson = {
+      factProvenance: [
+        { fact: "KRAS p.G12D", sourceRef: "patient:genomics", locator: "L1" },
+      ],
       tumorContext: {
         tumorType: "Lung adenocarcinoma",
         histology: "Adenocarcinoma",

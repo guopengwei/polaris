@@ -471,6 +471,9 @@ export function SelfReportEntryDialog({
   const isSubmitting = fetcher.state !== "idle";
   const dictation = useVoiceDictation();
   const dictationCopy = t.dialog.dictation;
+  const draftRequest = useRef<AbortController | null>(null);
+  const edited = useRef(false);
+  const [suggestion, setSuggestion] = useState<string | null>(null);
   const [isDraftingFromSpeech, setIsDraftingFromSpeech] = useState(false);
   const [dictationNotice, setDictationNotice] = useState<string | null>(null);
   const [showDictationDisclosure, setShowDictationDisclosure] = useState(false);
@@ -531,12 +534,31 @@ export function SelfReportEntryDialog({
     [categoryPresetOptions],
   );
 
+  const cancelDictation = useCallback(() => {
+    draftRequest.current?.abort();
+    draftRequest.current = null;
+    dictation.cancel();
+    setIsDraftingFromSpeech(false);
+    setDictationNotice(null);
+    setShowDictationDisclosure(false);
+    setSuggestion(null);
+  }, [dictation.cancel]);
+
+  useEffect(() => () => draftRequest.current?.abort(), []);
+  useEffect(() => {
+    if (!voiceDictationEnabled) cancelDictation();
+  }, [voiceDictationEnabled, cancelDictation]);
+
   const applySpeechDraft = useCallback(async () => {
     const transcript = dictation.transcript.trim();
-    if (!transcript) return;
+    if (!transcript || isSubmitting || draftRequest.current) return;
+    const request = new AbortController();
+    draftRequest.current = request;
+    setSuggestion(null);
     setIsDraftingFromSpeech(true);
     try {
       const response = await fetch("/api/self-reports/draft-from-transcript", {
+        signal: request.signal,
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -561,27 +583,45 @@ export function SelfReportEntryDialog({
       if (payload.status !== "success") {
         throw new Error("draft-failed");
       }
-      setFieldValue(
-        fields.category.name,
-        formatDraftCategory(payload.draft.category),
-      );
-      setFieldValue(fields.recordedAt.name, payload.draft.recordedAt);
-      setFieldValue(fields.symptom.name, payload.draft.symptom ?? "");
-      setFieldValue(fields.severity.name, payload.draft.severity ?? "");
-      setFieldValue(fields.notes.name, payload.draft.notes ?? transcript);
+      if (request.signal.aborted) return;
+      if (edited.current) {
+        // Keep every manually entered value. The transcript is available
+        // alongside the form for review, never silently merged.
+        setSuggestion(transcript);
+      } else {
+        setFieldValue(
+          fields.category.name,
+          formatDraftCategory(payload.draft.category),
+        );
+        setFieldValue(fields.recordedAt.name, payload.draft.recordedAt);
+        setFieldValue(fields.symptom.name, payload.draft.symptom ?? "");
+        setFieldValue(fields.severity.name, payload.draft.severity ?? "");
+        setFieldValue(fields.notes.name, payload.draft.notes ?? transcript);
+      }
       setDictationNotice(
         payload.draft.safetyReminder
           ? dictationCopy.safetyReminder
           : dictationCopy.generated,
       );
     } catch (_error) {
-      setFieldValue(fields.notes.name, transcript);
-      setDictationNotice(dictationCopy.draftError);
+      if (request.signal.aborted) return;
+      if (edited.current) {
+        setSuggestion(transcript);
+        setDictationNotice(dictationCopy.apiErrors.draftUnavailable);
+      } else {
+        setFieldValue(fields.notes.name, transcript);
+        setDictationNotice(dictationCopy.draftError);
+      }
     } finally {
-      setIsDraftingFromSpeech(false);
+      if (draftRequest.current === request) {
+        draftRequest.current = null;
+        setIsDraftingFromSpeech(false);
+      }
     }
   }, [
+    isSubmitting,
     dictation.transcript,
+    dictationCopy.apiErrors.draftUnavailable,
     dictationCopy.draftError,
     dictationCopy.generated,
     dictationCopy.safetyReminder,
@@ -630,9 +670,11 @@ export function SelfReportEntryDialog({
     if (fetcher.data.status === "success") {
       toast.success(fetcher.data.message || t.toasts.saved);
       setLiveMessage(fetcher.data.message || t.toasts.saved);
+      cancelDictation();
       setOpen(false);
       revalidator.revalidate();
     } else if (fetcher.data.status === "urgent") {
+      cancelDictation();
       setUrgentResponse(fetcher.data.message);
       setLiveMessage(fetcher.data.message);
       revalidator.revalidate();
@@ -643,6 +685,7 @@ export function SelfReportEntryDialog({
   }, [
     fetcher.state,
     fetcher.data,
+    cancelDictation,
     revalidator,
     t.toasts.saveError,
     t.toasts.saved,
@@ -654,11 +697,10 @@ export function SelfReportEntryDialog({
       onOpenChange={(next) => {
         if (!isSubmitting) {
           if (!next) {
-            dictation.cancel();
-            setDictationNotice(null);
-            setShowDictationDisclosure(false);
+            cancelDictation();
             setUrgentResponse(null);
           }
+          if (next) edited.current = false;
           setOpen(next);
         }
       }}
@@ -700,6 +742,7 @@ export function SelfReportEntryDialog({
               type="button"
               variant="destructive"
               onClick={() => {
+                cancelDictation();
                 setUrgentResponse(null);
                 setOpen(false);
               }}
@@ -712,6 +755,10 @@ export function SelfReportEntryDialog({
             method="post"
             className="space-y-4"
             {...getFormProps(form)}
+            onSubmitCapture={cancelDictation}
+            onChangeCapture={() => {
+              edited.current = true;
+            }}
           >
             <input {...getInputProps(fields.intent, { type: "hidden" })} />
 
@@ -742,7 +789,10 @@ export function SelfReportEntryDialog({
                           variant="outline"
                           className="h-7 rounded-full px-3 text-xs"
                           disabled={isSubmitting}
-                          onClick={() => handleCategoryPresetSelect(preset)}
+                          onClick={() => {
+                            edited.current = true;
+                            handleCategoryPresetSelect(preset);
+                          }}
                         >
                           {label}
                         </Button>
@@ -821,7 +871,7 @@ export function SelfReportEntryDialog({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={dictation.cancel}
+                      onClick={cancelDictation}
                     >
                       <XIcon className="me-2 size-4" aria-hidden />
                       {dictationCopy.cancel}
@@ -832,7 +882,7 @@ export function SelfReportEntryDialog({
                       type="button"
                       variant="secondary"
                       size="sm"
-                      disabled={isDraftingFromSpeech}
+                      disabled={isSubmitting || isDraftingFromSpeech}
                       onClick={applySpeechDraft}
                     >
                       {isDraftingFromSpeech
@@ -857,6 +907,8 @@ export function SelfReportEntryDialog({
                         type="button"
                         size="sm"
                         onClick={() => {
+                          if (isSubmitting) return;
+                          setSuggestion(null);
                           setShowDictationDisclosure(false);
                           void dictation.start();
                         }}
@@ -884,6 +936,11 @@ export function SelfReportEntryDialog({
                     {dictationCopy.errors[dictation.error]}
                   </p>
                 ) : null}
+                {suggestion && (
+                  <p role="status" className="break-words text-sm">
+                    {suggestion}
+                  </p>
+                )}
                 {dictationNotice ? (
                   <p className="mt-2 text-muted-foreground text-sm">
                     {dictationNotice}

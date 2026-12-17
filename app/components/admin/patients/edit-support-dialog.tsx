@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { ErrorList } from "~/components/forms";
@@ -67,7 +67,8 @@ export function EditSupportDialog({
       patientId,
       relationshipId: connection.id,
       relationship: connection.relationship ?? "",
-      accessLevel: connection.accessLevel,
+      accessLevel: connection.requestedAccessLevel,
+      grantRevision: String(connection.grantRevision),
       status: connection.status,
     },
     onValidate({ formData }) {
@@ -75,10 +76,15 @@ export function EditSupportDialog({
     },
   });
 
+  const consumed = useRef(fetcher.data);
   useEffect(() => {
-    if (fetcher.state !== "idle" || !fetcher.data) {
+    if (
+      fetcher.state !== "idle" ||
+      !fetcher.data ||
+      fetcher.data === consumed.current
+    )
       return;
-    }
+    consumed.current = fetcher.data;
     if (fetcher.data.status === "success") {
       toast.success(fetcher.data.message ?? t.toasts.updated);
       setOpen(false);
@@ -134,6 +140,11 @@ export function EditSupportDialog({
             value={patientId}
           />
           <input
+            type="hidden"
+            name={fields.grantRevision.name}
+            defaultValue={fields.grantRevision.initialValue}
+          />
+          <input
             {...getInputProps(fields.relationshipId, { type: "hidden" })}
             value={connection.id}
           />
@@ -160,7 +171,15 @@ export function EditSupportDialog({
                     : "view"
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger
+                  id={fields.accessLevel.id}
+                  aria-invalid={!!fields.accessLevel.errors}
+                  aria-describedby={
+                    fields.accessLevel.errors
+                      ? fields.accessLevel.errorId
+                      : undefined
+                  }
+                >
                   <SelectValue placeholder={t.placeholders.accessLevel} />
                 </SelectTrigger>
                 <SelectContent>
@@ -171,7 +190,10 @@ export function EditSupportDialog({
                   ))}
                 </SelectContent>
               </Select>
-              <ErrorList errors={fields.accessLevel.errors} />
+              <ErrorList
+                id={fields.accessLevel.errorId}
+                errors={fields.accessLevel.errors}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor={fields.status.id}>{t.fields.status}</Label>
@@ -183,7 +205,13 @@ export function EditSupportDialog({
                     : "pending"
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger
+                  id={fields.status.id}
+                  aria-invalid={!!fields.status.errors}
+                  aria-describedby={
+                    fields.status.errors ? fields.status.errorId : undefined
+                  }
+                >
                   <SelectValue placeholder={t.placeholders.status} />
                 </SelectTrigger>
                 <SelectContent>
@@ -194,7 +222,10 @@ export function EditSupportDialog({
                   ))}
                 </SelectContent>
               </Select>
-              <ErrorList errors={fields.status.errors} />
+              <ErrorList
+                id={fields.status.errorId}
+                errors={fields.status.errors}
+              />
             </div>
           </div>
           <ResponsiveDialogFooter>

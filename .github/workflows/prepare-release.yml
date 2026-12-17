@@ -100,6 +100,8 @@ jobs:
       PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
   qualify_staging:
     needs: [quality, staging, browser]
+    outputs:
+      release_id: ${{ steps.record.outputs.release_id }}
     if: inputs.target == 'all' && needs.browser.outputs.verified_sha == github.sha
     runs-on: ubuntu-latest
     environment: production
@@ -134,6 +136,7 @@ jobs:
           --versions .scratch/worker-versions-staging.json
           --output .scratch/release-manifest-staging.json
       - name: Record prepared staging release set
+        id: record
         env:
           RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -164,6 +167,7 @@ jobs:
     uses: ./.github/workflows/staging-browser.yml
     with:
       rehearse_future_activation: true
+      prepared_release_id: ${{ needs.qualify_staging.outputs.release_id }}
     secrets:
       PLAYWRIGHT_PATIENT_EMAIL: ${{ secrets.PLAYWRIGHT_PATIENT_EMAIL }}
       PLAYWRIGHT_PATIENT_PASSWORD: ${{ secrets.PLAYWRIGHT_PATIENT_PASSWORD }}
@@ -309,7 +313,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler d1 time-travel info DB --json
-      - name: Apply production migrations and check durable work
+      - name: Require current schema and check durable work
         env:
           VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

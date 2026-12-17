@@ -1,3 +1,4 @@
+import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import type { RouteContext } from "@workers/shared/router";
 import { and, eq } from "drizzle-orm";
@@ -28,6 +29,18 @@ export async function loadSnapshotByHash<E extends Env>(
 ): Promise<SnapshotRecord | null> {
   const db = getWorkerDb(context.env);
   return loadSnapshotByHashFromDb(db, patientId, contextHash);
+}
+
+export async function loadRequiredSnapshotLineage<E extends Env>(
+  context: RouteContext<E>,
+  patientId: string,
+  contextHash: string | null,
+) {
+  const snapshot = contextHash
+    ? await loadSnapshotByHash(context, patientId, contextHash)
+    : null;
+  if (!snapshot) throw new Error("analysis_source_manifest_required");
+  return requireSnapshotLineage(patientId, snapshot);
 }
 
 export async function loadSnapshotByIdFromDb(

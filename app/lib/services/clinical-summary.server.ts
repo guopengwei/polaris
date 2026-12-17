@@ -3,9 +3,10 @@ import {
   parsePatientSnapshotMetadata,
   serializePatientSnapshotMetadata,
 } from "~/lib/documents/metadata-contracts";
+import { hasExpectedSummaryLanguage } from "~/lib/i18n/summary-language";
 
 export const CLINICAL_SUMMARY_TASK_TYPE = "admin_clinical_summary" as const;
-export const CLINICAL_SUMMARY_PROMPT_VERSION = 2;
+export const CLINICAL_SUMMARY_PROMPT_VERSION = 3;
 
 export type ClinicalSummaryMetadata = {
   text: string;
@@ -13,6 +14,7 @@ export type ClinicalSummaryMetadata = {
   promptVersion: number;
   generatedAt: string;
   model?: string;
+  generationKey?: string;
   language: string;
 };
 
@@ -20,6 +22,7 @@ export function extractClinicalSummaryFromSnapshotMetadata(input: {
   snapshotMetadata: string | null;
   snapshotHash: string;
   promptVersion: number;
+  generationKey?: string;
   language?: string;
 }): ClinicalSummaryMetadata | null {
   const metadata = parsePatientSnapshotMetadata(input.snapshotMetadata);
@@ -34,6 +37,12 @@ export function extractClinicalSummaryFromSnapshotMetadata(input: {
   if (!summary) return null;
   if (summary.contextHash !== input.snapshotHash) return null;
   if (summary.promptVersion !== input.promptVersion) return null;
+  if (
+    input.generationKey !== undefined &&
+    (summary.generationKey !== input.generationKey ||
+      !hasExpectedSummaryLanguage(summary.text, language))
+  )
+    return null;
   return summary;
 }
 
@@ -55,6 +64,7 @@ export function buildClinicalSummaryIdempotencyKey(input: {
   patientId: string;
   snapshotHash: string;
   promptVersion: number;
+  generationKey?: string;
   language?: string;
 }): string {
   return [
@@ -63,6 +73,7 @@ export function buildClinicalSummaryIdempotencyKey(input: {
     input.snapshotHash,
     `v${input.promptVersion}`,
     normalizeQueueLanguage(input.language),
+    ...(input.generationKey === undefined ? [] : [input.generationKey]),
   ].join(":");
 }
 
@@ -91,5 +102,8 @@ function parseClinicalSummaryMetadata(
     promptVersion,
     generatedAt,
     ...(model ? { model } : {}),
+    ...(typeof record.generationKey === "string"
+      ? { generationKey: record.generationKey }
+      : {}),
   };
 }

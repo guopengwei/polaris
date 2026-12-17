@@ -102,6 +102,21 @@ export async function action({ request, context }: Route.ActionArgs) {
         );
     }
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "patient-delete-requires-retention-review"
+    ) {
+      return data<AdminPatientActionResponse>(
+        {
+          status: "error",
+          message:
+            uiCopy.dashboard.settings.pages.account.errors
+              .deletionRequiresReview,
+          submission: submission.reply(),
+        },
+        { status: 409 },
+      );
+    }
     if (error instanceof Error && isAdminPatientErrorCode(error.message)) {
       const code = error.message;
       return data<AdminPatientActionResponse>(
@@ -185,7 +200,6 @@ export default function AdminPatientsRoute({
         actions={
           <CreatePatientDialog
             fetcher={createFetcher}
-            onSuccess={() => revalidator.revalidate()}
             triggerClassName="w-full sm:w-auto"
           />
         }

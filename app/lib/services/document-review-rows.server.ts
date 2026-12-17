@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { projectLabFlag } from "~/lib/clinical/lab-results";
+import { assessLabResult, projectLabFlag } from "~/lib/clinical/lab-results";
 import { db } from "~/lib/database/db.server";
 import {
   biomarkerResults,
@@ -35,7 +35,10 @@ export async function loadDocumentReviewRows(
   const metadata = parseInsightMetadata(insight?.insightMetadata);
   const held =
     metadata?.needsManualReview &&
-    metadata.manualReviewReason === "unresolved_lab_results";
+    metadata.structuredReviewJobId !== insight?.jobId &&
+    (metadata.manualReviewReason === "unresolved_lab_results" ||
+      metadata.manualReviewReason === "missing_clinical_dates" ||
+      metadata.manualReviewReason === "empty_structured_results");
   const extraction = held
     ? parseExtractionMetadata(insight?.extractionMetadata)
     : null;
@@ -44,6 +47,19 @@ export async function loadDocumentReviewRows(
     | undefined;
   const occurrences = (extraction?.labOccurrences ?? []) as LabOccurrence[];
   const unresolvedLabs = unresolvedLabRows(occurrences);
+  // An older held extraction can have counters but no staged occurrences.
+  // Require re-extraction rather than silently confirming absent rows.
+  const omitted = extraction?.dateValidation as
+    | {
+        omittedTimelineEventsMissingDate?: number;
+        omittedLabResultsMissingDate?: number;
+      }
+    | undefined;
+  const missingCandidates =
+    (omitted?.omittedTimelineEventsMissingDate ?? 0) >
+      (candidates?.undatedEvents?.length ?? 0) ||
+    (omitted?.omittedLabResultsMissingDate ?? 0) >
+      unresolvedLabs.filter((row) => row.disposition === "missing_date").length;
   if (candidates?.version === 1) {
     const sources = new Map<number, string[]>();
     for (const row of occurrences) {
@@ -54,6 +70,7 @@ export async function loadDocumentReviewRows(
     }
     return {
       staged: true,
+      missingCandidates,
       stagedEntities: Object.entries(candidates.entities).flatMap(
         ([key, values]) =>
           values.map((value) => ({
@@ -72,10 +89,13 @@ export async function loadDocumentReviewRows(
         reviewId: `candidate:lab:${index}`,
         sourceRows: sources.get(index) ?? [],
       })),
-      timelineEvents: candidates.timelineEvents.map((row, index) => ({
-        ...row,
-        reviewId: `candidate:event:${index}`,
-      })),
+      timelineEvents: [
+        ...candidates.timelineEvents.map((row, index) => ({
+          ...row,
+          reviewId: `candidate:event:${index}`,
+        })),
+        ...(candidates.undatedEvents ?? []),
+      ],
     };
   }
 
@@ -109,6 +129,7 @@ export async function loadDocumentReviewRows(
   ]);
   return {
     staged: false,
+    missingCandidates,
     stagedEntities: null,
     unresolvedLabs,
     labResults: labs
@@ -117,7 +138,18 @@ export async function loadDocumentReviewRows(
       .map((row): StructuredLabResult & { reviewId: string } => ({
         reviewId: row.id,
         name: row.biomarker,
-        abnormalFlag: row.isFlagged ?? undefined,
+        abnormalFlag:
+          row.resultType === "numeric" && row.isFlagged
+            ? !["above_range", "below_range"].includes(
+                assessLabResult({
+                  resultType: row.resultType,
+                  value: row.value,
+                  referenceMin: row.referenceMin,
+                  referenceMax: row.referenceMax,
+                }),
+              ) ||
+              (row.relevanceReasons?.includes('"source_flagged"') ?? false)
+            : undefined,
         sourcePanel: row.sourcePanel,
         clinicalNote: row.clinicalNote,
         observedAt: row.observedAt,
@@ -136,6 +168,7 @@ export async function loadDocumentReviewRows(
             }
           : {
               type: "qualitative",
+              unit: row.unit || undefined,
               value: row.stringValue ?? String(row.value ?? ""),
             }),
       })),

@@ -1,6 +1,8 @@
 import type { Env } from "@workers/shared/bindings";
 import { getR2Binding } from "@workers/shared/bindings";
 import type { LoaderFunctionArgs } from "react-router";
+import { sha256Hex } from "~/lib/crypto/hash";
+import { currentEducationPdf } from "~/lib/pro-reports/artifacts";
 import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   buildAnalysisReportDistributionError,
@@ -77,8 +79,29 @@ export async function loader({ request, params, context }: LoaderFunctionArgs) {
     return createJsonErrorResponse("pdf_generating", 409);
   }
 
+  const requestedRevision = new URL(request.url).searchParams.get("revision");
+  if (
+    reportType === "patient-education" &&
+    requestedRevision !== null &&
+    (!record.educationSourceRef ||
+      requestedRevision !== (await sha256Hex(record.educationSourceRef)))
+  ) {
+    return createJsonErrorResponse("report_revision_changed", 409);
+  }
+
   const r2 = getR2Binding(runtimeEnv);
   const object = await r2.get(record.pdfKey);
+
+  if (
+    reportType === "patient-education" &&
+    object &&
+    !currentEducationPdf(
+      object.customMetadata,
+      record.educationSourceRef ?? null,
+    )
+  ) {
+    return createJsonErrorResponse("report_revision_changed", 409);
+  }
 
   if (!object) {
     return createJsonErrorResponse("pdf_unavailable", 404);

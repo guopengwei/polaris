@@ -187,7 +187,12 @@ async function resolveRequestedFamilies(
     const family = state.reportFamily;
     if (
       !isCaseRefreshWorkType(family) ||
-      !state.artifactId ||
+      (!state.artifactId &&
+        !(
+          command.trigger === "release_change" &&
+          state.currentness === "stale" &&
+          state.reasonCode === "release_contract_changed"
+        )) ||
       state.currentness === "failed"
     )
       continue;

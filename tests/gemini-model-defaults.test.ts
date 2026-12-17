@@ -76,7 +76,7 @@ describe("Gemini model defaults", () => {
   it("keeps default Gemini model declarations pointed at Gemini 4 Hydrogen", () => {
     const requiredFiles = [
       "app/lib/config/env-schema.generated.ts",
-      "workers/ai/adapters/gemini.ts",
+      "workers/lib/genai/text-generation-contract.ts",
       "workers/doc/recovery-gemini.ts",
       "workers/guideline/shared.ts",
       "workers/second-opinion/shared.ts",

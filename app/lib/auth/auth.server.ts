@@ -237,7 +237,12 @@ const options = {
             .filter((value) => value instanceof Error)
             .map((value) => value.message)
             .join(" ");
-          if (!reason.includes("FOREIGN KEY constraint failed")) throw error;
+          if (
+            !reason.includes("FOREIGN KEY constraint failed") &&
+            !reason.includes("research_settlement_required") &&
+            !reason.includes("checkout_settlement_required")
+          )
+            throw error;
           throw new APIError("CONFLICT", {
             message: "account_deletion_requires_retention_review",
           });

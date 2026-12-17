@@ -1,8 +1,10 @@
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import { todo, user as users } from "~/lib/database/schema";
 import { logTaskActivity } from "~/lib/services/task-activity.server";
+import { hasTaskCompletionConflict } from "~/lib/task-state";
+import { activeTask, taskStateForColumn } from "~/lib/task-state.server";
 import type {
   SupportTaskColumnValue,
   SupportTaskItem,
@@ -23,13 +25,14 @@ export async function getSupportPatientTasks(
       dueDate: todo.dueDate,
       priority: todo.priority,
       column: todo.column,
+      completed: todo.completed,
       position: todo.position,
       assigneeId: todo.assigneeId,
       assigneeName: users.name,
     })
     .from(todo)
     .leftJoin(users, eq(todo.assigneeId, users.id))
-    .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
+    .where(and(eq(todo.patientId, patientId), activeTask))
     .orderBy(
       asc(todo.column),
       asc(todo.position),
@@ -47,6 +50,7 @@ export async function getSupportPatientTasks(
     grouped[column].push({
       id: row.id,
       title: row.title,
+      completionConflict: hasTaskCompletionConflict(row.completed, column),
       description: row.description ?? null,
       dueDate: iso(row.dueDate),
       priority: normalizePriority(row.priority),
@@ -90,7 +94,7 @@ export async function createSupportTask({
     userId: patientId,
     patientId,
     createdBy,
-    column,
+    ...taskStateForColumn(column),
     position,
     assigneeId,
     createdAt: now,
@@ -105,6 +109,7 @@ export async function createSupportTask({
     action: "task_created",
     newValue: trimmedTitle,
   });
+  return taskId;
 }
 
 export async function moveSupportTask({
@@ -126,7 +131,7 @@ export async function moveSupportTask({
       column: true,
       createdBy: true,
     },
-    where: and(eq(todo.id, taskId), eq(todo.patientId, patientId)),
+    where: and(eq(todo.id, taskId), eq(todo.patientId, patientId), activeTask),
   });
   if (!existingTask) {
     throw new Error("task-not-found");
@@ -135,13 +140,12 @@ export async function moveSupportTask({
   const now = new Date();
   const previousColumn = normalizeColumn(existingTask.column);
 
-  await db
+  const [updated] = await db
     .update(todo)
-    .set({
-      column,
-      updatedAt: now,
-    })
-    .where(eq(todo.id, taskId));
+    .set({ ...taskStateForColumn(column), updatedAt: now })
+    .where(and(eq(todo.id, taskId), eq(todo.patientId, patientId), activeTask))
+    .returning({ id: todo.id });
+  if (!updated) throw new Error("task-not-found");
 
   await resequenceColumn(patientId, column, taskId, beforeTaskId);
 
@@ -189,7 +193,7 @@ export async function updateSupportTaskMetadata({
       priority: true,
       createdBy: true,
     },
-    where: and(eq(todo.id, taskId), eq(todo.patientId, patientId)),
+    where: and(eq(todo.id, taskId), eq(todo.patientId, patientId), activeTask),
   });
 
   if (!currentTask) {
@@ -249,10 +253,12 @@ export async function updateSupportTaskMetadata({
     });
   }
 
-  await db
+  const [updated] = await db
     .update(todo)
     .set(updates)
-    .where(and(eq(todo.id, taskId), eq(todo.patientId, patientId)));
+    .where(and(eq(todo.id, taskId), eq(todo.patientId, patientId), activeTask))
+    .returning({ id: todo.id });
+  if (!updated) throw new Error("task-not-found");
 
   // Log each field change
   for (const change of fieldChanges) {
@@ -279,7 +285,9 @@ async function getNextPosition(
       max: sql<number>`COALESCE(MAX(${todo.position}), 0)`,
     })
     .from(todo)
-    .where(and(eq(todo.patientId, patientId), eq(todo.column, column)));
+    .where(
+      and(eq(todo.patientId, patientId), eq(todo.column, column), activeTask),
+    );
   const currentMax = Number(result.at(0)?.max ?? 0);
   return currentMax + 1;
 }
@@ -297,18 +305,14 @@ async function resequenceColumn(
     })
     .from(todo)
     .where(
-      and(
-        eq(todo.patientId, patientId),
-        eq(todo.column, column),
-        isNull(todo.deletedAt),
-      ),
+      and(eq(todo.patientId, patientId), eq(todo.column, column), activeTask),
     )
     .orderBy(asc(todo.position), asc(todo.updatedAt), asc(todo.createdAt));
 
   const ids = rows.map((row) => row.id);
   const filtered = movingTaskId ? ids.filter((id) => id !== movingTaskId) : ids;
 
-  if (movingTaskId) {
+  if (movingTaskId && ids.includes(movingTaskId)) {
     let insertIndex = filtered.length;
     if (beforeTaskId && filtered.includes(beforeTaskId)) {
       insertIndex = filtered.indexOf(beforeTaskId);
@@ -328,7 +332,14 @@ async function resequenceColumn(
     await db
       .update(todo)
       .set({ position, updatedAt: new Date() })
-      .where(eq(todo.id, id));
+      .where(
+        and(
+          eq(todo.id, id),
+          eq(todo.patientId, patientId),
+          eq(todo.column, column),
+          activeTask,
+        ),
+      );
     position += 1;
   }
 }

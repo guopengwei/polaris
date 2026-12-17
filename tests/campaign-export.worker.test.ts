@@ -290,6 +290,7 @@ describe("campaign export worker", () => {
     const deadLetters = await context.db.select().from(integrationDeadLetters);
     expect(deadLetters).toHaveLength(1);
     expect(deadLetters[0]?.queueName).toBe("polaris-campaign-exports");
+    expect(JSON.parse(deadLetters[0]?.payload ?? "{}")).toEqual({ jobId });
     expect(deadLetters[0]?.payload).toContain(jobId);
 
     const [queuedMessage] = batch.messages;
@@ -354,7 +355,7 @@ describe("campaign export worker", () => {
       });
       expect(failedJob).toMatchObject({
         status: "failed",
-        payload,
+        payload: null,
         errorCode: "QUEUE_PAYLOAD_INVALID",
         errorMessage: "Saved export request is missing or invalid.",
         lastDispatchError: "queue_payload_invalid",

@@ -45,6 +45,10 @@ it("only reopens the same staging hold and leaves active records alone", async (
       byHandler: { "app/fetch": 1 },
     }),
     read: () => value,
+    checkPaused: async () => ({
+      queues: [],
+      observedAt: "2026-12-17T00:00:00Z",
+    }),
     close: (id: string) => {
       value = id;
     },
@@ -63,5 +67,47 @@ it("only reopens the same staging hold and leaves active records alone", async (
   expect(await setHold("resume", a, store)).toMatchObject({
     held: false,
     tracked: 1,
+  });
+});
+
+it("does not close maintenance admission without a verified native queue pause", async () => {
+  const { assertNativePause, setHold } = await import(
+    "../scripts/release/staging-maintenance.mjs"
+  );
+  const name = "polaris-campaign-exports-staging";
+  const queue = {
+    queue_name: name,
+    queue_id: "a".repeat(32),
+    settings: { delivery_paused: true },
+  };
+  const id = "11111111-1111-4111-8111-111111111111";
+  let paused = false;
+  let held = false;
+  const store = {
+    status: async () => ({ held, tracked: 0, byHandler: {} }),
+    checkPaused: () =>
+      assertNativePause(
+        async () => ({
+          success: true,
+          result: [{ ...queue, settings: { delivery_paused: paused } }],
+        }),
+        [name],
+      ),
+    read: () => id,
+    close: () => {
+      held = true;
+    },
+    open: () => {
+      held = false;
+    },
+  };
+  await expect(setHold("hold", id, store)).rejects.toThrow(
+    "Native delivery pause not verified",
+  );
+  expect(held).toBe(false);
+  paused = true;
+  expect(await setHold("hold", id, store)).toMatchObject({
+    held: true,
+    nativePause: { queues: [{ name, id: "a".repeat(32) }] },
   });
 });

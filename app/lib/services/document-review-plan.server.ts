@@ -12,6 +12,7 @@ type ReviewSource = {
   sourceJobId: string | null;
   documentDate: string | null;
   staged: boolean;
+  missingCandidates?: boolean;
   unresolvedLabs: UnresolvedLabRow[];
   labResults: Array<StructuredLabResult & { reviewId: string }>;
   timelineEvents: Array<StructuredTimelineEvent & { reviewId: string }>;
@@ -34,6 +35,7 @@ export function buildReviewPlan(
   )
     throw new Response("stale_evidence", { status: 409 });
   if (record.staged && !facts.sourceJobId) reject("candidate_review_required");
+  if (record.missingCandidates) reject("reextraction_required");
   const structured = toConfirmedStructuredFacts(facts);
   if (structured.documentDate === record.documentDate) {
     structured.documentDate = null;
@@ -61,6 +63,15 @@ export function buildReviewPlan(
     if (id) seen.add(id);
     const original = id ? labs.get(id) : undefined;
     if (id?.startsWith("correction:")) {
+      if (
+        record.unresolvedLabs.some(
+          (source) =>
+            source.id === id.slice("correction:".length) &&
+            source.disposition === "missing_date",
+        ) &&
+        (!row.observedAt || !row.dateConfirmed)
+      )
+        reject("lab_date_confirmation_required");
       if (!unresolved.delete(id.slice("correction:".length)))
         reject("invalid_occurrence");
     } else if (id && !id.startsWith("new:") && !original)
@@ -83,10 +94,11 @@ export function buildReviewPlan(
           original.unit === row.unit &&
           original.referenceMin === row.referenceMin &&
           original.referenceMax === row.referenceMax
-        : original.type === "qualitative");
+        : original.type === "qualitative" &&
+          (row.unit ?? original.unit) === original.unit);
     if (sameReading && !row.dateConfirmed) continue;
     if (id) labs.delete(id);
-    changes.push({
+    const replacement = {
       ...row,
       observedAtSource: row.dateConfirmed
         ? "manual"
@@ -98,10 +110,13 @@ export function buildReviewPlan(
         : (original?.observedAtConfidence ?? "unknown"),
       observedAtNote: row.dateConfirmed ? null : original?.observedAtNote,
       sourcePanel: original?.sourcePanel,
-      clinicalNote: original?.clinicalNote,
+      clinicalNote: sameReading ? original?.clinicalNote : undefined,
       abnormalFlag: sameReading ? original?.abnormalFlag : undefined,
       relevanceReasons: sameReading ? original?.relevanceReasons : undefined,
-    });
+    } satisfies StructuredLabResult;
+    if (replacement.type === "qualitative" && original?.type === "qualitative")
+      replacement.unit ??= original.unit;
+    changes.push(replacement);
   }
   if (unresolved.size) reject("lab_disposition_required");
   const timeline: StructuredTimelineEvent[] = [];
@@ -111,6 +126,8 @@ export function buildReviewPlan(
     if (id) seen.add(id);
     const original = id ? events.get(id) : undefined;
     if (id && !id.startsWith("new:") && !original) reject("invalid_review_row");
+    if (id?.startsWith("undated:") && (!row.eventDate || !row.dateConfirmed))
+      reject("event_date_confirmation_required");
     if (row.eventDate !== (original?.eventDate ?? "") && !row.dateConfirmed)
       reject("event_date_confirmation_required");
     if (
@@ -135,6 +152,8 @@ export function buildReviewPlan(
       eventDateNote: row.dateConfirmed ? null : original?.eventDateNote,
     });
   }
+  if ([...events.keys()].some((id) => id.startsWith("undated:")))
+    reject("event_disposition_required");
   // Older clients used unkeyed arrays for full replacement / explicit clear.
   if (
     !record.staged &&

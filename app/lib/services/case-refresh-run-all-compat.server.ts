@@ -6,6 +6,7 @@ import { db } from "~/lib/database/db.server";
 import {
   caseRefreshes,
   caseRefreshItems,
+  jobPaymentRecords,
   patientContextSnapshots,
   type runAllChildJobs,
   type runAllRuns,
@@ -40,6 +41,7 @@ const SERVICE_BY_WORK = {
 } as const;
 
 type CompatibleWorkType = keyof typeof TOOL_BY_WORK;
+type CompatibleTool = (typeof TOOL_BY_WORK)[CompatibleWorkType];
 
 function isCompatibleWorkType(value: string): value is CompatibleWorkType {
   return value in TOOL_BY_WORK;
@@ -220,14 +222,10 @@ export async function startCaseRefreshFromRunAll(input: {
   | {
       success: true;
       runId: string;
-      startedTools: Array<
-        | "guidelineRecommendation"
-        | "guidelineAnalysis"
-        | "secondOpinion"
-        | "trials"
-        | "molecularTumorBoard"
-      >;
-      skippedTools: [];
+      startedTools: CompatibleTool[];
+      skippedTools: CompatibleTool[];
+      waitingTools: CompatibleTool[];
+      reservedTools: CompatibleTool[];
     }
   | {
       success: false;
@@ -252,17 +250,48 @@ export async function startCaseRefreshFromRunAll(input: {
         : crypto.randomUUID(),
       reasonCode: input.recoverySourceId ? "clinical_rework" : "user_request",
     });
+    const items = await db
+      .select({
+        family: caseRefreshItems.workType,
+        status: caseRefreshItems.status,
+        paymentStatus: jobPaymentRecords.paymentStatus,
+      })
+      .from(caseRefreshItems)
+      .leftJoin(
+        jobPaymentRecords,
+        eq(jobPaymentRecords.id, caseRefreshItems.paymentRecordId),
+      )
+      .where(eq(caseRefreshItems.refreshId, receipt.refreshId))
+      .orderBy(asc(caseRefreshItems.sequence));
+    const startedTools: CompatibleTool[] = [];
+    const skippedTools: CompatibleTool[] = [];
+    const waitingTools: CompatibleTool[] = [];
+    const reservedTools: CompatibleTool[] = [];
+    for (const item of items) {
+      if (!isCompatibleWorkType(item.family)) continue;
+      const tool = TOOL_BY_WORK[item.family];
+      if (
+        ["not_applicable", "excluded", "canceled", "failed"].includes(
+          item.status,
+        )
+      )
+        skippedTools.push(tool);
+      else if (["review_required", "blocked"].includes(item.status))
+        waitingTools.push(tool);
+      else startedTools.push(tool);
+      if (
+        item.paymentStatus === "reserved" ||
+        item.paymentStatus === "free_trial"
+      )
+        reservedTools.push(tool);
+    }
     return {
       success: true,
       runId: receipt.refreshId,
-      startedTools: [
-        "guidelineRecommendation",
-        "guidelineAnalysis",
-        "secondOpinion",
-        "trials",
-        "molecularTumorBoard",
-      ],
-      skippedTools: [],
+      startedTools,
+      skippedTools,
+      waitingTools,
+      reservedTools,
     };
   } catch (error) {
     if (error instanceof PaymentRequiredError) {

@@ -200,6 +200,8 @@ function buildTemplateData(
       };
 
     case "caregiver.permission_updated":
+      data.decisionId = payload.decisionId;
+      data.decision = payload.newPermission === "edit" ? "approved" : "denied";
       data.previousPermission =
         formatPermissionLevel(payload.previousPermission) || "View Only";
       data.newPermission =

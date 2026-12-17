@@ -368,16 +368,13 @@ gh workflow run prepare-release.yml --ref main -f target=production
 ```
 
 This target runs the core checks and production build, captures the D1
-recovery bookmark, applies pending migrations and verifies traffic for the
+recovery bookmark, rejects pending migrations and verifies traffic for the
 19 deployed versions. It publishes the `direct-production-versions` inventory.
 It skips staging, browser qualification and operator receipts. It does not
 create a signed clinical release, qualify app-only promotion or change the
 active clinical release. Use `target=all` for clinical release preparation.
 
-Plan a maintenance window for incompatible migrations. The direct job
-does not stop live writers. Its durable checks cannot detect every in-flight
-request, upload or delayed delivery. A partial deployment may require
-forward repair. Verify the live revision, migrations and workloads afterward.
+Use the signed cutover for pending SQL. A direct code deployment still requires compatibility with existing writers and consumers during a rolling deployment; durable checks cannot detect every in-flight request. A partial deployment may require forward repair.
 
 ### Clinical activation
 

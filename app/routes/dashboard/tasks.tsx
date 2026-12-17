@@ -1,5 +1,5 @@
 import { parseWithZod } from "@conform-to/zod/v3";
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -40,6 +40,12 @@ import {
   resolvePatientWorkspaceAccess,
 } from "~/lib/services/patient-workspace-access-request.server";
 import { queueCreatedTask } from "~/lib/services/task-mail.server";
+import { matchesTaskReceipt, readTaskOperationId } from "~/lib/task-state";
+import {
+  activeTask,
+  taskStateForColumn,
+  taskStateForCompletion,
+} from "~/lib/task-state.server";
 import { formatDate, parseTodoDueDate } from "~/lib/utils";
 import { createTodoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -102,8 +108,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       .from(todo)
       .where(
         and(
-          inArray(todo.patientId, accessiblePatientIds),
-          isNull(todo.deletedAt),
+          sql`${todo.patientId} IN (SELECT value FROM json_each(${JSON.stringify(accessiblePatientIds)}))`,
+          activeTask,
         ),
       )
       .orderBy(desc(todo.createdAt));
@@ -150,12 +156,13 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   );
 
   const formData = await request.formData();
+  const operationId = readTaskOperationId(formData);
   const submission = parseWithZod(formData, {
     schema: createTodoSchema(uiCopy),
   });
 
   if (submission.status !== "success") {
-    return data(submission.reply(), { status: 400 });
+    return data({ ...submission.reply(), operationId }, { status: 400 });
   }
 
   const now = new Date();
@@ -177,9 +184,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       }
       ensurePatientAccess(patientAccessMap, patientId, errorsT.accessDenied);
 
-      const dueDateValue = submission.value.dueDate
-        ? new Date(submission.value.dueDate)
-        : null;
+      const dueDateValue = submission.value.dueDate ?? null;
 
       await db.insert(todo).values({
         id: todoId,
@@ -191,13 +196,25 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
         priority: submission.value.priority || "normal",
         category: submission.value.category || "other",
         notes: submission.value.notes || null,
-        completed: false,
+        ...taskStateForColumn("todo"),
         createdAt: now,
         updatedAt: now,
       });
 
       await queueCreatedTask(patientId, todoId);
-      break;
+      return data({
+        ...submission.reply({ resetForm: true }),
+        operationId,
+        receipt: operationId
+          ? ({
+              status: "success",
+              operationId,
+              patientId: patientId,
+              taskId: todoId,
+              intent: "create",
+            } as const)
+          : null,
+      });
     }
     case "delete": {
       const ownership = await getTodoOwnership(submission.value.id);
@@ -225,6 +242,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
           and(
             eq(todo.id, submission.value.id),
             eq(todo.patientId, ownership.patientId),
+            activeTask,
           ),
         );
       break;
@@ -248,22 +266,29 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       await db
         .update(todo)
         .set({
-          completed: formData.has("completed")
-            ? formData.get("completed") === "true"
-            : sql`CASE WHEN completed = 0 THEN 1 ELSE 0 END`,
+          ...taskStateForCompletion(
+            formData.has("completed")
+              ? formData.get("completed") === "true"
+              : null,
+          ),
           updatedAt: now,
         })
         .where(
           and(
             eq(todo.id, submission.value.id),
             eq(todo.patientId, ownership.patientId),
+            activeTask,
           ),
         );
       break;
     }
   }
 
-  return data(submission.reply({ resetForm: true }));
+  return data({
+    ...submission.reply({ resetForm: true }),
+    operationId,
+    receipt: null,
+  });
 }
 
 export default function TodosRoute() {
@@ -273,14 +298,29 @@ export default function TodosRoute() {
   const { language } = useI18n();
   const { todos: t } = useTranslations();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [createOperation, setCreateOperation] = useState<{
+    id: string;
+    scope: string;
+  } | null>(null);
+  const operationId =
+    createOperation?.scope === currentUserId ? createOperation.id : null;
   const canCreateTask = isPatient || patientOptions.length > 0;
 
   useEffect(() => {
-    if (actionData?.status === "success") {
-      setIsDialogOpen(false);
-    }
-  }, [actionData?.status]);
+    if (!actionData || !("receipt" in actionData) || !actionData.receipt)
+      return;
+    const receipt = actionData.receipt;
+    setCreateOperation((current) =>
+      current?.scope === currentUserId &&
+      matchesTaskReceipt(receipt, {
+        intent: "create",
+        operationId: current.id,
+        patientId: isPatient ? currentUserId : undefined,
+      })
+        ? null
+        : current,
+    );
+  }, [actionData, currentUserId, isPatient]);
 
   const filter =
     (searchParams.get("filter") as
@@ -349,7 +389,14 @@ export default function TodosRoute() {
         title={t.title}
         description={formatDate(new Date(), "MMMM d, yyyy", language)}
         actions={
-          <ResponsiveDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <ResponsiveDialog
+            open={operationId !== null}
+            onOpenChange={(open) =>
+              setCreateOperation(
+                open ? { id: crypto.randomUUID(), scope: currentUserId } : null,
+              )
+            }
+          >
             <ResponsiveDialogTrigger asChild>
               <Button size="sm" disabled={!canCreateTask}>
                 <Plus className="me-2 h-4 w-4" />
@@ -365,12 +412,22 @@ export default function TodosRoute() {
                   {t.createTaskDescription}
                 </ResponsiveDialogDescription>
               </ResponsiveDialogHeader>
-              <TodoForm
-                patientId={currentUserId}
-                patientOptions={patientOptions}
-                isPatient={isPatient}
-                actionData={actionData}
-              />
+              {operationId && (
+                <TodoForm
+                  key={operationId}
+                  patientId={currentUserId}
+                  patientOptions={patientOptions}
+                  isPatient={isPatient}
+                  operationId={operationId}
+                  actionData={
+                    actionData &&
+                    "operationId" in actionData &&
+                    actionData.operationId === operationId
+                      ? actionData
+                      : undefined
+                  }
+                />
+              )}
             </ResponsiveDialogContent>
           </ResponsiveDialog>
         }
@@ -515,7 +572,9 @@ async function getAccessiblePatientMap(
       email: user.email,
     })
     .from(user)
-    .where(inArray(user.id, permittedPatientIds));
+    .where(
+      sql`${user.id} IN (SELECT value FROM json_each(${JSON.stringify(permittedPatientIds)}))`,
+    );
 
   const map = new Map<string, string>();
   for (const record of patientRecords) {
@@ -562,7 +621,7 @@ async function getTodoOwnership(todoId: string) {
       patientId: todo.patientId,
     })
     .from(todo)
-    .where(eq(todo.id, todoId))
+    .where(and(eq(todo.id, todoId), activeTask))
     .limit(1);
 
   return record.at(0) ?? null;

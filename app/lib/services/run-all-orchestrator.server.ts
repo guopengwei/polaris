@@ -79,6 +79,8 @@ export type StartRunAllResult =
       runId: string;
       startedTools: RunAllTool[];
       skippedTools: RunAllTool[];
+      waitingTools?: RunAllTool[];
+      reservedTools?: RunAllTool[];
     }
   | {
       success: false;

@@ -74,7 +74,7 @@ describe("payments worker", () => {
   let originalFetch: typeof fetch | undefined;
 
   beforeAll(async () => {
-    context = await createTestContext();
+    context = await createTestContext({ seedUnsettledResearchRewards: true });
     dispose = context.dispose;
     (
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
@@ -390,46 +390,61 @@ describe("payments worker", () => {
       .set({ amountCents: 5000 })
       .where(eq(paymentRecords.id, "payrec_001"));
   });
-  it("acknowledges non-retryable failures without provider config", async () => {
-    env.PAYMENT_PROVIDER_BASE_URL = "";
+  it.each(["url", "api-key"] as const)(
+    "resumes the same payout after local %s configuration is restored",
+    async (missing) => {
+      env.PAYMENT_PROVIDER_BASE_URL =
+        missing === "url" ? "" : "https://payments.example";
+      env.PAYMENT_PROVIDER_API_KEY =
+        missing === "api-key" ? "" : "test-provider-token";
+      const fetchMock = vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              status: "submitted",
+              reference: "resumed-provider-reference",
+            }),
+          ),
+      );
+      globalThis.fetch = fetchMock as unknown as typeof fetch;
+      const queueMessage = createPaymentQueueMessage({
+        batchId: "batch_001",
+        processor: "tango-card",
+        submittedBy: ADMIN_ID,
+      });
+      const deferred = createMessageBatch([queueMessage]);
+      const execution = createExecutionContext();
+      await paymentModule.queue(deferred, env, execution);
+      await execution.flush();
+      expect(deferred.messages[0]?.ack).toHaveBeenCalledOnce();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(
+        await context.db.query.paymentBatches.findFirst({
+          where: eq(paymentBatches.id, "batch_001"),
+        }),
+      ).toMatchObject({ status: "pending", retryAttempts: 0 });
+      expect(
+        (await context.db.select().from(paymentBatchItems))
+          .filter((item) => item.batchId === "batch_001")
+          .map(({ status }) => status),
+      ).toEqual(["pending"]);
+      expect(
+        await context.db.select().from(integrationDeadLetters),
+      ).toHaveLength(0);
 
-    const queueMessage = createPaymentQueueMessage({
-      batchId: "batch_001",
-      processor: "tango-card",
-      submittedBy: ADMIN_ID,
-    });
-    const batch = createMessageBatch([queueMessage]);
-    const execution = createExecutionContext();
-
-    await paymentModule.queue(batch, env, execution);
-    await execution.flush();
-
-    const [message] = batch.messages;
-    expect(message).toBeDefined();
-    expect(message?.ack).toHaveBeenCalledTimes(1);
-    expect(message?.retry).not.toHaveBeenCalled();
-  });
-
-  it("acknowledges non-retryable failures without provider API key", async () => {
-    env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
-    env.PAYMENT_PROVIDER_API_KEY = "";
-
-    const queueMessage = createPaymentQueueMessage({
-      batchId: "batch_001",
-      processor: "tango-card",
-      submittedBy: ADMIN_ID,
-    });
-    const batch = createMessageBatch([queueMessage]);
-    const execution = createExecutionContext();
-
-    await paymentModule.queue(batch, env, execution);
-    await execution.flush();
-
-    const [message] = batch.messages;
-    expect(message).toBeDefined();
-    expect(message?.ack).toHaveBeenCalledTimes(1);
-    expect(message?.retry).not.toHaveBeenCalled();
-  });
+      env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
+      env.PAYMENT_PROVIDER_API_KEY = "test-provider-token";
+      const resumed = createMessageBatch([queueMessage, queueMessage]);
+      await paymentModule.queue(resumed, env, execution);
+      await execution.flush();
+      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(
+        await context.db.query.paymentBatches.findFirst({
+          where: eq(paymentBatches.id, "batch_001"),
+        }),
+      ).toMatchObject({ status: "submitted" });
+    },
+  );
 
   it("retries when the batch is already leased for submission", async () => {
     const leaseExpiresAt = new Date(Date.now() + 2 * 60_000);

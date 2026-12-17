@@ -32,13 +32,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import {
-  type CaregiverRelationshipWithUsers,
+  type CaregiverRosterEntry,
   getCaregiverPatients,
 } from "~/lib/services/caregiver-access.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
-  patients: CaregiverRelationshipWithUsers[];
+  patients: CaregiverRosterEntry[];
   supportTeam: {
     name: string | null;
   };
@@ -160,11 +160,7 @@ export default function PatientsRoute({
   );
 }
 
-function PatientCard({
-  relationship,
-}: {
-  relationship: CaregiverRelationshipWithUsers;
-}) {
+function PatientCard({ relationship }: { relationship: CaregiverRosterEntry }) {
   const t = usePatientTranslations();
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const fetcher = useFetcher<{ success?: boolean; error?: string }>();
@@ -202,10 +198,12 @@ function PatientCard({
           <p className="font-semibold text-foreground text-sm">
             {relationship.patient.name}
           </p>
-          <p className="text-muted-foreground text-xs">
-            {relationship.patient.email}
-          </p>
-          {relationship.relationship ? (
+          {relationship.status === "accepted" && (
+            <p className="text-muted-foreground text-xs">
+              {relationship.patient.email}
+            </p>
+          )}
+          {relationship.status === "accepted" && relationship.relationship ? (
             <p className="mt-1 text-muted-foreground text-xs">
               {t.card.relationshipPrefix.replace(
                 "{relationship}",
@@ -228,7 +226,7 @@ function PatientCard({
             formatRelativeTime(relationship.invitedAt.toISOString()),
           )}
         </span>
-        {relationship.acceptedAt ? (
+        {relationship.status === "accepted" && relationship.acceptedAt ? (
           <span>
             {t.card.meta.accepted.replace(
               "{time}",

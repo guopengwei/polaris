@@ -106,7 +106,7 @@ describe("admin patient service", () => {
     expect(updated.profile.diagnosisStage).toBe("Stage II");
   });
 
-  it("creates support connections for a patient", async () => {
+  it("keeps admin-created Manage connections view-only until the patient confirms", async () => {
     const email = uniqueEmail("patient");
     const patient = await createAdminPatient({
       name: "Support Target",
@@ -142,7 +142,7 @@ describe("admin patient service", () => {
     expect(detail?.supportTeamConnections).toHaveLength(1);
     const [connection] = detail?.supportTeamConnections ?? [];
     expect(connection?.relationship).toBe("Sister");
-    expect(connection?.accessLevel).toBe("edit");
+    expect(connection?.accessLevel).toBe("view");
     expect(connection?.status).toBe("accepted");
   });
 
@@ -173,6 +173,8 @@ describe("admin patient service", () => {
       caregiverId,
       status: "accepted",
       role: "manage",
+      manageConfirmedAt: new Date(),
+      manageConfirmedBy: patient.id,
       accessLevel: "view",
       relationship: "Friend",
       invitedAt: new Date(),

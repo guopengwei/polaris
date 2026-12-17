@@ -9,6 +9,7 @@ const requiredQueues = [
   "polaris-case-refresh-dead-letter",
   "polaris-case-refresh-staging",
   "polaris-case-refresh-dead-letter-staging",
+  "polaris-campaign-exports-dead-letter-staging",
 ];
 const target = process.argv[2];
 if (target && !["production", "staging"].includes(target))

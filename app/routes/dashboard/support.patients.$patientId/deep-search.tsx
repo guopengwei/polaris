@@ -25,6 +25,7 @@ import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { createLogger } from "~/lib/observability/logger";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
+import { deepSearchPermitted } from "~/lib/services/deep-search-scope.server";
 import {
   type DeepSearchReportSummary,
   type DeepSearchReportView,
@@ -45,6 +46,7 @@ type LoaderData = {
   patientId: string;
   reports: DeepSearchReportSummary[];
   canManage: boolean;
+  searchAvailable: boolean;
 };
 
 type ActionResult = {
@@ -85,6 +87,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     patientId,
     reports,
     canManage: context.canManage,
+    searchAvailable: deepSearchPermitted(getRuntimeEnv()),
   });
 }
 
@@ -153,7 +156,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
   } catch (error) {
     if (error instanceof DeepSearchTriggerError) {
       return data<ActionResult>(
-        { success: false, error: "insufficient-data", message: error.message },
+        {
+          success: false,
+          error:
+            error.code === "insufficient_data"
+              ? "insufficient-data"
+              : "start-failed",
+          message: error.message,
+        },
         { status: error.statusCode },
       );
     }
@@ -174,7 +184,13 @@ export default function SupportPatientDeepSearchRoute() {
   return <ScopedDeepSearch key={data.patientId} {...data} />;
 }
 
-function ScopedDeepSearch({ patientId, reports, canManage }: LoaderData) {
+function ScopedDeepSearch({
+  patientId,
+  reports,
+  canManage,
+  searchAvailable,
+}: LoaderData) {
+  const canSearch = canManage && searchAvailable;
   const fetcher = useFetcher<ActionResult>({
     key: `support-deep-search-${patientId}`,
   });
@@ -189,7 +205,7 @@ function ScopedDeepSearch({ patientId, reports, canManage }: LoaderData) {
     reports[0]?.id ?? null,
   );
   const [showNewSearch, setShowNewSearch] = useState(
-    canManage && reports.length === 0,
+    canSearch && reports.length === 0,
   );
 
   const lastDataRef = useRef({ current: fetcher.data, scope: patientId });
@@ -219,7 +235,7 @@ function ScopedDeepSearch({ patientId, reports, canManage }: LoaderData) {
   }, [patientId, fetcher.state, fetcher.data, revalidator, t]);
 
   const handleNewSearch = () => {
-    if (!canManage) {
+    if (!canSearch) {
       toast.error(t.toasts.permission);
       return;
     }
@@ -262,7 +278,7 @@ function ScopedDeepSearch({ patientId, reports, canManage }: LoaderData) {
       />
 
       <Tabs
-        value={showNewSearch ? "new-search" : "previous-searches"}
+        value={canSearch && showNewSearch ? "new-search" : "previous-searches"}
         onValueChange={handleResearchTabChange}
         className="space-y-6"
       >
@@ -270,7 +286,7 @@ function ScopedDeepSearch({ patientId, reports, canManage }: LoaderData) {
           <TabsTrigger
             value="new-search"
             className="min-h-11"
-            disabled={!canManage}
+            disabled={!canSearch}
           >
             {researchTabs.newSearch.title}
           </TabsTrigger>
@@ -282,7 +298,9 @@ function ScopedDeepSearch({ patientId, reports, canManage }: LoaderData) {
         <TabsContent value="new-search" className="mt-0">
           <Card>
             <CardContent className="pt-6">
-              <DeepSearchSearchForm fetcher={fetcher} language={language} />
+              {canSearch && (
+                <DeepSearchSearchForm fetcher={fetcher} language={language} />
+              )}
             </CardContent>
           </Card>
         </TabsContent>

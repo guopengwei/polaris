@@ -69,7 +69,7 @@ describe("payments worker", () => {
   let originalFetch: typeof fetch | undefined;
 
   beforeAll(async () => {
-    context = await createTestContext();
+    context = await createTestContext({ seedUnsettledResearchRewards: true });
     dispose = context.dispose;
     (
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }

@@ -30,6 +30,13 @@ import {
   recoverReportEmails,
 } from "./report-email-delivery";
 
+import {
+  dispatchUrgentTodoEmails,
+  isUrgentTodoDelivery,
+  processUrgentTodoEmail,
+  type UrgentTodoDeliveryMessage,
+} from "./todo-delivery";
+
 const diagnostics = createLogger("notifications-worker");
 
 export type NotificationWorkerEnv = Env & {
@@ -38,7 +45,12 @@ export type NotificationWorkerEnv = Env & {
   EMAIL_SENDER_ADDRESS?: string;
 };
 
-type NotificationQueueMessage = ReminderQueueMessage | ReportEmailQueueMessage;
+type OrdinaryNotificationMessage =
+  | ReminderQueueMessage
+  | ReportEmailQueueMessage;
+type NotificationQueueMessage =
+  | OrdinaryNotificationMessage
+  | UrgentTodoDeliveryMessage;
 
 const MAX_SCHEDULE_BATCH = 25;
 const NOTIFICATION_QUEUE_NAME = "NOTIFICATION_QUEUE";
@@ -349,11 +361,11 @@ function isReportEmailMessage(
   return isReportEmailPayload(message);
 }
 
-function queueJobTypeForPayload(payload: NotificationQueueMessage) {
+function queueJobTypeForPayload(payload: OrdinaryNotificationMessage) {
   return isReportEmailMessage(payload) ? "report_email" : "reminder_delivery";
 }
 
-function traceIdForPayload(payload: NotificationQueueMessage) {
+function traceIdForPayload(payload: OrdinaryNotificationMessage) {
   return isReportEmailMessage(payload) ? payload.traceId : payload.deliveryId;
 }
 
@@ -388,10 +400,19 @@ async function handleQueue(
   });
 
   for (const msg of batch.messages) {
+    if (isUrgentTodoDelivery(msg.body)) {
+      try {
+        await processUrgentTodoEmail(env, msg.body);
+        msg.ack();
+      } catch {
+        msg.retry({ delaySeconds: 30 });
+      }
+      continue;
+    }
     const isReportEmail = isReportEmailPayload(msg.body);
     const parseJobType = isReportEmail ? "report_email" : "reminder_delivery";
 
-    let payload: NotificationQueueMessage;
+    let payload: OrdinaryNotificationMessage;
     try {
       payload = isReportEmail
         ? assertReportEmailQueueMessage(msg.body)
@@ -560,6 +581,10 @@ export default {
         () => enqueueDueReminders(context, metrics),
       ],
       ["notifications.todo_reminders", () => processTodoReminders(env)],
+      [
+        "notifications.urgent_todo_dispatch",
+        () => dispatchUrgentTodoEmails(env),
+      ],
       [
         "notifications.report_email_recovery",
         () => recoverReportEmails(env, context.logger),

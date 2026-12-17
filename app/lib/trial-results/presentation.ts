@@ -37,27 +37,8 @@ function legacyFindings(trial: TrialMatch): CriterionFinding[] {
   const recordedGaps = new Set(
     assessed.flatMap((finding) => finding.missingEvidence),
   );
-  const assessedText = new Set(
-    assessed.map((finding) => finding.criterionText.trim().toLocaleLowerCase()),
-  );
-  const matched = trial.matchedCriteria.flatMap(
-    (criterion, index): CriterionFinding[] =>
-      assessedText.has(criterion.trim().toLocaleLowerCase())
-        ? []
-        : [
-            {
-              criterionId: `legacy:${trial.id}:matched:${index}`,
-              criterionText: criterion,
-              criterionKind: "unspecified",
-              state: "met",
-              patientEvidenceRefs: [],
-              registryEvidenceRef: `legacy:${trial.id}:matched:${index}`,
-              missingEvidence: [],
-              method: "model-assisted",
-              methodVersion: `legacy/${trial.promptVersion}.${trial.schemaVersion}`,
-            },
-          ],
-  );
+  // Only the structured checklist may establish a finding. A legacy
+  // matchedCriteria string can be a discovery hit without patient evidence.
   const unknowns = trial.missingInformation
     .filter((gap) => !recordedGaps.has(gap))
     .map(
@@ -73,7 +54,7 @@ function legacyFindings(trial: TrialMatch): CriterionFinding[] {
         methodVersion: `legacy/${trial.promptVersion}.${trial.schemaVersion}`,
       }),
     );
-  return [...assessed, ...matched, ...unknowns];
+  return [...assessed, ...unknowns];
 }
 
 function legacyCandidate(trial: TrialMatch): CandidatePresentation {

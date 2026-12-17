@@ -39,6 +39,8 @@ type ReportEmailDialogProps = {
   onOpenChange: (open: boolean) => void;
   endpoint: string | null;
   defaultEmail?: string | null;
+  sourceRevision?: string;
+  revisionChangedMessage?: string;
   labels: ReportEmailDialogLabels;
 };
 
@@ -47,6 +49,7 @@ type EmailRouteErrorCode =
   | "not_found"
   | "pdf_generating"
   | "pdf_unavailable"
+  | "report_revision_changed"
   | "notification_queue_unavailable"
   | "invalid_json"
   | "method_not_allowed";
@@ -81,6 +84,8 @@ export function ReportEmailDialog({
   onOpenChange,
   endpoint,
   defaultEmail,
+  sourceRevision,
+  revisionChangedMessage,
   labels,
 }: ReportEmailDialogProps) {
   const [to, setTo] = useState(defaultEmail ?? "");
@@ -113,7 +118,7 @@ export function ReportEmailDialog({
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ to: trimmedEmail }),
+        body: JSON.stringify({ to: trimmedEmail, sourceRevision }),
       });
 
       let payload:
@@ -135,6 +140,13 @@ export function ReportEmailDialog({
         return;
       }
 
+      if (
+        payload?.error === "report_revision_changed" &&
+        revisionChangedMessage
+      ) {
+        toast.error(revisionChangedMessage);
+        return;
+      }
       const message = resolveErrorMessage({
         status: response.status,
         errorCode: payload?.error,

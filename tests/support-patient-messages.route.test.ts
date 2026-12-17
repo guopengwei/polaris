@@ -58,16 +58,10 @@ describe("patient-scoped caregiver messages", () => {
     expect(result.data.canonicalRoute).toBe(
       "/dashboard/support/patients/patient-1/messages",
     );
-    expect(mockMarkMessagesAsRead).toHaveBeenCalledOnce();
-    expect(mockMarkMessagesAsRead).toHaveBeenCalledWith({
-      threadId: "thread-1",
-      userId: "caregiver-1",
-      userRole: "caregiver",
-      messageIds: ["message-1"],
-    });
+    expect(mockMarkMessagesAsRead).not.toHaveBeenCalled();
     expect(result.data.unreadCount).toBe(1);
     expect(result.data.currentThread).toMatchObject({
-      unreadCountCaregiver: 0,
+      unreadCountCaregiver: 1,
     });
   });
 

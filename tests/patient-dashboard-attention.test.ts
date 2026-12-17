@@ -36,3 +36,13 @@ describe("patient dashboard attention priority", () => {
     ).toBe("all_clear");
   });
 });
+
+it("prioritizes patient review actions and does not clear a conflicting task", () => {
+  const clear = { flaggedBiomarkers: 0, pendingTodos: 0, pendingDocuments: 0 };
+  expect(resolveDashboardAttention({ ...clear, openPatientActions: 1 })).toBe(
+    "patient_action",
+  );
+  expect(resolveDashboardAttention({ ...clear, conflictingTodos: 1 })).toBe(
+    "task_conflict",
+  );
+});

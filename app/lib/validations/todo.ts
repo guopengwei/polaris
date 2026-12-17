@@ -1,6 +1,7 @@
 import { z } from "zod/v3";
 
 import type { TranslationDictionary } from "~/lib/i18n/types";
+import { parseTaskDueDate } from "~/lib/task-due-date";
 
 export const todoIdSchema = z.string().uuid();
 
@@ -28,57 +29,53 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
     .string({ message: messages.patientIdRequired })
     .min(1, { message: messages.patientIdRequired });
 
-  const dueDateField = z
-    .string()
-    .datetime({ offset: false, local: true })
-    .optional()
-    .refine(
-      (date) => {
-        if (!date) return true;
-        return new Date(date) > new Date();
-      },
-      { message: dueDateFutureMessage },
-    );
-
-  const dueDateNullableField = z
-    .string()
-    .datetime({ offset: false, local: true })
-    .optional()
-    .nullable()
-    .refine(
-      (date) => {
-        if (!date) return true;
-        return new Date(date) > new Date();
-      },
-      { message: dueDateFutureMessage },
-    );
-
-  return z.discriminatedUnion("intent", [
-    z.object({
-      intent: z.literal("delete"),
-      id: todoIdSchema,
-    }),
-    z.object({
-      intent: z.literal("toggle"),
-      id: todoIdSchema,
-    }),
-    z.object({
-      intent: z.literal("create"),
-      title: titleField,
-      patientId: patientIdField,
-      dueDate: dueDateField,
-      priority: todoPrioritySchema.default("normal"),
-      category: todoCategorySchema.default("other"),
-      notes: z.string().max(1000).optional(),
-    }),
-    z.object({
-      intent: z.literal("update"),
-      id: todoIdSchema,
-      title: titleField.optional(),
-      dueDate: dueDateNullableField,
-      priority: todoPrioritySchema.optional(),
-      category: todoCategorySchema.optional(),
-      notes: z.string().max(1000).optional().nullable(),
-    }),
-  ]);
+  return z
+    .discriminatedUnion("intent", [
+      z.object({
+        intent: z.literal("delete"),
+        id: todoIdSchema,
+      }),
+      z.object({
+        intent: z.literal("toggle"),
+        id: todoIdSchema,
+      }),
+      z.object({
+        intent: z.literal("create"),
+        title: titleField,
+        patientId: patientIdField,
+        dueDate: z.string().max(35).optional(),
+        dueDateZone: z.string().max(100).optional(),
+        priority: todoPrioritySchema.default("normal"),
+        category: todoCategorySchema.default("other"),
+        notes: z.string().max(1000).optional(),
+      }),
+      z.object({
+        intent: z.literal("update"),
+        id: todoIdSchema,
+        title: titleField.optional(),
+        dueDate: z.string().max(35).optional().nullable(),
+        dueDateZone: z.string().max(100).optional(),
+        priority: todoPrioritySchema.optional(),
+        category: todoCategorySchema.optional(),
+        notes: z.string().max(1000).optional().nullable(),
+      }),
+    ])
+    .transform((fields, ctx) => {
+      if (fields.intent === "toggle" || fields.intent === "delete")
+        return fields;
+      const { dueDate: value, dueDateZone, ...rest } = fields;
+      if (value == null) return { ...rest, dueDate: value };
+      const dueDate = parseTaskDueDate(value, dueDateZone);
+      if (!dueDate || dueDate.getTime() <= Date.now()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["dueDate"],
+          message: dueDate
+            ? dueDateFutureMessage
+            : dictionary.dashboard.support.taskBoard.errors["invalid-due-date"],
+        });
+        return z.NEVER;
+      }
+      return { ...rest, dueDate };
+    });
 }

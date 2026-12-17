@@ -77,6 +77,21 @@ export function useReviewedRows(record?: Evidence) {
     serialize,
     restore,
     incomplete:
+      Boolean(record?.missingCandidates) ||
+      labs.some(
+        (row) =>
+          initial.unresolved.some(
+            (source) =>
+              source.id === row.reviewId.slice("correction:".length) &&
+              source.disposition === "missing_date",
+          ) &&
+          (!row.observedAt || !row.dateConfirmed),
+      ) ||
+      events.some(
+        (row) =>
+          row.reviewId.startsWith("undated:") &&
+          (!row.eventDate || !row.dateConfirmed),
+      ) ||
       labs.some(
         (row) =>
           !row.dateConfirmed &&

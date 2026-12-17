@@ -11,6 +11,7 @@ import {
 } from "@workers/shared/llm-jobs/runtime";
 import {
   loadLatestSnapshot,
+  loadRequiredSnapshotLineage,
   loadSnapshotByIdFromDb,
   type SnapshotRecord,
 } from "@workers/shared/patient-snapshot";
@@ -690,6 +691,14 @@ async function enqueueGuidelineJobMessage(
       promptVersion: job.promptVersion,
       schemaVersion: job.schemaVersion,
       payload: {
+        analysisLineage:
+          job.type === "analysis"
+            ? await loadRequiredSnapshotLineage(
+                context,
+                job.patientId,
+                job.contextHash,
+              )
+            : undefined,
         type: job.type,
         audience: normalizeGuidelineAudience(job.audience),
         guidelineId: job.guidelineId ?? undefined,
@@ -740,7 +749,6 @@ async function enqueueGuidelineJobMessage(
     }),
   );
 }
-
 function isGuidelineJobIdConflictError(error: unknown): boolean {
   if (!(error instanceof Error)) {
     return false;

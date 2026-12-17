@@ -6,7 +6,7 @@ import {
 } from "@workers/shared/bindings";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { createNewLlmJob } from "@workers/shared/llm-jobs/runtime";
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
@@ -247,6 +247,9 @@ export async function generateCurrentTrialCandidateAssessmentForPatient(
       and(
         eq(trialCandidateAssessments.patientId, input.patientId),
         eq(trialCandidateAssessments.lifecycle, "current"),
+        input.assessmentId
+          ? ne(trialCandidateAssessments.id, input.assessmentId)
+          : undefined,
         isNull(trialCandidateShadowRuns.id),
       ),
     )
@@ -422,7 +425,7 @@ export async function scheduleCurrentTrialCandidateAssessment(
       policyVersions: CURRENT_POLICY_VERSIONS,
       admissionId: admission.id,
       admissionEvidenceDigest: admission.evidenceDigest,
-      registryPolicy: "active-coverage/3",
+      registryPolicy: "active-coverage/4",
       assessmentLimit,
       runtime: [
         runtimeEnv.ENVIRONMENT,

@@ -1,12 +1,15 @@
+import { processCaseRepair } from "@workers/case-refresh/repair-queue";
 import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  caseRefreshes,
   caseRefreshItems,
   jobPaymentRecords,
   patientAnalysisState,
   patientContextSnapshots,
+  patientSnapshotHeads,
   releaseContracts,
   releaseSets,
   user,
@@ -131,5 +134,88 @@ describe("document-driven Case Refresh", () => {
           paymentStatus === "free_upgrade" && creditsCharged === 0,
       ),
     ).toBe(true);
+  });
+  it("replans an artifact-less first result and keys repeated A↔B repair by the source selection", async () => {
+    const db = context.db;
+    const patientId = "document-refresh-patient";
+    const stateId = "first-trial-state";
+    const now = new Date();
+    const A = "document-snapshot-old";
+    const B = "document-snapshot-new";
+    await db
+      .update(patientContextSnapshots)
+      .set({ metadata: JSON.stringify({ sourceInsights: [] }) })
+      .where(eq(patientContextSnapshots.id, A));
+    await db
+      .update(patientAnalysisState)
+      .set({ currentness: "excluded" })
+      .where(eq(patientAnalysisState.id, "document-guideline-state"));
+    await db.insert(patientAnalysisState).values({
+      id: stateId,
+      patientId,
+      reportFamily: "trial_candidate_assessment",
+      snapshotId: A,
+      releaseSetId: "document-release",
+      currentness: "stale",
+      reasonCode: "validated",
+      updatedAt: now,
+    });
+    await db
+      .insert(patientSnapshotHeads)
+      .values({ patientId, snapshotId: A })
+      .onConflictDoUpdate({
+        target: patientSnapshotHeads.patientId,
+        set: { snapshotId: A },
+      });
+
+    const ids: string[] = [];
+    const repair = () =>
+      processCaseRepair(context.env, {
+        version: 1,
+        type: "case_repair",
+        lane: "drift",
+        id: patientId,
+      });
+    for (const snapshotId of [B, A, B]) {
+      await db
+        .update(patientSnapshotHeads)
+        .set({ snapshotId })
+        .where(eq(patientSnapshotHeads.patientId, patientId));
+      await repair();
+      // Repeating the same evidence head before or after a duplicate wake
+      // must neither allocate a second receipt nor update its selection.
+      await repair();
+      const state = await db.query.patientAnalysisState.findFirst({
+        where: eq(patientAnalysisState.id, stateId),
+      });
+      expect(state?.snapshotId).toBe(snapshotId);
+      expect(state?.refreshId).toBeTruthy();
+      if (!state?.refreshId || !state.refreshItemId)
+        throw new Error("Selection missing");
+      ids.push(state.refreshId);
+      await db
+        .update(caseRefreshes)
+        .set({ status: "completed", completedAt: now })
+        .where(eq(caseRefreshes.id, state.refreshId));
+      await db
+        .update(caseRefreshItems)
+        .set({ status: "completed", completedAt: now })
+        .where(eq(caseRefreshItems.id, state.refreshItemId));
+      await db
+        .update(patientAnalysisState)
+        .set({
+          artifactId: `test:${state.refreshItemId}`,
+          currentness: "current",
+        })
+        .where(eq(patientAnalysisState.id, stateId));
+    }
+    expect(new Set(ids).size).toBe(3);
+    expect(
+      (await db.query.caseRefreshes.findMany()).filter(
+        (row) =>
+          ids.includes(row.id) &&
+          row.planningCommand?.includes(":snapshot-change:"),
+      ),
+    ).toHaveLength(3);
   });
 });

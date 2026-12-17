@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { analysisArtifactId } from "~/lib/analysis-report/artifact-identity";
 import {
   aiTaskOutputs,
   aiTasks,
@@ -256,7 +257,7 @@ describe("llm job polling status merges", () => {
   it("prefers a completed second-opinion report over stale job rows", async () => {
     const patientId = randomUUID();
     const jobId = randomUUID();
-    const reportId = randomUUID();
+    const reportId = analysisArtifactId("second_opinion", jobId);
     const { queuedAt, completedAt } = createTimes();
 
     await seedPatient(patientId, queuedAt);

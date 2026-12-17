@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -89,21 +89,20 @@ export async function confirmReportArtifact(
     ),
   });
   if (registered) return;
-  // An unusually late acknowledgement after an already completed sweep
-  // needs another pass over the exact same account prefix.
+  // Invalidate an in-progress claim too. Never shorten a longer upload
+  // drain; the next owner must inspect the whole prefix again.
   await db
     .update(artifactDeletionJobs)
     .set({
       status: "pending",
       completedAt: null,
-      nextAttemptAt: null,
       updatedAt: new Date(),
     })
     .where(
       and(
         eq(artifactDeletionJobs.sourceType, "account"),
         eq(artifactDeletionJobs.sourceId, patientId),
-        eq(artifactDeletionJobs.status, "completed"),
+        inArray(artifactDeletionJobs.status, ["processing", "completed"]),
       ),
     );
   throw new Error("report-pdf-owner-gone");

@@ -1,17 +1,22 @@
 import aiWorker from "@workers/ai";
 import { GeminiAdapter } from "@workers/ai/adapters/gemini";
+import { clinicalSummaryGenerationKey } from "@workers/lib/genai/text-generation-contract";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import { eq } from "drizzle-orm";
 import { RouterContextProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   aiTasks,
+  llmCacheEntries,
   llmJobs,
   patientContextSnapshots,
   patientProfiles,
   user,
 } from "~/lib/database/schema";
-import { buildClinicalSummaryIdempotencyKey } from "~/lib/services/clinical-summary.server";
+import {
+  buildClinicalSummaryIdempotencyKey,
+  CLINICAL_SUMMARY_PROMPT_VERSION,
+} from "~/lib/services/clinical-summary.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { action as adminAction } from "~/routes/admin/patients.$patientId";
 import { loader } from "~/routes/dashboard/support.patients.$patientId/summary";
@@ -137,7 +142,8 @@ it("reads cached metadata without dispatch or changing the snapshot identity", a
         language: "en",
         text: "Synthetic result",
         contextHash: snapshot.inputHash,
-        promptVersion: 2,
+        promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+        generationKey: clinicalSummaryGenerationKey(context.env),
         generatedAt: new Date().toISOString(),
       },
     },
@@ -210,7 +216,9 @@ async function deliver(body: unknown) {
 }
 it("regenerates a warm summary once from the admin action and refreshes the same cache entry", async () => {
   const response = (text: string) =>
-    Response.json({ candidates: [{ content: { parts: [{ text }] } }] });
+    Response.json({
+      candidates: [{ finishReason: "STOP", content: { parts: [{ text }] } }],
+    });
   const provider = vi
     .spyOn(globalThis, "fetch")
     .mockRejectedValue(new Error("Unexpected provider request"))
@@ -250,6 +258,35 @@ it("regenerates a warm summary once from the admin action and refreshes the same
   expect((await cache.read(...key))?.response).toBe("Fresh summary");
   expect(send).toHaveBeenCalledTimes(2);
 });
+it("publishes neither snapshot metadata nor cache when Lao receives English text", async () => {
+  const provider = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    Response.json({
+      candidates: [
+        {
+          finishReason: "STOP",
+          content: {
+            parts: [
+              { text: "The care team reviewed the current medical records." },
+            ],
+          },
+        },
+      ],
+    }),
+  );
+  const { taskId } = await readTask("lo");
+  await deliver(send.mock.calls[0]?.[0]);
+  expect(provider).toHaveBeenCalledOnce();
+  expect(await read("lo")).toMatchObject({
+    text: null,
+    task: { taskId, status: "failed" },
+  });
+  expect(await context.db.select().from(llmCacheEntries)).toHaveLength(0);
+  const [snapshot] = await context.db.select().from(patientContextSnapshots);
+  expect(
+    JSON.parse(snapshot?.metadata ?? "{}").clinicalSummaries?.lo,
+  ).toBeUndefined();
+});
+
 it.each([
   ["false", "false"],
   ["false", "true"],
@@ -306,7 +343,8 @@ it.each(["false", "true"])(
       runtimeV2: false,
       snapshotId: snapshot.id,
       snapshotHash: snapshot.inputHash,
-      promptVersion: 2,
+      promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+      generationKey: clinicalSummaryGenerationKey(context.env),
       language: "es",
     };
     const now = new Date();
@@ -319,7 +357,8 @@ it.each(["false", "true"])(
       idempotencyKey: buildClinicalSummaryIdempotencyKey({
         patientId,
         snapshotHash: snapshot.inputHash,
-        promptVersion: 2,
+        promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+        generationKey: clinicalSummaryGenerationKey(context.env),
         language: "es",
       }),
       payload: JSON.stringify(payload),
