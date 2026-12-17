@@ -148,7 +148,11 @@ describe("Clinical Trial Results presentation adapters", () => {
       presentation.candidatePage.items[0]?.criterionFindings.map(
         (finding) => finding.criterionKind,
       ),
-    ).toEqual(["inclusion", "exclusion", "unspecified", "unspecified"]);
+    ).toEqual(["inclusion", "exclusion", "unspecified"]);
+    expect(presentation.candidatePage.items[0]?.unknowns).toEqual([
+      "Confirm infection status",
+      "Current ECOG status",
+    ]);
   });
 
   it("keeps legacy warnings, score semantics, and spreadsheet protection in sharing outputs", () => {

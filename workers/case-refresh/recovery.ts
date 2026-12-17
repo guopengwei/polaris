@@ -1,5 +1,5 @@
 import type { getWorkerDb } from "@workers/shared/database";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { caseExecutionKey } from "~/lib/case-refresh/execution";
 import type { PhiSafeFailure } from "~/lib/case-refresh/types";
 import {
@@ -12,7 +12,9 @@ import { releaseAdmission } from "./admission";
 type WorkerDb = ReturnType<typeof getWorkerDb>;
 
 /** An expired admission can be retried using the same execution identity.
- * Dispatch is idempotent, including a crash between job creation and linking. */
+ * After a crash between job creation and linking, the planner must revisit
+ * the unlinked item. case_live_admissions still holds its capacity while
+ * the planner links the registered job by execution key. */
 export async function recoverAdmittedItems(db: WorkerDb, refreshId: string) {
   await db
     .update(caseRefreshItems)
@@ -25,10 +27,10 @@ export async function recoverAdmittedItems(db: WorkerDb, refreshId: string) {
       and(
         eq(caseRefreshItems.refreshId, refreshId),
         eq(caseRefreshItems.status, "admitted"),
+        isNull(caseRefreshItems.canonicalJobId),
         sql`NOT EXISTS (SELECT 1 FROM analysis_admission_reservations reservation
       WHERE reservation.refresh_item_id = ${caseRefreshItems.id} AND reservation.state = 'active'
-      AND (reservation.lease_expires_at > ${Math.floor(Date.now() / 1000)}
-        OR EXISTS (SELECT 1 FROM case_live_admissions live WHERE live.item_id=reservation.refresh_item_id)))`,
+      AND reservation.lease_expires_at > ${Math.floor(Date.now() / 1000)})`,
       ),
     );
 }

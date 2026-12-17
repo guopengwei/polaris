@@ -85,6 +85,7 @@ it("reconciles task completion with pending input and server props", () => {
   const todo = {
     id: "todo",
     title: "Arrange follow-up",
+    column: "todo",
     completed: false,
     priority: "normal",
     category: "appointment",
@@ -112,7 +113,7 @@ it("reconciles task completion with pending input and server props", () => {
   );
   expect(screen.getByRole("alert")).toBeTruthy();
   state.data = undefined;
-  rerender(<TodoItem todo={{ ...todo, completed: true }} />);
+  rerender(<TodoItem todo={{ ...todo, completed: true, column: "done" }} />);
   expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe(
     "true",
   );

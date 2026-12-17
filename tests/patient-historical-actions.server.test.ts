@@ -17,12 +17,15 @@ import { dispose, fixture } from "./utils/patient-actions-fixture";
 describe("historical patient actions", () => {
   it("regenerates historical research from current records without changing its authorized scope or old report", async () => {
     const context = await fixture();
+    Object.assign(context.env, {
+      GROUNDED_EVIDENCE_V1_DEEP_SEARCH: "true",
+    });
     const now = new Date();
     try {
       await context.db.insert(deepSearchReports).values({
         id: "old-research",
         patientId: "patient-fixture",
-        userQuery: "Synthetic existing query",
+        userQuery: "Synthetic lung cancer research query",
         totalRounds: 2,
         status: "completed",
         fullReport: "Earlier report",
@@ -84,7 +87,7 @@ describe("historical patient actions", () => {
           }),
           expect.objectContaining({
             id: result.commandId,
-            userQuery: "Synthetic existing query",
+            userQuery: "Synthetic lung cancer research query",
             totalRounds: 2,
             status: "queued",
           }),

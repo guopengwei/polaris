@@ -315,7 +315,7 @@ describe("campaign export worker", () => {
       });
       expect(failedJob).toMatchObject({
         status: "failed",
-        payload,
+        payload: null,
         errorCode: "QUEUE_PAYLOAD_INVALID",
         errorMessage: "Saved export request is missing or invalid.",
         lastDispatchError: "queue_payload_invalid",
