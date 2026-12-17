@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
+import { createRequire, findPackageJSON } from "node:module";
 import { join } from "node:path";
 import type initSqlJs from "sql.js";
 import {
@@ -11,6 +11,9 @@ import {
 
 type Sqlite = Awaited<ReturnType<typeof initSqlJs>>;
 const require = createRequire(import.meta.url);
+const sqlJsManifest = findPackageJSON("sql.js", import.meta.url);
+if (!sqlJsManifest) throw new Error("Cannot locate the sql.js manifest");
+const sqlJsVersion: string = require(sqlJsManifest).version;
 let cached: { digest: string; bytes: Promise<Uint8Array> } | undefined;
 
 export function migrationDigest(
@@ -53,12 +56,7 @@ export async function cloneMigratedSqlite(
     readFile(join(process.cwd(), "tests/utils/migration-runner.ts")),
     readFile(require.resolve("sql.js/dist/sql-wasm.wasm")),
   ]);
-  const digest = migrationDigest(
-    files,
-    runner,
-    engine,
-    require("sql.js/package.json").version,
-  );
+  const digest = migrationDigest(files, runner, engine, sqlJsVersion);
   if (cached?.digest !== digest) {
     const bytes = exportMigratedDatabase(SQL, files);
     cached = { digest, bytes };
