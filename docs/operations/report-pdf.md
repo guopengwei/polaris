@@ -111,6 +111,12 @@ Presentation version 2 writes
 stays unchanged, and previous R2 objects remain intact. Retries reuse an existing
 version-2 object only for that exact source artifact.
 
+Before [migration 0105](database.md#workflow-and-report-migrations), pause PDF
+publication and drain old writers. The new Worker [registers ownership](../../app/lib/services/report-pdf-ownership.server.ts)
+before uploading. If a late upload returns `report-pdf-owner-gone`, inspect
+the [account cleanup job](../architecture/data-and-storage.md#erasing-report-presentations).
+The Worker reopens a completed job so it can remove the late object.
+
 If generation fails and D1 cannot record the terminal PDF status, the Worker
 requests another delivery. After retry exhaustion, inspect the environment’s
 report PDF dead-letter queue for the original report ID.

@@ -150,10 +150,9 @@ from the user-visible modification time. The 100-job mismatch scan includes
 PDF waits without letting them monopolize a page. The parent scan skips settled
 partial results and manual-only waits; explicit retries and new work reactivate
 them. Guideline selection reviews remain eligible for automatic recovery.
- A scanned refresh that
-remains capacity-blocked advances its scheduling timestamp without changing its
-domain revision. With a 50-refresh scan bound, later refreshes therefore enter
-the next scan instead of being permanently hidden behind the same oldest 50.
+A refresh that still lacks capacity advances its scheduling timestamp without
+changing its domain revision. This lets later refreshes enter the next scan
+even when the oldest 50 remain blocked.
 
 Molecular tumor board dispatch uses the refresh item and execution generation
 as its unique task identity. The report content hash is retained separately, so
@@ -323,11 +322,17 @@ canonical and family queue envelopes, recovery paths and historical readers.
 
 ## Activation and inventory repair
 
-Refresh-existing cutovers key work by release, activation revision and patient.
-The active-work uniqueness index includes the revision. Selection and publication
-fences reject owners superseded by a later refresh-existing transition; future-only
-transitions still preserve valid in-flight results. Apply the release-repair
-migration before rolling out the matching app and worker.
+The [active-work index](../../drizzle/0104_release_repair.sql) groups requests
+by patient, Patient Snapshot, release set and activation revision. Returning
+to the same release after another activation creates a new revision. A new
+request can therefore start a fresh run against unchanged evidence. When two
+runs share a creation timestamp, [Run all polling](../../app/lib/services/case-refresh-run-all-compat.server.ts)
+returns the run with the higher activation revision.
+
+Selection and publication checks reject owners superseded by a later
+refresh-existing transition. Future-only transitions preserve valid in-flight
+results. Apply the release-repair migration before rolling out the matching
+app and worker.
 
 Repair processes five patients per scheduled tick. Claims persist before launch;
 a failed patient backs off from one to 64 minutes, independently of the next

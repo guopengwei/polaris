@@ -93,6 +93,20 @@ complete for recovery and inspection, but consent mutation services and user
 journeys remain patient-self-only; no admin screen may treat this map entry as
 delegated consent.
 
+## Invitations and renewed access
+
+An invitation to an unverified address stays separate from the user account.
+Resending a pending invitation extends its expiry. Inviting again after
+revocation or expiry gives the invitation a new ID and updates the relationship
+details. The previous link cannot accept the new invitation.
+
+For a registered caregiver, a new invitation after removal starts a fresh
+pending View grant. Past messages and Manage decisions keep their original
+grant IDs. Only one live grant can exist for the same patient and caregiver.
+See [email invitations](../../app/lib/services/caregiver-email-invitations.server.ts),
+[grant creation](../../app/lib/services/caregiver-lifecycle.server.ts) and
+[migration 0102](../../drizzle/0102_caregiver_lifecycle.sql).
+
 ## Manage confirmation lifecycle
 
 An accepted relationship with authoritative `role = "manage"` is confirmed

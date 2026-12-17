@@ -181,16 +181,26 @@ presentation. Deployment checks are listed in
 
 ## CI gate results
 
-The reusable quality workflow runs lint, tests, build and route budgets, repository hygiene, and dependency audit in independent jobs. The required summary fails if a core job is missing, skipped, cancelled or unsuccessful. Pull requests run the core checks. Pushes qualify the commit independently of the current staging revision. Manual verification of an already deployed revision can run browser tests when the repository variable PLAYWRIGHT_BASE_URL is configured. The full release runs the browser job after staging deployment. It uses credentials from the staging environment and checks the deployed revision before and after the suite.
+The [required summary](../../scripts/quality/check-required-gates.mjs) fails
+if any [core job](../../config/quality-gates.json) is missing, skipped,
+cancelled or unsuccessful. Browser coverage depends on how the run started.
+
+| Run | Staging browser coverage |
+| --- | --- |
+| Pull request or push to `main` | The workflow expects the browser job to skip. |
+| Manual Verify | Runs against the deployed revision when `PLAYWRIGHT_BASE_URL` is set. Attention fixtures are optional. |
+| Prepare release with `target=all` | Checks the staging SHA before and after the full suite. Production preparation waits for success. |
+| Prepare release with `target=production` | Skips staging. See the [operator exception](../operations/deployment.md#case-refresh-release-preparation-and-cutover). |
 
 ### Release attention fixtures
 
-A release through staging requires all 68 browser checks, including 20 decision,
-access and expiry cases. The ordinary manual smoke job can omit the attention suite.
+The [release reporter](../../scripts/quality/staging-browser.ts) requires all
+68 checks to pass exactly once. At each of four widths it expects nine
+accessibility checks, three authenticated journeys and five attention cases.
 For the release job, provision fresh **synthetic** records on the isolated staging
 Worker before launch. Set the staging environment secret
 `PLAYWRIGHT_ATTENTION_FIXTURE_JSON` to an object with `synthetic: true`, `revision`
-(the exact Git SHA) and a `scenarios` map. Never commit this file or use real records.
+(the full 40-character Git SHA) and a `scenarios` map. Never commit this file or use real records.
 
 Use one entry per `{scenario}-{width}` (patient, supported, managed, arabic, expiry;
 375, 768, 1024, 1440). Each has `password`, `emails`, `ids`, `conditionIds` and

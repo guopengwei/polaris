@@ -147,29 +147,34 @@ update an environment's active release pointer.
 Report schema and external-grounding switches are independent. The checked-in
 Guideline, Second Opinion, Deep Search and Molecular Tumor Board Worker
 configurations enable their respective `ANALYSIS_REPORT_V2_*` contracts in
-production and staging.
-`GROUNDED_EVIDENCE_V1_DEEP_SEARCH`, `GROUNDED_EVIDENCE_V1_SECOND_OPINION` and
-`GROUNDED_EVIDENCE_V1_MTB` remain `"false"` in production and `"true"` in
-staging/development. Deploying the audit fixes did
-not promote those grounding flags or activate a new clinical release set. See
-[Clinical analysis contracts](../architecture/clinical-analysis-contracts.md)
-for the paths selected by those flags and their publication checks.
-
-Structured MTB generation and presentation have separate exact-`"true"` gates:
+production and staging. The [main app](../../wrangler.jsonc) and the Workers
+below read the following flags as strings. Only `"true"` enables a flag.
 
 | Variable | Consumers | Production | Staging |
 | --- | --- | --- | --- |
+| `GROUNDED_EVIDENCE_V1_DEEP_SEARCH` | main app and [Deep Search Worker](../../wrangler.deep-search.jsonc) | `false` | `true` |
+| `GROUNDED_EVIDENCE_V1_SECOND_OPINION` | main app and [Second Opinion Worker](../../wrangler.second-opinion.jsonc) | `true` | `true` |
+| `GROUNDED_EVIDENCE_V1_MTB` | main app and [MTB Worker](../../wrangler.molecular-tumor-board.jsonc) | `true` | `true` |
 | `MTB_STRUCTURED_RESULT_V1` | main app and MTB Worker | `true` | `true` |
 | `MTB_STRUCTURED_VIEWER_V1` | main app | `true` | `true` |
 
-Keep the generation flag identical in the producer and consumer configurations;
-it selects prompt 8 and participates in generation identity. These flags do not
-enable external grounding. Migration 0093 must precede the structured readers
-and writers. The manifest's local defaults remain false, so a generated local
-environment does not automatically enable the deployed feature. See
-[MTB rollout controls](../molecular-tumor-board.md#rollout-controls) and the
-[October 16 deployment receipt](../validation/mtb-structured-result-production-release-2026-10-16.md)
-for active versions, rollback controls, and verification limits.
+Keep the app and each consumer aligned. New Deep Search work requires the
+flag on both sides. Saved reports remain readable when the flag is off.
+The [local manifest](../../config/env.manifest.json) defaults all three
+grounding flags to `true` and both structured MTB flags to `false`.
+Review the [outbound research rules](../architecture/clinical-analysis-contracts.md#outbound-research-capability)
+before enabling external retrieval.
+
+Apply [migration 0093](../../drizzle/0093_mtb_structured_result.sql) before
+enabling structured MTB readers and writers. The generation flag participates
+in the report identity and selects prompt 8 for direct structured requests.
+See [MTB rollout controls](../molecular-tumor-board.md#rollout-controls) and
+the [October 16 deployment record](../validation/mtb-structured-result-production-release-2026-10-16.md).
+
+Case Refresh uses the prompt pinned to its clinical release. The
+[December 4 deployment](../validation/mtb-gemini-search-2026-12-04.md)
+enabled Search and prepared prompt 7 for Case Refresh. Check the activation
+pointer to determine which prompt new Case Refresh runs use.
 
 Durable planning and snapshot invalidation rely on migrations 0090–0092 and
 existing D1/queue bindings; they do not add an environment secret. Migration
@@ -186,9 +191,8 @@ required. Provision each environment explicitly and verify checksums; uploading
 test subsets or relying on static browser fonts does not satisfy this contract.
 See [Report PDFs](../operations/report-pdf.md).
 
-These values describe checked-in configuration. Immutable deployment versions,
-binding inventories and font read-back evidence are in the
-[October 14 release record](../validation/clinical-pipeline-audit-production-release-2026-10-14.md).
+The [October 14 release record](../validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+lists the Worker versions, bindings and font checksums verified at that time.
 
 ## Adding or rotating a secret
 

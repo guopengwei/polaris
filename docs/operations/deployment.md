@@ -37,21 +37,40 @@ gh workflow run prepare-release.yml --ref main -f target=all
 gh run list --workflow prepare-release.yml --limit 3
 ```
 
-The workflow requires the quality jobs, including the production dependency audit, before it writes to staging. It builds staging assets, applies additive migrations, deploys immutable Workers, and records the prepared set. The synthetic browser suite checks the staging revision. Its success unlocks the production preparation job. The clinical release activation pointer has a separate procedure. Record the workflow URL, SHA, environment outcomes and live checks in a dated release receipt. Public smoke checks against an older deployment only establish its availability. [Release workflow](../../.github/workflows/prepare-release.yml)
+The [release workflow](../../.github/workflows/prepare-release.yml) checks the
+commit, including the production dependency audit, before writing to staging.
+It builds staging assets, applies pending migrations, deploys immutable Worker
+versions and records the prepared release. The staging browser suite must pass
+on that revision before production preparation can begin. Record the workflow
+URL, SHA, environment outcomes and live checks in a dated release receipt.
+Clinical activation is a [separate action](#case-refresh-release-preparation-and-cutover).
 
 The immutable deployment script publishes each Worker’s triggers after its version takes traffic. This registers the document Workflow class before the main app uploads its cross-script binding. For the production Gemini proxy, the release checks the account’s custom-domain attachment against the configured Worker, environment, hostname and zone. A matching attachment lets Wrangler publish other triggers without requesting zone route access. A missing or changed mapping goes through normal Wrangler route publication. After deploying the graph, the script checks that each expected version serves 100% of its Worker’s traffic before writing the version inventory. The recorder verifies the canonical manifest digest and HMAC before writing release members to D1.
 
 ## Release prerequisites
 
-- authenticated Wrangler access to the intended Cloudflare account;
-- a clean, reviewed commit and the canonical `pnpm-lock.yaml`;
-- target resources and bindings already provisioned;
-- required target secrets already set;
-- migration compatibility between the currently deployed and new code; and
-- authorization to enable any provider, email, payment, PHI, or clinical
-  release gate included in the configuration.
+Before dispatching `target=all`, prepare fresh synthetic records and the
+`PLAYWRIGHT_ATTENTION_FIXTURE_JSON` secret in the GitHub staging environment.
+Use the full SHA that the workflow will check out. The browser job runs
+**after staging deployment** and consumes the records. Follow the
+[fixture instructions](../development/testing-and-quality.md#release-attention-fixtures)
+again for a rerun, even at the same SHA.
 
-Before either environment:
+Review [migrations 0101–0105](database.md#workflow-and-report-migrations)
+for each target that has yet to apply them. In particular, coordinate the
+PDF writer drain before the workflow reaches migration 0105. A successful
+build cannot establish whether old writers are still active.
+
+### Preflight checks for each environment
+
+- Confirm Wrangler access to the intended Cloudflare account.
+- Use a clean, reviewed commit and the canonical `pnpm-lock.yaml`.
+- Check that resources, bindings and secrets are in place for the target.
+- Verify migration compatibility with the deployed and incoming code.
+- Confirm authorization for any provider, email, payment, PHI or clinical
+  release gate that the configuration enables.
+
+Run these checks before deploying to either environment.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -460,7 +479,7 @@ pnpm exec wrangler versions view <version-id> --env staging --config wrangler.js
 
 ## Failure and rollback
 
-If deployment stops, use the summary to identify the last successful target.
+If deployment stops, use the deployment log to identify the last successful target.
 Do not blindly rerun until you know whether the deployed subset is compatible
 with the old remainder. Fix the failing target or restore compatible Worker
 versions/configuration, then complete verification.

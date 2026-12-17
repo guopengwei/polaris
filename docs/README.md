@@ -10,6 +10,7 @@ migration note, or old design document as current behavior.
 
 | If you need to… | Read |
 | --- | --- |
+| Review the December 16 merges and plan the next rollout | [Integration checks and release prerequisites](validation/clinical-workflow-integration-2026-12-16.md) · [Migrations 0101–0105](operations/database.md#workflow-and-report-migrations) |
 | Understand Run all dependencies, trial screening latency and future-only activation | [Timing and release verification](validation/run-all-trial-screening-2026-12-03.md) · [Case Refresh](architecture/case-refresh.md) · [Activation procedure](operations/deployment.md#case-refresh-release-preparation-and-cutover) |
 | Review the December 2 remediation and rollout | [Release verification](validation/code-review-release-2026-12-02.md) |
 | Review the November architecture governance changes and release status | [Ticket results](../architecture-governance-2026-11-29/PROGRESS.md) · [Release verification](validation/architecture-governance-release-2026-11-30.md) |
@@ -63,6 +64,7 @@ migration note, or old design document as current behavior.
 | Roll out caregiver Manage and professional workflows | [Caregiver Manage rollout](operations/caregiver-manage-rollout.md) |
 | Review the Analytics retirement and production release evidence | [Analytics retirement validation](validation/analytics-worker-retirement-2026-08-28.md) |
 | Understand or operate Molecular Tumor Board reports | [Molecular Tumor Board](molecular-tumor-board.md) |
+| Check Gemini Google Search for Molecular Tumor Board | [December 4 deployment and release preparation](validation/mtb-gemini-search-2026-12-04.md) |
 | Review the structured MTB local implementation checks and rollout limits | [Structured MTB local validation](validation/mtb-structured-result-local-2026-10-15.md) |
 | Review the structured MTB staging and production deployment | [Structured MTB production release](validation/mtb-structured-result-production-release-2026-10-16.md) |
 | Review the August 28–29 stabilization and production evidence | [Two-day stabilization validation](validation/production-stabilization-2026-08-28-29.md) |

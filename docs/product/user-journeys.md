@@ -40,6 +40,12 @@ navigation.
    patient.
 10. Manage credits and notification schedule in Settings.
 
+On the Documents page, selected pages for an unsent report stay available
+while the same patient's document list refreshes or shows a loading error.
+Switching patients clears the draft. Submitting a multi-page report blocks
+duplicate submissions while the upload is pending. A retry sends the original
+pages and leaves a newer selection intact.
+
 When an uploaded report lists several dates, Polaris uses its labeled report
 date for findings that lack a date of their own. A biopsy or addendum with an
 explicit date keeps that date. If a finding still needs a date, **Review dates**
@@ -56,8 +62,10 @@ When a Patient Snapshot or release contract changes, an existing artifact
 remains retained and, when its distribution checks pass, readable with a stale
 warning, reason, generated date, provenance, and
 replacement or Clinical Review progress. Previously available standard
-families refresh at zero credits. Deep Search and professional reports expose
-an explicit replacement action instead of rerunning automatically.
+families refresh at zero credits. Deep Search and professional reports require
+an explicit replacement request. With [Deep Search disabled](../reference/configuration.md#clinical-generation-and-pdf-assets),
+authorized users can still read saved reports. The app rejects new requests
+before charging.
 
 Selecting an entry in report history opens that specific artifact, including
 its captured sources and language. Family cards continue to show the latest

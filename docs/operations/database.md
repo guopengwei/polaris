@@ -52,9 +52,10 @@ structures and immutable inputs. Material differences appear under
 `differences`. The command exits nonzero when a reviewed digest or integrity
 check changes. Source-only moves must preserve the normalized digests.
 A new DDL change requires a reviewed structural diff and a deliberate update
-to the gate. The immutable-input digest covers released SQL, snapshots and journal
-entries through migration 0096. Advance this boundary when a new migration has
-shipped. Retain the existing migration history.
+to the gate. The [parity checker](../../scripts/db/check-schema-parity.mjs)
+pins SQL, snapshots and journal entries through 0099 in its immutable-input
+digest. It replays the entire journal for the schema and trigger checks.
+Use the target's migration history to establish what has shipped.
 
 The second command also replays all migrations on an isolated workerd D1
 binding with persistence and remote bindings disabled. It repeats an actual
@@ -63,9 +64,9 @@ snapshot invalidation, the terminal-intent fence and deletion of an account
 with a managed artifact. The sql.js tests continue to exercise the broader
 application behavior.
 
-### Reviewed differences at migration 0094
+### Reviewed differences at migration 0105
 
-Both sides contain 128 tables. Five primary-key columns have an explicit
+Both sides contain 132 tables. Five primary-key columns have an explicit
 `NOT NULL` on the Drizzle side and omit it in their handwritten migrations:
 
 | Column | Migration |
@@ -83,7 +84,7 @@ rowid alias and an independent singleton check. The sixth difference is
 `ON DELETE NO ACTION`, while Drizzle declares `RESTRICT`. Enforcement timing
 can differ for deferred writes. The database maintainer owns the follow-up
 to inventory existing rows and plan compatibility before altering constraints.
-All 54 trigger definitions live in migration SQL. Their normalized text is
+All 86 trigger definitions live in migration SQL. Their normalized text is
 independently fingerprinted.
 
 ## Apply migrations
@@ -102,6 +103,27 @@ pnpm db:apply-prod
 Inspect migration status with the matching `pnpm exec wrangler d1 migrations
 list DB` command and the same `--local`, `--remote`, `--env`, and `--config`
 selection used by the apply command.
+
+## Workflow and report migrations
+
+Review the target's pending SQL before starting the release workflow. These
+migrations change existing data, indexes and write paths. Pause PDF publication
+and drain the previous PDF writers before applying 0105. Resume only after
+the new writers register ownership before upload. The deployment scripts
+leave that coordination to the operator.
+
+| Migration | What changes |
+| --- | --- |
+| [0101](../../drizzle/0101_case_work_recovery.sql) | Separates dispatch failures from execution attempts, schedules reconciliation and protects direct MTB starts from late registration. |
+| [0102](../../drizzle/0102_caregiver_lifecycle.sql) | Clears privileges on ended grants, enforces one live grant per patient and caregiver, and applies Manage decisions with their audit entry. |
+| [0103](../../drizzle/0103_publication_receipts.sql) | Publishes a document, its processing job, audit entry and upload receipt together. Trial checkpoints publish the manifest and batch descriptors together. |
+| [0104](../../drizzle/0104_release_repair.sql) | Adds the activation revision to active Case Refresh identity, protects publication across cutovers and records per-patient repair attempts. |
+| [0105](../../drizzle/0105_report_derivative_ownership.sql) | Registers PDF ownership, captures pending writes during account deletion, removes orphaned report translations and caps translation cache lifetime at 24 hours. |
+
+Check [activation repair](../architecture/case-refresh.md#activation-and-inventory-repair)
+and [report erasure](../architecture/data-and-storage.md#erasing-report-presentations)
+before retrying interrupted work. Deploying an earlier Worker version leaves
+the migrated database in place.
 
 ## Document queue leases (0100)
 
