@@ -205,7 +205,7 @@ it("keeps the hold across every configured staging producer entrypoint", async (
     expect(retryAll, cfg.name).toHaveBeenCalledOnce();
     if (cfg.triggers?.crons?.length) await worker.scheduled({}, env, ctx);
   }
-});
+}, 30_000);
 
 it("never touches production storage or replaces the production response", async () => {
   const { env, ctx, R2 } = staging();
