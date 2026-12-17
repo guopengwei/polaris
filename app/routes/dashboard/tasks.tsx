@@ -517,6 +517,8 @@ async function getAccessiblePatientMap(
       and(
         eq(patientCaregivers.caregiverId, userAccount.id),
         eq(patientCaregivers.status, "accepted"),
+        isNull(patientCaregivers.revokedAt),
+        isNull(patientCaregivers.deletedAt),
       ),
     );
 

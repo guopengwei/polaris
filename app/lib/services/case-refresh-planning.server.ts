@@ -291,7 +291,8 @@ export async function resumeCaseRefreshPlanning(
     const canonical = await db.query.caseRefreshes.findFirst({
       where: eq(caseRefreshes.id, refreshId),
     });
-    if (!canonical || canonical.status === "canceled") return false;
+    if (!canonical || ["canceled", "excluded"].includes(canonical.status))
+      return false;
     if (canonical.initializedRevision === canonical.planningRevision)
       return true;
     const plan = readPlanningCommand(canonical.planningCommand);
@@ -369,7 +370,11 @@ export async function resumeCaseRefreshPlanning(
       });
       if (!persisted) throw new Error("case_refresh_item_persistence_failed");
       itemByFamily.set(family, persisted.id);
-      if (persisted.initializedAt || persisted.status === "canceled") continue;
+      if (
+        persisted.initializedAt ||
+        ["canceled", "excluded"].includes(persisted.status)
+      )
+        continue;
 
       if (reviewRequired && conditionReview) {
         await db
@@ -531,7 +536,7 @@ export async function resumeCaseRefreshPlanning(
           eq(caseRefreshes.id, canonical.id),
           eq(caseRefreshes.planningRevision, canonical.planningRevision),
           eq(caseRefreshes.initializedRevision, canonical.initializedRevision),
-          sql`${caseRefreshes.status} != 'canceled'`,
+          sql`${caseRefreshes.status} NOT IN ('canceled','excluded')`,
         ),
       )
       .returning({ id: caseRefreshes.id });

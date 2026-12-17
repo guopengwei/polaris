@@ -78,6 +78,7 @@ async function getActiveCaregiverRelationshipIds(caregiverId: string) {
     where: and(
       eq(patientCaregivers.caregiverId, caregiverId),
       eq(patientCaregivers.status, "accepted"),
+      isNull(patientCaregivers.revokedAt),
       isNull(patientCaregivers.deletedAt),
     ),
     columns: { id: true },
@@ -168,6 +169,7 @@ export async function getOrCreateThread({
     where: and(
       eq(patientCaregivers.id, relationshipId),
       eq(patientCaregivers.status, "accepted"),
+      isNull(patientCaregivers.revokedAt),
       isNull(patientCaregivers.deletedAt),
     ),
   });
@@ -294,6 +296,7 @@ export async function sendMessage({
     where: and(
       eq(patientCaregivers.id, thread.relationshipId),
       eq(patientCaregivers.status, "accepted"),
+      isNull(patientCaregivers.revokedAt),
       isNull(patientCaregivers.deletedAt),
     ),
     columns: { id: true },

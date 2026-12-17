@@ -97,6 +97,7 @@ function registryText(version: RegistryVersion): string {
       version.briefSummary,
       version.detailedDescription,
       ...version.rawDiseaseTerms,
+      version.rawEligibilityText,
       ...version.diseaseAnnotations.flatMap((annotation) => [
         annotation.code,
         annotation.label,

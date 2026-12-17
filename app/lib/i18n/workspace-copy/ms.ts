@@ -32,6 +32,8 @@ export const msAttention = {
   historical: "Laporan terdahulu",
   review: "Semak",
   retry: "Cuba semula percuma",
+  previousDraft: "Draf sebelumnya",
+  manualEntry: "Masukkan secara manual",
   saveLater: "Simpan untuk kemudian",
   skip: "Langkau analisis ini",
   reason: "Sebab",

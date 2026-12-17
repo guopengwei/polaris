@@ -3,7 +3,7 @@ import {
   requireSnapshotLineage,
 } from "@workers/shared/analysis-lineage";
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import { CASE_REFRESH_WORK_TYPES } from "~/lib/case-refresh/types";
 import { db } from "~/lib/database/db.server";
 import {
@@ -49,11 +49,17 @@ export async function getFailedCaseRefreshItems() {
       patientAnalysisState,
       eq(patientAnalysisState.refreshItemId, caseRefreshItems.id),
     )
-    .innerJoin(llmJobs, eq(llmJobs.id, caseRefreshItems.canonicalJobId))
+    .leftJoin(llmJobs, eq(llmJobs.id, caseRefreshItems.canonicalJobId))
     .where(
       and(
         eq(caseRefreshItems.status, "failed"),
-        eq(llmJobs.status, "failed"),
+        or(
+          eq(llmJobs.status, "failed"),
+          and(
+            eq(caseRefreshItems.terminalReason, "dispatch_exhausted"),
+            sql`${caseRefreshItems.canonicalJobId} IS NULL`,
+          ),
+        ),
         inArray(caseRefreshItems.workType, RETRYABLE_FAMILIES),
         notInArray(caseRefreshes.status, ["canceled", "excluded"]),
         sql`COALESCE(${caseRefreshes.reasonCode}, '') <> 'operator_paused'`,
@@ -123,6 +129,10 @@ export async function retryFailedCaseRefreshItem(input: {
     throw new Response(null, {
       status: access.effectiveAccess === "none" ? 404 : 403,
     });
+  const undispatched =
+    !item.canonicalJobId &&
+    item.terminalReason === "dispatch_exhausted" &&
+    item.failurePhase === "dispatch";
   const sourceJob = item.canonicalJobId
     ? await db.query.llmJobs.findFirst({
         where: eq(llmJobs.id, item.canonicalJobId),
@@ -132,9 +142,10 @@ export async function retryFailedCaseRefreshItem(input: {
     item.paymentRecordId !== retryId &&
     (item.status !== "failed" ||
       item.revision !== input.expectedRevision ||
-      !item.canonicalJobId ||
-      (sourceJob?.status !== "failed" &&
-        item.failurePhase !== "artifact_validation"))
+      (!undispatched &&
+        (!sourceJob ||
+          (sourceJob.status !== "failed" &&
+            item.failurePhase !== "artifact_validation"))))
   ) {
     throw new Response("item_not_retryable", { status: 409 });
   }
@@ -155,7 +166,13 @@ export async function retryFailedCaseRefreshItem(input: {
     ]);
     if (!projection)
       throw new Response("item_not_current_failed_execution", { status: 409 });
-    if (payment?.paymentStatus === "reserved")
+    if (
+      (item.paymentRecordId && !payment) ||
+      (payment &&
+        !["charged", "refunded", "free_admin", "free_upgrade"].includes(
+          payment.paymentStatus,
+        ))
+    )
       throw new Response("failed_payment_not_settled", { status: 409 });
   }
   const latestSnapshot = await getLatestPatientSnapshot(db, refresh.patientId);
@@ -247,14 +264,16 @@ export async function retryFailedCaseRefreshItem(input: {
     if (
       item.status !== "failed" ||
       !RETRYABLE_FAMILIES.some((family) => family === item.workType) ||
-      !item.canonicalJobId
+      (!item.canonicalJobId && !undispatched)
     ) {
       throw new Response("item_not_retryable", { status: 409 });
     }
     const [job, projection, payment] = await Promise.all([
-      db.query.llmJobs.findFirst({
-        where: eq(llmJobs.id, item.canonicalJobId),
-      }),
+      item.canonicalJobId
+        ? db.query.llmJobs.findFirst({
+            where: eq(llmJobs.id, item.canonicalJobId),
+          })
+        : undefined,
       db.query.patientAnalysisState.findFirst({
         where: and(
           eq(patientAnalysisState.patientId, refresh.patientId),
@@ -269,14 +288,21 @@ export async function retryFailedCaseRefreshItem(input: {
         : undefined,
     ]);
     if (
-      !job ||
-      (job.status !== "failed" &&
-        item.failurePhase !== "artifact_validation") ||
+      (!undispatched &&
+        (!job ||
+          (job.status !== "failed" &&
+            item.failurePhase !== "artifact_validation"))) ||
       !projection
     ) {
       throw new Response("item_not_current_failed_execution", { status: 409 });
     }
-    if (payment?.paymentStatus === "reserved") {
+    if (
+      (item.paymentRecordId && !payment) ||
+      (payment &&
+        !["charged", "refunded", "free_admin", "free_upgrade"].includes(
+          payment.paymentStatus,
+        ))
+    ) {
       throw new Response("failed_payment_not_settled", { status: 409 });
     }
     const now = new Date();
@@ -296,7 +322,7 @@ export async function retryFailedCaseRefreshItem(input: {
           caseRefreshId: refresh.id,
           caseRefreshItemId: item.id,
           analysisLineage: retryLineage,
-          sourceJobId: job.id,
+          sourceJobId: job?.id ?? null,
           sourcePaymentRecordId: item.paymentRecordId,
           actorId: input.actorId,
           reason: input.reason.trim(),
@@ -341,6 +367,8 @@ export async function retryFailedCaseRefreshItem(input: {
         canonicalJobId: null,
         paymentRecordId: retryId,
         retryGeneration: sql`${caseRefreshItems.retryGeneration} + 1`,
+        dispatchFailures: 0,
+        nextReconcileAt: null,
         terminalReason: null,
         failureCategory: null,
         failureCode: null,
@@ -380,6 +408,7 @@ export async function retryFailedCaseRefreshItem(input: {
     .update(caseRefreshes)
     .set({
       status: "planned",
+      nextReconcileAt: null,
       completedAt: null,
       revision: sql`${caseRefreshes.revision} + 1`,
       updatedAt: now,

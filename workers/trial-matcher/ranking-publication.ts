@@ -64,7 +64,7 @@ function createDeferredAssessment(
   ).common.aiFallbacks;
 
   return {
-    decision: "More Information Needed",
+    decision: "Not Assessed",
     rationale:
       reasons.length > 0
         ? formatTranslation(copy.manualReviewRequiredTemplate, {
@@ -80,7 +80,7 @@ function createAssessmentFallback(language?: string): TrialAssessment {
     resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
   ).common.aiFallbacks;
   return {
-    decision: "More Information Needed",
+    decision: "Not Assessed",
     rationale: copy.eligibilityUnavailable,
     matched_criteria: [],
     missing_information: [copy.manualReviewRequired],

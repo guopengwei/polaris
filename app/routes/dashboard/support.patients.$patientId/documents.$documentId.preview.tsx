@@ -8,13 +8,13 @@ import {
   AUDIT_RESOURCE_TYPES,
   createAuditEntry,
   logDocumentView,
-  logExtractionApproval,
+  logSummaryReview,
 } from "~/lib/services/audit-log.server";
 import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import {
   addSupportDocumentAnnotation,
-  approveSupportDocumentExtraction,
   getSupportPatientDocumentDetail,
+  reviewSupportDocumentSummary,
   updateSupportDocumentStatus,
 } from "~/lib/services/support-patient-documents.server";
 
@@ -98,7 +98,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       ? Number(rawVersion)
       : -1;
   if (
-    (intent === "update-status" || intent === "approve-extraction") &&
+    (intent === "update-status" || intent === "review-summary") &&
     (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0)
   ) {
     return data<ActionResponse>(
@@ -161,7 +161,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     }
     try {
       const newStatus = status === "ready" ? "ready" : "failed";
-      await updateSupportDocumentStatus({
+      const changed = await updateSupportDocumentStatus({
         patientId,
         documentId,
         actorId: user.id,
@@ -169,20 +169,21 @@ export async function action({ request, params }: ActionFunctionArgs) {
         expectedVersion,
       });
 
-      // Log status change
-      await createAuditEntry({
-        actorId: user.id,
-        patientId,
-        action:
-          status === "ready"
-            ? AUDIT_ACTIONS.APPROVED_EXTRACTION
-            : AUDIT_ACTIONS.FLAGGED_DOCUMENT,
-        resourceType: AUDIT_RESOURCE_TYPES.DOCUMENT,
-        resourceId: documentId,
-        metadata: {
-          newStatus,
-        },
-      });
+      // Same-status requests are not transitions.
+      if (changed)
+        await createAuditEntry({
+          actorId: user.id,
+          patientId,
+          action:
+            status === "ready"
+              ? AUDIT_ACTIONS.MARKED_DOCUMENT_READY
+              : AUDIT_ACTIONS.FLAGGED_DOCUMENT,
+          resourceType: AUDIT_RESOURCE_TYPES.DOCUMENT,
+          resourceId: documentId,
+          metadata: {
+            newStatus,
+          },
+        });
 
       return data<ActionResponse>({
         status: "success",
@@ -197,7 +198,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     }
   }
 
-  if (intent === "approve-extraction") {
+  if (intent === "review-summary") {
     const jobId = formData.get("jobId");
     const expectedInsightRevision = formData.get("expectedInsightRevision");
     if (
@@ -207,7 +208,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       return data<ActionResponse>(
         {
           status: "error",
-          code: "extraction-failed",
+          code: "summary-review-failed",
           message: "document_changed",
         },
         { status: 409 },
@@ -219,7 +220,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       );
     }
     try {
-      await approveSupportDocumentExtraction({
+      await reviewSupportDocumentSummary({
         patientId,
         documentId,
         jobId,
@@ -228,22 +229,26 @@ export async function action({ request, params }: ActionFunctionArgs) {
         expectedInsightRevision,
       });
 
-      // Log extraction approval
-      await logExtractionApproval({
+      // Log only the scope presented in the preview.
+      await logSummaryReview({
         actorId: user.id,
         patientId,
         documentId,
-        metadata: { jobId },
+        metadata: {
+          jobId,
+          revision: expectedInsightRevision,
+          scope: "summary_and_highlights",
+        },
       });
 
       return data<ActionResponse>({
         status: "success",
-        code: "extraction-approved",
+        code: "summary-reviewed",
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : undefined;
       return data<ActionResponse>(
-        { status: "error", code: "extraction-failed", message },
+        { status: "error", code: "summary-review-failed", message },
         { status: message === "document_changed" ? 409 : 400 },
       );
     }

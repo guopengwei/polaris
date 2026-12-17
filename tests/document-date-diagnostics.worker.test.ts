@@ -54,7 +54,26 @@ afterAll(() => {
   context.dispose();
 });
 
-it("retains date-failure counts without publishing incomplete clinical facts", async () => {
+it.each(["missing_clinical_dates", "unresolved_lab_results"])(
+  "holds incomplete clinical facts for %s",
+  checkIncomplete,
+);
+
+async function checkIncomplete(reason: string) {
+  if (reason === "unresolved_lab_results") {
+    const { extractStructuredInsights, __private__ } = await import(
+      "~/lib/documents/structured-extraction"
+    );
+    vi.mocked(extractStructuredInsights).mockResolvedValueOnce(
+      __private__.normaliseStructuredPayload({
+        entities: { diagnoses: ["Synthetic diagnosis"] },
+        labResults: [
+          { name: "CEA", value: "1.234", unit: "ng/mL", date: "2025-09-16" },
+        ],
+      }),
+    );
+  }
+
   const patientId = randomUUID();
   const documentId = randomUUID();
   const jobId = randomUUID();
@@ -151,8 +170,16 @@ it("retains date-failure counts without publishing incomplete clinical facts", a
   });
   expect(document?.status).toBe("manual_review");
   expect(JSON.parse(insight?.insightMetadata ?? "{}").manualReviewReason).toBe(
-    "missing_clinical_dates",
+    reason,
   );
+  if (reason === "unresolved_lab_results") {
+    expect(
+      JSON.parse(insight?.extractionMetadata ?? "{}").labOccurrences,
+    ).toMatchObject([
+      { raw: { value: "1.234" }, disposition: "unresolved_value" },
+    ]);
+    return;
+  }
   expect(
     JSON.parse(insight?.extractionMetadata ?? "{}").dateValidation,
   ).toEqual({
@@ -167,4 +194,4 @@ it("retains date-failure counts without publishing incomplete clinical facts", a
       .from(timelineEvents)
       .where(eq(timelineEvents.documentId, documentId)),
   ).toHaveLength(0);
-});
+}

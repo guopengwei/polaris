@@ -20,6 +20,7 @@ import {
   userGuidelineSelections,
 } from "~/lib/database/schema";
 import {
+  conditionCandidateMatches,
   type PatientDecision,
   patientDecisionSchema,
 } from "~/lib/patient-actions";
@@ -138,24 +139,22 @@ export async function resolvePatientAction(input: {
     if (
       parsed.data.type === "condition" &&
       parsed.data.provenance === "personal_knowledge" &&
-      (parsed.data.sourceDocumentId || parsed.data.sourceJobId)
+      (parsed.data.sourceDocumentId ||
+        parsed.data.sourceJobId ||
+        parsed.data.entryMode === "candidate")
     )
       throw new Response("evidence_reference_not_applicable", { status: 422 });
     if (
-      parsed.data.type === "condition" &&
-      parsed.data.provenance === "record" &&
-      !details.evidence.some(
-        (record) =>
-          record.status !== "archived" &&
-          record.documentId ===
-            (selectedDecision.type === "condition"
-              ? selectedDecision.sourceDocumentId
-              : undefined) &&
-          (record.sourceJobId ?? null) ===
-            (selectedDecision.type === "condition"
-              ? (selectedDecision.sourceJobId ?? null)
-              : null),
-      )
+      selectedDecision.type === "condition" &&
+      selectedDecision.provenance === "record" &&
+      (!conditionCandidateMatches(selectedDecision, details.candidates) ||
+        !details.evidence.some(
+          (record) =>
+            record.status !== "archived" &&
+            record.documentId === selectedDecision.sourceDocumentId &&
+            (record.sourceJobId ?? null) ===
+              (selectedDecision.sourceJobId ?? null),
+        ))
     )
       throw new Response("evidence_reference_required", { status: 422 });
     if (type === "guideline") {
@@ -591,7 +590,7 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
           inArray(clinicalReviewTasks.status, ["open", "claimed"]),
           sql`${clinicalReviewTasks.id} <> ${evidence.taskId ?? ""}`,
           sql`${clinicalReviewTasks.inputFingerprint} LIKE '%:condition'`,
-          sql`COALESCE(${clinicalReviewTasks.reasonCode}, '') NOT IN ('guideline_selection_required', 'guideline_analysis_missing', 'molecular_tumor_board_sources_missing')`,
+          sql`COALESCE(${clinicalReviewTasks.reasonCode}, '') NOT IN ('guideline_selection_required', 'guideline_analysis_missing', 'molecular_tumor_board_sources_missing', 'molecular_tumor_board_sources_unreadable')`,
         ),
       );
   }

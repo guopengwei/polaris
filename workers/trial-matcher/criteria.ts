@@ -1,9 +1,13 @@
-export const TRIAL_CRITERION_REFERENCE_CONTRACT = "criterion-reference-v4";
+export const TRIAL_CRITERION_REFERENCE_CONTRACT = "criterion-reference-v5";
 
 export interface RegistryCriterion {
   id: string;
   text: string;
   normalizedText: string;
+  /** UTF-16 offsets into the unmodified registry text, end exclusive. */
+  sourceStart: number;
+  sourceEnd: number;
+  heading?: string;
   kind?: "inclusion" | "exclusion";
 }
 
@@ -14,104 +18,70 @@ export function normalizeRegistryCriterionText(value: string): string {
 export function indexExplicitRegistryCriteria(
   value: string,
 ): RegistryCriterion[] {
-  const lines = value.split(/\r?\n/u);
-  const hasBullets = lines.some((line) =>
-    /^\s*(?:[-*•]|\d+[.)])\s+(.+)$/u.test(line),
-  );
-  const hasKindHeadings = lines.some(
-    (line) => isInclusionHeading(line) || isExclusionHeading(line),
-  );
-  let currentKind: RegistryCriterion["kind"];
-  const sourceCriteria: Array<{
-    text: string;
-    kind?: RegistryCriterion["kind"];
-  }> = [];
-
-  if (hasBullets || hasKindHeadings) {
-    for (const sourceLine of lines) {
-      const line = sourceLine.trim();
-      if (isInclusionHeading(line)) {
-        currentKind = "inclusion";
-        continue;
-      }
-      if (isExclusionHeading(line)) {
-        currentKind = "exclusion";
-        continue;
-      }
-      if (!line || isRegistryCriteriaHeading(line)) continue;
-      const bullet = /^\s*(?:[-*•]|\d+[.)])\s+(.+)$/u.exec(sourceLine);
-      if (hasBullets && !bullet) continue;
-      const text = (bullet?.[1] ?? line).trim();
-      if (text) sourceCriteria.push({ text, kind: currentKind });
-    }
-  } else {
-    for (const paragraph of value.split(/\r?\n\s*\r?\n/u)) {
-      const text = paragraph
-        .split(/\r?\n/u)
-        .map((line) => line.trim())
-        .filter((line) => line && !isRegistryCriteriaHeading(line))
-        .join(" ");
-      if (text) sourceCriteria.push({ text });
-    }
-  }
-
   const criteria: RegistryCriterion[] = [];
-  const seen = new Set<string>();
-  for (const { text, kind } of sourceCriteria) {
-    const normalizedText = normalizeRegistryCriterionText(text);
-    if (seen.has(normalizedText)) continue;
-    seen.add(normalizedText);
+  let kind: RegistryCriterion["kind"];
+  let heading: string | undefined;
+  // Never deduplicate by wording: a later occurrence may reverse polarity.
+  // Continuations remain adjacent, independently reviewable evidence. They
+  // must not disappear just because an earlier line used a bullet.
+  for (const match of value.matchAll(/[^\r\n]+/gu)) {
+    const line = match[0];
+    let text = line
+      .trim()
+      .replace(/^(?:\\?[-*•]|\(?\d+[.)]|[a-z][.)])\s+/iu, "");
+    if (!text) continue;
+    const section =
+      /^(?:key\s+)?(inclusion|exclusion)(?:\s+criteria)?(?:\s*[:：]\s*|$)/iu.exec(
+        text,
+      );
+    if (section) {
+      kind =
+        section[1]?.toLowerCase() === "inclusion" ? "inclusion" : "exclusion";
+      heading = section[0].trim();
+      text = text.slice(section[0].length).trim();
+      if (!text) continue;
+    } else if (
+      isRegistryCriteriaHeading(text) ||
+      text.startsWith("[...middle omitted")
+    ) {
+      heading = undefined;
+      kind = undefined;
+      continue;
+    } else if (/(?:criteria|eligibility)\s*[:：]$/iu.test(text)) {
+      // Unknown section: do not inherit an earlier inclusion/exclusion kind.
+      heading = text;
+      kind = undefined;
+    }
+    const sourceStart = match.index + line.lastIndexOf(text);
     criteria.push({
       id: `criterion:${criteria.length + 1}`,
       text,
-      normalizedText,
+      normalizedText: normalizeRegistryCriterionText(text),
+      sourceStart,
+      sourceEnd: sourceStart + text.length,
       ...(kind ? { kind } : {}),
+      ...(heading ? { heading } : {}),
     });
   }
-
   return criteria;
 }
 
 export function formatRegistryCriteriaWithIds(value: string): string {
-  const criteria = indexExplicitRegistryCriteria(value);
-  if (criteria.length === 0) return value;
-
-  const hasBulletCriteria = value
-    .split(/\r?\n/u)
-    .some((line) => /^\s*(?:[-*•]|\d+[.)])\s+(.+)$/u.test(line));
-  if (!hasBulletCriteria) {
-    return criteria
-      .map((criterion) => `[${criterion.id}] ${criterion.text}`)
-      .join("\n");
+  let cursor = 0;
+  const parts: string[] = [];
+  for (const criterion of indexExplicitRegistryCriteria(value)) {
+    parts.push(
+      value.slice(cursor, criterion.sourceStart),
+      `[${criterion.id}] `,
+    );
+    cursor = criterion.sourceStart;
   }
-
-  const idsByText = new Map(
-    criteria.map((criterion) => [criterion.normalizedText, criterion.id]),
-  );
-
-  return value
-    .split(/\r?\n/u)
-    .map((line) => {
-      const match = /^(\s*(?:[-*•]|\d+[.)])\s+)(.+)$/u.exec(line);
-      const text = match?.[2]?.trim();
-      if (!match || !text) return line;
-
-      const id = idsByText.get(normalizeRegistryCriterionText(text));
-      return id ? `${match[1]}[${id}] ${text}` : line;
-    })
-    .join("\n");
+  parts.push(value.slice(cursor));
+  return parts.join("");
 }
 
 function isRegistryCriteriaHeading(value: string): boolean {
   return /^(?:(?:key\s+)?(?:inclusion|exclusion|eligibility)(?:\s+and\s+exclusion)?\s+criteria|criteria)\s*:?$/iu.test(
     value,
   );
-}
-
-function isInclusionHeading(value: string): boolean {
-  return /^(?:key\s+)?inclusion(?:\s+criteria)?\s*:?$/iu.test(value.trim());
-}
-
-function isExclusionHeading(value: string): boolean {
-  return /^(?:key\s+)?exclusion(?:\s+criteria)?\s*:?$/iu.test(value.trim());
 }

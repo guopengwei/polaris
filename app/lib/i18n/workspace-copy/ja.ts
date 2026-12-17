@@ -32,6 +32,8 @@ export const jaAttention = {
   historical: "過去のレポート",
   review: "確認",
   retry: "無料で再試行",
+  previousDraft: "以前の下書き",
+  manualEntry: "手入力",
   saveLater: "後で対応するため保存",
   skip: "この分析をスキップ",
   reason: "理由",

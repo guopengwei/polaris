@@ -3,7 +3,6 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import {
   isCaregiverRole,
-  mapCaregiverAccessLevelToRole,
   resolveCaregiverAccessLevel,
 } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -26,9 +25,13 @@ import type {
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import { selectPrimaryOncologyDiagnosis } from "~/lib/services/patient-diagnosis.server";
 
-const logger = createLogger("admin-patients");
+import {
+  changeAdminGrant,
+  createCaregiverGrant,
+  removeAdminGrant,
+} from "./caregiver-lifecycle.server";
 
-const SUPPORT_INVITE_DAYS = 14;
+const logger = createLogger("admin-patients");
 
 export type AdminPatientErrorCode =
   | "email-already-exists"
@@ -245,7 +248,7 @@ export async function createAdminPatient(
     id: patientId,
     name: input.name.trim(),
     email,
-    emailVerified: true,
+    emailVerified: false,
     role: "patient",
     image: null,
     preferredLanguage: normalizeNullable(input.preferredLanguage),
@@ -292,15 +295,12 @@ export async function updateAdminPatient(
     userUpdates.name = input.name.trim();
   }
 
-  if (input.email && normalizeEmail(input.email) !== row.email) {
-    const email = normalizeEmail(input.email);
-    const duplicate = await db.query.user.findFirst({
-      where: eq(user.email, email),
-    });
-    if (duplicate && duplicate.id !== input.patientId) {
-      throw new Error("email-already-in-use");
-    }
-    userUpdates.email = email;
+  // Administrative editing does not establish mailbox control.
+  if (
+    input.email &&
+    normalizeEmail(input.email) !== normalizeEmail(row.email)
+  ) {
+    throw new Error("email-change-requires-verification");
   }
 
   if (input.preferredLanguage !== undefined) {
@@ -442,7 +442,7 @@ export async function addSupportConnection(
       id: caregiverId,
       name: deriveNameFromEmail(caregiverEmail),
       email: caregiverEmail,
-      emailVerified: true,
+      emailVerified: false,
       role: "caregiver_support",
       banned: false,
       banReason: null,
@@ -461,53 +461,15 @@ export async function addSupportConnection(
     }
   }
 
-  const existingRelationship = await db.query.patientCaregivers.findFirst({
-    where: and(
-      eq(patientCaregivers.patientId, input.patientId),
-      eq(patientCaregivers.caregiverId, caregiver.id),
-    ),
-  });
-
-  if (existingRelationship && existingRelationship.deletedAt === null) {
-    throw new Error("support-connection-already-exists");
-  }
-
-  const now = new Date();
-  const status = input.status ?? "pending";
-  const updates = {
-    status,
-    relationship: normalizeNullable(input.relationship),
-    accessLevel: input.accessLevel,
-    role: mapCaregiverAccessLevelToRole(input.accessLevel),
-    manageConfirmedAt: null,
-    manageConfirmedBy: null,
-    invitationExpiresAt:
-      status === "pending" ? addDays(now, SUPPORT_INVITE_DAYS) : null,
+  const relationshipId = await createCaregiverGrant({
+    patientId: input.patientId,
+    caregiverId: caregiver.id,
     invitedBy: input.actorId,
-    invitedAt: now,
-    acceptedAt: status === "accepted" ? now : null,
-    revokedAt: status === "revoked" ? now : null,
-    deletedAt: null,
-    updatedAt: now,
-  } satisfies Partial<typeof patientCaregivers.$inferInsert>;
-
-  const relationshipId = existingRelationship?.id ?? crypto.randomUUID();
-
-  if (existingRelationship) {
-    await db
-      .update(patientCaregivers)
-      .set(updates)
-      .where(eq(patientCaregivers.id, existingRelationship.id));
-  } else {
-    await db.insert(patientCaregivers).values({
-      id: relationshipId,
-      patientId: input.patientId,
-      caregiverId: caregiver.id,
-      featureFlags: null,
-      createdAt: now,
-      ...updates,
-    });
-  }
+    relationship: normalizeNullable(input.relationship),
+    status: input.status,
+    accessLevel: input.accessLevel,
+    duplicateError: "support-connection-already-exists",
+  });
 
   const connection = await listSupportConnections(input.patientId);
   const latest = connection.find((item) => item.id === relationshipId);
@@ -528,46 +490,7 @@ export async function updateSupportConnection(
     throw new Error("support-connection-not-found");
   }
 
-  const now = new Date();
-  const updates: Partial<typeof patientCaregivers.$inferInsert> = {
-    updatedAt: now,
-  };
-
-  if (input.relationship !== undefined) {
-    updates.relationship = normalizeNullable(input.relationship);
-  }
-
-  if (input.accessLevel) {
-    updates.accessLevel = input.accessLevel;
-    updates.role = mapCaregiverAccessLevelToRole(input.accessLevel);
-    updates.manageConfirmedAt = null;
-    updates.manageConfirmedBy = null;
-  }
-
-  if (input.status && input.status !== relationship.status) {
-    updates.status = input.status;
-    if (input.status === "pending") {
-      updates.invitedAt = now;
-      updates.invitationExpiresAt = addDays(now, SUPPORT_INVITE_DAYS);
-      updates.acceptedAt = null;
-      updates.revokedAt = null;
-      updates.deletedAt = null;
-    } else if (input.status === "accepted") {
-      updates.acceptedAt = now;
-      updates.revokedAt = null;
-      updates.deletedAt = null;
-      updates.invitationExpiresAt = null;
-    } else if (input.status === "revoked") {
-      updates.revokedAt = now;
-      updates.manageConfirmedAt = null;
-      updates.manageConfirmedBy = null;
-    }
-  }
-
-  await db
-    .update(patientCaregivers)
-    .set(updates)
-    .where(eq(patientCaregivers.id, input.relationshipId));
+  await changeAdminGrant(relationship, input, "support-connection-not-found");
 
   const connection = await listSupportConnections(input.patientId);
   const updated = connection.find((item) => item.id === input.relationshipId);
@@ -588,16 +511,7 @@ export async function removeSupportConnection(
     throw new Error("support-connection-not-found");
   }
 
-  const now = new Date();
-  await db
-    .update(patientCaregivers)
-    .set({
-      status: "revoked",
-      deletedAt: now,
-      revokedAt: now,
-      updatedAt: now,
-    })
-    .where(eq(patientCaregivers.id, input.relationshipId));
+  await removeAdminGrant(relationship, "support-connection-not-found");
 }
 
 async function fetchPatientRow(patientId: string): Promise<PatientRow | null> {
@@ -760,12 +674,6 @@ function pruneUndefined<T extends Record<string, unknown>>(
     }
     return acc;
   }, {});
-}
-
-function addDays(date: Date, days: number) {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result;
 }
 
 async function fetchLatestDiagnoses(patientIds: string[]) {

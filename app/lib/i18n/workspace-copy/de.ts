@@ -32,6 +32,8 @@ export const deAttention = {
   historical: "Historischer Bericht",
   review: "Prüfen",
   retry: "Kostenlos erneut versuchen",
+  previousDraft: "Vorheriger Entwurf",
+  manualEntry: "Manuell eingeben",
   saveLater: "Für später speichern",
   skip: "Diese Analyse überspringen",
   reason: "Begründung",

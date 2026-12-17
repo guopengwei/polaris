@@ -525,6 +525,44 @@ describe("molecular tumor board worker", () => {
     expect(report?.reportMarkdown).toContain(`[Study](${url})`);
   });
 
+  it("blocks oversized two-role source packages before generation or publication", async () => {
+    const env = {
+      ...context.env,
+      MTB_STRUCTURED_RESULT_V1: "true",
+      ANALYSIS_REPORT_V2_MTB: "true",
+    };
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    sources.pathologyReport.extractedText += " A".repeat(25000);
+    sources.genomicsReport.extractedText += "\nUNIQUE LATE GENOMIC FACT";
+    const started = await startMolecularTumorBoardTask(env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+    const request = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("No provider requests expected"));
+    const [message] = context.queues.molecularTumorBoard.drain();
+    const execution = createExecutionContext();
+    const retry = vi.fn();
+    await molecularTumorBoardWorker.queue(
+      createMessageBatch(message, { attempts: 1, ack: vi.fn(), retry }),
+      env,
+      execution,
+    );
+    await execution.flush();
+    const report = await context.db.query.molecularTumorBoardReports.findFirst({
+      where: eq(molecularTumorBoardReports.id, started.taskId),
+    });
+    expect(report?.status).toBe("failed");
+    expect(report?.structuredResult).toBeFalsy();
+    expect(report?.reportManifest).toBeFalsy();
+    expect(request).not.toHaveBeenCalled();
+    expect(retry).not.toHaveBeenCalled();
+  });
+
   it.each([false, true])(
     "honors a queued record-only v8 report after enabling search, with interpretation fallback=%s",
     async (fallback) => {
@@ -593,6 +631,10 @@ describe("molecular tumor board worker", () => {
         expect(report?.status).toBe("completed");
         expect(report?.promptVersion).toBe(8);
         expect(report?.resultSchema).toBe("mtb-result/v1");
+        // The returned fixture's exact G12D/MSI rows are not in these sources.
+        const manifest = JSON.parse(report?.reportManifest ?? "{}");
+        expect(manifest.assessmentStatus).toBe("partial");
+        expect(manifest.keyFindings).toEqual([]);
         expect(
           parseMtbResult(report?.structuredResult)?.alterations[0]?.gene,
         ).toBe("KRAS");

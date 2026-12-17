@@ -94,7 +94,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     campaignTitleFallback:
       uiCopy.dashboard.marketplace.cohortMatches.unknownCampaign,
   });
-  return data<LoaderData>(snapshot);
+  return data<LoaderData>({
+    ...snapshot,
+    consents: snapshot.consents.map((c) => ({ ...c, revokeReason: null })),
+  });
 }
 
 export async function action({ request, params, context }: ActionFunctionArgs) {

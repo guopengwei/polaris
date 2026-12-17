@@ -13,6 +13,46 @@ import { createLogger } from "~/lib/observability/logger";
 import { patientRoutes, supportPatientRoutes } from "~/lib/routes";
 import { createEmailService } from "~/lib/services/email-notifications.server";
 
+import { getRelationship } from "./caregiver-access.server";
+
+type Delivery = "queued" | "sent" | "failed";
+
+export async function notifyPendingInvitation(
+  relationshipId: string,
+  patientId: string,
+  env?: Env,
+  resend = false,
+): Promise<Delivery> {
+  const grant = await getRelationship(relationshipId);
+  if (
+    !grant ||
+    grant.patientId !== patientId ||
+    grant.status !== "pending" ||
+    grant.deletedAt ||
+    grant.revokedAt ||
+    (grant.invitationExpiresAt && grant.invitationExpiresAt <= new Date())
+  )
+    return "failed";
+  return sendCaregiverNotification(
+    {
+      event: resend
+        ? "caregiver.invitation_resent"
+        : "caregiver.invitation_sent",
+      relationshipId,
+      patientId,
+      patientName: grant.patient.name,
+      patientEmail: grant.patient.email,
+      caregiverId: grant.caregiverId,
+      caregiverName: grant.caregiver.name,
+      caregiverEmail: grant.caregiver.email,
+      relationship: grant.relationship ?? undefined,
+      invitationExpiresAt: grant.invitationExpiresAt?.toISOString(),
+      timestamp: new Date().toISOString(),
+    },
+    env,
+  );
+}
+
 const logger = createLogger("caregiver-notifications");
 
 /**
@@ -21,12 +61,12 @@ const logger = createLogger("caregiver-notifications");
 export async function sendCaregiverNotification(
   payload: CaregiverNotificationPayload,
   env?: Env,
-): Promise<void> {
+): Promise<Delivery> {
   if (!env) {
     logger.warn("No environment provided - notification will not be sent", {
       event: payload.event,
     });
-    return;
+    return "failed";
   }
 
   const audiences = notificationAudienceMap[payload.event];
@@ -34,6 +74,7 @@ export async function sendCaregiverNotification(
 
   const emailService = createEmailService(env);
 
+  let delivery: Delivery = "queued";
   // Send to each audience
   for (const audience of audiences) {
     const recipient =
@@ -48,28 +89,42 @@ export async function sendCaregiverNotification(
           };
 
     try {
-      await emailService.sendTemplatedEmail(
+      const notificationId = await emailService.sendTemplatedEmail(
         recipient.email,
         getTemplateIdForEvent(payload.event),
         buildTemplateData(payload, audience),
         {
           recipientUserId:
-            audience === "patient" ? payload.patientId : payload.caregiverId,
+            audience === "patient"
+              ? payload.patientId
+              : payload.caregiverId === `invitation:${payload.relationshipId}`
+                ? undefined
+                : payload.caregiverId,
           priority: priority || "normal",
         },
       );
-    } catch (error) {
-      logger.error(
-        `Failed to send ${payload.event} notification`,
-        {
-          event: payload.event,
-          audience,
-          recipient: recipient.email,
-        },
-        error,
-      );
+      if (
+        payload.event === "caregiver.invitation_sent" ||
+        payload.event === "caregiver.invitation_resent"
+      ) {
+        const row = await env.DB.prepare(
+          'SELECT status FROM email_notifications WHERE id=? AND "to"=?',
+        )
+          .bind(notificationId, recipient.email)
+          .first<{ status: string }>();
+        if (row?.status === "sent") delivery = "sent";
+        else if (row?.status !== "pending" && row?.status !== "processing")
+          return "failed";
+      }
+    } catch {
+      logger.error("Caregiver notification failed", {
+        event: payload.event,
+        audience,
+      });
+      delivery = "failed";
     }
   }
+  return delivery;
 }
 
 /**
@@ -108,6 +163,7 @@ function buildTemplateData(
 
   const data: Record<string, unknown> = {
     patientId: payload.patientId,
+    relationshipId: payload.relationshipId,
     patientName: payload.patientName,
     patientEmail: payload.patientEmail,
     caregiverName: payload.caregiverName,

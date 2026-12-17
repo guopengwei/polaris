@@ -61,6 +61,10 @@ async function persistTrialCandidateAssessment(
   assessment: TrialCandidateAssessment,
 ): Promise<void> {
   const payload = JSON.stringify(assessment);
+  // Leave headroom in D1 for the remaining row fields. Reject before
+  // publication rather than truncating source text or candidate evidence.
+  if (new TextEncoder().encode(payload).byteLength > 1_800_000)
+    throw new Error("trial-assessment-inline-payload-too-large");
   parseAssessment(payload);
   const payloadDigest = await digestPayload(payload);
   await db

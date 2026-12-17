@@ -306,6 +306,8 @@ export const ar: TranslationDictionary = {
         viewedDocumentWithTitle: "تم عرض المستند: {title}",
         uploadedDocument: "تم تحميل مستند",
         uploadedDocumentWithTitle: "تم تحميل مستند: {title}",
+        markedDocumentReady: "تم تعليم المستند كجاهز.",
+        reviewedSummary: "تمت مراجعة الملخص",
         approvedExtraction: "تمت الموافقة على استخراج الذكاء الاصطناعي",
         approvedExtractionWithTitle:
           "تمت الموافقة على استخراج الذكاء الاصطناعي لـ: {title}",
@@ -3158,14 +3160,14 @@ export const ar: TranslationDictionary = {
         "invalid-action": "إجراء سريع غير صالح.",
         "status-failed": "تعذر تحديث حالة المستند.",
         "job-required": "معرّف المهمة مطلوب.",
-        "extraction-failed": "تعذر اعتماد الاستخراج.",
+        "summary-review-failed": "تعذر حفظ مراجعة الملخص.",
         "unsupported-action": "إجراء غير مدعوم.",
       },
       success: {
         "note-added": "تمت إضافة الملاحظة.",
         "status-ready": "تم تعليم المستند كجاهز.",
         "status-flagged": "تم وضع علامة على المستند للمتابعة.",
-        "extraction-approved": "تم اعتماد استخلاص الذكاء الاصطناعي.",
+        "summary-reviewed": "تمت مراجعة الملخص",
       },
     },
     documents: {
@@ -3192,11 +3194,10 @@ export const ar: TranslationDictionary = {
       summary: {
         title: "ملخص الذكاء الاصطناعي",
         pending: "الملخص قيد الانتظار.",
-        approve: "اعتماد استخراج الذكاء الاصطناعي",
-        approving: "جارٍ الاعتماد…",
+        review: "تسجيل مراجعة الملخص",
         helper:
-          "راجع واعتمد الملخص والنقاط البارزة المُنشأة بالذكاء الاصطناعي قبل وضع اللمسات النهائية عليها.",
-        approved: "تم الاعتماد",
+          "يسجل هذا مراجعة الملخص والنقاط البارزة فقط، ولا يؤكد صحة كل معلومة سريرية.",
+        reviewed: "تمت مراجعة الملخص",
         reviewedTemplate: "تمت المراجعة {relative} بواسطة {team}",
         reviewedByTeam: "فريق مقدمي الرعاية",
       },

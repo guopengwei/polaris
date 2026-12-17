@@ -3,6 +3,7 @@
 import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { cleanupAbandonedUploads } from "@workers/shared/upload-intents";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -24,6 +25,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import type * as DocumentStorageModule from "~/lib/services/document-storage.server";
+import { loseAcknowledgement } from "./utils/lost-d1-ack";
 import { createTestContext } from "./utils/test-env";
 
 const CREATION_FAULTS = [
@@ -460,24 +462,119 @@ describe("document upload saga atomicity", () => {
     ).toHaveLength(1);
   });
 
-  it("persists upload dependencies in order without transaction control", () => {
+  it("publishes with a single D1 statement and requires a guarded durable intent", () => {
+    const migration = readFileSync(
+      "drizzle/0103_publication_receipts.sql",
+      "utf8",
+    ).toLowerCase();
     const source = readFileSync(
       "app/lib/services/document-storage.server.ts",
       "utf8",
     );
-    const start = source.indexOf("async function persistUploadCreation");
-    const end = source.indexOf("async function findUploadPaymentRecordId");
-    const creationPath = source.slice(start, end);
+    const creationPath = source.slice(
+      source.indexOf("async function persistUploadCreation"),
+      source.indexOf("async function findUploadPaymentRecordId"),
+    );
+    expect(creationPath).toContain("INSERT INTO publish_document_upload");
+    expect(creationPath).not.toMatch(
+      /\.batch\s*\(|db\.transaction|\bBEGIN\b/iu,
+    );
+    expect(migration).toContain("insert into documents");
+    expect(migration).toContain("insert into document_processing_jobs");
+    expect(migration).toContain("insert into document_audit_entries");
+    expect(migration).toContain("update document_upload_attempts");
+    expect(migration).toContain("document_upload_intent_changed");
+  });
 
-    expect(start).toBeGreaterThan(-1);
-    expect(end).toBeGreaterThan(start);
-    expect(creationPath).not.toMatch(/\.batch\s*\(/u);
-    expect(creationPath).toContain("insert into documents");
-    expect(creationPath).toContain("insert into document_processing_jobs");
-    expect(creationPath).toContain("insert into document_audit_entries");
-    expect(creationPath).toContain("update document_upload_attempts");
-    expect(creationPath).not.toContain("db.transaction");
-    expect(creationPath).not.toMatch(/\bBEGIN\b/i);
+  it("persists the intent before R2 and reads an exact receipt after a lost D1 reply", async () => {
+    const patientId = await seedPatient();
+    const request = {
+      patientId,
+      actorId: patientId,
+      idempotencyKey: "lost",
+      file: createPdfFile("lost.pdf"),
+      env: context.env,
+    };
+    const put = context.env.R2.put.bind(context.env.R2);
+    const r2 = vi
+      .spyOn(context.env.R2, "put")
+      .mockImplementation(async (key, value, options) => {
+        const [attempt] = await context.db
+          .select()
+          .from(documentUploadAttempts);
+        expect(attempt).toMatchObject({
+          storageKey: key,
+          status: "initializing",
+          checksum: expect.any(String),
+        });
+        expect(await context.db.select().from(documents)).toHaveLength(0);
+        return (await put(key, value, options)) as R2Object;
+      });
+    const ack = loseAcknowledgement(
+      context.env.DB,
+      /INSERT INTO publish_document_upload/u,
+    );
+    try {
+      const first = await uploadPatientDocument(request);
+      expect(ack.lost).toHaveBeenCalledOnce();
+      expect(await uploadPatientDocument(request)).toEqual(first);
+      expect(r2).toHaveBeenCalledOnce();
+      expect(await context.db.select().from(documents)).toHaveLength(1);
+      expect(
+        await context.db.select().from(documentProcessingJobs),
+      ).toHaveLength(1);
+      expect(await context.db.select().from(documentAuditEntries)).toHaveLength(
+        1,
+      );
+      expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(1);
+      expect(context.queues.document.drain()).toHaveLength(1);
+    } finally {
+      ack.restore();
+      r2.mockRestore();
+    }
+  });
+
+  it("retires interrupted intents with or without an object, then permits only the original replay", async () => {
+    const patientId = await seedPatient();
+    const request = {
+      patientId,
+      actorId: patientId,
+      idempotencyKey: "interrupted",
+      file: createPdfFile("interrupted.pdf"),
+      env: context.env,
+    };
+    const firstPut = vi
+      .spyOn(context.env.R2, "put")
+      .mockRejectedValueOnce(new Error("interrupted"));
+    await expect(uploadPatientDocument(request)).rejects.toThrow("interrupted");
+    const key = getStoredR2Key(firstPut);
+    firstPut.mockRestore();
+    const stale = new Date(Date.now() - 2 * 60 * 60_000);
+    for (const written of [false, true]) {
+      await context.db.update(documentUploadAttempts).set({
+        status: "initializing",
+        storageKey: key,
+        checksum: "known",
+        updatedAt: stale,
+      });
+      if (written) await context.env.R2.put(key, "synthetic");
+      expect(
+        await cleanupAbandonedUploads(context.env.DB, context.env.R2),
+      ).toBe(1);
+      expect(await context.env.R2.head(key)).toBeNull();
+    }
+    await expect(
+      uploadPatientDocument({ ...request, title: "changed" }),
+    ).rejects.toMatchObject({ statusCode: 409 });
+    await uploadPatientDocument(request);
+    expect(context.queues.document.drain()).toHaveLength(1);
+    expect(
+      await cleanupAbandonedUploads(
+        context.env.DB,
+        context.env.R2,
+        new Date(Date.now() + 24 * 60 * 60_000),
+      ),
+    ).toBe(0);
   });
 
   async function seedPatient(): Promise<string> {

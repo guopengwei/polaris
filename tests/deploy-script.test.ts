@@ -11,3 +11,105 @@ describe("deploy script", () => {
     ]);
   });
 });
+
+import { afterEach, vi } from "vitest";
+import { main as app } from "../scripts/deploy.mjs";
+import {
+  checkBuildTarget,
+  DEPLOYMENT_ORDER,
+  main as graph,
+} from "../scripts/deploy-all-workers.mjs";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
+describe.each([
+  ["app", app, ["wrangler.jsonc"]],
+  ["graph", graph, DEPLOYMENT_ORDER],
+] as const)("%s target safety", (_, main, configs) => {
+  it("rejects invalid or ambiguous argv without ever executing a command", async () => {
+    const run = vi.fn();
+    const prepare = vi.fn();
+    for (const argv of [
+      [],
+      ["--"],
+      ["--env"],
+      ["--env="],
+      ["--skip-build"],
+      ["--env", "--dry-run"],
+      ["--en", "staging"],
+      ["--env=prod"],
+      ["--env=production", "--dryrun"],
+      ["--env", "staging", "-e", "production"],
+      ["--env=production", "--", "--dry-run"],
+    ])
+      await expect(main(argv, { run, prepare })).rejects.toThrow();
+    vi.stubEnv("CLOUDFLARE_ENV", "staging");
+    await expect(main(["--env=production"], { run, prepare })).rejects.toThrow(
+      /conflicts/,
+    );
+    expect(run).not.toHaveBeenCalled();
+    expect(prepare).not.toHaveBeenCalled();
+  });
+
+  it("prints a staging plan without preparing, building, or deploying", async () => {
+    const run = vi.fn();
+    const prepare = vi.fn();
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    await main(["--", "--env=staging", "--dry-run"], { run, prepare });
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining("build/server/wrangler.json --env staging"),
+    );
+    expect(run).not.toHaveBeenCalled();
+    expect(prepare).not.toHaveBeenCalled();
+  });
+
+  it.each(["production", "staging"])(
+    "sends exact %s argv to an injected runner",
+    async (env) => {
+      vi.stubEnv("CLOUDFLARE_ENV", undefined);
+      const run = vi.fn();
+      const prepare = vi.fn();
+      await main(["--env", env], { run, prepare });
+      expect(prepare).toHaveBeenCalledWith(env);
+      expect(
+        run.mock.calls.map(([cmd, args, vars]) => [
+          cmd,
+          args,
+          vars.CLOUDFLARE_ENV,
+        ]),
+      ).toEqual([
+        ["pnpm", ["build"], env === "staging" ? env : undefined],
+        ...configs.map((config) => [
+          "pnpm",
+          [
+            "exec",
+            "wrangler",
+            "deploy",
+            "--config",
+            config === "wrangler.jsonc" ? "build/server/wrangler.json" : config,
+            ...(env === "staging" ? ["--env", "staging"] : []),
+          ],
+          env === "staging" ? env : undefined,
+        ]),
+      ]);
+    },
+  );
+
+  it("rejects wrong cached builds before deploying any worker", async () => {
+    vi.stubEnv("CLOUDFLARE_ENV", undefined);
+    const run = vi.fn();
+    await expect(
+      main(["--skip-build", "-e", "production"], {
+        run,
+        prepare: () =>
+          checkBuildTarget(
+            { name: "polaris-app-staging", vars: { ENVIRONMENT: "staging" } },
+            "production",
+          ),
+      }),
+    ).rejects.toThrow(/build/);
+    expect(run).not.toHaveBeenCalled();
+  });
+});

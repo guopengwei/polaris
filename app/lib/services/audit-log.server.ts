@@ -19,7 +19,10 @@ export const AUDIT_ACTIONS = {
   // Document actions
   VIEWED_DOCUMENT: "viewed_document",
   UPLOADED_DOCUMENT: "uploaded_document",
+  // Retained for historical entries only.
   APPROVED_EXTRACTION: "approved_extraction",
+  MARKED_DOCUMENT_READY: "marked_document_ready",
+  REVIEWED_SUMMARY: "reviewed_summary",
   FLAGGED_DOCUMENT: "flagged_document",
   ARCHIVED_DOCUMENT: "archived_document",
   ADDED_DOCUMENT_NOTE: "added_document_note",
@@ -274,7 +277,7 @@ export async function logDocumentUpload(params: {
   });
 }
 
-export async function logExtractionApproval(params: {
+export async function logSummaryReview(params: {
   actorId: string;
   patientId: string;
   documentId: string;
@@ -284,7 +287,7 @@ export async function logExtractionApproval(params: {
   await createAuditEntry({
     actorId: params.actorId,
     patientId: params.patientId,
-    action: AUDIT_ACTIONS.APPROVED_EXTRACTION,
+    action: AUDIT_ACTIONS.REVIEWED_SUMMARY,
     resourceType: AUDIT_RESOURCE_TYPES.DOCUMENT,
     resourceId: params.documentId,
     metadata: {
@@ -524,6 +527,17 @@ export function getAuditDescription(
       ? formatTranslation(t.uploadedDocumentWithTitle, { title })
       : t.uploadedDocument;
   }
+  if (
+    action === AUDIT_ACTIONS.MARKED_DOCUMENT_READY ||
+    (action === AUDIT_ACTIONS.APPROVED_EXTRACTION &&
+      metadata?.newStatus === "ready")
+  )
+    return t.markedDocumentReady;
+  if (
+    action === AUDIT_ACTIONS.REVIEWED_SUMMARY ||
+    (action === AUDIT_ACTIONS.APPROVED_EXTRACTION && metadata?.jobId)
+  )
+    return t.reviewedSummary;
   if (action === AUDIT_ACTIONS.APPROVED_EXTRACTION) {
     const title = metadata?.documentTitle;
     return typeof title === "string" && title.trim().length > 0

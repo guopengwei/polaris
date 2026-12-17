@@ -316,6 +316,8 @@ export const fr: TranslationDictionary = {
         viewedDocumentWithTitle: "A consulté le document : {title}",
         uploadedDocument: "A téléversé un document",
         uploadedDocumentWithTitle: "A téléversé un document : {title}",
+        markedDocumentReady: "Document marqué comme prêt.",
+        reviewedSummary: "Résumé relu",
         approvedExtraction: "A approuvé l’extraction par IA",
         approvedExtractionWithTitle:
           "A approuvé l’extraction par IA pour : {title}",
@@ -3251,14 +3253,15 @@ export const fr: TranslationDictionary = {
         "invalid-action": "Action rapide invalide.",
         "status-failed": "Impossible de mettre à jour le statut du document.",
         "job-required": "L’identifiant de tâche est requis.",
-        "extraction-failed": "Impossible d’approuver l’extraction.",
+        "summary-review-failed":
+          "Impossible d’enregistrer la relecture du résumé.",
         "unsupported-action": "Action non prise en charge.",
       },
       success: {
         "note-added": "Note ajoutée.",
         "status-ready": "Document marqué comme prêt.",
         "status-flagged": "Document signalé pour suivi.",
-        "extraction-approved": "Extraction IA approuvée.",
+        "summary-reviewed": "Résumé relu",
       },
     },
     documents: {
@@ -3286,11 +3289,10 @@ export const fr: TranslationDictionary = {
       summary: {
         title: "Résumé IA",
         pending: "Résumé en attente.",
-        approve: "Approuver l’extraction IA",
-        approving: "Approbation…",
+        review: "Marquer le résumé comme relu",
         helper:
-          "Vérifiez et approuvez le résumé et les points clés générés par l’IA avant finalisation.",
-        approved: "Approuvé",
+          "Seule la relecture du résumé et des points clés est enregistrée. Elle ne valide pas chaque donnée clinique.",
+        reviewed: "Résumé relu",
         reviewedTemplate: "Relu {relative} par {team}",
         reviewedByTeam: "équipe d'aidants",
       },

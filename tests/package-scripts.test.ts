@@ -37,7 +37,7 @@ describe("package scripts", () => {
 
   it("keeps production deployment and admin commands on the base config", () => {
     expect(scripts["deploy:all:production"]).toBe(
-      "node ./scripts/deploy-all-workers.mjs",
+      "node ./scripts/deploy-all-workers.mjs --env production",
     );
     expect(scripts["db:create-admin:production"]).toBe(
       "node ./scripts/db/create-admin.mjs --remote",

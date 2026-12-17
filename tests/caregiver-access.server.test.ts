@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Env } from "@workers/shared/bindings";
+import { sendEmailMessage } from "@workers/shared/email";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -9,9 +10,11 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from "vitest";
 import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
 import { patientCaregivers, user } from "~/lib/database/schema";
+import { removeSupportConnection } from "~/lib/services/admin-patients.server";
 import {
   acceptInvitation,
   getCaregiverPatients,
@@ -22,8 +25,16 @@ import {
   revokeAccess,
   updateCaregiverAccessLevel,
 } from "~/lib/services/caregiver-access.server";
+import { notifyPendingInvitation } from "~/lib/services/caregiver-notifications.server";
+import {
+  approveSupportManageAccess,
+  denySupportManageAccess,
+  getManageAccessRequests,
+  requestSupportAccessElevation,
+} from "~/lib/services/support-patient-access.server";
 import { createTestContext } from "./utils/test-env";
 
+vi.mock("@workers/shared/email", () => ({ sendEmailMessage: vi.fn() }));
 describe("caregiver access service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   const runtime = globalThis as typeof globalThis & {
@@ -158,6 +169,117 @@ describe("caregiver access service", () => {
     expect(invitations[0]?.caregiver.email).toBe("newcaregiver@example.com");
   });
 
+  it("stores real invitation IDs with NULL unbound principals and reports provider outcomes", async () => {
+    const patientId = await seedPatient();
+    const { relationshipId } = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "guest@example.com",
+      invitedBy: patientId,
+    });
+    vi.mocked(sendEmailMessage).mockResolvedValueOnce("test-provider-id");
+    expect(
+      await notifyPendingInvitation(relationshipId, patientId, context.env),
+    ).toBe("sent");
+    const row = await context.db.query.emailNotifications.findFirst();
+    expect(row?.recipientUserId).toBeNull();
+    expect(JSON.parse(row?.data ?? "{}").relationshipId).toBe(relationshipId);
+    vi.mocked(sendEmailMessage).mockRejectedValueOnce(
+      new Error("service unavailable"),
+    );
+    expect(
+      await notifyPendingInvitation(
+        relationshipId,
+        patientId,
+        context.env,
+        true,
+      ),
+    ).toBe("failed");
+  });
+
+  async function activeGrant() {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+    const { relationshipId } = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      invitedBy: patientId,
+    });
+    await acceptInvitation({ relationshipId, caregiverId });
+    return { relationshipId, caregiverId, patientId, actorId: patientId };
+  }
+
+  it("starts a fresh pending View grant after removal without carrying over Manage", async () => {
+    const grant = await activeGrant();
+    await updateCaregiverAccessLevel({ ...grant, accessLevel: "edit" });
+    await removeSupportConnection(grant);
+    const next = await inviteCaregiver({
+      patientId: grant.patientId,
+      invitedBy: grant.patientId,
+      caregiverEmail: "caregiver@example.com",
+    });
+    expect(next.relationshipId).not.toBe(grant.relationshipId);
+    expect(await getPatientCaregivers(grant.patientId)).toMatchObject([
+      {
+        id: next.relationshipId,
+        permissionRole: "view",
+        status: "pending",
+        manageConfirmedBy: null,
+      },
+    ]);
+    await acceptInvitation({ ...grant, relationshipId: next.relationshipId });
+    expect(await hasCaregiverAccess(grant)).toBe(true);
+    expect(
+      await hasCaregiverCapability({ ...grant, requiredAccessLevel: "edit" }),
+    ).toBe(false);
+    await revokeAccess({ ...grant, relationshipId: next.relationshipId });
+    expect(await hasCaregiverAccess(grant)).toBe(false);
+  });
+
+  it("records one decision per request and projects only the matching grant", async () => {
+    const grant = await activeGrant();
+    await requestSupportAccessElevation(grant);
+    const [request] = await getManageAccessRequests(grant.patientId);
+    const command = { ...grant, requestId: request?.id ?? "" };
+    await denySupportManageAccess(command);
+    await expect(approveSupportManageAccess(command)).rejects.toThrow(
+      "manage-access-request-resolved",
+    );
+    expect(await getManageAccessRequests(grant.patientId)).toHaveLength(0);
+    await requestSupportAccessElevation(grant);
+    const [next] = await getManageAccessRequests(grant.patientId);
+    await expect(approveSupportManageAccess(command)).rejects.toThrow(
+      "manage-access-request-resolved",
+    );
+    await approveSupportManageAccess({ ...grant, requestId: next?.id ?? "" });
+    expect(await context.db.query.patientCaregivers.findFirst()).toMatchObject({
+      role: "manage",
+      manageConfirmedBy: grant.patientId,
+    });
+    expect(await context.db.query.supportAuditEntries.findMany()).toHaveLength(
+      4,
+    );
+  });
+
+  it("rolls back a decision if its grant projection fails", async () => {
+    const grant = await activeGrant();
+    await requestSupportAccessElevation(grant);
+    const [request] = await getManageAccessRequests(grant.patientId);
+    await context.env.DB.exec(
+      "CREATE TRIGGER simulated_projection_failure BEFORE UPDATE ON patient_caregivers BEGIN SELECT RAISE(ABORT,'simulated'); END;",
+    );
+    try {
+      await expect(
+        approveSupportManageAccess({ ...grant, requestId: request?.id ?? "" }),
+      ).rejects.toThrow();
+    } finally {
+      await context.env.DB.exec("DROP TRIGGER simulated_projection_failure");
+    }
+    expect(await getManageAccessRequests(grant.patientId)).toHaveLength(1);
+    expect(await context.db.query.supportAuditEntries.findMany()).toHaveLength(
+      1,
+    );
+  });
+
   it("allows caregiver to accept invitation", async () => {
     const patientId = await seedPatient();
     const caregiverId = await seedCaregiver();
@@ -238,11 +360,11 @@ describe("caregiver access service", () => {
       invitedBy: patientId,
     });
 
-    expect(secondInvite.relationshipId).toBe(firstInvite.relationshipId);
+    expect(secondInvite.relationshipId).not.toBe(firstInvite.relationshipId);
 
     const relationship = await context.db.query.patientCaregivers.findFirst({
       where: (table, { eq: isEqual }) =>
-        isEqual(table.id, firstInvite.relationshipId),
+        isEqual(table.id, secondInvite.relationshipId),
     });
 
     expect(relationship?.status).toBe("pending");

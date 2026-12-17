@@ -18,6 +18,7 @@ import {
   type ChunkManifestEntry,
   createChunkManifest,
 } from "~/lib/documents/chunking";
+import { needsLabReview } from "~/lib/documents/lab-observation";
 import { createManualReviewMetadata } from "~/lib/documents/manual-review";
 import {
   serializeExtractionMetadata,
@@ -296,6 +297,12 @@ export async function processDocumentRecoveryMessage(
       }),
     });
 
+    const unresolvedLabs = needsLabReview(structured);
+    ingestion.extractionMetadata.labOccurrences = structured.labOccurrences;
+    if (unresolvedLabs)
+      ingestion.warnings.push(
+        "Review invalid or ambiguous lab results against the source.",
+      );
     const published = await upsertRecoveredInsight(
       env,
       message,
@@ -328,16 +335,17 @@ export async function processDocumentRecoveryMessage(
       .where(eq(documentProcessingJobs.id, message.jobId));
 
     try {
-      await persistStructuredData({
-        db: getWorkerDb(env),
-        documentId: message.recoveredDocumentId,
-        patientId: message.patientId,
-        jobId: message.jobId,
-        expectedAttempt: claim.attempts,
-        expectedDocumentRevision: owner.expectedDocumentRevision,
-        structured,
-        logger: jobLogger,
-      });
+      if (!unresolvedLabs)
+        await persistStructuredData({
+          db: getWorkerDb(env),
+          documentId: message.recoveredDocumentId,
+          patientId: message.patientId,
+          jobId: message.jobId,
+          expectedAttempt: claim.attempts,
+          expectedDocumentRevision: owner.expectedDocumentRevision,
+          structured,
+          logger: jobLogger,
+        });
     } catch (error) {
       if (error instanceof StructuredPersistenceError) {
         throw new HttpError(error.status ?? 500, error.message, {
@@ -537,8 +545,9 @@ async function upsertRecoveredInsight(
 ) {
   return publishDocumentInsight(env, owner, {
     summary: ingestion.summary,
-    clinicalImplications:
-      structured.clinicalImplications?.trim()?.slice(0, 10_000) ?? null,
+    clinicalImplications: needsLabReview(structured)
+      ? null
+      : (structured.clinicalImplications?.trim()?.slice(0, 10_000) ?? null),
     highlights: null,
     extractedText: ingestion.markdown,
     markdown: ingestion.markdown,
@@ -552,7 +561,9 @@ async function upsertRecoveredInsight(
       needsManualReview: ingestion.warnings.length > 0,
       ...(ingestion.warnings.length > 0
         ? createManualReviewMetadata(
-            "extraction_error",
+            needsLabReview(structured)
+              ? "unresolved_lab_results"
+              : "extraction_error",
             ingestion.warnings.join("; "),
           )
         : {}),

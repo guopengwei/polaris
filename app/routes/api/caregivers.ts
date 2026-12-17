@@ -11,6 +11,7 @@ import {
   inviteCaregiver,
   revokeAccess,
 } from "~/lib/services/caregiver-access.server";
+import { notifyPendingInvitation } from "~/lib/services/caregiver-notifications.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 /**
@@ -20,10 +21,7 @@ import { requireUser } from "~/middlewares/auth-guard";
  * - POST with action=revoke: Revoke access (patient or caregiver)
  * - GET: List caregivers for patient or patients for caregiver
  */
-export async function action({
-  request,
-  context: _context,
-}: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
@@ -56,8 +54,19 @@ export async function action({
         invitedBy: user.id,
       });
 
+      const delivery = await notifyPendingInvitation(
+        result.relationshipId,
+        user.id,
+        context.cloudflare?.env,
+      );
+      if (delivery === "failed")
+        return data(
+          { error: actionsT.inviteErrorGeneric, delivery },
+          { status: 503 },
+        );
       return data({
         success: true,
+        delivery,
         relationshipId: result.relationshipId,
         isNewCaregiver: result.isNewCaregiver,
       });

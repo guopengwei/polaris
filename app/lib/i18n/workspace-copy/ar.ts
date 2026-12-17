@@ -32,6 +32,8 @@ export const arAttention = {
   historical: "تقرير تاريخي",
   review: "مراجعة",
   retry: "إعادة المحاولة مجانًا",
+  previousDraft: "المسودة السابقة",
+  manualEntry: "إدخال يدوي",
   saveLater: "حفظ لوقت لاحق",
   skip: "تخطي هذا التحليل",
   reason: "السبب",

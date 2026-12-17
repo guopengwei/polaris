@@ -308,6 +308,8 @@ export const sw: TranslationDictionary = {
         viewedDocumentWithTitle: "Ametazama hati: {title}",
         uploadedDocument: "Amepakia hati",
         uploadedDocumentWithTitle: "Amepakia hati: {title}",
+        markedDocumentReady: "Hati imewekwa kama tayari.",
+        reviewedSummary: "Muhtasari umepitiwa",
         approvedExtraction: "Ameidhinisha uchimbaji wa AI",
         approvedExtractionWithTitle:
           "Ameidhinisha uchimbaji wa AI kwa: {title}",
@@ -3225,14 +3227,15 @@ export const sw: TranslationDictionary = {
         "invalid-action": "Kitendo cha haraka si halali.",
         "status-failed": "Hatujaweza kusasisha hali ya hati.",
         "job-required": "Kitambulisho cha kazi kinahitajika.",
-        "extraction-failed": "Hatujaweza kuidhinisha uchimbaji.",
+        "summary-review-failed":
+          "Haikuwezekana kuhifadhi mapitio ya muhtasari.",
         "unsupported-action": "Kitendo kisichotumika.",
       },
       success: {
         "note-added": "Dokezo limeongezwa.",
         "status-ready": "Hati imewekwa kama tayari.",
         "status-flagged": "Hati imetiwa alama kwa ufuatiliaji.",
-        "extraction-approved": "Uchimbaji wa AI umeidhinishwa.",
+        "summary-reviewed": "Muhtasari umepitiwa",
       },
     },
     documents: {
@@ -3259,11 +3262,10 @@ export const sw: TranslationDictionary = {
       summary: {
         title: "Muhtasari wa AI",
         pending: "Muhtasari unasubiri.",
-        approve: "Idhinisha uchimbaji wa AI",
-        approving: "Inaidhinisha…",
+        review: "Weka alama kuwa muhtasari umepitiwa",
         helper:
-          "Kagua na uidhinishe muhtasari na mambo muhimu yanayotolewa na AI kabla hayajakamilishwa.",
-        approved: "Imeidhinishwa",
+          "Hii inarekodi tu mapitio ya muhtasari na mambo muhimu. Haithibitishi kila taarifa ya kliniki.",
+        reviewed: "Muhtasari umepitiwa",
         reviewedTemplate: "Imekaguliwa {relative} na {team}",
         reviewedByTeam: "timu ya watunzaji",
       },

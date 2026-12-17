@@ -503,7 +503,9 @@ export function assessMolecularTumorBoardReportQuality(input: {
 
 export function assessMtbResultQuality(result: MtbResult) {
   const findings = [...result.biomarkers, ...result.alterations];
-  const evidenceCovered = findings.filter((f) => f.evidence.length > 0).length;
+  const evidenceCovered = findings.filter((f) =>
+    f.evidence.some((e) => e.factId),
+  ).length;
   const verifiedTiers = result.alterations.filter(
     (a) => a.tier.basis !== "none" && a.tier.evidence.length > 0,
   ).length;

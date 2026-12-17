@@ -745,3 +745,112 @@ describe("deep search citations", () => {
     expect(resolveRoundSequence(true, 1)).toEqual(["deep_dive"]);
   });
 });
+
+describe("claim-level citation binding", () => {
+  const statement = "The first cohort was evaluated.";
+  const rationale = "A separate study measured this endpoint.";
+  const unsupported = "The second cohort was evaluated and results improved.";
+  async function legacyRound() {
+    const text = JSON.stringify({
+      roundSummary: "中文摘要",
+      keyFindings: [
+        { statement, rationale },
+        { statement: unsupported },
+        { statement: "An invalid source set." },
+        { statement: "Short claim." },
+      ],
+    });
+    const start = new TextEncoder().encode(
+      text.slice(0, text.indexOf(statement)),
+    ).length;
+    const shortStart = new TextEncoder().encode(
+      text.slice(0, text.indexOf("Short claim.")),
+    ).length;
+    const generateContent = vi.fn().mockResolvedValue({
+      text,
+      candidates: [
+        {
+          groundingMetadata: {
+            groundingChunks: [
+              { web: { uri: "https://example.org/one" } },
+              { web: { uri: "https://example.org/two" } },
+            ],
+            groundingSupports: [
+              {
+                segment: {
+                  startIndex: start,
+                  endIndex: start + statement.length,
+                },
+                groundingChunkIndices: [0],
+              },
+              { segment: { text: rationale }, groundingChunkIndices: [1] },
+              {
+                segment: { text: "The second cohort was evaluated" },
+                groundingChunkIndices: [1],
+              },
+              {
+                segment: { text: "An invalid source set." },
+                groundingChunkIndices: [0, 99],
+              },
+              {
+                segment: {
+                  text: "Short claim.",
+                  startIndex: shortStart,
+                  endIndex: shortStart + 2,
+                },
+                groundingChunkIndices: [1],
+              },
+            ],
+          },
+        },
+      ],
+    });
+    return runDeepSearchRound(
+      { google: { models: { generateContent } } } as never,
+      {
+        roundNumber: 1,
+        intent: "broad",
+        userQuery: "What was evaluated?",
+      },
+    );
+  }
+  it("keeps rationale sources separate and rejects partial spans, substrings and incomplete source sets", async () => {
+    const result = await legacyRound();
+    expect(result.keyFindings[0]).toMatchObject({
+      statement,
+      rationale,
+      sourceIds: ["g1"],
+      rationaleSourceIds: ["g2"],
+    });
+    expect(result.sources.map(({ id }) => id)).toEqual(["g1", "g2"]);
+    for (const item of result.keyFindings.slice(1)) {
+      expect(item.assessmentStatus).toBe("insufficient_evidence");
+      expect(item.sourceIds).toEqual([]);
+    }
+    expect(result.assessmentStatus).toBe("insufficient_evidence");
+  });
+  it("checks each displayed reference against the exact claim, preserving numeric qualifiers and gene notation", () => {
+    const evidence = new Map([
+      ["[1]", [statement]],
+      ["[2]", [rationale]],
+      ["[3]", ["p.A_Bdel"]],
+    ]);
+    const check = (body: string) =>
+      validateDeepSearchReportCitations(
+        ["## What the research found", body].join("\n"),
+        evidence,
+        "en",
+        5,
+      );
+    expect(check(statement + " [1]")).toBe(true);
+    expect(check(statement + " [1][2]")).toBe(false);
+    expect(check("1. " + statement + " [1]")).toBe(true);
+    expect(check("p.ABdel [3]")).toBe(false);
+    expect(check("p.A_Bdel [3]")).toBe(true);
+    expect(
+      check(
+        statement + " [1]\nNot assessed — insufficient verified evidence. [2]",
+      ),
+    ).toBe(false);
+  });
+});

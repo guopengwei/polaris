@@ -170,6 +170,8 @@ export async function getSupportPatientSummary({
               eq(messageThreads.patientId, patientId),
               eq(messageThreads.caregiverId, caregiverId),
               eq(patientCaregivers.status, "accepted"),
+              isNull(patientCaregivers.revokedAt),
+              isNull(patientCaregivers.deletedAt),
               isNull(messages.deletedAt),
             ),
           )

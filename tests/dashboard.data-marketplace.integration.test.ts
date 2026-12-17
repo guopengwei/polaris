@@ -34,7 +34,9 @@ describe("dashboard R&D contribution loader", () => {
       .__CLOUDFLARE_ENV__;
   });
 
-  it("summarises campaigns, consent, rewards, exports, and batches", async () => {
+  it("summarises research data and rejects stale consent commands", {
+    timeout: 20000,
+  }, async () => {
     const { db, env } = await contextPromise;
     (
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env }
@@ -221,5 +223,40 @@ describe("dashboard R&D contribution loader", () => {
       status: "submitted",
     });
     expect(requireUser).toHaveBeenCalledTimes(1);
+    const { action } = await import("~/routes/dashboard/research-contribution");
+    const submit = (body: Record<string, string>) =>
+      action({
+        request: new Request(request.url, {
+          method: "POST",
+          body: new URLSearchParams(body),
+        }),
+      } as never);
+    const command = {
+      intent: "toggle-consent",
+      campaignId,
+      consentGiven: "false",
+      commandId: randomUUID(),
+      observedRevision: response.data.consents[0]?.revision ?? "",
+    };
+    expect((await submit(command)).data).toMatchObject({
+      status: "success",
+      consent: { consentGiven: false },
+    });
+    expect(
+      (
+        await submit({
+          ...command,
+          commandId: randomUUID(),
+          consentGiven: "true",
+        })
+      ).data,
+    ).toMatchObject({ status: "error" });
+    expect((await submit({ ...command, commandId: "" })).data).toMatchObject({
+      status: "error",
+    });
+    expect(
+      (await rndContributionLoader({ request } as never)).data.consents[0]
+        ?.consentGiven,
+    ).toBe(false);
   });
 });

@@ -11,6 +11,7 @@ import {
 } from "~/lib/database/schema";
 import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
 import { writeInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
+import { needsLabReview } from "~/lib/documents/lab-observation";
 import {
   serializeExtractionMetadata,
   serializeInsightMetadata,
@@ -252,6 +253,7 @@ export async function updateDocumentMarkdown({
           needsManualReview: true,
           pendingResolutionCommandId: manualReviewId,
           clinicalVerification: undefined,
+          summaryReview: undefined,
           reviewConfirmation: undefined,
         }),
         extractionMetadata: previousInsight?.extractionMetadata,
@@ -371,17 +373,10 @@ export async function updateDocumentMarkdown({
       ? { manualReviewReason: "structured_extraction_failed" }
       : {}),
   };
-  if (authority === "clinician-verified") {
-    updatedMetadata.clinicalVerification = {
-      status: "clinician_verified",
-      scope: "source_fact_by_fact",
-      version: 1,
-      verifiedAt: now.toISOString(),
-      reviewerId: actorId,
-    };
-  } else {
-    delete updatedMetadata.clinicalVerification;
-  }
+  // A reviewer role does not attest every source fact. A manual edit
+  // can preserve untouched rows or include assisted extraction.
+  delete updatedMetadata.clinicalVerification;
+  delete updatedMetadata.summaryReview;
   if (clinicalImplications) {
     updatedMetadata.clinicalImplications = clinicalImplications;
   } else {
@@ -397,6 +392,9 @@ export async function updateDocumentMarkdown({
 
   const updatedExtraction = {
     ...existingExtraction,
+    ...(structured?.labOccurrences
+      ? { labOccurrences: structured.labOccurrences }
+      : {}),
     manualOverride: true,
     reviewerId: actorId,
     reviewedAt: now.toISOString(),
@@ -579,6 +577,7 @@ async function rebuildStructuredDataFromManualReview({
 
   if (
     !structured ||
+    needsLabReview(structured) ||
     (structured.dateReview?.omittedLabResultsMissingDate ?? 0) > 0 ||
     (structured.dateReview?.omittedTimelineEventsMissingDate ?? 0) > 0 ||
     !(

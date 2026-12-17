@@ -482,50 +482,55 @@ describe("analysis report prompt contract", () => {
 });
 
 describe("analysis report compatibility", () => {
-  it("normalizes one fact set into an audience-neutral sourced manifest", async () => {
-    const manifest = await buildAnalysisReportManifestV2({
-      engine: "second_opinion",
-      audience: "patient",
-      language: "es",
-      generatedAt: "2026-08-12T00:00:00.000Z",
-      inputSnapshotIdentity: "opaque-snapshot-identity",
-      assessmentStatus: "insufficient_evidence",
-      bottomLine: "The available record does not resolve the question.",
-      keyFindings: ["Pathology is preliminary."],
-      dataGaps: ["Final pathology is missing."],
-      discussionItems: ["Ask when the final report will be available."],
-      limitations: ["This is not a diagnosis or treatment directive."],
-      sources: [
-        {
-          id: "patient:1",
-          type: "patient",
-          title: "Governed patient snapshot",
-          date: null,
-          freshness: "current",
-        },
-        {
-          id: "guideline:1",
-          type: "guideline",
-          title: "Authorized guideline excerpt",
-          date: null,
-          freshness: "unknown",
-        },
-      ],
-    });
+  it.each(["insufficient_evidence", "partial"] as const)(
+    "preserves the absence of bound findings for %s",
+    async (assessmentStatus) => {
+      const manifest = await buildAnalysisReportManifestV2({
+        engine: "second_opinion",
+        audience: "patient",
+        language: "es",
+        generatedAt: "2026-08-12T00:00:00.000Z",
+        inputSnapshotIdentity: "opaque-snapshot-identity",
+        assessmentStatus,
+        bottomLine: "The available record does not resolve the question.",
+        keyFindings: ["Pathology is preliminary."],
+        dataGaps: ["Final pathology is missing."],
+        discussionItems: ["Ask when the final report will be available."],
+        limitations: ["This is not a diagnosis or treatment directive."],
+        sources: [
+          {
+            id: "patient:1",
+            type: "patient",
+            title: "Governed patient snapshot",
+            date: null,
+            freshness: "current",
+          },
+          {
+            id: "guideline:1",
+            type: "guideline",
+            title: "Authorized guideline excerpt",
+            date: null,
+            freshness: "unknown",
+          },
+        ],
+      });
 
-    expect(manifest).toMatchObject({
-      schemaVersion: 2,
-      promptVersion: 4,
-      engine: "second_opinion",
-      audience: "patient",
-      assessmentStatus: "insufficient_evidence",
-    });
-    expect(manifest.inputSnapshot.contentHash).toMatch(/^[a-f0-9]{64}$/u);
-    expect(manifest.keyFindings[0]?.evidenceRefs).toEqual([
-      "patient:1",
-      "guideline:1",
-    ]);
-  });
+      expect(manifest).toMatchObject({
+        schemaVersion: 2,
+        promptVersion: 4,
+        engine: "second_opinion",
+        audience: "patient",
+        assessmentStatus,
+      });
+      expect(manifest.inputSnapshot.contentHash).toMatch(/^[a-f0-9]{64}$/u);
+      expect(manifest.bottomLine).toBe(
+        "The available record does not resolve the question.",
+      );
+      expect(manifest.keyFindings).toEqual([]);
+      expect(manifest.dataGaps[0]?.evidenceRefs).toEqual([]);
+      expect(manifest.discussionItems[0]?.evidenceRefs).toEqual([]);
+    },
+  );
 
   it("preserves finding-level evidence, priority, and certainty", async () => {
     const manifest = await buildAnalysisReportManifestV2({

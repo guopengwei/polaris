@@ -48,6 +48,9 @@ describe("trial matching worker service", () => {
     (
       context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
     ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "false";
+    (
+      context.env as Env & { ANALYSIS_REPORT_V2_TRIAL_MATCHER?: string }
+    ).ANALYSIS_REPORT_V2_TRIAL_MATCHER = "false";
   });
 
   it("creates a trial matching job and enqueues a queue message", async () => {
@@ -660,6 +663,22 @@ describe("trial matching worker service", () => {
       matchedAt: now,
       createdAt: now,
     });
+
+    await expect(
+      triggerSingleTrialAssessment(env, {
+        patientId,
+        trialId,
+        nctId: "NCT-SINGLE-1",
+        requestedBy: patientId,
+        userRole: "patient",
+      }),
+    ).rejects.toThrow();
+    expect(await db.query.jobPaymentRecords.findMany()).toHaveLength(0);
+    const { hash } = await updatePatientContextSnapshot(db, patientId);
+    await db
+      .update(clinicalTrialMatches)
+      .set({ contextHash: hash })
+      .where(eq(clinicalTrialMatches.id, trialId));
 
     const first = await triggerSingleTrialAssessment(env, {
       patientId,

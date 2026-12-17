@@ -79,6 +79,7 @@ export type DeepSearchRoundDetails = {
   keyFindings: Array<{
     statement: string;
     rationale?: string;
+    rationaleCitationKeys?: string[];
     focus?: string;
     citationKeys: string[];
   }>;
@@ -382,7 +383,8 @@ export async function triggerDeepSearch(
     inputHash: snapshot.inputHash,
     language: resolvedLanguage,
     audience: input.userRole === "patient" ? "patient" : "support",
-    dependencyKey: input.generationDependencyKey ?? queryHash,
+    dependencyKey:
+      "exact-citations-v1:" + (input.generationDependencyKey ?? queryHash),
   });
   const paymentMode = input.paymentMode ?? "charge";
 

@@ -200,6 +200,8 @@ describe("trial matcher worker payment settlement", () => {
     trialId: string;
     patientId: string;
     nctId: string;
+    contextHash?: string;
+    resultSetId?: string;
   }): Promise<void> {
     const now = new Date();
     await context.db.insert(clinicalTrialMatches).values({
@@ -214,7 +216,8 @@ describe("trial matcher worker payment settlement", () => {
       rationale: "Initial rationale",
       matchedCriteria: JSON.stringify(["Initial criterion"]),
       missingInformation: JSON.stringify(["Initial missing data"]),
-      contextHash: "ctx-initial",
+      contextHash: input.contextHash ?? "ctx-initial",
+      resultSetId: input.resultSetId,
       matchedAt: now,
       createdAt: now,
     });
@@ -372,8 +375,33 @@ describe("trial matcher worker payment settlement", () => {
       const contextHash = "ctx-success";
       const jobId = randomUUID();
 
-      await seedTrialMatch({ trialId, patientId, nctId });
+      const oldId = randomUUID();
       await seedSnapshot({ snapshotId, patientId, contextHash });
+      await seedTrialMatchingJob({
+        jobId: oldId,
+        patientId,
+        snapshotId,
+        contextHash,
+        status: "completed",
+      });
+      await context.db
+        .update(trialMatchingJobs)
+        .set({ matchCount: 2, completedAt: new Date(Date.now() - 5000) })
+        .where(eq(trialMatchingJobs.id, oldId));
+      await seedTrialMatch({
+        trialId,
+        patientId,
+        nctId,
+        contextHash,
+        resultSetId: oldId,
+      });
+      await seedTrialMatch({
+        trialId: randomUUID(),
+        patientId,
+        nctId: "NCT00000045",
+        contextHash,
+        resultSetId: oldId,
+      });
 
       const payment = await processJobPayment(
         patientId,
@@ -386,7 +414,16 @@ describe("trial matcher worker payment settlement", () => {
       const assessSpy = vi
         .spyOn(TrialMatchPhaseRunner.prototype, "assessSingleTrial")
         .mockResolvedValue({
-          decision: "Likely Eligible",
+          registry: {
+            nct_id: nctId,
+            title: "Updated title",
+            status: "Recruiting",
+            statusKey: "recruiting",
+            location: "London",
+            eligibility_criteria: "Inclusion: Adults",
+            registryUpdatedAt: "2025-04-25",
+          },
+          decision: "Potential Fit",
           rationale: "Meets key criteria.",
           matchedCriteria: ["EGFR mutation"],
           missingInformation: [],
@@ -451,7 +488,7 @@ describe("trial matcher worker payment settlement", () => {
         expect(job).toMatchObject({
           status: "completed",
           attempt: 1,
-          resultRef: trialId,
+          resultRef: jobId,
         });
         await trialMatcherWorker.queue(
           createMessageBatch(body, {
@@ -482,8 +519,30 @@ describe("trial matcher worker payment settlement", () => {
         await context.db.query.clinicalTrialMatches.findFirst({
           where: (table, { eq }) => eq(table.id, trialId),
         });
-      expect(updatedMatch?.decision).toBe("Likely Eligible");
-      expect(updatedMatch?.rankingScore).toBe(94);
+      expect(updatedMatch).toMatchObject({
+        rankingScore: 70,
+        trialTitle: "Mock Trial",
+        resultSetId: oldId,
+      });
+      const successor = await context.db.query.trialMatchingJobs.findFirst({
+        where: eq(trialMatchingJobs.id, jobId),
+      });
+      expect(successor).toMatchObject({
+        status: "completed",
+        snapshotId,
+        matchCount: 2,
+      });
+      const rows = await context.db.query.clinicalTrialMatches.findMany({
+        where: eq(clinicalTrialMatches.resultSetId, jobId),
+      });
+      expect(rows).toHaveLength(2);
+      expect(rows.find((row) => row.nctId === nctId)).toMatchObject({
+        rankingScore: 94,
+        trialTitle: "Updated title",
+        location: "London",
+        registryUpdatedAt: new Date("2025-04-25"),
+      });
+      expect(rows.find((row) => row.nctId !== nctId)?.rankingScore).toBe(70);
     },
   );
 
@@ -495,7 +554,7 @@ describe("trial matcher worker payment settlement", () => {
     const contextHash = "ctx-failure";
     const jobId = randomUUID();
 
-    await seedTrialMatch({ trialId, patientId, nctId });
+    await seedTrialMatch({ trialId, patientId, nctId, contextHash });
     await seedSnapshot({ snapshotId, patientId, contextHash });
 
     const payment = await processJobPayment(
@@ -620,7 +679,7 @@ describe("trial matcher worker payment settlement", () => {
     const contextHash = "ctx-terminal-404";
     const jobId = randomUUID();
 
-    await seedTrialMatch({ trialId, patientId, nctId });
+    await seedTrialMatch({ trialId, patientId, nctId, contextHash });
     await seedSnapshot({ snapshotId, patientId, contextHash });
 
     const payment = await processJobPayment(
@@ -678,7 +737,7 @@ describe("trial matcher worker payment settlement", () => {
     const contextHash = "ctx-terminal-evidence-bound";
     const jobId = randomUUID();
 
-    await seedTrialMatch({ trialId, patientId, nctId });
+    await seedTrialMatch({ trialId, patientId, nctId, contextHash });
     await seedSnapshot({ snapshotId, patientId, contextHash });
     const payment = await processJobPayment(
       patientId,
@@ -878,7 +937,7 @@ describe("trial matcher worker payment settlement", () => {
     const contextHash = "ctx-max-attempts";
     const jobId = randomUUID();
 
-    await seedTrialMatch({ trialId, patientId, nctId });
+    await seedTrialMatch({ trialId, patientId, nctId, contextHash });
     await seedSnapshot({ snapshotId, patientId, contextHash });
 
     const payment = await processJobPayment(
@@ -1021,10 +1080,24 @@ describe("trial matcher worker payment settlement", () => {
     expect(job?.matchCount).toBe(0);
   });
 
-  it("completes an enhanced no-match report with an assessed manifest", async () => {
+  it("reports verified emptiness without importing prior rows or inventing findings", async () => {
     const patientId = await seedPatient();
     const snapshotId = randomUUID();
     const contextHash = "ctx-enhanced-no-matches";
+    await context.db.insert(clinicalTrialMatches).values({
+      id: randomUUID(),
+      patientId,
+      contextHash,
+      promptVersion: 3,
+      schemaVersion: 2,
+      nctId: "NCT00000077",
+      trialTitle: "Older result",
+      resultSetId: randomUUID(),
+      matchedAt: new Date(),
+      createdAt: new Date(),
+      decision: "Not Assessed",
+      rankingScore: 0,
+    });
     const jobId = randomUUID();
 
     await seedSnapshot({ snapshotId, patientId, contextHash });
@@ -1097,14 +1170,9 @@ describe("trial matcher worker payment settlement", () => {
       schemaVersion: 2,
       promptVersion: 3,
       engine: "trial_matcher",
-      assessmentStatus: "assessed",
-      keyFindings: [
-        {
-          statement:
-            "No registry records met the current screening threshold; this does not establish ineligibility.",
-          evidenceRefs: ["patient:1"],
-        },
-      ],
+      assessmentStatus: "not_assessed",
+      keyFindings: [],
+      sources: [expect.objectContaining({ id: "patient:1" })],
     });
   });
 

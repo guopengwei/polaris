@@ -44,7 +44,11 @@ import {
 import { GlobalApiRateLimiter } from "@workers/shared/rate-limit";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { getGovernedRetryDelaySeconds } from "@workers/shared/retry-policy";
-import { and, eq, exists, inArray } from "drizzle-orm";
+import {
+  loadTrialPublicationRows,
+  loadTrialReassessmentSource,
+} from "@workers/shared/trial-publication";
+import { and, eq, exists, inArray, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { ZodError } from "zod/v3";
 import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
@@ -316,6 +320,7 @@ function isTerminalTrialMatcherError(error: Error): boolean {
 
   const message = error.message.toLowerCase();
   return (
+    message.startsWith("trial-reassessment-") ||
     message.includes("trial matching job not found") ||
     message.includes("no patient context snapshot available") ||
     message.includes(
@@ -706,7 +711,7 @@ async function consumeCanonicalTrial(
           if (single) {
             const payload = hydrateSingleTrial(job, guard.traceId);
             await processSingleTrialAssessment(context, payload, runtime);
-            return { status: "completed", resultRef: payload.trialId };
+            return { status: "completed", resultRef: payload.jobId };
           }
           const payload =
             legacyPayload ??
@@ -1290,32 +1295,34 @@ async function processAssessPhase(
   });
 }
 
-async function persistTrialReportManifest(
+async function buildTrialReportReceipt(
   db: DrizzleD1Database<typeof schema>,
   message: TrialMatchingQueueMessage,
   language: string,
   matchCount: number,
-): Promise<void> {
-  if ((message.schemaVersion ?? 1) !== 2) return;
-
-  const matches = await db
-    .select({
-      nctId: clinicalTrialMatches.nctId,
-      title: clinicalTrialMatches.trialTitle,
-      rationale: clinicalTrialMatches.rationale,
-      decision: clinicalTrialMatches.decision,
-      missingInformation: clinicalTrialMatches.missingInformation,
-      matchedAt: clinicalTrialMatches.matchedAt,
-    })
-    .from(clinicalTrialMatches)
-    .where(
-      and(
-        eq(clinicalTrialMatches.patientId, message.patientId),
-        eq(clinicalTrialMatches.contextHash, message.contextHash),
-        eq(clinicalTrialMatches.promptVersion, message.promptVersion ?? 1),
-        eq(clinicalTrialMatches.schemaVersion, message.schemaVersion ?? 1),
-      ),
-    );
+): Promise<string | null> {
+  const matches = await loadTrialPublicationRows(db, {
+    id: message.jobId,
+    patientId: message.patientId,
+    contextHash: message.contextHash,
+    promptVersion: message.promptVersion ?? 1,
+    schemaVersion: message.schemaVersion ?? 1,
+    matchCount,
+  });
+  const now = Date.now();
+  if (
+    matches.length !== matchCount ||
+    matches.some(
+      (row) =>
+        !Number.isFinite(row.matchedAt.getTime()) ||
+        row.matchedAt.getTime() > now ||
+        (row.registryUpdatedAt &&
+          (!Number.isFinite(row.registryUpdatedAt.getTime()) ||
+            row.registryUpdatedAt.getTime() > now)),
+    )
+  )
+    throw new Error("trial-publication-receipt-mismatch");
+  if ((message.schemaVersion ?? 1) !== 2) return null;
   const parseStrings = (value: string | null): string[] => {
     if (!value) return [];
     try {
@@ -1338,12 +1345,18 @@ async function persistTrialReportManifest(
     ...matches.slice(0, 30).map((match, index) => ({
       id: `trial:${index + 1}`,
       type: "trial" as const,
-      title: `${match.nctId}: ${match.title}`
+      title: `${match.nctId}: ${match.trialTitle}`
         .replace(/\s+/gu, " ")
         .trim()
         .slice(0, 240),
-      date: match.matchedAt.toISOString(),
-      freshness: "current" as const,
+      date: match.registryUpdatedAt?.toISOString() ?? null,
+      freshness: !match.registryUpdatedAt
+        ? ("unknown" as const)
+        : now - match.registryUpdatedAt.getTime() > 30 * 86_400_000
+          ? ("outdated" as const)
+          : now - match.registryUpdatedAt.getTime() > 7 * 86_400_000
+            ? ("possibly_outdated" as const)
+            : ("current" as const),
       url: `https://clinicaltrials.gov/study/${encodeURIComponent(match.nctId)}`,
     })),
   ];
@@ -1357,7 +1370,12 @@ async function persistTrialReportManifest(
     language,
     generatedAt: new Date(),
     inputSnapshotIdentity: message.contextHash,
-    assessmentStatus: "assessed",
+    assessmentStatus:
+      matches.length === 0
+        ? "not_assessed"
+        : matches.some((match) => match.decision === "Not Assessed")
+          ? "partial"
+          : "assessed",
     bottomLine:
       matches.length > 0
         ? `${matchCount} registry records were retained for coordinator discussion; this is not an eligibility determination.`
@@ -1405,12 +1423,35 @@ async function persistTrialReportManifest(
     ],
     sources,
   });
+  return JSON.stringify(
+    matches.length ? manifest : { ...manifest, keyFindings: [] },
+  );
+}
+
+async function persistTrialReportManifest(
+  db: DrizzleD1Database<typeof schema>,
+  message: TrialMatchingQueueMessage,
+  language: string,
+  matchCount: number,
+): Promise<void> {
+  if ((message.schemaVersion ?? 1) !== 2) return;
+  const reportManifest = await buildTrialReportReceipt(
+    db,
+    message,
+    language,
+    matchCount,
+  );
   await db
     .update(trialMatchingJobs)
-    .set({ reportManifest: JSON.stringify(manifest), updatedAt: new Date() })
+    .set({
+      reportManifest,
+      updatedAt: new Date(),
+    })
     .where(
       and(
         eq(trialMatchingJobs.id, message.jobId),
+        eq(trialMatchingJobs.patientId, message.patientId),
+        eq(trialMatchingJobs.contextHash, message.contextHash),
         eq(trialMatchingJobs.promptVersion, message.promptVersion ?? 1),
         eq(trialMatchingJobs.schemaVersion, message.schemaVersion ?? 1),
       ),
@@ -1771,7 +1812,27 @@ async function processSingleTrialAssessment(
       message.traceId,
     );
 
-  // Load patient context snapshot
+  const language = normalizeQueueLanguage(message.language);
+  const previous = await db.query.trialMatchingJobs.findFirst({
+    where: and(
+      eq(trialMatchingJobs.id, message.jobId),
+      eq(trialMatchingJobs.patientId, message.patientId),
+      eq(trialMatchingJobs.contextHash, message.contextHash),
+      eq(trialMatchingJobs.status, "completed"),
+    ),
+  });
+  if (previous) {
+    if (!canonicalRuntime) {
+      await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
+      await markSingleTrialAssessmentJobCompleted(db, message.jobId);
+    }
+    return;
+  }
+  const source = await loadTrialReassessmentSource(db, {
+    ...message,
+    language,
+  });
+  if (!source) throw new Error("trial-reassessment-source-changed");
   const snapshot = await loadSnapshotForSingleAssessment(db, message);
   if (!snapshot?.summary) {
     throw new Error(
@@ -1784,7 +1845,6 @@ async function processSingleTrialAssessment(
   const runner = new TrialMatchPhaseRunner(client.google, db, logger);
 
   // Run assessment
-  const language = normalizeQueueLanguage(message.language);
   const guidelineSeed = await loadGuidelineSeedText({
     db,
     patientId: message.patientId,
@@ -1801,30 +1861,97 @@ async function processSingleTrialAssessment(
     promptVersion: message.promptVersion ?? 1,
   });
 
-  // Update the trial match record
-  const published = await db
-    .update(clinicalTrialMatches)
-    .set({
-      decision: result.decision,
-      rationale: result.rationale,
-      matchedCriteria: JSON.stringify(result.matchedCriteria),
-      missingInformation: JSON.stringify(result.missingInformation),
-      criteriaAssessments: JSON.stringify(result.criteriaAssessments ?? []),
-      scoreBreakdown: JSON.stringify(result.scoreBreakdown ?? []),
-      rankingScore: result.rankingScore,
-      matchedAt: new Date(),
-    })
-    .where(
-      and(
-        executionFence(canonicalRuntime?.guard),
-        eq(clinicalTrialMatches.id, message.trialId),
-        eq(clinicalTrialMatches.patientId, message.patientId),
-        eq(clinicalTrialMatches.promptVersion, message.promptVersion ?? 1),
-        eq(clinicalTrialMatches.schemaVersion, message.schemaVersion ?? 1),
-      ),
-    )
-    .returning({ id: clinicalTrialMatches.id });
-  if (!published.length) throw new TrialMatcherOwnershipLostError();
+  const { match, latest } = source;
+  const rows = latest ? await loadTrialPublicationRows(db, latest) : [match];
+  if (
+    rows.length !== (latest?.matchCount ?? 1) ||
+    !rows.some((row) => row.id === match.id)
+  )
+    throw new Error("trial-reassessment-source-changed");
+  const assertOwned = createCanonicalOwnershipGuard(db, canonicalRuntime);
+  await assertOwned?.();
+  const now = new Date();
+  const updated = result.registry.registryUpdatedAt;
+  const updatedAt =
+    updated && Number.isFinite(Date.parse(updated)) ? new Date(updated) : null;
+  // Copy-on-write into an unpublished set. Retry never updates a previously
+  // visible row, and unchanged siblings keep their original source dates.
+  for (const row of rows) {
+    await db
+      .insert(clinicalTrialMatches)
+      .values({
+        ...row,
+        id: crypto.randomUUID(),
+        resultSetId: message.jobId,
+        createdAt: now,
+        ...(row.id === match.id
+          ? {
+              trialTitle: result.registry.title,
+              trialStatus: result.registry.status,
+              sponsor: result.registry.sponsor ?? null,
+              phase: result.registry.phase ?? null,
+              location: result.registry.location,
+              registryUpdatedAt: updatedAt,
+              decision: result.decision,
+              rationale: result.rationale,
+              matchedCriteria: JSON.stringify(result.matchedCriteria),
+              missingInformation: JSON.stringify(result.missingInformation),
+              criteriaAssessments: JSON.stringify(
+                result.criteriaAssessments ?? [],
+              ),
+              scoreBreakdown: JSON.stringify(result.scoreBreakdown ?? []),
+              rankingScore: result.rankingScore,
+              matchedAt: now,
+            }
+          : {}),
+      })
+      .onConflictDoNothing();
+  }
+  const successor = createTrialMatchingQueueMessage({
+    ...message,
+    language,
+    assessmentLimit: latest?.assessmentLimit ?? 1,
+  });
+  const report = await buildTrialReportReceipt(
+    db,
+    successor,
+    language,
+    rows.length,
+  );
+  await assertOwned?.();
+  // Publish last. SQLite seconds can tie, so use the same rowid tiebreak
+  // as the reader. A newer release or reclaimed lease invalidates this CAS.
+  const seconds = Math.floor(now.getTime() / 1000);
+  const marker = await db.run(sql`
+    INSERT INTO trial_matching_jobs
+      (id, patient_id, requested_by, snapshot_id, context_hash, language, prompt_version,
+       schema_version, generation_key, report_manifest, assessment_limit, match_count,
+       status, trace_id, queued_at, started_at, completed_at, created_at, updated_at)
+    SELECT ${message.jobId}, ${message.patientId}, ${message.requestedBy}, ${snapshot.id},
+      ${message.contextHash}, ${language}, ${message.promptVersion}, ${message.schemaVersion},
+      ${`trial-review:${message.trialId}:${message.jobId}`}, ${report},
+      ${successor.assessmentLimit}, ${rows.length}, 'completed', ${message.traceId},
+      ${Math.floor(message.queuedAt / 1000)}, ${seconds}, ${seconds}, ${seconds}, ${seconds}
+    WHERE ${executionFence(canonicalRuntime?.guard) ?? sql`1`}
+      AND (SELECT id FROM trial_matching_jobs WHERE patient_id = ${message.patientId}
+        AND status = 'completed' ORDER BY completed_at DESC, rowid DESC LIMIT 1)
+        IS ${latest?.id ?? null}
+  `);
+  if (!marker.meta.changes) {
+    await assertOwned?.();
+    throw new Error("trial-reassessment-source-changed");
+  }
+  await recordTrialMatchingLineage(db, successor, logger);
+  await enqueueReportPdfJob({
+    queue: context.bindings.queues.pdf,
+    logger,
+    reportType: "trial-search",
+    reportId: message.jobId,
+    patientId: message.patientId,
+    language,
+    traceId: message.traceId,
+    metadata: { contextHash: message.contextHash, matchCount: rows.length },
+  });
 
   if (!canonicalRuntime) {
     await finalizeJobPayment(db, message.jobId, "trial_matcher", true);

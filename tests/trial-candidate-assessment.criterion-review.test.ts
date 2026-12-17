@@ -248,6 +248,26 @@ describe("criterion review batch publication", () => {
       ],
       enqueueReassessment: enqueue,
     });
+    const replay = {
+      db: context.db,
+      assessment,
+      patientId,
+      candidateId: "candidate-review-v4",
+      reviewerId,
+      idempotencyKey: batchId,
+      reason: "Reviewed against the chart",
+      enqueueReassessment: enqueue,
+    };
+    await expect(publishCriterionReviewBatch(replay)).resolves.toEqual(
+      confirmed,
+    );
+    await expect(
+      publishCriterionReviewBatch({ ...replay, reason: "Different review" }),
+    ).rejects.toThrow("criterion-review-idempotency-conflict");
+    await expect(
+      publishCriterionReviewBatch({ ...replay, reviewerId: patientId }),
+    ).rejects.toThrow("criterion-review-idempotency-conflict");
+    expect(enqueue).toHaveBeenCalledTimes(2);
     expect(corrected.at(-1)).toMatchObject({
       decision: "correct",
       replacementState: "unknown",

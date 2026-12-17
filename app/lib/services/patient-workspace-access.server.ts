@@ -188,6 +188,7 @@ export async function resolvePatientWorkspaceAccessForActor(
             eq(patientCaregivers.patientId, patientId),
             eq(patientCaregivers.caregiverId, actorId),
             isNull(patientCaregivers.deletedAt),
+            isNull(patientCaregivers.revokedAt),
           ),
         })
       : undefined;
@@ -213,6 +214,8 @@ export async function readableReportPatients(
         relationship: {
           id: patientCaregivers.id,
           status: patientCaregivers.status,
+          revokedAt: patientCaregivers.revokedAt,
+          deletedAt: patientCaregivers.deletedAt,
           role: patientCaregivers.role,
           relationship: patientCaregivers.relationship,
           manageConfirmedAt: patientCaregivers.manageConfirmedAt,
@@ -226,6 +229,7 @@ export async function readableReportPatients(
           eq(users.id, patientCaregivers.patientId),
           eq(patientCaregivers.caregiverId, actorId),
           isNull(patientCaregivers.deletedAt),
+          isNull(patientCaregivers.revokedAt),
         ),
       )
       .where(
@@ -261,6 +265,8 @@ function workspaceAccessFromRecords(
         | "relationship"
         | "manageConfirmedAt"
         | "manageConfirmedBy"
+        | "revokedAt"
+        | "deletedAt"
       >
     | null
     | undefined,
@@ -335,7 +341,11 @@ function workspaceAccessFromRecords(
     };
   }
 
-  if (relationship?.status !== "accepted") {
+  if (
+    relationship?.status !== "accepted" ||
+    relationship.revokedAt ||
+    relationship.deletedAt
+  ) {
     return noAccess(actor.id, actor.name, actorRole, patientId, isProfessional);
   }
 

@@ -32,6 +32,8 @@ export const swAttention = {
   historical: "Ripoti ya kihistoria",
   review: "Kagua",
   retry: "Jaribu tena bila malipo",
+  previousDraft: "Rasimu ya awali",
+  manualEntry: "Ingiza mwenyewe",
   saveLater: "Hifadhi kwa baadaye",
   skip: "Ruka uchambuzi huu",
   reason: "Sababu",

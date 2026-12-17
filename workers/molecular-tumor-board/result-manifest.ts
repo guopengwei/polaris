@@ -1,5 +1,28 @@
 import type { MtbResult } from "~/lib/analysis-report/mtb-result";
 import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
+
+const refs = (items: { sourceRef: string }[]) => [
+  ...new Set(items.map((e) => e.sourceRef.replace(/^ext:/, "external:"))),
+];
+
+export function mtbManifestFindings(result: MtbResult) {
+  return [
+    ...result.biomarkers.map((b) => ({
+      statement: `${b.key}: ${b.value}`,
+      evidenceRefs: refs(b.evidence.filter((e) => e.factId)),
+      priority: "standard" as const,
+      certainty: "moderate" as const,
+    })),
+    ...result.alterations.map((a) => ({
+      statement: [a.gene, a.alteration].filter(Boolean).join(" "),
+      evidenceRefs: refs(a.evidence.filter((e) => e.factId)),
+      priority: "standard" as const,
+      certainty: "moderate" as const,
+    })),
+  ]
+    .filter((f) => f.evidenceRefs.length > 0)
+    .slice(0, 50);
+}
 export function buildMtbResultManifest(
   result: MtbResult,
   input: {
@@ -8,9 +31,6 @@ export function buildMtbResultManifest(
     inputSnapshotIdentity: string;
   },
 ) {
-  const refs = (items: { sourceRef: string }[]) => [
-    ...new Set(items.map((e) => e.sourceRef.replace(/^ext:/, "external:"))),
-  ];
   return buildAnalysisReportManifestV2({
     engine: "molecular_tumor_board",
     versions: { promptVersion: input.promptVersion, schemaVersion: 2 },
@@ -20,22 +40,7 @@ export function buildMtbResultManifest(
     inputSnapshotIdentity: input.inputSnapshotIdentity,
     assessmentStatus: result.summary.assessmentStatus,
     bottomLine: result.summary.plainLanguage,
-    keyFindings: [
-      ...result.biomarkers.map((b) => ({
-        statement: `${b.key}: ${b.value}`,
-        evidenceRefs: refs(b.evidence),
-        priority: "standard" as const,
-        certainty: "moderate" as const,
-      })),
-      ...result.alterations.map((a) => ({
-        statement: [a.gene, a.alteration].filter(Boolean).join(" "),
-        evidenceRefs: refs(a.evidence),
-        priority: "standard" as const,
-        certainty: "moderate" as const,
-      })),
-    ]
-      .filter((f) => f.evidenceRefs.length > 0)
-      .slice(0, 50),
+    keyFindings: mtbManifestFindings(result),
     dataGaps: [
       ...result.dataGaps,
       ...result.conflicts.map(

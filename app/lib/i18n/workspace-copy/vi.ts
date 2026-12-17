@@ -32,6 +32,8 @@ export const viAttention = {
   historical: "Báo cáo lịch sử",
   review: "Xem lại",
   retry: "Thử lại miễn phí",
+  previousDraft: "Bản nháp trước",
+  manualEntry: "Nhập thủ công",
   saveLater: "Lưu để làm sau",
   skip: "Bỏ qua phân tích này",
   reason: "Lý do",

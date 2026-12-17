@@ -40,8 +40,17 @@ export const mtbExtraction: MtbExtraction = {
     },
   ],
 };
-export function mtbResultFixture(): MtbResult {
+export const mtbSource = {
+  sourceDigest: "a".repeat(64),
+  sourceText: {
+    "patient:pathology": "Adenocarcinoma",
+    "patient:genomics": "KRAS G12D — AMP/ASCO/CAP Tier II\nMSI: Stable",
+  },
+};
+export function mtbResultFixture(sourceText = mtbSource.sourceText): MtbResult {
   return assembleMtbResult({
+    sourceDigest: mtbSource.sourceDigest,
+    sourceText,
     extraction: structuredClone(mtbExtraction),
     interpretation: null,
     language: "en",

@@ -66,6 +66,7 @@ import {
 } from "~/components/ui/sheet";
 import { useAssistantScope } from "~/hooks/use-assistant-scope";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { handleAssistantComposerKeyDown } from "~/lib/assistant/composer-keyboard";
 import { getAssistantMessageContentClassName } from "~/lib/assistant/message-styles";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -1123,20 +1124,12 @@ export default function AssistantWorkspaceRoute({
                 aria-label={t.reliability.inputLabel}
                 disabled={isBusy}
                 className="max-h-40 min-h-[3.25rem] w-full min-w-0 flex-1 resize-none border-0 bg-transparent px-0 py-0 text-base text-foreground leading-relaxed placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 sm:pr-4"
-                onKeyDown={(e) => {
-                  if (
-                    e.key === "Enter" &&
-                    !e.shiftKey &&
-                    !e.nativeEvent.isComposing &&
-                    // Safari can report Enter with composition cleared when selecting a candidate.
-                    e.nativeEvent.keyCode !== 229
-                  ) {
-                    e.preventDefault();
-                    if (safeInput.trim() && !isBusy) {
-                      e.currentTarget.form?.requestSubmit();
-                    }
-                  }
-                }}
+                onKeyDown={(event) =>
+                  handleAssistantComposerKeyDown(
+                    event,
+                    !!safeInput.trim() && !isBusy,
+                  )
+                }
               />
               {isBusy ? (
                 <button

@@ -254,6 +254,18 @@ function DocumentPreviewSheet({
   const annotations = detail?.annotations ?? [];
   const insight = detail?.insight;
   const latestJob = detail?.jobs?.[0] ?? null;
+  const review = insight?.insightMetadata?.summaryReview;
+  const reviewedAt =
+    review &&
+    typeof review === "object" &&
+    "scope" in review &&
+    review.scope === "summary_and_highlights" &&
+    "jobId" in review &&
+    review.jobId === insight?.jobId &&
+    "reviewedAt" in review &&
+    typeof review.reviewedAt === "string"
+      ? review.reviewedAt
+      : null;
   const formatRelative = useSupportDocumentsRelativeTime();
   const [noteDraft, setNoteDraft] = useState("");
   const consumedResult = useRef<typeof actionFetcher.data>(undefined);
@@ -337,9 +349,9 @@ function DocumentPreviewSheet({
                       <p className="font-semibold text-muted-foreground text-sm">
                         {t.summary.title}
                       </p>
-                      {insight.reviewedAt ? (
+                      {reviewedAt ? (
                         <Badge variant="secondary" className="text-xs">
-                          {t.summary.approved}
+                          {t.summary.reviewed}
                         </Badge>
                       ) : null}
                     </div>
@@ -354,7 +366,8 @@ function DocumentPreviewSheet({
                       </ul>
                     ) : null}
                     {canApprove &&
-                    !insight.reviewedAt &&
+                    !reviewedAt &&
+                    insight.summary?.trim() &&
                     latestJob?.id === insight.jobId &&
                     resourcePath ? (
                       <div className="mt-3 border-border/60 border-t pt-3">
@@ -367,7 +380,7 @@ function DocumentPreviewSheet({
                           <input
                             type="hidden"
                             name="_intent"
-                            value="approve-extraction"
+                            value="review-summary"
                           />
                           <input
                             type="hidden"
@@ -385,9 +398,7 @@ function DocumentPreviewSheet({
                             variant="outline"
                             disabled={actionFetcher.state !== "idle"}
                           >
-                            {actionFetcher.state !== "idle"
-                              ? t.summary.approving
-                              : t.summary.approve}
+                            {t.summary.review}
                           </Button>
                         </actionFetcher.Form>
                         <p className="mt-2 text-muted-foreground text-xs">
@@ -395,13 +406,10 @@ function DocumentPreviewSheet({
                         </p>
                       </div>
                     ) : null}
-                    {insight.reviewedAt && insight.reviewedBy ? (
+                    {reviewedAt ? (
                       <p className="mt-2 text-muted-foreground text-xs">
                         {t.summary.reviewedTemplate
-                          .replace(
-                            "{relative}",
-                            formatRelative(insight.reviewedAt),
-                          )
+                          .replace("{relative}", formatRelative(reviewedAt))
                           .replace("{team}", t.summary.reviewedByTeam)}
                       </p>
                     ) : null}

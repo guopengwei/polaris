@@ -1,3 +1,4 @@
+import { cleanupAbandonedUploads } from "@workers/shared/upload-intents";
 import { runProfessionalArtifactAudit } from "./professional-artifact-audit";
 /**
  * Cleanup Worker
@@ -52,6 +53,7 @@ export default {
       const results = await Promise.all([
         runProfessionalArtifactAudit(env),
         cleanupExpiredInvitations(db),
+        cleanupAbandonedUploads(env.DB, bindings.r2),
         cleanupStaleAttentionEvents(db),
         cleanupOrphanTrialCandidateAssessmentPackages(
           db,
@@ -87,6 +89,7 @@ export default {
       const [
         professionalArtifactAudit,
         expiredInvitations,
+        abandonedUploads,
         clearedAttentionEvents,
         assessmentOrphans,
         incompleteCriterionReviews,
@@ -98,6 +101,7 @@ export default {
       cleanupLogger.info("Cleanup job completed", {
         professionalArtifactAudit,
         expiredInvitations,
+        abandonedUploads,
         clearedAttentionEvents,
         assessmentOrphans,
         incompleteCriterionReviews,

@@ -29,6 +29,8 @@ export const zhHantAttention = {
   historical: "歷史報告",
   review: "審核",
   retry: "免費重試",
+  previousDraft: "先前的草稿",
+  manualEntry: "手動輸入",
   saveLater: "儲存以供稍後處理",
   skip: "跳過此分析",
   reason: "原因",

@@ -1,4 +1,4 @@
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
@@ -14,7 +14,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
 import { createDocumentAnnotation } from "~/lib/services/document-annotations.server";
-import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+
 import type { PatientDocumentSummary } from "~/lib/services/patient-dashboard.server";
 import {
   getPatientDocumentDetail,
@@ -99,9 +99,7 @@ export async function updateSupportDocumentStatus({
     document.status === "archived"
   )
     throw new Error("document_changed");
-  if (document.status === status) {
-    return;
-  }
+  if (document.status === status) return false;
 
   if (!canTransitionDocumentStatus(document.status, status))
     throw new Error("document_changed");
@@ -133,9 +131,10 @@ export async function updateSupportDocumentStatus({
         : previewSuccess["status-flagged"],
     createdAt: now,
   });
+  return true;
 }
 
-export async function approveSupportDocumentExtraction({
+export async function reviewSupportDocumentSummary({
   patientId,
   documentId,
   jobId,
@@ -154,7 +153,7 @@ export async function approveSupportDocumentExtraction({
     .select({
       reviewSource: documentInsightReviewSource,
       insightMetadata: documentInsights.insightMetadata,
-      reviewedAt: documentInsights.reviewedAt,
+      summary: documentInsights.summary,
     })
     .from(documentInsights)
     .where(
@@ -168,7 +167,8 @@ export async function approveSupportDocumentExtraction({
 
   if (!insight) throw new Error("document_extraction_not_found");
   if (
-    insight.reviewedAt ||
+    !insight.summary?.trim() ||
+    safeParseMetadata(insight.insightMetadata).summaryReview ||
     (await sha256Hex(insight.reviewSource)) !== expectedInsightRevision
   )
     throw new Error("document_changed");
@@ -193,26 +193,25 @@ export async function approveSupportDocumentExtraction({
   const currentMetadata = safeParseMetadata(insight.insightMetadata);
   const insightMetadata = JSON.stringify({
     ...currentMetadata,
-    clinicalVerification: {
-      status: "clinician_verified",
-      scope: "source_fact_by_fact",
+    summaryReview: {
+      scope: "summary_and_highlights",
       version: 1,
-      verifiedAt: now.toISOString(),
+      reviewedAt: now.toISOString(),
       reviewerId,
+      jobId,
+      revision: expectedInsightRevision,
     },
   });
-  const approved = await db
+  // This is not a clinical publication. Do not update the extraction's
+  // timestamps, reviewer columns, accepted facts or snapshot identity.
+  const reviewed = await db
     .update(documentInsights)
-    .set({
-      reviewedAt: now,
-      reviewedBy: reviewerId,
-      insightMetadata,
-      updatedAt: now,
-    })
+    .set({ insightMetadata })
     .where(
       and(
         eq(documentInsights.jobId, jobId),
-        isNull(documentInsights.reviewedAt),
+        eq(documentInsights.documentId, documentId),
+        eq(documentInsights.patientId, patientId),
         sql`${documentInsightReviewSource} = ${insight.reviewSource}`,
         sql`EXISTS (
       SELECT 1 FROM ${documents} WHERE ${documents.id} = ${documentId}
@@ -225,17 +224,15 @@ export async function approveSupportDocumentExtraction({
       ),
     )
     .returning({ id: documentInsights.jobId });
-  if (!approved.length) throw new Error("document_changed");
+  if (!reviewed.length) throw new Error("document_changed");
   await db.insert(documentAuditEntries).values({
     id: crypto.randomUUID(),
     documentId,
-    action: "extraction_approved",
+    action: "summary_reviewed",
     actorId: reviewerId,
-    notes: previewSuccess["extraction-approved"],
+    notes: previewSuccess["summary-reviewed"],
     createdAt: now,
   });
-
-  await updatePatientContextSnapshot(db, patientId);
 }
 
 function safeParseMetadata(value: string | null): Record<string, unknown> {

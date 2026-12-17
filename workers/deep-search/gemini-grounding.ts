@@ -73,6 +73,7 @@ export type DeepSearchRoundInput = {
 export type RoundFinding = {
   statement: string;
   rationale?: string;
+  rationaleSourceIds?: string[];
   focus?: string;
   sourceIds: string[];
   assessmentStatus: EvidenceAssessmentStatus;
@@ -258,7 +259,10 @@ export async function runDeepSearchRound(
   );
   const referencedSourceIds = new Set([
     ...summarySourceIds,
-    ...keyFindings.flatMap((finding) => finding.sourceIds),
+    ...keyFindings.flatMap((finding) => [
+      ...finding.sourceIds,
+      ...(finding.rationaleSourceIds ?? []),
+    ]),
     ...recommendations.flatMap((recommendation) => recommendation.sourceIds),
     ...contradictions.flatMap((contradiction) => contradiction.sourceIds),
   ]);
@@ -268,7 +272,6 @@ export async function runDeepSearchRound(
   const normalisedSources = groundedSources.filter((source) =>
     referencedSourceIds.has(source.id),
   );
-  const hasAssessedEvidence = referencedSourceIds.size > 0;
 
   return {
     roundNumber: input.roundNumber,
@@ -278,9 +281,8 @@ export async function runDeepSearchRound(
     summary:
       summarySourceIds.length > 0 ? summaryText : INSUFFICIENT_EVIDENCE_MARKER,
     summarySourceIds,
-    assessmentStatus: hasAssessedEvidence
-      ? "assessed"
-      : "insufficient_evidence",
+    assessmentStatus:
+      summarySourceIds.length > 0 ? "assessed" : "insufficient_evidence",
     keyFindings,
     recommendations,
     contradictions,
@@ -314,7 +316,7 @@ export async function runDeepSearchRoundV3(
   const transformer = new GoogleGroundedEvidenceTransformer(
     client.google as never,
   );
-  const claims = await transformer.transform(bundle, {
+  const selections = await transformer.transform(bundle, {
     model,
     allowedTopics: [
       "treatment_alternative",
@@ -325,6 +327,20 @@ export async function runDeepSearchRoundV3(
       "resistance",
     ],
   });
+  // A transformer may select several spans in one item. Never attach
+  // their union of references to each individual provider statement.
+  const spans = new Map(bundle.spans.map((span) => [span.id, span]));
+  const claims = selections.flatMap((selection) =>
+    selection.spanRefs.map((ref) => {
+      const span = spans.get(ref);
+      if (!span) throw new DeepSearchGroundingUnavailableError(null);
+      return {
+        statement: span.text.trim(),
+        topic: selection.topic,
+        sourceRefs: span.sourceRefs,
+      };
+    }),
+  );
   if (claims.length === 0) {
     throw new DeepSearchGroundingUnavailableError(null);
   }
@@ -543,7 +559,7 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     "   - Explain potential relevance to the supplied context using conditional language.",
     '   - Include the optional `focus` field with values like "therapy", "trial", "safety", or "diagnostic" to aid filtering.',
     "4. `recommendations` are optional evidence-navigation questions for the treating team, not treatment directives. Omit any item that is not grounded.",
-    "5. `contradictions` must identify materially conflicting grounded claims. Each item needs a concise topic and statement describing both sides. Return an empty array when no grounded contradiction exists; never manufacture one.",
+    "5. Use one atomic statement per summary, finding, rationale and question. Each needs its own full citation span. `contradictions` must identify materially conflicting grounded claims. Each item needs a concise topic and statement describing both sides. Return an empty array when no grounded contradiction exists; never manufacture one.",
     "6. Do not return a `sources` array. The application reads provider grounding metadata and ignores model-authored source URLs.",
     "7. Do not force a minimum number of findings, recommendations, or contradictions. Empty arrays are correct when evidence is insufficient.",
     "8. If evidence is unavailable or grounding is absent, state `Not assessed — insufficient verified evidence` in `roundSummary` and return empty arrays.",
@@ -552,7 +568,7 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     "// The following shows the required structure and provides an example.",
     `{
   "queryUsed": "Focused search string you executed (e.g., 'olaparib BRCA2 metastatic pancreatic cancer second-line therapy')",
-  "roundSummary": "A 2-3 sentence summary referencing why the findings matter for this specific patient context.",
+  "roundSummary": "One independently grounded statement about the search result.",
   "keyFindings": [
     {
       "statement": "A grounded trial reported a progression-free-survival result in a biomarker-defined population.",
@@ -805,11 +821,7 @@ function normaliseProviderUrl(value: string | undefined): string | null {
   if (!value) return null;
   try {
     const url = new URL(value.trim());
-    if (
-      (url.protocol !== "https:" && url.protocol !== "http:") ||
-      url.username ||
-      url.password
-    ) {
+    if (url.protocol !== "https:" || url.username || url.password) {
       return null;
     }
     url.hash = "";
@@ -831,66 +843,36 @@ function resolveGroundedSourceIds(
   const sourceByChunkIndex = new Map(
     sources.map((source) => [source.providerChunkIndex, source.id]),
   );
-  const claimRanges = findClaimByteRanges(rawResponse, trimmedClaim);
+  // A text-only citation must identify one complete, unambiguous JSON
+  // string. When offsets are supplied they are authoritative UTF-8 byte
+  // offsets: a matching substring cannot rescue incomplete or invalid ones.
+  const encoded = JSON.stringify(trimmedClaim);
+  const index = rawResponse.indexOf(encoded);
+  if (index < 0 || rawResponse.indexOf(encoded, index + 1) >= 0) return [];
+  const encoder = new TextEncoder();
+  const start = encoder.encode(rawResponse.slice(0, index + 1)).length;
+  const escaped = encoded.slice(1, -1);
+  const end = start + encoder.encode(escaped).length;
   const sourceIds = new Set<string>();
-
   for (const support of groundingMetadata?.groundingSupports ?? []) {
     const segment = support.segment;
-    const segmentStart = segment?.startIndex;
-    const segmentEnd = segment?.endIndex;
-    const matchesByRange =
-      typeof segmentStart === "number" &&
-      typeof segmentEnd === "number" &&
-      claimRanges.some(
-        (range) => segmentStart < range.end && segmentEnd > range.start,
-      );
-    const matchesByText = segment?.text
-      ? hasMeaningfulTextOverlap(trimmedClaim, segment.text)
-      : false;
-    if (!matchesByRange && !matchesByText) continue;
-
-    for (const index of support.groundingChunkIndices ?? []) {
-      if (!Number.isInteger(index) || index < 0) continue;
-      const sourceId = sourceByChunkIndex.get(index);
-      if (sourceId) sourceIds.add(sourceId);
+    if (!segment || (segment.partIndex ?? 0) !== 0) continue;
+    const hasRange =
+      segment.startIndex !== undefined || segment.endIndex !== undefined;
+    if (hasRange && (segment.startIndex !== start || segment.endIndex !== end))
+      continue;
+    if (!hasRange || segment.text !== undefined) {
+      if (segment.text !== trimmedClaim && segment.text !== escaped) continue;
+    }
+    const indices = support.groundingChunkIndices ?? [];
+    if (!indices.length || indices.some((id) => !sourceByChunkIndex.has(id)))
+      return [];
+    for (const id of indices) {
+      const source = sourceByChunkIndex.get(id);
+      if (source) sourceIds.add(source);
     }
   }
-
   return [...sourceIds];
-}
-
-function findClaimByteRanges(
-  rawResponse: string,
-  claim: string,
-): Array<{ start: number; end: number }> {
-  const escapedClaim = JSON.stringify(claim).slice(1, -1);
-  const ranges: Array<{ start: number; end: number }> = [];
-  let searchFrom = 0;
-  while (searchFrom < rawResponse.length) {
-    const characterIndex = rawResponse.indexOf(escapedClaim, searchFrom);
-    if (characterIndex < 0) break;
-    const start = new TextEncoder().encode(
-      rawResponse.slice(0, characterIndex),
-    ).length;
-    const end = start + new TextEncoder().encode(escapedClaim).length;
-    ranges.push({ start, end });
-    searchFrom = characterIndex + Math.max(escapedClaim.length, 1);
-  }
-  return ranges;
-}
-
-function hasMeaningfulTextOverlap(claim: string, segment: string): boolean {
-  const normalise = (value: string) =>
-    value.toLowerCase().replace(/\s+/g, " ").trim();
-  const normalisedClaim = normalise(claim);
-  const normalisedSegment = normalise(segment);
-  if (Math.min(normalisedClaim.length, normalisedSegment.length) < 16) {
-    return false;
-  }
-  return (
-    normalisedClaim.includes(normalisedSegment) ||
-    normalisedSegment.includes(normalisedClaim)
-  );
 }
 
 function normaliseFindings(
@@ -921,18 +903,17 @@ function normaliseFindings(
             sources,
           )
         : [];
-      const sourceIds =
-        statementSourceIds.length > 0
-          ? [...new Set([...statementSourceIds, ...rationaleSourceIds])]
-          : [];
+      const includeRationale =
+        statementSourceIds.length > 0 && rationaleSourceIds.length > 0;
       return {
         statement:
           statementSourceIds.length > 0
             ? statement
             : INSUFFICIENT_EVIDENCE_MARKER,
-        rationale: rationaleSourceIds.length > 0 ? rawRationale : undefined,
+        rationale: includeRationale ? rawRationale : undefined,
+        rationaleSourceIds: includeRationale ? rationaleSourceIds : [],
         focus: finding?.focus?.trim(),
-        sourceIds,
+        sourceIds: statementSourceIds,
         assessmentStatus:
           statementSourceIds.length > 0
             ? ("assessed" as const)

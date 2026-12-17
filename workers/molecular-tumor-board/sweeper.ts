@@ -1,6 +1,6 @@
 import { queryInBatches } from "@workers/shared/llm-jobs/utils";
 import { finalizeJobPayment } from "@workers/shared/payment";
-import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -10,6 +10,7 @@ import {
 } from "~/lib/database/schema";
 import { createLogger } from "~/lib/observability/logger";
 import { releaseFailedAnalysisReportUpgradeJob } from "~/lib/services/analysis-report-upgrade.server";
+import { recoverInterruptedMtbStarts } from "~/lib/services/molecular-tumor-board-start.server";
 
 const diagnostics = createLogger("molecular-tumor-board-sweeper");
 
@@ -208,6 +209,7 @@ export async function sweepStuckMolecularTumorBoardTasks(
   const staleProcessingThreshold = new Date(nowMs - maxProcessingStalenessMs);
   const staleTotalThreshold = new Date(nowMs - maxTotalStalenessMs);
 
+  await recoverInterruptedMtbStarts(db, now);
   const stuckTasks = await db
     .select({
       id: aiTasks.id,
@@ -230,6 +232,9 @@ export async function sweepStuckMolecularTumorBoardTasks(
     .where(
       and(
         eq(aiTasks.taskType, MOLECULAR_TUMOR_BOARD_TASK_TYPE),
+        sql`COALESCE(${aiTasks.idempotencyKey}, '') NOT GLOB 'case-refresh-item:*'`,
+        sql`COALESCE(${molecularTumorBoardReports.generationKey}, '') NOT GLOB 'case-refresh-item:*'`,
+        sql`COALESCE(${aiTasks.mtbStartState}, 'legacy') = 'legacy'`,
         or(
           and(
             eq(aiTasks.status, "queued"),

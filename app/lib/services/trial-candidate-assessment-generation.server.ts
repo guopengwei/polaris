@@ -143,7 +143,7 @@ async function createAndSaveTrialCandidateAssessment(
     const retrievalStartedAt = new Date().toISOString();
     const lanes = await retrieveClinicalTrialsGovLanes({
       plan: sourceInput.discoveryPlan,
-      retrievedAt: input.createdAt,
+      retrievedAt: retrievalStartedAt,
       fetcher: options.fetcher,
     });
     generated.push(
@@ -154,6 +154,21 @@ async function createAndSaveTrialCandidateAssessment(
         lanes,
       }),
     );
+  }
+  if (mode === "active") {
+    // Retain the last released assessment during upstream failures.
+    // A declared page limit is represented by the coverage manifest.
+    const coverage = generated.map((result) => result.coverage);
+    if (
+      coverage.every(
+        (source) => source.status === "failed" || source.pagesFetched === 0,
+      )
+    ) {
+      throw new Error("trial-registry-unavailable");
+    }
+    if (coverage.some((source) => source.failures.length > 0)) {
+      throw new Error("trial-registry-partial");
+    }
   }
   const versionsById = new Map<
     string,

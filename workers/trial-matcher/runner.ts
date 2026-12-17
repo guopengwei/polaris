@@ -11,9 +11,9 @@ import {
   TrialRankingPublication,
 } from "./ranking-publication";
 import { TrialRegistrySource } from "./registry-source";
-import { scoreTrial } from "./search-criteria";
+import { evaluatePreAssessment, scoreTrial } from "./search-criteria";
 import { TrialSearchDiscovery } from "./search-discovery";
-import type { MatchTrialsInput, TrialAssessment } from "./types";
+import type { ClinicalTrial, MatchTrialsInput, TrialAssessment } from "./types";
 
 export class TrialMatchPhaseRunner {
   private readonly registry: TrialRegistrySource;
@@ -49,6 +49,7 @@ export class TrialMatchPhaseRunner {
     guidelineSeed?: string | null;
     promptVersion?: number;
   }): Promise<{
+    registry: ClinicalTrial;
     decision: string;
     rationale: string;
     matchedCriteria: string[];
@@ -75,6 +76,13 @@ export class TrialMatchPhaseRunner {
       input.guidelineSeed,
       input.promptVersion,
     );
+
+    if (
+      trial.nct_id.trim().toUpperCase() !== input.nctId.trim().toUpperCase() ||
+      !evaluatePreAssessment(trial, searchTerms, false).allowAssessment
+    ) {
+      throw new Error("trial-reassessment-precheck-failed");
+    }
 
     // Score the trial for fit
     const scored = scoreTrial(trial, searchTerms);
@@ -117,6 +125,7 @@ export class TrialMatchPhaseRunner {
     });
 
     return {
+      registry: trial,
       decision: enriched.decision,
       rationale: enriched.rationale,
       matchedCriteria: enriched.matched_criteria,

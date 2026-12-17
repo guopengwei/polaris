@@ -266,8 +266,19 @@ export async function generateCurrentTrialCandidateAssessmentForPatient(
     snapshot,
   );
   const createdAt = input.createdAt.toISOString();
+  const diagnosis = snapshot.evidence.find(
+    (fact) =>
+      (fact.id.startsWith("patient-condition:") ||
+        fact.id.startsWith("selected-disease:")) &&
+      /^(?:disease|diagnosis|cancer|subtype)$/iu.test(fact.kind) &&
+      fact.contradiction === "none" &&
+      fact.permittedUse === "trial-screening" &&
+      fact.value.trim(),
+  );
+  if (!diagnosis)
+    throw new Error("current-trial-assessment-condition-required");
   const conditionQueries = planClinicalTrialsGovConditionQueries(
-    snapshot.evidence[0]?.value ?? "",
+    diagnosis.value,
   );
   const saveAssessment =
     options.mode === "shadow"
@@ -402,6 +413,14 @@ export async function scheduleCurrentTrialCandidateAssessment(
       policyVersions: CURRENT_POLICY_VERSIONS,
       admissionId: admission.id,
       admissionEvidenceDigest: admission.evidenceDigest,
+      registryPolicy: "active-coverage/2",
+      runtime: [
+        runtimeEnv.ENVIRONMENT,
+        runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING,
+        runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING,
+        runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING,
+        runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING,
+      ],
       evidenceReviews,
       criterionPublications,
     }),
@@ -417,7 +436,33 @@ export async function scheduleCurrentTrialCandidateAssessment(
     ),
     orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
   });
-  if (reusable) {
+  // A completed queue receipt is reusable only while its source
+  // coverage is fresh and the immutable publication has no successor.
+  const completed =
+    reusable?.status === "completed"
+      ? await createTrialCandidateAssessmentStore({
+          db,
+          artifacts: getR2Binding(),
+        }).loadFull({
+          assessmentId: reusable.id,
+          patientId: input.patientId,
+          enabled: true,
+        })
+      : null;
+  if (
+    reusable &&
+    (reusable.status !== "completed" ||
+      (completed?.lifecycle === "current" &&
+        completed.snapshotId === snapshot.id &&
+        completed.coverage.length > 0 &&
+        completed.coverage.every(
+          (source) =>
+            source.status === "complete" &&
+            source.pagesFetched > 0 &&
+            Date.parse(source.startedAt) <= Date.now() &&
+            Date.now() - Date.parse(source.startedAt) < 15 * 60_000,
+        )))
+  ) {
     return {
       assessmentId: reusable.id,
       jobId: reusable.id,

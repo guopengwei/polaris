@@ -30,6 +30,56 @@ describe("structured extraction - context window evidence", () => {
     generateContentMock.mockReset();
   });
 
+  it("keeps source numbers language-independent and accounts for malformed rows individually", async () => {
+    const labResults = [
+      { name: "CEA", value: "1.234", unit: "ng/mL" },
+      { name: "CEA", value: "1,234", unit: "ng/mL" },
+      { name: "CEA", value: "<0,05", unit: "ng/mL" },
+      { name: "HER2", value: "Positive (3+)" },
+      { name: "KRAS", value: "p.G12D" },
+      { name: "ALT", value: 50, unit: ["U/L"] },
+      null,
+      { name: "ALT", value: 50, unit: "U/L", referenceMax: "1,234" },
+      { name: "Hemoglobin", value: "14,2", unit: "g/dL" },
+      { name: "ALT", value: 1.234, unit: "U/L" },
+    ];
+    mockGeminiPayload({ labResults, entities: { diagnoses: ["Example"] } });
+    const extract = (language: string) =>
+      extractStructuredInsights({
+        apiKey: "fixture",
+        documentTitle: null,
+        documentText: "Report Date: 2025-01-15",
+        language,
+      });
+    const result = await extract("en");
+    expect(result).toEqual(await extract("de"));
+    expect(result.labResults).toMatchObject([
+      { type: "qualitative", value: "<0,05 ng/mL" },
+      { type: "qualitative", value: "Positive (3+)" },
+      { type: "qualitative", value: "p.G12D" },
+      { type: "numeric", value: 14.2 },
+      { type: "numeric", value: 1.234 },
+    ]);
+    expect(result.labOccurrences?.map((row) => row.raw)).toEqual(labResults);
+    expect(result.labOccurrences?.map((row) => row.disposition)).toEqual([
+      "unresolved_value",
+      "unresolved_value",
+      "accepted",
+      "accepted",
+      "accepted",
+      "invalid_row",
+      "invalid_row",
+      "unresolved_value",
+      "accepted",
+      "accepted",
+    ]);
+    expect(result.labOccurrences?.[2]).toMatchObject({
+      chunk: 0,
+      index: 2,
+      observation: { kind: "bound", operator: "<", numericValue: 0.05 },
+    });
+  });
+
   it("uses the report date across chunks while preserving each finding's own date evidence", async () => {
     const outOfWindowDate = "2025-08-20";
     const documentText = [

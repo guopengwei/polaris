@@ -228,12 +228,31 @@ export class D1R2TrialMatchCheckpointStore
     checkpoint: TrialMatchCheckpoint,
     position: TrialMatchCheckpointPosition,
   ): Promise<void> {
+    if (
+      !Number.isSafeInteger(position.cursor) ||
+      position.cursor < 0 ||
+      position.cursor > checkpoint.assessmentBatches.length ||
+      position.cursor !== checkpoint.currentBatchIndex
+    )
+      throw new Error("trial-checkpoint-invalid-cursor");
     const manifest = await this.readManifest(jobId);
     if (!manifest) {
       await this.publishInitialManifest(jobId, checkpoint, position);
       return;
     }
-    if (position.cursor <= manifest.currentBatchIndex) return;
+    if (manifest.status !== "ready")
+      throw new Error("trial-checkpoint-not-ready");
+    if (position.cursor < manifest.currentBatchIndex) return;
+    if (position.cursor === manifest.currentBatchIndex && position.cursor > 0)
+      return;
+    if (manifest.totalBatches !== checkpoint.assessmentBatches.length)
+      throw new Error("trial-checkpoint-descriptor-conflict");
+    if (position.cursor === 0) return;
+    if (
+      manifest.schemaVersion !== MANIFEST_SCHEMA_VERSION ||
+      position.cursor !== manifest.currentBatchIndex + 1
+    )
+      throw new Error("trial-checkpoint-invalid-advance");
     await this.publishAssessmentResults(jobId, checkpoint, position, manifest);
   }
 
@@ -405,94 +424,60 @@ export class D1R2TrialMatchCheckpointStore
       currentBatchIndex: _currentBatchIndex,
       ...search
     } = checkpoint;
-    const written: string[] = [];
-    try {
-      const searchArtifact = await this.writeArtifact(
-        `${CHECKPOINT_PREFIX}${jobId}/v2/search`,
-        search satisfies SearchArtifact,
+    const searchArtifact = await this.writeArtifact(
+      `${CHECKPOINT_PREFIX}${jobId}/v2/search`,
+      search satisfies SearchArtifact,
+    );
+    const descriptors = [];
+    for (const [index, batch] of assessmentBatches.entries()) {
+      const inputArtifact = await this.writeArtifact(
+        `${CHECKPOINT_PREFIX}${jobId}/v2/input-${index}`,
+        batch,
       );
-      written.push(searchArtifact.key);
-      const batchArtifacts = [];
-      for (let index = 0; index < assessmentBatches.length; index += 1) {
-        const batch = assessmentBatches[index] ?? [];
-        const inputArtifact = await this.writeArtifact(
-          `${CHECKPOINT_PREFIX}${jobId}/v2/input-${index}`,
-          batch,
-        );
-        written.push(inputArtifact.key);
-        const resultValues = Object.fromEntries(
-          batch
-            .map(
-              ({ trialKey }) => [trialKey, assessedResults[trialKey]] as const,
+      const resultArtifact =
+        index < position.cursor
+          ? await this.writeArtifact(
+              `${CHECKPOINT_PREFIX}${jobId}/v2/result-${index}`,
+              batchResults(batch, assessedResults),
             )
-            .filter((entry): entry is [string, TrialAssessment] =>
-              Boolean(entry[1]),
-            ),
-        );
-        const resultArtifact =
-          index < position.cursor
-            ? await this.writeArtifact(
-                `${CHECKPOINT_PREFIX}${jobId}/v2/result-${index}`,
-                resultValues,
-              )
-            : null;
-        if (resultArtifact) written.push(resultArtifact.key);
-        batchArtifacts.push({ inputArtifact, resultArtifact, index });
-      }
-      const now = Date.now();
+          : null;
+      descriptors.push({
+        id: crypto.randomUUID(),
+        inputArtifact,
+        resultArtifact,
+      });
+    }
+    // The trigger stages and promotes all descriptors in one statement. On
+    // ambiguous writes do not delete anything; only unreferenced generations
+    // may be reclaimed by the bounded sweeper.
+    try {
       await this.options.db
         .prepare(
-          `INSERT INTO trial_match_manifests
-           (job_id, schema_version, search_artifact_key, search_sha256,
-            search_size_bytes, current_batch_index, total_batches, status,
-            created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?)
-           ON CONFLICT(job_id) DO NOTHING`,
+          `INSERT INTO publish_trial_checkpoint
+          (job_id, search_key, search_digest, search_size, next_index,
+           batch_count, descriptors, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
           jobId,
-          MANIFEST_SCHEMA_VERSION,
           searchArtifact.key,
           searchArtifact.sha256,
           searchArtifact.sizeBytes,
           position.cursor,
           assessmentBatches.length,
-          now,
-          now,
+          JSON.stringify(descriptors),
+          Date.now(),
         )
         .run();
-      for (const batch of batchArtifacts) {
-        await this.options.db
-          .prepare(
-            `INSERT INTO trial_match_assessment_batches
-             (id, job_id, batch_index, input_artifact_key, input_sha256,
-              input_size_bytes, result_artifact_key, result_sha256,
-              result_size_bytes, status, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-             ON CONFLICT(job_id, batch_index) DO NOTHING`,
-          )
-          .bind(
-            crypto.randomUUID(),
-            jobId,
-            batch.index,
-            batch.inputArtifact.key,
-            batch.inputArtifact.sha256,
-            batch.inputArtifact.sizeBytes,
-            batch.resultArtifact?.key ?? null,
-            batch.resultArtifact?.sha256 ?? null,
-            batch.resultArtifact?.sizeBytes ?? null,
-            batch.resultArtifact ? "completed" : "pending",
-            now,
-            now,
-          )
-          .run();
-      }
     } catch (error) {
-      const manifest = await this.readManifest(jobId);
-      if (!manifest) {
-        for (const key of written) await this.options.r2.delete(key);
-      }
-      throw error;
+      const current = await this.readManifest(jobId);
+      if (
+        current?.status !== "ready" ||
+        current.searchArtifactKey !== searchArtifact.key ||
+        current.searchSha256 !== searchArtifact.sha256 ||
+        current.totalBatches !== assessmentBatches.length ||
+        current.currentBatchIndex < position.cursor
+      )
+        throw error;
     }
   }
 
@@ -503,49 +488,72 @@ export class D1R2TrialMatchCheckpointStore
     manifest: ManifestRow,
   ): Promise<void> {
     const batchIndex = position.cursor - 1;
-    const batch = checkpoint.assessmentBatches[batchIndex] ?? [];
-    const resultValues = Object.fromEntries(
-      batch
-        .map(
-          ({ trialKey }) =>
-            [trialKey, checkpoint.assessedResults[trialKey]] as const,
-        )
-        .filter((entry): entry is [string, TrialAssessment] =>
-          Boolean(entry[1]),
-        ),
-    );
+    const batch = checkpoint.assessmentBatches[batchIndex];
+    const row = (await this.readBatchRows(jobId))[batchIndex];
+    if (!batch || row?.batchIndex !== batchIndex || row.status !== "pending")
+      throw new Error("trial-checkpoint-batch-conflict");
+    const storedInput = await this.readArtifact(jobId, {
+      key: row.inputArtifactKey,
+      sha256: row.inputSha256,
+      sizeBytes: row.inputSizeBytes,
+    });
+    const schema = z.array(assessmentRequestSchema);
+    if (
+      JSON.stringify(schema.parse(storedInput)) !==
+      JSON.stringify(schema.parse(batch))
+    )
+      throw new Error("trial-checkpoint-input-conflict");
     const resultArtifact = await this.writeArtifact(
       `${CHECKPOINT_PREFIX}${jobId}/v2/result-${batchIndex}`,
-      resultValues,
+      batchResults(batch, checkpoint.assessedResults),
     );
     try {
-      await this.options.db
+      // The sequential cursor is updated by the same statement's trigger.
+      const written = await this.options.db
         .prepare(
           `UPDATE trial_match_assessment_batches
            SET result_artifact_key = ?, result_sha256 = ?,
                result_size_bytes = ?, status = 'completed', updated_at = ?
-           WHERE job_id = ? AND batch_index = ? AND status = 'pending'`,
+           WHERE id = ? AND job_id = ? AND batch_index = ? AND status = 'pending'
+             AND input_artifact_key = ?
+             AND EXISTS (SELECT 1 FROM trial_match_manifests m
+               WHERE m.job_id = ? AND m.status='ready' AND m.schema_version=1
+                 AND m.search_artifact_key=? AND m.current_batch_index=?)
+           RETURNING id`,
         )
         .bind(
           resultArtifact.key,
           resultArtifact.sha256,
           resultArtifact.sizeBytes,
           Date.now(),
+          row.id,
           jobId,
           batchIndex,
+          row.inputArtifactKey,
+          jobId,
+          manifest.searchArtifactKey,
+          batchIndex,
         )
-        .run();
-      await this.options.db
-        .prepare(
-          `UPDATE trial_match_manifests
-           SET current_batch_index = ?, updated_at = ?
-           WHERE job_id = ? AND status = 'ready' AND current_batch_index = ?`,
-        )
-        .bind(position.cursor, Date.now(), jobId, manifest.currentBatchIndex)
-        .run();
+        .first<{ id: string }>();
+      if (written?.id !== row.id)
+        throw new Error("trial-checkpoint-advance-conflict");
     } catch (error) {
-      await this.options.r2.delete(resultArtifact.key);
-      throw error;
+      const committed = await this.options.db
+        .prepare(
+          `SELECT 1 FROM trial_match_manifests m JOIN trial_match_assessment_batches b ON b.job_id=m.job_id
+         WHERE m.job_id=? AND m.status='ready' AND m.search_artifact_key=? AND m.current_batch_index>=?
+           AND b.id=? AND b.status='completed' AND b.result_artifact_key=? AND b.result_sha256=?`,
+        )
+        .bind(
+          jobId,
+          manifest.searchArtifactKey,
+          position.cursor,
+          row.id,
+          resultArtifact.key,
+          resultArtifact.sha256,
+        )
+        .first();
+      if (!committed) throw error;
     }
   }
 
@@ -575,7 +583,18 @@ export class D1R2TrialMatchCheckpointStore
       );
     }
     const rows = await this.readBatchRows(manifest.jobId);
-    if (rows.length !== manifest.totalBatches) {
+    if (
+      rows.length !== manifest.totalBatches ||
+      manifest.currentBatchIndex < 0 ||
+      manifest.currentBatchIndex > manifest.totalBatches ||
+      rows.some(
+        (row, index) =>
+          row.batchIndex !== index ||
+          (manifest.schemaVersion === 1 &&
+            index < manifest.currentBatchIndex &&
+            row.status !== "completed"),
+      )
+    ) {
       return this.failManifestRead(
         "missing",
         manifest.jobId,
@@ -742,6 +761,19 @@ export class InMemoryTrialMatchCheckpointStore
 }
 
 export { cleanupOrphanedTrialMatchCheckpointArtifacts } from "@workers/shared/publication-cleanup";
+
+function batchResults(
+  batch: TrialAssessmentRequest[],
+  results: Record<string, TrialAssessment>,
+) {
+  return Object.fromEntries(
+    batch.map(({ trialKey }) => {
+      const result = results[trialKey];
+      if (!result) throw new Error("trial-checkpoint-incomplete-results");
+      return [trialKey, trialAssessmentSchema.parse(result)];
+    }),
+  );
+}
 
 function kvKey(jobId: string): string {
   return `${KV_PREFIX}${jobId}`;

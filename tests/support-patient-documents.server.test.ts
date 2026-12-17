@@ -135,10 +135,8 @@ describe("support patient documents service", () => {
     ).toMatchObject({ status: "archived", statusVersion: 2 });
   });
   it("requires the displayed insight to belong to the latest job and expected revision", async () => {
-    const {
-      approveSupportDocumentExtraction,
-      getSupportPatientDocumentDetail,
-    } = await import("~/lib/services/support-patient-documents.server");
+    const { reviewSupportDocumentSummary, getSupportPatientDocumentDetail } =
+      await import("~/lib/services/support-patient-documents.server");
     const patientId = "preview-patient";
     const reviewerId = "reviewer";
     const documentId = "preview-record";
@@ -200,12 +198,12 @@ describe("support patient documents service", () => {
     );
     expect(preview?.insight?.jobId).toBe("job-old");
     expect(preview?.jobs[0]?.id).toBe("job-new");
-    const approve = (
+    const review = (
       jobId: string,
       expectedVersion: number,
       expectedInsightRevision: string,
     ) =>
-      approveSupportDocumentExtraction({
+      reviewSupportDocumentSummary({
         jobId,
         documentId,
         patientId,
@@ -214,7 +212,7 @@ describe("support patient documents service", () => {
         reviewerId,
       });
     await expect(
-      approve("job-old", 0, preview?.insight?.reviewRevision ?? ""),
+      review("job-old", 0, preview?.insight?.reviewRevision ?? ""),
     ).rejects.toThrow("document_changed");
     await context.db.insert(documentInsights).values({
       jobId: "job-new",
@@ -228,25 +226,38 @@ describe("support patient documents service", () => {
       (await getSupportPatientDocumentDetail(patientId, documentId))?.insight
         ?.reviewRevision ?? "";
     const before = await revision();
-    await expect(approve("job-new", 1, before)).rejects.toThrow(
+    await expect(review("job-new", 1, before)).rejects.toThrow(
       "document_changed",
     );
     await context.db
       .update(documentInsights)
       .set({ summary: "Replaced in same second", updatedAt: then })
       .where(eq(documentInsights.jobId, "job-new"));
-    await expect(approve("job-new", 0, before)).rejects.toThrow(
+    await expect(review("job-new", 0, before)).rejects.toThrow(
       "document_changed",
     );
     const latest = await revision();
-    await approve("job-new", 0, latest);
-    await expect(approve("job-new", 0, latest)).rejects.toThrow(
+    await review("job-new", 0, latest);
+    await expect(review("job-new", 0, latest)).rejects.toThrow(
       "document_changed",
     );
+    const reviewed = (
+      await getSupportPatientDocumentDetail(patientId, documentId)
+    )?.insight;
+    expect(reviewed?.insightMetadata?.summaryReview).toMatchObject({
+      reviewerId,
+      jobId: "job-new",
+      scope: "summary_and_highlights",
+      revision: latest,
+    });
+    expect(reviewed?.insightMetadata?.clinicalVerification).toBeUndefined();
+    expect(reviewed?.reviewedBy).toBeNull();
+    expect(reviewed?.reviewedAt).toBeNull();
     expect(
-      (await getSupportPatientDocumentDetail(patientId, documentId))?.insight
-        ?.reviewedBy,
-    ).toBe(reviewerId);
+      (await context.db.select().from(documentAuditEntries)).map(
+        (row) => row.action,
+      ),
+    ).toEqual(["summary_reviewed"]);
     await context.db
       .update(documentProcessingJobs)
       .set({ status: "processing", attempts: 1 })
@@ -268,7 +279,7 @@ describe("support patient documents service", () => {
       reviewedAt: null,
       reviewedBy: null,
     });
-    await expect(approve("job-new", 0, latest)).rejects.toThrow(
+    await expect(review("job-new", 0, latest)).rejects.toThrow(
       "document_changed",
     );
   });

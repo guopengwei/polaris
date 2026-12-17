@@ -4,8 +4,13 @@ import {
   normalizeScoreBreakdown,
 } from "@workers/trial-matcher/batch-response";
 import {
+  formatRegistryCriteriaWithIds,
+  indexExplicitRegistryCriteria,
+} from "@workers/trial-matcher/criteria";
+import {
   mapStudyToTrial,
   parseCtgovAge,
+  TrialRegistrySource,
 } from "@workers/trial-matcher/registry-source";
 import { TrialMatchPhaseRunner } from "@workers/trial-matcher/runner";
 import {
@@ -75,6 +80,118 @@ describe("trial match phases", () => {
     mockLoggerError.mockReset();
 
     global.fetch = vi.fn();
+  });
+
+  it("distinguishes unavailable and partial discovery from verified empty before publication", async () => {
+    const fetch = vi
+      .spyOn(TrialRegistrySource.prototype, "fetchPage")
+      .mockRejectedValue(new Error("upstream unavailable"));
+    const publish = vi
+      .spyOn(runner.publication, "replaceMatches")
+      .mockResolvedValue(undefined);
+    const request = {
+      patientId: "synthetic-registry",
+      contextSummary: "Synthetic Lung Cancer",
+      resultSetId: "synthetic-run",
+    };
+    mockGenerateContent.mockResolvedValue({
+      text: JSON.stringify({ condition: "Lung Cancer" }),
+    });
+    try {
+      await expect(runner.discovery.run(request)).rejects.toThrow(
+        "trial-registry-unavailable",
+      );
+      fetch.mockResolvedValueOnce({ trials: [] });
+      await expect(runner.discovery.run(request)).rejects.toThrow(
+        "trial-registry-partial",
+      );
+      expect(publish).not.toHaveBeenCalled();
+      fetch.mockResolvedValue({ trials: [] });
+      await expect(runner.discovery.run(request)).resolves.toMatchObject({
+        provisionalCount: 0,
+        trials: [],
+      });
+      expect(publish).toHaveBeenCalledTimes(1);
+    } finally {
+      fetch.mockRestore();
+      publish.mockRestore();
+    }
+  });
+
+  it("keeps unbulleted exclusions, continuation lines, polarity and source offsets", () => {
+    const raw =
+      "Inclusion Criteria:\r\n- Same\r\n  when specified\r\nExclusion Criteria:\r\nSame\r\n- Other";
+    const criteria = indexExplicitRegistryCriteria(raw);
+    expect(criteria.map((item) => item.kind)).toEqual([
+      "inclusion",
+      "inclusion",
+      "exclusion",
+      "exclusion",
+    ]);
+    expect(
+      criteria.map((item) => raw.slice(item.sourceStart, item.sourceEnd)),
+    ).toEqual(["Same", "when specified", "Same", "Other"]);
+    expect(formatRegistryCriteriaWithIds(raw)).toContain("[criterion:3] Same");
+    const ambiguous = normalizeCriteriaAssessments(
+      [
+        {
+          criterion: "Same",
+          result: "met",
+          patient_evidence_refs: ["patient:1"],
+        },
+      ],
+      true,
+      new Set(["patient:1"]),
+      raw,
+    );
+    expect(ambiguous).toHaveLength(4);
+    expect(ambiguous.every((finding) => finding.result === "unclear")).toBe(
+      true,
+    );
+  });
+
+  it("checks an open sixth site, not the truncated display or a closed first site", () => {
+    const trial = mapStudyToTrial({
+      protocolSection: {
+        identificationModule: { nctId: "NCT00001000" },
+        statusModule: { overallStatus: "RECRUITING" },
+        eligibilityModule: { eligibilityCriteria: "Inclusion: Adults" },
+        contactsLocationsModule: {
+          locations: Array.from({ length: 6 }, (_, i) => ({
+            city: `Town ${i}`,
+            country: i === 5 ? "Canada" : "Japan",
+            status: i === 5 ? "RECRUITING" : "NOT_YET_RECRUITING",
+          })),
+        },
+      },
+    });
+    if (!trial) throw new Error("missing-trial-fixture");
+    const terms = {
+      condition: "Lung cancer",
+      biomarkers: [],
+      conditionKeywords: [],
+      keywords: [],
+      mutationKeywords: [],
+      negativeKeywords: [],
+      demographics: {},
+      location: "Canada",
+    };
+    expect(trial.location).not.toContain("Canada");
+    expect(trial.sites).toHaveLength(6);
+    expect(evaluatePreAssessment(trial, terms, true).allowAssessment).toBe(
+      true,
+    );
+    expect(
+      evaluatePreAssessment(trial, { ...terms, location: "Japan" }, true)
+        .allowAssessment,
+    ).toBe(false);
+    expect(
+      evaluatePreAssessment(
+        { ...trial, statusKey: "enrolling by invitation" },
+        terms,
+        true,
+      ).allowAssessment,
+    ).toBe(false);
   });
 
   it("matches biomarker tokens without substring collisions", () => {
@@ -1753,7 +1870,12 @@ describe("trial match phases", () => {
               conditionsModule: { conditions: ["Lung Cancer"] },
               contactsLocationsModule: {
                 locations: [
-                  { city: "Toronto", state: "Ontario", country: "Canada" },
+                  {
+                    city: "Toronto",
+                    state: "Ontario",
+                    country: "Canada",
+                    status: "RECRUITING",
+                  },
                 ],
               },
             },

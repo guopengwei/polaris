@@ -32,6 +32,8 @@ export const koAttention = {
   historical: "과거 보고서",
   review: "검토",
   retry: "무료 재시도",
+  previousDraft: "이전 초안",
+  manualEntry: "직접 입력",
   saveLater: "나중을 위해 저장",
   skip: "이 분석 건너뛰기",
   reason: "이유",

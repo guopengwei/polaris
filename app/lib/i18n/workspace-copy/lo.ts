@@ -29,6 +29,8 @@ export const loAttention = {
   historical: "ລາຍງານເກົ່າ",
   review: "ກວດສອບ",
   retry: "ລອງໃໝ່ຟຣີ",
+  previousDraft: "ຮ່າງກ່ອນໜ້າ",
+  manualEntry: "ປ້ອນເອງ",
   saveLater: "ບັນທຶກໄວ້ພາຍຫຼັງ",
   skip: "ຂ້າມການວິເຄາະນີ້",
   reason: "ເຫດຜົນ",

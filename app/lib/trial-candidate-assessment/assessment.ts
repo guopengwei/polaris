@@ -1,3 +1,4 @@
+import { trialRecruitment } from "~/lib/trial-recruitment";
 import type {
   ClinicalRelevanceRationale,
   CriterionFinding,
@@ -14,11 +15,13 @@ import type {
   VerifiedConflict,
 } from "./contracts";
 import {
+  TRIAL_CANDIDATE_ASSESSMENT_CONTRACT,
   TRIAL_CANDIDATE_ASSESSMENT_V2_CONTRACT,
   TRIAL_CANDIDATE_ASSESSMENT_V3_CONTRACT,
   TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT,
   TRIAL_CANDIDATE_ASSESSMENT_V5_CONTRACT,
 } from "./contracts";
+import { governedScreeningEvidence } from "./screening-evidence";
 
 const TIER_ORDER: Record<ReviewTier, number> = {
   "review-first": 0,
@@ -422,45 +425,6 @@ function unique(values: string[]): string[] {
   return Array.from(new Set(values)).sort((left, right) =>
     left.localeCompare(right),
   );
-}
-
-function governedScreeningEvidence(
-  evidence: PatientEvidence[],
-  assessedAt: string,
-  policyVersion: "clinical-relevance/1" | "clinical-relevance/2",
-): PatientEvidence[] {
-  const assessedAtMs = Date.parse(assessedAt);
-  return evidence.filter((fact) => {
-    const observedAtMs = Date.parse(fact.observedAt);
-    const ageDays = (assessedAtMs - observedAtMs) / 86_400_000;
-    const kind = normalize(fact.kind);
-    const maximumAgeDays = /(biomarker|mutation|variant|genomic)/u.test(kind)
-      ? 730
-      : /stage/u.test(kind)
-        ? 180
-        : 3650;
-    const verified =
-      fact.verification === "verified" && fact.precision === "exact";
-    const resolvedPrimaryDisease =
-      policyVersion === "clinical-relevance/2" &&
-      fact.verification === "unverified" &&
-      fact.evidenceAuthority === "resolved-primary-disease" &&
-      /^(disease|diagnosis|cancer|subtype)$/u.test(kind);
-    const resolvedMolecularFinding =
-      policyVersion === "clinical-relevance/2" &&
-      fact.verification === "unverified" &&
-      fact.evidenceAuthority === "resolved-molecular-finding" &&
-      /(biomarker|mutation|variant|genomic)/u.test(kind) &&
-      fact.precision === "exact";
-    return (
-      (verified || resolvedPrimaryDisease || resolvedMolecularFinding) &&
-      fact.contradiction === "none" &&
-      fact.permittedUse === "trial-screening" &&
-      Number.isFinite(ageDays) &&
-      ageDays >= 0 &&
-      ageDays <= maximumAgeDays
-    );
-  });
 }
 
 function registryClinicalText(version: RegistryVersion): string {
@@ -1265,6 +1229,9 @@ export function runTrialCandidateAssessment(
   input: TrialAssessmentJobInput,
 ): TrialCandidateAssessment {
   validateInput(input);
+  // Legacy ranking has no discovery policy. Retain historical records for
+  // audit, but never let sparse closed records win by having fewer unknowns.
+  const referralBlocked = new Set<string>();
   const candidates: TrialCandidate[] = input.registryVersions.flatMap(
     (version) => {
       const sites = enrichSiteFeasibility(version, input.snapshot);
@@ -1272,6 +1239,17 @@ export function runTrialCandidateAssessment(
       const assessedCriteria = assessedVersion.criteria.filter(
         (criterion) => criterion.assessmentScope !== "audit-only",
       );
+      const referralBlock =
+        input.contractVersion === TRIAL_CANDIDATE_ASSESSMENT_CONTRACT
+          ? trialRecruitment(version.recruitmentStatus) !== "open"
+            ? "Overall registration does not confirm open recruitment"
+            : !sites.some((site) => trialRecruitment(site.status) === "open")
+              ? "No explicitly recruiting site was reported"
+              : !assessedCriteria.some((criterion) => criterion.text.trim())
+                ? "No assessable registry criteria were reported"
+                : null
+          : null;
+      if (referralBlock) referralBlocked.add(version.id);
       const evaluated = assessedCriteria.map((criterion) =>
         evaluateCriterion(
           assessedVersion,
@@ -1380,8 +1358,12 @@ export function runTrialCandidateAssessment(
           source: version.source,
           sourceRecordId: version.sourceRecordId,
           title: version.title ?? version.sourceRecordId,
-          reviewTier: tier.tier,
-          tierReasons: tier.reasons,
+          reviewTier: referralBlock
+            ? ("lower-priority-or-conflicts" as const)
+            : tier.tier,
+          tierReasons: referralBlock
+            ? [referralBlock, ...tier.reasons]
+            : tier.reasons,
           orderingFactors: buildOrderingFactors(
             assessedVersion,
             input,
@@ -1403,13 +1385,16 @@ export function runTrialCandidateAssessment(
       ];
     },
   );
-  candidates.sort((left, right) =>
-    input.policyVersions.ranking === "ranking/4"
-      ? compareV5(left, right)
-      : input.policyVersions.ranking === "ranking/2" ||
-          input.policyVersions.ranking === "ranking/3"
-        ? compareRankingV2(left, right, input)
-        : compareFactors(left, right),
+  candidates.sort(
+    (left, right) =>
+      Number(referralBlocked.has(left.registryVersionId)) -
+        Number(referralBlocked.has(right.registryVersionId)) ||
+      (input.policyVersions.ranking === "ranking/4"
+        ? compareV5(left, right)
+        : input.policyVersions.ranking === "ranking/2" ||
+            input.policyVersions.ranking === "ranking/3"
+          ? compareRankingV2(left, right, input)
+          : compareFactors(left, right)),
   );
   if (input.policyVersions.ranking === "ranking/4") {
     for (const [index, candidate] of candidates.entries()) {
@@ -1427,7 +1412,11 @@ export function runTrialCandidateAssessment(
   const portfolio =
     input.policyVersions.portfolio === "portfolio/2"
       ? selectV5Portfolio(candidates)
-      : selectPortfolio(candidates);
+      : selectPortfolio(
+          candidates.filter(
+            (candidate) => !referralBlocked.has(candidate.registryVersionId),
+          ),
+        );
   if (input.contractVersion === TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT) {
     const selectedForEligibility = new Set([
       ...portfolio.map((candidate) => candidate.id),

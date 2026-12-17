@@ -1,4 +1,7 @@
-import type { GroundedEvidenceBundleV1 } from "@workers/shared/grounded-evidence";
+import type {
+  GroundedClaimV1,
+  GroundedEvidenceBundleV1,
+} from "@workers/shared/grounded-evidence";
 import {
   type MtbExtraction,
   type MtbResult,
@@ -7,6 +10,15 @@ import {
 } from "~/lib/analysis-report/mtb-result";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import {
+  alterationIdentity,
+  bindMtbFacts,
+  bindMtbTier,
+  biomarkerIdentity,
+  indexMtbSources,
+  type MtbSourceProof,
+  verifiedMtbClaims,
+} from "./fact-evidence";
 import type { MtbInterpretation } from "./interpretation";
 
 export function unclassifiedTier(rationale: string): MtbTier {
@@ -31,26 +43,23 @@ export function getMtbAlterations(extraction: MtbExtraction | null) {
     ),
   );
 }
-export function assembleMtbResult(input: {
-  extraction: MtbExtraction | null;
-  interpretation: MtbInterpretation | null;
-  language: LanguageCode;
-  groundingStatus: "verified" | "partial";
-  bundle: GroundedEvidenceBundleV1 | null;
-}): MtbResult {
+export function assembleMtbResult(
+  input: MtbSourceProof & {
+    extraction: MtbExtraction | null;
+    interpretation: MtbInterpretation | null;
+    language: LanguageCode;
+    groundingStatus: "verified" | "partial";
+    bundle: GroundedEvidenceBundleV1 | null;
+  },
+): MtbResult {
   const { extraction, interpretation, language } = input;
   const copy =
     getMergedDictionary(language).dashboard.molecularTumorBoard.result;
-  const evidenceFor = (value: string) =>
-    (extraction?.factProvenance ?? [])
-      .filter((p) =>
-        p.fact.toLocaleLowerCase().includes(value.toLocaleLowerCase()),
-      )
-      .map(({ sourceRef, locator }) => ({ sourceRef, locator }));
+  const evidenceFor = bindMtbFacts(extraction, input);
   const alterations = getMtbAlterations(extraction).map(
     ({ id, category, record }) => {
       const interpreted = interpretation?.alterations.find((a) => a.id === id);
-      return {
+      const detail = {
         id,
         category,
         gene: record.gene ?? null,
@@ -64,7 +73,10 @@ export function assembleMtbResult(input: {
         vaf: record.vaf ?? null,
         copyNumber: record.copyNumber ?? null,
         classification: record.classification ?? null,
-        evidence: evidenceFor(record.gene ?? record.alteration ?? "\u0000"),
+      };
+      return {
+        ...detail,
+        evidence: evidenceFor(alterationIdentity(detail)),
         tier: interpreted?.tier ?? unclassifiedTier(copy.tier.unclassified),
         clinicalNotes: interpreted?.clinicalNotes ?? [],
       };
@@ -76,13 +88,17 @@ export function assembleMtbResult(input: {
           key,
           value,
           interpretation: null,
-          evidence: evidenceFor(value),
+          evidence: evidenceFor(biomarkerIdentity(key, value)),
         })),
       )
     : [];
   const dataGaps = [...(extraction?.sourceGaps ?? [])];
   if (!interpretation) dataGaps.push(copy.summary.fallback);
-  if ([...alterations, ...biomarkers].some((a) => !a.evidence.length))
+  if (
+    extraction &&
+    ((!alterations.length && !biomarkers.length) ||
+      [...alterations, ...biomarkers].some((a) => !a.evidence.length))
+  )
     dataGaps.push(copy.gaps.provenance);
   return {
     schema: "mtb-result/v1",
@@ -146,69 +162,63 @@ export function assembleMtbResult(input: {
   };
 }
 
-function normalizeQuote(text: string): string {
-  return text
-    .normalize("NFKC")
-    .replace(/\u00ad/g, "")
-    .replace(/[-‐‑‒–—]\s*\r?\n\s*/g, "")
-    .replace(/[-‐‑‒–—]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLocaleLowerCase();
-}
 export function verifyMtbTierEvidence(
   result: MtbResult,
-  input: {
-    sourceText: { "patient:pathology": string; "patient:genomics": string };
+  input: MtbSourceProof & {
     groundingStatus: "verified" | "partial";
     bundle: GroundedEvidenceBundleV1 | null;
+    claims?: GroundedClaimV1[];
   },
 ): { result: MtbResult; tierDowngrades: number } {
   const copy = getMergedDictionary(result.language as LanguageCode).dashboard
     .molecularTumorBoard.result;
-  const externalRefs = new Set(
-    input.bundle?.sources.map((s) => s.id.replace(/^external:/, "ext:")) ?? [],
-  );
+  const rows = indexMtbSources(input);
+  const claims = verifiedMtbClaims(input);
   let tierDowngrades = 0;
   const alterations = result.alterations.map((alteration) => {
-    const tier = alteration.tier;
-    if (tier.basis === "none") return alteration;
-    const verified =
-      tier.evidence.length > 0 &&
-      tier.evidence.every((e) => {
-        if (tier.basis === "external_evidence")
-          return (
-            input.groundingStatus === "verified" &&
-            externalRefs.has(e.sourceRef)
-          );
-        const source =
-          input.sourceText[e.sourceRef as keyof typeof input.sourceText];
-        return Boolean(
-          source &&
-            e.locator.trim() &&
-            e.quote &&
-            normalizeQuote(e.quote).length &&
-            normalizeQuote(source).includes(normalizeQuote(e.quote)),
-        );
-      });
-    if (verified) return alteration;
+    if (alteration.tier.basis === "none") return alteration;
+    const tier = bindMtbTier(alteration, result.tumorContext, rows, claims);
+    if (tier) return { ...alteration, tier };
     tierDowngrades++;
     return { ...alteration, tier: unclassifiedTier(copy.tier.unclassified) };
   });
+  if (!tierDowngrades)
+    return { tierDowngrades, result: { ...result, alterations } };
+  // Interpretation prose has no reliable dependency graph. Regenerate all
+  // potentially dependent fields rather than searching them for tier words.
   return {
     tierDowngrades,
     result: {
       ...result,
-      alterations,
+      alterations: alterations.map((a) => ({
+        ...a,
+        clinicalNotes: [],
+        tier:
+          a.tier.basis === "none"
+            ? unclassifiedTier(copy.tier.unclassified)
+            : {
+                ...a.tier,
+                rationale:
+                  a.tier.basis === "source_reported"
+                    ? copy.tier.sourceReported
+                    : copy.tier.externalEvidence,
+              },
+      })),
       summary: {
-        ...result.summary,
-        assessmentStatus: tierDowngrades
-          ? "partial"
-          : result.summary.assessmentStatus,
+        plainLanguage: copy.summary.fallback,
+        clinicianHeadline: copy.summary.reviewRequired,
+        assessmentStatus: "partial",
       },
-      dataGaps: tierDowngrades
-        ? [...result.dataGaps, copy.gaps.tierUnverified]
-        : result.dataGaps,
+      discussionItems: [
+        {
+          id: "review",
+          question: copy.discussion.defaultQuestion,
+          alterationIds: alterations.map((a) => a.id),
+          evidence: [],
+        },
+      ],
+      limitations: [copy.summary.reviewRequired, copy.limitations.sourceBound],
+      dataGaps: [...result.dataGaps, copy.gaps.tierUnverified],
     },
   };
 }
@@ -220,6 +230,7 @@ export function finalizeMtbResult(
   const expectedIds = getMtbAlterations(input.extraction).map((a) => a.id);
   const providedIds = input.interpretation?.alterations.map((a) => a.id) ?? [];
   const interpretation =
+    input.extraction &&
     expectedIds.length === providedIds.length &&
     expectedIds.every((id) => providedIds.filter((p) => p === id).length === 1)
       ? input.interpretation

@@ -11,7 +11,6 @@ import {
 import { db } from "~/lib/database/db.server";
 import {
   biomarkerResults,
-  dataCampaigns,
   dataExports,
   documents as documentsTable,
   patientConsents,
@@ -20,10 +19,9 @@ import {
   timelineEvents,
 } from "~/lib/database/schema";
 import { DataExportError } from "~/lib/services/errors";
+import { requireExportReceipt } from "./research-consent-contract.server";
 
 type ExportSection = "documents" | "biomarkers" | "timeline";
-
-const DEIDENTIFICATION_POLICY_VERSION = "structured_allowlist_v2" as const;
 
 export type PatientDataExportRequest = {
   patientId: string;
@@ -107,13 +105,15 @@ export async function generatePatientDataExport(
     ),
   });
 
-  if (!consent || !consent.consentGiven || consent.revokedAt) {
+  if (!consent?.consentGiven || consent.revokedAt) {
     throw new DataExportError("consent_required", 409);
   }
 
-  const campaign = await database.query.dataCampaigns.findFirst({
-    where: eq(dataCampaigns.id, campaignId),
-  });
+  const {
+    receipt,
+    hash: consentReceiptHash,
+    revision,
+  } = await requireExportReceipt(consent);
 
   const dateShiftOffset = deriveDateShiftOffset(consent.id);
   const payload: PatientDataExportPayload = {};
@@ -155,16 +155,12 @@ export async function generatePatientDataExport(
       .where(eq(biomarkerResults.patientId, patientId));
 
     const exportedRows = biomarkerRows.map((row) => ({
-      biomarker: exportCategory(
-        row.biomarker,
-        EXPORT_BIOMARKERS,
+      biomarker:
+        exportCategory(row.biomarker, EXPORT_BIOMARKERS, "unspecified") ??
         "unspecified",
-      )!,
-      resultType: exportCategory(
-        row.resultType,
-        ["numeric", "qualitative"],
+      resultType:
+        exportCategory(row.resultType, ["numeric", "qualitative"], "numeric") ??
         "numeric",
-      )!,
       value: row.value ?? null,
       stringValue: exportCategory(row.stringValue, [
         "positive",
@@ -204,9 +200,11 @@ export async function generatePatientDataExport(
       .where(eq(timelineEvents.patientId, patientId));
 
     payload.timeline = timelineRows.map((event) => ({
-      eventType: exportCategory(event.eventType, EXPORT_EVENT_TYPES, "other")!,
+      eventType:
+        exportCategory(event.eventType, EXPORT_EVENT_TYPES, "other") ?? "other",
       eventDate: shiftFlexibleDate(event.eventDate, dateShiftOffset),
-      title: exportCategory(event.eventType, EXPORT_EVENT_TYPES, "other")!,
+      title:
+        exportCategory(event.eventType, EXPORT_EVENT_TYPES, "other") ?? "other",
       description: null,
     }));
     activeSections.push("timeline");
@@ -227,12 +225,8 @@ export async function generatePatientDataExport(
     metadata && typeof metadata.initiatedBy === "string"
       ? metadata.initiatedBy
       : null;
-  const consentReceiptHash = extractConsentReceiptHash(
-    consent.metadata ?? null,
-  );
-
-  const rewardAmountCents = campaign?.rewardAmountCents ?? 0;
-  const rewardCurrency = campaign?.rewardCurrency ?? "USD";
+  const { amountCents: rewardAmountCents, currency: rewardCurrency } =
+    receipt.compensation;
   // The first durable export fixes its contents and financial terms. Every later
   // write uses that identity and saved terms, including after a partial failure.
   const exportMetadata = JSON.stringify({
@@ -244,7 +238,9 @@ export async function generatePatientDataExport(
     consentId: consent.id,
     consentReceiptHash,
     dateShiftOffset,
-    deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
+    deidentificationPolicyVersion: receipt.deidentification.policyVersion,
+    consentRevision: revision,
+    termsVersion: receipt.termsVersion,
     rewardAmountCents,
     rewardCurrency,
   });
@@ -253,6 +249,18 @@ export async function generatePatientDataExport(
         AND j.execution_token = ${request.execution.token} AND j.status = 'processing'
         AND j.campaign_id = ${campaignId} AND j.patient_id = ${patientId})`
     : sql`1`;
+  // Publication and recovery must both be bound to the current, non-revoked event.
+  const isCurrent = sql`c.id = ${consent.id} AND c.patient_id = ${patientId}
+      AND c.campaign_id = ${campaignId} AND c.consent_given = 1 AND c.revoked_at IS NULL
+      AND c.metadata IS ${consent.metadata} AND c.updated_at = ${Math.floor(consent.updatedAt.getTime() / 1000)}
+      AND EXISTS (SELECT 1 FROM consent_events e WHERE e.id=${revision} AND e.consent_id=c.id
+        AND e.event_type='consent_granted' AND json_extract(e.payload,'$.receiptHash')=${consentReceiptHash}
+        AND json_extract(e.payload,'$.actorId')=c.patient_id AND json_extract(e.payload,'$.campaignId')=c.campaign_id)
+      AND EXISTS (SELECT 1 FROM data_campaigns campaign WHERE campaign.id=c.campaign_id AND campaign.status='active'
+        AND campaign.organization_name IS ${receipt.campaign.organizationName} AND campaign.purpose IS ${receipt.campaign.purpose}
+        AND campaign.requestor_type IS ${receipt.campaign.requestorType} AND campaign.usage_type IS ${receipt.campaign.usageType}
+        AND coalesce(campaign.data_snapshot_version,'v1') IS ${receipt.termsVersion})
+      AND ${ownsJob}`;
   const timestamp = Math.floor(now.getTime() / 1000);
   await database.run(sql`
     INSERT INTO data_exports (id, patient_id, campaign_id, export_date, data_types, anonymized_data,
@@ -260,13 +268,13 @@ export async function generatePatientDataExport(
     SELECT ${exportId}, ${patientId}, ${campaignId}, ${timestamp}, ${JSON.stringify(activeSections)},
       ${JSON.stringify(payload)}, 'json', ${requestedBy}, ${exportMetadata}, ${recordCount}, 'pending',
       ${rewardAmountCents > 0 ? `reward:${exportId}` : null}, ${timestamp}
-    FROM patient_consents c WHERE c.id = ${consent.id} AND c.patient_id = ${patientId}
-      AND c.campaign_id = ${campaignId} AND c.consent_given = 1 AND c.revoked_at IS NULL
-      AND c.metadata IS ${consent.metadata} AND c.updated_at = ${Math.floor(consent.updatedAt.getTime() / 1000)}
-      AND ${ownsJob}
+    FROM patient_consents c WHERE ${isCurrent}
     ON CONFLICT (id) DO NOTHING`);
   const persisted = await database.query.dataExports.findFirst({
-    where: eq(dataExports.id, exportId),
+    where: and(
+      eq(dataExports.id, exportId),
+      sql`EXISTS (SELECT 1 FROM patient_consents c WHERE ${isCurrent})`,
+    ),
   });
   if (!persisted) throw new DataExportError("consent_required", 409);
   if (persisted.patientId !== patientId || persisted.campaignId !== campaignId)
@@ -275,7 +283,17 @@ export async function generatePatientDataExport(
     rewardAmountCents?: number;
     rewardCurrency?: string;
     consentId?: string;
+    consentReceiptHash?: string;
+    consentRevision?: string;
   };
+  if (
+    saved.consentId !== consent.id ||
+    saved.consentReceiptHash !== consentReceiptHash ||
+    saved.consentRevision !== revision ||
+    saved.rewardAmountCents !== rewardAmountCents ||
+    saved.rewardCurrency !== rewardCurrency
+  )
+    throw new DataExportError("consent_required", 409);
   await database
     .insert(supportAuditEntries)
     .values({
@@ -356,22 +374,4 @@ function deriveDateShiftOffset(consentId: string): number {
   }
   const bounded = Math.abs(hash % 20);
   return bounded + 1; // 1-20 day shift for determinism
-}
-
-function extractConsentReceiptHash(
-  metadataRaw: string | null | undefined,
-): string | null {
-  if (!metadataRaw) return null;
-
-  try {
-    const parsed = JSON.parse(metadataRaw) as unknown;
-    if (!parsed || typeof parsed !== "object") {
-      return null;
-    }
-
-    const value = (parsed as Record<string, unknown>).polarisConsentReceiptHash;
-    return typeof value === "string" ? value : null;
-  } catch {
-    return null;
-  }
 }

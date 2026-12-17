@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { CalendarClockIcon, UploadCloudIcon, UsersIcon } from "lucide-react";
 import { useMemo } from "react";
 import { data, href, Outlet, useLocation } from "react-router";
@@ -66,7 +66,11 @@ export async function loader({ request }: Route.LoaderArgs) {
       openTodoCount,
     ] = await Promise.all([
       db.query.patientCaregivers.findMany({
-        where: eq(patientCaregivers.caregiverId, user.id),
+        where: and(
+          eq(patientCaregivers.caregiverId, user.id),
+          isNull(patientCaregivers.revokedAt),
+          isNull(patientCaregivers.deletedAt),
+        ),
       }),
       db
         .select({ value: sql<number>`COUNT(*)` })
@@ -96,6 +100,7 @@ export async function loader({ request }: Route.LoaderArgs) {
         .leftJoin(
           messageThreads,
           and(
+            eq(patientCaregivers.id, messageThreads.relationshipId),
             eq(patientCaregivers.patientId, messageThreads.patientId),
             eq(patientCaregivers.caregiverId, messageThreads.caregiverId),
           ),
@@ -104,6 +109,8 @@ export async function loader({ request }: Route.LoaderArgs) {
           and(
             eq(patientCaregivers.caregiverId, user.id),
             eq(patientCaregivers.status, "accepted"),
+            isNull(patientCaregivers.revokedAt),
+            isNull(patientCaregivers.deletedAt),
           ),
         )
         .orderBy(desc(patientCaregivers.lastAccessedAt))
@@ -121,6 +128,8 @@ export async function loader({ request }: Route.LoaderArgs) {
           and(
             eq(patientCaregivers.caregiverId, user.id),
             eq(patientCaregivers.status, "accepted"),
+            isNull(patientCaregivers.revokedAt),
+            isNull(patientCaregivers.deletedAt),
           ),
         )
         .then((rows) => Number(rows[0]?.value ?? 0)),
@@ -137,6 +146,8 @@ export async function loader({ request }: Route.LoaderArgs) {
           and(
             eq(patientCaregivers.caregiverId, user.id),
             eq(patientCaregivers.status, "accepted"),
+            isNull(patientCaregivers.revokedAt),
+            isNull(patientCaregivers.deletedAt),
             eq(todo.completed, false),
           ),
         )
@@ -172,6 +183,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       where: and(
         eq(patientCaregivers.patientId, user.id),
         eq(patientCaregivers.status, "accepted"),
+        isNull(patientCaregivers.revokedAt),
+        isNull(patientCaregivers.deletedAt),
       ),
     }),
   ]);

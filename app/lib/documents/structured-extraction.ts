@@ -10,11 +10,8 @@ import {
   type LabResultCategory,
   type LabResultRelevanceReason,
 } from "~/lib/clinical/lab-results";
-import { parseLocaleAwareFiniteNumber } from "~/lib/clinical/number-parser";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
-import { normalizeLanguage } from "~/lib/i18n/config";
-import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import { normaliseDateLike, normaliseFallbackDate } from "./date-fallback";
 import {
@@ -29,6 +26,7 @@ import {
   normalizeDateContext,
   REPORT_DATE_LABEL_PRIORITIES,
 } from "./international-date-labels";
+import { type LabOccurrence, parseLabObservation } from "./lab-observation";
 import {
   nativePresentation,
   nativePresentationInstruction,
@@ -44,6 +42,7 @@ import {
 import {
   type GeminiStructuredPayload,
   geminiStructuredPayloadSchema,
+  labRowSchema,
 } from "./structured-extraction-schema";
 import { tableDateFieldAt } from "./table-date-context";
 
@@ -248,6 +247,7 @@ export type StructuredExtractionResult = {
   biomarkers: StructuredLabResult[];
   timelineEvents: StructuredTimelineEvent[];
   dateReview: StructuredDateReview;
+  labOccurrences?: LabOccurrence[];
 };
 
 type PatientExtractionContextDate = {
@@ -419,7 +419,7 @@ export async function extractStructuredInsights(
       labeledDate,
     );
     const normalize = () =>
-      normaliseStructuredPayload(parsed, dates, options.language);
+      normaliseStructuredPayload(parsed, dates, index, parsedResult.data);
     let normalized = normalize();
     if (
       (normalized.dateReview.omittedLabResultsMissingDate > 0 ||
@@ -532,6 +532,7 @@ function mergeStructuredExtractionResults(
     },
     labResults,
     biomarkers: labResults,
+    labOccurrences: results.flatMap((result) => result.labOccurrences ?? []),
     timelineEvents: exactUnique(
       results.flatMap((result) => result.timelineEvents),
     ),
@@ -625,7 +626,7 @@ Rules:
   2. oncology_relevant: tumor markers, IHC, molecular/genomic findings, MSI/MMR/TMB, PD-L1, germline/somatic cancer variants, and cancer-associated markers.
   3. cancer_care_monitoring: CBC/differential, ANC, hemoglobin, platelets, kidney function, liver function, electrolytes, albumin/protein, bilirubin, LDH, thyroid monitoring, coagulation studies, inflammatory markers, and nutritional markers commonly followed during cancer care.
 - Do NOT extract every normal routine lab row. Normal routine labs should be skipped unless they are oncology-relevant or common cancer-care monitoring labs.
-- For numeric lab results, provide 'value', 'unit', and optionally 'referenceMin' and 'referenceMax' if the document states reference ranges.
+- For numeric lab results, provide 'value', 'unit', and optionally 'referenceMin' and 'referenceMax' if the document states reference ranges. Copy each printed numeric token exactly as a string, including its decimal separators, grouping and any comparator (<, >, ≤, ≥); never translate or reformat tokens for the requested language.
 - Set 'abnormalFlag' only when the source explicitly marks the result high, low, critical, or abnormal; never infer it from the test name.
 - For qualitative, IHC, and genetic results, provide 'qualitativeValue' with the finding.
 - Include explicitly stated negative/normal oncology-relevant molecular findings when clinically meaningful.
@@ -687,7 +688,7 @@ Return ONLY JSON with this exact shape (no prose):
  "labResults": [
  {
  "name": "CA 19-9",
- "value": 45.2,
+ "value": "45.2",
  "unit": "U/mL",
  "referenceMin": 0,
  "referenceMax": 37,
@@ -719,9 +720,9 @@ Return ONLY JSON with this exact shape (no prose):
 function normaliseStructuredPayload(
   payload: GeminiStructuredPayload,
   dates: ReturnType<typeof structuredSourceDates>,
-  language?: string,
+  chunk = 0,
+  original: GeminiStructuredPayload = payload,
 ): StructuredExtractionResult {
-  const numberLocale = getIntlLocaleTag(normalizeLanguage(language));
   const clinicalImplications =
     typeof payload.clinicalImplications === "string" &&
     payload.clinicalImplications.trim().length > 0
@@ -735,108 +736,67 @@ function normaliseStructuredPayload(
     medications: normaliseStringArray(payload.entities?.medications),
   };
 
-  const rawLabResults = Array.isArray(payload.labResults)
-    ? payload.labResults
-    : Array.isArray(payload.biomarkers)
-      ? payload.biomarkers
-      : [];
-
   const dateReview: StructuredDateReview = createEmptyDateReview();
   const labResults: StructuredLabResult[] = [];
-  for (const entry of rawLabResults) {
-    if (!entry?.name) continue;
-
-    const numericValue = parseLocaleAwareFiniteNumber(
-      entry.value,
-      numberLocale,
-    );
-
-    const rawQualitative =
-      typeof entry.qualitativeValue === "string" &&
-      entry.qualitativeValue.trim().length > 0
-        ? entry.qualitativeValue.trim()
-        : typeof entry.value === "string" &&
-            entry.value.trim().length > 0 &&
-            numericValue === null &&
-            (!/\p{Number}/u.test(entry.value) ||
-              /^[+-]?\p{Number}+(?:[.,]\p{Number}+)?(?:%|\+)$/u.test(
-                entry.value.trim(),
-              ))
-          ? entry.value.trim()
-          : null;
-
-    if (rawQualitative) {
-      const classification = classifyLabResult({
-        name: entry.name,
-        resultType: "qualitative",
-        stringValue: rawQualitative,
-        abnormalFlag: entry.abnormalFlag,
-        relevanceReasons: normaliseRelevanceReasons(entry.relevanceReasons),
-      });
-      if (!classification.eligible) continue;
-      const observedAt = dates.observedDate(entry.date);
-      if (!observedAt) {
-        dateReview.omittedLabResultsMissingDate += 1;
-        continue;
-      }
-      labResults.push({
-        type: "qualitative",
-        name: classification.name,
-        value: rawQualitative,
-        ...(typeof entry.abnormalFlag === "boolean"
-          ? { abnormalFlag: entry.abnormalFlag }
-          : {}),
-        observedAt: observedAt.value,
-        observedAtSource: observedAt.source,
-        observedAtConfidence: observedAt.confidence,
-        observedAtNote: observedAt.note,
-        category: classification.category,
-        relevanceReasons: classification.relevanceReasons,
-        sourcePanel: normaliseNullableString(entry.sourcePanel),
-        clinicalNote: normaliseNullableString(entry.clinicalNote),
-      });
+  const labOccurrences: LabOccurrence[] = [];
+  const section = Array.isArray(payload.labResults)
+    ? "labResults"
+    : "biomarkers";
+  const rows = payload[section];
+  for (const [index, raw] of (Array.isArray(rows) ? rows : []).entries()) {
+    const occurrence: LabOccurrence = {
+      chunk,
+      section,
+      index,
+      raw: original[section]?.[index],
+      disposition: "invalid_row",
+    };
+    labOccurrences.push(occurrence);
+    const parsed = labRowSchema.safeParse(raw);
+    if (!parsed.success) continue;
+    const entry = parsed.data;
+    const observation = parseLabObservation(entry);
+    if (!observation) {
+      occurrence.disposition = "unresolved_value";
       continue;
     }
-
-    if (numericValue === null) continue;
-
-    const unit = (entry.unit ?? "").trim();
-    if (!unit) continue;
-
-    const parsedReferenceMin = parseLocaleAwareFiniteNumber(
-      entry.referenceMin,
-      numberLocale,
-    );
-    const parsedReferenceMax = parseLocaleAwareFiniteNumber(
-      entry.referenceMax,
-      numberLocale,
-    );
-    const referenceMin = parsedReferenceMin ?? undefined;
-    const referenceMax = parsedReferenceMax ?? undefined;
-
+    occurrence.observation = observation;
     const classification = classifyLabResult({
       name: entry.name,
-      resultType: "numeric",
-      value: numericValue,
-      unit,
-      referenceMin,
-      referenceMax,
+      ...(observation.kind === "numeric"
+        ? {
+            resultType: "numeric",
+            value: observation.numericValue,
+            unit: observation.unit,
+            referenceMin: observation.referenceMin,
+            referenceMax: observation.referenceMax,
+          }
+        : { resultType: "qualitative", stringValue: observation.text }),
       abnormalFlag: entry.abnormalFlag,
       relevanceReasons: normaliseRelevanceReasons(entry.relevanceReasons),
     });
-    if (!classification.eligible) continue;
-
+    if (!classification.eligible) {
+      occurrence.disposition = "filtered";
+      continue;
+    }
     const observedAt = dates.observedDate(entry.date);
     if (!observedAt) {
+      occurrence.disposition = "missing_date";
       dateReview.omittedLabResultsMissingDate += 1;
       continue;
     }
-
+    occurrence.disposition = "accepted";
     labResults.push({
-      type: "numeric",
+      ...(observation.kind === "numeric"
+        ? {
+            type: "numeric" as const,
+            value: observation.numericValue,
+            unit: observation.unit,
+            referenceMin: observation.referenceMin,
+            referenceMax: observation.referenceMax,
+          }
+        : { type: "qualitative" as const, value: observation.text }),
       name: classification.name,
-      value: numericValue,
-      unit,
       ...(typeof entry.abnormalFlag === "boolean"
         ? { abnormalFlag: entry.abnormalFlag }
         : {}),
@@ -844,8 +804,6 @@ function normaliseStructuredPayload(
       observedAtSource: observedAt.source,
       observedAtConfidence: observedAt.confidence,
       observedAtNote: observedAt.note,
-      referenceMin,
-      referenceMax,
       category: classification.category,
       relevanceReasons: classification.relevanceReasons,
       sourcePanel: normaliseNullableString(entry.sourcePanel),
@@ -888,6 +846,7 @@ function normaliseStructuredPayload(
     labResults,
     biomarkers: labResults,
     timelineEvents,
+    labOccurrences,
     dateReview,
   };
 }
@@ -1508,11 +1467,6 @@ function extractClearTitleDateCandidates(title: string): string[] {
   ];
 }
 
-function isStrictNumericString(value: string, language?: string): boolean {
-  const locale = getIntlLocaleTag(normalizeLanguage(language));
-  return parseLocaleAwareFiniteNumber(value, locale) !== null;
-}
-
 function normaliseDateOnly(value: unknown): string | null {
   return typeof value === "string" ? parseInternationalDate(value) : null;
 }
@@ -1830,12 +1784,11 @@ function normaliseStructuredPayloadForTests(
   fallbackDate?: DateFallbackInput,
   documentText?: string | null,
   documentTitle?: string | null,
-  language?: string,
+  _language?: string,
 ): StructuredExtractionResult {
   return normaliseStructuredPayload(
     payload as GeminiStructuredPayload,
     structuredSourceDates(documentText, documentTitle, fallbackDate),
-    language,
   );
 }
 
@@ -1847,5 +1800,4 @@ export const __private__ = {
   normaliseStructuredPayload: normaliseStructuredPayloadForTests,
   resolveStructuredDateFallback,
   resolveDocumentDate,
-  isStrictNumericString,
 };

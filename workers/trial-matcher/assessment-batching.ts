@@ -12,7 +12,6 @@ import * as assessmentRecovery from "./assessment-timeout";
 import {
   guardCompactTrialDecision,
   normalizeBatchCriteria,
-  normalizeCriteriaAssessments,
   normalizeDecision,
   normalizeScoreBreakdown,
   parseAssessmentBatchResponse,
@@ -268,17 +267,22 @@ export class TrialAssessmentBatcher {
               : undefined;
 
         const strictEvidence = (promptVersion ?? 1) >= 2;
-        return {
+        const assessment: TrialAssessment = {
           decision,
           rationale,
           matched_criteria: matchedCriteria,
           missing_information: missing,
           relevanceScore,
-          criteria_assessments: normalizeCriteriaAssessments(
+          criteria_assessments: normalizeBatchCriteria(
             parsed.criteria_assessments,
+            {
+              trialKey: nctId,
+              nctId,
+              trialTitle,
+              safeCriteria,
+              eligibilityCriteria,
+            },
             strictEvidence,
-            new Set(["patient:1"]),
-            safeCriteria,
             language,
           ),
           score_breakdown: normalizeScoreBreakdown(
@@ -287,6 +291,9 @@ export class TrialAssessmentBatcher {
             new Set(["patient:1", "trial:1"]),
           ),
         };
+        return strictEvidence
+          ? guardCompactTrialDecision(assessment, language)
+          : assessment;
       }
 
       this.model.logger.warn(
@@ -307,7 +314,7 @@ export class TrialAssessmentBatcher {
     }
 
     return {
-      decision: "More Information Needed",
+      decision: "Not Assessed",
       rationale: getMergedDictionary(
         resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
       ).common.aiFallbacks.eligibilityUnavailable,
@@ -634,9 +641,7 @@ export class TrialAssessmentBatcher {
         };
         results.set(
           trialKeyValue,
-          (promptVersion ?? 1) >= COMPACT_TRIAL_SCREENING_PROMPT_VERSION
-            ? guardCompactTrialDecision(mapped, language)
-            : mapped,
+          strictEvidence ? guardCompactTrialDecision(mapped, language) : mapped,
         );
       }
     } catch (error) {

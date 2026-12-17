@@ -136,7 +136,21 @@ when an earlier event was accepted. Separate terminal projection repair keeps
 artifact-backed currentness consistent. Admission writes are revision-guarded
 and cannot move an item back from a terminal state.
 
-The one-minute admission scan is a durable round robin. A scanned refresh that
+Migration `0101_case_work_recovery.sql` must be applied before the new writers.
+Dispatch failures count separately from execution generations. Owner registration
+replays the same generation; a committed canonical row wins over an uncertain
+queue acknowledgement. Three confirmed pre-registration failures release the
+reservation and allow a new explicit recovery. An operator stop retires the
+items, capacity and cancelable jobs in the same guarded parent write. The
+reconciler repeats pending refund settlement, excluding any live or completed
+canonical work. Historical ambiguous generations require manual reconciliation.
+
+The one-minute scans rotate independently using `next_reconcile_at`, separate
+from the user-visible modification time. The 100-job mismatch scan includes
+PDF waits without letting them monopolize a page. The parent scan skips settled
+partial results and manual-only waits; explicit retries and new work reactivate
+them. Guideline selection reviews remain eligible for automatic recovery.
+ A scanned refresh that
 remains capacity-blocked advances its scheduling timestamp without changing its
 domain revision. With a 50-refresh scan bound, later refreshes therefore enter
 the next scan instead of being permanently hidden behind the same oldest 50.
@@ -145,7 +159,12 @@ Molecular tumor board dispatch uses the refresh item and execution generation
 as its unique task identity. The report content hash is retained separately, so
 a newer Patient Snapshot can request work against unchanged source documents
 without colliding with an earlier completed or failed task. Prior reports stay
-readable while their replacements run.
+readable while their replacements run. Legacy discovery and delivery exclude
+Case Refresh tasks even before canonical registration. Interactive MTB starts
+claim one patient/input slot before payment; the replacement execution key
+remains distinct. The canonical insert or legacy publication takes ownership.
+After 15 minutes an interrupted, unpublished claim becomes a failed receipt
+and its unconsumed reservation is refunded. Completed cache hits are read-only.
 
 A refresh with completed, failed, or retrying work remains in progress while
 other items wait for capacity. It does not return to planning merely because

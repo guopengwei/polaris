@@ -209,6 +209,7 @@ export const caseRefreshes = sqliteTable(
       .notNull()
       .default("planned"),
     idempotencyKey: text("idempotency_key").notNull(),
+    nextReconcileAt: integer("next_reconcile_at", { mode: "timestamp" }),
     // Durable append-only requests and the initialization publication boundary.
     planningCommand: text("planning_command"),
     planningRevision: integer("planning_revision").notNull().default(1),
@@ -234,6 +235,11 @@ export const caseRefreshes = sqliteTable(
       .where(
         sql`${table.status} IN ('planned', 'waiting_for_review', 'queued', 'running')`,
       ),
+    index("case_refreshes_reconcile_idx").on(
+      table.status,
+      table.nextReconcileAt,
+      table.id,
+    ),
     index("case_refreshes_patient_status_idx").on(
       table.patientId,
       table.status,
@@ -266,6 +272,8 @@ export const caseRefreshItems = sqliteTable(
     }),
     resultArtifactKind: text("result_artifact_kind"),
     resultArtifactId: text("result_artifact_id"),
+    dispatchFailures: integer("dispatch_failures").notNull().default(0),
+    nextReconcileAt: integer("next_reconcile_at", { mode: "timestamp" }),
     retryGeneration: integer("retry_generation").notNull().default(1),
     paymentRecordId: text("payment_record_id"),
     initializedAt: integer("initialized_at", { mode: "timestamp" }),
@@ -292,6 +300,9 @@ export const caseRefreshItems = sqliteTable(
       table.workType,
     ),
     uniqueIndex("case_refresh_items_job_unique").on(table.canonicalJobId),
+    index("case_refresh_items_reconcile_idx")
+      .on(table.nextReconcileAt, table.id)
+      .where(sql`${table.canonicalJobId} IS NOT NULL`),
     index("case_refresh_items_status_idx").on(table.status, table.updatedAt),
   ],
 );

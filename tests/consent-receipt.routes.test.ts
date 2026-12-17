@@ -96,6 +96,8 @@ describe("consent receipt routes", () => {
     const now = new Date();
 
     const consent = await toggleCampaignConsent({
+      commandId: randomUUID(),
+      observedRevision: "new",
       patientId,
       actorId: patientId,
       campaignId,
@@ -148,6 +150,7 @@ describe("consent receipt routes", () => {
       consentId: consent.id,
       consentGiven: true,
       retention: "indefinite",
+      deidentification: { policyVersion: "structured_allowlist_v2" },
     });
   });
 
@@ -171,6 +174,8 @@ describe("consent receipt routes", () => {
     });
 
     const consent = await toggleCampaignConsent({
+      commandId: randomUUID(),
+      observedRevision: "new",
       patientId,
       actorId: patientId,
       campaignId,

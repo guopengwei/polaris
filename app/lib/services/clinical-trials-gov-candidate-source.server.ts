@@ -164,6 +164,7 @@ function freshness(updatedAt: string | undefined, retrievedAt: string) {
   const ageDays =
     (Date.parse(retrievedAt) - Date.parse(updatedAt)) / (24 * 60 * 60 * 1000);
   if (!Number.isFinite(ageDays)) return "unavailable" as const;
+  if (ageDays < 0) return "unavailable" as const;
   if (ageDays <= 7) return "current" as const;
   if (ageDays <= 30) return "aging" as const;
   return "stale" as const;
@@ -358,6 +359,24 @@ async function mapStudy(
     eligibility.eligibilityCriteria.trim()
       ? eligibility.eligibilityCriteria
       : undefined;
+  // Keep one verbatim eligibility source per version. Line boundaries
+  // may be escaped in the upstream text, so index in the original string.
+  let cursor = 0;
+  const criteria = parseClinicalTrialsGovCriteria({
+    nctId,
+    eligibilityText,
+  }).map(({ groupSourceText: _group, ...criterion }) => {
+    if (!eligibilityText) return criterion;
+    const lines = criterion.sourceText.split("\n");
+    let start = -1;
+    for (const line of lines) {
+      const offset = eligibilityText.indexOf(line, cursor);
+      if (offset < 0) throw new Error("trial-criterion-source-mismatch");
+      if (start < 0) start = offset;
+      cursor = offset + line.length;
+    }
+    return { ...criterion, sourceSpan: { start, end: cursor } };
+  });
   return {
     id: `ClinicalTrials.gov:${nctId}:${payloadDigest}`,
     source: "ClinicalTrials.gov",
@@ -387,7 +406,7 @@ async function mapStudy(
     phases: strings(design.phases),
     interventions,
     sites,
-    criteria: parseClinicalTrialsGovCriteria({ nctId, eligibilityText }),
+    criteria,
     rawEligibilityText: eligibilityText,
   };
 }
@@ -431,7 +450,8 @@ export async function retrieveClinicalTrialsGovLanes(input: {
         pagesFetched += 1;
         for (const study of payload.studies) {
           const version = await mapStudy(study, input.retrievedAt);
-          if (version) records.push(version);
+          if (!version) throw new Error("invalid-registry-study");
+          records.push(version);
         }
         pageToken = text(payload.nextPageToken);
         if (pageToken && pagesFetched >= input.plan.maxPagesPerLane) {

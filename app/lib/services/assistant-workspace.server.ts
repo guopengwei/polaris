@@ -313,6 +313,7 @@ export async function createAssistantSessionRecord(
           eq(patientCaregivers.patientId, patientId),
           eq(patientCaregivers.caregiverId, options.actorId),
           eq(patientCaregivers.status, "accepted"),
+          isNull(patientCaregivers.revokedAt),
           isNull(patientCaregivers.deletedAt),
         ),
       }),

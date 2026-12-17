@@ -1006,18 +1006,7 @@ async function processDeepSearchTask(
           title: finding.statement,
           details: finding.statement,
           priority: "standard" as const,
-          evidenceRefs: [
-            "patient:1",
-            ...finding.sourceIds.flatMap((id) => {
-              const citationKey = citationDirectory.sourceIdToKey.get(
-                buildRoundScopedSourceId(round.roundNumber, id),
-              );
-              const sourceId = citationKey
-                ? sourceIdByCitationKey.get(citationKey)
-                : null;
-              return sourceId ? [sourceId] : [];
-            }),
-          ],
+          evidenceRefs: [],
         })),
     );
     const contradictions = roundResults.flatMap((round) =>
@@ -1057,15 +1046,13 @@ async function processDeepSearchTask(
                 question:
                   "Which cited findings apply to this patient's documented context?",
                 priority: "high",
-                evidenceRefs: manifestSources.map((source) => source.id),
+                evidenceRefs: [],
               },
               {
                 question:
                   "Which contradictions or stale sources should be resolved before a care discussion?",
                 priority: "high",
-                evidenceRefs: manifestSources
-                  .filter((source) => source.type === "external")
-                  .map((source) => source.id),
+                evidenceRefs: [],
               },
             ],
             limitations: [
@@ -1490,7 +1477,7 @@ export function buildCitationDirectory(rounds: DeepSearchRoundResult[]) {
       if (!trustedUrl) {
         continue;
       }
-      const identity = trustedUrl.toLowerCase();
+      const identity = trustedUrl;
       let citationKey = identity ? identityMap.get(identity) : undefined;
       if (!citationKey) {
         citationKey = `[${citations.length + 1}]`;
@@ -1532,11 +1519,7 @@ function normaliseTrustedProviderSourceUrl(
   }
   try {
     const url = new URL(source.url.trim());
-    if (
-      (url.protocol !== "https:" && url.protocol !== "http:") ||
-      url.username ||
-      url.password
-    ) {
+    if (url.protocol !== "https:" || url.username || url.password) {
       return null;
     }
     url.hash = "";
@@ -1553,52 +1536,51 @@ async function persistRoundSummary(
   sourceIdToKey: Map<string, string>,
 ) {
   const now = new Date();
+  // Check every source before persisting the round or using it in a report.
+  // A missing mapping must not silently remove a conflicting citation.
+  const citationKeysFor = (ids: string[]) => [
+    ...new Set(
+      ids.map((id) => {
+        const key = sourceIdToKey.get(
+          buildRoundScopedSourceId(round.roundNumber, id),
+        );
+        if (!key)
+          throw new DeepSearchEvidenceValidationError(
+            "Deep search round references an unavailable source",
+            null,
+          );
+        return key;
+      }),
+    ),
+  ];
   const keyFindings = round.keyFindings.map((finding) => ({
     statement: finding.statement,
     rationale:
-      finding.assessmentStatus === "assessed" ? finding.rationale : undefined,
+      finding.assessmentStatus === "assessed" &&
+      finding.rationaleSourceIds?.length
+        ? finding.rationale
+        : undefined,
+    rationaleCitationKeys: citationKeysFor(finding.rationaleSourceIds ?? []),
     focus: finding.focus ?? undefined,
     assessmentStatus: finding.assessmentStatus,
     citationKeys:
       finding.assessmentStatus === "assessed"
-        ? finding.sourceIds
-            .map((id) =>
-              sourceIdToKey.get(
-                buildRoundScopedSourceId(round.roundNumber, id),
-              ),
-            )
-            .filter((key): key is string => Boolean(key))
+        ? citationKeysFor(finding.sourceIds)
         : [],
   }));
   const recommendations = round.recommendations.map((rec) => ({
     action: rec.action,
     assessmentStatus: rec.assessmentStatus,
     citationKeys:
-      rec.assessmentStatus === "assessed"
-        ? rec.sourceIds
-            .map((id) =>
-              sourceIdToKey.get(
-                buildRoundScopedSourceId(round.roundNumber, id),
-              ),
-            )
-            .filter((key): key is string => Boolean(key))
-        : [],
+      rec.assessmentStatus === "assessed" ? citationKeysFor(rec.sourceIds) : [],
   }));
   const contradictions = round.contradictions.map((contradiction) => ({
     topic: contradiction.topic,
     statement: contradiction.statement,
     assessmentStatus: contradiction.assessmentStatus,
-    citationKeys: contradiction.sourceIds
-      .map((id) =>
-        sourceIdToKey.get(buildRoundScopedSourceId(round.roundNumber, id)),
-      )
-      .filter((key): key is string => Boolean(key)),
+    citationKeys: citationKeysFor(contradiction.sourceIds),
   }));
-  const summaryCitationKeys = round.summarySourceIds
-    .map((id) =>
-      sourceIdToKey.get(buildRoundScopedSourceId(round.roundNumber, id)),
-    )
-    .filter((key): key is string => Boolean(key));
+  const summaryCitationKeys = citationKeysFor(round.summarySourceIds);
   const summaryAssessmentStatus =
     summaryCitationKeys.length > 0
       ? "assessed"
@@ -1832,27 +1814,32 @@ export function validateDeepSearchReportCitations(
       return false;
     }
 
-    const normalisedLine = normaliseReportEvidenceText(line);
-    const isAssessmentMarker =
-      normalisedLine === normaliseReportEvidenceText(copy.notAssessed);
-    const isDisclosure =
-      normalisedLine === normaliseReportEvidenceText(copy.disclosure);
-    const isLabel = /^\*{0,2}key takeaways:?\*{0,2}$/i.test(line);
-    const lineCitationKeys = [...allowed].filter((key) => line.includes(key));
-    const matchesGroundedEvidence = lineCitationKeys.some((citationKey) =>
-      (evidenceByCitationKey.get(citationKey) ?? []).some(
-        (evidence) => normaliseReportEvidenceText(evidence) === normalisedLine,
-      ),
-    );
-    if (
-      !isAssessmentMarker &&
-      !isDisclosure &&
-      !isLabel &&
-      !matchesGroundedEvidence
-    ) {
-      return false;
-    }
-    if (matchesGroundedEvidence) {
+    const references = line.match(/\[\d+\]/gu) ?? [];
+    if (references.length === 0) {
+      if (
+        line !== copy.notAssessed &&
+        line !== copy.disclosure &&
+        !/^\*{0,2}key takeaways:?\*{0,2}$/iu.test(line)
+      )
+        return false;
+    } else {
+      const suffix = line.match(/(?:\s*\[\d+\])+$/u)?.[0];
+      if (!suffix || suffix.match(/\[\d+\]/gu)?.length !== references.length)
+        return false;
+      const claim = normaliseReportEvidenceText(
+        line.slice(0, -suffix.length).replace(/^(?:[-*+]\s+|\d+[.)]\s+)/u, ""),
+      );
+      if (
+        !claim ||
+        !references.every((citationKey) =>
+          evidenceByCitationKey
+            .get(citationKey)
+            ?.some(
+              (evidence) => normaliseReportEvidenceText(evidence) === claim,
+            ),
+        )
+      )
+        return false;
       groundedEvidenceLineCount += 1;
     }
     contentCountBySection.set(
@@ -2031,13 +2018,7 @@ function getDeepSearchDeterministicCopy(
 }
 
 function normaliseReportEvidenceText(value: string): string {
-  return value
-    .replace(/\[\d+\]/g, "")
-    .replace(/^\s*(?:[-*+]\s+|\d+[.)]\s+)/, "")
-    .replace(/[*_`]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
+  return value.replace(/\s+/gu, " ").trim();
 }
 
 function isFallbackRoundSummary(summary: string | null | undefined) {

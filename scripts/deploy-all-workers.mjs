@@ -118,45 +118,40 @@ export function findConfigsMissingEnvironment(configPaths, envName) {
  * Parse command line arguments
  */
 export function parseArgs(argv) {
-  const options = {
-    env: undefined,
-    dryRun: false,
-    skipBuild: false,
-  };
-
-  for (let index = 0; index < argv.length; index += 1) {
+  const options = { env: undefined, dryRun: false, skipBuild: false };
+  // pnpm may forward a leading separator. Never discard trailing options.
+  for (let index = argv[0] === "--" ? 1 : 0; index < argv.length; index++) {
     const arg = argv[index];
-    if (arg === "--") {
-      break;
-    }
-    if (arg === "--env" || arg === "-e") {
-      options.env = argv[index + 1];
-      index += 1;
-    } else if (arg.startsWith("--env=")) {
-      options.env = arg.slice("--env=".length);
-    } else if (arg === "--dry-run") {
+    if (arg === "--env" || arg === "-e" || arg.startsWith("--env=")) {
+      if (options.env) throw new Error("Duplicate deployment target");
+      const env = arg.startsWith("--env=") ? arg.slice(6) : argv[++index];
+      if (env !== "production" && env !== "staging")
+        throw new Error("Expected --env staging or --env production");
+      options.env = env;
+    } else if (arg === "--dry-run" && !options.dryRun) {
       options.dryRun = true;
-    } else if (arg === "--skip-build") {
+    } else if (arg === "--skip-build" && !options.skipBuild) {
       options.skipBuild = true;
     } else {
-      console.warn(`Unknown argument "${arg}"`);
+      throw new Error("Unknown or repeated deployment argument");
     }
   }
-
+  if (!options.dryRun && !options.env)
+    throw new Error("Specify --env staging or --env production, or --dry-run");
   return options;
 }
 
 /**
  * Execute a command and return a promise
  */
-function execCommand(command, args, cwd = projectRoot) {
+function execCommand(command, args, env = process.env) {
   return new Promise((resolve, reject) => {
     console.log(`\n▶️  ${command} ${args.join(" ")}\n`);
 
     const child = spawn(command, args, {
-      cwd,
+      cwd: projectRoot,
       env: {
-        ...process.env,
+        ...env,
         WRANGLER_LOG_PATH: ".wrangler/logs",
       },
       stdio: "inherit",
@@ -231,14 +226,24 @@ export function prepareAppBuildConfig(envName) {
   writeFileSync(buildPath, `${JSON.stringify(mergedConfig, null, 2)}\n`);
 }
 
-async function deployWorker(configPath, envName, dryRun) {
+export function checkBuildTarget(buildConfig, target) {
+  const source = readWranglerConfig(APP_SOURCE_CONFIG);
+  const expected = target === "staging" ? source.env.staging : source;
+  if (
+    buildConfig.name !== expected.name ||
+    buildConfig.vars?.ENVIRONMENT !== target
+  )
+    throw new Error("App build does not match the requested deployment target");
+}
+
+function prepareBuild(target) {
+  const built = readWranglerConfig(APP_BUILD_CONFIG);
+  checkBuildTarget(built, target);
+  prepareAppBuildConfig(resolveDeploymentEnvironment(target));
+}
+
+async function deployWorker(configPath, envName, run, environment) {
   const args = buildDeployArgs(configPath, envName);
-
-  if (dryRun) {
-    console.log(`ℹ️  [dry-run] Would deploy: pnpm ${args.join(" ")}`);
-    return;
-  }
-
   let success = false;
   let lastError;
 
@@ -249,7 +254,7 @@ async function deployWorker(configPath, envName, dryRun) {
           `\n🔄 Retry attempt ${i}/${MAX_RETRIES} for ${configPath}...`,
         );
       }
-      await execCommand("pnpm", args);
+      await run("pnpm", args, environment);
       success = true;
       break;
     } catch (error) {
@@ -273,112 +278,48 @@ async function deployWorker(configPath, envName, dryRun) {
   }
 }
 
-/**
- * Main deployment function
- */
-async function main() {
-  const { env, dryRun, skipBuild } = parseArgs(process.argv.slice(2));
-  const deploymentEnv = resolveDeploymentEnvironment(env);
-  const environmentLabel = deploymentEnv ?? "production";
-
-  console.log("🚀 Polaris Multi-Worker Deployment");
-  console.log("===================================\n");
+export async function deploy(
+  argv,
+  configs,
+  { run = execCommand, prepare = prepareBuild } = {},
+) {
+  const { env, dryRun, skipBuild } = parseArgs(argv);
+  const target = env ?? "production"; // Only a dry run can omit --env.
+  const deploymentEnv = resolveDeploymentEnvironment(target);
+  const missing = findConfigsMissingEnvironment(configs, deploymentEnv);
+  if (!configs.length || missing.length)
+    throw new Error(
+      `Missing deployment configs for ${target}: ${missing.join(", ")}`,
+    );
 
   if (dryRun) {
-    console.log("🔍 DRY RUN MODE - No actual deployments will occur\n");
-  }
-
-  console.log(`📦 Environment: ${environmentLabel}`);
-
-  // Step 1: Find all wrangler configs
-  const wranglerConfigs = findWranglerConfigs();
-
-  if (wranglerConfigs.length === 0) {
-    throw new Error("❌ No wrangler config files found!");
-  }
-
-  const missingEnvironmentConfigs = findConfigsMissingEnvironment(
-    wranglerConfigs,
-    deploymentEnv,
-  );
-  if (missingEnvironmentConfigs.length > 0) {
-    throw new Error(
-      [
-        `Cannot deploy to named environment "${deploymentEnv}" because these configs do not define env.${deploymentEnv}:`,
-        ...missingEnvironmentConfigs.map((configPath) => `- ${configPath}`),
-      ].join("\n"),
-    );
-  }
-
-  // Step 2: Build the application (only for main app)
-  if (!skipBuild) {
-    console.log("\n📦 Building application...");
-    if (!dryRun) {
-      await execCommand("pnpm", ["build"]);
-      prepareAppBuildConfig(deploymentEnv);
-    } else {
-      console.log("ℹ️  [dry-run] Would run: pnpm build");
-    }
-  } else {
-    console.log("\n⏭️  Skipping build (--skip-build flag provided)");
-  }
-
-  console.log(`\n📋 Found ${wranglerConfigs.length} worker(s) to deploy:`);
-  for (const config of wranglerConfigs) {
-    console.log(`   • ${config}`);
-  }
-
-  // Step 3: Deploy all workers
-  console.log("\n🚢 Deploying workers...\n");
-
-  let successCount = 0;
-  const failures = [];
-
-  for (const config of wranglerConfigs) {
-    try {
-      await deployWorker(config, deploymentEnv, dryRun);
-      successCount++;
-      console.log(`✅ Successfully deployed: ${config}\n`);
-    } catch (error) {
-      failures.push({ config, error });
-      console.error(`❌ Failed to deploy ${config}:`, error.message, "\n");
-      console.error(
-        "Stopping immediately to avoid expanding a partial multi-worker release.\n",
+    if (!skipBuild) console.log(`[dry-run] ${target}: pnpm build`);
+    for (const config of configs)
+      console.log(
+        `[dry-run] ${target}: pnpm ${buildDeployArgs(config, deploymentEnv).join(" ")}`,
       );
-      break;
-    }
+    return;
   }
 
-  // Step 4: Summary
-  console.log(`\n${"=".repeat(60)}`);
-  console.log("📊 Deployment Summary");
-  console.log("=".repeat(60));
-  console.log(`Total workers: ${wranglerConfigs.length}`);
-  console.log(`✅ Successful: ${successCount}`);
-  console.log(`❌ Failed: ${failures.length}`);
+  const environment = { ...process.env };
+  if (environment.CLOUDFLARE_ENV && environment.CLOUDFLARE_ENV !== target)
+    throw new Error("CLOUDFLARE_ENV conflicts with the deployment target");
+  if (deploymentEnv) environment.CLOUDFLARE_ENV = deploymentEnv;
+  else delete environment.CLOUDFLARE_ENV;
+  if (!skipBuild) await run("pnpm", ["build"], environment);
+  // Verify even --skip-build BEFORE deploying the first service.
+  prepare(target);
+  for (const config of configs)
+    await deployWorker(config, deploymentEnv, run, environment);
+}
 
-  if (failures.length > 0) {
-    console.log(`\n${"=".repeat(60)}`);
-    console.log("❌ Failed Deployments:");
-    console.log("=".repeat(60));
-    for (const { config, error } of failures) {
-      console.log(`\n   Worker: ${config}`);
-      console.log(`   Error: ${error.message}`);
-    }
-    console.log(`\n${"=".repeat(60)}`);
-    console.log(
-      "\n⚠️  Some workers failed to deploy. Please check the errors above.",
+export async function main(argv = process.argv.slice(2), dependencies = {}) {
+  const configs = findWranglerConfigs();
+  if (configs.join() !== DEPLOYMENT_ORDER.join())
+    throw new Error(
+      "Worker graph does not match the approved deployment order",
     );
-    process.exitCode = 1;
-  } else {
-    console.log(`\n${"=".repeat(60)}`);
-    console.log("🎉 All workers deployed successfully!");
-    if (!dryRun && env) {
-      console.log(`\nEnvironment: ${env}`);
-    }
-  }
-
-  console.log(`\n${"=".repeat(60)}\n`);
+  await deploy(argv, configs, dependencies);
 }
 
 if (import.meta.url === new URL(process.argv[1], "file:").href) {

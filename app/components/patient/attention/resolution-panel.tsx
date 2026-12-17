@@ -24,6 +24,11 @@ import type { getPatientActionDetails } from "~/lib/services/patient-action-quer
 import { actionLabel, useWorkLabels } from "./action-list";
 import { DocumentReviewGuidance } from "./document-review-guidance";
 import {
+  ConditionFields,
+  DraftComparison,
+  useConditionSelection,
+} from "./review-inputs";
+import {
   type ReviewEvent,
   type ReviewLab,
   StructuredFactsEditor,
@@ -102,7 +107,7 @@ export function PatientResolutionPanel({ patientId }: { patientId: string }) {
         </SheetHeader>
         {details.data?.issue.id === issueId && (
           <DecisionForm
-            key={issueId}
+            key={JSON.stringify([patientId, issueId])}
             details={details.data}
             patientId={patientId}
             onSaved={(state) => {
@@ -151,26 +156,38 @@ function DecisionForm({
   const location = useLocation();
   const returnTo = encodeURIComponent(location.pathname + location.search);
   const { issue } = details;
+  // Freeze the lineage that opened this form. A revalidation or draft
+  // save must never relabel user-entered data with newer evidence.
+  const [initialDraft] = useState(details.draft);
   const [source, setSource] = useState({
-    revision: issue.revision,
-    fingerprint: issue.fingerprint,
+    revision: initialDraft ? initialDraft.revision : issue.revision,
+    fingerprint: initialDraft ? initialDraft.fingerprint : issue.fingerprint,
   });
   const stale =
     source.fingerprint !== issue.fingerprint ||
     source.revision !== issue.revision;
   const restoredDraft = useRef(false);
+  const draftChanged =
+    initialDraft &&
+    (initialDraft.revision !== issue.revision ||
+      initialDraft.fingerprint !== issue.fingerprint);
   const record = details.evidence[0];
   const documentAction = issue.id.startsWith("document:");
   const dateOnly =
     documentAction && issue.reasonCode === "missing_clinical_dates";
   const [dateScope, setDateScope] = useState(false);
-  const [label, setLabel] = useState(details.condition?.label ?? "");
-  const [provenance, setProvenance] = useState(
-    details.condition?.provenance ?? "record",
-  );
-  const [sourceId, setSourceId] = useState(
-    details.condition?.sourceDocumentId ?? record?.documentId ?? "",
-  );
+  const selection = useConditionSelection(details);
+  const {
+    label,
+    setLabel,
+    provenance,
+    setProvenance,
+    entryMode,
+    setEntryMode,
+    setReference,
+    sourceRecord,
+    candidateIndex,
+  } = selection;
   const [markdown, setMarkdown] = useState(record?.text ?? "");
   const [reason, setReason] = useState("");
   const [guidelineId, setGuidelineId] = useState("");
@@ -241,10 +258,14 @@ function DecisionForm({
     }
   }, [submission, revalidate, onSaved]);
   useEffect(() => {
-    if (!details.draft || restoredDraft.current) return;
+    if (!initialDraft || restoredDraft.current) return;
     restoredDraft.current = true;
+    if (draftChanged) return;
     try {
-      const draft = JSON.parse(details.draft) as Record<string, unknown>;
+      const draft = JSON.parse(initialDraft.decision) as Record<
+        string,
+        unknown
+      >;
       if (draft.type === "document_date" && typeof draft.date === "string") {
         setDocumentDate(draft.date);
         setDateScope(draft.appliesToUndated === true);
@@ -257,8 +278,17 @@ function DecisionForm({
         draft.provenance === "personal_knowledge"
       )
         setProvenance(draft.provenance);
-      if (typeof draft.sourceDocumentId === "string")
-        setSourceId(draft.sourceDocumentId);
+      if (draft.type === "condition") {
+        setReference({
+          documentId:
+            typeof draft.sourceDocumentId === "string"
+              ? draft.sourceDocumentId
+              : "",
+          jobId:
+            typeof draft.sourceJobId === "string" ? draft.sourceJobId : null,
+        });
+        setEntryMode(draft.entryMode === "candidate" ? "candidate" : "manual");
+      }
       if (typeof draft.guidelineId === "string")
         setGuidelineId(draft.guidelineId);
       if (draft.facts && typeof draft.facts === "object") {
@@ -285,7 +315,14 @@ function DecisionForm({
     } catch {
       /* A malformed historical draft does not prevent manual input. */
     }
-  }, [details.draft]);
+  }, [
+    initialDraft,
+    draftChanged,
+    setLabel,
+    setReference,
+    setProvenance,
+    setEntryMode,
+  ]);
   const guidance = useFetcher<{ success?: boolean; suggestion?: string }>();
   const ask = (mode: "explain" | "fill") =>
     guidance.submit(
@@ -316,18 +353,16 @@ function DecisionForm({
         appliesToUndated: dateScope,
       };
     if (issue.kind === "condition") {
-      const source = details.evidence.find(
-        (record) => record.documentId === sourceId,
-      );
       return {
         type: "condition",
         label,
         provenance,
+        entryMode,
         sourceDocumentId:
-          provenance === "record" ? source?.documentId : undefined,
+          provenance === "record" ? sourceRecord?.documentId : undefined,
         sourceJobId:
           provenance === "record"
-            ? (source?.sourceJobId ?? undefined)
+            ? (sourceRecord?.sourceJobId ?? undefined)
             : undefined,
         reason,
       };
@@ -353,7 +388,7 @@ function DecisionForm({
     override?: Record<string, unknown>,
   ) => {
     if (submitting.current) return;
-    if (stale && intent !== "draft") {
+    if (stale) {
       setValidation(true);
       return;
     }
@@ -372,7 +407,11 @@ function DecisionForm({
       intent !== "retry" &&
       (!reason.trim() ||
         (!override &&
-          ((issue.kind === "condition" && !label.trim()) ||
+          ((issue.kind === "condition" &&
+            (!label.trim() ||
+              (provenance === "record" &&
+                (!sourceRecord ||
+                  (entryMode === "candidate" && candidateIndex < 0))))) ||
             (issue.kind === "guideline" && !guidelineId) ||
             (["document", "configuration"].includes(issue.kind) &&
               !markdown.trim()))))
@@ -449,6 +488,9 @@ function DecisionForm({
           className="space-y-2 rounded-md border p-3 text-sm"
         >
           <p>{copy.changed}</p>
+          {draftChanged && (
+            <DraftComparison draft={initialDraft.decision} details={details} />
+          )}
           <Button
             type="button"
             variant="outline"
@@ -457,6 +499,8 @@ function DecisionForm({
                 revision: issue.revision,
                 fingerprint: issue.fingerprint,
               });
+              setDateScope(false);
+              keys.current.draft = crypto.randomUUID();
               keys.current.resolve = crypto.randomUUID();
               keys.current.retry = crypto.randomUUID();
               setValidation(false);
@@ -649,61 +693,10 @@ function DecisionForm({
           submit("resolve");
         }}
       >
-        <fieldset disabled={busy || readOnly} className="space-y-4">
+        <fieldset disabled={busy || readOnly || stale} className="space-y-4">
           {issue.kind === "condition" && (
             <>
-              <Label htmlFor="condition-label">{copy.condition}</Label>
-              <Input
-                id="condition-label"
-                value={label}
-                onChange={(event) => setLabel(event.target.value)}
-                list="condition-candidates"
-                aria-invalid={validation && !label}
-              />
-              <datalist id="condition-candidates">
-                {details.candidates.map((candidate) => (
-                  <option
-                    key={`${candidate.label}:${candidate.sourceJobId}`}
-                    value={candidate.label}
-                  />
-                ))}
-              </datalist>
-              <fieldset className="flex flex-wrap gap-4">
-                <legend className="mb-2 font-medium text-sm">
-                  {copy.source}
-                </legend>
-                {(["record", "personal_knowledge"] as const).map((value) => (
-                  <label
-                    key={value}
-                    className="flex min-h-11 items-center gap-2"
-                  >
-                    <input
-                      type="radio"
-                      name="provenance"
-                      checked={provenance === value}
-                      onChange={() => setProvenance(value)}
-                    />
-                    {value === "record" ? copy.record : copy.knowledge}
-                  </label>
-                ))}
-              </fieldset>
-              {provenance === "record" && (
-                <>
-                  <Label htmlFor="condition-source">{copy.source}</Label>
-                  <select
-                    id="condition-source"
-                    className="min-h-11 w-full rounded-md border bg-background p-2"
-                    value={sourceId}
-                    onChange={(event) => setSourceId(event.target.value)}
-                  >
-                    {details.evidence.map((source) => (
-                      <option key={source.documentId} value={source.documentId}>
-                        {source.title ?? copy.source}
-                      </option>
-                    ))}
-                  </select>
-                </>
-              )}
+              <ConditionFields selection={selection} validation={validation} />
               <Button asChild variant="outline" className="min-h-11">
                 <Link
                   to={`${workspaceBase(location.pathname)}/documents?returnTo=${encodeURIComponent(location.pathname + location.search)}`}

@@ -248,7 +248,7 @@ it("keeps diagnosis entries and the command key after a lost response", async ()
   try {
     render(<RouterProvider router={router} />);
     await userEvent.type(
-      await screen.findByRole("combobox", { name: "Confirm diagnosis" }),
+      await screen.findByRole("textbox", { name: "Confirm diagnosis" }),
       "Example diagnosis",
     );
     await userEvent.click(
@@ -266,7 +266,7 @@ it("keeps diagnosis entries and the command key after a lost response", async ()
     expect(screen.queryByText("Oops! Something went wrong")).toBeNull();
     expect(
       (
-        screen.getByRole("combobox", {
+        screen.getByRole("textbox", {
           name: "Confirm diagnosis",
         }) as HTMLInputElement
       ).value,
@@ -281,5 +281,190 @@ it("keeps diagnosis entries and the command key after a lost response", async ()
   } finally {
     transport.mockRestore();
     router.dispose();
+  }
+});
+
+async function showDecision(issueDetails: Record<string, unknown>) {
+  const { createMemoryRouter, RouterProvider } = await import("react-router");
+  const { PatientResolutionPanel } = await import(
+    "~/components/patient/attention/resolution-panel"
+  );
+  const details = {
+    issue,
+    evidence: [
+      {
+        documentId: "lab",
+        sourceJobId: "latest",
+        title: "Record",
+        text: "New text",
+        summary: "",
+        contentType: "text/plain",
+        entities: [],
+        labResults: [],
+        timelineEvents: [],
+        documentDate: "2025-11-12",
+      },
+    ],
+    candidates: [],
+    recommendations: null,
+    condition: null,
+    draft: null,
+    ...issueDetails,
+  };
+  const router = createMemoryRouter(
+    [
+      {
+        path: "/dashboard/documents",
+        element: <PatientResolutionPanel patientId="p" />,
+      },
+      { path: "/api/patients/p/actions", loader: () => details },
+    ],
+    {
+      initialEntries: [
+        "/dashboard/documents?attention=" +
+          encodeURIComponent(details.issue.id),
+      ],
+    },
+  );
+  const view = render(<RouterProvider router={router} />);
+  return () => {
+    view.unmount();
+    router.dispose();
+  };
+}
+
+it.each([
+  [0, "test"],
+  [1, "changed"],
+] as const)(
+  "compares a stale draft without restoring dates or copied labs (%s/%s)",
+  async (revision, fingerprint) => {
+    const { fireEvent } = await import("@testing-library/react");
+    const dispose = await showDecision({
+      draft: {
+        revision,
+        fingerprint,
+        decision: JSON.stringify({
+          type: "document",
+          facts: {
+            documentDate: "2024-01-20",
+            labResults: [{ name: "OLDCOPY", value: 40 }],
+          },
+        }),
+      },
+    });
+    try {
+      const input = (await screen.findByLabelText("Date")) as HTMLInputElement;
+      expect(input.value).toBe("2025-11-12");
+      expect(screen.getByText(/OLDCOPY/)).toBeDefined();
+      const save = screen.getByRole("button", {
+        name: "Confirm clinical dates",
+      });
+      expect(save.closest("fieldset")?.disabled).toBe(true);
+      fireEvent.click(
+        screen.getByRole("button", { name: "I reviewed the current evidence" }),
+      );
+      expect(save.closest("fieldset")?.disabled).toBe(false);
+      expect(input.value).toBe("2025-11-12");
+      expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(
+        false,
+      );
+    } finally {
+      dispose();
+    }
+  },
+);
+
+it("restores a date draft only at the exact original lineage", async () => {
+  const dispose = await showDecision({
+    draft: {
+      revision: issue.revision,
+      fingerprint: issue.fingerprint,
+      decision: JSON.stringify({
+        type: "document_date",
+        date: "2025-05-10",
+        appliesToUndated: true,
+      }),
+    },
+  });
+  try {
+    await screen.findByDisplayValue("2025-05-10");
+    expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(
+      true,
+    );
+  } finally {
+    dispose();
+  }
+});
+
+it("selects a diagnosis by document and job even when labels match", async () => {
+  const { fireEvent, waitFor } = await import("@testing-library/react");
+  const { conditionCandidateMatches } = await import("~/lib/patient-actions");
+  const candidates = ["first", "second"].map((id) => ({
+    sourceDocumentId: id,
+    sourceJobId: "job-" + id,
+    label: "Same diagnosis",
+  }));
+  const submit = vi.fn();
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+    submit(JSON.parse(String(init?.body)));
+    return Response.json({ success: true, state: "saved" });
+  });
+  const dispose = await showDecision({
+    issue: {
+      ...issue,
+      id: "review:diagnosis",
+      kind: "condition",
+      reasonCode: "condition_ambiguity",
+    },
+    candidates,
+    evidence: candidates.map((row) => ({
+      documentId: row.sourceDocumentId,
+      sourceJobId: row.sourceJobId,
+      title: row.sourceDocumentId,
+      contentType: "text/plain",
+      entities: [],
+      labResults: [],
+      timelineEvents: [],
+      text: "Text",
+    })),
+  });
+  try {
+    const selector = await screen.findByRole("combobox", {
+      name: "From a record",
+    });
+    fireEvent.change(selector, { target: { value: "1" } });
+    const source = screen.getByRole("combobox", {
+      name: "Source",
+    });
+    if (!(source instanceof HTMLSelectElement))
+      throw new Error("Expected a source selector");
+    expect(source.value).toBe("second");
+    expect(source.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Reason"), {
+      target: { value: "Checked" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm diagnosis" }));
+    await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+    const decision = submit.mock.calls[0]?.[0].decision;
+    expect(decision).toMatchObject({
+      ...candidates[1],
+      entryMode: "candidate",
+    });
+    expect(conditionCandidateMatches(decision, candidates)).toBe(true);
+    expect(
+      conditionCandidateMatches(
+        { ...decision, label: "Another diagnosis" },
+        candidates,
+      ),
+    ).toBe(false);
+    expect(
+      conditionCandidateMatches(
+        { ...decision, sourceJobId: "job-first" },
+        candidates,
+      ),
+    ).toBe(false);
+  } finally {
+    dispose();
   }
 });

@@ -13,6 +13,7 @@ export const CASE_REFRESH_REVIEW_REASONS = [
   "guideline_analysis_missing",
   "missing_condition_evidence",
   "molecular_tumor_board_sources_missing",
+  "molecular_tumor_board_sources_unreadable",
 ] as const;
 export type CaseRefreshReviewReason =
   (typeof CASE_REFRESH_REVIEW_REASONS)[number];

@@ -154,10 +154,9 @@ export const patientCaregivers = sqliteTable(
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [
-    uniqueIndex("patient_caregivers_unique").on(
-      table.patientId,
-      table.caregiverId,
-    ),
+    uniqueIndex("patient_caregivers_unique")
+      .on(table.patientId, table.caregiverId)
+      .where(sql`${table.deletedAt} IS NULL AND ${table.status} <> 'revoked'`),
     index("patient_caregivers_patient_idx").on(table.patientId),
     index("patient_caregivers_caregiver_idx").on(table.caregiverId),
     index("patient_caregivers_status_idx").on(table.status),
@@ -1158,6 +1157,10 @@ export const aiTasks = sqliteTable(
     attempts: integer("attempts").notNull().default(0),
     lastError: text("last_error"),
     idempotencyKey: text("idempotency_key"),
+    mtbInputClaim: text("mtb_input_claim"),
+    mtbStartState: text("mtb_start_state", {
+      enum: ["preparing", "legacy", "canonical", "aborted"],
+    }),
     payload: text("payload"),
     traceId: text("trace_id"),
     queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
@@ -1167,6 +1170,14 @@ export const aiTasks = sqliteTable(
   },
   (table) => [
     uniqueIndex("ai_tasks_idempotency_unique").on(table.idempotencyKey),
+    uniqueIndex("ai_tasks_active_mtb_input_unique")
+      .on(table.patientId, table.mtbInputClaim)
+      .where(
+        sql`${table.mtbInputClaim} IS NOT NULL AND ${table.status} IN ('queued', 'processing')`,
+      ),
+    index("ai_tasks_mtb_start_idx")
+      .on(table.mtbStartState, table.updatedAt)
+      .where(sql`${table.mtbStartState} IN ('preparing', 'aborted')`),
     index("ai_tasks_patient_idx").on(table.patientId),
     index("ai_tasks_status_idx").on(table.status),
   ],

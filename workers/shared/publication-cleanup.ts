@@ -50,8 +50,9 @@ async function sweep(input: SweepInput, kind: "checkpoint" | "review") {
             .bind(JSON.stringify(reviews));
       const unreferenced = await query.all<{ artifactKey: string }>();
       const keys = unreferenced.results.map((row) => row.artifactKey);
-      if (keys.length)
-        await input.r2.delete(keys.length === 1 ? keys[0] : keys);
+      const [first] = keys;
+      if (keys.length === 1 && first) await input.r2.delete(first);
+      else if (keys.length) await input.r2.delete(keys);
       deleted += keys.length;
     }
     cursor = page.truncated ? page.cursor : undefined;

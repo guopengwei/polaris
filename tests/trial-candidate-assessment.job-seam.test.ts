@@ -89,6 +89,7 @@ const input: TrialAssessmentJobInput = {
       retrievedAt: "2026-08-13T10:02:00.000Z",
       sourceUpdatedAt: "2026-08-12T00:00:00.000Z",
       freshness: "current",
+      recruitmentStatus: "RECRUITING",
       rawDiseaseTerms: ["Non-small cell lung cancer"],
       diseaseAnnotations: [
         {
@@ -220,6 +221,31 @@ describe("job-to-assessment seam", () => {
         flag: "TRUE",
       }),
     ).toBe(false);
+  });
+
+  it("keeps closed studies and missing criteria out of the active v1 portfolio", () => {
+    const open = input.registryVersions[0];
+    if (!open) throw new Error("missing-study-fixture");
+    const result = runTrialCandidateAssessment({
+      ...input,
+      registryVersions: [
+        { ...open, id: "closed", recruitmentStatus: "COMPLETED", criteria: [] },
+        {
+          ...open,
+          id: "invitation",
+          sites: open.sites.map((site) => ({
+            ...site,
+            status: "ENROLLING_BY_INVITATION",
+          })),
+        },
+        { ...open, id: "no-criteria", criteria: [] },
+        open,
+      ],
+    });
+    expect(result.candidates[0]?.registryVersionId).toBe(open.id);
+    expect(result.portfolio.map((item) => item.registryVersionId)).toEqual([
+      open.id,
+    ]);
   });
 
   it("produces a deterministic, version-bound portfolio without a public score", () => {

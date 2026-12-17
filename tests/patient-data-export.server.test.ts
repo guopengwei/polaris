@@ -23,6 +23,7 @@ import {
   supportAuditEntries,
   user,
 } from "~/lib/database/schema";
+import { toggleCampaignConsent } from "~/lib/services/data-marketplace.server";
 import { generatePatientDataExport } from "~/lib/services/patient-data-export.server";
 import { createTestContext } from "./utils/test-env";
 
@@ -73,7 +74,6 @@ describe("patient data export service", () => {
     const now = new Date();
     const patientId = randomUUID();
     const campaignId = randomUUID();
-    const consentId = randomUUID();
 
     await context.db.insert(user).values({
       id: patientId,
@@ -111,27 +111,65 @@ describe("patient data export service", () => {
       updatedAt: now,
     });
 
-    await context.db.insert(patientConsents).values({
-      id: consentId,
+    const { id: consentId, receiptHash } = await toggleCampaignConsent({
       patientId,
+      actorId: patientId,
       campaignId,
+      commandId: randomUUID(),
+      observedRevision: "new",
       consentGiven: true,
-      consentDate: now,
-      consentFormVersion: "v1",
-      payloadHash: "payload_hash_test",
-      ipAddress: null,
-      userAgent: null,
-      metadata: JSON.stringify({
-        polarisConsentReceiptHash: "receipt_hash_test",
-      }),
-      revokedAt: null,
-      revokeReason: null,
-      createdAt: now,
-      updatedAt: now,
     });
 
-    return { patientId, campaignId, consentId, now };
+    return { patientId, campaignId, consentId, receiptHash, now };
   }
+
+  it("requires a verifiable current receipt and pins the original sponsor reward", async () => {
+    const { patientId, campaignId, consentId } = await seedConsent();
+    await context.db
+      .update(dataCampaigns)
+      .set({ rewardAmountCents: 4200 })
+      .where(eq(dataCampaigns.id, campaignId));
+    const request = {
+      patientId,
+      campaignId,
+      requestedBy: patientId,
+      releaseApproved: true,
+    };
+    const result = await generatePatientDataExport(request, context.db);
+    expect(
+      await context.db.query.rewardLedgerEntries.findFirst({
+        where: eq(rewardLedgerEntries.exportId, result.exportId),
+      }),
+    ).toMatchObject({ amountCents: 1000 });
+    await context.db
+      .update(patientConsents)
+      .set({ metadata: "{}" })
+      .where(eq(patientConsents.id, consentId));
+    await expect(
+      generatePatientDataExport(request, context.db),
+    ).rejects.toMatchObject({ code: "consent_required" });
+    expect(await context.db.select().from(dataExports)).toHaveLength(1);
+  });
+
+  it("requires fresh consent after a sponsor change", async () => {
+    const { patientId, campaignId } = await seedConsent();
+    await context.db
+      .update(dataCampaigns)
+      .set({ organizationName: "New organization" })
+      .where(eq(dataCampaigns.id, campaignId));
+    await expect(
+      generatePatientDataExport(
+        {
+          patientId,
+          campaignId,
+          requestedBy: patientId,
+          releaseApproved: true,
+        },
+        context.db,
+      ),
+    ).rejects.toMatchObject({ code: "consent_required" });
+    expect(await context.db.select().from(dataExports)).toHaveLength(0);
+  });
 
   it.each(["withdrawn", "new receipt", "new owner"])(
     "fences publication after %s at the first durable write",
@@ -197,7 +235,7 @@ describe("patient data export service", () => {
       }
       expect(await context.db.select().from(dataExports)).toHaveLength(0);
       expect(await context.db.select().from(supportAuditEntries)).toHaveLength(
-        0,
+        1,
       );
       expect(await context.db.select().from(rewardLedgerEntries)).toHaveLength(
         0,
@@ -206,7 +244,8 @@ describe("patient data export service", () => {
   );
 
   it("exports each document once across extraction revisions and records the reward and audit", async () => {
-    const { patientId, campaignId, consentId, now } = await seedConsent();
+    const { patientId, campaignId, consentId, receiptHash, now } =
+      await seedConsent();
     const documentId = randomUUID();
     await context.db.insert(documents).values({
       id: documentId,
@@ -264,10 +303,12 @@ describe("patient data export service", () => {
     expect(exportRow?.campaignId).toBe(campaignId);
     expect(exportRow?.paymentReference).toBeTruthy();
 
-    const audits = await context.db
-      .select()
-      .from(supportAuditEntries)
-      .where(eq(supportAuditEntries.patientId, patientId));
+    const audits = (
+      await context.db
+        .select()
+        .from(supportAuditEntries)
+        .where(eq(supportAuditEntries.patientId, patientId))
+    ).filter((entry) => entry.action === "exported_data");
 
     expect(audits).toHaveLength(1);
     expect(audits[0]?.action).toBe("exported_data");
@@ -284,7 +325,8 @@ describe("patient data export service", () => {
       jobId: "job_test_123",
       initiatedBy: "patient",
       consentId,
-      consentReceiptHash: "receipt_hash_test",
+      consentReceiptHash: receiptHash,
+      deidentificationPolicyVersion: "structured_allowlist_v2",
     });
 
     const rewardEntry = await context.db.query.rewardLedgerEntries.findFirst({

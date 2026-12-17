@@ -14,6 +14,10 @@ import {
 } from "~/lib/database/schema";
 import { en } from "~/lib/i18n/locales/en";
 import { MarketplaceActionError } from "~/lib/services/errors";
+import {
+  canonicalJsonStringify,
+  exportPolicy,
+} from "./research-consent-contract.server";
 
 type CampaignRecord = Awaited<
   ReturnType<typeof db.query.dataCampaigns.findMany>
@@ -54,6 +58,7 @@ export type DataCampaign = {
 };
 
 export type CampaignConsent = {
+  revision: string;
   id: string;
   campaignId: string;
   consentGiven: boolean;
@@ -103,6 +108,8 @@ export type MarketplaceSnapshot = {
 };
 
 type ToggleConsentInput = {
+  commandId: string;
+  observedRevision: string;
   patientId: string;
   actorId: string;
   campaignId: string;
@@ -205,16 +212,53 @@ export async function getMarketplaceSnapshot(
 export async function toggleCampaignConsent(
   input: ToggleConsentInput,
 ): Promise<CampaignConsent> {
-  const transitionId = crypto.randomUUID();
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const committed = await commitConsentChange(input, transitionId);
-    if (committed) return committed;
-  }
-  throw new MarketplaceActionError(
-    (input.messages ?? DEFAULT_CONSENT_ERROR_MESSAGES)
-      .consentChangeNotConfirmed,
-    409,
+  const message = (input.messages ?? DEFAULT_CONSENT_ERROR_MESSAGES)
+    .consentChangeNotConfirmed;
+  if (input.actorId !== input.patientId)
+    throw new MarketplaceActionError(message, 403);
+  if (
+    !input.observedRevision ||
+    !input.commandId ||
+    !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(
+      input.commandId,
+    )
+  )
+    throw new MarketplaceActionError(message, 400);
+  const commandHash = await sha256Hex(
+    canonicalJsonStringify({
+      actorId: input.actorId,
+      patientId: input.patientId,
+      campaignId: input.campaignId,
+      observedRevision: input.observedRevision,
+      consentGiven: input.consentGiven,
+      revokeReason: input.revokeReason ?? null,
+      metadata: input.metadata ?? null,
+      payloadHash: input.payloadHash,
+    }),
   );
+  // A conflict never grants permission to rebase a command onto a newer receipt.
+  const committed = await commitConsentChange(
+    input,
+    input.commandId,
+    commandHash,
+  );
+  if (committed) return committed;
+  const replay = await db.query.patientConsents.findFirst({
+    where: and(
+      eq(patientConsents.patientId, input.patientId),
+      eq(patientConsents.campaignId, input.campaignId),
+    ),
+  });
+  const state = safeParseJson<Record<string, unknown>>(replay?.metadata);
+  if (
+    replay &&
+    state?.polarisConsentRevision === input.commandId &&
+    state?.polarisConsentCommandHash === commandHash &&
+    replay.consentGiven === input.consentGiven &&
+    Boolean(replay.revokedAt) === !input.consentGiven
+  )
+    return normalizeConsent(replay);
+  throw new MarketplaceActionError(message, 409);
 }
 
 async function commitConsentChange(
@@ -223,6 +267,7 @@ async function commitConsentChange(
     actorId,
     campaignId,
     consentGiven,
+    observedRevision,
     messages = DEFAULT_CONSENT_ERROR_MESSAGES,
     payloadHash,
     metadata,
@@ -231,6 +276,7 @@ async function commitConsentChange(
     userAgent,
   }: ToggleConsentInput,
   transitionId: string,
+  commandHash: string,
 ): Promise<CampaignConsent | null> {
   const now = new Date();
 
@@ -254,6 +300,11 @@ async function commitConsentChange(
     ),
   });
 
+  if ((existing ? consentRevision(existing) : "new") !== observedRevision)
+    return null;
+  // An already-active grant cannot create another revision ahead of a withdrawal.
+  if (consentGiven && existing?.consentGiven && !existing.revokedAt)
+    return null;
   if (!existing && !consentGiven && campaign.status !== "active") {
     throw new MarketplaceActionError(
       messages.campaignNotAcceptingResponses,
@@ -274,7 +325,11 @@ async function commitConsentChange(
     payloadHash === undefined ? (existing?.payloadHash ?? null) : payloadHash;
   const serializedMetadata = mergeConsentMetadata({
     existingMetadataRaw: existing?.metadata ?? null,
-    providedMetadata: { ...metadata, polarisConsentRevision: transitionId },
+    providedMetadata: {
+      ...metadata,
+      polarisConsentRevision: transitionId,
+      polarisConsentCommandHash: commandHash,
+    },
     receipt,
     receiptHash,
   });
@@ -283,6 +338,7 @@ async function commitConsentChange(
   // Compare the observed revision so an overlapping request cannot replace a newer receipt.
   const expectedState = existing
     ? sql`EXISTS (SELECT 1 FROM patient_consents WHERE id = ${consentId}
+        AND patient_id=${patientId} AND campaign_id=${campaignId} AND revoked_at IS ${existing.revokedAt ? Math.floor(existing.revokedAt.getTime() / 1000) : null}
         AND consent_given = ${Number(existing.consentGiven)} AND metadata IS ${existing.metadata})`
     : sql`NOT EXISTS (SELECT 1 FROM patient_consents WHERE patient_id = ${patientId} AND campaign_id = ${campaignId})`;
   const payload = JSON.stringify({
@@ -300,8 +356,7 @@ async function commitConsentChange(
     consent: {
       metadata: JSON.parse(serializedMetadata),
       payloadHash: updatedPayloadHash,
-      formVersion:
-        campaign.dataSnapshotVersion ?? existing?.consentFormVersion ?? "v1",
+      formVersion: campaign.dataSnapshotVersion ?? "v1",
     },
   });
   const persisted = await db.get<{ id: string }>(sql`
@@ -311,8 +366,13 @@ async function commitConsentChange(
         WHERE ${Number(!consentGiven)} AND patient_id = ${patientId} AND campaign_id = ${campaignId}
         AND status IN ('queued','processing'))), ${Math.floor(now.getTime() / 1000)}
     WHERE ${expectedState}
+      AND NOT EXISTS (SELECT 1 FROM consent_events WHERE id=${transitionId})
       AND EXISTS (SELECT 1 FROM data_campaigns WHERE id = ${campaignId}
-        AND (status = 'active' OR ${Number(!consentGiven && !!existing)}))
+        AND ((status='active' AND title IS ${campaign.title} AND organization_name IS ${campaign.organizationName}
+          AND requestor_type IS ${campaign.requestorType} AND usage_type IS ${campaign.usageType} AND purpose IS ${campaign.purpose}
+          AND data_snapshot_version IS ${campaign.dataSnapshotVersion} AND reward_type IS ${campaign.rewardType}
+          AND reward_amount_cents IS ${campaign.rewardAmountCents} AND reward_currency IS ${campaign.rewardCurrency})
+          OR ${Number(!consentGiven && !!existing)}))
     RETURNING id`);
   if (!persisted) return null;
 
@@ -321,6 +381,7 @@ async function commitConsentChange(
   ).toISOString();
   return {
     id: consentId,
+    revision: transitionId,
     campaignId,
     consentGiven,
     consentDate: effectiveAt,
@@ -364,14 +425,24 @@ function normalizeCampaign(
   };
 }
 
+function consentRevision(consent: ConsentRecord) {
+  const revision = safeParseJson<Record<string, unknown>>(
+    consent.metadata,
+  )?.polarisConsentRevision;
+  return typeof revision === "string" && revision
+    ? revision
+    : `legacy:${consent.id}`;
+}
+
 function normalizeConsent(consent: ConsentRecord): CampaignConsent {
   const { metadataHash } = extractConsentReceiptFromMetadata(
     consent.metadata ?? null,
   );
   return {
     id: consent.id,
+    revision: consentRevision(consent),
     campaignId: consent.campaignId,
-    consentGiven: Boolean(consent.consentGiven),
+    consentGiven: Boolean(consent.consentGiven) && !consent.revokedAt,
     consentDate: toIsoString(consent.consentDate),
     revokedAt: toIsoString(consent.revokedAt),
     revokeReason: consent.revokeReason ?? null,
@@ -556,7 +627,7 @@ async function buildConsentReceiptDetails(
     consentId: consent.id,
     patientId: consent.patientId,
     campaignId: consent.campaignId,
-    consentGiven: Boolean(consent.consentGiven),
+    consentGiven: Boolean(consent.consentGiven) && !consent.revokedAt,
     consentDate: ensureIsoString(consent.consentDate),
     revokedAt: toIsoString(consent.revokedAt),
     revokeReason: consent.revokeReason ?? null,
@@ -644,10 +715,7 @@ function buildConsentReceipt(input: {
       polarisInternalUse: ["platform_operation", "internal_model_training"],
       prohibited: ["marketing", "third_party_ai_training"],
     },
-    deidentification: {
-      policyVersion: "phi_anonymization_v1",
-      techniques: ["phi_anonymization", "date_shift"],
-    },
+    deidentification: exportPolicy,
     revocation: {
       effect: "immediate",
       cancelsQueuedExports: true,
@@ -681,28 +749,6 @@ function mergeConsentMetadata(input: {
   }
 
   return JSON.stringify(output);
-}
-
-function canonicalJsonStringify(value: unknown): string {
-  return JSON.stringify(canonicalizeJson(value));
-}
-
-function canonicalizeJson(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map(canonicalizeJson);
-  }
-
-  if (!value || typeof value !== "object") {
-    return value;
-  }
-
-  const record = value as Record<string, unknown>;
-  const sortedKeys = Object.keys(record).sort((a, b) => a.localeCompare(b));
-  const normalized: Record<string, unknown> = {};
-  for (const key of sortedKeys) {
-    normalized[key] = canonicalizeJson(record[key]);
-  }
-  return normalized;
 }
 
 export type CampaignMatchRecord = {

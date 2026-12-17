@@ -32,6 +32,8 @@ export const frAttention = {
   historical: "Rapport historique",
   review: "Examiner",
   retry: "Réessayer gratuitement",
+  previousDraft: "Brouillon précédent",
+  manualEntry: "Saisir manuellement",
   saveLater: "Enregistrer pour plus tard",
   skip: "Ignorer cette analyse",
   reason: "Motif",

@@ -2,7 +2,6 @@ import { getR2Binding } from "@workers/shared/bindings";
 import { and, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
-import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
 import {
   getTumorBoardSources,
   loadLatestDocumentInsights,
@@ -10,6 +9,7 @@ import {
   type TumorBoardSources,
   toIsoString,
 } from "~/lib/services/molecular-tumor-board.server";
+import { readTumorBoardSourceText } from "./tumor-board-source-text.server";
 
 async function resolveTumorBoardSourceDocumentById(
   patientId: string,
@@ -30,8 +30,7 @@ async function resolveTumorBoardSourceDocumentById(
   if (!insight) return null;
 
   const r2 = getR2Binding();
-  const text = await readInsightTextArtifacts({ r2, insight });
-  const extractedText = (text.markdown ?? text.extractedText ?? "").trim();
+  const extractedText = await readTumorBoardSourceText({ r2, insight });
   if (!extractedText) return null;
 
   return {
