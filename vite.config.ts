@@ -22,6 +22,7 @@ const INITIAL_SHELL_LUCIDE_ICONS = new Set([
   "chevron-right",
   "circle-alert",
   "circle-check-big",
+  "circle-exclamation-point",
   "circle-fading-plus",
   "circle-gauge",
   "circle-user",
@@ -56,6 +57,7 @@ const INITIAL_SHELL_LUCIDE_ICONS = new Set([
   "trash",
   "trash-2",
   "triangle-alert",
+  "triangle-exclamation-point",
   "user-cog",
   "user-plus",
   "users",
@@ -69,6 +71,7 @@ const ADMIN_DASHBOARD_LUCIDE_ICONS = new Set([
   "gauge",
   "heart-handshake",
   "shield-alert",
+  "shield-exclamation-point",
   "stethoscope",
 ]);
 
@@ -102,6 +105,9 @@ export default defineConfig(({ command }) => ({
               rollupOptions: {
                 plugins: [clientArchitectureGuard()],
                 output: {
+                  // Group shared controls without pulling their transitive icon
+                  // imports into every route that renders a button.
+                  onlyExplicitManualChunks: true,
                   // Co-locate framework modules used together on initial navigation.
                   manualChunks(id) {
                     if (
@@ -126,20 +132,33 @@ export default defineConfig(({ command }) => ({
                       )
                     )
                       return "react-runtime";
-                    if (/\/node_modules\/@radix-ui\/react-slot\//u.test(id))
+                    if (
+                      /\/node_modules\/@radix-ui\/(react-slot|react-compose-refs|utils)\//u.test(
+                        id,
+                      )
+                    )
                       return "slot";
                     if (
-                      /\/node_modules\/@radix-ui\/react-(dropdown-menu|tooltip)\//u.test(
+                      /\/node_modules\/@radix-ui\/react-(alert-dialog|dialog|avatar|separator)\//u.test(
+                        id,
+                      ) ||
+                      /\/app\/components\/ui\/(alert-dialog|avatar|badge|card|separator|sheet|sidebar|tooltip)\.tsx$/u.test(
+                        id,
+                      )
+                    )
+                      return "workspace-controls";
+                    // Keep route-specific Radix widgets out of the shared menu and tooltip bundle.
+                    if (
+                      /\/node_modules\/(@radix-ui|@floating-ui|react-remove-scroll(-bar)?|react-style-singleton|use-callback-ref|use-sidecar|aria-hidden)\//u.test(
+                        id,
+                      ) &&
+                      !/\/react-(select|slider|switch|hover-card|collapsible|popover|progress|radio-group|tabs|checkbox|scroll-area|label)\//u.test(
                         id,
                       )
                     )
                       return "shell-overlays";
-                    if (
-                      /\/node_modules\/@radix-ui\/react-(alert-dialog|dialog)\//u.test(
-                        id,
-                      )
-                    )
-                      return "dialogs";
+                    if (/\/lucide-react\/dist\/esm\/(?!icons\/)/u.test(id))
+                      return "initial-shell-icons";
                     return initialShellIconChunk(id);
                   },
                 },
