@@ -48,14 +48,6 @@ const REMINDER_DISPATCH_LEASE_MS = 5 * 60_000;
 const _MAX_REPORT_EMAIL_ATTEMPTS = 5;
 const _REPORT_EMAIL_LEASE_MS = 10 * 60_000;
 
-function buildReminderDeliveryKey(
-  scheduleId: string,
-  channel: string,
-  scheduledFor: Date,
-): string {
-  return `reminder:${scheduleId}:${channel}:${scheduledFor.getTime()}`;
-}
-
 async function enqueueDueReminders(
   context: ReturnType<typeof createWorkerContext<NotificationWorkerEnv>>,
   metrics: ReturnType<typeof createMetricsDispatcher>,
@@ -109,70 +101,57 @@ async function enqueueDueReminders(
     }
 
     for (const schedule of dueSchedules) {
-      const channels = parseChannels(schedule.channels);
-      if (channels.length === 0) {
-        await db
+      if (!schedule.nextRunAt) continue;
+      const scheduledForDate = schedule.nextRunAt;
+      const scheduleUnchanged = and(
+        eq(reminderSchedules.id, schedule.id),
+        eq(reminderSchedules.active, true),
+        eq(reminderSchedules.nextRunAt, scheduledForDate),
+        eq(reminderSchedules.channels, schedule.channels),
+        eq(reminderSchedules.cadence, schedule.cadence),
+        eq(reminderSchedules.sendMinutes, schedule.sendMinutes),
+        schedule.monthlyAnchorDay === null
+          ? isNull(reminderSchedules.monthlyAnchorDay)
+          : eq(reminderSchedules.monthlyAnchorDay, schedule.monthlyAnchorDay),
+      );
+      if (parseChannels(schedule.channels).length === 0) {
+        const disabled = await db
           .update(reminderSchedules)
           .set({ active: false, updatedAt: now })
-          .where(eq(reminderSchedules.id, schedule.id));
-        disabledSchedules += 1;
-        logger.warn("Disabled reminder schedule without channels", {
-          scheduleId: schedule.id,
-          patientId: schedule.patientId,
-        });
+          .where(scheduleUnchanged)
+          .returning({ id: reminderSchedules.id });
+        if (disabled.length) {
+          disabledSchedules += 1;
+          logger.warn("Disabled reminder schedule without channels", {
+            scheduleId: schedule.id,
+            patientId: schedule.patientId,
+          });
+        }
         continue;
       }
 
-      const scheduledForDate = toDate(schedule.nextRunAt) ?? now;
-      const scheduleCursor = schedule.nextRunAt ?? scheduledForDate;
-      for (const channel of channels) {
-        const deliveryKey = buildReminderDeliveryKey(
-          schedule.id,
-          channel,
-          scheduledForDate,
-        );
-
-        await db
-          .insert(reminderDeliveries)
-          .values({
-            id: deliveryKey,
-            deliveryKey,
-            scheduleId: schedule.id,
-            patientId: schedule.patientId,
-            channel,
-            status: "pending",
-            scheduledFor: scheduledForDate,
-            sentAt: null,
-            dispatchLeaseExpiresAt: null,
-            queueEnqueuedAt: null,
-            payload: schedule.metadata,
-            error: null,
-            createdAt: now,
-            updatedAt: now,
-          })
-          .onConflictDoNothing();
-      }
-
+      const monthlyAnchorDay =
+        schedule.cadence === "monthly"
+          ? (schedule.monthlyAnchorDay ?? scheduledForDate.getUTCDate())
+          : null;
       const nextRunDate = calculateNextRun({
         cadence: (schedule.cadence as ReminderCadence) ?? "daily",
         sendMinutes: schedule.sendMinutes,
         referenceDate: scheduledForDate,
+        monthlyAnchorDay,
       });
 
+      // The reminder_schedule_occurrence trigger creates the outbox row in
+      // this write. A lost cursor claim cannot leave a dispatchable delivery.
       const claimedSchedule = await db
         .update(reminderSchedules)
         .set({
           lastRunAt: scheduledForDate,
           nextRunAt: nextRunDate,
+          monthlyAnchorDay,
           updatedAt: now,
         })
-        .where(
-          and(
-            eq(reminderSchedules.id, schedule.id),
-            eq(reminderSchedules.active, true),
-            eq(reminderSchedules.nextRunAt, scheduleCursor),
-          ),
-        )
+        .where(scheduleUnchanged)
         .returning({ id: reminderSchedules.id });
 
       if (claimedSchedule.length === 0) {
@@ -557,7 +536,7 @@ export default {
   },
 
   async scheduled(
-    controller: ScheduledController,
+    _controller: ScheduledController,
     env: NotificationWorkerEnv,
     execution: ExecutionContext,
   ) {
@@ -575,67 +554,55 @@ export default {
 
     const startedAt = Date.now();
 
-    // Process patient care reminders
-    await enqueueDueReminders(context, metrics);
+    const tasks = [
+      [
+        "notifications.care_reminders",
+        () => enqueueDueReminders(context, metrics),
+      ],
+      ["notifications.todo_reminders", () => processTodoReminders(env)],
+      [
+        "notifications.report_email_recovery",
+        () => recoverReportEmails(env, context.logger),
+      ],
+      [
+        "notifications.email_notifications",
+        () => processEmailNotifications(env),
+      ],
+      [
+        "notifications.reminder_receipts",
+        () => reconcileReminderEmailReceipts(env),
+      ],
+    ] as const;
 
-    // Process todo reminders (check for upcoming due dates)
-    const todoStartedAt = Date.now();
-    try {
-      await processTodoReminders(env);
-      metrics.record("notifications.todo_reminders", {
-        dims: { status: "succeeded" },
-        values: { durationMs: Date.now() - todoStartedAt },
+    let failures = 0;
+    for (const [name, run] of tasks) {
+      const taskStartedAt = Date.now();
+      let errorMessage: string | undefined;
+      try {
+        await run();
+      } catch (error) {
+        failures++;
+        errorMessage = normalizeNotificationError(error).message;
+        context.logger.error("Scheduled notification task failed", {
+          task: name,
+          error: errorMessage,
+        });
+      }
+      metrics.record(name, {
+        dims: { status: errorMessage === undefined ? "succeeded" : "failed" },
+        values: { durationMs: Date.now() - taskStartedAt },
         traceId: context.traceId,
         requestId: context.requestId,
-      });
-    } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
-      context.logger.error("[Todo Reminders] Failed to process", {
-        error: failure.message,
-      });
-      metrics.record("notifications.todo_reminders", {
-        dims: { status: "failed" },
-        values: { durationMs: Date.now() - todoStartedAt },
-        traceId: context.traceId,
-        requestId: context.requestId,
-        error: failure.message,
-      });
-    }
-
-    // Process pending email notifications from database
-    const emailStartedAt = Date.now();
-    try {
-      await recoverReportEmails(env, context.logger);
-      await processEmailNotifications(env);
-      await reconcileReminderEmailReceipts(env);
-      metrics.record("notifications.email_notifications", {
-        dims: { status: "succeeded" },
-        values: { durationMs: Date.now() - emailStartedAt },
-        traceId: context.traceId,
-        requestId: context.requestId,
-      });
-    } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
-      context.logger.error("[Email Processor] Failed to process", {
-        error: failure.message,
-      });
-      metrics.record("notifications.email_notifications", {
-        dims: { status: "failed" },
-        values: { durationMs: Date.now() - emailStartedAt },
-        traceId: context.traceId,
-        requestId: context.requestId,
-        error: failure.message,
+        error: errorMessage,
       });
     }
 
     metrics.record("notifications.scheduled_run", {
-      values: { durationMs: Date.now() - startedAt },
+      dims: { status: failures ? "failed" : "succeeded" },
+      values: { durationMs: Date.now() - startedAt, failedTasks: failures },
       traceId: context.traceId,
       requestId: context.requestId,
     });
-
-    // Explicitly touch scheduledTime to avoid lint warnings and keep context.
-    controller;
   },
 };
 

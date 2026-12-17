@@ -91,7 +91,7 @@ export async function claimResolutionCommand(
     : input.issueId;
   const result = await getRuntimeEnv()
     .DB.prepare(`
-    WITH resolution_source AS (SELECT ? AS issue_id, ? AS patient_id, ? AS revision)
+    WITH resolution_source AS (SELECT ? AS issue_id, ? AS patient_id, json_extract(?, '$.updatedAtMillis') AS pdf_millis)
     INSERT INTO patient_resolution_commands
       (id, patient_id, issue_id, actor_id, reviewer_authority, decision, evidence_references, source_revision, source_fingerprint, idempotency_key, command_hash, command_kind, created_at)
     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM resolution_source
@@ -102,12 +102,12 @@ export async function claimResolutionCommand(
         (? LIKE 'review:%' AND EXISTS (SELECT 1 FROM clinical_review_tasks t WHERE 'review:' || t.id = ? AND t.patient_id = ? AND t.revision = ? AND (t.status IN ('open', 'claimed') OR (t.status = 'resolved' AND json_extract(?, '$.type') = 'condition' AND t.kind IN ('condition_ambiguity', 'missing_condition_evidence'))))) OR
         (? LIKE 'document:%' AND EXISTS (SELECT 1 FROM documents d WHERE 'document:' || d.id = ? AND d.patient_id = ? AND d.status_version = ?)) OR
         (? LIKE 'pdf:%' AND (
-          EXISTS (SELECT 1 FROM guideline_analysis_runs p WHERE 'pdf:guideline:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at = resolution_source.revision AND p.status = 'completed') OR
-          EXISTS (SELECT 1 FROM second_opinion_reports p WHERE 'pdf:second-opinion:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at = resolution_source.revision AND p.status = 'completed') OR
-          EXISTS (SELECT 1 FROM deep_search_reports p WHERE 'pdf:deep-search:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at = resolution_source.revision AND p.status = 'completed') OR
-          EXISTS (SELECT 1 FROM molecular_tumor_board_reports p WHERE 'pdf:mtb:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at = resolution_source.revision AND p.status = 'completed') OR
-          EXISTS (SELECT 1 FROM trial_matching_jobs p WHERE 'pdf:trial-search:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND COALESCE((SELECT created_at FROM trial_search_pdfs t WHERE t.id = p.id), p.updated_at) = resolution_source.revision AND p.status = 'completed') OR
-          EXISTS (SELECT 1 FROM llm_jobs p WHERE 'pdf:patient-education:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at = resolution_source.revision AND p.status = 'completed' AND p.worker = 'pro-reports' AND p.job_type = 'patient_education')
+          EXISTS (SELECT 1 FROM guideline_analysis_runs p WHERE 'pdf:guideline:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at IN (resolution_source.pdf_millis, resolution_source.pdf_millis / 1000.0) AND p.status = 'completed') OR
+          EXISTS (SELECT 1 FROM second_opinion_reports p WHERE 'pdf:second-opinion:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at IN (resolution_source.pdf_millis, resolution_source.pdf_millis / 1000.0) AND p.status = 'completed') OR
+          EXISTS (SELECT 1 FROM deep_search_reports p WHERE 'pdf:deep-search:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at IN (resolution_source.pdf_millis, resolution_source.pdf_millis / 1000.0) AND p.status = 'completed') OR
+          EXISTS (SELECT 1 FROM molecular_tumor_board_reports p WHERE 'pdf:mtb:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at IN (resolution_source.pdf_millis, resolution_source.pdf_millis / 1000.0) AND p.status = 'completed') OR
+          EXISTS (SELECT 1 FROM trial_matching_jobs p WHERE 'pdf:trial-search:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND COALESCE((SELECT created_at FROM trial_search_pdfs t WHERE t.id = p.id AND t.patient_id = p.patient_id AND t.prompt_version = p.prompt_version AND t.schema_version = p.schema_version), p.updated_at) IN (resolution_source.pdf_millis, resolution_source.pdf_millis / 1000.0) AND p.status = 'completed') OR
+          EXISTS (SELECT 1 FROM llm_jobs p WHERE 'pdf:patient-education:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at IN (resolution_source.pdf_millis, resolution_source.pdf_millis / 1000.0) AND p.status = 'completed' AND p.worker = 'pro-reports' AND p.job_type = 'patient_education')
         )) OR
         (? LIKE 'failure:%' AND EXISTS (SELECT 1 FROM case_refresh_items i INNER JOIN case_refreshes r ON r.id = i.refresh_id WHERE 'failure:' || i.id = ? AND r.patient_id = ? AND i.revision = ? AND i.status = 'failed'))
       )
@@ -122,7 +122,7 @@ export async function claimResolutionCommand(
     .bind(
       input.issueId,
       input.patientId,
-      input.sourceRevision,
+      input.issueId.startsWith("pdf:") ? input.decision : null,
       id,
       input.patientId,
       input.issueId,

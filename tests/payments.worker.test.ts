@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { createPaymentQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import {
@@ -12,11 +14,15 @@ import {
 } from "vitest";
 import adminDefaults from "~/lib/auth/admin-defaults.json";
 import {
+  dataExports,
   integrationDeadLetters,
   paymentBatches,
   paymentBatchItems,
+  paymentRecords,
+  rewardLedgerEntries,
 } from "~/lib/database/schema";
 
+import { loadMigrations } from "./utils/migration-runner";
 import { createTestContext } from "./utils/test-env";
 
 type PaymentWorkerModule = typeof import("@workers/payments");
@@ -176,6 +182,125 @@ describe("payments worker", () => {
     );
   });
 
+  it("projects a reconciled batch to the patient and admin records, including replay of older pending rows", async () => {
+    const { db } = context;
+    const resetProjections = async () => {
+      await db
+        .update(rewardLedgerEntries)
+        .set({ status: "pending", exportId: "export_001" })
+        .where(eq(rewardLedgerEntries.id, "reward_001"));
+      await db
+        .update(dataExports)
+        .set({ paymentStatus: "pending" })
+        .where(eq(dataExports.id, "export_001"));
+      await db
+        .update(paymentRecords)
+        .set({ status: "pending", processedAt: null, reference: null })
+        .where(eq(paymentRecords.id, "payrec_001"));
+      await db
+        .update(paymentBatchItems)
+        .set({ status: "pending" })
+        .where(eq(paymentBatchItems.id, "batch_item_001"));
+    };
+    await resetProjections();
+    env.PAYMENT_PROVIDER_API_KEY = "test-key";
+    env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
+    const provider = vi.fn(async () =>
+      Response.json({ status: "reconciled", reference: "confirmed" }),
+    );
+    globalThis.fetch = provider;
+    const message = createPaymentQueueMessage({
+      batchId: "batch_001",
+      processor: "tango-card",
+      submittedBy: ADMIN_ID,
+    });
+    for (let turn = 0; turn < 2; turn++) {
+      if (turn === 1) await resetProjections();
+      const batch = createMessageBatch([message]);
+      await paymentModule.queue(batch, env, createExecutionContext());
+      expect(batch.messages[0]?.ack).toHaveBeenCalledOnce();
+      const batchRecord = await db.query.paymentBatches.findFirst({
+        where: eq(paymentBatches.id, "batch_001"),
+      });
+      const record = await db.query.paymentRecords.findFirst({
+        where: eq(paymentRecords.id, "payrec_001"),
+      });
+      expect(record).toMatchObject({
+        status: "completed",
+        reference: "confirmed",
+        processedAt: batchRecord?.updatedAt,
+      });
+      expect(
+        await db.query.rewardLedgerEntries.findFirst({
+          where: eq(rewardLedgerEntries.id, "reward_001"),
+        }),
+      ).toMatchObject({ status: "completed" });
+      expect(
+        await db.query.dataExports.findFirst({
+          where: eq(dataExports.id, "export_001"),
+        }),
+      ).toMatchObject({ paymentStatus: "paid" });
+      expect(
+        await db.query.paymentBatchItems.findFirst({
+          where: eq(paymentBatchItems.id, "batch_item_001"),
+        }),
+      ).toMatchObject({ status: "completed" });
+    }
+    expect(provider).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["insufficient funds for confidential-person", "insufficient_funds"],
+    [
+      JSON.stringify({
+        error: { code: "invalid_recipient", message: "confidential-person" },
+      }),
+      "invalid_recipient",
+    ],
+    ["unrecognized confidential-person", "unclassified_provider_error"],
+  ])(
+    "projects a failed payout and retains only a diagnostic category",
+    async (body, category) => {
+      await context.db
+        .update(rewardLedgerEntries)
+        .set({ status: "pending" })
+        .where(eq(rewardLedgerEntries.id, "reward_001"));
+      await context.db
+        .update(paymentRecords)
+        .set({ status: "pending" })
+        .where(eq(paymentRecords.id, "payrec_001"));
+      env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
+      env.PAYMENT_PROVIDER_API_KEY = "test-key";
+      globalThis.fetch = vi.fn(async () => new Response(body, { status: 422 }));
+      const message = createPaymentQueueMessage({
+        batchId: "batch_001",
+        processor: "tango-card",
+        submittedBy: ADMIN_ID,
+      });
+      const batch = createMessageBatch([message]);
+      await paymentModule.queue(batch, env, createExecutionContext());
+      expect(batch.messages[0]?.ack).toHaveBeenCalledOnce();
+      const deadLetter =
+        await context.db.query.integrationDeadLetters.findFirst();
+      expect(deadLetter?.lastError).toContain(`(422): ${category}`);
+      expect(deadLetter?.lastError).not.toContain("confidential-person");
+      const parent = await context.db.query.paymentBatches.findFirst({
+        where: eq(paymentBatches.id, "batch_001"),
+      });
+      expect(parent?.metadata).not.toContain("confidential-person");
+      expect(
+        await context.db.query.rewardLedgerEntries.findFirst({
+          where: eq(rewardLedgerEntries.id, "reward_001"),
+        }),
+      ).toMatchObject({ status: "failed" });
+      expect(
+        await context.db.query.paymentRecords.findFirst({
+          where: eq(paymentRecords.id, "payrec_001"),
+        }),
+      ).toMatchObject({ status: "failed" });
+    },
+  );
+
   it("acknowledges non-retryable failures without provider config", async () => {
     env.PAYMENT_PROVIDER_BASE_URL = "";
 
@@ -295,4 +420,53 @@ describe("payments worker", () => {
     expect(deadLetters).toHaveLength(1);
     expect(deadLetters[0]?.queueName).toBe("polaris-payments");
   });
+});
+
+it("backfills an existing reconciled provider receipt without overwriting a terminal item", async () => {
+  const database = new DatabaseSync(":memory:");
+  try {
+    const migrations = await loadMigrations();
+    const index = migrations.findIndex(({ sql }) =>
+      sql.includes("CREATE TRIGGER payment_batch_project_outcome"),
+    );
+    expect(index).toBeGreaterThan(0);
+    for (const migration of migrations.slice(0, index))
+      database.exec(migration.sql);
+    database.exec(readFileSync("app/lib/database/seed.sql", "utf8"));
+    database.exec(`UPDATE payment_batches SET status='reconciled', updated_at=12345 WHERE id='batch_001';
+      UPDATE payment_batch_items SET status='failed' WHERE id='batch_item_002';`);
+    const migration = migrations[index];
+    if (!migration) throw Error("Missing payment outcome migration");
+    database.exec(migration.sql);
+    expect(
+      database
+        .prepare(
+          "SELECT status, processed_at FROM payment_records WHERE id='payrec_001'",
+        )
+        .get(),
+    ).toMatchObject({ status: "completed", processed_at: 12345 });
+    expect(
+      database
+        .prepare(
+          "SELECT status FROM reward_ledger_entries WHERE id='reward_001'",
+        )
+        .get(),
+    ).toMatchObject({ status: "completed" });
+    expect(
+      database
+        .prepare(
+          "SELECT status FROM reward_ledger_entries WHERE id='reward_002'",
+        )
+        .get(),
+    ).toMatchObject({ status: "failed" });
+    expect(
+      database
+        .prepare(
+          "SELECT status FROM payment_batch_items WHERE id='batch_item_002'",
+        )
+        .get(),
+    ).toMatchObject({ status: "failed" });
+  } finally {
+    database.close();
+  }
 });

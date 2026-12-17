@@ -13,9 +13,6 @@ describe("medication reconciliation second-opinion prompt boundary", () => {
       performSecondOpinion(
         { google: { models: { generateContent } } } as never,
         "Historical medication: Warfarin.",
-        "{}",
-        "local-guideline",
-        "Supplied reference text.",
         "en",
       ),
     ).rejects.toThrow("malformed or incomplete output");

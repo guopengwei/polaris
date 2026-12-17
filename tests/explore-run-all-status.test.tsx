@@ -58,6 +58,7 @@ vi.mock("~/lib/i18n/context", () => ({
   useTranslations: () => ({
     attention: en.attention,
     common: {
+      reportPdfActions: en.common.reportPdfActions,
       messages: {
         pleaseTryAgain: "Please try again",
       },
@@ -362,6 +363,62 @@ describe("Explore run-all status", () => {
     expect(screen.getByText("In progress: Molecular Tumor Board")).toBeTruthy();
     expect(screen.getByText("Analyzing")).toBeTruthy();
     expect(screen.queryAllByText("Pending")).toHaveLength(0);
+  });
+
+  it("shows completed results and their PDF status while the refresh waits", async () => {
+    const { default: ExploreRoute } = await import(
+      "~/routes/dashboard/explore"
+    );
+    mockUseLoaderData.mockReturnValue({
+      ...idleExploreData(),
+      latestRunAll: {
+        run: { id: "refresh", status: "processing", orchestrationVersion: 3 },
+        children: [
+          {
+            tool: "guidelineAnalysis",
+            status: "retrying",
+            sanitizedErrorCode: "pdf_pending",
+            pdfState: "generating",
+          },
+          {
+            tool: "trials",
+            status: "retrying",
+            sanitizedErrorCode: "pdf_pending",
+            pdfState: "failed",
+          },
+          {
+            tool: "secondOpinion",
+            status: "retrying",
+            sanitizedErrorCode: "provider_failure",
+          },
+        ],
+      },
+      secondOpinion: { state: "completed", updatedAt: null },
+    });
+    render(<ExploreRoute />);
+    expect(screen.queryAllByText("Completed")).toHaveLength(2);
+    expect(
+      screen.getByText(en.common.reportPdfActions.generatingPdf),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(en.common.reportPdfActions.pdfUnavailable),
+    ).toBeTruthy();
+    expect(screen.getAllByText("Analyzing")).toHaveLength(1);
+    expect(screen.getByText("In progress: Second Opinion")).toBeTruthy();
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Processing" })
+        .disabled,
+    ).toBe(true);
+    const { useTargetedPolling } = await import(
+      "~/lib/hooks/use-targeted-polling"
+    );
+    vi.mocked(useTargetedPolling).mock.lastCall?.[0].onData?.({
+      signature: "finished",
+      hasPendingJobs: false,
+    });
+    expect(mockHandlePollingSignature).toHaveBeenCalledWith("finished", {
+      revalidateOnFirstSignature: true,
+    });
   });
 
   it("explains that an existing run is already in progress", async () => {

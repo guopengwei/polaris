@@ -1,6 +1,6 @@
 # Polaris 架构治理与 Coding Agent 实施工单包
 
-**建议保留现有产品与部署拓扑，围绕真实业务权威逐批完成迁移和删除。** 本包交付代码审查、目标架构、61张独立工单、依赖/文件锁、8份ADR草案，以及已经运行的审查验证。本地实施已完成 60 张。SEC-01 的上线仍需安排账户身份迁移。见[进度与验证](PROGRESS.md)和[逐票结果](results/README.md)。
+**建议保留现有产品与部署拓扑，围绕真实业务权威逐批完成迁移和删除。** 本包交付代码审查、目标架构、61张独立工单、依赖/文件锁、8份ADR草案，以及已经运行的审查验证。61 张工单已完成；SEC-01 采用兼容旧账户的双唯一索引。见[进度与验证](PROGRESS.md)和[逐票结果](results/README.md)。
 
 仓库：[guopengwei/polaris](https://github.com/guopengwei/polaris)  
 固定基线：[7e092c51a33f51e2673e4ca8d5f7d23b45a57e14](https://github.com/guopengwei/polaris/tree/7e092c51a33f51e2673e4ca8d5f7d23b45a57e14)  

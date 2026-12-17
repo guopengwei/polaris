@@ -5,6 +5,8 @@ import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseJsonc } from "../deploy-all-workers.mjs";
 
+import { verifyPreparedManifest } from "./manifest.mjs";
+
 const projectRoot = resolve(import.meta.dirname, "../..");
 const manifestPath = resolve(
   projectRoot,
@@ -12,9 +14,7 @@ const manifestPath = resolve(
 );
 const environment = process.argv[3] ?? "staging";
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-if (!manifest.signature || !manifest.manifestDigest) {
-  throw new Error("signed_release_manifest_required");
-}
+verifyPreparedManifest(manifest, process.env.RELEASE_MANIFEST_SIGNING_KEY);
 
 function quote(value) {
   if (value === null || value === undefined) return "NULL";

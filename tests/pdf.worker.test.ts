@@ -466,6 +466,41 @@ describe("pdf worker", () => {
     expect(updatedReport?.pdfKey).toBe("failed");
   });
 
+  it("requests native dead-letter delivery if terminal D1 persistence fails on the last attempt", async () => {
+    const payload = createReportPdfQueueMessage({
+      reportType: "deep-search",
+      reportId: randomUUID(),
+      patientId: randomUUID(),
+      language: "en",
+    });
+    const prepare = context.env.DB.prepare.bind(context.env.DB);
+    const db = vi
+      .spyOn(context.env.DB, "prepare")
+      .mockImplementation((query) => {
+        if (query.startsWith('update "deep_search_reports"'))
+          throw new Error("D1 unavailable");
+        return prepare(query);
+      });
+    const ack = vi.fn();
+    const retry = vi.fn();
+    try {
+      await pdfWorker.queue(
+        createMessageBatch(payload, { attempts: 5, ack, retry }),
+        context.env,
+        createExecutionContext(),
+      );
+      expect(
+        db.mock.calls.some(([query]) =>
+          query.startsWith('update "deep_search_reports"'),
+        ),
+      ).toBe(true);
+      expect(retry).toHaveBeenCalledOnce();
+      expect(ack).not.toHaveBeenCalled();
+    } finally {
+      db.mockRestore();
+    }
+  });
+
   it("renders grounded deep-search source links into PDF markdown", async () => {
     const patientId = randomUUID();
     const reportId = randomUUID();

@@ -43,9 +43,9 @@ describe("document landmark and heading contracts", () => {
     ).not.toContain("<h1");
   });
 
-  it("keeps admin content inside the authenticated shell landmark", () => {
+  it("gives the separate admin route tree its own main landmark", () => {
     const adminLayout = readFileSync("app/routes/admin/layout.tsx", "utf8");
-    expect(adminLayout).not.toContain("<main");
-    expect(adminLayout).not.toContain('id="app-main-content"');
+    expect(adminLayout).toContain("<main");
+    expect(adminLayout).toContain('id="app-main-content"');
   });
 });

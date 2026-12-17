@@ -3,6 +3,8 @@
     "scripts/process-queue-local.test.ts",
     "scripts/process-stuck-document.test.ts",
     "tests/account-data-deletion.test.ts",
+    "tests/document-execution-workflow.test.ts",
+    "tests/document-native-pdf.test.ts",
     "tests/admin-cross-search.server.test.ts",
     "tests/admin-marketplace.server.test.ts",
     "tests/admin-patients.server.test.ts",

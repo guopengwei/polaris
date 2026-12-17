@@ -141,7 +141,6 @@ const DEPENDENCIES: Readonly<
   Partial<Record<ConditionAnalysisReportKind, ConditionAnalysisReportKind[]>>
 > = {
   guidelineAnalysis: ["guidelineRecommendation"],
-  secondOpinion: ["guidelineAnalysis"],
 };
 
 const VISIBLE_REPORTS: ReadonlyArray<

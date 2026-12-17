@@ -89,7 +89,10 @@ describe("source dates in clinical tables", () => {
     const text =
       "| Patient ID | 报告时间 |\n| --- | --- |\n| 20250917 | 20250916 |";
     expect(normalize(text).documentDate).toBe("2025-09-16");
-    expect(normalize(text, "2025-09-17").labResults).toHaveLength(0);
+    expect(normalize(text, "2025-09-17").labResults[0]).toMatchObject({
+      observedAt: "2025-09-16",
+      observedAtSource: "document_date",
+    });
   });
 
   it("does not use dates in tables of referenced reports", () => {

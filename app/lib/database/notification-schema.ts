@@ -23,7 +23,14 @@ export const emailNotifications = sqliteTable(
       .default("normal"),
     scheduledAt: integer("scheduled_at", { mode: "timestamp" }),
     status: text("status", {
-      enum: ["pending", "processing", "sent", "failed", "cancelled"],
+      enum: [
+        "pending",
+        "processing",
+        "submitting",
+        "sent",
+        "failed",
+        "cancelled",
+      ],
     })
       .notNull()
       .default("pending"),

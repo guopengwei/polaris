@@ -127,6 +127,7 @@ export async function deriveTumorBoardInputHash(input: {
   language: string;
   promptVersion: number;
   schemaVersion: number;
+  googleSearch: boolean;
   sourceIdentity?: unknown;
 }): Promise<string> {
   const combined = JSON.stringify({
@@ -138,6 +139,8 @@ export async function deriveTumorBoardInputHash(input: {
     language: input.language,
     version: input.promptVersion,
     schemaVersion: input.schemaVersion,
+    // Omission preserves existing record-only cache keys.
+    searchTool: input.googleSearch ? "google_search" : undefined,
   });
   return sha256Hex(combined);
 }

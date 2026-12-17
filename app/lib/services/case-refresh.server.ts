@@ -1,7 +1,10 @@
 import { requireSnapshotLineage } from "@workers/shared/analysis-lineage";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
-import { getActiveReleaseSet } from "~/lib/case-refresh/release";
+import {
+  getActiveReleaseSet,
+  selectedResultReleaseIds,
+} from "~/lib/case-refresh/release";
 import {
   CASE_REFRESH_WORK_TYPES,
   type CaseRefreshItemView,
@@ -115,6 +118,11 @@ async function resolveRelease(command: RequestCaseRefreshCommand) {
       ? active.release
       : null;
   if (!release) throw new Error("case_refresh_active_release_missing");
+  if (
+    command.trigger === "release_change" &&
+    active?.scope === "future_runs_only"
+  )
+    throw new Error("case_refresh_release_backfill_disabled");
 
   const contracts = await db
     .select()
@@ -521,7 +529,13 @@ export async function getPatientAnalysisState(
     getLatestPatientSnapshot(db, patientId),
     getActiveReleaseSet(db),
     db
-      .select()
+      .select({
+        family: patientAnalysisState,
+        releaseAccepted: inArray(
+          patientAnalysisState.releaseSetId,
+          selectedResultReleaseIds(db),
+        ).mapWith(Boolean),
+      })
       .from(patientAnalysisState)
       .where(eq(patientAnalysisState.patientId, patientId))
       .orderBy(asc(patientAnalysisState.reportFamily)),
@@ -530,12 +544,14 @@ export async function getPatientAnalysisState(
     patientId,
     currentSnapshotId: snapshot?.id ?? null,
     activeReleaseSetId: activeRelease?.release.id ?? null,
-    families: families.map((family) => {
+    families: families.map(({ family, releaseAccepted }) => {
       const view = toFamilyState(family);
       if (
         view.currentness === "current" &&
         (view.snapshotId !== (snapshot?.id ?? null) ||
-          view.releaseSetId !== (activeRelease?.release.id ?? null))
+          (view.releaseSetId === null
+            ? Boolean(activeRelease)
+            : !releaseAccepted))
       ) {
         return {
           ...view,

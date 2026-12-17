@@ -11,7 +11,6 @@ import {
   sql,
 } from "drizzle-orm";
 import { z } from "zod/v3";
-import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import { sha256Hex } from "~/lib/crypto/hash";
 import {
   analysisAdmissionReservations,
@@ -25,11 +24,11 @@ import { resumePatientResolutionCommands } from "~/lib/services/patient-action-r
 import { reconcileDirtyPatientSnapshots } from "~/lib/services/patient-snapshot-read.server";
 import {
   admitReadyCaseRefreshItems,
-  planReleaseRefreshes,
   processCaseRefreshMessage,
   reconcileSnapshotDrift,
 } from "./orchestrator";
 import { reconcileTerminalProjections } from "./recovery";
+import { planReleaseRefreshes } from "./release-refresh";
 
 const queueMessageSchema = z.discriminatedUnion("type", [
   z.object({
@@ -252,10 +251,7 @@ export async function runCaseRefreshReconciler(
       }
     }
   }
-  const activeRelease = await getActiveReleaseSet(db);
-  if (activeRelease) {
-    await planReleaseRefreshes(env, activeRelease.release.id);
-  }
+  await planReleaseRefreshes(env);
   await reconcileTerminalProjections(db);
   await reconcileDirtyPatientSnapshots(db);
   await reconcileSnapshotDrift(env);

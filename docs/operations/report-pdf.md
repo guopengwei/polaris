@@ -17,7 +17,7 @@ defined by [the font loader](../../workers/pdf/utils/fonts.ts).
 | Script coverage | R2 object key |
 | --- | --- |
 | Extended Latin, combining marks, Greek | `system/fonts/NotoSans-Regular.ttf` |
-| Han, kana, Hangul | `system/fonts/NotoSansCJKsc-Regular.otf` |
+| Han, kana, Hangul, East Asian punctuation and fullwidth forms | `system/fonts/NotoSansCJKsc-Regular.otf` |
 | Arabic | `system/fonts/NotoSansArabic-Regular.ttf` |
 | Thai | `system/fonts/NotoSansThai-Regular.ttf` |
 | Lao | `system/fonts/NotoSansLao-Regular.ttf` |
@@ -110,6 +110,10 @@ Presentation version 2 writes
 `presentationVersion` and `sourceReportId` in R2 metadata. The source report
 stays unchanged, and previous R2 objects remain intact. Retries reuse an existing
 version-2 object only for that exact source artifact.
+
+If generation fails and D1 cannot record the terminal PDF status, the Worker
+requests another delivery. After retry exhaustion, inspect the environment’s
+report PDF dead-letter queue for the original report ID.
 
 Use the exact immutable report ID for recovery. Successful generation updates
 only that artifact's PDF pointer. Older ready derivatives can be regenerated,

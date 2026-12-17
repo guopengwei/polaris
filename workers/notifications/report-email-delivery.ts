@@ -1,6 +1,9 @@
 import { getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
-import { sendEmailMessage } from "@workers/shared/email";
+import {
+  EmailSubmissionUnconfirmedError,
+  sendEmailMessage,
+} from "@workers/shared/email";
 import {
   assertReportEmailQueueMessage,
   type ReportEmailQueueMessage,
@@ -12,6 +15,11 @@ import {
 } from "~/lib/database/schema";
 import { isLanguageCode } from "~/lib/i18n/config";
 import type { Logger } from "~/lib/observability/logger";
+import {
+  beginEmailSubmission,
+  reconcileAcceptedEmails,
+  recordEmailReceipt,
+} from "~/lib/services/email-delivery-receipts.server";
 import {
   buildReportEmailHtml,
   buildReportEmailSubject,
@@ -156,6 +164,11 @@ export async function processReportEmailDelivery(
       return;
     }
 
+    if (existingNotification?.status === "submitting") {
+      await reconcileAcceptedEmails(db, deliveryKey);
+      return;
+    }
+
     if (existingNotification?.status === "failed") {
       logger.warn("Skipping report email delivery after terminal failure", {
         deliveryKey,
@@ -191,6 +204,7 @@ export async function processReportEmailDelivery(
     eq(emailNotifications.id, deliveryKey),
     eq(emailNotifications.leaseToken, leaseToken),
   );
+  let accepted = false;
   try {
     if (attempts > MAX_REPORT_EMAIL_ATTEMPTS)
       throw new NotificationQueueError(
@@ -217,6 +231,8 @@ export async function processReportEmailDelivery(
     const filename =
       message.fileName ?? `${message.reportType}-${message.reportId}.pdf`;
 
+    if (!(await beginEmailSubmission(db, deliveryKey, leaseToken, new Date())))
+      return;
     const providerMessageId = await sendEmailMessage(env, {
       to: message.to,
       subject,
@@ -232,20 +248,14 @@ export async function processReportEmailDelivery(
       ],
     });
 
-    const sentAt = new Date();
-    await db
-      .update(emailNotifications)
-      .set({
-        status: "sent",
-        retryCount: attempts,
-        leaseExpiresAt: null,
-        lastError: null,
-        providerMessageId,
-        sentAt,
-        updatedAt: sentAt,
-      })
-      .where(owned);
-
+    accepted = true;
+    await recordEmailReceipt(
+      db,
+      deliveryKey,
+      leaseToken,
+      providerMessageId,
+      new Date(),
+    );
     logger.info("Sent report email with PDF attachment", {
       deliveryKey,
       reportType: message.reportType,
@@ -255,6 +265,12 @@ export async function processReportEmailDelivery(
       providerMessageId,
     });
   } catch (error) {
+    if (accepted || error instanceof EmailSubmissionUnconfirmedError) {
+      logger.warn("Report email submission requires receipt reconciliation", {
+        deliveryKey,
+      });
+      return;
+    }
     const failure = normalizeNotificationError(error);
     const failedAt = new Date();
     if (failure.retryable && attempts < MAX_REPORT_EMAIL_ATTEMPTS) {
@@ -297,6 +313,7 @@ export async function recoverReportEmails(
 ) {
   const db = getWorkerDb(env);
   const now = new Date();
+  await reconcileAcceptedEmails(db);
   const rows = await db
     .select()
     .from(emailNotifications)

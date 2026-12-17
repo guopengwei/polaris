@@ -30,6 +30,12 @@ export function hasEmailBinding(
   return Boolean(env.EMAIL && typeof env.EMAIL.send === "function");
 }
 
+export class EmailSubmissionUnconfirmedError extends Error {
+  constructor() {
+    super("Email provider receipt unavailable");
+  }
+}
+
 export async function sendEmailMessage(
   env: EmailRuntimeEnv,
   message: OutboundEmailMessage,
@@ -38,12 +44,28 @@ export async function sendEmailMessage(
     throw new Error("EMAIL binding is not configured");
   }
 
-  const response = await env.EMAIL.send({
-    ...message,
-    from: resolveSenderIdentity(env),
-  });
-
-  if (!response.messageId)
-    throw new Error("Email provider returned no receipt");
+  let response: Awaited<ReturnType<SendEmailBinding["send"]>>;
+  try {
+    response = await env.EMAIL.send({
+      ...message,
+      from: resolveSenderIdentity(env),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "E_RATE_LIMIT_EXCEEDED")
+      throw error;
+    // Cloudflare returns a coded rejection for validation, quota and delivery failures.
+    // A lost transport response leaves the acceptance outcome unknown.
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      typeof error.code === "string" &&
+      error.code.startsWith("E_") &&
+      error.code !== "E_INTERNAL_SERVER_ERROR"
+    )
+      throw error;
+    throw new EmailSubmissionUnconfirmedError();
+  }
+  if (!response?.messageId) throw new EmailSubmissionUnconfirmedError();
   return response.messageId;
 }

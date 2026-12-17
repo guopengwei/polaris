@@ -162,6 +162,45 @@ describe("campaign export worker", () => {
     return { jobId, campaignId, patientId, requesterId };
   }
 
+  it("keeps a canceled job and suppresses completion metrics after execution ownership is lost", async () => {
+    const { jobId, campaignId, patientId, requesterId } = await seedJob();
+    context.metrics.drain();
+    vi.mocked(generatePatientDataExport).mockImplementation(async () => {
+      await context.db
+        .update(campaignExportJobs)
+        .set({ status: "canceled", executionToken: null })
+        .where(eq(campaignExportJobs.id, jobId));
+      return {
+        exportId: "published",
+        recordCount: 1,
+        sections: ["documents"],
+        payload: {},
+      };
+    });
+    const message = createCampaignExportQueueMessage({
+      jobId,
+      campaignId,
+      patientId,
+      requestedBy: requesterId,
+      includeDocuments: true,
+      includeTimeline: false,
+      includeBiomarkers: false,
+    });
+    const execution = createExecutionContext();
+    await worker.queue(createMessageBatch([message]), env, execution);
+    await execution.flush();
+    expect(
+      (
+        await context.db.query.campaignExportJobs.findFirst({
+          where: eq(campaignExportJobs.id, jobId),
+        })
+      )?.status,
+    ).toBe("canceled");
+    expect(JSON.stringify(context.metrics.drain())).not.toContain(
+      "campaign_export.completed",
+    );
+  });
+
   it("processes a queued export job and marks it completed", async () => {
     const { jobId, campaignId, patientId, requesterId } = await seedJob();
     vi.mocked(generatePatientDataExport).mockResolvedValue({

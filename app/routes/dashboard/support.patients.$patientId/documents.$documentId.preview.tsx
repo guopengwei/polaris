@@ -10,17 +10,18 @@ import {
   logDocumentView,
   logExtractionApproval,
 } from "~/lib/services/audit-log.server";
+import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import {
   addSupportDocumentAnnotation,
   approveSupportDocumentExtraction,
   getSupportPatientDocumentDetail,
   updateSupportDocumentStatus,
 } from "~/lib/services/support-patient-documents.server";
-import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 
 type LoaderData = {
   detail: Awaited<ReturnType<typeof getSupportPatientDocumentDetail>>;
   canManage: boolean;
+  canApprove: boolean;
 };
 
 type ActionResponse = {
@@ -42,14 +43,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     );
   }
 
-  const context = await ensureFeatureAccess({
+  const access = await requirePatientWorkspaceCapability(
     request,
     patientId,
-    feature: "documents",
-    requireManage: false,
-  });
+    "document.read",
+  );
   const detail = await getSupportPatientDocumentDetail(patientId, documentId);
-  const canManage = context.canManage;
+  const canManage = access.capabilities["document.review"];
+  const canApprove = canManage && access.actor.isProfessional;
 
   if (!detail) {
     const { language } = await resolveRequestLanguage(request);
@@ -63,13 +64,13 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   // Log document view
   await logDocumentView({
-    actorId: context.user.id,
+    actorId: access.actor.id,
     patientId,
     documentId,
     documentTitle: detail.document.title ?? undefined,
   });
 
-  return data<LoaderData>({ detail, canManage });
+  return data<LoaderData>({ detail, canManage, canApprove });
 }
 
 export async function action({ request, params }: ActionFunctionArgs) {
@@ -83,24 +84,30 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   const { language } = await resolveRequestLanguage(request);
-  const context = await ensureFeatureAccess({
+  const access = await requirePatientWorkspaceCapability(
     request,
     patientId,
-    feature: "documents",
-    requireManage: false,
-  });
-  const user = context.user;
-  const canManage = context.canManage;
+    "document.review",
+  );
+  const user = access.actor;
   const formData = await request.formData();
   const intent = formData.get("_intent");
+  const rawVersion = formData.get("expectedVersion");
+  const expectedVersion =
+    typeof rawVersion === "string" && /^\d+$/u.test(rawVersion)
+      ? Number(rawVersion)
+      : -1;
+  if (
+    (intent === "update-status" || intent === "approve-extraction") &&
+    (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0)
+  ) {
+    return data<ActionResponse>(
+      { status: "error", code: "invalid-action" },
+      { status: 400 },
+    );
+  }
 
   if (intent === "add-note") {
-    if (!canManage) {
-      return data<ActionResponse>(
-        { status: "error", code: "permission" },
-        { status: 403 },
-      );
-    }
     const body = formData.get("body");
     const excerpt = formData.get("excerpt");
     if (typeof body !== "string" || body.trim().length === 0) {
@@ -145,12 +152,6 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   if (intent === "update-status") {
-    if (!canManage) {
-      return data<ActionResponse>(
-        { status: "error", code: "permission" },
-        { status: 403 },
-      );
-    }
     const status = formData.get("status");
     if (status !== "ready" && status !== "needs_follow_up") {
       return data<ActionResponse>(
@@ -165,6 +166,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         documentId,
         actorId: user.id,
         status: newStatus,
+        expectedVersion,
       });
 
       // Log status change
@@ -190,19 +192,26 @@ export async function action({ request, params }: ActionFunctionArgs) {
       const message = error instanceof Error ? error.message : undefined;
       return data<ActionResponse>(
         { status: "error", code: "status-failed", message },
-        { status: 400 },
+        { status: message === "document_changed" ? 409 : 400 },
       );
     }
   }
 
   if (intent === "approve-extraction") {
-    if (!canManage) {
-      return data<ActionResponse>(
-        { status: "error", code: "permission" },
-        { status: 403 },
-      );
-    }
     const jobId = formData.get("jobId");
+    const expectedInsightRevision = formData.get("expectedInsightRevision");
+    if (
+      typeof expectedInsightRevision !== "string" ||
+      !/^[0-9a-f]{64}$/.test(expectedInsightRevision)
+    )
+      return data<ActionResponse>(
+        {
+          status: "error",
+          code: "extraction-failed",
+          message: "document_changed",
+        },
+        { status: 409 },
+      );
     if (typeof jobId !== "string" || jobId.length === 0) {
       return data<ActionResponse>(
         { status: "error", code: "job-required" },
@@ -215,6 +224,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
         documentId,
         jobId,
         reviewerId: user.id,
+        expectedVersion,
+        expectedInsightRevision,
       });
 
       // Log extraction approval
@@ -233,7 +244,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       const message = error instanceof Error ? error.message : undefined;
       return data<ActionResponse>(
         { status: "error", code: "extraction-failed", message },
-        { status: 400 },
+        { status: message === "document_changed" ? 409 : 400 },
       );
     }
   }

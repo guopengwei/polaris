@@ -1,24 +1,18 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
-  campaignExportJobs,
   campaignMatches,
-  consentEvents,
   dataCampaigns,
   dataExports,
   patientConsents,
+  paymentBatches,
   paymentBatchItems,
   rewardLedgerEntries,
 } from "~/lib/database/schema";
 import { en } from "~/lib/i18n/locales/en";
-import {
-  AUDIT_ACTIONS,
-  AUDIT_RESOURCE_TYPES,
-  createAuditEntry,
-} from "~/lib/services/audit-log.server";
 import { MarketplaceActionError } from "~/lib/services/errors";
 
 type CampaignRecord = Awaited<
@@ -30,9 +24,22 @@ type ConsentRecord = Awaited<
 type LedgerRecord = Awaited<
   ReturnType<typeof db.query.rewardLedgerEntries.findMany>
 >[number];
-type ExportRecord = Awaited<
-  ReturnType<typeof db.query.dataExports.findMany>
->[number];
+const exportHistoryColumns = {
+  id: true,
+  campaignId: true,
+  exportDate: true,
+  dataTypes: true,
+  recordCount: true,
+  exportFormat: true,
+  downloadUrl: true,
+  urlExpiresAt: true,
+  paymentStatus: true,
+  paymentReference: true,
+} as const;
+type ExportRecord = Pick<
+  typeof dataExports.$inferSelect,
+  keyof typeof exportHistoryColumns
+>;
 
 export type DataCampaign = {
   id: string;
@@ -142,32 +149,35 @@ export async function getMarketplaceSnapshot(
         limit: 50,
       }),
       db.query.dataExports.findMany({
+        columns: exportHistoryColumns,
         where: eq(dataExports.patientId, patientId),
         orderBy: (entry, { desc: orderDesc }) => [orderDesc(entry.exportDate)],
       }),
       db.query.campaignMatches.findMany({
         where: eq(campaignMatches.patientId, patientId),
       }),
-      db.query.paymentBatches.findMany({
-        orderBy: (batch, { desc: orderDesc }) => [orderDesc(batch.createdAt)],
-        limit: 10,
-      }),
+      db
+        .select({
+          id: paymentBatches.id,
+          status: paymentBatches.status,
+          processor: paymentBatches.processor,
+          submittedAt: paymentBatches.submittedAt,
+          itemCount: count(),
+        })
+        .from(rewardLedgerEntries)
+        .innerJoin(
+          paymentBatchItems,
+          eq(paymentBatchItems.ledgerEntryId, rewardLedgerEntries.id),
+        )
+        .innerJoin(
+          paymentBatches,
+          eq(paymentBatches.id, paymentBatchItems.batchId),
+        )
+        .where(eq(rewardLedgerEntries.patientId, patientId))
+        .groupBy(paymentBatches.id)
+        .orderBy(desc(paymentBatches.createdAt), desc(paymentBatches.id))
+        .limit(10),
     ]);
-
-  const batchIds = batches.map((batch) => batch.id);
-  const batchItems = batchIds.length
-    ? await db
-        .select()
-        .from(paymentBatchItems)
-        .where(inArray(paymentBatchItems.batchId, batchIds))
-    : [];
-
-  const itemsByBatchId = new Map<string, (typeof batchItems)[number][]>();
-  for (const item of batchItems) {
-    const list = itemsByBatchId.get(item.batchId) ?? [];
-    list.push(item);
-    itemsByBatchId.set(item.batchId, list);
-  }
 
   const normalizedCampaigns = campaigns.map((campaign) =>
     normalizeCampaign(campaign, { titleFallback: campaignTitleFallback }),
@@ -177,16 +187,10 @@ export async function getMarketplaceSnapshot(
   const exportEntries = exports.map(normalizeExportEntry);
 
   const matchEntries = matches.map(normalizeMatch);
-  const paymentSummaries = batches.map((batch) => {
-    const countMatchingItems = itemsByBatchId.get(batch.id)?.length ?? 0;
-    return {
-      id: batch.id,
-      status: batch.status,
-      processor: batch.processor,
-      submittedAt: toIsoString(batch.submittedAt),
-      itemCount: countMatchingItems,
-    };
-  });
+  const paymentSummaries = batches.map((batch) => ({
+    ...batch,
+    submittedAt: toIsoString(batch.submittedAt),
+  }));
 
   return {
     campaigns: normalizedCampaigns,
@@ -198,28 +202,45 @@ export async function getMarketplaceSnapshot(
   };
 }
 
-export async function toggleCampaignConsent({
-  patientId,
-  actorId,
-  campaignId,
-  consentGiven,
-  messages = DEFAULT_CONSENT_ERROR_MESSAGES,
-  payloadHash,
-  metadata,
-  revokeReason,
-  ipAddress,
-  userAgent,
-}: ToggleConsentInput): Promise<CampaignConsent> {
+export async function toggleCampaignConsent(
+  input: ToggleConsentInput,
+): Promise<CampaignConsent> {
+  const transitionId = crypto.randomUUID();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const committed = await commitConsentChange(input, transitionId);
+    if (committed) return committed;
+  }
+  throw new MarketplaceActionError(
+    (input.messages ?? DEFAULT_CONSENT_ERROR_MESSAGES)
+      .consentChangeNotConfirmed,
+    409,
+  );
+}
+
+async function commitConsentChange(
+  {
+    patientId,
+    actorId,
+    campaignId,
+    consentGiven,
+    messages = DEFAULT_CONSENT_ERROR_MESSAGES,
+    payloadHash,
+    metadata,
+    revokeReason,
+    ipAddress,
+    userAgent,
+  }: ToggleConsentInput,
+  transitionId: string,
+): Promise<CampaignConsent | null> {
   const now = new Date();
 
-  // Perform all reads first (Cloudflare basic plan doesn't support transactions)
   const campaign = await db.query.dataCampaigns.findFirst({
     where: eq(dataCampaigns.id, campaignId),
   });
   if (!campaign) {
     throw new MarketplaceActionError(messages.campaignNotFound, 404);
   }
-  if (campaign.status !== "active") {
+  if (consentGiven && campaign.status !== "active") {
     throw new MarketplaceActionError(
       messages.campaignNotAcceptingResponses,
       409,
@@ -233,6 +254,12 @@ export async function toggleCampaignConsent({
     ),
   });
 
+  if (!existing && !consentGiven && campaign.status !== "active") {
+    throw new MarketplaceActionError(
+      messages.campaignNotAcceptingResponses,
+      409,
+    );
+  }
   const consentId = existing?.id ?? nanoid();
 
   const receipt = buildConsentReceipt({
@@ -247,144 +274,60 @@ export async function toggleCampaignConsent({
     payloadHash === undefined ? (existing?.payloadHash ?? null) : payloadHash;
   const serializedMetadata = mergeConsentMetadata({
     existingMetadataRaw: existing?.metadata ?? null,
-    providedMetadata: metadata ?? null,
+    providedMetadata: { ...metadata, polarisConsentRevision: transitionId },
     receipt,
     receiptHash,
   });
 
-  // Query for pending jobs if consent is being revoked
-  const canceledJobIds: string[] = [];
-  let pendingJobIds: string[] = [];
-  if (!consentGiven) {
-    const pendingJobs = await db
-      .select({ id: campaignExportJobs.id })
-      .from(campaignExportJobs)
-      .where(
-        and(
-          eq(campaignExportJobs.campaignId, campaignId),
-          eq(campaignExportJobs.patientId, patientId),
-          inArray(campaignExportJobs.status, ["queued", "processing"]),
-        ),
-      );
-    pendingJobIds = pendingJobs.map((job) => job.id);
-    canceledJobIds.push(...pendingJobIds);
-  }
-
-  // Prepare batch statements
-  const statements = [];
-
-  if (existing) {
-    statements.push(
-      db
-        .update(patientConsents)
-        .set({
-          consentGiven,
-          consentDate: now,
-          consentFormVersion:
-            campaign.dataSnapshotVersion ?? existing.consentFormVersion ?? "v1",
-          revokedAt: consentGiven ? null : now,
-          revokeReason: consentGiven ? null : (revokeReason ?? null),
-          metadata: serializedMetadata,
-          payloadHash: updatedPayloadHash,
-          ipAddress: ipAddress ?? existing.ipAddress ?? null,
-          userAgent: userAgent ?? existing.userAgent ?? null,
-          updatedAt: now,
-        })
-        .where(eq(patientConsents.id, existing.id)),
-    );
-  } else {
-    statements.push(
-      db.insert(patientConsents).values({
-        id: consentId,
-        patientId,
-        campaignId,
-        consentGiven,
-        consentDate: now,
-        consentFormVersion: campaign.dataSnapshotVersion ?? "v1",
-        payloadHash: updatedPayloadHash,
-        metadata: serializedMetadata,
-        ipAddress: ipAddress ?? null,
-        userAgent: userAgent ?? null,
-        revokedAt: consentGiven ? null : now,
-        revokeReason: consentGiven ? null : (revokeReason ?? null),
-        createdAt: now,
-        updatedAt: now,
-      }),
-    );
-  }
-
-  if (pendingJobIds.length > 0) {
-    statements.push(
-      db
-        .update(campaignExportJobs)
-        .set({
-          status: "canceled",
-          errorCode: "CONSENT_REVOKED",
-          errorMessage: null,
-          completedAt: now,
-        })
-        .where(inArray(campaignExportJobs.id, pendingJobIds)),
-    );
-  }
-
-  statements.push(
-    db.insert(consentEvents).values({
-      id: nanoid(),
-      consentId,
-      eventType: consentGiven ? "consent_granted" : "consent_revoked",
-      payload: JSON.stringify({
-        actorId,
-        consentGiven,
-        previousConsent: existing?.consentGiven ?? null,
-        revokeReason,
-        receiptHash,
-        canceledExportJobs: canceledJobIds.length,
-        metadata,
-        ipAddress,
-        userAgent,
-      }),
-      createdAt: now,
-    }),
-  );
-
-  // Execute batch
-  for (const statement of statements) {
-    await statement;
-  }
-
-  // Read updated consent
-  const updatedConsent = await db.query.patientConsents.findFirst({
-    where: eq(patientConsents.id, consentId),
-  });
-
-  if (!updatedConsent) {
-    throw new MarketplaceActionError(messages.consentChangeNotConfirmed, 500);
-  }
-
-  const normalizedConsent = normalizeConsent(updatedConsent);
-
-  // Create audit entry (separate from batch to avoid circular dependency)
-  await createAuditEntry({
-    actorId,
+  // The event trigger applies the receipt, cancellation and audit in this statement.
+  // Compare the observed revision so an overlapping request cannot replace a newer receipt.
+  const expectedState = existing
+    ? sql`EXISTS (SELECT 1 FROM patient_consents WHERE id = ${consentId}
+        AND consent_given = ${Number(existing.consentGiven)} AND metadata IS ${existing.metadata})`
+    : sql`NOT EXISTS (SELECT 1 FROM patient_consents WHERE patient_id = ${patientId} AND campaign_id = ${campaignId})`;
+  const payload = JSON.stringify({
+    transitionVersion: 1,
     patientId,
-    action: consentGiven
-      ? AUDIT_ACTIONS.GRANTED_CAMPAIGN_CONSENT
-      : AUDIT_ACTIONS.REVOKED_CAMPAIGN_CONSENT,
-    resourceType: AUDIT_RESOURCE_TYPES.DATA_CAMPAIGN,
-    resourceId: campaignId,
-    metadata: {
-      consentGiven,
-      campaignId,
-      revokeReason,
-      receiptHash,
-      canceledExportJobs: canceledJobIds.length,
-      canceledExportJobIds: canceledJobIds.slice(0, 10),
-      ipAddress: ipAddress ?? undefined,
-      userAgent: userAgent ?? undefined,
+    campaignId,
+    actorId,
+    consentGiven,
+    previousConsent: existing?.consentGiven ?? null,
+    revokeReason: consentGiven ? null : (revokeReason ?? null),
+    receiptHash,
+    metadata,
+    ipAddress,
+    userAgent,
+    consent: {
+      metadata: JSON.parse(serializedMetadata),
+      payloadHash: updatedPayloadHash,
+      formVersion:
+        campaign.dataSnapshotVersion ?? existing?.consentFormVersion ?? "v1",
     },
   });
+  const persisted = await db.get<{ id: string }>(sql`
+    INSERT INTO consent_events (id, consent_id, event_type, payload, created_at)
+    SELECT ${transitionId}, ${consentId}, ${consentGiven ? "consent_granted" : "consent_revoked"},
+      json_set(${payload}, '$.canceledExportJobs', (SELECT COUNT(*) FROM campaign_export_jobs
+        WHERE ${Number(!consentGiven)} AND patient_id = ${patientId} AND campaign_id = ${campaignId}
+        AND status IN ('queued','processing'))), ${Math.floor(now.getTime() / 1000)}
+    WHERE ${expectedState}
+      AND EXISTS (SELECT 1 FROM data_campaigns WHERE id = ${campaignId}
+        AND (status = 'active' OR ${Number(!consentGiven && !!existing)}))
+    RETURNING id`);
+  if (!persisted) return null;
 
-  return normalizedConsent;
+  const effectiveAt = new Date(
+    Math.floor(now.getTime() / 1000) * 1000,
+  ).toISOString();
+  return {
+    id: consentId,
+    campaignId,
+    consentGiven,
+    consentDate: effectiveAt,
+    revokedAt: consentGiven ? null : effectiveAt,
+    revokeReason: consentGiven ? null : (revokeReason ?? null),
+    receiptHash,
+  };
 }
 
 function normalizeCampaign(

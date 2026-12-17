@@ -1,8 +1,12 @@
-import { eq } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 
 import type * as schema from "~/lib/database/schema";
-import { releaseActivations, releaseSets } from "~/lib/database/schema";
+import {
+  releaseActivations,
+  releaseSetEvents,
+  releaseSets,
+} from "~/lib/database/schema";
 
 type Database = DrizzleD1Database<typeof schema>;
 
@@ -30,21 +34,54 @@ export const REQUIRED_RELEASE_WORKERS = [
 
 /** The activation pointer is canonical; status is a rollout compatibility read. */
 export async function getActiveReleaseSet(db: Database) {
-  const activation = await db.query.releaseActivations.findFirst({
-    where: eq(releaseActivations.id, "global"),
-  });
-  if (activation) {
-    const release = await db.query.releaseSets.findFirst({
-      where: eq(releaseSets.id, activation.activeReleaseSetId),
-    });
-    return release?.runtimeMode === "case_refresh"
-      ? { activation, release }
+  const [active] = await db
+    .select({
+      activation: releaseActivations,
+      release: releaseSets,
+      scope: releaseSetEvents.activationScope,
+    })
+    .from(releaseActivations)
+    .innerJoin(
+      releaseSets,
+      eq(releaseSets.id, releaseActivations.activeReleaseSetId),
+    )
+    .leftJoin(
+      releaseSetEvents,
+      and(
+        eq(releaseSetEvents.releaseSetId, releaseSets.id),
+        eq(releaseSetEvents.revision, releaseActivations.revision),
+      ),
+    )
+    .where(eq(releaseActivations.id, "global"))
+    .limit(1);
+  if (active) {
+    return active.release.runtimeMode === "case_refresh"
+      ? { ...active, scope: active.scope ?? ("refresh_existing" as const) }
       : null;
   }
   const release = await db.query.releaseSets.findFirst({
     where: eq(releaseSets.status, "active"),
   });
   return release?.runtimeMode === "case_refresh"
-    ? { activation: null, release }
+    ? { activation: null, release, scope: "refresh_existing" as const }
     : null;
+}
+
+/** Release IDs that may still publish or display a selected result for its original snapshot. */
+export function selectedResultReleaseIds(db: Database) {
+  return db
+    .select({ id: releaseSets.id })
+    .from(releaseSets)
+    .where(
+      and(
+        eq(releaseSets.runtimeMode, "case_refresh"),
+        or(
+          eq(releaseSets.retainsExistingResults, true),
+          sql`${releaseSets.id} = COALESCE(
+        (SELECT active_release_set_id FROM release_activations WHERE id = 'global'),
+        (SELECT id FROM release_sets WHERE status = 'active')
+      )`,
+        ),
+      ),
+    );
 }

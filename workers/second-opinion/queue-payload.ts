@@ -18,7 +18,6 @@ export function hydrateSecondOpinionMessageFromCanonicalJob(
   }
 
   const guidelineId = payload.guidelineId;
-  const analysisRunId = payload.analysisRunId;
   const contextHash = payload.contextHash;
   const questionHash = payload.questionHash;
   if (
@@ -38,22 +37,10 @@ export function hydrateSecondOpinionMessageFromCanonicalJob(
   const force = typeof payload.force === "boolean" ? payload.force : undefined;
   const language =
     typeof payload.language === "string" ? payload.language : "en";
-  const pinnedAnalysisRunId =
-    typeof analysisRunId === "string" ? analysisRunId : undefined;
-
   return createSecondOpinionQueueMessage({
     jobId: job.id,
     patientId: job.patientId,
     guidelineId,
-    analysisRunId: pinnedAnalysisRunId,
-    analysisVersions:
-      typeof payload.analysisVersions === "object" &&
-      payload.analysisVersions !== null
-        ? (payload.analysisVersions as {
-            promptVersion: number;
-            schemaVersion: number;
-          })
-        : undefined,
     snapshotId:
       typeof payload.snapshotId === "string" ? payload.snapshotId : undefined,
     releaseSetId:

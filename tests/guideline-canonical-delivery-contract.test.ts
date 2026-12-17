@@ -121,7 +121,11 @@ it("retries early canonical delivery and only enqueues the immutable PDF once af
     .set({ availableAt: new Date(0) })
     .where(eq(llmJobs.id, jobId));
   expect((await deliver()).ack).toHaveBeenCalledOnce();
-  expect(await readJob()).toMatchObject({ status: "completed", attempt: 1 });
+  expect(await readJob()).toMatchObject({
+    status: "completed",
+    attempt: 1,
+    resultRef: artifactId,
+  });
   expect(context.queues.pdf.drain()).toMatchObject([{ reportId: artifactId }]);
   expect((await deliver()).ack).toHaveBeenCalledOnce();
   expect(context.queues.pdf.drain()).toHaveLength(0);

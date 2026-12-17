@@ -1,13 +1,21 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
+import { sql } from "drizzle-orm";
 import type { ReportPdfType } from "~/lib/constants/report-pdf";
 import { sha256Hex } from "~/lib/crypto/hash";
+import { db } from "~/lib/database/db.server";
 import type { PatientAction } from "~/lib/patient-actions";
 import { getNextPatientRetryTime } from "./patient-recovery-lineage.server";
-import { getReportIndex, type ReportFamily } from "./report-index.server";
+import {
+  REPORT_FAMILIES,
+  type ReportFamily,
+  reportSeconds,
+  reportSources,
+} from "./report-index-sources.server";
 import {
   getAnalysisReportDistributionBlock,
   type ReportPdfRecord,
-  resolveReportPdfRecord,
+  type ReportPdfSource,
+  reportPdfRecordFromSource,
 } from "./report-pdf.server";
 
 const types = {
@@ -30,38 +38,50 @@ export async function reportPdfFingerprint(record: ReportPdfRecord) {
     ]),
   );
 }
+// Rank all completed artifacts first so ready PDFs still occupy their history slots.
+export async function getOutstandingPatientPdfs(
+  patientIds: string[],
+  now: Date,
+) {
+  if (!patientIds.length) return [];
+  const sources = REPORT_FAMILIES.map((family) => {
+    const source = reportSources[family];
+    const updated =
+      family === "trial-candidate"
+        ? sql`coalesce(p.created_at, r.updated_at)`
+        : sql`r.updated_at`;
+    return sql`SELECT r.id, r.patient_id AS patientId, ${family} AS family, r.status,
+      ${reportSeconds(source.generated)} AS generatedAt, ${updated} AS updatedAt,
+      ${source.pdfKey} AS pdfKey, r.prompt_version AS promptVersion,
+      r.schema_version AS schemaVersion, r.report_manifest AS reportManifest,
+      ${family === "molecular-tumor-board" ? sql`r.metadata` : sql`NULL`} AS metadata
+      FROM ${source.table} ${source.join ?? sql``} WHERE r.status = 'completed'
+      AND r.patient_id IN (SELECT value FROM json_each(${JSON.stringify(patientIds)}))`;
+  });
+  const rows = await db.all<
+    ReportPdfSource & {
+      family: ReportFamily;
+      updatedAt: number;
+    }
+  >(sql`WITH artifacts AS (${sql.join(sources, sql` UNION ALL `)}),
+    ranked AS (SELECT *, row_number() OVER (PARTITION BY patientId ORDER BY generatedAt DESC, family, id) AS position FROM artifacts)
+    SELECT * FROM ranked WHERE position <= 30 AND (trim(pdfKey) = 'failed' OR
+       (coalesce(trim(pdfKey),'') = '' AND ${reportSeconds(sql`updatedAt`)} <= ${(now.getTime() - 300000) / 1000}))
+    ORDER BY patientId, position`);
+  const env = getRuntimeEnv();
+  return rows
+    .map((row) => reportPdfRecordFromSource(types[row.family], row))
+    .filter((record) => !getAnalysisReportDistributionBlock(record, env));
+}
+
 export async function getPatientPdfActions(
   patientId: string,
   canRetry: boolean,
 ): Promise<PatientAction[]> {
-  const index = await getReportIndex({
-    patientIds: [patientId],
-    scope: "patient",
-    pageSize: 30,
-  });
   const issues: PatientAction[] = [];
   const now = new Date();
-  for (const artifact of index.artifacts) {
-    if (artifact.pdfAvailable) continue;
-    const record = await resolveReportPdfRecord({
-      reportType: types[artifact.family],
-      reportId: artifact.artifactId,
-    });
-    if (
-      !record ||
-      record.state === "ready" ||
-      record.state === "not_requested" ||
-      !record.updatedAt ||
-      getAnalysisReportDistributionBlock(record, getRuntimeEnv())
-    )
-      continue;
-    // Normal PDF preparation is not an error. Surface a durable failure, or
-    // preparation with no progress for at least five minutes.
-    if (
-      record.state !== "failed" &&
-      now.getTime() - Date.parse(record.updatedAt) < 300_000
-    )
-      continue;
+  for (const record of await getOutstandingPatientPdfs([patientId], now)) {
+    if (!record.updatedAt) continue;
     const id = reportPdfIssueId(record);
     const next = await getNextPatientRetryTime(patientId, id, now);
     issues.push({

@@ -2,6 +2,7 @@ import type {
   guidelineJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import type { ReportPdfState } from "~/lib/report-pdf/state";
 import type {
   RunAllChildState,
   SecondOpinionFailureCategory,
@@ -102,6 +103,33 @@ export function resolveRunAllTerminalPresentation(input: {
     };
   }
   return { label: input.failed, status: "failed" };
+}
+
+export function resolveRunAllActivePresentation(
+  status: string,
+  pdfState: ReportPdfState | undefined,
+  stages: Record<"queued" | "analyzing" | "completed", { title: string }>,
+  pdf: { generatingPdf: string; pdfUnavailable: string },
+) {
+  if (pdfState) {
+    return {
+      status: "completed" as const,
+      label: stages.completed.title,
+      pdfLabel:
+        pdfState === "generating"
+          ? pdf.generatingPdf
+          : pdfState === "failed"
+            ? pdf.pdfUnavailable
+            : undefined,
+      pulse: false,
+    };
+  }
+  const processing = ["dispatching", "running", "retrying"].includes(status);
+  return {
+    status: processing ? ("processing" as const) : ("queued" as const),
+    label: processing ? stages.analyzing.title : stages.queued.title,
+    pulse: true,
+  };
 }
 
 export function resolveSecondOpinionFailureMessage(

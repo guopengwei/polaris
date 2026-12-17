@@ -59,9 +59,57 @@ it.each(["pending", "expired"])(
     expect(send).toHaveBeenCalledOnce();
   },
 );
+it.each(["receipt write", "unknown acceptance"])(
+  "preserves the attachment submission across %s",
+  async (interruption) => {
+    const send = vi.fn(async () => {
+      if (interruption === "unknown acceptance")
+        throw new Error("connection closed");
+      return { messageId: "attachment-receipt" };
+    });
+    Object.assign(context.env, { EMAIL: { send } });
+    await context.env.R2.put("report.pdf", "PDF");
+    const message = createReportEmailQueueMessage({
+      to: "doctor@example.test",
+      patientId: "patient-fixture",
+      requestedBy: "patient-fixture",
+      reportType: "guideline",
+      reportId: "report-fixture",
+      pdfR2Key: "report.pdf",
+      language: "en",
+      queuedAt: Date.now() - 1000,
+    });
+    await persistReportEmailDelivery(context.env, message);
+    await context.env.DB.exec(
+      "CREATE TRIGGER prevent_sent BEFORE UPDATE OF status ON email_notifications WHEN NEW.status='sent' BEGIN SELECT RAISE(ABORT,'injected'); END;",
+    );
+    try {
+      await recoverReportEmails(context.env, createLogger("test"));
+    } finally {
+      await context.env.DB.exec("DROP TRIGGER prevent_sent");
+    }
+    await recoverReportEmails(context.env, createLogger("test"));
+    expect(send).toHaveBeenCalledOnce();
+    expect(await context.db.query.emailNotifications.findFirst()).toMatchObject(
+      interruption === "receipt write"
+        ? { status: "sent", providerMessageId: "attachment-receipt" }
+        : {
+            status: "submitting",
+            providerMessageId: null,
+            lastError: "provider_submission_unconfirmed",
+          },
+    );
+  },
+);
 it("keeps a provider failure pending for bounded recovery and preserves its language", async () => {
   Object.assign(context.env, {
-    EMAIL: { send: vi.fn().mockRejectedValue(new Error("temporary")) },
+    EMAIL: {
+      send: vi.fn().mockRejectedValue(
+        Object.assign(new Error("temporary"), {
+          code: "E_DAILY_LIMIT_EXCEEDED",
+        }),
+      ),
+    },
   });
   await context.env.R2.put("report.pdf", "PDF");
   const message = createReportEmailQueueMessage({

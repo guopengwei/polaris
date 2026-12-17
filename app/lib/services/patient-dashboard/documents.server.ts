@@ -1,5 +1,6 @@
 import { getR2Binding } from "@workers/shared/bindings";
-import { and, desc, eq, inArray, lt, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, lt, ne, or, sql } from "drizzle-orm";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   documentAnnotations,
@@ -10,11 +11,13 @@ import {
   documents,
 } from "~/lib/database/schema";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
+import { documentInsightReviewSource } from "~/lib/documents/insight-review-revision.server";
 import {
   parseDocumentMetadata,
   parseExtractionMetadata,
   parseInsightMetadata,
 } from "~/lib/documents/metadata-contracts";
+import { hasDocumentProviderTimeout } from "~/lib/documents/provider-timeout";
 import type {
   DocumentJobStatus,
   DocumentStatus,
@@ -39,6 +42,8 @@ function reduceLatestJobs(
     documentId: string;
     status: DocumentJobStatus;
     currentStage: string | null;
+    nextRetryAt: Date | null;
+    lastProgressAt: Date;
     queuedAt: Date | number | string | null;
     completedAt: Date | number | string | null;
     attempts: number;
@@ -54,6 +59,8 @@ function reduceLatestJobs(
       id: row.id,
       status: row.status,
       currentStage: row.currentStage,
+      nextRetryAt: toIsoString(row.nextRetryAt),
+      lastProgressAt: toIsoString(row.lastProgressAt),
       queuedAt: toIsoString(row.queuedAt) ?? new Date().toISOString(),
       completedAt: toIsoString(row.completedAt),
       attempts: row.attempts,
@@ -69,6 +76,7 @@ function reduceInsights(
     summary: string | null;
     highlights: string | null;
     tokenCount: number | null;
+    extractionMetadata?: string | null;
     insightMetadata?: string | null;
     updatedAt?: Date | string | number | null;
   }>,
@@ -79,8 +87,13 @@ function reduceInsights(
       continue;
     }
     map.set(row.documentId, {
-      manualReviewReason:
-        parseInsightMetadata(row.insightMetadata)?.manualReviewReason ?? null,
+      manualReviewReason: hasDocumentProviderTimeout({
+        insightMetadata: row.insightMetadata ?? null,
+        extractionMetadata: row.extractionMetadata ?? null,
+      })
+        ? "technical_failure"
+        : (parseInsightMetadata(row.insightMetadata)?.manualReviewReason ??
+          null),
       summary: row.summary,
       highlights: safeParseJson<string[]>(row.highlights) ?? [],
       tokenCount: row.tokenCount,
@@ -134,7 +147,7 @@ export async function getPatientDocuments(
     return [];
   }
 
-  const documentIds = rows.map((row) => row.id);
+  const documentIds = sql`json_each(${JSON.stringify(rows.map((row) => row.id))})`;
 
   const [jobRows, insightRows, recoveryBatchRows] = await Promise.all([
     db
@@ -143,32 +156,39 @@ export async function getPatientDocuments(
         documentId: documentProcessingJobs.documentId,
         status: documentProcessingJobs.status,
         currentStage: documentProcessingJobs.currentStage,
+        nextRetryAt: documentProcessingJobs.nextRetryAt,
+        lastProgressAt: documentProcessingJobs.updatedAt,
         queuedAt: documentProcessingJobs.queuedAt,
         completedAt: documentProcessingJobs.completedAt,
         attempts: documentProcessingJobs.attempts,
         lastError: documentProcessingJobs.lastError,
       })
       .from(documentProcessingJobs)
-      .where(inArray(documentProcessingJobs.documentId, documentIds))
-      .orderBy(desc(documentProcessingJobs.queuedAt)),
+      .where(
+        sql`${documentProcessingJobs.id} IN (SELECT (SELECT j.id FROM document_processing_jobs j WHERE j.document_id = ids.value ORDER BY j.queued_at DESC, j.rowid DESC LIMIT 1) FROM ${documentIds} ids)`,
+      ),
     db
       .select({
         documentId: documentInsights.documentId,
+        extractionMetadata: documentInsights.extractionMetadata,
         insightMetadata: documentInsights.insightMetadata,
         summary: documentInsights.summary,
         highlights: documentInsights.highlights,
         tokenCount: documentInsights.tokenCount,
       })
       .from(documentInsights)
-      .where(inArray(documentInsights.documentId, documentIds))
-      .orderBy(desc(documentInsights.updatedAt)),
+      .where(
+        sql`${documentInsights.jobId} IN (SELECT (SELECT i.job_id FROM document_insights i WHERE i.document_id = ids.value ORDER BY i.updated_at DESC, i.rowid DESC LIMIT 1) FROM ${documentIds} ids)`,
+      ),
     db
       .select({
         recoveredDocumentId: documentRecoveryBatches.recoveredDocumentId,
         pageCount: documentRecoveryBatches.pageCount,
       })
       .from(documentRecoveryBatches)
-      .where(inArray(documentRecoveryBatches.recoveredDocumentId, documentIds)),
+      .where(
+        sql`${documentRecoveryBatches.recoveredDocumentId} IN (SELECT value FROM ${documentIds})`,
+      ),
   ]);
 
   const latestJobMap = reduceLatestJobs(jobRows);
@@ -236,6 +256,8 @@ export async function getPatientDocumentDetail(
         id: documentProcessingJobs.id,
         status: documentProcessingJobs.status,
         currentStage: documentProcessingJobs.currentStage,
+        nextRetryAt: documentProcessingJobs.nextRetryAt,
+        lastProgressAt: documentProcessingJobs.updatedAt,
         jobType: documentProcessingJobs.jobType,
         priority: documentProcessingJobs.priority,
         queuedAt: documentProcessingJobs.queuedAt,
@@ -251,10 +273,12 @@ export async function getPatientDocumentDetail(
           eq(documentProcessingJobs.patientId, patientId),
         ),
       )
-      .orderBy(desc(documentProcessingJobs.queuedAt))
+      .orderBy(desc(documentProcessingJobs.queuedAt), sql`rowid DESC`)
       .limit(10),
     db
       .select({
+        jobId: documentInsights.jobId,
+        reviewSource: documentInsightReviewSource,
         documentId: documentInsights.documentId,
         summary: documentInsights.summary,
         clinicalImplications: documentInsights.clinicalImplications,
@@ -270,7 +294,7 @@ export async function getPatientDocumentDetail(
       })
       .from(documentInsights)
       .where(eq(documentInsights.documentId, documentId))
-      .orderBy(desc(documentInsights.updatedAt))
+      .orderBy(desc(documentInsights.updatedAt), sql`rowid DESC`)
       .limit(1),
     db
       .select({
@@ -321,6 +345,8 @@ export async function getPatientDocumentDetail(
     })),
     insight: insight
       ? {
+          jobId: insight.jobId,
+          reviewRevision: await sha256Hex(insight.reviewSource),
           documentId: insight.documentId,
           summary: insight.summary,
           highlights: insightHighlights,

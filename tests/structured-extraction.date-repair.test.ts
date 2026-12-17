@@ -11,7 +11,7 @@ vi.mock("@google/genai", () => ({
 import { extractStructuredInsights } from "~/lib/documents/structured-extraction";
 
 const source =
-  "| Panel | 报告时间 / 参考值 |\n| --- | --- |\n| CBC | 20250916 |\nHemoglobin: 9.8 g/dL";
+  "| Panel | 采集日期 / 参考值 |\n| --- | --- |\n| CBC | 20250916 |\nHemoglobin: 9.8 g/dL";
 const payload = {
   documentDate: null,
   entities: { diagnoses: ["Anemia"], treatments: [], medications: [] },
@@ -50,11 +50,59 @@ function extract(documentText = source) {
 describe("source-grounded structured date correction", () => {
   beforeEach(() => generate.mockReset());
 
-  it("corrects missing dates without changing clinical facts", async () => {
+  it("uses the labeled report date for undated findings on a multi-date report", async () => {
+    const documentText = [
+      "* **接收日期：** 2025-02-13",
+      "* **登记日期：** 2025-02-14",
+      "* **报告日期：** 2025-02-18",
+      "* Hemoglobin: 9.8 g/dL",
+      "* HER2: negative",
+      "* **补充报告完成时间：** 2025-03-21",
+    ].join("\n");
+    generate.mockResolvedValueOnce(
+      response({
+        ...payload,
+        documentDate: "2025-03-21",
+        labResults: [
+          ...payload.labResults,
+          { name: "HER2", qualitativeValue: "negative", date: null },
+        ],
+        timelineEvents: [
+          { ...payload.timelineEvents[0], eventDate: null },
+          { eventType: "test", title: "Addendum", eventDate: "2025-03-21" },
+        ],
+      }),
+    );
+    const result = await extract(documentText);
+    expect(result.documentDate).toBe("2025-02-18");
+    expect(result.dateReview).toEqual({
+      omittedLabResultsMissingDate: 0,
+      omittedTimelineEventsMissingDate: 0,
+    });
+    expect(result.labResults).toMatchObject([
+      {
+        type: "numeric",
+        observedAt: "2025-02-18",
+        observedAtSource: "document_date",
+      },
+      {
+        type: "qualitative",
+        observedAt: "2025-02-18",
+        observedAtSource: "document_date",
+      },
+    ]);
+    expect(result.timelineEvents).toMatchObject([
+      { eventDate: "2025-02-18", eventDateSource: "document_date" },
+      { eventDate: "2025-03-21", eventDateSource: "entry_date" },
+    ]);
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
+  it("corrects missing dates from a collection date without changing clinical facts", async () => {
     generate
       .mockResolvedValueOnce(response(payload))
       .mockResolvedValueOnce(response({ corrections }));
-    const result = await extract();
+    const result = await extract(`${source}\nCollection Date: 2025-09-17`);
     expect(generate).toHaveBeenCalledTimes(2);
     expect(result.documentDate).toBe("2025-09-16");
     expect(result.labResults[0]).toMatchObject({
@@ -74,18 +122,27 @@ describe("source-grounded structured date correction", () => {
     });
   });
 
-  it("does not retry a record that has only an administrative received date", async () => {
-    generate.mockResolvedValueOnce(response(payload));
-    const result = await extract(
-      "Received date: 2025-09-18\nHemoglobin: 9.8 g/dL",
-    );
-    expect(generate).toHaveBeenCalledTimes(1);
-    expect(result.documentDate).toBeNull();
-    expect(result.dateReview).toEqual({
-      omittedLabResultsMissingDate: 1,
-      omittedTimelineEventsMissingDate: 1,
-    });
-  });
+  it.each(["Received date", "Registration date", "登记日期"])(
+    "does not retry a record with only an administrative %s",
+    async (label) => {
+      generate.mockResolvedValueOnce(
+        response({
+          ...payload,
+          documentDate: "2025-09-18",
+          labResults: [{ ...payload.labResults[0], date: "2025-09-18" }],
+        }),
+      );
+      const result = await extract(
+        `${label}: 2025-09-18\nHemoglobin: 9.8 g/dL`,
+      );
+      expect(generate).toHaveBeenCalledTimes(1);
+      expect(result.documentDate).toBeNull();
+      expect(result.dateReview).toEqual({
+        omittedLabResultsMissingDate: 1,
+        omittedTimelineEventsMissingDate: 1,
+      });
+    },
+  );
 
   it("does not retry already supported clinical dates", async () => {
     generate.mockResolvedValueOnce(

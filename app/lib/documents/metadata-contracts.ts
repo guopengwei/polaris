@@ -93,6 +93,12 @@ export const patientSnapshotMetadataSchema = z
         resolvedAt: z.string().datetime().optional(),
       })
       .optional(),
+    researchContext: z
+      .object({
+        stage: z.string().nullable(),
+        protocol: z.array(z.string()),
+      })
+      .optional(),
     conditionCandidates: z
       .array(
         z.object({
@@ -162,6 +168,12 @@ export function parsePatientSnapshotMetadata(
   value: string | null | undefined,
 ): PatientSnapshotMetadata | null {
   return parseMetadataJson(patientSnapshotMetadataSchema, value);
+}
+
+export function getSnapshotConditionLabel(
+  value: string | null | undefined,
+): string | null {
+  return parsePatientSnapshotMetadata(value)?.condition?.label.trim() || null;
 }
 
 export function serializeDocumentMetadata(

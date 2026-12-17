@@ -2,14 +2,47 @@ import type { getWorkerDb } from "@workers/shared/database";
 import { and, eq, sql } from "drizzle-orm";
 import {
   analysisAdmissionReservations,
-  type caseRefreshes,
+  caseRefreshes,
   caseRefreshItems,
   clinicalReviewTasks,
-  type patientContextSnapshots,
+  patientContextSnapshots,
+  userGuidelineSelections,
 } from "~/lib/database/schema";
+import { getSnapshotConditionLabel } from "~/lib/documents/metadata-contracts";
+import { resolveCanonicalNccnGuidelineId } from "~/lib/guidelines/nccn-ids";
 import { resolvePatientGuidelineSelection } from "~/lib/services/guideline-selection.server";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { appendAcceptedEvent } from "./events";
+
+export async function hasConfirmedGuidelineForRefresh(
+  db: ReturnType<typeof getWorkerDb>,
+  refreshId: string,
+) {
+  const [row] = await db
+    .select({
+      guidelineId: userGuidelineSelections.selectedGuidelineId,
+      metadata: patientContextSnapshots.metadata,
+    })
+    .from(caseRefreshes)
+    .innerJoin(
+      userGuidelineSelections,
+      eq(userGuidelineSelections.patientId, caseRefreshes.patientId),
+    )
+    .innerJoin(
+      patientContextSnapshots,
+      and(
+        eq(patientContextSnapshots.id, caseRefreshes.snapshotId),
+        eq(patientContextSnapshots.patientId, caseRefreshes.patientId),
+      ),
+    )
+    .where(eq(caseRefreshes.id, refreshId))
+    .limit(1);
+  return Boolean(
+    row?.guidelineId &&
+      resolveCanonicalNccnGuidelineId(row.guidelineId) &&
+      getSnapshotConditionLabel(row.metadata),
+  );
+}
 
 export async function resumeGuidelineSelectionReviews(
   db: ReturnType<typeof getWorkerDb>,

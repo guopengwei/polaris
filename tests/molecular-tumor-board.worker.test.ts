@@ -403,8 +403,194 @@ describe("molecular tumor board worker", () => {
     return jobId;
   }
 
+  it("starts a new structured report when Google Search is enabled for the same sources", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const env = {
+      ...context.env,
+      ANALYSIS_REPORT_V2_MTB: "true",
+      MTB_STRUCTURED_RESULT_V1: "true",
+      GROUNDED_EVIDENCE_V1_MTB: "false",
+    };
+    const input = {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+      paymentMode: "reserved",
+    } as const;
+    const original = await startMolecularTumorBoardTask(env, input);
+    await context.db
+      .update(molecularTumorBoardReports)
+      .set({ status: "completed" })
+      .where(eq(molecularTumorBoardReports.id, original.taskId));
+
+    env.GROUNDED_EVIDENCE_V1_MTB = "true";
+    const grounded = await startMolecularTumorBoardTask(env, input);
+    expect(grounded.taskId).not.toBe(original.taskId);
+    expect(grounded.status).toBe("queued");
+    const repeated = await startMolecularTumorBoardTask(env, input);
+    expect(repeated.taskId).toBe(grounded.taskId);
+  });
+
+  it("retries stalled MTB research instead of publishing a partial report after timeout", async () => {
+    const patientId = await seedPatient();
+    const env = {
+      ...context.env,
+      ANALYSIS_REPORT_V2_MTB: "true",
+      MTB_STRUCTURED_RESULT_V1: "false",
+      GROUNDED_EVIDENCE_V1_MTB: "true",
+      MTB_MAX_PROCESSING_SECONDS: "1",
+    };
+    const started = await startMolecularTumorBoardTask(env, {
+      patientId,
+      userRole: "patient",
+      sources: await seedDocuments(patientId),
+      language: "en",
+      paymentMode: "reserved",
+    });
+    const collecting = createDeferred<void>();
+    const late = createDeferred<Response>();
+    const fetcher = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("Unexpected provider request"))
+      .mockResolvedValueOnce(
+        Response.json({
+          candidates: [
+            { content: { parts: [{ text: JSON.stringify(mtbExtraction) }] } },
+          ],
+        }),
+      )
+      .mockImplementationOnce(() => {
+        collecting.resolve();
+        return late.promise;
+      });
+    const [message] = context.queues.molecularTumorBoard.drain();
+    const execution = createExecutionContext();
+    const ack = vi.fn();
+    const retry = vi.fn();
+    vi.useFakeTimers();
+    try {
+      const pending = molecularTumorBoardWorker.queue(
+        createMessageBatch(message, { attempts: 1, ack, retry }),
+        env,
+        execution,
+      );
+      await collecting.promise;
+      await vi.advanceTimersByTimeAsync(1000);
+      await pending;
+      await execution.flush();
+      expect(fetcher.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
+      expect(retry).toHaveBeenCalledWith({ delaySeconds: 15 });
+      expect(ack).not.toHaveBeenCalled();
+      late.resolve(Response.json({ status: "completed", steps: [] }));
+      await vi.advanceTimersByTimeAsync(0);
+      const report =
+        await context.db.query.molecularTumorBoardReports.findFirst({
+          where: eq(molecularTumorBoardReports.id, started.taskId),
+        });
+      expect(report).toMatchObject({ status: "queued", reportMarkdown: null });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(context.queues.pdf.drain()).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("publishes a cited Pathways section from Gemini Google Search in prompt 7", async () => {
+    const patientId = await seedPatient();
+    const env = {
+      ...context.env,
+      ANALYSIS_REPORT_V2_MTB: "true",
+      MTB_STRUCTURED_RESULT_V1: "false",
+      GROUNDED_EVIDENCE_V1_MTB: "true",
+    };
+    const started = await startMolecularTumorBoardTask(env, {
+      patientId,
+      userRole: "patient",
+      sources: await seedDocuments(patientId),
+      language: "en",
+      paymentMode: "reserved",
+    });
+    const passage = "The study described a resistance mechanism.";
+    const url = "https://example.org/study";
+    const contentResponse = (value: unknown) =>
+      Response.json({
+        candidates: [{ content: { parts: [{ text: JSON.stringify(value) }] } }],
+      });
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("Unexpected provider request"))
+      .mockResolvedValueOnce(contentResponse(mtbExtraction))
+      .mockResolvedValueOnce(
+        Response.json({
+          status: "completed",
+          steps: [
+            {
+              type: "google_search_call",
+              arguments: { queries: ["resistance evidence"] },
+            },
+            {
+              type: "model_output",
+              content: [
+                {
+                  type: "text",
+                  text: passage,
+                  annotations: [
+                    {
+                      type: "url_citation",
+                      title: "Study",
+                      url,
+                      start_index: 0,
+                      end_index: passage.length,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(
+        contentResponse({
+          claims: [{ spanRefs: ["span:1"], topic: "resistance" }],
+        }),
+      );
+    const [message] = context.queues.molecularTumorBoard.drain();
+    const execution = createExecutionContext();
+    await molecularTumorBoardWorker.queue(
+      createMessageBatch(message, {
+        attempts: 1,
+        ack: vi.fn(),
+        retry: vi.fn(),
+      }),
+      env,
+      execution,
+    );
+    await execution.flush();
+    const [endpoint, request] = fetchSpy.mock.calls[1] ?? [];
+    expect(endpoint).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
+    );
+    expect(JSON.parse(String(request?.body))).toMatchObject({
+      tools: [{ type: "google_search" }],
+      store: false,
+    });
+    const report = await context.db.query.molecularTumorBoardReports.findFirst({
+      where: eq(molecularTumorBoardReports.id, started.taskId),
+    });
+    expect(report?.status).toBe("completed");
+    expect(JSON.parse(report?.metadata ?? "{}").groundingStatus).toBe(
+      "verified",
+    );
+    expect(report?.reportMarkdown).toContain(
+      `Pathways and Tumor Biology (How these changes may work together)\n\n- ${passage} [1]`,
+    );
+    expect(report?.reportMarkdown).toContain(`[Study](${url})`);
+  });
+
   it.each([false, true])(
-    "persists v8 structured output and completes with interpretation fallback=%s",
+    "honors a queued record-only v8 report after enabling search, with interpretation fallback=%s",
     async (fallback) => {
       const env = context.env as Env & {
         MTB_STRUCTURED_RESULT_V1?: string;
@@ -448,11 +634,13 @@ describe("molecular tumor board worker", () => {
           );
         const fetchSpy = vi
           .spyOn(globalThis, "fetch")
+          .mockRejectedValue(new Error("Unexpected provider request"))
           .mockResolvedValueOnce(response(JSON.stringify(mtbExtraction)))
           .mockResolvedValueOnce(
             response(fallback ? "invalid" : JSON.stringify(interpretation)),
           );
         const [message] = context.queues.molecularTumorBoard.drain();
+        env.GROUNDED_EVIDENCE_V1_MTB = "true";
         const ack = vi.fn();
         const retry = vi.fn();
         const execution = createExecutionContext();

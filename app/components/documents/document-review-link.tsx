@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router";
 import { useAttentionCopy } from "~/lib/i18n/attention-copy";
+import { useTranslations } from "~/lib/i18n/context";
 
 export function DocumentReviewLink({
   documentId,
@@ -11,11 +12,16 @@ export function DocumentReviewLink({
   reason?: string | null;
 }) {
   const copy = useAttentionCopy();
+  const status = useTranslations().dashboard.documents.detail.jobStatus;
   const location = useLocation();
   const search = new URLSearchParams(location.search);
   search.set("attention", `document:${documentId}`);
   const label =
-    reason === "missing_clinical_dates" ? copy.dateReviewTitle : copy.document;
+    reason === "technical_failure"
+      ? status.retryProcessing
+      : reason === "missing_clinical_dates"
+        ? status.reviewDates
+        : copy.document;
   return (
     <Link
       to={{ pathname: location.pathname, search: `?${search}` }}

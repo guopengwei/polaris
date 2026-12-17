@@ -1,6 +1,10 @@
 # 进度与完成证据
 
-## 2026-11-30 本地实施
+## 2026-11-30 上线验证
+
+61 张工单已完成。SEC-01 升级 Better Auth 与 gaxios 后，生产依赖审计为零。迁移 0095 保留旧 issuer 键并添加 provider 键，允许新旧版本同时读取账户。发布工单、暂存与生产环境的实际部署状态及线上验证见[发布记录](../docs/validation/architecture-governance-release-2026-11-30.md)。
+
+## 2026-11-30 初次本地实施
 
 集成分支为 `codex/architecture-governance`。61 张工单中，60 张已完成并通过独立复审。[执行台账](execution-state.json)列出每票的分支、提交、复审者和验收证据。
 

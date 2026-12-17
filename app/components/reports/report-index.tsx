@@ -29,6 +29,7 @@ export function ReportIndex({
   const { language } = useI18n();
   const { admin, common, supportWorkspace } = useTranslations();
   const location = useLocation();
+  const filters = new URLSearchParams(location.search);
   const statusLabels: Record<ReportIndexStatus, string> = {
     "not-started": common.status.info,
     pending: common.status.pending,
@@ -117,6 +118,16 @@ export function ReportIndex({
         </CardHeader>
         <CardContent className="space-y-4">
           <Form method="get" className="grid gap-3 md:grid-cols-4">
+            {["q", "patientId"]
+              .filter((name) => filters.has(name))
+              .map((name) => (
+                <input
+                  key={name}
+                  type="hidden"
+                  name={name}
+                  value={filters.get(name) ?? ""}
+                />
+              ))}
             <div className="space-y-2">
               <Label htmlFor="report-family">
                 {common.reports.fields.assessment}
@@ -124,9 +135,7 @@ export function ReportIndex({
               <select
                 id="report-family"
                 name="family"
-                defaultValue={
-                  new URLSearchParams(location.search).get("family") ?? ""
-                }
+                defaultValue={filters.get("family") ?? ""}
                 className="min-h-11 w-full rounded-md border bg-background px-3 text-sm"
               >
                 <option value="">
@@ -147,9 +156,7 @@ export function ReportIndex({
                 id="report-from"
                 type="date"
                 name="from"
-                defaultValue={
-                  new URLSearchParams(location.search).get("from") ?? ""
-                }
+                defaultValue={filters.get("from") ?? ""}
               />
             </div>
             <div className="space-y-2">
@@ -160,9 +167,7 @@ export function ReportIndex({
                 id="report-to"
                 type="date"
                 name="to"
-                defaultValue={
-                  new URLSearchParams(location.search).get("to") ?? ""
-                }
+                defaultValue={filters.get("to") ?? ""}
               />
             </div>
             <Button type="submit" className="min-h-11 self-end">

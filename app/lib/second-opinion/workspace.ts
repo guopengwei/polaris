@@ -6,7 +6,7 @@ export type SecondOpinionWorkspaceData = {
   patient: { name: string | null };
   reports: SecondOpinionReportView[];
   jobs: SecondOpinionJobView[];
-  selectedGuidelineId: string | null;
+  conditionLabel: string | null;
   hasLanguageMismatchData: boolean;
   metaTitle: string;
   latestSnapshotHash: string | null;
@@ -59,7 +59,7 @@ export function getWorkspacePresentation(scope: SecondOpinionScope) {
       canRunAdvancedAnalysis: true,
       canViewCandid: true,
       defaultView: "clinical" as const,
-      guidelinesPath: `/dashboard/managed-patients/${id}/guidelines`,
+      explorePath: `/dashboard/managed-patients/${id}/explore`,
       secondOpinionJobsPollUrl: `/api/poll/second-opinion-jobs?patientId=${id}`,
     };
   }
@@ -67,7 +67,7 @@ export function getWorkspacePresentation(scope: SecondOpinionScope) {
     canRunAdvancedAnalysis: false,
     canViewCandid: false,
     defaultView: "simple" as const,
-    guidelinesPath: "/dashboard/guidelines",
+    explorePath: "/dashboard/explore",
     secondOpinionJobsPollUrl: "/api/poll/second-opinion-jobs",
   };
 }

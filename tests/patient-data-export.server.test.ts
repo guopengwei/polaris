@@ -1,11 +1,23 @@
 import { randomUUID } from "node:crypto";
 import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import {
+  campaignExportJobs,
   dataCampaigns,
   dataExports,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
   patientConsents,
   rewardLedgerEntries,
   supportAuditEntries,
@@ -57,7 +69,7 @@ describe("patient data export service", () => {
     });
   });
 
-  it("writes an export record and an audit entry", async () => {
+  async function seedConsent() {
     const now = new Date();
     const patientId = randomUUID();
     const campaignId = randomUUID();
@@ -118,6 +130,113 @@ describe("patient data export service", () => {
       updatedAt: now,
     });
 
+    return { patientId, campaignId, consentId, now };
+  }
+
+  it.each(["withdrawn", "new receipt", "new owner"])(
+    "fences publication after %s at the first durable write",
+    async (change) => {
+      const { patientId, campaignId, consentId, now } = await seedConsent();
+      const jobId = randomUUID();
+      await context.db.insert(campaignExportJobs).values({
+        id: jobId,
+        patientId,
+        campaignId,
+        requestedBy: patientId,
+        status: "processing",
+        executionToken: "owner",
+        createdAt: now,
+      });
+      function applyInterleavedWrite(sql: string, params: string[]) {
+        const statement = context.sqlite.prepare(sql);
+        try {
+          statement.bind(params);
+          statement.step();
+        } finally {
+          statement.free();
+        }
+      }
+      const original = context.env.DB.prepare.bind(context.env.DB);
+      const spy = vi
+        .spyOn(context.env.DB, "prepare")
+        .mockImplementation((query) => {
+          if (query.includes("INSERT INTO data_exports")) {
+            if (change === "withdrawn")
+              applyInterleavedWrite(
+                "UPDATE patient_consents SET consent_given = 0 WHERE id = ?",
+                [consentId],
+              );
+            if (change === "new receipt")
+              applyInterleavedWrite(
+                "UPDATE patient_consents SET metadata = '{}' WHERE id = ?",
+                [consentId],
+              );
+            if (change === "new owner")
+              applyInterleavedWrite(
+                "UPDATE campaign_export_jobs SET execution_token = 'new' WHERE id = ?",
+                [jobId],
+              );
+          }
+          return original(query);
+        });
+      try {
+        await expect(
+          generatePatientDataExport(
+            {
+              patientId,
+              campaignId,
+              requestedBy: patientId,
+              releaseApproved: true,
+              execution: { jobId, token: "owner" },
+            },
+            context.db,
+          ),
+        ).rejects.toMatchObject({ statusCode: 409 });
+      } finally {
+        spy.mockRestore();
+      }
+      expect(await context.db.select().from(dataExports)).toHaveLength(0);
+      expect(await context.db.select().from(supportAuditEntries)).toHaveLength(
+        0,
+      );
+      expect(await context.db.select().from(rewardLedgerEntries)).toHaveLength(
+        0,
+      );
+    },
+  );
+
+  it("exports each document once across extraction revisions and records the reward and audit", async () => {
+    const { patientId, campaignId, consentId, now } = await seedConsent();
+    const documentId = randomUUID();
+    await context.db.insert(documents).values({
+      id: documentId,
+      patientId,
+      storageKey: documentId,
+      checksum: documentId,
+      contentType: "text/plain",
+      sizeBytes: 25,
+      uploadedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    for (let i = 0; i < 2; i++) {
+      const jobId = randomUUID();
+      await context.db.insert(documentProcessingJobs).values({
+        id: jobId,
+        documentId,
+        patientId,
+        jobType: "analysis",
+        queuedAt: now,
+        updatedAt: now,
+      });
+      await context.db.insert(documentInsights).values({
+        jobId,
+        documentId,
+        patientId,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
     const result = await generatePatientDataExport(
       {
         patientId,
@@ -138,6 +257,8 @@ describe("patient data export service", () => {
     const exportRow = await context.db.query.dataExports.findFirst({
       where: eq(dataExports.id, result.exportId),
     });
+    expect(result.recordCount).toBe(1);
+    expect(result.payload.documents).toHaveLength(1);
     expect(exportRow).not.toBeNull();
     expect(exportRow?.patientId).toBe(patientId);
     expect(exportRow?.campaignId).toBe(campaignId);

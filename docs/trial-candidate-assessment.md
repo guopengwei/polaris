@@ -26,6 +26,10 @@ Failures expose a safe code rather than provider output. Disabling the async
 flag fails closed and never restores synchronous or Legacy Assessment
 generation.
 
+## Screening in Run all
+
+Registry matching retains up to the requested candidate limit and sends shorter checklists together. Prompt 4 asks Gemini to review every numbered criterion and return the findings that the patient record supports. The worker fills in the remaining registry criteria as unclear, preserving their original wording for the coordinator. Candidate coverage, review tiers and the final publication checks still apply. [Clinical contract](architecture/clinical-analysis-contracts.md#trial-screening-against-registry-criteria) · [Runtime and retry behavior](operations/runtime.md#parallel-trial-assessment)
+
 ## Product and safety boundary
 
 The replacement supports oncology trial discovery, screening, and discussion.

@@ -1,6 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 
 import {
   isAdminRole,
@@ -174,16 +174,99 @@ export async function resolvePatientWorkspaceAccessForActor(
   actorId: string,
   patientId: string,
 ): Promise<PatientWorkspaceAccess> {
-  const env = getRuntimeEnv();
   const [actor, patient] = await Promise.all([
     db.query.user.findFirst({ where: eq(users.id, actorId) }),
     db.query.user.findFirst({ where: eq(users.id, patientId) }),
   ]);
-
-  if (!actor || !patient || patient.banned) {
+  if (!actor || !patient || patient.banned)
     throw new Response(null, { status: 404 });
-  }
+  const relationship =
+    isCaregiverRole(actor.role) &&
+    !(patient.isProxy && patient.proxyOwnerId === actor.id && !actor.banned)
+      ? await db.query.patientCaregivers.findFirst({
+          where: and(
+            eq(patientCaregivers.patientId, patientId),
+            eq(patientCaregivers.caregiverId, actorId),
+            isNull(patientCaregivers.deletedAt),
+          ),
+        })
+      : undefined;
+  return workspaceAccessFromRecords(actor, patient, relationship);
+}
 
+// Resolve the same policy once per patient using bounded SQL for aggregate dashboards.
+export async function readableReportPatients(
+  actorId: string,
+  patientIds: string[],
+) {
+  if (!patientIds.length) return new Set<string>();
+  const [actor, patients] = await Promise.all([
+    db.query.user.findFirst({ where: eq(users.id, actorId) }),
+    db
+      .select({
+        patient: {
+          id: users.id,
+          banned: users.banned,
+          isProxy: users.isProxy,
+          proxyOwnerId: users.proxyOwnerId,
+        },
+        relationship: {
+          id: patientCaregivers.id,
+          status: patientCaregivers.status,
+          role: patientCaregivers.role,
+          relationship: patientCaregivers.relationship,
+          manageConfirmedAt: patientCaregivers.manageConfirmedAt,
+          manageConfirmedBy: patientCaregivers.manageConfirmedBy,
+        },
+      })
+      .from(users)
+      .leftJoin(
+        patientCaregivers,
+        and(
+          eq(users.id, patientCaregivers.patientId),
+          eq(patientCaregivers.caregiverId, actorId),
+          isNull(patientCaregivers.deletedAt),
+        ),
+      )
+      .where(
+        sql`${users.id} IN (SELECT value FROM json_each(${JSON.stringify(patientIds)}))`,
+      ),
+  ]);
+  if (!actor) throw new Response(null, { status: 404 });
+  return new Set(
+    patients
+      .filter(
+        ({ patient, relationship }) =>
+          !patient.banned &&
+          workspaceAccessFromRecords(actor, patient, relationship).capabilities[
+            "clinical-report.read"
+          ],
+      )
+      .map(({ patient }) => patient.id),
+  );
+}
+
+function workspaceAccessFromRecords(
+  actor: typeof users.$inferSelect,
+  patient: Pick<
+    typeof users.$inferSelect,
+    "id" | "banned" | "isProxy" | "proxyOwnerId"
+  >,
+  relationship:
+    | Pick<
+        typeof patientCaregivers.$inferSelect,
+        | "id"
+        | "status"
+        | "role"
+        | "relationship"
+        | "manageConfirmedAt"
+        | "manageConfirmedBy"
+      >
+    | null
+    | undefined,
+): PatientWorkspaceAccess {
+  const env = getRuntimeEnv();
+  const patientId = patient.id;
   const actorRole = actor.role as UserRole;
   const isProfessional =
     actor.isProfessional && PROFESSIONAL_ROLES.has(actorRole);
@@ -251,14 +334,6 @@ export async function resolvePatientWorkspaceAccessForActor(
       billingOwner: { userId: actor.id, source: "initiating-actor" },
     };
   }
-
-  const relationship = await db.query.patientCaregivers.findFirst({
-    where: and(
-      eq(patientCaregivers.patientId, patientId),
-      eq(patientCaregivers.caregiverId, actor.id),
-      isNull(patientCaregivers.deletedAt),
-    ),
-  });
 
   if (relationship?.status !== "accepted") {
     return noAccess(actor.id, actor.name, actorRole, patientId, isProfessional);

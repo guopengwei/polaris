@@ -8,11 +8,7 @@ import {
   resolveAnalysisReportCompatibility,
 } from "~/lib/analysis-report/versioning";
 import { db } from "~/lib/database/db.server";
-import {
-  guidelineJobs,
-  secondOpinionReports,
-  userGuidelineSelections,
-} from "~/lib/database/schema";
+import { guidelineJobs, secondOpinionReports } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
@@ -228,20 +224,6 @@ export async function fetchSecondOpinionJobs(
       completedAt: toIsoString(completedAt),
     };
   });
-}
-
-export async function fetchSelectedGuidelineId(
-  patientId: string,
-): Promise<string | null> {
-  const row = await db
-    .select({
-      selectedGuidelineId: userGuidelineSelections.selectedGuidelineId,
-    })
-    .from(userGuidelineSelections)
-    .where(eq(userGuidelineSelections.patientId, patientId))
-    .limit(1)
-    .then((rows) => rows[0] ?? null);
-  return row?.selectedGuidelineId ?? null;
 }
 
 function safeParseJson<T = unknown>(value: string | null): T | null {

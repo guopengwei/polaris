@@ -15,10 +15,7 @@ import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.se
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { createLogger } from "~/lib/observability/logger";
 import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
-import {
-  getTumorBoardSources,
-  listMolecularTumorBoardTasks,
-} from "~/lib/services/molecular-tumor-board.server";
+import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
 import {
   requirePatientWorkspaceCapability,
@@ -381,7 +378,6 @@ export async function action({
       });
     }
 
-    const sources = await getTumorBoardSources(proxyPatient.id);
     let primaryConditionSelection:
       | { patientSnapshotId: string; label: string }
       | undefined;
@@ -414,7 +410,6 @@ export async function action({
       billingUserId,
       userRole: user.role,
       language,
-      sources,
       ...(primaryConditionSelection
         ? {
             primaryConditionSelection,

@@ -3,6 +3,9 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   biomarkerResults,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
   patientContextSnapshots,
   patientEvidenceReviewEvents,
   patientProfiles,
@@ -164,6 +167,73 @@ describe("patient-evidence-manifest/2", () => {
     });
     expect(JSON.stringify(manifest.snapshot)).not.toContain("Hemoglobin");
     await expect(manifest.assertSourcesUnchanged()).resolves.toBeUndefined();
+  });
+
+  it("rechecks archived sources, superseded extractions and deliberately retained labs", async () => {
+    const now = new Date();
+    const documentId = "evidence-document";
+    await context.db.insert(documents).values({
+      id: documentId,
+      patientId,
+      storageKey: documentId,
+      checksum: documentId,
+      contentType: "text/plain",
+      sizeBytes: 20,
+      status: "ready",
+      uploadedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const job = {
+      documentId,
+      patientId,
+      jobType: "analysis",
+      queuedAt: now,
+      updatedAt: now,
+    };
+    await context.db
+      .insert(documentProcessingJobs)
+      .values({ id: "old-evidence-job", ...job });
+    await context.db
+      .update(biomarkerResults)
+      .set({ documentId, sourceJobId: "old-evidence-job" })
+      .where(eq(biomarkerResults.id, "fgfr-new"));
+    const manifest = () =>
+      contextSnapshot().then((contextSnapshot) =>
+        constructPatientEvidenceManifest({ db: context.db, contextSnapshot }),
+      );
+    const hasFinding = async () =>
+      (await manifest()).snapshot.evidence.some(
+        (fact) => fact.id === "biomarker-fact:fgfr-new",
+      );
+    const current = await manifest();
+    expect(await hasFinding()).toBe(true);
+    await context.db
+      .insert(documentProcessingJobs)
+      .values({ id: "new-evidence-job", ...job });
+    await expect(current.assertSourcesUnchanged()).rejects.toThrow();
+    expect(await hasFinding()).toBe(false);
+    await context.db.insert(documentInsights).values({
+      jobId: "new-evidence-job",
+      documentId,
+      patientId,
+      insightMetadata: JSON.stringify({
+        retainedLabSourceJobIds: ["old-evidence-job"],
+      }),
+      createdAt: now,
+      updatedAt: now,
+    });
+    expect(await hasFinding()).toBe(true);
+    await context.db
+      .update(documents)
+      .set({ status: "archived" })
+      .where(eq(documents.id, documentId));
+    expect(await hasFinding()).toBe(false);
+    expect(
+      (await manifest()).snapshot.evidence.some(
+        (fact) => fact.id === "biomarker-fact:fgfr-old",
+      ),
+    ).toBe(true);
   });
 
   it("permits governed diagnoses for eligibility drafting without admitting free-text summaries", async () => {

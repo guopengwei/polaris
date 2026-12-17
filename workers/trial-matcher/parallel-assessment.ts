@@ -28,6 +28,22 @@ export type AssessmentProgress = {
 };
 const LEASE_MS = 12 * 60_000;
 const MAX_ATTEMPTS = 3;
+// A continuation can run immediately only if a batch can pass the same atomic admission checks as a claim.
+const readyBatchSql = `SELECT id FROM trial_match_assessment_batches WHERE job_id = ?
+        AND attempts < ? AND next_retry_at <= ?
+        AND (status = 'pending' OR (status = 'processing' AND lease_expires_at <= ?))
+
+      AND (SELECT COUNT(*) FROM trial_match_assessment_batches
+        WHERE status = 'processing' AND lease_expires_at > ?) < ?
+      AND NOT EXISTS (SELECT 1 FROM external_api_rate_limits WHERE name = 'trial-assessment:provider-backoff' AND next_available_at > ?)
+      ORDER BY batch_index LIMIT 1`;
+function readyBatchBindings(
+  jobId: string,
+  globalConcurrency: number,
+  now: number,
+) {
+  return [jobId, MAX_ATTEMPTS, now, now, now, globalConcurrency, now];
+}
 const searchSchema = checkpointSchema.omit({
   assessmentBatches: true,
   assessedResults: true,
@@ -119,6 +135,17 @@ export class ParallelTrialAssessmentStore extends D1R2TrialMatchCheckpointStore 
       : { sql: "", args: [] };
   }
 
+  async hasReadyBatch(
+    jobId: string,
+    globalConcurrency: number,
+  ): Promise<boolean> {
+    const id = await this.options.db
+      .prepare(readyBatchSql)
+      .bind(...readyBatchBindings(jobId, globalConcurrency, Date.now()))
+      .first<string>("id");
+    return id !== null;
+  }
+
   async claim(
     jobId: string,
     globalConcurrency: number,
@@ -132,13 +159,7 @@ export class ParallelTrialAssessmentStore extends D1R2TrialMatchCheckpointStore 
     return this.options.db
       .prepare(`UPDATE trial_match_assessment_batches
       SET status = 'processing', attempts = attempts + 1, lease_token = ?, lease_expires_at = ?, updated_at = ?
-      WHERE id = (SELECT id FROM trial_match_assessment_batches WHERE job_id = ?
-        AND attempts < ? AND next_retry_at <= ?
-        AND (status = 'pending' OR (status = 'processing' AND lease_expires_at <= ?))
-        ORDER BY batch_index LIMIT 1)
-      AND (SELECT COUNT(*) FROM trial_match_assessment_batches
-        WHERE status = 'processing' AND lease_expires_at > ?) < ?
-      AND NOT EXISTS (SELECT 1 FROM external_api_rate_limits WHERE name = 'trial-assessment:provider-backoff' AND next_available_at > ?)
+      WHERE id = (${readyBatchSql})
       ${guard.sql}
       RETURNING job_id AS jobId, batch_index AS batchIndex, lease_token AS leaseToken, attempts,
         input_artifact_key AS inputArtifactKey, input_sha256 AS inputSha256, input_size_bytes AS inputSizeBytes`)
@@ -146,13 +167,7 @@ export class ParallelTrialAssessmentStore extends D1R2TrialMatchCheckpointStore 
         token,
         now + LEASE_MS,
         now,
-        jobId,
-        MAX_ATTEMPTS,
-        now,
-        now,
-        now,
-        globalConcurrency,
-        now,
+        ...readyBatchBindings(jobId, globalConcurrency, now),
         ...guard.args,
       )
       .first<BatchClaim>();

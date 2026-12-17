@@ -17,6 +17,8 @@ export const MAX_PAGINATED_PAGES = 5;
 export const CTGOV_BATCH_SIZE = 5;
 // Bound response work as well as prompt size; long criterion outputs time out.
 export const ASSESSMENT_BATCH_SIZE = 4;
+export const MAX_COMPACT_BATCH_TRIALS = 8;
+export const MAX_COMPACT_BATCH_CRITERIA = 192;
 export const ASSESSMENT_BATCH_CONCURRENCY = 5;
 export const TARGET_BATCH_CONTEXT_CHARS = 120_000;
 export const MAX_QUERY_PLANS = 12;

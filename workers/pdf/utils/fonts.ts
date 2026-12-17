@@ -15,7 +15,8 @@ export type PdfFontBytes = Partial<Record<PdfFontScript, Uint8Array>>;
 const SCRIPTS: Record<PdfFontScript, RegExp> = {
   // Extended Latin (not WinAnsi), combining marks, and Greek clinical notation.
   latin: /[\u0100-\u024f]|[\u0300-\u03ff]|[\u1e00-\u1eff]/u,
-  cjk: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u,
+  // CJK punctuation and fullwidth forms can appear without Han, kana or Hangul letters.
+  cjk: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303F\uFE10-\uFE1F\uFE30-\uFE4F\uFF01-\uFFEF]/u,
   lao: /\p{Script=Lao}/u,
   myanmar: /\p{Script=Myanmar}/u,
   arabic: /\p{Script=Arabic}/u,

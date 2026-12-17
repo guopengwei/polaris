@@ -102,6 +102,9 @@ export type RawWorkerVariables = {
   DOC_STRUCTURED_ATTEMPTS?: string;
   DOC_STRUCTURED_BACKOFF_MAX_MS?: string;
   DOC_STRUCTURED_BACKOFF_MS?: string;
+  DOC_NATIVE_PDF_PILOT?: string;
+  DOC_WORKFLOW_PERCENT?: string;
+  DOC_WORKFLOW_CAPACITY?: string;
   DOC_WORKER_CONCURRENCY?: string;
   EMAIL_SENDER_ADDRESS?: string;
   EMAIL_SENDER_NAME?: string;

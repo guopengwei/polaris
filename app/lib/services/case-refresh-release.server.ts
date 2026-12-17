@@ -1,11 +1,10 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { REQUIRED_RELEASE_WORKERS } from "~/lib/case-refresh/release";
 import { CASE_REFRESH_WORK_TYPES } from "~/lib/case-refresh/types";
 import { isAdminRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
-  patientAnalysisState,
   releaseActivations,
   releaseContracts,
   releaseSetEvents,
@@ -20,6 +19,9 @@ export type ActivateReleaseSetCommand = {
   expectedActiveReleaseSetId: string | null;
   expectedRevision: number;
   reason: string;
+  activationScope?: NonNullable<
+    typeof releaseSetEvents.$inferInsert.activationScope
+  >;
 };
 
 export async function activateReleaseSet(command: ActivateReleaseSetCommand) {
@@ -54,6 +56,7 @@ export async function activateReleaseSet(command: ActivateReleaseSetCommand) {
     ]);
   if (!actor || !isAdminRole(actor.role))
     throw new Response(null, { status: 403 });
+  const activationScope = command.activationScope ?? "refresh_existing";
   const isRollbackTarget = target?.id === activation?.previousReleaseSetId;
   if (
     !target ||
@@ -91,89 +94,26 @@ export async function activateReleaseSet(command: ActivateReleaseSetCommand) {
   const now = new Date();
   const previousReleaseSetId =
     activation?.activeReleaseSetId ?? legacyActive?.id ?? null;
-  let revision: number;
-  if (!activation) {
-    const [inserted] = await db
-      .insert(releaseActivations)
-      .values({
-        id: "global",
-        activeReleaseSetId: target.id,
-        previousReleaseSetId,
-        revision: 1,
-        activatedBy: command.actorId,
-        activatedAt: now,
-        updatedAt: now,
-      })
-      .onConflictDoNothing()
-      .returning();
-    if (!inserted) throw new Response("stale_revision", { status: 409 });
-    revision = inserted.revision;
-  } else {
-    const [updated] = await db
-      .update(releaseActivations)
-      .set({
-        activeReleaseSetId: target.id,
-        previousReleaseSetId: activation.activeReleaseSetId,
-        revision: sql`${releaseActivations.revision} + 1`,
-        activatedBy: command.actorId,
-        activatedAt: now,
-        updatedAt: now,
-      })
-      .where(
-        and(
-          eq(releaseActivations.id, activation.id),
-          eq(releaseActivations.revision, command.expectedRevision),
-          eq(
-            releaseActivations.activeReleaseSetId,
-            command.expectedActiveReleaseSetId ?? "",
-          ),
-        ),
-      )
-      .returning();
-    if (!updated) throw new Response("stale_revision", { status: 409 });
-    revision = updated.revision;
-  }
-
-  if (previousReleaseSetId && previousReleaseSetId !== target.id) {
-    await db
-      .update(releaseSets)
-      .set({ status: "retired", updatedAt: now })
-      .where(eq(releaseSets.id, previousReleaseSetId));
-  }
-  await db
-    .update(releaseSets)
-    .set({
-      status: "active",
-      activatedBy: command.actorId,
-      activatedAt: now,
-      updatedAt: now,
+  const revision = command.expectedRevision + 1;
+  const [event] = await db
+    .insert(releaseSetEvents)
+    .values({
+      eventId: crypto.randomUUID(),
+      releaseSetId: target.id,
+      previousReleaseSetId,
+      actorId: command.actorId,
+      eventType: isRollbackTarget ? "rolled_back" : "activated",
+      activationScope,
+      revision,
+      reason: command.reason,
+      occurredAt: now,
     })
-    .where(eq(releaseSets.id, target.id));
-  await db.insert(releaseSetEvents).values({
-    eventId: crypto.randomUUID(),
-    releaseSetId: target.id,
-    previousReleaseSetId,
-    actorId: command.actorId,
-    eventType:
-      target.id === activation?.previousReleaseSetId
-        ? "rolled_back"
-        : "activated",
-    revision,
-    reason: command.reason,
-    occurredAt: now,
-  });
-  await db
-    .update(patientAnalysisState)
-    .set({
-      currentness: "stale",
-      reasonCode: "release_contract_changed",
-      refreshId: null,
-      refreshItemId: null,
-      revision: sql`${patientAnalysisState.revision} + 1`,
-      updatedAt: now,
-    })
-    .where(sql`${patientAnalysisState.artifactId} IS NOT NULL`);
-  if (target.runtimeMode === "case_refresh") {
+    .returning({ eventId: releaseSetEvents.eventId });
+  if (!event) throw new Response("stale_revision", { status: 409 });
+  if (
+    activationScope === "refresh_existing" &&
+    target.runtimeMode === "case_refresh"
+  ) {
     const queue = getRuntimeEnv().CASE_REFRESH_QUEUE;
     if (queue) {
       await queue.send({
@@ -190,6 +130,7 @@ export async function activateReleaseSet(command: ActivateReleaseSetCommand) {
     releaseSetId: target.id,
     previousReleaseSetId,
     revision,
+    activationScope,
     activatedAt: now.toISOString(),
   };
 }

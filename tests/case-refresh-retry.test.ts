@@ -15,7 +15,6 @@ import {
   caseRefreshEvents,
   caseRefreshes,
   caseRefreshItems,
-  guidelineAnalysisRuns,
   jobPaymentRecords,
   llmJobs,
   patientAnalysisState,
@@ -25,7 +24,6 @@ import {
   user,
 } from "~/lib/database/schema";
 import { retryFailedCaseRefreshItem } from "~/lib/services/case-refresh-retry.server";
-import { seedCaseRefreshAnalysisPrerequisite } from "./utils/case-refresh-analysis-fixture";
 import { createTestContext } from "./utils/test-env";
 
 describe("failed Case Refresh execution recovery", () => {
@@ -95,7 +93,14 @@ describe("failed Case Refresh execution recovery", () => {
     await context.db.insert(patientContextSnapshots).values({
       id,
       patientId: id,
-      metadata: JSON.stringify({ sourceInsights: [] }),
+      metadata: JSON.stringify({
+        sourceInsights: [],
+        condition: {
+          label: "fixture",
+          source: "profile",
+          selectionRule: "explicit_profile",
+        },
+      }),
       snapshotLevel: "patient",
       inputHash: id,
       documentCount: 1,
@@ -185,34 +190,6 @@ describe("failed Case Refresh execution recovery", () => {
       createdAt: now,
       updatedAt: now,
     });
-    if (family === "second_opinion") {
-      await context.db.insert(guidelineAnalysisRuns).values({
-        id,
-        patientId: id,
-        guidelineId: "fixture-guideline",
-        snapshotId: id,
-        contextHash: id,
-        analysis: "fixture",
-        status: "completed",
-        model: "fixture",
-        generatedAt: now,
-        createdAt: now,
-        updatedAt: now,
-      });
-      await seedCaseRefreshAnalysisPrerequisite(context.db, {
-        refreshId: id,
-        dependentItemId: id,
-        patientId: id,
-        releaseSetId: "retry-release",
-        analysisId: id,
-        guidelineId: "fixture-guideline",
-        model: "fixture",
-        policyVersion: "fixture",
-        promptVersion: 1,
-        schemaVersion: 1,
-        at: now,
-      });
-    }
     return {
       itemId: id,
       actorId: "retry-admin",

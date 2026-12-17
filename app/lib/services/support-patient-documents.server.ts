@@ -1,5 +1,5 @@
-import { and, eq } from "drizzle-orm";
-
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   documentAuditEntries,
@@ -7,6 +7,8 @@ import {
   documents,
   user,
 } from "~/lib/database/schema";
+import { documentInsightReviewSource } from "~/lib/documents/insight-review-revision.server";
+import { canTransitionDocumentStatus } from "~/lib/documents/status-machine";
 import { createVersionedDocumentStatusUpdate } from "~/lib/documents/status-updates";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
@@ -67,17 +69,20 @@ export async function updateSupportDocumentStatus({
   patientId,
   documentId,
   actorId,
+  expectedVersion,
   status,
 }: {
   patientId: string;
   documentId: string;
   actorId: string;
+  expectedVersion: number;
   status: "ready" | "failed";
 }) {
   const document = await db.query.documents.findFirst({
     columns: {
       id: true,
       status: true,
+      statusVersion: true,
     },
     where: and(
       eq(documents.id, documentId),
@@ -89,20 +94,34 @@ export async function updateSupportDocumentStatus({
     throw new Error("document_not_found");
   }
 
+  if (
+    document.statusVersion !== expectedVersion ||
+    document.status === "archived"
+  )
+    throw new Error("document_changed");
   if (document.status === status) {
     return;
   }
 
+  if (!canTransitionDocumentStatus(document.status, status))
+    throw new Error("document_changed");
   const uiLanguage = await resolvePatientUiLanguage(patientId);
   const uiCopy = getMergedDictionary(uiLanguage);
   const previewSuccess = uiCopy.supportWorkspace.documentsPreview.success;
   const now = new Date();
-  await db
+  const updated = await db
     .update(documents)
     .set(createVersionedDocumentStatusUpdate(status, now))
     .where(
-      and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
-    );
+      and(
+        eq(documents.id, documentId),
+        eq(documents.patientId, patientId),
+        eq(documents.statusVersion, expectedVersion),
+        eq(documents.status, document.status),
+      ),
+    )
+    .returning({ id: documents.id });
+  if (!updated.length) throw new Error("document_changed");
   await db.insert(documentAuditEntries).values({
     id: crypto.randomUUID(),
     documentId,
@@ -120,24 +139,39 @@ export async function approveSupportDocumentExtraction({
   patientId,
   documentId,
   jobId,
+  expectedVersion,
+  expectedInsightRevision,
   reviewerId,
 }: {
   patientId: string;
   documentId: string;
   jobId: string;
+  expectedVersion: number;
+  expectedInsightRevision: string;
   reviewerId: string;
 }) {
-  const insight = await db.query.documentInsights.findFirst({
-    where: and(
-      eq(documentInsights.jobId, jobId),
-      eq(documentInsights.documentId, documentId),
-      eq(documentInsights.patientId, patientId),
-    ),
-  });
+  const [insight] = await db
+    .select({
+      reviewSource: documentInsightReviewSource,
+      insightMetadata: documentInsights.insightMetadata,
+      reviewedAt: documentInsights.reviewedAt,
+    })
+    .from(documentInsights)
+    .where(
+      and(
+        eq(documentInsights.jobId, jobId),
+        eq(documentInsights.documentId, documentId),
+        eq(documentInsights.patientId, patientId),
+      ),
+    )
+    .limit(1);
 
-  if (!insight) {
-    throw new Error("document_extraction_not_found");
-  }
+  if (!insight) throw new Error("document_extraction_not_found");
+  if (
+    insight.reviewedAt ||
+    (await sha256Hex(insight.reviewSource)) !== expectedInsightRevision
+  )
+    throw new Error("document_changed");
 
   const reviewer = await db.query.user.findFirst({
     where: eq(user.id, reviewerId),
@@ -167,7 +201,7 @@ export async function approveSupportDocumentExtraction({
       reviewerId,
     },
   });
-  await db
+  const approved = await db
     .update(documentInsights)
     .set({
       reviewedAt: now,
@@ -175,7 +209,23 @@ export async function approveSupportDocumentExtraction({
       insightMetadata,
       updatedAt: now,
     })
-    .where(eq(documentInsights.jobId, jobId));
+    .where(
+      and(
+        eq(documentInsights.jobId, jobId),
+        isNull(documentInsights.reviewedAt),
+        sql`${documentInsightReviewSource} = ${insight.reviewSource}`,
+        sql`EXISTS (
+      SELECT 1 FROM ${documents} WHERE ${documents.id} = ${documentId}
+      AND ${documents.patientId} = ${patientId} AND ${ne(documents.status, "archived")}
+      AND ${documents.statusVersion} = ${expectedVersion}
+      AND (SELECT id FROM document_processing_jobs WHERE document_id = ${documentId}
+           ORDER BY queued_at DESC, rowid DESC LIMIT 1) = ${jobId}
+      AND (SELECT job_id FROM document_insights WHERE document_id = ${documentId}
+           ORDER BY updated_at DESC, rowid DESC LIMIT 1) = ${jobId})`,
+      ),
+    )
+    .returning({ id: documentInsights.jobId });
+  if (!approved.length) throw new Error("document_changed");
   await db.insert(documentAuditEntries).values({
     id: crypto.randomUUID(),
     documentId,

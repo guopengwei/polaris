@@ -131,7 +131,8 @@ in defaults may change independently for general generation, report stages,
 grounding, and Gemini Live. Do not expose internal model identifiers as product
 provenance unless the relevant artifact contract requires it.
 
-Generation defaults and `config/release-contracts.json` use `gemini-4-hydrogen`.
+The document worker uses `gemini-3.8-flash` for initial PDF and image extraction.
+Other generation defaults and `config/release-contracts.json` use `gemini-4-hydrogen`.
 The [Google migration guide](https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen)
 describes supported thinking levels and request parameters. Gemini Live voice
 dictation keeps its independent `GEMINI_LIVE_MODEL` setting because Hydrogen

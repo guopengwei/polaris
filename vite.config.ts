@@ -14,18 +14,23 @@ const INITIAL_SHELL_LUCIDE_ICONS = new Set([
   "arrow-down",
   "arrow-left",
   "book-open-check",
+  "calendar-check-2",
   "calendar-clock",
-  "circle-alert",
-  "circle-check-big",
-  "circle-user",
-  "circle-x",
   "check",
   "chevron-down",
+  "chevron-left",
   "chevron-right",
+  "circle-alert",
+  "circle-check-big",
+  "circle-fading-plus",
+  "circle-gauge",
+  "circle-user",
+  "circle-x",
   "cloud-upload",
   "coins",
   "compass",
   "ellipsis",
+  "face-neutral",
   "file-text",
   "flask-conical",
   "gift",
@@ -34,26 +39,43 @@ const INITIAL_SHELL_LUCIDE_ICONS = new Set([
   "laptop",
   "layout-dashboard",
   "list-todo",
+  "loader-circle",
+  "log-out",
   "menu",
   "message-square",
   "microscope",
   "moon",
   "notebook-pen",
   "notebook-tabs",
+  "panel-left",
   "plus",
   "refresh-cw",
   "sparkles",
   "square",
   "sun",
+  "trash",
   "trash-2",
   "triangle-alert",
+  "user-cog",
   "user-plus",
   "users",
   "x",
 ]);
 
+const ADMIN_DASHBOARD_LUCIDE_ICONS = new Set([
+  "badge-dollar-sign",
+  "database",
+  "download",
+  "gauge",
+  "heart-handshake",
+  "shield-alert",
+  "stethoscope",
+]);
+
 function initialShellIconChunk(id: string) {
   const match = id.match(/lucide-react\/dist\/esm\/icons\/([^/?]+)\.mjs/u);
+  if (match?.[1] && ADMIN_DASHBOARD_LUCIDE_ICONS.has(match[1]))
+    return "admin-dashboard-icons";
   if (match?.[1] && INITIAL_SHELL_LUCIDE_ICONS.has(match[1])) {
     return "initial-shell-icons";
   }

@@ -27,7 +27,10 @@ export async function recoverAdmittedItems(db: WorkerDb, refreshId: string) {
 
 /** Repair projections independently of event receipt, including old terminal rows.
  * Only the currently selected item may settle its projection; artifacts survive. */
-export async function reconcileTerminalProjections(db: WorkerDb) {
+export async function reconcileTerminalProjections(
+  db: WorkerDb,
+  refreshId?: string,
+) {
   const rows = await db
     .select({ state: patientAnalysisState, item: caseRefreshItems })
     .from(patientAnalysisState)
@@ -38,6 +41,7 @@ export async function reconcileTerminalProjections(db: WorkerDb) {
     .where(
       and(
         eq(patientAnalysisState.currentness, "refreshing"),
+        refreshId ? eq(caseRefreshItems.refreshId, refreshId) : undefined,
         inArray(caseRefreshItems.status, [
           "completed",
           "failed",

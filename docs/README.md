@@ -10,6 +10,8 @@ migration note, or old design document as current behavior.
 
 | If you need to… | Read |
 | --- | --- |
+| Understand Run all dependencies, trial screening latency and future-only activation | [Timing and release verification](validation/run-all-trial-screening-2026-12-03.md) · [Case Refresh](architecture/case-refresh.md) · [Activation procedure](operations/deployment.md#case-refresh-release-preparation-and-cutover) |
+| Review the December 2 remediation and rollout | [Release verification](validation/code-review-release-2026-12-02.md) |
 | Review the November architecture governance changes and release status | [Ticket results](../architecture-governance-2026-11-29/PROGRESS.md) · [Release verification](validation/architecture-governance-release-2026-11-30.md) |
 | Determine source provenance for queued historical analyses | [Clinical lineage compatibility](architecture/clinical-lineage-compatibility.md) |
 | Understand Summary dispatch recovery and authorized Second Opinion polling | [Foreground refresh decision](architecture/adrs/foreground-command-observation.md) |
@@ -24,7 +26,7 @@ migration note, or old design document as current behavior.
 | Understand persistence and consistency | [Data and storage](architecture/data-and-storage.md) |
 | Understand accepted sources, corrections and Patient Snapshot identity | [Clinical evidence and Patient Snapshots](architecture/clinical-evidence.md) |
 | Understand LLM evidence, completeness and publication rules | [Clinical analysis contracts](architecture/clinical-analysis-contracts.md) |
-| Understand international clinical-date parsing and review boundaries | [Clinical date handling](reference/clinical-date-handling.md) |
+| Understand clinical-date parsing, report dates and review prompts | [Clinical date handling](reference/clinical-date-handling.md) · [Report-date release verification](validation/report-date-selection-2026-12-03.md) |
 | Review the trial matching performance rollout | [Trial performance release](validation/trial-matching-performance-2026-10-12.md) |
 | Review the international clinical-date production deployment | [International clinical dates release](validation/international-clinical-date-production-release-2026-10-09.md) |
 | Review clinical table dates, optional-date styling and sidebar count refresh | [Clinical table dates release](validation/clinical-table-date-production-release-2026-10-09.md) |
@@ -33,7 +35,7 @@ migration note, or old design document as current behavior.
 | Review date-only confirmation and scoped recovery | [Clinical date confirmation release](validation/clinical-date-confirmation-production-release-2026-10-09.md) |
 | Review document row overlap and continuation-page date findings | [Document row layout release](validation/document-row-layout-production-release-2026-10-09.md) |
 | Review merged OCR date headers and source-checked date corrections | [Merged clinical dates release](validation/merged-clinical-date-production-release-2026-10-09.md) |
-| Review Explore status consistency | [Explore status release](validation/explore-status-production-release-2026-10-11.md) |
+| Review Explore status consistency | [Completed analyses and trial PDFs](validation/explore-report-pdf-2026-12-04.md) · [October status release](validation/explore-status-production-release-2026-10-11.md) |
 | Review automatic guideline selection | [Automatic guideline release](validation/automatic-guideline-production-release-2026-10-11.md) |
 | Review interrupted diagnosis confirmation handling | [Diagnosis confirmation release](validation/diagnosis-confirmation-production-release-2026-10-10.md) |
 | Understand patient self-service review and recovery | [Needs attention](architecture/patient-actions.md) |
@@ -50,7 +52,7 @@ migration note, or old design document as current behavior.
 | Review the Operations health correction | [Operations health release](validation/operations-health-production-release-2026-11-14.md) |
 | Deploy staging or production | [Deployment](operations/deployment.md) |
 | Change or operate D1 | [Database operations](operations/database.md) |
-| Recover jobs or operate queues | [Runtime operations](operations/runtime.md) |
+| Recover jobs or operate queues | [Runtime operations](operations/runtime.md) · [Document queue recovery verification](validation/document-queue-recovery-2026-12-03.md) |
 | Recover interrupted Case Refresh planning | [Case Refresh planning recovery](operations/case-refresh-planning-recovery.md) |
 | Coordinate clinical pipeline migrations or inventory retained artifacts | [Clinical pipeline rollout and historical inventory](operations/clinical-pipeline-audit-rollout.md) |
 | Provision report fonts and regenerate PDF presentations | [Report PDFs](operations/report-pdf.md) |
@@ -71,6 +73,7 @@ migration note, or old design document as current behavior.
 | Review the durable job-dispatch production release | [Production durable job dispatch deployment](validation/production-durable-job-dispatch-deployment-2026-08-30.md) |
 | Review the analysis source-label production release | [Production analysis source-label removal](validation/production-analysis-source-label-removal-2026-09-04.md) |
 | Review the Case Refresh production cutover, rollback, fixes, and soak baseline | [Production Case Refresh cutover](validation/production-case-refresh-cutover-2026-09-05.md) |
+| Check the document Workflow scheduling and extraction rollout | [Document Workflow validation](validation/document-workflows-2026-12-02.md) |
 | Review trial provider timeout recovery | [Trial provider recovery](validation/trial-provider-recovery-production-2026-10-11.md) |
 | Review the October 14 codebase fixes and deployment | [Codebase review production release](validation/codebase-review-production-release-2026-10-14.md) |
 | Review the 35 clinical pipeline audit fixes and deployment | [Clinical pipeline audit production release](validation/clinical-pipeline-audit-production-release-2026-10-14.md) |

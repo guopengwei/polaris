@@ -68,6 +68,7 @@ import type { AnalysisStatus } from "~/lib/services/explore-status";
 import {
   buildRunAllServiceFailureMessage,
   resolveRunAllActionFailureFeedback,
+  resolveRunAllActivePresentation,
   resolveRunAllReviewStatus,
   resolveRunAllTerminalFailureMessage,
   resolveRunAllTerminalPresentation,
@@ -101,6 +102,7 @@ type ToolStatus = {
   status: StatusBadgeProps["status"];
   updatedAt: string | null;
   pulse?: boolean;
+  pdfLabel?: string;
   message?: string;
 };
 
@@ -540,7 +542,8 @@ export default function ExploreRoute() {
     pendingItems: pendingPollItems,
     onData: (payload) => {
       handlePollingSignature(payload?.signature, {
-        revalidateOnFirstSignature: Boolean(payload?.hasPendingJobs),
+        revalidateOnFirstSignature:
+          pendingPollItems.length > 0 || Boolean(payload?.hasPendingJobs),
       });
     },
   });
@@ -714,17 +717,14 @@ export default function ExploreRoute() {
       };
     }
 
-    const status = ["dispatching", "running", "retrying"].includes(state.status)
-      ? "processing"
-      : "queued";
     return {
-      label:
-        status === "processing"
-          ? analysisStages.analyzing.title
-          : analysisStages.queued.title,
-      status,
+      ...resolveRunAllActivePresentation(
+        state.status,
+        child.pdfState,
+        analysisStages,
+        translations.common.reportPdfActions,
+      ),
       updatedAt: toIsoString(child.updatedAt) ?? fallback.updatedAt,
-      pulse: true,
     };
   };
 
@@ -1048,6 +1048,11 @@ export default function ExploreRoute() {
                     >
                       {tool.status.label}
                     </StatusBadge>
+                    {tool.status.pdfLabel && (
+                      <span className="text-muted-foreground text-xs">
+                        {tool.status.pdfLabel}
+                      </span>
+                    )}
                     {tool.status.updatedAt ? (
                       <span className="text-muted-foreground text-xs">
                         {formatRelativeTime(tool.status.updatedAt)}

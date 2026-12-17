@@ -1,10 +1,12 @@
 import { sha256Hex } from "~/lib/crypto/hash";
+import { db } from "~/lib/database/db.server";
+import { getSnapshotConditionLabel } from "~/lib/documents/metadata-contracts";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
   fetchSecondOpinionJobs,
   fetchSecondOpinionReports,
-  fetchSelectedGuidelineId,
 } from "~/lib/queries/second-opinion.server";
+import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
 
 export async function getSupportSecondOpinionView(
   patientId: string,
@@ -12,20 +14,23 @@ export async function getSupportSecondOpinionView(
   canManage: boolean,
 ) {
   const filters = { language, includeCandidAssessment: true };
-  const [reports, jobs, selectedGuidelineId] = await Promise.all([
+  const [reports, jobs, snapshot] = await Promise.all([
     fetchSecondOpinionReports(patientId, filters),
     fetchSecondOpinionJobs(patientId, filters),
-    fetchSelectedGuidelineId(patientId),
+    getLatestPatientSnapshot(db, patientId),
   ]);
+  const conditionLabel = getSnapshotConditionLabel(snapshot?.metadata);
+  const latestSnapshotHash = snapshot?.inputHash ?? null;
   const signature = await sha256Hex(
     JSON.stringify([
       patientId,
       language,
       canManage,
-      selectedGuidelineId,
+      conditionLabel,
+      latestSnapshotHash,
       reports,
       jobs,
     ]),
   );
-  return { reports, jobs, selectedGuidelineId, signature };
+  return { reports, jobs, conditionLabel, latestSnapshotHash, signature };
 }

@@ -1,3 +1,4 @@
+import { COMPACT_TRIAL_SCREENING_PROMPT_VERSION } from "~/lib/analysis-report/versioning";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -7,7 +8,10 @@ import {
   indexExplicitRegistryCriteria,
   normalizeRegistryCriterionText,
 } from "./criteria";
-import { batchAssessmentResponseSchema } from "./gemini-schemas";
+import {
+  batchAssessmentResponseSchema,
+  compactTrialReviewSchema,
+} from "./gemini-schemas";
 import type { PreparedTrialAssessment, TrialAssessment } from "./types";
 
 export class TrialAssessmentOutputError extends Error {
@@ -28,9 +32,13 @@ export class TrialAssessmentOutputError extends Error {
 /** Check the complete response before it can be reused by another attempt. */
 export function parseAssessmentBatchResponse(
   raw: string,
-  batch: Pick<PreparedTrialAssessment, "trialKey" | "nctId">[],
-  enhanced: boolean,
+  batch: Pick<
+    PreparedTrialAssessment,
+    "trialKey" | "nctId" | "criterionCount"
+  >[],
+  promptVersion = 1,
 ): Record<string, unknown>[] {
+  const enhanced = promptVersion >= 2;
   const parsed = batchAssessmentResponseSchema.safeParse(parseGeminiJson(raw));
   if (!parsed.success) {
     if (enhanced)
@@ -40,9 +48,7 @@ export function parseAssessmentBatchResponse(
   const entries = Array.isArray(parsed.data) ? parsed.data : [parsed.data];
   if (!enhanced) return entries;
 
-  const expected = new Map(
-    batch.map((trial) => [trial.trialKey, trial.nctId.toUpperCase()]),
-  );
+  const expected = new Map(batch.map((trial) => [trial.trialKey, trial]));
   const seen = new Set<string>();
   for (const entry of entries) {
     const key =
@@ -51,13 +57,30 @@ export function parseAssessmentBatchResponse(
         : typeof entry.key === "string"
           ? entry.key.trim()
           : "";
-    const nctId = expected.get(key);
+    const trial = expected.get(key);
     if (
-      !nctId ||
+      !trial ||
       seen.has(key) ||
-      (typeof entry.nctId === "string" && entry.nctId.toUpperCase() !== nctId)
+      (typeof entry.nctId === "string" &&
+        entry.nctId.toUpperCase() !== trial.nctId.toUpperCase())
     ) {
       throw new TrialAssessmentOutputError("assessment_missing_trials");
+    }
+    if (promptVersion >= COMPACT_TRIAL_SCREENING_PROMPT_VERSION) {
+      const review = compactTrialReviewSchema.safeParse(entry);
+      if (
+        !review.success ||
+        review.data.reviewed_criteria_count !== trial.criterionCount
+      )
+        throw new TrialAssessmentOutputError("assessment_invalid_json");
+      const ids = review.data.criteria_assessments.map((f) =>
+        Number(f.criterion_id.slice("criterion:".length)),
+      );
+      if (
+        new Set(ids).size !== ids.length ||
+        ids.some((id) => id > review.data.reviewed_criteria_count)
+      )
+        throw new TrialAssessmentOutputError("assessment_invalid_json");
     }
     seen.add(key);
   }
@@ -78,6 +101,39 @@ export function normalizeDecision(
   if (normalized.includes("ineligible")) return "Likely Ineligible";
   if (normalized.includes("not assessed")) return "Not Assessed";
   return "Unknown";
+}
+
+/** Require a verified criterion with the right polarity for a directional screening result. */
+export function guardCompactTrialDecision(
+  assessment: TrialAssessment,
+  language?: string,
+): TrialAssessment {
+  const findings = assessment.criteria_assessments ?? [];
+  const hasConflict = findings.some(
+    (f) =>
+      (f.criterion_kind === "inclusion" && f.result === "not_met") ||
+      (f.criterion_kind === "exclusion" && f.result === "met"),
+  );
+  const hasSupport = findings.some(
+    (f) => f.criterion_kind === "inclusion" && f.result === "met",
+  );
+  if (
+    (assessment.decision === "Potential Fit" && (!hasSupport || hasConflict)) ||
+    (assessment.decision === "Likely Ineligible" && !hasConflict)
+  ) {
+    const copy = getMergedDictionary(
+      resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
+    ).common.aiFallbacks;
+    return {
+      ...assessment,
+      decision: "More Information Needed",
+      rationale: copy.manualReviewRequired,
+      matched_criteria: [],
+      relevanceScore: undefined,
+      score_breakdown: [],
+    };
+  }
+  return assessment;
 }
 
 export function toStringArray(value: unknown): string[] {
@@ -250,6 +306,63 @@ export function normalizeCriteriaAssessments(
     }
   }
   return normalized;
+}
+
+export function normalizeBatchCriteria(
+  value: unknown,
+  trial: PreparedTrialAssessment,
+  strict: boolean,
+  language?: string,
+) {
+  const refs = new Set(["patient:1"]);
+  if (
+    trial.criterionCount === undefined ||
+    trial.safeCriteria === trial.eligibilityCriteria
+  ) {
+    return trial.criterionCount === 0
+      ? []
+      : normalizeCriteriaAssessments(
+          value,
+          strict,
+          refs,
+          trial.safeCriteria,
+          language,
+        );
+  }
+  // A bounded packet can omit the middle of a long registry entry. Only an exact
+  // criterion with the same inclusion/exclusion meaning can transfer to the full checklist.
+  const visible =
+    trial.criterionCount === 0
+      ? []
+      : normalizeCriteriaAssessments(
+          value,
+          true,
+          refs,
+          trial.safeCriteria,
+          language,
+        );
+  const full = indexExplicitRegistryCriteria(trial.eligibilityCriteria);
+  if (!full.length) return [];
+  const originals = new Map(
+    full.map((criterion) => [criterion.normalizedText, criterion]),
+  );
+  const supported = visible.flatMap((finding) => {
+    const original = originals.get(
+      normalizeRegistryCriterionText(finding.criterion),
+    );
+    return original &&
+      original.kind === finding.criterion_kind &&
+      finding.result !== "unclear"
+      ? [{ ...finding, criterion_id: original.id }]
+      : [];
+  });
+  return normalizeCriteriaAssessments(
+    supported,
+    true,
+    refs,
+    trial.eligibilityCriteria,
+    language,
+  );
 }
 
 export function normalizeScoreBreakdown(

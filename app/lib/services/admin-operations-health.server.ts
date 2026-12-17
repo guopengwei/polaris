@@ -1,5 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, count, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { caseRefreshReportPdfKey } from "~/lib/case-refresh/report-pdf-key";
 import { db } from "~/lib/database/db.server";
 import {
   analysisAdmissionReservations,
@@ -137,8 +138,18 @@ export async function getAdminOperationsHealth() {
             ),
           )
       : Promise.resolve([{ value: 0 }]),
-    db.all<{ value: number }>(sql`
-        SELECT count(*) value
+    db.all<{ value: number; awaitingPdf: number; failedPdf: number }>(sql`
+      WITH terminal_items AS (
+        SELECT jobs.id, items.work_type,
+          CASE WHEN jobs.status = 'completed' AND items.status = 'retrying'
+            AND items.failure_code = 'pdf_pending' AND items.canonical_job_id = jobs.id
+            AND EXISTS (
+              SELECT 1 FROM case_refreshes refresh JOIN release_contracts contract
+                ON contract.release_set_id = refresh.release_set_id AND contract.report_family = items.work_type
+              WHERE refresh.id = items.refresh_id AND refresh.release_set_id = jobs.release_set_id
+                AND contract.requires_pdf = 1 AND contract.prompt_version = jobs.prompt_version
+                AND contract.schema_version = jobs.schema_version AND contract.policy_version = jobs.policy_version
+            ) THEN 1 ELSE 0 END AS awaits_pdf
         FROM llm_jobs jobs
         INNER JOIN case_refresh_items items
           ON items.id = jobs.refresh_item_id
@@ -146,6 +157,15 @@ export async function getAdminOperationsHealth() {
           AND items.status NOT IN (
             'completed', 'failed', 'canceled', 'excluded', 'not_applicable'
           )
+      ), pdf_status AS (
+        SELECT awaits_pdf, CASE WHEN awaits_pdf = 1 THEN
+          ${caseRefreshReportPdfKey(sql`terminal_items.work_type`, sql`terminal_items.id`)}
+        END AS pdf_key FROM terminal_items
+      )
+      SELECT count(*) FILTER (WHERE awaits_pdf = 0) AS value,
+        count(*) FILTER (WHERE awaits_pdf = 1 AND pdf_key IS NOT 'failed') AS awaitingPdf,
+        count(*) FILTER (WHERE awaits_pdf = 1 AND pdf_key = 'failed') AS failedPdf
+      FROM pdf_status
       `),
     db
       .select({ value: count() })
@@ -167,18 +187,30 @@ export async function getAdminOperationsHealth() {
     canonicalDivergence,
     missingCurrentProvenance,
   ] = criticalCounts;
-  const status = criticalCounts.some((value) => value !== null && value > 0)
-    ? "critical"
-    : [...values, ...criticalCounts].some((value) => value === null)
-      ? "unavailable"
-      : [
-            pendingDispatches,
-            pendingEmails,
-            deadLetters,
-            openClinicalReviews,
-          ].some((value) => value !== null && value > 0)
-        ? "warning"
-        : "healthy";
+  const pdfCounts = criticalResults[1];
+  const awaitingReportPdfs =
+    pdfCounts.status === "fulfilled"
+      ? Number(pdfCounts.value[0]?.awaitingPdf ?? 0)
+      : null;
+  const failedReportPdfs =
+    pdfCounts.status === "fulfilled"
+      ? Number(pdfCounts.value[0]?.failedPdf ?? 0)
+      : null;
+  const status =
+    criticalCounts.some((value) => value !== null && value > 0) ||
+    (failedReportPdfs ?? 0) > 0
+      ? "critical"
+      : [...values, ...criticalCounts].some((value) => value === null)
+        ? "unavailable"
+        : [
+              pendingDispatches,
+              pendingEmails,
+              deadLetters,
+              openClinicalReviews,
+              awaitingReportPdfs,
+            ].some((value) => value !== null && value > 0)
+          ? "warning"
+          : "healthy";
   return {
     activeJobs: activeJobs ?? null,
     failedJobs: failedJobs ?? null,
@@ -188,6 +220,8 @@ export async function getAdminOperationsHealth() {
     activeRuns: activeRuns ?? null,
     activeRefreshes,
     openClinicalReviews,
+    awaitingReportPdfs,
+    failedReportPdfs,
     admissionWeight,
     currentReleaseFailures: currentReleaseFailures ?? null,
     invariants: {

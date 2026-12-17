@@ -1,6 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   dataCampaigns,
   patientConsents,
@@ -10,7 +18,10 @@ import {
   rewardLedgerEntries,
   user,
 } from "~/lib/database/schema";
-import { createPaymentBatchForCampaign } from "~/lib/services/payment-batches.server";
+import {
+  createPaymentBatchForCampaign,
+  recoverPaymentBatchDispatches,
+} from "~/lib/services/payment-batches.server";
 import { createTestContext } from "./utils/test-env";
 
 describe("payment batch construction recovery", () => {
@@ -32,7 +43,7 @@ describe("payment batch construction recovery", () => {
 
   afterAll(() => context?.dispose());
 
-  it("resumes an interrupted building batch before making it pending", async () => {
+  async function seedRewards() {
     const now = new Date("2026-08-14T12:00:00.000Z");
     const patientId = randomUUID();
     const adminId = randomUUID();
@@ -99,6 +110,78 @@ describe("payment batch construction recovery", () => {
         updatedAt: now,
       });
     }
+    return {
+      now,
+      patientId,
+      adminId,
+      campaignId,
+      consentId,
+      batchId,
+      ledgerIds,
+      firstLedgerId,
+    };
+  }
+  it("elects one batch when two callers build concurrently", async () => {
+    const { campaignId, adminId } = await seedRewards();
+    const build = () =>
+      createPaymentBatchForCampaign({
+        campaignId,
+        submittedBy: adminId,
+        processor: "test",
+        db: context.db,
+      });
+    const [first, second] = await Promise.all([build(), build()]);
+    expect(first.batchId).toBeTruthy();
+    expect(second.batchId).toBe(first.batchId);
+    expect(await context.db.select().from(paymentBatches)).toHaveLength(1);
+    expect(await context.db.select().from(paymentBatchItems)).toHaveLength(2);
+    expect(await context.db.select().from(paymentRecords)).toHaveLength(2);
+  });
+  it("backs off corrupt builds while recovering healthy dispatches", async () => {
+    const { campaignId, adminId } = await seedRewards();
+    const healthy = await createPaymentBatchForCampaign({
+      campaignId,
+      submittedBy: adminId,
+      processor: "test",
+      db: context.db,
+    });
+    await context.db.insert(paymentBatches).values({
+      id: "poison",
+      processor: "test",
+      status: "building",
+      metadata: "invalid",
+      submittedBy: adminId,
+      createdAt: new Date(0),
+      updatedAt: new Date(0),
+    });
+    const send = vi.fn();
+    await recoverPaymentBatchDispatches(context.db, {
+      send,
+    } as unknown as Queue);
+    expect(send).toHaveBeenCalledOnce();
+    expect(send.mock.calls[0]?.[0]).toMatchObject({ batchId: healthy.batchId });
+    const poison = await context.db.query.paymentBatches.findFirst({
+      where: eq(paymentBatches.id, "poison"),
+    });
+    expect(JSON.parse(poison?.metadata ?? "{}")).toMatchObject({
+      unparsedBatchMetadata: "invalid",
+      payoutRecovery: {
+        error: "invalid_metadata",
+        retryAt: expect.any(Number),
+      },
+    });
+  });
+
+  it("resumes an interrupted building batch before making it pending", async () => {
+    const {
+      now,
+      patientId,
+      adminId,
+      campaignId,
+      consentId,
+      batchId,
+      firstLedgerId,
+    } = await seedRewards();
     await context.db.insert(paymentBatches).values({
       id: batchId,
       processor: "test",

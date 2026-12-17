@@ -246,8 +246,7 @@ not a unique report identity after 0092. Each execution owns its report artifact
 retries of that execution recover the same ID, while replacement executions
 retain previous rows and PDFs. Check `result_ref`/`result_id` and the selected
 artifact's PDF key. Do not choose a newer matching-input row to repair an older
-job, PDF link or second-opinion prerequisite. Case Refresh validates that exact
-prerequisite's patient, snapshot, release/policy, language, model and contract.
+job or PDF link. Second Opinion runs from the pinned snapshot and stores its own research citations.
 
 For aggregate caregiver Reports, first verify the relationship and
 `clinical-report.read`; unauthorized patients are removed before the read
@@ -258,11 +257,21 @@ workspace. See
 ### Documents
 
 Inspect `documents`, `document_processing_jobs`, `document_upload_attempts`,
-the source R2 object, and `job_payment_records`. The document Worker runs a
-one-minute sweep for stale queued jobs (including prior enqueue
-acknowledgements) and expired 30-minute processing leases. Active leases delay
-redelivery until expiry. It skips jobs missing their required R2 object or
-payment record; resolve those causes instead of forcing a queue message.
+the source R2 object, and `job_payment_records`. For a processing queue job,
+`queue_lease_expires_at` is the next time another Worker can take ownership,
+in Unix milliseconds. Migration 0100 adds this field. A Worker renews its
+two-minute lease every 30 seconds while it processes the report, including
+time spent waiting for a provider. A duplicate delivery waits until the current
+lease expires.
+
+After an interruption, redelivery can claim the same job at expiry. A
+one-minute sweep also re-enqueues paid uploads with expired leases or stale
+queue acknowledgements. Allow up to one sweep interval after expiry, plus
+queue delivery time. Claims started by an older Worker have an empty lease
+field and retain their original 30-minute window. Once the job exhausts its
+attempts, recovery marks it failed and releases the original payment
+reservation. The patient or managing caregiver can then use **Retry processing**.
+Resolve missing R2 objects or payment records before attempting recovery.
 
 ### Native queue dead letters
 
@@ -319,9 +328,9 @@ Recommendation failures use these safe terminal or retry categories:
   latency budgets permit. Exhausted failures are refunded and dead-lettered.
 
 In run-all v2, a no-result recommendation produces the expected child code
-`guideline_recommendation_not_applicable`. Guideline analysis and second
-opinion are skipped with `prerequisite_not_applicable`, while Trials and
-Molecular Tumor Board continue. Provider and structured-output failures remain
+`guideline_recommendation_not_applicable`. A Guideline Analysis that needed
+that recommendation is skipped with `prerequisite_not_applicable`. Second
+Opinion, Trials and eligible Molecular Tumor Board work continue. Provider and structured-output failures remain
 unexpected and produce `partial_failed` or `failed`. Legacy v1 retains parent
 error `no_recommendations`. Verify every child payment rather than inferring
 settlement from the parent status.
@@ -486,8 +495,8 @@ schema and runtime validator.
 
 ### Second-opinion structured-output failures
 
-Inspect the matching `guideline_jobs` and `llm_jobs` rows, referenced completed
-guideline analysis, `second_opinion_reports`, `job_payment_records`, and
+Inspect the matching `guideline_jobs` and `llm_jobs` rows, pinned Patient Snapshot,
+`second_opinion_reports`, `job_payment_records`, and
 `integration_dead_letters`. A terminal generation failure has no successful
 report row and should have a refunded payment.
 
@@ -653,16 +662,9 @@ left untouched when the user asked to skip their recovery.
 
 Apply additive migrations `0076_parallel_trial_assessment.sql` and
 `0077_parallel_trial_capacity.sql` before deploying the trial worker or app.
-`TRIAL_ASSESSMENT_PARALLELISM=3` admits new version-2 manifests with up to three
-concurrent four-candidate batches. A D1 claim limits active parallel trial
-batches across jobs to three. This is not a provider-wide token quota: other
-analysis families still use their existing admission policies.
+`TRIAL_ASSESSMENT_PARALLELISM=3` allows three active screening batches across parallel matching jobs. Prompt 4 groups up to eight trials and 192 indexed criteria per request within the existing evidence packet budget. A single trial with a longer checklist gets its own batch. Earlier prompt versions group up to four trials. The configured candidate limit remains 100.
 
-Each batch has a 12-minute lease and at most three attempts. A canonical
-invocation stops starting work after two minutes, awaits started work, and
-queues a continuation. HTTP 429 pauses new parallel trial claims using the
-provider Retry-After value or a bounded retry delay. Completed batches survive
-retries; publication fails closed when any requested batch is missing or failed.
+Each batch has a 12-minute lease and at most three attempts. An invocation stops claiming new batches after two minutes and finishes the work it has claimed. Ready work resumes immediately on the queue. If all slots are occupied, a lease is outstanding, or a retry is still in backoff, the worker sends a delayed continuation for 15 seconds later. The atomic claim enforces capacity and the provider's Retry-After deadline on every delivery. Completed batches survive retries. Publication requires every requested batch to complete.
 
 Validated candidate results and known timeout partitions use the encrypted
 LLM cache for six hours. Keys include patient/snapshot evidence scope, model,
@@ -674,18 +676,13 @@ Both trial views can show a bounded preview of validated completed candidates
 while processing. Preview text explicitly identifies incomplete results; the
 final published report and ranking still require complete coverage.
 
-Monitor `trial_provider_timing` structured logs for duration and token usage,
-`trial_assessment_window` for assessed/completed/failed/retrying counts, and
-Analytics Engine `trial_performance` for window and queue-to-completion timing.
-Inspect provider 429s and failures before increasing concurrency. Production
-remains capped at three; the five-way option is not qualified with live data.
+Use `trial_provider_timing` in Workers Logs for individual provider durations and tokens. Analytics Engine records the duration and cumulative completed, assessed, failed and retrying counts for each `trial_performance` assessment window. Compare the canonical job's first processing and completion events with the dashboard acceptance time. A phase requeue with reason `reschedule` records a continuation. Use failed attempts and provider failure codes to identify retries. The PDF worker sends the matching job's completion event after storage succeeds. Scheduled reconciliation can recover a lost event.
 
 For operational rollback, deploy the current worker with
 `TRIAL_ASSESSMENT_PARALLELISM=1`. New manifests retain serial behavior and
 existing version-2 manifests drain with one local worker. Keep migrations in
 place. Do not roll back to code that cannot read version-2 manifests while
-those jobs remain active. No clinical feature gate or model setting changes
-as part of this rollout.
+those jobs remain active. Jobs already pinned to a prompt keep that contract while they drain.
 
 ## Review recovery rollout (0078–0085)
 
@@ -708,6 +705,14 @@ local evidence and the remaining environment checks.
   When batch creation was interrupted, retry the same batch: its already-owned
   pending members are selected before fresh eligible rewards inside the 200-row
   bound. Starting a different batch can strand that durable membership.
+  The stored batch outcome projects to its items, payment records, reward ledger
+  and linked export payment status in the same D1 write. Provider submission
+  leaves payments processing. Reconciliation records completed rewards and paid
+  exports. Failed batches record failed payments. Migration 0098 repairs
+  pending historical projections using the recorded outcome time. It preserves
+  existing terminal records and makes no provider calls. Queue replay reapplies
+  the stored outcome. Provider failures retain HTTP status and a diagnostic
+  category suitable for logs and dead letters.
 - Export execution uses a 15-minute lease and at most five execution attempts.
   Transient failures remain queued with a retry delay; scheduled recovery reclaims
   expired leases. Export, audit, and reward identities derive from the job, and
@@ -726,3 +731,27 @@ Approval applies to this schema; future schema changes require another review.
 All 19 Worker configurations enable trace sampling at one percent. Existing
 PHI-safe logging rules also apply to trace attributes; sampling does not permit
 clinical content in telemetry.
+
+## Document Workflow admission and recovery
+
+Migration 0096 adds Workflow ownership and stage receipts. Apply it before deploying a reader or writer that selects the new columns. Deploy the document Worker with its Workflow class first, then the app with the same environment's cross-script binding. Verify the binding in a staging dry run and with synthetic jobs. The pinned release procedure is in [Deployment](deployment.md).
+
+The app's `DOC_WORKFLOW_PERCENT` chooses a percentage of new PDF, JPEG and PNG uploads by job ID. Its default is zero. The document Worker's `DOC_WORKFLOW_CAPACITY` limits simultaneous Workflow jobs across patients. The initial allowance is two. Reserve headroom for legacy traffic before setting the staging or production allowance. Word-compatible files, multipage recovery, historical jobs and authorized reprocess commands use the legacy queue. The app's separate `DOC_NATIVE_PDF_PILOT=true` setting pins the native-text candidate on newly admitted Workflow PDFs. The initial native cohort accepts simple labeled laboratory measurements, report dates and a small set of explicit negative findings. It masks recognized patient-name headers before structured extraction. Any other text or uncertain layout uses visual extraction. Leave the pilot disabled during the initial scheduling comparison.
+
+The scheduled document Worker reconciles up to 25 eligible dispatches per pass. It uses the job and generation to identify the instance. Check `execution_engine`, `execution_generation`, `dispatch_attempts`, `first_dispatch_at`, `first_work_at`, `next_retry_at` and `deadline_at` on the original job. The new timing columns store Unix milliseconds. Existing `queued_at` and `completed_at` store seconds. Compare successful, failed and clinical-review cohorts separately. Stage metrics use `doc.processing_stage`. Stage receipt input/output digests and timings are in D1. The underlying text is in patient-scoped R2. The initial 12-minute deadline is a staging allowance pending long-report measurements.
+
+Apply migration 0097 before deploying the checkpoint candidate writer. Each candidate R2 key is registered before upload and transfers to its stage receipt in the receipt transaction. An interrupted write retains its key for cleanup. Account and document erasure wait for pending uploads to expire before closing the deletion job. Erasure also purges the stage prefixes recorded for older Workflow jobs. The document cron clears expired candidates for retained sources.
+
+Jobs waiting for capacity retry with jitter up to 30 seconds, bounded by the original deadline. A failed terminal publication repair is deferred for five minutes so later jobs can advance. A replay of an interrupted unpaid upload can resume authorization for the original payer when the actor, payer and content checksum match.
+
+Workflow backoff releases its reservation. An interrupted instance with an active job is reconciled to service recovery. Archived or superseded work cannot publish through the current-owner guard. A patient or managing caregiver can follow **Retry processing** from the document row. A date review opens on the original source. Account and document artifact deletion include the stage receipts.
+
+For a local scheduling check, run one of the following from the repository root. Each command builds the staging bundle and uses disposable local D1, R2, Workflows and a synthetic provider. The staggered check takes three minutes.
+
+```sh
+node scripts/perf/document-workflows.mjs staggered
+node scripts/perf/document-workflows.mjs burst
+node scripts/perf/document-workflows.mjs large
+```
+
+For rollback, set the app's admission percentage to zero and disable the native pilot independently. Keep the Workflow binding, active model contracts, stage definitions and scheduled reconciliation deployed until all pinned jobs have settled. Use the original job's engine for recovery.

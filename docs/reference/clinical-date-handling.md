@@ -24,20 +24,23 @@ and validates every date against the Gregorian calendar and the existing
 | Complete ISO timestamps | Validate time/offset and retain the printed local calendar day. A clinical date is not an instant converted to UTC. |
 | Partial dates, two-digit years, ambiguous ordering or uncertain calendar conversions | Remain unresolved. Never invent a missing day, century, calendar or timezone. |
 
-Report/issue dates retain priority over collection and exam/service dates.
-Recognized translated report labels participate in that priority. Translated
-birth/identifier, prior-report and scheduling labels are excluded alongside the
-existing English and Chinese rules. This vocabulary is intentionally bounded;
-unrecognized source conventions can require manual review.
+For a report with several dates, Polaris selects its labeled report date.
+Signing, issuance and finalization dates take second priority, followed by
+collection and exam/service dates. When both the report and an addendum label
+their report date, the main report supplies the document date. Recognized
+translated labels follow the same order. Polaris excludes birth dates,
+identifiers, prior reports and scheduling fields. Unrecognized source
+conventions can require manual review.
 
 Table dates belong to their own column. A header must precede the Markdown
 separator in a contiguous table with matching column counts; escaped pipes do
 not create columns. The same parser and exclusions apply to inline and table
 dates. An empty report-date column cannot borrow a date from another column.
-Conflicting current dates at the same table-label priority leave the document
-date unresolved, while individually supported lab or event dates remain usable.
-Recognized received/receipt labels are administrative evidence, not report or
-exam dates, including translated forms.
+Different report or issuance dates at the highest matching priority leave the
+document date unresolved, whether they appear in text, tables or both.
+Repeated labels with the same date agree. Conflicting dates in a collection or
+service column also stay unresolved. Individually supported lab and event dates
+remain usable. Receipt and registration dates are administrative.
 
 OCR can merge a date header with a result or reference-range header. A merged
 header with one recognized current-date role retains that date evidence.
@@ -50,25 +53,31 @@ calendar coverage is made. The original extracted text remains available for
 review, including precision or conventions that the date-only fields cannot
 represent.
 
-An undated model entry is not assigned a document date automatically. A model
-date must be grounded in source evidence. Filename-only evidence retains
-`title_date` provenance with medium confidence; it does not become a report
-date. Upload timestamps are not clinical dates. Unsupported lab/timeline
-dates trigger `missing_clinical_dates` and keep the document in manual review.
+During upload or reprocessing, each lab result and timeline event keeps its
+own source-supported date. When an entry lacks one, it inherits the report's
+unambiguous labeled report or issuance date, including when that date appears
+in another extraction chunk of the same document. Polaris records the inherited
+value with `document_date` provenance and high confidence. A separately dated
+biopsy or addendum keeps its `entry_date` provenance. A scoped, manually
+confirmed date takes precedence for entries that need a fallback.
 
-When extraction omits or misassigns row dates and this source has a clear
-clinical document date, one additional provider request per source chunk can
+When a report date resolves these entries, processing continues without a date
+review or a second provider request. If only a collection or service date is
+available and row dates still need evidence, one provider request per chunk can
 propose date-only corrections. Each correction needs an exact source quotation
 containing the date and a date already accepted by the source validator.
 Clinical names, values, descriptions and already supported dates remain intact.
-Correction failures preserve the original review evidence. Records containing
-only administrative dates receive no correction attempt; unknown dates are
-not filled from a filename, another page or patient-wide context.
+Entries that remain unresolved trigger `missing_clinical_dates` review.
+Conflicting report dates require source-specific evidence or manual confirmation
+for undated entries. Filename-only fallback retains medium-confidence
+`title_date` provenance. Upload timestamps cannot establish a clinical date.
 
 The extraction prompt permits an empty timeline when no actual clinical event
 is stated. Panel coverage lists and reference explanations do not establish a
 performed test, a positive/negative patient finding, or a dated clinical event.
-Actual findings with unknown dates remain undated for review.
+Actual findings without a supported date or applicable fallback remain undated
+for review.
+
 Worker extraction metadata retains `dateValidation` counts for omitted lab and
 timeline dates, correction attempts and applied corrections. These diagnostics
 contain no findings, source quotations or provider response bodies.
@@ -114,5 +123,5 @@ accepted resolution command queues free document reprocessing and supplies a
 manual/high fallback only to its matching recovery job. Unsupported or absent
 row dates can use that explicitly confirmed date; already source-supported
 row dates remain intact. The queue result determines readiness. This action
-is a date confirmation, not confirmation of all clinical facts, and an unknown
-date can remain a saved draft. Source-only automatic extraction is unchanged.
+confirms the date for the scoped entries. An unknown date can remain a saved
+draft.

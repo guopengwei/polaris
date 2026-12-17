@@ -9,7 +9,15 @@ import {
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { llmJobs, user } from "~/lib/database/schema";
 
 import { createTestContext } from "./utils/test-env";
@@ -82,6 +90,45 @@ describe("durable LLM job dispatch", () => {
         dispatchGeneration: 1,
       }),
     ]);
+  });
+
+  it("sends a delayed continuation once, keeps its due time, and does not need a sweep", async () => {
+    const at = new Date("2026-08-30T09:08:00.000Z");
+    const due = new Date(at.getTime() + 15000);
+    const { jobId } = await createPatientAndJob(due);
+    const target = { jobId, worker: "ai" as const };
+    const send = vi.spyOn(context.queues.ai, "send");
+    try {
+      expect(
+        (
+          await dispatchLlmJob(context.db, context.queues.ai, target, {
+            nowMs: at.getTime(),
+          })
+        ).disposition,
+      ).toBe("not_dispatchable");
+      const options = { nowMs: at.getTime(), scheduleFor: due };
+      expect(
+        (await dispatchLlmJob(context.db, context.queues.ai, target, options))
+          .disposition,
+      ).toBe("enqueued");
+      expect(
+        (await dispatchLlmJob(context.db, context.queues.ai, target, options))
+          .disposition,
+      ).toBe("already_enqueued");
+      expect(send).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ jobId, dispatchGeneration: 1 }),
+        { delaySeconds: 15 },
+      );
+      expect(
+        (
+          await context.db.query.llmJobs.findFirst({
+            where: eq(llmJobs.id, jobId),
+          })
+        )?.availableAt,
+      ).toEqual(due);
+    } finally {
+      send.mockRestore();
+    }
   });
 
   it("recovers a job when execution stops after persistence but before queue delivery", async () => {

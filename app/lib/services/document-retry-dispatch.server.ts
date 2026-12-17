@@ -1,8 +1,7 @@
-import {
-  createDocumentQueueMessage,
-  enqueueDocumentMessage,
-} from "@workers/shared/queues";
-import { and, eq, sql } from "drizzle-orm";
+import { ensureDocumentExecution } from "@workers/doc/dispatch";
+import { getRuntimeEnv } from "@workers/shared/bindings";
+import { createDocumentQueueMessage } from "@workers/shared/queues";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   documentAuditEntries,
@@ -126,7 +125,10 @@ export async function dispatchDocumentRetry(
   }
 
   // Claim the source revision before creating any dispatchable recovery job.
-  if (dateConfirmationCommandId) {
+  const commandId =
+    dateConfirmationCommandId ??
+    recoveryJobId?.replace(/^document-recovery:/u, "");
+  if (commandId) {
     if (!recoveryJobId || expectedRevision === undefined)
       throw new DocumentActionError("invalid_date_confirmation", 422);
     const [claimed] = await db
@@ -134,7 +136,7 @@ export async function dispatchDocumentRetry(
       .set({
         status: "pending",
         statusVersion: sql`${documents.statusVersion} + 1`,
-        lastResolutionCommandId: dateConfirmationCommandId,
+        lastResolutionCommandId: commandId,
         updatedAt: now,
       })
       .where(
@@ -142,7 +144,9 @@ export async function dispatchDocumentRetry(
           eq(documents.id, documentId),
           eq(documents.patientId, patientId),
           eq(documents.statusVersion, expectedRevision),
-          eq(documents.status, "manual_review"),
+          dateConfirmationCommandId
+            ? eq(documents.status, "manual_review")
+            : inArray(documents.status, ["failed", "manual_review"]),
         ),
       )
       .returning({ id: documents.id });
@@ -153,7 +157,7 @@ export async function dispatchDocumentRetry(
         messages.documentNotFound,
       );
       if (
-        current.lastResolutionCommandId !== dateConfirmationCommandId ||
+        current.lastResolutionCommandId !== commandId ||
         current.status === "archived"
       )
         throw new Response("stale_evidence", { status: 409 });
@@ -200,24 +204,6 @@ export async function dispatchDocumentRetry(
         updatedAt: now,
       })
       .onConflictDoNothing();
-    await db
-      .update(documents)
-      .set({
-        status: "pending",
-        statusVersion: sql`${documents.statusVersion} + 1`,
-        updatedAt: now,
-      })
-      .where(
-        and(
-          eq(documents.id, documentId),
-          eq(documents.patientId, patientId),
-          eq(
-            documents.statusVersion,
-            expectedRevision ?? document.statusVersion,
-          ),
-          eq(documents.status, "failed"),
-        ),
-      );
   }
 
   if (languageOverride) {
@@ -267,7 +253,7 @@ export async function dispatchDocumentRetry(
 
   log.info("retry_enqueue_attempt", { jobId, messageTraceId: message.traceId });
   try {
-    await enqueueDocumentMessage(queue, message);
+    await ensureDocumentExecution(getRuntimeEnv(), jobId, { queue, message });
     log.info("retry_enqueue_succeeded", {
       jobId,
       messageTraceId: message.traceId,
@@ -282,7 +268,12 @@ export async function dispatchDocumentRetry(
         lastError: recoveryJobId ? "queue_send_failed" : failure.message,
         updatedAt: new Date(),
       })
-      .where(eq(documentProcessingJobs.id, jobId));
+      .where(
+        and(
+          eq(documentProcessingJobs.id, jobId),
+          eq(documentProcessingJobs.status, "queued"),
+        ),
+      );
 
     log.error(
       "retry_enqueue_failed",

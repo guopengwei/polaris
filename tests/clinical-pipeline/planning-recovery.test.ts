@@ -1,6 +1,8 @@
 import { runCaseRefreshReconciler } from "@workers/case-refresh/index";
-import { admitReadyCaseRefreshItems } from "@workers/case-refresh/orchestrator";
-import { findAnalysisRun } from "@workers/second-opinion/shared";
+import {
+  admitReadyCaseRefreshItems,
+  processCaseRefreshMessage,
+} from "@workers/case-refresh/orchestrator";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -10,8 +12,8 @@ import {
   caseRefreshDependencies,
   caseRefreshes,
   caseRefreshItems,
+  clinicalReviewTasks,
   creditBalances,
-  guidelineAnalysisRuns,
   guidelineJobs,
   jobPaymentRecords,
   llmJobs,
@@ -20,6 +22,7 @@ import {
   releaseContracts,
   releaseSets,
   user,
+  userGuidelineSelections,
 } from "~/lib/database/schema";
 import { serializePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 import { requestCaseRefresh } from "~/lib/services/case-refresh.server";
@@ -107,6 +110,129 @@ afterEach(() => {
   context.dispose();
 });
 
+it("dispatches independent Run all work while the guideline queue send is pending", async () => {
+  const receipt = await requestCaseRefresh({
+    ...command,
+    requestedFamilies: [
+      "guideline_analysis",
+      "trial_candidate_assessment",
+      "second_opinion",
+      "molecular_tumor_board",
+    ],
+  });
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const send = context.queues.guideline.send.bind(context.queues.guideline);
+  const guideline = vi
+    .spyOn(context.queues.guideline, "send")
+    .mockImplementationOnce(async (...args) => {
+      await gate;
+      return send(...args);
+    });
+  const trials = vi.spyOn(context.queues.trialMatching, "send");
+  const opinion = vi.spyOn(context.queues.secondOpinion, "send");
+  const board = vi.spyOn(
+    getWorkloadDefinition("molecular_tumor_board"),
+    "dispatch",
+  );
+  const admission = admitReadyCaseRefreshItems(context.env, receipt.refreshId);
+  try {
+    await vi.waitFor(() => {
+      for (const branch of [guideline, trials, opinion, board])
+        expect(branch).toHaveBeenCalledOnce();
+    });
+  } finally {
+    release();
+    await admission;
+  }
+});
+
+it.each([true, false])(
+  "uses an explicit guideline immediately only when the tumor type is resolved (%s)",
+  async (resolved) => {
+    await context.db.insert(userGuidelineSelections).values({
+      patientId: command.patientId,
+      selectedGuidelineId: "Breast Cancer",
+      updatedAt: now,
+    });
+    if (!resolved)
+      await context.db.update(patientContextSnapshots).set({
+        metadata: serializePatientSnapshotMetadata({ sourceInsights: [] }),
+      });
+    const receipt = await requestCaseRefresh({
+      ...command,
+      requestedFamilies: ["guideline_analysis"],
+    });
+    await admitReadyCaseRefreshItems(context.env, receipt.refreshId);
+    const analysis = await context.db.query.caseRefreshItems.findFirst({
+      where: eq(caseRefreshItems.workType, "guideline_analysis"),
+    });
+    expect(analysis?.status).toBe(resolved ? "queued" : "blocked");
+    if (resolved) {
+      const job = await context.db.query.llmJobs.findFirst({
+        where: eq(llmJobs.id, analysis?.canonicalJobId ?? ""),
+      });
+      expect(JSON.parse(job?.payload ?? "{}")).toMatchObject({
+        guidelineSelection: { source: "manual" },
+        snapshotId: "audit-snapshot",
+      });
+    }
+  },
+);
+
+it("dispatches guideline analysis on recommendation completion without a scheduled scan", async () => {
+  const receipt = await requestCaseRefresh({
+    ...command,
+    requestedFamilies: ["guideline_analysis"],
+  });
+  await admitReadyCaseRefreshItems(context.env, receipt.refreshId);
+  const recommendation = await context.db.query.caseRefreshItems.findFirst({
+    where: eq(caseRefreshItems.workType, "guideline_recommendation"),
+  });
+  if (!recommendation?.canonicalJobId)
+    throw new Error("missing recommendation");
+  const jobId = recommendation.canonicalJobId;
+  await context.db
+    .update(guidelineJobs)
+    .set({
+      status: "completed",
+      result: JSON.stringify({
+        recommendations: [
+          {
+            guidelineId: "Breast Cancer",
+            confidence: 0.97,
+            rationale: "Fixture",
+          },
+        ],
+      }),
+    })
+    .where(eq(guidelineJobs.id, jobId));
+  await context.db
+    .update(llmJobs)
+    .set({ status: "completed", resultRef: jobId })
+    .where(eq(llmJobs.id, jobId));
+  const event = {
+    type: "canonical_job_transition" as const,
+    version: 2 as const,
+    eventId: "completed-recommendation",
+    refreshItemId: recommendation.id,
+    canonicalJobId: jobId,
+    state: "completed" as const,
+    occurredAt: Date.now(),
+  };
+  await processCaseRefreshMessage(context.env, event);
+  await processCaseRefreshMessage(context.env, event);
+  expect(
+    await context.db.query.caseRefreshItems.findFirst({
+      where: eq(caseRefreshItems.workType, "guideline_analysis"),
+    }),
+  ).toMatchObject({ status: "queued" });
+  expect(context.queues.guideline.drain()).toHaveLength(2);
+  expect(context.queues.secondOpinion.drain()).toHaveLength(0);
+});
+
 it("repairs a pre-upgrade partial parent only when the authorized request supplies its family closure", async () => {
   await context.db.insert(caseRefreshes).values({
     id: "interrupted-refresh",
@@ -166,11 +292,11 @@ it("durably extends trials to second opinion and preserves payment identity thro
     requestedFamilies: ["second_opinion"],
   });
   expect(second.refreshId).toBe(first.refreshId);
-  expect(second.itemCount).toBe(4);
+  expect(second.itemCount).toBe(2);
   expect(await context.db.select().from(caseRefreshDependencies)).toHaveLength(
-    2,
+    0,
   );
-  expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(4);
+  expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(2);
   expect(
     await context.db.query.jobPaymentRecords.findFirst({
       where: eq(jobPaymentRecords.id, firstPayment.id),
@@ -275,14 +401,21 @@ it("merges overlapping concurrent requests and keeps review prerequisites blocki
       .filter((item) => item.status === "blocked")
       .map((item) => item.workType)
       .sort(),
-  ).toEqual(["guideline_analysis", "second_opinion"]);
+  ).toEqual(["guideline_analysis"]);
+  expect(items.find((item) => item.workType === "second_opinion")?.status).toBe(
+    "review_required",
+  );
+  expect(await context.db.select().from(clinicalReviewTasks)).toHaveLength(1);
   expect(
     items.find((item) => item.workType === "guideline_recommendation")?.status,
   ).toBe("review_required");
   expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(5);
   expect(await context.db.select().from(caseRefreshDependencies)).toHaveLength(
-    2,
+    1,
   );
+  await admitReadyCaseRefreshItems(context.env, receipts[0]!.refreshId);
+  expect(context.queues.trialMatching.drain()).toHaveLength(1);
+  expect(context.queues.secondOpinion.drain()).toHaveLength(0);
 });
 
 // Interrupt immediately after a successful durable statement, not before it.
@@ -325,7 +458,11 @@ function interruptAfterWrite(
 }
 
 it("recovers every durable planning interruption through request retries and cron, retaining exact families, language and billing", async () => {
-  const requested = ["second_opinion", "trial_candidate_assessment"] as const;
+  const requested = [
+    "guideline_analysis",
+    "second_opinion",
+    "trial_candidate_assessment",
+  ] as const;
   const recommendationDispatch = vi
     .spyOn(getWorkloadDefinition("guideline_recommendation"), "dispatch")
     .mockResolvedValue({
@@ -338,6 +475,13 @@ it("recovers every durable planning interruption through request retries and cro
       status: "review_required",
       reason: "guideline_selection_required",
     });
+  vi.spyOn(
+    getWorkloadDefinition("second_opinion"),
+    "dispatch",
+  ).mockResolvedValue({
+    status: "review_required",
+    reason: "missing_condition_evidence",
+  });
   const baseline: string[] = [];
   let spy = interruptAfterWrite(Number.MAX_SAFE_INTEGER, baseline);
   await requestCaseRefresh({ ...command, requestedFamilies: requested });
@@ -385,7 +529,7 @@ it("recovers every durable planning interruption through request retries and cro
     expect(
       await context.db.select().from(caseRefreshDependencies),
       `cut ${cut}`,
-    ).toHaveLength(2);
+    ).toHaveLength(1);
     expect(
       await context.db.select().from(patientAnalysisState),
       `cut ${cut}`,
@@ -403,150 +547,66 @@ it("recovers every durable planning interruption through request retries and cro
   trialDispatch.mockRestore();
 });
 
-it("consumes its exact guideline-analysis prerequisite despite newer competing results", async () => {
-  await requestCaseRefresh({
+it("pins a standalone second opinion to the uploaded snapshot and bills only that item", async () => {
+  const receipt = await requestCaseRefresh({
     ...command,
     requestedFamilies: ["second_opinion"],
   });
-  const item = await context.db.query.caseRefreshItems.findFirst({
-    where: eq(caseRefreshItems.workType, "second_opinion"),
+  expect(receipt.itemCount).toBe(1);
+  await admitReadyCaseRefreshItems(context.env, receipt.refreshId);
+  const jobs = await context.db.select().from(llmJobs);
+  expect(jobs).toHaveLength(1);
+  const payload = JSON.parse(jobs[0]?.payload ?? "{}");
+  expect(payload).toMatchObject({
+    snapshotId: "audit-snapshot",
+    contextHash: "audit-hash-0000000000000000",
+    guidelineId: "fixture",
   });
-  const dependency = await context.db.query.caseRefreshItems.findFirst({
-    where: eq(caseRefreshItems.workType, "guideline_analysis"),
+  expect(payload).not.toHaveProperty("analysisRunId");
+  expect(await context.db.select().from(caseRefreshDependencies)).toHaveLength(
+    0,
+  );
+  expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(1);
+});
+
+it("releases an in-flight second opinion with an old guideline edge, preserving its payment", async () => {
+  const receipt = await requestCaseRefresh({
+    ...command,
+    requestedFamilies: ["guideline_analysis", "second_opinion"],
   });
-  if (!item || !dependency) throw new Error("prerequisite fixture missing");
-  for (const [id, language, guidelineId, promptVersion, generatedAt] of [
-    ["correct-analysis", "en", "fixture-guideline", 2, now],
-    [
-      "newer-language",
-      "de",
-      "fixture-guideline",
-      2,
-      new Date(now.getTime() + 1000),
-    ],
-    [
-      "newer-guideline",
-      "en",
-      "other-guideline",
-      2,
-      new Date(now.getTime() + 2000),
-    ],
-    [
-      "newer-contract",
-      "en",
-      "fixture-guideline",
-      3,
-      new Date(now.getTime() + 3000),
-    ],
-  ] as const) {
-    await context.db.insert(guidelineAnalysisRuns).values({
-      id,
-      patientId: command.patientId,
-      guidelineId,
-      snapshotId: "audit-snapshot",
-      model: "gemini-4-hydrogen",
-      contextHash: "audit-hash-0000000000000000",
-      status: "completed",
-      audience: "patient",
-      language,
-      promptVersion,
-      schemaVersion: 2,
-      analysis: "{}",
-      pdfKey: `${id}.pdf`,
-      generatedAt,
-      createdAt: generatedAt,
-      updatedAt: generatedAt,
-    });
-  }
-  await context.db.insert(llmJobs).values({
-    id: "analysis-job",
-    worker: "guideline",
-    jobType: "analysis",
-    patientId: command.patientId,
-    status: "completed",
-    refreshItemId: dependency.id,
-    releaseSetId: "audit-release",
-    policyVersion: "fixture",
-    promptVersion: 2,
-    schemaVersion: 2,
-    resultRef: "correct-analysis",
-    availableAt: now,
-    queuedAt: now,
+  const items = await context.db.select().from(caseRefreshItems);
+  const opinion = items.find((item) => item.workType === "second_opinion");
+  const analysis = items.find((item) => item.workType === "guideline_analysis");
+  if (!opinion || !analysis) throw new Error("Missing refresh items");
+  await context.db.insert(caseRefreshDependencies).values({
+    id: crypto.randomUUID(),
+    refreshId: receipt.refreshId,
+    itemId: opinion.id,
+    prerequisiteItemId: analysis.id,
     createdAt: now,
-    updatedAt: now,
-  });
-  await context.db.insert(guidelineJobs).values({
-    id: "analysis-job",
-    type: "analysis",
-    patientId: command.patientId,
-    guidelineId: "fixture-guideline",
-    status: "completed",
-    resultId: "correct-analysis",
-    queuedAt: now,
-    createdAt: now,
-    updatedAt: now,
   });
   await context.db
     .update(caseRefreshItems)
-    .set({
-      status: "completed",
-      canonicalJobId: "analysis-job",
-      resultArtifactId: "correct-analysis",
-    })
-    .where(eq(caseRefreshItems.id, dependency.id));
-  const workload = {
-    db: context.db,
-    env: context.env,
-    patientId: command.patientId,
-    snapshotId: "audit-snapshot",
-    snapshotHash: "audit-hash-0000000000000000",
-    snapshotMetadata: serializePatientSnapshotMetadata({ sourceInsights: [] }),
-    refreshItemId: item.id,
-    requestedBy: null,
-    billingOwnerId: command.billingOwnerId,
-    releaseSetId: "audit-release",
-    policyVersion: "fixture",
-    language: "en" as const,
-    contract: {
-      model: "gemini-4-hydrogen",
-      promptVersion: 2,
-      schemaVersion: 2,
-    },
-  };
+    .set({ status: "blocked" })
+    .where(eq(caseRefreshItems.id, opinion.id));
+  for (let pass = 0; pass < 2; pass++)
+    await admitReadyCaseRefreshItems(context.env, receipt.refreshId);
   expect(
-    (await getWorkloadDefinition("second_opinion").dispatch(workload)).status,
-  ).toBe("queued");
-  const job = await context.db.query.guidelineJobs.findFirst({
-    where: eq(guidelineJobs.type, "second-opinion"),
-  });
-  const payload = JSON.parse(job?.payload ?? "{}");
-  expect(payload).toMatchObject({
-    analysisRunId: "correct-analysis",
-    analysisVersions: { promptVersion: 2, schemaVersion: 2 },
-    snapshotId: "audit-snapshot",
-    releaseSetId: "audit-release",
-    policyVersion: "fixture",
+    await context.db.query.caseRefreshItems.findFirst({
+      where: eq(caseRefreshItems.id, opinion.id),
+    }),
+  ).toMatchObject({
+    status: "queued",
+    paymentRecordId: opinion.paymentRecordId,
   });
   expect(
-    await findAnalysisRun({ env: context.env } as never, {
-      analysisRunId: payload.analysisRunId,
-      patientId: command.patientId,
-      guidelineId: payload.guidelineId,
-      contextHash: workload.snapshotHash,
-      language: "en",
-      versions: payload.analysisVersions,
-    }),
-  ).toMatchObject({ id: "correct-analysis" });
-  await context.db
-    .update(llmJobs)
-    .set({ releaseSetId: null })
-    .where(eq(llmJobs.id, "analysis-job"));
-  await expect(
-    getWorkloadDefinition("second_opinion").dispatch({
-      ...workload,
-      executionGeneration: 2,
-    }),
-  ).rejects.toThrow("case_refresh_prerequisite_identity_mismatch");
+    (
+      await context.db.query.caseRefreshItems.findFirst({
+        where: eq(caseRefreshItems.id, analysis.id),
+      })
+    )?.status,
+  ).toBe("blocked");
+  expect(context.queues.secondOpinion.drain()).toHaveLength(1);
 });
 
 it("lets cron finish an interrupted initializer before admitting work, without late duplicate charges", async () => {
@@ -572,7 +632,11 @@ it("lets cron finish an interrupted initializer before admitting work, without l
   );
   const pending = requestCaseRefresh({
     ...command,
-    requestedFamilies: ["second_opinion", "trial_candidate_assessment"],
+    requestedFamilies: [
+      "guideline_analysis",
+      "second_opinion",
+      "trial_candidate_assessment",
+    ],
   });
   await paused;
   try {
@@ -580,7 +644,7 @@ it("lets cron finish an interrupted initializer before admitting work, without l
     expect(parent?.initializedRevision).toBe(0);
     expect(await context.db.select().from(llmJobs)).toHaveLength(0);
     await runCaseRefreshReconciler(context.env);
-    expect(await context.db.select().from(llmJobs)).toHaveLength(2);
+    expect(await context.db.select().from(llmJobs)).toHaveLength(3);
     const items = await context.db.select().from(caseRefreshItems);
     expect(
       items.every((item) => item.initializedAt && item.paymentRecordId),
@@ -591,7 +655,7 @@ it("lets cron finish an interrupted initializer before admitting work, without l
   expect((await pending).itemCount).toBe(4);
   spy.mockRestore();
   expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(4);
-  expect(await context.db.select().from(llmJobs)).toHaveLength(2);
+  expect(await context.db.select().from(llmJobs)).toHaveLength(3);
 });
 
 it("charges only added work and keeps a running paid family intact when an extension cannot be funded", async () => {
@@ -625,7 +689,7 @@ it("charges only added work and keeps a running paid family intact when an exten
     requestCaseRefresh({
       ...paid,
       idempotencyKey: "unfunded-extension",
-      requestedFamilies: ["second_opinion"],
+      requestedFamilies: ["second_opinion", "guideline_analysis"],
     }),
   ).rejects.toThrow();
   const preserved = await context.db.query.caseRefreshItems.findFirst({

@@ -247,6 +247,21 @@ describe("paid guideline and second-opinion worker services", () => {
     expect(await context.db.select().from(jobPaymentRecords)).toEqual([]);
   });
 
+  it("requires a resolved tumor type before reserving credits for a new grounded second opinion", async () => {
+    const patientId = await seedPaidPatientWithContext();
+    const env = { ...context.env, GROUNDED_EVIDENCE_V1_SECOND_OPINION: "true" };
+    await expect(
+      scheduleSecondOpinionJob(env, {
+        patientId,
+        guidelineId: "client-supplied label",
+        userId: patientId,
+        userRole: "patient",
+        language: "en",
+      }),
+    ).rejects.toThrow("condition_confirmation_required");
+    expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(0);
+  });
+
   async function seedPaidPatientWithContext() {
     const patientId = randomUUID();
     const now = new Date();

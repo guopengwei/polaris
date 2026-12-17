@@ -65,6 +65,14 @@
     }
   ],
 
+  "workflows": [
+    {
+      "name": "polaris-document-ingest",
+      "binding": "DOCUMENT_WORKFLOW",
+      "class_name": "DocumentIngestionWorkflow",
+      "script_name": "polaris-doc"
+    }
+  ],
   "services": [
     { "binding": "DOC_SERVICE", "service": "polaris-doc" },
     { "binding": "AI_SERVICE", "service": "polaris-ai" },
@@ -169,8 +177,8 @@
     "MTB_STRUCTURED_RESULT_V1": "true",
     "MTB_STRUCTURED_VIEWER_V1": "true",
     "GROUNDED_EVIDENCE_V1_DEEP_SEARCH": "false",
-    "GROUNDED_EVIDENCE_V1_SECOND_OPINION": "false",
-    "GROUNDED_EVIDENCE_V1_MTB": "false",
+    "GROUNDED_EVIDENCE_V1_SECOND_OPINION": "true",
+    "GROUNDED_EVIDENCE_V1_MTB": "true",
     "RUN_ALL_ORCHESTRATION_V2": "true",
     "RUN_ALL_ORCHESTRATION_V2_PERCENT": "5",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
@@ -215,6 +223,14 @@
         {
           "binding": "METRICS",
           "dataset": "polaris-staging-metrics"
+        }
+      ],
+      "workflows": [
+        {
+          "name": "polaris-document-ingest-staging",
+          "binding": "DOCUMENT_WORKFLOW",
+          "class_name": "DocumentIngestionWorkflow",
+          "script_name": "polaris-doc-staging"
         }
       ],
       "services": [

@@ -9,13 +9,11 @@ import {
   assertPaymentQueueMessage,
   type PaymentQueueMessage,
 } from "@workers/shared/queues";
-import { and, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { and, count, eq, isNull, lte, or, sql } from "drizzle-orm";
 import {
   integrationDeadLetters,
   paymentBatches,
   paymentBatchItems,
-  rewardLedgerEntries,
-  user,
 } from "~/lib/database/schema";
 import { createLogger } from "~/lib/observability/logger";
 
@@ -122,25 +120,11 @@ async function fetchPaymentBatch(env: PaymentWorkerEnv, batchId: string) {
     return null;
   }
 
-  const items = await db
-    .select({
-      id: paymentBatchItems.id,
-      amountCents: paymentBatchItems.amountCents,
-      currency: paymentBatchItems.currency,
-      status: paymentBatchItems.status,
-      ledgerEntryId: rewardLedgerEntries.id,
-      patientId: rewardLedgerEntries.patientId,
-      email: user.email,
-    })
+  const [items] = await db
+    .select({ count: count() })
     .from(paymentBatchItems)
-    .innerJoin(
-      rewardLedgerEntries,
-      eq(paymentBatchItems.ledgerEntryId, rewardLedgerEntries.id),
-    )
-    .innerJoin(user, eq(rewardLedgerEntries.patientId, user.id))
-    .where(and(eq(paymentBatchItems.batchId, batchId)));
-
-  return { batch, items };
+    .where(eq(paymentBatchItems.batchId, batchId));
+  return { batch, itemCount: items?.count ?? 0 };
 }
 
 async function submitPaymentBatch(
@@ -170,10 +154,10 @@ async function submitPaymentBatch(
   });
 
   if (!response.ok) {
-    const errorText = await safeReadError(response);
+    const category = await paymentProviderErrorCategory(response);
     const retryable = response.status >= 500 || response.status === 429;
     throw new PaymentProviderError(
-      `Payment provider request failed (${response.status}): ${errorText}`,
+      `Payment provider request failed (${response.status}): ${category}`,
       retryable,
     );
   }
@@ -183,29 +167,49 @@ async function submitPaymentBatch(
     reference?: string;
   };
 
+  if (data.status === "failed") {
+    throw new PaymentProviderError(
+      "Payment provider rejected the batch",
+      false,
+    );
+  }
   return {
     status: typeof data.status === "string" ? data.status : "submitted",
     reference: typeof data.reference === "string" ? data.reference : null,
   };
 }
 
-async function safeReadError(response: Response): Promise<string> {
+async function paymentProviderErrorCategory(
+  response: Response,
+): Promise<string> {
+  const body = await response.text().catch(() => "");
+  let detail: unknown = body;
   try {
-    const data = await response.json();
-    if (data && typeof data === "object" && "message" in data) {
-      const message = (data as { message?: unknown }).message;
-      if (typeof message === "string") {
-        return message;
-      }
-    }
-    return JSON.stringify(data);
+    const parsed = JSON.parse(body);
+    detail =
+      typeof parsed === "string"
+        ? parsed
+        : (parsed?.error?.code ??
+          parsed?.code ??
+          parsed?.message ??
+          parsed?.error);
   } catch {
-    try {
-      return await response.text();
-    } catch {
-      return "unknown error";
-    }
+    // Plain-text provider responses use the same diagnostic categories.
   }
+  if (typeof detail === "string") {
+    const message = detail.toLowerCase().replaceAll("_", " ");
+    if (/insufficient funds|insufficient balance/u.test(message))
+      return "insufficient_funds";
+    if (/invalid recipient|unknown recipient/u.test(message))
+      return "invalid_recipient";
+    if (/rate limit|too many requests/u.test(message)) return "rate_limited";
+    if (/timed? ?out|deadline exceeded/u.test(message)) return "timeout";
+    if (/unavailable|bad gateway/u.test(message)) return "upstream_unavailable";
+    if (/unauthorized|invalid api key|authentication/u.test(message))
+      return "authentication_failed";
+    if (/invalid request|validation/u.test(message)) return "invalid_request";
+  }
+  return "unclassified_provider_error";
 }
 
 async function processPaymentMessage(
@@ -227,22 +231,14 @@ async function processPaymentMessage(
     batchData.batch.status === "submitted" ||
     batchData.batch.status === "reconciled"
   ) {
-    const metadata = parseBatchMetadata(batchData.batch.metadata);
-    const provider = metadata.provider as { reference?: string } | undefined;
+    // Migration 0098 projects the stored outcome without resubmitting the batch.
     await db
-      .update(paymentBatchItems)
-      .set({
-        status:
-          batchData.batch.status === "reconciled" ? "completed" : "processing",
-        updatedAt: new Date(),
-        metadata: provider?.reference
-          ? JSON.stringify({ providerReference: provider.reference })
-          : null,
-      })
+      .update(paymentBatches)
+      .set({ status: batchData.batch.status })
       .where(
         and(
-          eq(paymentBatchItems.batchId, message.batchId),
-          inArray(paymentBatchItems.status, ["pending", "processing"]),
+          eq(paymentBatches.id, message.batchId),
+          eq(paymentBatches.status, batchData.batch.status),
         ),
       );
     return;
@@ -399,18 +395,6 @@ async function processPaymentMessage(
       .returning({ id: paymentBatches.id });
     if (!failedAttempt) throw new PaymentSubmissionInFlightError(30);
 
-    if (!failure.retryable || attempts >= MAX_PAYMENT_ATTEMPTS) {
-      await db
-        .update(paymentBatchItems)
-        .set({
-          status: "failed",
-          errorCode: "provider_error",
-          errorMessage: failure.message,
-          updatedAt: failureTime,
-        })
-        .where(eq(paymentBatchItems.batchId, message.batchId));
-    }
-
     throw new PaymentProviderError(
       failure.message,
       failure.retryable && attempts < MAX_PAYMENT_ATTEMPTS,
@@ -456,24 +440,13 @@ async function processPaymentMessage(
     .returning({ id: paymentBatches.id });
   if (!settled) throw new PaymentSubmissionInFlightError(30);
 
-  await db
-    .update(paymentBatchItems)
-    .set({
-      status: providerStatus === "reconciled" ? "completed" : "processing",
-      updatedAt: completedAt,
-      metadata: providerResult.reference
-        ? JSON.stringify({ providerReference: providerResult.reference })
-        : null,
-    })
-    .where(eq(paymentBatchItems.batchId, message.batchId));
-
   metrics.record("payments.batch_processed", {
     dims: {
       processor: message.processor,
       status: providerResult.status ?? "submitted",
     },
     values: {
-      itemCount: batchData.items.length,
+      itemCount: batchData.itemCount,
     },
   });
 }
@@ -646,7 +619,13 @@ async function markPaymentBatchDeadLettered(
       errorMessage: error.message,
       updatedAt: now,
     })
-    .where(eq(paymentBatchItems.batchId, payload.batchId));
+    .where(
+      and(
+        eq(paymentBatchItems.batchId, payload.batchId),
+        eq(paymentBatchItems.status, "failed"),
+        sql`EXISTS (SELECT 1 FROM payment_batches b WHERE b.id=${payload.batchId} AND b.status='failed' AND b.retry_attempts=${attempts})`,
+      ),
+    );
 }
 
 async function handleFetch(

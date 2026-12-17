@@ -33,7 +33,8 @@ export function DashboardTopBar({
   className?: string;
 }) {
   const location = useLocation();
-  const todosLabel = useTranslations().dashboard.bottomNav.items.todos;
+  const translations = useTranslations();
+  const todosLabel = translations.dashboard.bottomNav.items.todos;
   const normalizedPath = location.pathname.replace(/\/$/, "") || "/";
   const isDashboardRoot = mobileRootPaths.some(
     (path) => (path.replace(/\/$/, "") || "/") === normalizedPath,
@@ -95,9 +96,14 @@ export function DashboardTopBar({
           className="border-border/70 border-b bg-background md:hidden print:hidden"
         >
           <Container maxWidth="none" align="start" padding="none">
-            <div className="overflow-x-auto overscroll-x-contain">
+            <section
+              aria-label={translations.dashboard.sidebar.patientHub}
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users must be able to scroll the mobile context strip.
+              tabIndex={0}
+              className="overflow-x-auto overscroll-x-contain"
+            >
               {mobileContext}
-            </div>
+            </section>
           </Container>
         </div>
       ) : null}

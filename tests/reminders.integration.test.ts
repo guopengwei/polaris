@@ -12,6 +12,7 @@ import {
   describe,
   expect,
   it,
+  onTestFinished,
   vi,
 } from "vitest";
 import { reminderDeliveries, reminderSchedules } from "~/lib/database/schema";
@@ -104,6 +105,54 @@ function createMessageBatch<T>(items: T[]): MessageBatch<T> {
 }
 
 describe("patient reminder services", () => {
+  it.each([2024, 2026])(
+    "clamps monthly anchors across February in %i",
+    (year) => {
+      const februaryEnd = new Date(Date.UTC(year, 2, 0)).getUTCDate();
+      for (const day of [29, 30, 31]) {
+        const next = (referenceDate: Date) =>
+          calculateNextRun({
+            cadence: "monthly",
+            sendMinutes: 480,
+            monthlyAnchorDay: day,
+            referenceDate,
+          });
+        const february = next(new Date(Date.UTC(year, 0, day, 8)));
+        expect(february).toEqual(
+          new Date(Date.UTC(year, 1, Math.min(day, februaryEnd), 8)),
+        );
+        expect(next(february)).toEqual(new Date(Date.UTC(year, 2, day, 8)));
+      }
+    },
+  );
+
+  it("retains a monthly anchor when saving settings in a shorter month", async ({
+    onTestFinished,
+  }) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    vi.setSystemTime(new Date("2026-01-31T09:00:00Z"));
+    const settings = {
+      enabled: true,
+      cadence: "monthly",
+      sendMinutes: 480,
+      timezone: "UTC",
+      channels: ["email"],
+    } as const;
+    const save = (enabled: boolean) =>
+      reminderServices.updateReminderSettings(PATIENT_ID, {
+        ...settings,
+        enabled,
+        channels: ["email"],
+      });
+    expect((await save(true)).nextRunAt).toBe("2026-02-28T08:00:00.000Z");
+    vi.setSystemTime(new Date("2026-02-28T09:00:00Z"));
+    await save(false);
+    expect((await save(true)).nextRunAt).toBe("2026-03-31T08:00:00.000Z");
+  });
+
   it("creates or updates reminder schedules with next run calculation", async () => {
     const { updateReminderSettings } = reminderServices;
     const { db } = context;
@@ -232,6 +281,126 @@ describe("patient dashboard services", () => {
 });
 
 describe("notification worker integration", () => {
+  const tick = () =>
+    notificationWorkerModule.default.scheduled(
+      {
+        scheduledTime: Date.now(),
+        cron: "*/15 * * * *",
+        noRetry() {},
+      } as ScheduledController,
+      env,
+      createExecutionContext(),
+    );
+
+  it.each(["disable", "reschedule", "channels"] as const)(
+    "cannot enqueue stale work when a patient edits the schedule (%s)",
+    async (change) => {
+      const { db, sqlite } = context;
+      const now = new Date();
+      await db.insert(reminderSchedules).values({
+        id: "edited",
+        patientId: PATIENT_ID,
+        scheduleType: "digest",
+        cadence: "daily",
+        sendMinutes: 480,
+        channels: '["email"]',
+        nextRunAt: new Date(now.getTime() - 60_000),
+        createdAt: now,
+        updatedAt: now,
+      });
+      const prepare = env.DB.prepare.bind(env.DB);
+      let edited = false;
+      const spy = vi.spyOn(env.DB, "prepare").mockImplementation((query) => {
+        if (!edited && query.startsWith('update "reminder_schedules"')) {
+          edited = true;
+          if (change === "disable")
+            sqlite.exec(
+              "UPDATE reminder_schedules SET active=0 WHERE id='edited'",
+            );
+          if (change === "reschedule")
+            sqlite.exec(
+              "UPDATE reminder_schedules SET next_run_at=next_run_at+86400 WHERE id='edited'",
+            );
+          if (change === "channels")
+            sqlite.exec(
+              "UPDATE reminder_schedules SET channels='[]' WHERE id='edited'",
+            );
+        }
+        return prepare(query);
+      });
+      onTestFinished(() => {
+        spy.mockRestore();
+      });
+      await tick();
+      expect(edited).toBe(true);
+      expect(await db.select().from(reminderDeliveries)).toEqual([]);
+      expect(context.queues.notification.drain()).toEqual([]);
+      expect(
+        (await db.select().from(reminderSchedules))[0]?.lastRunAt,
+      ).toBeNull();
+    },
+  );
+
+  it("initializes the anchor from a legacy monthly cursor and advances through February", async ({
+    onTestFinished,
+  }) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    vi.setSystemTime(new Date("2026-01-31T08:01:00Z"));
+    const cursor = new Date("2026-01-31T08:00:00Z");
+    await context.db.insert(reminderSchedules).values({
+      id: "legacy-month",
+      patientId: PATIENT_ID,
+      scheduleType: "digest",
+      cadence: "monthly",
+      sendMinutes: 480,
+      channels: '["email"]',
+      nextRunAt: cursor,
+      createdAt: cursor,
+      updatedAt: cursor,
+    });
+    await tick();
+    const [february] = await context.db.select().from(reminderSchedules);
+    expect(february?.monthlyAnchorDay).toBe(31);
+    expect(february?.nextRunAt).toEqual(new Date("2026-02-28T08:00:00Z"));
+    vi.setSystemTime(new Date("2026-02-28T08:01:00Z"));
+    await tick();
+    const [march] = await context.db.select().from(reminderSchedules);
+    expect(march?.nextRunAt).toEqual(new Date("2026-03-31T08:00:00Z"));
+    expect(await context.db.select().from(reminderDeliveries)).toHaveLength(2);
+  });
+
+  it("finishes the independent cron tasks when care scheduling fails", async ({
+    onTestFinished,
+  }) => {
+    context.metrics.drain();
+    const prepare = env.DB.prepare.bind(env.DB);
+    const spy = vi.spyOn(env.DB, "prepare").mockImplementation((sql) => {
+      if (sql.includes('from "reminder_schedules"'))
+        throw new Error("schedule read failed");
+      return prepare(sql);
+    });
+    onTestFinished(() => {
+      spy.mockRestore();
+    });
+    await tick();
+    const states = Object.fromEntries(
+      context.metrics
+        .drain()
+        .map((point) => [point.indexes?.[0], point.blobs?.[5]]),
+    );
+    expect(states).toMatchObject({
+      "notifications:notifications.care_reminders": "failed",
+      "notifications:notifications.todo_reminders": "succeeded",
+      "notifications:notifications.report_email_recovery": "succeeded",
+      "notifications:notifications.email_notifications": "succeeded",
+      "notifications:notifications.reminder_receipts": "succeeded",
+      "notifications:notifications.scheduled_run": "failed",
+    });
+  });
+
   it("enqueues due schedules and advances the next run", async () => {
     const { db } = context;
     const worker = notificationWorkerModule.default;

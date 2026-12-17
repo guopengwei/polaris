@@ -125,8 +125,9 @@ write an execution-owned report, and record the insight inputs used by the run.
 `contextHash` identifies reusable snapshot context; it is not a substitute for
 the exact source manifest or `analysis_lineage` rows required for provenance
 and impact analysis. Guideline and Second Opinion cache lookups can find prior
-results, but a new execution does not overwrite a completed report. Second
-Opinion uses its exact completed Guideline Analysis dependency.
+results, and each new execution owns its result. Second Opinion evaluates the
+diagnosis and treatment plan in its pinned records against current studies
+retrieved with Gemini Google Search.
 
 Guideline, second-opinion, trial, Deep Search, and Molecular Tumor Board paths
 can reuse eligible fresh context, but each report family owns its result and
@@ -181,9 +182,7 @@ Truncated and invalid responses remain retryable and persist a safe
 No report is published from a partial value.
 
 Run-all v2 classifies child outcomes centrally as completed, not applicable,
-failed, or dependency unavailable. A valid empty recommendation skips only
-guideline-dependent analyses with `prerequisite_not_applicable`; Trials and
-Molecular Tumor Board continue from the pinned Patient Snapshot. The parent
+failed, or dependency unavailable. A valid empty recommendation records `prerequisite_not_applicable` for the dependent Guideline Analysis. Second Opinion, trial matching and the eligible Molecular Tumor Board continue from the pinned Patient Snapshot. The parent
 completes when all runnable analyses complete and all remaining skips are
 expected. Legacy v1 retains the historical `no_recommendations` failure for
 compatibility work. A rejected duplicate start on that legacy path returns

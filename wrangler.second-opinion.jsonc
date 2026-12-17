@@ -71,7 +71,7 @@
     "ENVIRONMENT": "production",
     "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "true",
     "ANALYSIS_REPORT_V2_SECOND_OPINION": "true",
-    "GROUNDED_EVIDENCE_V1_SECOND_OPINION": "false",
+    "GROUNDED_EVIDENCE_V1_SECOND_OPINION": "true",
     "GENAI_PROVIDER_MODE": "google",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
     "EMAIL_SENDER_NAME": "Polaris Health",

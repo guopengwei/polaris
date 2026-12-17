@@ -73,11 +73,16 @@ export async function dispatchLlmJob(
   db: DrizzleD1Database<typeof schema>,
   queue: Queue,
   input: { readonly jobId: string; readonly worker: LlmJobWorker },
-  options: DispatchOptions = {},
+  options: DispatchOptions & { scheduleFor?: Date } = {},
 ): Promise<LlmJobDispatchResult> {
   const now = new Date(options.nowMs ?? Date.now());
   const current = await readDispatchJob(db, input);
-  if (current.status !== "queued" || current.availableAt > now) {
+  // A phase owner can enqueue its next generation now for delivery when due.
+  const dueBy =
+    options.scheduleFor && options.scheduleFor > now
+      ? options.scheduleFor
+      : now;
+  if (current.status !== "queued" || current.availableAt > dueBy) {
     recordDispatchMetric(options, "llm_job.dispatch_skipped", current, "state");
     return { disposition: "not_dispatchable", job: current };
   }
@@ -105,7 +110,7 @@ export async function dispatchLlmJob(
         eq(llmJobs.status, "queued"),
         eq(llmJobs.dispatchGeneration, current.dispatchGeneration),
         isNull(llmJobs.queueEnqueuedAt),
-        lte(llmJobs.availableAt, now),
+        lte(llmJobs.availableAt, dueBy),
       ),
     )
     .returning();
@@ -132,7 +137,11 @@ export async function dispatchLlmJob(
   });
 
   try {
-    await queue.send(message);
+    const delaySeconds = Math.ceil(
+      (attempted.availableAt.getTime() - now.getTime()) / 1000,
+    );
+    if (delaySeconds > 0) await queue.send(message, { delaySeconds });
+    else await queue.send(message);
   } catch {
     const [pending] = await db
       .update(llmJobs)

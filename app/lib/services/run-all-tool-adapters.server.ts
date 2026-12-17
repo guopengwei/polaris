@@ -52,7 +52,6 @@ export type ChildPayload = {
   conditionKey?: string;
   force?: boolean;
   recoverySourceId?: string;
-  analysisRunId?: string;
 };
 
 export type DispatchChildResult =
@@ -117,7 +116,7 @@ export const RUN_ALL_TOOL_ADAPTERS: Record<RunAllTool, RunAllToolAdapter> = {
     readUnderlyingStatus: readGuidelineUnderlyingStatus,
   },
   secondOpinion: {
-    dependencies: ["guidelineAnalysis"],
+    dependencies: [],
     dispatch: dispatchSecondOpinion,
     readUnderlyingStatus: readGuidelineUnderlyingStatus,
   },
@@ -196,11 +195,11 @@ async function dispatchSecondOpinion(
   const result = await enqueueSecondOpinionJobWithReservedPayment(env, {
     jobId: child.jobId,
     patientId: run.patientId,
-    guidelineId: requireGuidelineId(payload),
+    guidelineId:
+      payload.guidelineId ?? run.conditionLabel ?? "current-care-plan",
     contextHash: payload.patientSnapshotHash,
     language,
     force: payload.force,
-    analysisRunId: payload.analysisRunId,
   });
   return normalizeQueuedResponse({
     expectedJobId: child.jobId,

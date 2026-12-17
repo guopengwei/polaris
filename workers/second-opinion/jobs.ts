@@ -18,21 +18,14 @@ import {
   type AnalysisReportVersions,
   getRequestedAnalysisReportVersions,
 } from "~/lib/analysis-report/versioning";
-import {
-  guidelineAnalysisRuns,
-  guidelineJobs,
-  secondOpinionReports,
-} from "~/lib/database/schema";
+import { guidelineJobs } from "~/lib/database/schema";
+import { getSnapshotConditionLabel } from "~/lib/documents/metadata-contracts";
 import { safeParseJson } from "~/lib/json";
 import { MAX_JOB_LATENCY_MS, SECOND_OPINION_MAX_ATTEMPTS } from "./retry";
-import {
-  buildSecondOpinionLanguageCandidates,
-  normaliseSecondOpinionLanguage,
-} from "./serialize";
-import type { SecondOpinionRouteContext } from "./shared";
+import { normaliseSecondOpinionLanguage } from "./serialize";
+import { loadSecondOpinion, type SecondOpinionRouteContext } from "./shared";
 
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
-type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
 export type SecondOpinionScheduleRequest = {
   jobId?: string;
@@ -56,50 +49,6 @@ type SecondOpinionScheduleJobResult = {
 function normalizeSuppliedJobId(jobId: string | undefined): string | undefined {
   const normalized = jobId?.trim();
   return normalized ? normalized : undefined;
-}
-
-export async function loadSecondOpinionByContextOnly(
-  context: SecondOpinionRouteContext,
-  input: {
-    patientId: string;
-    guidelineId: string;
-    contextHash: string;
-    questionHash: string;
-    language: string;
-    versions?: AnalysisReportVersions;
-  },
-): Promise<SecondOpinionRow | null> {
-  const db = getWorkerDb(context.env);
-  const resolvedLanguage = normaliseSecondOpinionLanguage(input.language);
-  const languageCandidates =
-    buildSecondOpinionLanguageCandidates(resolvedLanguage);
-  const records = await db
-    .select()
-    .from(secondOpinionReports)
-    .where(
-      and(
-        eq(secondOpinionReports.patientId, input.patientId),
-        eq(secondOpinionReports.guidelineId, input.guidelineId),
-        eq(secondOpinionReports.contextHash, input.contextHash),
-        eq(secondOpinionReports.questionHash, input.questionHash),
-        inArray(secondOpinionReports.language, languageCandidates),
-        ...(input.versions
-          ? [
-              eq(
-                secondOpinionReports.promptVersion,
-                input.versions.promptVersion,
-              ),
-              eq(
-                secondOpinionReports.schemaVersion,
-                input.versions.schemaVersion,
-              ),
-            ]
-          : []),
-      ),
-    )
-    .orderBy(desc(secondOpinionReports.generatedAt))
-    .limit(1);
-  return records[0] ?? null;
 }
 
 async function loadLatestInFlightSecondOpinionJob(
@@ -197,40 +146,21 @@ export async function createSecondOpinionJobImpl(
   const language = normaliseSecondOpinionLanguage(input.language);
   const suppliedJobId = normalizeSuppliedJobId(input.jobId);
 
-  const guidelineDependency =
-    versions.schemaVersion === 2
-      ? await db.query.guidelineAnalysisRuns.findFirst({
-          where: and(
-            eq(guidelineAnalysisRuns.patientId, input.patientId),
-            eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
-            eq(guidelineAnalysisRuns.contextHash, snapshot.inputHash),
-            eq(guidelineAnalysisRuns.language, language),
-            eq(guidelineAnalysisRuns.status, "completed"),
-            eq(guidelineAnalysisRuns.promptVersion, 2),
-            eq(guidelineAnalysisRuns.schemaVersion, 2),
-          ),
-          orderBy: (table, { desc: orderDesc }) => [
-            orderDesc(table.generatedAt),
-          ],
-        })
-      : null;
-  if (versions.schemaVersion === 2 && !guidelineDependency) {
-    throw new HttpError(
-      409,
-      "A current guideline analysis is required before second opinion",
-      {
-        code: "report_dependency_upgrade_required",
-        expose: true,
-      },
-    );
-  }
+  const grounded = context.env.GROUNDED_EVIDENCE_V1_SECOND_OPINION === "true";
+  // Older clients use the historical guidelineId field as their context label.
+  const guidelineId = grounded
+    ? getSnapshotConditionLabel(snapshot.metadata)
+    : input.guidelineId;
 
   if (suppliedJobId) {
     const existingJob = await loadJob(context, suppliedJobId);
     if (existingJob) {
       assertSuppliedSecondOpinionJobMatches(existingJob, {
         patientId: input.patientId,
-        guidelineId: input.guidelineId,
+        guidelineId:
+          existingJob.guidelineId === input.guidelineId
+            ? input.guidelineId
+            : (guidelineId ?? input.guidelineId),
         contextHash: snapshot.inputHash,
         questionHash: input.questionHash,
         language,
@@ -240,9 +170,16 @@ export async function createSecondOpinionJobImpl(
     }
   }
 
+  if (!guidelineId)
+    throw new HttpError(
+      409,
+      "Confirm the primary tumor type before requesting a second opinion",
+      { code: "condition_confirmation_required", expose: true },
+    );
+
   const inFlight = await loadLatestInFlightSecondOpinionJob(context, {
     patientId: input.patientId,
-    guidelineId: input.guidelineId,
+    guidelineId,
     contextHash: snapshot.inputHash,
     questionHash: input.questionHash,
     language,
@@ -259,14 +196,16 @@ export async function createSecondOpinionJobImpl(
   }
 
   if (!input.force) {
-    const existingOpinion = await loadSecondOpinionByContextOnly(context, {
-      patientId: input.patientId,
-      guidelineId: input.guidelineId,
-      contextHash: snapshot.inputHash,
-      questionHash: input.questionHash,
+    const existingOpinion = await loadSecondOpinion(
+      context,
+      input.patientId,
+      guidelineId,
+      snapshot.inputHash,
+      input.questionHash,
       language,
       versions,
-    });
+      { requireCurrentEvidence: true },
+    );
     if (existingOpinion?.status === "completed") {
       return {
         id: null,
@@ -289,9 +228,7 @@ export async function createSecondOpinionJobImpl(
           originalJobId: input.recoveryOriginalJobId,
         }
       : undefined;
-  const dependencyKeyBase = guidelineDependency
-    ? `${guidelineDependency.id}:${input.questionHash}`
-    : input.questionHash;
+  const dependencyKeyBase = input.questionHash;
   const dependencyKey = recovery
     ? `${dependencyKeyBase}:recovery:${recovery.deadLetterId}`
     : input.force
@@ -302,7 +239,7 @@ export async function createSecondOpinionJobImpl(
       id: jobId,
       type: "second-opinion",
       patientId: input.patientId,
-      guidelineId: input.guidelineId,
+      guidelineId,
       contextHash: snapshot.inputHash,
       questionHash: input.questionHash,
       language,
@@ -319,7 +256,7 @@ export async function createSecondOpinionJobImpl(
       attempts: 0,
       maxAttempts: SECOND_OPINION_MAX_ATTEMPTS,
       payload: JSON.stringify({
-        analysisRunId: guidelineDependency?.id,
+        snapshotId: snapshot.id,
         questions: input.questions,
         force: input.force ?? false,
         language,
@@ -335,7 +272,7 @@ export async function createSecondOpinionJobImpl(
       if (existingJob) {
         assertSuppliedSecondOpinionJobMatches(existingJob, {
           patientId: input.patientId,
-          guidelineId: input.guidelineId,
+          guidelineId,
           contextHash: snapshot.inputHash,
           questionHash: input.questionHash,
           language,
@@ -359,8 +296,8 @@ export async function createSecondOpinionJobImpl(
       ...versions,
       payload: {
         analysisLineage,
-        guidelineId: input.guidelineId,
-        analysisRunId: guidelineDependency?.id,
+        guidelineId,
+        snapshotId: snapshot.id,
         contextHash: snapshot.inputHash,
         questionHash: input.questionHash,
         questions: input.questions,
@@ -378,8 +315,8 @@ export async function createSecondOpinionJobImpl(
   const message = createSecondOpinionQueueMessage({
     jobId,
     patientId: input.patientId,
-    guidelineId: input.guidelineId,
-    analysisRunId: guidelineDependency?.id,
+    guidelineId,
+    snapshotId: snapshot.id,
     contextHash: snapshot.inputHash,
     questionHash: input.questionHash,
     questions: input.questions,
@@ -477,10 +414,8 @@ async function enqueueSecondOpinionJobMessage(
       })
     : [];
   const force = typeof payload.force === "boolean" ? payload.force : undefined;
-  const analysisRunId =
-    typeof payload.analysisRunId === "string"
-      ? payload.analysisRunId
-      : undefined;
+  const snapshotId =
+    typeof payload.snapshotId === "string" ? payload.snapshotId : undefined;
 
   if (isLlmJobRuntimeV2SecondOpinionEnabled(context.env)) {
     const db = getWorkerDb(context.env);
@@ -497,7 +432,7 @@ async function enqueueSecondOpinionJobMessage(
       schemaVersion: job.schemaVersion,
       payload: {
         guidelineId: job.guidelineId,
-        analysisRunId,
+        snapshotId,
         contextHash: job.contextHash,
         questionHash: job.questionHash,
         questions,
@@ -525,7 +460,7 @@ async function enqueueSecondOpinionJobMessage(
       jobId: job.id,
       patientId: job.patientId,
       guidelineId: job.guidelineId,
-      analysisRunId,
+      snapshotId,
       contextHash: job.contextHash,
       questionHash: job.questionHash,
       questions,

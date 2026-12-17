@@ -170,7 +170,7 @@ describe("analysis report upgrade grants", () => {
       store,
       grantId: scheduled.grantId,
       jobId: "job-1",
-      generatedVersions: { promptVersion: 3, schemaVersion: 2 },
+      generatedVersions: { promptVersion: 4, schemaVersion: 2 },
       completedAt: "2026-08-12T12:00:00.000Z",
     });
     expect(consumed.status).toBe("consumed");
@@ -246,7 +246,7 @@ describe("analysis report upgrade grants", () => {
     await expect(
       requestAnalysisReportUpgrade({
         ...baseRequest,
-        sourceVersions: { promptVersion: 3, schemaVersion: 2 },
+        sourceVersions: { promptVersion: 4, schemaVersion: 2 },
         store,
         ensureDependencies: dependency,
         schedule,

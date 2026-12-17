@@ -468,6 +468,26 @@ describe("poll job APIs", () => {
     );
   });
 
+  it("changes the Explore signature when only a child's PDF status changes", async () => {
+    const parent = { id: "run", status: "processing", updatedAt: new Date(0) };
+    vi.mocked(getLatestRunAllPollingStatus)
+      .mockResolvedValueOnce({
+        ...parent,
+        childSignature: "trials:retrying:pdf_pending:generating",
+      } as never)
+      .mockResolvedValueOnce({
+        ...parent,
+        childSignature: "trials:retrying:pdf_pending:failed",
+      } as never);
+    const request = new Request("https://polaris.test/api/poll/explore-jobs");
+    const read = async () => {
+      const { data } = await explorePollLoader({ request } as never);
+      if (!("signature" in data)) throw new Error("Missing Explore signature");
+      return data.signature;
+    };
+    expect(await read()).not.toBe(await read());
+  });
+
   it("includes professional report status signatures for professional caregivers", async () => {
     vi.mocked(requireUser).mockResolvedValue({
       user: {

@@ -139,6 +139,7 @@ export type TrialAssessmentRequest = {
 
 export type PreparedTrialAssessment = TrialAssessmentRequest & {
   safeCriteria: string;
+  criterionCount?: number;
 };
 
 export type BatchAssessmentResponseItem = Partial<TrialAssessment> & {

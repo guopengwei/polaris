@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   deepSearchReports,
@@ -22,7 +22,7 @@ describe("report index service", () => {
   );
 
   beforeAll(async () => {
-    context = await createTestContext();
+    context = await createTestContext({ maxBoundParameters: 100 });
     (
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
     ).__CLOUDFLARE_ENV__ = context.env;
@@ -235,5 +235,65 @@ describe("report index service", () => {
     expect(result.artifacts[0]?.destination).toContain(
       `/dashboard/support/patients/${patientId}/reports/trial-search/trial-artifact`,
     );
+  });
+  it("includes a legacy millisecond report at both inclusive date boundaries", async () => {
+    const instant = new Date("2026-06-19T09:40:00.123Z");
+    const stamp = sql`${instant.getTime()}`;
+    const id = "legacy-date-boundary";
+    await context.db.insert(deepSearchReports).values({
+      id,
+      patientId,
+      userQuery: "fixture",
+      status: "completed",
+      createdAt: stamp,
+      updatedAt: stamp,
+      completedAt: stamp,
+    });
+    try {
+      const result = await getReportIndex({
+        patientIds: [patientId],
+        scope: "support",
+        family: "deep-search",
+        from: instant,
+        to: instant,
+      });
+      expect(result.total).toBe(1);
+    } finally {
+      await context.db
+        .delete(deepSearchReports)
+        .where(eq(deepSearchReports.id, id));
+    }
+  });
+  it("keeps all tied trial reports reachable on deep pages under D1's bind cap", async () => {
+    const ids = Array.from(
+      { length: 105 },
+      (_, i) => `tie-${String(i).padStart(3, "0")}`,
+    );
+    for (const id of [...ids].reverse())
+      await context.db.insert(trialMatchingJobs).values({
+        id,
+        patientId,
+        requestedBy: patientId,
+        snapshotId: "snapshot-current",
+        contextHash: id,
+        language: "en",
+        status: "completed",
+        completedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      });
+    const seen: string[] = [];
+    for (let page = 1; page <= 6; page++) {
+      const result = await getReportIndex({
+        patientIds: [patientId],
+        scope: "patient",
+        family: "trial-candidate",
+        from: now,
+        page,
+      });
+      expect(result.total).toBe(ids.length);
+      seen.push(...result.artifacts.map((row) => row.artifactId));
+    }
+    expect(seen).toEqual(ids);
   });
 });

@@ -21,32 +21,19 @@ import {
   timelineEvents,
 } from "~/lib/database/schema";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
-import {
-  parseInsightMetadata,
-  parsePatientSnapshotMetadata,
-} from "~/lib/documents/metadata-contracts";
+import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-ids";
 import type { PatientAction, PatientActions } from "~/lib/patient-actions";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
+import {
+  classifyActionDocument,
+  classifyReviewTask,
+  documentReferences,
+} from "./patient-action-classification";
 import { recordPatientActionMetric } from "./patient-action-metrics.server";
-import { DOCUMENT_HANDLERS, reviewHandler } from "./patient-action-registry";
 import { getNextPatientRetryTime } from "./patient-recovery-lineage.server";
 import { getPatientPdfActions } from "./patient-report-actions-read.server";
 import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
-
-function documentReferences(value: string) {
-  const references: unknown = JSON.parse(value);
-  if (!Array.isArray(references)) return [];
-  return references.flatMap((reference: unknown) => {
-    if (typeof reference === "string") return [reference];
-    if (reference && typeof reference === "object") {
-      const record = reference as Record<string, unknown>;
-      const id = record.sourceDocumentId ?? record.documentId;
-      return typeof id === "string" ? [id] : [];
-    }
-    return [];
-  });
-}
 
 export async function getPatientActions(
   patientId: string,
@@ -71,7 +58,7 @@ export async function getPatientActions(
             inArray(clinicalReviewTasks.status, ["open", "claimed"]),
           ),
         )
-        .orderBy(desc(clinicalReviewTasks.createdAt)),
+        .orderBy(desc(clinicalReviewTasks.createdAt), clinicalReviewTasks.id),
       db
         .select()
         .from(clinicalReviewTasks)
@@ -81,7 +68,7 @@ export async function getPatientActions(
             inArray(clinicalReviewTasks.status, ["resolved", "excluded"]),
           ),
         )
-        .orderBy(desc(clinicalReviewTasks.updatedAt))
+        .orderBy(desc(clinicalReviewTasks.updatedAt), clinicalReviewTasks.id)
         .limit(50),
       db
         .select()
@@ -141,17 +128,44 @@ export async function getPatientActions(
       )
       .map(({ item }) => item.workType),
   );
+  const downstream = new Map<string, string[]>();
+  const upstream = new Map<string, string[]>();
+  for (const edge of edges) {
+    const children = downstream.get(edge.prerequisiteItemId) ?? [];
+    children.push(edge.itemId);
+    downstream.set(edge.prerequisiteItemId, children);
+    const parents = upstream.get(edge.itemId) ?? [];
+    parents.push(edge.prerequisiteItemId);
+    upstream.set(edge.itemId, parents);
+  }
+  function traversal(adjacency: Map<string, string[]>) {
+    const cache = new Map<string, Set<string>>();
+    return (start: string) => {
+      const cached = cache.get(start);
+      if (cached) return cached;
+      const visited = new Set<string>();
+      const pending = [...(adjacency.get(start) ?? [])];
+      for (let i = 0; i < pending.length; i++) {
+        const id = pending[i];
+        if (!id || visited.has(id)) continue;
+        visited.add(id);
+        for (const next of adjacency.get(id) ?? []) pending.push(next);
+      }
+      cache.set(start, visited);
+      return visited;
+    };
+  }
+  const upstreamOf = traversal(upstream);
+  const downstreamOf = traversal(downstream);
   const descendants = (itemId: string) => {
-    const ids = new Set([itemId]);
-    for (let pass = 0; pass < edges.length; pass++)
-      for (const edge of edges)
-        if (ids.has(edge.prerequisiteItemId)) ids.add(edge.itemId);
+    const ids = downstreamOf(itemId);
     return [
       ...new Set(
         items
           .filter(
             ({ item }) =>
-              ids.has(item.id) && authorizedFamilies.has(item.workType),
+              (item.id === itemId || ids.has(item.id)) &&
+              authorizedFamilies.has(item.workType),
           )
           .map(({ item }) => item.workType),
       ),
@@ -159,6 +173,7 @@ export async function getPatientActions(
   };
   const issues: PatientAction[] = [];
   const documentIssueIds = new Set<string>();
+  const now = new Date();
   let conditionRepresented = false;
   for (const task of [...openTasks, ...recentTasks]) {
     if (task.status === "superseded") continue;
@@ -173,17 +188,6 @@ export async function getPatientActions(
           ),
         })
       : undefined;
-    if (task.kind === "document_review" && doc) {
-      if (documentIssueIds.has(doc.id)) continue;
-      documentIssueIds.add(doc.id);
-    }
-    const open =
-      ["open", "claimed"].includes(task.status) &&
-      !(
-        task.kind === "document_review" &&
-        doc &&
-        ["ready", "archived"].includes(doc.status)
-      );
     const relatedItem = items.find(
       ({ item }) => item.id === task.refreshItemId,
     )?.item;
@@ -194,15 +198,21 @@ export async function getPatientActions(
             orderBy: [desc(documentInsights.updatedAt), sql`rowid DESC`],
           })
         : undefined;
-    // Document metadata owns the machine-readable reason. Legacy tasks may
-    // contain a human explanation in reasonCode instead of a registered code.
-    const reasonCode =
-      parseInsightMetadata(documentInsight?.insightMetadata)
-        ?.manualReviewReason ??
-      task.reasonCode ??
-      relatedItem?.terminalReason ??
-      task.kind;
-    const kind = reviewHandler(task.kind, reasonCode);
+    const { open, reasonCode, technical, kind, group } = classifyReviewTask(
+      task,
+      doc,
+      documentInsight,
+      relatedItem?.terminalReason,
+    );
+    if (task.kind === "document_review" && doc) {
+      if (
+        doc.status === "failed" ||
+        (technical && !open) ||
+        documentIssueIds.has(doc.id)
+      )
+        continue;
+      documentIssueIds.add(doc.id);
+    }
     if (kind === "condition" && open) {
       if (conditionRepresented) continue;
       conditionRepresented = true;
@@ -224,6 +234,10 @@ export async function getPatientActions(
         documentVersion: doc?.statusVersion,
       }),
     );
+    const retryAt =
+      technical && doc
+        ? await getNextPatientRetryTime(patientId, `document:${doc.id}`, now)
+        : null;
     issues.push({
       id:
         task.kind === "document_review" && doc
@@ -231,11 +245,7 @@ export async function getPatientActions(
           : `review:${task.id}`,
       kind,
       reasonCode,
-      group: open
-        ? kind === "failure" || kind === "configuration"
-          ? "service"
-          : "input"
-        : "resolved",
+      group,
       revision:
         task.kind === "document_review" && doc
           ? doc.statusVersion
@@ -243,11 +253,24 @@ export async function getPatientActions(
       fingerprint,
       affectedWork: provenance
         ? [provenance.reportFamily]
-        : task.refreshItemId
-          ? descendants(task.refreshItemId)
-          : task.kind === "document_review"
-            ? [...authorizedFamilies]
-            : [],
+        : kind === "condition" && task.inputFingerprint.endsWith(":condition")
+          ? items
+              .filter(
+                ({ item, refresh }) =>
+                  refresh.id === task.refreshId &&
+                  authorizedFamilies.has(item.workType) &&
+                  [
+                    "guideline_recommendation",
+                    "guideline_analysis",
+                    "second_opinion",
+                  ].includes(item.workType),
+              )
+              .map(({ item }) => item.workType)
+          : task.refreshItemId
+            ? descendants(task.refreshItemId)
+            : task.kind === "document_review"
+              ? [...authorizedFamilies]
+              : [],
       sourceDocumentIds,
       sourceDocumentTitle:
         task.kind === "document_review" ? (doc?.title ?? null) : undefined,
@@ -270,40 +293,28 @@ export async function getPatientActions(
       canExclude:
         (open || (kind === "document" && doc?.status === "ready")) &&
         access.capabilities["review.resolve"],
-      nextRetryAt: null,
+      nextRetryAt: retryAt && retryAt > now ? retryAt.toISOString() : null,
       cost: 0,
     });
   }
-  const now = new Date();
   for (const record of records) {
     if (documentIssueIds.has(record.id)) continue;
     const insight = await db.query.documentInsights.findFirst({
       where: eq(documentInsights.documentId, record.id),
       orderBy: [desc(documentInsights.updatedAt), sql`rowid DESC`],
     });
-    const reason =
-      parseInsightMetadata(insight?.insightMetadata)?.manualReviewReason ??
-      "document_review";
-    const kind =
-      reason in DOCUMENT_HANDLERS
-        ? DOCUMENT_HANDLERS[reason as keyof typeof DOCUMENT_HANDLERS]
-        : "document";
-    const retryAt =
-      record.status === "failed"
-        ? await getNextPatientRetryTime(patientId, `document:${record.id}`, now)
-        : null;
+    const { reason, retryable, kind, group } = classifyActionDocument(
+      record.status,
+      insight,
+    );
+    const retryAt = retryable
+      ? await getNextPatientRetryTime(patientId, `document:${record.id}`, now)
+      : null;
     issues.push({
       id: `document:${record.id}`,
       kind,
       reasonCode: reason,
-      group:
-        record.status === "ready" &&
-        parseInsightMetadata(insight?.insightMetadata)?.needsManualReview !==
-          true
-          ? "resolved"
-          : record.status === "failed" || kind === "configuration"
-            ? "service"
-            : "input",
+      group,
       revision: record.statusVersion,
       fingerprint: await sha256Hex(
         JSON.stringify({
@@ -317,8 +328,7 @@ export async function getPatientActions(
       sourceDocumentIds: [record.id],
       sourceDocumentTitle: record.title,
       canResolve: access.capabilities["review.resolve"],
-      canRetry:
-        record.status === "failed" && access.capabilities["analysis.recover"],
+      canRetry: retryable && access.capabilities["analysis.recover"],
       canExclude: access.capabilities["review.resolve"],
       nextRetryAt: retryAt && retryAt > now ? retryAt.toISOString() : null,
       cost: 0,
@@ -374,15 +384,7 @@ export async function getPatientActions(
   }
   for (const issue of issues) {
     if (issue.kind !== "dependency" || !issue.itemId) continue;
-    const ancestors = new Set<string>();
-    const descendents = new Set([issue.itemId]);
-    for (let pass = 0; pass < edges.length; pass++)
-      for (const edge of edges) {
-        if (descendents.has(edge.itemId)) {
-          ancestors.add(edge.prerequisiteItemId);
-          descendents.add(edge.prerequisiteItemId);
-        }
-      }
+    const ancestors = upstreamOf(issue.itemId);
     const root = issues.find(
       (candidate) =>
         candidate.group !== "resolved" &&

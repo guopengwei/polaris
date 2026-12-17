@@ -74,18 +74,27 @@ from partial items. An authorized request must supply the intended families;
 cron never invents an original bundle. See the
 [planning recovery procedure](../operations/case-refresh-planning-recovery.md).
 
-Second opinion resolves the exact completed guideline-analysis dependency result.
-Dispatch validates its patient, snapshot, selected guideline, language, release,
-policy, model and report versions, and carries the prerequisite ID and contract
-versions into the job. A newer unrelated analysis cannot substitute for it.
+Once the primary tumor type is resolved, admission dispatches guideline recommendation,
+Second Opinion, trial matching, and eligible tumor board work concurrently within
+the existing capacity reservations. Guideline Analysis can also start immediately
+with a valid explicit guideline selection. Otherwise it starts when the recommendation
+provides a usable guideline. If the tumor type is unresolved, the
+recommendation and Second Opinion share one condition review. Independent items
+can still run. Second Opinion uses the pinned patient records and current studies
+retrieved with Gemini Google Search.
+
+Trial matching screens short registry checklists together and resumes ready work as soon as a batch slot opens. Successful PDF storage sends a job-specific completion event. The dashboard records the time it accepts the final required artifact, including when a late PDF arrives. [Trial screening contract](clinical-analysis-contracts.md#trial-screening-against-registry-criteria)
+
+Canonical completion immediately releases dependent work. PDF storage wakes the
+same validation path if the job completed before its PDF. The scheduled reconciler
+recovers missed notifications in either order.
 
 GA/SO input tuples are nonunique cache lookup keys after migration 0092. A
 canonical execution owns one report ID, and repeated deliveries recover that
 execution's artifact. A new execution, including an explicit replacement after
 failure, receives a new artifact; completed content is not overwritten. Forced
 execution recovery resolves its exact ID, not the newest row with matching
-inputs. PDF lookup, report history, and second-opinion prerequisites stay bound
-to that artifact. Retention does not bypass the authorization or evidence gates,
+inputs. PDF lookup and report history stay bound to that artifact. Retention does not bypass the authorization or evidence gates,
 and a schema or Worker upgrade does not make legacy artifacts current.
 
 Document ingestion emits `SnapshotChangedV1` after a changed Patient Snapshot
@@ -189,14 +198,22 @@ evidence decisions and failure recovery use the shared
 
 A prepared release contains the Git SHA, lockfile and Wrangler digests,
 migration high-water mark, every Worker version ID, and every family contract.
-Activation first verifies all Worker members and required contracts, then
-compare-and-swaps the singleton release pointer. Compatibility status columns
-are repaired after the pointer changes and are not used to decide the active
-runtime.
+Activation verifies all Worker members and required contracts. The scoped audit
+event, singleton pointer and release status updates commit in one D1 statement.
+Concurrent submissions against the same revision have one winner.
 
-Every pointer change, including rollback to legacy mode, marks artifact-backed
-projections stale and clears their refresh linkage. Only activation of a Case
-Refresh release emits release-refresh planning. Admin Operations always shows
+**Activate for future runs only** selects the new contracts for the next
+request. Saved report states keep their currentness, evidence and provenance.
+Each in-flight run retains its pinned release and may finish while it owns
+the selected item for the current snapshot. A later request or snapshot can
+supersede it normally. Successive future-only activations preserve those
+rights. Scheduled planning and delayed activation messages skip release-driven
+refreshes, including rows previously marked stale.
+
+**Activate and refresh existing cases** marks artifact-backed projections stale,
+clears their refresh linkage and ends retention of earlier releases. A Case
+Refresh target schedules replacements. A full rollback to the legacy runtime
+marks the projections stale and disables new Case Refresh planning. Admin Operations always shows
 the active and previous release rows in addition to its recent-release window,
 so an older rollback target remains operable.
 
@@ -260,6 +277,12 @@ report/job status rather than resetting to pending. Tools without any job show
 neutral “Not started” badges. The refresh panel names active tools, and running
 analyses use the analyzing label. Actual queued, review and failed states remain
 visible; an empty result count does not imply that a job is pending.
+
+Once the clinical result has passed validation, Explore shows **Completed** for
+the analysis. A separate label shows whether its PDF is generating or unavailable.
+Explore polls the status of each selected analysis and its own PDF while the
+refresh waits for all required artifacts. A completed report from an earlier run
+cannot mark a newly running analysis complete.
 
 ## Interrupted admission and changing evidence
 

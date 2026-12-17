@@ -26,14 +26,12 @@ import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertDocumentMessage,
   assertDocumentQueueMessage,
-  createDocumentQueueMessage,
   type DocumentQueueEnvelope,
   type DocumentQueueMessage,
-  enqueueDocumentMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { and, asc, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import {
   documentProcessingJobs,
   documents,
@@ -43,24 +41,33 @@ import {
   computeSha256Hex,
   createChunkManifest,
 } from "~/lib/documents/chunking";
-import {
-  type GeminiIngestStrategy,
-  resolveGeminiIngestStrategy,
-} from "~/lib/documents/ingest-strategy";
+import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 import type { ManualReviewReason } from "~/lib/documents/manual-review";
+import {
+  type DocumentOperationObserver,
+  measureDocumentOperation,
+} from "~/lib/documents/processing-metrics";
 import {
   type DateFallback,
   extractStructuredInsights,
   type PatientExtractionContext,
   resolveStructuredDateFallback,
+  STRUCTURED_DOCUMENT_MODEL,
   type StructuredExtractionResult,
 } from "~/lib/documents/structured-extraction";
+import { cleanDocumentStageCandidates } from "~/lib/services/artifact-deletion.server";
 import { runWithConcurrencyLimit } from "~/lib/services/bounded-concurrency";
 import {
   type DocumentAttempt,
   DocumentAttemptFailure,
   scopeDocumentAttempt,
 } from "./attempt";
+import { reuseDateTranscription } from "./date-transcription";
+import {
+  ensureDocumentExecution,
+  reconcileDocumentExecutions,
+} from "./dispatch";
+import { createRecoveredDocumentQueueMessage } from "./execution-message";
 import {
   failDocumentAttempt,
   finalizeDocumentAttempt,
@@ -71,13 +78,18 @@ import type { DocumentIngestionResult } from "./insight-publication";
 import {
   claimDocumentJobForProcessing,
   DocumentJobClaimDeferredError,
+  expiredDocumentQueueClaim,
+  startDocumentQueueHeartbeat,
 } from "./job-claim";
+import { verifiedNativePdf } from "./native-pdf";
 import {
   isPhiAiProcessingApproved,
   PHI_AI_PROCESSING_BLOCKED_DETAIL,
 } from "./phi-processing";
+import { repairWorkflowPublications } from "./publication-repair";
 import { processDocumentRecoveryMessage } from "./recovery";
 import { repairPendingPatientSnapshots } from "./snapshot-refresh";
+import { documentStages } from "./stage-receipts";
 import { getLatestDocumentJobId, writeLatestDocumentStatus } from "./status";
 
 export type DocumentWorkerEnv = WorkerEnv & {
@@ -99,11 +111,11 @@ const DEFAULT_STRUCTURED_ATTEMPTS = 3;
 const DEFAULT_STRUCTURED_BACKOFF_MS = 500;
 const DEFAULT_STRUCTURED_BACKOFF_MAX_MS = 5_000;
 const DOCUMENT_UPLOAD_SWEEP_STALENESS_MS = 60_000;
-const DOCUMENT_PROCESSING_LEASE_MS = 30 * 60_000;
 const DOCUMENT_UPLOAD_SWEEP_LIMIT = 25;
 const RECOVERABLE_DOCUMENT_PAYMENT_STATUSES = [
   "free_admin",
   "free_trial",
+  "free_upgrade",
   "reserved",
 ] as const;
 
@@ -278,6 +290,9 @@ async function extractStructuredInsightsWithRetry(
     language?: string;
     fallbackDate?: DateFallback | string | Date | number | null;
     existingContext?: PatientExtractionContext | null;
+    stages?: ReturnType<typeof documentStages>;
+    observe?: DocumentOperationObserver;
+    attempt?: number;
   },
   logger: QueueLogger,
   retryOptions: { attempts: number; baseDelay: number; maxDelay: number },
@@ -288,7 +303,10 @@ async function extractStructuredInsightsWithRetry(
     attempt += 1;
     const startedAt = Date.now();
     try {
-      const result = await extractStructuredInsights(params);
+      const result = await extractStructuredInsights({
+        ...params,
+        attempt: params.attempt ?? attempt,
+      });
       logger.info("Structured extraction attempt completed", {
         attempt,
         durationMs: Date.now() - startedAt,
@@ -296,6 +314,7 @@ async function extractStructuredInsightsWithRetry(
       return result;
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
+      if (params.stages) throw failure;
       lastError = failure;
       logger.warn("Structured extraction attempt failed", {
         attempt,
@@ -325,7 +344,14 @@ async function ingestDocumentContent(
   message: DocumentQueueMessage,
   documentTitle: string | null,
   logger: QueueLogger,
-): Promise<DocumentIngestionResult> {
+  stages?: ReturnType<typeof documentStages>,
+  native?: { fallbackDate: DateFallback | null },
+  observe?: DocumentOperationObserver,
+  reuseForConfirmedDate = false,
+  sourceVersion = 1,
+): Promise<
+  DocumentIngestionResult & { nativeFacts?: StructuredExtractionResult }
+> {
   const language = normalizeQueueLanguage(message.language);
   if (!isPhiAiProcessingApproved(env)) {
     return {
@@ -380,28 +406,95 @@ async function ingestDocumentContent(
       expose: false,
     });
   }
+  if (
+    stages &&
+    native &&
+    env.GEMINI_API_KEY &&
+    message.contentType === "application/pdf"
+  ) {
+    const source = await verifiedNativePdf(buffer);
+    if (source) {
+      const facts = await extractStructuredInsights({
+        apiKey: env.GEMINI_API_KEY,
+        documentTitle,
+        documentText: source,
+        language,
+        stages,
+        observe,
+        nativeSource: true,
+        fallbackDate: native.fallbackDate,
+      });
+      const display = facts.presentation;
+      if (!display) throw new Error("document_native_presentation_missing");
+      const chunks = await createChunkManifest(
+        message.documentId,
+        display.markdown,
+      );
+      return {
+        summary: display.summary,
+        documentType: display.documentType,
+        documentTypeModel: STRUCTURED_DOCUMENT_MODEL,
+        documentTypeSource: "inline",
+        markdown: display.markdown,
+        extractedText: display.markdown,
+        structuredSourceText: source,
+        chunkManifest: chunks,
+        tokenCount: chunks.reduce((sum, c) => sum + c.tokenEstimate, 0),
+        extractionMethod: strategy,
+        extractionMetadata: {
+          policy: "native-pilot-v1",
+          source: "native_pdf",
+          model: STRUCTURED_DOCUMENT_MODEL,
+        },
+        needsManualReview: false,
+        nativeFacts: facts,
+      };
+    }
+  }
   const mimeType = normaliseContentType(message.contentType);
   try {
-    const gemini = await generateGeminiMarkdown({
-      buffer,
+    const transcribe = async () => {
+      const result = await generateGeminiMarkdown({
+        observe,
+        stages,
+        buffer,
+        documentTitle,
+        mimeType,
+        ingestStrategy: strategy,
+        language,
+        logger,
+        providerMode: stages ? "google" : genaiConfig.mode,
+        google: genaiConfig.googleApiKey
+          ? { apiKey: genaiConfig.googleApiKey }
+          : undefined,
+        openAi: genaiConfig.openAi
+          ? {
+              apiKey: genaiConfig.openAi.apiKey,
+              baseUrl: genaiConfig.openAi.baseUrl,
+              model: genaiConfig.openAiModel,
+              defaultHeaders: genaiConfig.openAi.defaultHeaders,
+            }
+          : undefined,
+      });
+      const { rawResponse: _raw, ...output } = result;
+      return output;
+    };
+    const input = JSON.stringify([
+      computedChecksum,
+      language,
       documentTitle,
       mimeType,
-      ingestStrategy: strategy,
-      language,
-      logger,
-      providerMode: genaiConfig.mode,
-      google: genaiConfig.googleApiKey
-        ? { apiKey: genaiConfig.googleApiKey }
-        : undefined,
-      openAi: genaiConfig.openAi
-        ? {
-            apiKey: genaiConfig.openAi.apiKey,
-            baseUrl: genaiConfig.openAi.baseUrl,
-            model: genaiConfig.openAiModel,
-            defaultHeaders: genaiConfig.openAi.defaultHeaders,
-          }
-        : undefined,
-    });
+      strategy,
+      sourceVersion,
+    ]);
+    const prior = reuseForConfirmedDate
+      ? await reuseDateTranscription(env, message, input)
+      : null;
+    const gemini =
+      prior ??
+      (stages
+        ? await stages.checkpoint("transcription", 0, input, transcribe)
+        : await transcribe());
     const markdown = gemini.markdown?.trim() ?? "";
     const sanitizedMarkdown = markdown || null;
     const sanitizedSummary = gemini.summary?.trim() ?? "";
@@ -436,6 +529,7 @@ async function ingestDocumentContent(
       documentTypeModel: gemini.model,
     };
   } catch (error) {
+    if (stages) throw error;
     if (error instanceof GeminiExtractionError) {
       const label = documentTitle ?? "Document";
       const safeLabel = label.trim() || "Document";
@@ -482,12 +576,18 @@ async function handleHealth(context: DocRouteContext) {
   });
 }
 
-async function processDocumentMessage(
+export async function processDocumentMessage(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
   logger: QueueLogger,
   metrics: MetricsDispatcher,
   deliveryAttempts = 0,
+  workflow?: {
+    attempt: number;
+    generation: number;
+    deadline: number;
+    nativePilot: boolean;
+  },
 ): Promise<void> {
   let db = getWorkerDb(env);
   const apiKey = env.GEMINI_API_KEY;
@@ -512,40 +612,50 @@ async function processDocumentMessage(
     columns: { statusVersion: true },
     where: eq(documents.id, message.documentId),
   });
-  const claim = await claimDocumentJobForProcessing(
-    db,
-    message,
-    deliveryAttempts,
-    now,
-    jobLogger,
-  );
+  const claim = workflow
+    ? { claimed: true, attempts: workflow.attempt }
+    : await claimDocumentJobForProcessing(
+        db,
+        message,
+        deliveryAttempts,
+        now,
+        jobLogger,
+      );
   if (!claim.claimed) {
     return;
   }
 
   const owner: DocumentAttempt = {
     ...message,
+    workflowGeneration: workflow?.generation,
     expectedAttempt: claim.attempts,
-    expectedDocumentRevision: beforeClaim?.statusVersion ?? -1,
+    expectedDocumentRevision: workflow ? 1 : (beforeClaim?.statusVersion ?? -1),
   };
+  const stopHeartbeat = workflow
+    ? undefined
+    : startDocumentQueueHeartbeat(db, owner, jobLogger);
   db = scopeDocumentAttempt(db, owner, true, "processing");
 
   try {
-    const started = await writeLatestDocumentStatus(db, {
-      documentId: message.documentId,
-      jobId: message.jobId,
-      status: "processing",
-      expectedAttempt: claim.attempts,
-      expectedStatusVersion: owner.expectedDocumentRevision,
-      now,
-    });
+    const started =
+      workflow ||
+      (await writeLatestDocumentStatus(db, {
+        documentId: message.documentId,
+        jobId: message.jobId,
+        status: "processing",
+        expectedAttempt: claim.attempts,
+        expectedStatusVersion: owner.expectedDocumentRevision,
+        now,
+      }));
     if (!started) {
       const latest = await getLatestDocumentJobId(db, message.documentId);
       if (latest && latest !== message.jobId)
         await markJobSuperseded(env, owner, latest);
       return;
     }
-    owner.expectedDocumentRevision = (owner.expectedDocumentRevision ?? -1) + 1;
+    if (!workflow)
+      owner.expectedDocumentRevision =
+        (owner.expectedDocumentRevision ?? -1) + 1;
     db = scopeDocumentAttempt(getWorkerDb(env), owner, true, "processing");
     const [document] = await db
       .select()
@@ -570,12 +680,57 @@ async function processDocumentMessage(
       return;
     }
 
+    if (
+      workflow &&
+      (document.status !== "processing" || document.statusVersion !== 1)
+    )
+      throw new Error("document_revision_changed");
     const ingestionStartedAt = Date.now();
+    const stages = workflow
+      ? documentStages(env, owner, workflow.generation, workflow.deadline)
+      : undefined;
+    const confirmedDate = await resolveConfirmedClinicalDate(db, message);
+    const fallbackDate =
+      confirmedDate ??
+      resolveStructuredDateFallback({
+        documentTitle: document.title ?? null,
+        // Upload time is provenance, never a clinical observation date.
+        uploadDate: null,
+      });
+    const observe: DocumentOperationObserver = (sample) =>
+      metrics.record("doc.processing_stage", {
+        dims: {
+          stage: sample.stage,
+          model: sample.model,
+          outcome: sample.outcome,
+          engine: workflow ? "workflow" : "queue",
+          contentType: message.contentType,
+        },
+        values: {
+          durationMs: sample.durationMs,
+          attempt: workflow?.attempt ?? sample.attempt,
+        },
+        requestId: message.jobId,
+        traceId: message.traceId,
+      });
+    if (isPhiAiProcessingApproved(env)) {
+      await db
+        .update(documentProcessingJobs)
+        .set({
+          firstWorkAt: sql`coalesce(${documentProcessingJobs.firstWorkAt}, ${Date.now()})`,
+        })
+        .where(eq(documentProcessingJobs.id, message.jobId));
+    }
     let ingestion = await ingestDocumentContent(
       env,
       message,
       document.title ?? null,
       jobLogger,
+      stages,
+      workflow?.nativePilot ? { fallbackDate } : undefined,
+      observe,
+      Boolean(confirmedDate),
+      document.version,
     );
     jobLogger.info("Document payload ingested", {
       chunkCount: ingestion.chunkManifest.length,
@@ -617,14 +772,11 @@ async function processDocumentMessage(
     if (!ingestion.needsManualReview) {
       const structuredInput =
         ingestion.structuredSourceText ?? ingestion.extractedText ?? "";
-      const fallbackDate =
-        (await resolveConfirmedClinicalDate(db, message)) ??
-        resolveStructuredDateFallback({
-          documentTitle: document.title ?? null,
-          // Upload time is provenance, never a clinical observation date.
-          uploadDate: null,
-        });
-      if (structuredInput.trim().length > 0) {
+      if (!structuredInput.trim()) {
+        manualReviewReason = "empty_structured_results";
+        manualReviewDetail =
+          "The provider returned no clinical text to validate.";
+      } else {
         await db
           .update(documentProcessingJobs)
           .set({
@@ -635,6 +787,8 @@ async function processDocumentMessage(
 
         try {
           if (!apiKey) {
+            if (workflow)
+              throw new Error("document_provider_credentials_missing");
             await db
               .update(documentProcessingJobs)
               .set({
@@ -659,25 +813,30 @@ async function processDocumentMessage(
               })
               .where(eq(documentProcessingJobs.id, message.jobId));
 
-            structured = await extractStructuredInsightsWithRetry(
-              {
-                apiKey,
-                documentTitle: document.title ?? null,
-                documentText: structuredInput,
-                language: jobLanguage,
-                fallbackDate,
-                // A document must be extracted independently and completely.
-                // Patient-wide context is reconciled only after source facts are
-                // persisted; using it here can suppress amended/repeated facts.
-                existingContext: null,
-              },
-              jobLogger,
-              {
-                attempts: resolveStructuredExtractionAttempts(env),
-                baseDelay: resolveStructuredBackoffBase(env),
-                maxDelay: resolveStructuredBackoffMax(env),
-              },
-            );
+            structured =
+              ingestion.nativeFacts ??
+              (await extractStructuredInsightsWithRetry(
+                {
+                  apiKey,
+                  documentTitle: document.title ?? null,
+                  documentText: structuredInput,
+                  observe,
+                  attempt: workflow?.attempt,
+                  stages,
+                  language: jobLanguage,
+                  fallbackDate,
+                  // A document must be extracted independently and completely.
+                  // Patient-wide context is reconciled only after source facts are
+                  // persisted; using it here can suppress amended/repeated facts.
+                  existingContext: null,
+                },
+                jobLogger,
+                {
+                  attempts: resolveStructuredExtractionAttempts(env),
+                  baseDelay: resolveStructuredBackoffBase(env),
+                  maxDelay: resolveStructuredBackoffMax(env),
+                },
+              ));
             jobLogger.info("Structured insights extracted", {
               diagnoses: structured.entities.diagnoses.length,
               treatments: structured.entities.treatments.length,
@@ -748,17 +907,24 @@ async function processDocumentMessage(
         manualReviewDetail,
       };
     }
-    const result = await finalizeDocumentAttempt({
-      env,
-      message,
-      owner,
-      ingestion,
-      structured,
-      terminalDocumentType,
-      jobLanguage,
-      jobLogger,
-      metrics,
-    });
+    const result = await measureDocumentOperation(
+      observe,
+      "publication",
+      "none",
+      claim.attempts,
+      () =>
+        finalizeDocumentAttempt({
+          env,
+          message,
+          owner,
+          ingestion,
+          structured,
+          terminalDocumentType,
+          jobLanguage,
+          jobLogger,
+          metrics,
+        }),
+    );
     if (result === "completed") {
       jobLogger.info("Document ingestion completed", {
         chunks: ingestion.chunkManifest.length,
@@ -779,7 +945,10 @@ async function processDocumentMessage(
       cause: getErrorCauseMessage(failure),
       stack: failure.stack,
     });
+    if (workflow) throw failure;
     await failDocumentAttempt(env, owner, failure);
+  } finally {
+    await stopHeartbeat?.();
   }
 }
 
@@ -919,6 +1088,14 @@ async function handleQueue(
           .where(eq(documentProcessingJobs.id, payload.jobId))
           .limit(1);
 
+        // A failed claim or settlement has no owned processing failure to refund.
+        if (job && !attemptFailure) {
+          logger.warn("Retrying document job reconciliation", {
+            jobId: payload.jobId,
+          });
+          msg.retry({ delaySeconds: 30 });
+          return;
+        }
         if (
           attemptFailure &&
           (job?.attempts !== attemptFailure.owner.expectedAttempt ||
@@ -985,6 +1162,7 @@ async function handleQueue(
           .set({
             status: "queued",
             currentStage: "queued",
+            completedAt: null,
             updatedAt: new Date(),
           })
           .where(
@@ -1024,25 +1202,6 @@ type DocumentUploadSweepResult = {
   failed: number;
 };
 
-type StrandedDocumentJobRow = {
-  jobId: string;
-  documentId: string;
-  patientId: string;
-  jobPriority: "low" | "standard" | "high";
-  traceId: string | null;
-  payload: string | null;
-  storageKey: string;
-  checksum: string;
-  contentType: string;
-  sizeBytes: number;
-  language: string;
-  title: string | null;
-  documentType: string | null;
-  sourceType: string;
-  uploadedBy: string | null;
-  documentMetadata: string | null;
-};
-
 export async function sweepUnenqueuedDocumentJobs(
   env: DocumentWorkerEnv,
   {
@@ -1061,9 +1220,6 @@ export async function sweepUnenqueuedDocumentJobs(
   const db = getWorkerDb(env);
   const r2 = getR2Binding(env);
   const cutoff = new Date(now.getTime() - DOCUMENT_UPLOAD_SWEEP_STALENESS_MS);
-  const processingCutoff = new Date(
-    now.getTime() - DOCUMENT_PROCESSING_LEASE_MS,
-  );
   const rows = await db
     .select({
       jobId: documentProcessingJobs.id,
@@ -1095,18 +1251,13 @@ export async function sweepUnenqueuedDocumentJobs(
     .where(
       and(
         eq(documentProcessingJobs.jobType, "ingest"),
+        eq(documentProcessingJobs.executionEngine, "queue"),
         or(
           and(
             eq(documentProcessingJobs.status, "queued"),
             lt(documentProcessingJobs.updatedAt, cutoff),
           ),
-          and(
-            eq(documentProcessingJobs.status, "processing"),
-            or(
-              isNull(documentProcessingJobs.startedAt),
-              lt(documentProcessingJobs.startedAt, processingCutoff),
-            ),
-          ),
+          expiredDocumentQueueClaim(now),
         ),
         inArray(
           jobPaymentRecords.paymentStatus,
@@ -1125,13 +1276,7 @@ export async function sweepUnenqueuedDocumentJobs(
   };
 
   for (const row of rows) {
-    const claimed = await claimDocumentJobForSweep(
-      db,
-      row.jobId,
-      cutoff,
-      processingCutoff,
-      now,
-    );
+    const claimed = await claimDocumentJobForSweep(db, row.jobId, cutoff, now);
     if (!claimed) {
       continue;
     }
@@ -1156,11 +1301,12 @@ export async function sweepUnenqueuedDocumentJobs(
 
     try {
       const message = createRecoveredDocumentQueueMessage(row);
-      await enqueueDocumentMessage(queue, message);
+      await ensureDocumentExecution(env, row.jobId, { queue, message });
       await db
         .update(documentProcessingJobs)
         .set({
           queueEnqueuedAt: now,
+          firstDispatchAt: sql`coalesce(${documentProcessingJobs.firstDispatchAt}, ${now.getTime()})`,
           queueEnqueueError: null,
           updatedAt: now,
         })
@@ -1195,7 +1341,6 @@ async function claimDocumentJobForSweep(
   db: ReturnType<typeof getWorkerDb>,
   jobId: string,
   queuedCutoff: Date,
-  processingCutoff: Date,
   now: Date,
 ): Promise<boolean> {
   const updated = await db
@@ -1203,6 +1348,7 @@ async function claimDocumentJobForSweep(
     .set({
       status: "queued",
       startedAt: null,
+      queueLeaseExpiresAt: null,
       queueEnqueuedAt: null,
       queueEnqueueError: "document upload sweep claimed job for enqueue",
       updatedAt: now,
@@ -1210,18 +1356,13 @@ async function claimDocumentJobForSweep(
     .where(
       and(
         eq(documentProcessingJobs.id, jobId),
+        eq(documentProcessingJobs.executionEngine, "queue"),
         or(
           and(
             eq(documentProcessingJobs.status, "queued"),
             lt(documentProcessingJobs.updatedAt, queuedCutoff),
           ),
-          and(
-            eq(documentProcessingJobs.status, "processing"),
-            or(
-              isNull(documentProcessingJobs.startedAt),
-              lt(documentProcessingJobs.startedAt, processingCutoff),
-            ),
-          ),
+          expiredDocumentQueueClaim(now),
         ),
       ),
     )
@@ -1244,65 +1385,6 @@ async function markDocumentJobSweepError(
       updatedAt: now,
     })
     .where(eq(documentProcessingJobs.id, jobId));
-}
-
-function createRecoveredDocumentQueueMessage(
-  row: StrandedDocumentJobRow,
-): DocumentQueueMessage {
-  const payload = parseJsonObject(row.payload);
-  const contentType = getString(payload.contentType) ?? row.contentType;
-  const ingestStrategy =
-    getIngestStrategy(payload.ingestStrategy) ??
-    resolveGeminiIngestStrategy(contentType);
-
-  if (!ingestStrategy) {
-    throw new Error(`Unsupported document content type: ${contentType}`);
-  }
-
-  const metadata = parseJsonObject(row.documentMetadata);
-  if (row.title) metadata.title = row.title;
-  if (row.documentType) metadata.documentType = row.documentType;
-  if (row.uploadedBy) metadata.uploadedBy = row.uploadedBy;
-  metadata.sourceType = row.sourceType;
-
-  return createDocumentQueueMessage({
-    jobId: row.jobId,
-    documentId: row.documentId,
-    patientId: row.patientId,
-    storageKey: row.storageKey,
-    checksum: getString(payload.checksum) ?? row.checksum,
-    checksumAlgorithm: "sha256",
-    contentType,
-    sizeBytes: row.sizeBytes,
-    ingestStrategy,
-    priority: row.jobPriority === "high" ? "high" : "standard",
-    language: row.language,
-    traceId: row.traceId ?? crypto.randomUUID(),
-    metadata,
-  });
-}
-
-function parseJsonObject(value: string | null): Record<string, unknown> {
-  if (!value) {
-    return {};
-  }
-
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-      ? { ...(parsed as Record<string, unknown>) }
-      : {};
-  } catch {
-    return {};
-  }
-}
-
-function getString(value: unknown): string | null {
-  return typeof value === "string" && value.trim() ? value : null;
-}
-
-function getIngestStrategy(value: unknown): GeminiIngestStrategy | null {
-  return value === "gemini_pdf" || value === "gemini_image" ? value : null;
 }
 
 async function handleScheduled(
@@ -1328,6 +1410,15 @@ async function handleScheduled(
   const startedAt = Date.now();
 
   try {
+    if (env.DOCUMENT_WORKFLOW) {
+      const repairs = await Promise.allSettled([
+        repairWorkflowPublications(env),
+        cleanDocumentStageCandidates(getWorkerDb(env), getR2Binding(env)),
+        reconcileDocumentExecutions(env),
+      ]);
+      if (repairs.some((result) => result.status === "rejected"))
+        logger.error("document_workflow_repair_pending");
+    }
     const sweep = await sweepUnenqueuedDocumentJobs(env, {
       now: new Date(event.scheduledTime),
       logger,

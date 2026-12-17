@@ -151,6 +151,12 @@ CREDIT_PRICE_CENTS="100"
 
 # DOC_STRUCTURED_BACKOFF_MS="replace-with-doc-structured-backoff-ms"
 
+# DOC_NATIVE_PDF_PILOT="replace-with-doc-native-pdf-pilot"
+
+# DOC_WORKFLOW_PERCENT="replace-with-doc-workflow-percent"
+
+# DOC_WORKFLOW_CAPACITY="replace-with-doc-workflow-capacity"
+
 # DOC_WORKER_CONCURRENCY="replace-with-doc-worker-concurrency"
 
 # EMAIL_SENDER_ADDRESS="replace-with-email-sender-address"

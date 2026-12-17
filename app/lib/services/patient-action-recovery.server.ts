@@ -88,7 +88,10 @@ async function executePatientRecovery(input: {
     input.actorId,
     input.issueId,
   );
-  if (details.issue.fingerprint !== input.sourceFingerprint)
+  if (
+    details.issue.revision !== input.expectedRevision ||
+    details.issue.fingerprint !== input.sourceFingerprint
+  )
     throw new Response("stale_evidence", { status: 409 });
   if (input.issueId.startsWith("document:")) {
     if (!details.issue.canRetry)

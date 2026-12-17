@@ -52,7 +52,9 @@ structures and immutable inputs. Material differences appear under
 `differences`. The command exits nonzero when a reviewed digest or integrity
 check changes. Source-only moves must preserve the normalized digests.
 A new DDL change requires a reviewed structural diff and a deliberate update
-to the gate. Retain the existing migration history.
+to the gate. The immutable-input digest covers released SQL, snapshots and journal
+entries through migration 0096. Advance this boundary when a new migration has
+shipped. Retain the existing migration history.
 
 The second command also replays all migrations on an isolated workerd D1
 binding with persistence and remote bindings disabled. It repeats an actual
@@ -100,6 +102,23 @@ pnpm db:apply-prod
 Inspect migration status with the matching `pnpm exec wrangler d1 migrations
 list DB` command and the same `--local`, `--remote`, `--env`, and `--config`
 selection used by the apply command.
+
+## Document queue leases (0100)
+
+Apply `0100_document_queue_lease.sql` before deploying the document Worker.
+The nullable lease column lets in-flight claims finish under their original
+deadline. When an interrupted job exhausts its attempts, a trigger marks its
+current document and active recovery batch failed in the same write. The
+Worker then settles the original payment reservation. [Document recovery](runtime.md#documents)
+
+## Future-runs-only clinical activation (0099)
+
+Migration `0099_future_run_release_activation.sql` adds the release event scope
+and the retained-results flag on release sets. Two triggers guard and apply a
+scoped activation as one transaction. Installing the migration changes no
+clinical pointer or patient state. Historical scope-less audit events retain
+their original semantics. Apply the migration before deploying the new app and
+Case Refresh Worker. [Activation and verification](deployment.md#case-refresh-release-preparation-and-cutover)
 
 ## Clinical pipeline schema boundary (0090–0092)
 

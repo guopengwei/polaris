@@ -142,7 +142,10 @@ export async function createReviewTask(
           : "missing_condition_evidence",
       status: "open",
       reasonCode: input.reason,
-      inputFingerprint: `${input.refresh.snapshotId}:${input.item.workType}`,
+      inputFingerprint:
+        input.reason === "missing_condition_evidence"
+          ? `${input.refresh.snapshotId}:condition`
+          : `${input.refresh.snapshotId}:${input.item.workType}`,
       policyVersion: input.refresh.policyVersion,
       evidenceReferences: "[]",
       createdAt: input.now,

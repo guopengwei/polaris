@@ -1,7 +1,10 @@
 import { processCaseRefreshMessage } from "@workers/case-refresh/orchestrator";
+import { notifyCaseRefreshPdfReady } from "@workers/pdf/index";
 import type { Env } from "@workers/shared/bindings";
+import { createReportPdfQueueMessage } from "@workers/shared/queues";
 import { and, asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { CanonicalJobTransitionV2 } from "~/lib/case-refresh/types";
 import {
   analysisAdmissionReservations,
   analysisArtifactProvenance,
@@ -22,12 +25,14 @@ import {
   user,
 } from "~/lib/database/schema";
 import { serializePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import { getAdminOperationsHealth } from "~/lib/services/admin-operations-health.server";
 import {
   getPatientAnalysisState,
   requestCaseRefresh,
 } from "~/lib/services/case-refresh.server";
 import {
   getLatestRunAllPollingSnapshot,
+  getLatestRunAllPollingStatus,
   startProxyPatientRunAll,
 } from "~/lib/services/run-all-orchestrator.server";
 import { createTestContext } from "./utils/test-env";
@@ -157,7 +162,7 @@ describe("Case Refresh interface", () => {
     expect(items.map((item) => [item.workType, item.status])).toEqual([
       ["guideline_recommendation", "planned"],
       ["guideline_analysis", "blocked"],
-      ["second_opinion", "blocked"],
+      ["second_opinion", "planned"],
       ["trial_candidate_assessment", "planned"],
       ["molecular_tumor_board", "planned"],
     ]);
@@ -165,7 +170,7 @@ describe("Case Refresh interface", () => {
     const dependencies = await context.db
       .select()
       .from(caseRefreshDependencies);
-    expect(dependencies).toHaveLength(2);
+    expect(dependencies).toHaveLength(1);
 
     const messages = context.queues.caseRefresh.drain();
     expect(messages).toEqual([
@@ -246,7 +251,7 @@ describe("Case Refresh interface", () => {
       ),
     });
     if (!item) throw new Error("refresh item fixture missing");
-    const now = new Date("2026-09-04T08:05:00.000Z");
+    const now = new Date(Math.floor(Date.now() / 1000) * 1000 - 6000);
     await context.db.insert(llmJobs).values({
       id: "case-refresh-guideline-job",
       worker: "guideline",
@@ -268,7 +273,7 @@ describe("Case Refresh interface", () => {
       ownerId: PATIENT_ID,
       releaseSetId: refresh.releaseSetId,
       policyVersion: refresh.policyVersion,
-      resultRef: "guideline-artifact-1",
+      resultRef: null,
       pdfKey: null,
       availableAt: now,
       queuedAt: now,
@@ -301,7 +306,7 @@ describe("Case Refresh interface", () => {
       promptVersion: 1,
       schemaVersion: 1,
       analysis: "fixture",
-      pdfKey: "reports/guideline-artifact-1.pdf",
+      pdfKey: "failed",
       status: "completed",
       model: "gemini-4-hydrogen",
       generatedAt: now,
@@ -339,7 +344,79 @@ describe("Case Refresh interface", () => {
       occurredAt: now.getTime(),
     };
     await processCaseRefreshMessage(context.env, event);
-    await processCaseRefreshMessage(context.env, event);
+    expect(
+      await context.db.query.caseRefreshItems.findFirst({
+        where: eq(caseRefreshItems.id, item.id),
+      }),
+    ).toMatchObject({ status: "retrying", failureCode: "pdf_pending" });
+    expect(await getAdminOperationsHealth()).toMatchObject({
+      invariants: { canonicalDivergence: 0 },
+      failedReportPdfs: 1,
+      status: "critical",
+    });
+    await context.db
+      .update(llmJobs)
+      .set({ schemaVersion: 99 })
+      .where(eq(llmJobs.id, event.canonicalJobId));
+    expect(await getAdminOperationsHealth()).toMatchObject({
+      invariants: { canonicalDivergence: 1 },
+      failedReportPdfs: 0,
+    });
+    await context.db
+      .update(llmJobs)
+      .set({ schemaVersion: 1 })
+      .where(eq(llmJobs.id, event.canonicalJobId));
+    expect(
+      await context.db.select().from(analysisArtifactProvenance),
+    ).toHaveLength(0);
+    const pdf = createReportPdfQueueMessage({
+      reportType: "guideline",
+      reportId: "guideline-artifact-1",
+      patientId: PATIENT_ID,
+    });
+    const signatures = new Set<string | undefined>();
+    for (const [pdfKey, pdfState] of [
+      [null, "generating"],
+      ["failed", "failed"],
+      ["reports/guideline-artifact-1.pdf", "ready"],
+    ] as const) {
+      await context.db
+        .update(guidelineAnalysisRuns)
+        .set({ pdfKey })
+        .where(eq(guidelineAnalysisRuns.id, pdf.reportId));
+      const snapshot = await getLatestRunAllPollingSnapshot(PATIENT_ID);
+      expect(
+        snapshot?.children.find((child) => child.id === item.id),
+      ).toMatchObject({ status: "retrying", pdfState });
+      signatures.add(
+        (await getLatestRunAllPollingStatus(PATIENT_ID))?.childSignature,
+      );
+    }
+    expect(signatures.size).toBe(3);
+    await notifyCaseRefreshPdfReady(context.env, {
+      ...pdf,
+      patientId: "different-patient",
+    });
+    expect(context.queues.caseRefresh.drain()).toHaveLength(0);
+    await notifyCaseRefreshPdfReady(context.env, pdf);
+    const messages = context.queues.caseRefresh.drain();
+    expect(messages).toHaveLength(1);
+    expect(JSON.stringify(messages)).not.toContain(PATIENT_ID);
+    const pdfEvent = messages[0] as CanonicalJobTransitionV2;
+    expect(await getAdminOperationsHealth()).toMatchObject({
+      invariants: { canonicalDivergence: 0 },
+      awaitingReportPdfs: 1,
+      failedReportPdfs: 0,
+    });
+    expect(pdfEvent).toMatchObject({
+      type: "canonical_job_transition",
+      refreshItemId: item.id,
+      canonicalJobId: event.canonicalJobId,
+      state: "completed",
+    });
+    await processCaseRefreshMessage(context.env, pdfEvent);
+    await processCaseRefreshMessage(context.env, pdfEvent);
+    const validatedAt = new Date(Math.floor(pdfEvent.occurredAt / 1000) * 1000);
     await processCaseRefreshMessage(context.env, {
       ...event,
       eventId: "canonical-transition-late-running-1",
@@ -362,8 +439,8 @@ describe("Case Refresh interface", () => {
         artifactId: "guideline-artifact-1",
         snapshotId: "snapshot-current-1",
         releaseSetId: "release-2026-09-04",
-        resultValidatedAt: now,
-        pdfValidatedAt: now,
+        resultValidatedAt: validatedAt,
+        pdfValidatedAt: validatedAt,
       }),
     ]);
     const state = await context.db.query.patientAnalysisState.findFirst({
@@ -382,7 +459,7 @@ describe("Case Refresh interface", () => {
       await context.db
         .select()
         .from(caseRefreshEvents)
-        .where(eq(caseRefreshEvents.eventId, event.eventId)),
+        .where(eq(caseRefreshEvents.eventId, pdfEvent.eventId)),
     ).toHaveLength(1);
     expect(
       await context.db
@@ -417,7 +494,7 @@ describe("Case Refresh interface", () => {
     expect(items.map(({ workType, status }) => [workType, status])).toEqual([
       ["guideline_recommendation", "queued"],
       ["guideline_analysis", "completed"],
-      ["second_opinion", "retrying"],
+      ["second_opinion", "queued"],
       ["trial_candidate_assessment", "queued"],
       ["molecular_tumor_board", "not_applicable"],
     ]);
@@ -426,7 +503,8 @@ describe("Case Refresh interface", () => {
         .select()
         .from(llmJobs)
         .where(eq(llmJobs.releaseSetId, refresh.releaseSetId)),
-    ).toHaveLength(3);
+    ).toHaveLength(4);
+    expect(context.queues.secondOpinion.drain()).toHaveLength(1);
     expect(context.queues.guideline.drain()).toHaveLength(1);
     expect(context.queues.trialMatching.drain()).toHaveLength(1);
     expect(
@@ -458,9 +536,7 @@ describe("Case Refresh interface", () => {
       sources: { pathologyReport: null, genomicsReport: null },
     });
     expect(started).toMatchObject({ success: true, runId: existing.id });
-    // The deliberately invalid analysis prerequisite remains retryable, so an
-    // explicit route request wakes that pending work without creating a run.
-    expect(context.queues.caseRefresh.drain()).toHaveLength(1);
+    expect(context.queues.caseRefresh.drain()).toHaveLength(0);
     const polling = await getLatestRunAllPollingSnapshot(PATIENT_ID);
     expect(polling?.run).toMatchObject({
       id: existing.id,

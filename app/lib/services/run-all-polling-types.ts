@@ -1,10 +1,12 @@
-import type { runAllChildJobs, runAllRuns } from "~/lib/database/schema";
+import type { runAllRuns } from "~/lib/database/schema";
 import type { getLatestCaseRefreshRunAllCompatibility } from "./case-refresh-run-all-compat.server";
+
+type CaseRefreshSnapshot = NonNullable<
+  Awaited<ReturnType<typeof getLatestCaseRefreshRunAllCompatibility>>
+>;
 export type RunAllPollingSnapshot = {
   run: typeof runAllRuns.$inferSelect;
-  children: Array<typeof runAllChildJobs.$inferSelect>;
+  children: CaseRefreshSnapshot["children"];
   basedOnEarlierSnapshot: boolean;
-  reviewState?: NonNullable<
-    Awaited<ReturnType<typeof getLatestCaseRefreshRunAllCompatibility>>
-  >["reviewState"];
+  reviewState?: CaseRefreshSnapshot["reviewState"];
 };

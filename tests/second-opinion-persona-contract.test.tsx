@@ -13,7 +13,7 @@ vi.mock("~/middlewares/auth-guard", () => ({ requireUser: vi.fn() }));
 const patient = {
   reports: [],
   jobs: [],
-  selectedGuidelineId: "guideline-1",
+  conditionLabel: "guideline-1",
   patient: { name: "Patient" },
   latestSnapshotHash: "hash",
   latestSnapshotDataHash: "data",
@@ -39,23 +39,22 @@ function mount(Component: typeof PatientPage, data: object) {
   return render(<RouterProvider router={router} />);
 }
 it.each([
-  ["patient", PatientPage, patient, "/dashboard/guidelines", false],
+  ["patient", PatientPage, patient, "/dashboard/explore", false],
   [
     "proxy",
     ProxyPage,
     { ...patient, proxyPatientId: "proxy-1" },
-    "/dashboard/managed-patients/proxy-1/guidelines",
+    "/dashboard/managed-patients/proxy-1/explore",
     true,
   ],
 ] as const)(
-  "uses the %s adapter's generation capability and guideline destination",
+  "uses the %s adapter's generation capability and Explore destination",
   (_, Page, data, href, canGenerate) => {
     mount(Page, data);
     expect(
       screen
         .getByRole("link", {
-          name: en.dashboard.secondOpinionPage.languageMismatch
-            .regenerateButton,
+          name: en.dashboard.sidebar.items.explore,
         })
         .getAttribute("href"),
     ).toBe(href);

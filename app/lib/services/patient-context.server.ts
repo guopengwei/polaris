@@ -52,6 +52,7 @@ import {
 type PolarisDb = DrizzleD1Database<typeof schema>;
 
 type ContextSnapshot = {
+  researchContext: NonNullable<PatientSnapshotMetadata["researchContext"]>;
   summary: string;
   documentIds: string[];
   condition: SnapshotConditionEvidence | null;
@@ -474,6 +475,10 @@ async function buildPatientContext(
     }),
   );
   return {
+    researchContext: {
+      stage: profile?.diagnosisStage ?? null,
+      protocol: clinicalEntities.treatments,
+    },
     summary,
     localizedSummary,
     evidenceManifest,
@@ -843,6 +848,7 @@ async function insertContextSnapshot(
     context.conditionCandidates,
     context.sourceInsights,
     context.evidenceManifest,
+    context.researchContext,
     context.summary.includes("omitted"),
   );
   await db
@@ -894,6 +900,7 @@ function buildSnapshotMetadata(
   conditionCandidates: SnapshotConditionCandidate[],
   sourceInsights: ContextSnapshot["sourceInsights"],
   evidenceManifest: ContextSnapshot["evidenceManifest"],
+  researchContext: ContextSnapshot["researchContext"],
   incomplete: boolean,
 ): string {
   const parsed = parseSnapshotMetadata(metadata) ?? {};
@@ -906,6 +913,7 @@ function buildSnapshotMetadata(
       conditionCandidates.length > 0 ? conditionCandidates : undefined,
     sourceInsights,
     evidenceManifest,
+    researchContext,
     incomplete,
   });
 }

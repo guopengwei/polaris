@@ -100,12 +100,17 @@ export async function enqueueDocumentRetry(options: RetryOptions) {
     options;
   const prepared = await prepareDocumentRetry(options);
   const { document } = prepared;
-  if (!recoveryJobId && document.status === "failed") {
+  if (
+    !recoveryJobId &&
+    (document.status === "failed" || document.status === "manual_review")
+  ) {
     const details = await getPatientActionDetails(
       patientId,
       actorId,
       `document:${documentId}`,
     );
+    if (document.status === "manual_review" && !details.issue.canRetry)
+      return dispatchDocumentRetry(options, prepared);
     await retryPatientAction({
       patientId,
       actorId,

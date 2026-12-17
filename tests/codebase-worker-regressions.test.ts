@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import deepSearchWorker from "@workers/deep-search";
+import * as deepSearchGrounding from "@workers/deep-search/gemini-grounding";
 import { createDeepSearchOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import {
@@ -7,7 +8,7 @@ import {
   createLlmJobQueueMessage,
 } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, expect, it, onTestFinished, vi } from "vitest";
 import { deepSearchReports, llmJobs, user } from "~/lib/database/schema";
 import { createTestContext } from "./utils/test-env";
 
@@ -21,6 +22,10 @@ afterAll(() => {
   context.dispose();
 });
 it("does not publish completed intent for unfinished Deep Search", async () => {
+  const round = vi
+    .spyOn(deepSearchGrounding, "runDeepSearchRound")
+    .mockRejectedValueOnce(new Error("Synthetic provider failure"));
+  onTestFinished(() => round.mockRestore());
   const id = randomUUID();
   const patientId = randomUUID();
   const old = new Date(Date.now() - 20 * 60_000);
@@ -97,6 +102,7 @@ it("does not publish completed intent for unfinished Deep Search", async () => {
   const report = await context.db.query.deepSearchReports.findFirst({
     where: eq(deepSearchReports.id, id),
   });
+  expect(round).toHaveBeenCalledOnce();
   expect(job?.terminalOutcome).not.toBe('{"status":"completed"}');
   expect(report?.fullReport).toBeNull();
   await expect(

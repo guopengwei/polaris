@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-
 import type { Env } from "@workers/shared/bindings";
 import { and, eq } from "drizzle-orm";
+import Stripe from "stripe";
 import {
   afterAll,
   beforeAll,
@@ -74,7 +74,7 @@ describe("stripe checkout fulfillment", () => {
       creditsPurchased: 50,
     });
 
-    stripeServiceMocks.verifyWebhookSignature.mockReturnValue(
+    const payload = JSON.stringify(
       createCompletedEvent({
         sessionId,
         userId,
@@ -82,12 +82,28 @@ describe("stripe checkout fulfillment", () => {
         paymentIntentId: "pi_test_1",
       }),
     );
-
+    const actual = await vi.importActual<
+      typeof import("~/lib/services/stripe.server")
+    >("~/lib/services/stripe.server");
+    stripeServiceMocks.verifyWebhookSignature.mockImplementation(
+      actual.verifyWebhookSignature,
+    );
+    const signature = await new Stripe(
+      "sk_test_123",
+    ).webhooks.generateTestHeaderStringAsync({
+      payload,
+      secret: "whsec_test_123",
+      cryptoProvider: Stripe.createSubtleCryptoProvider(),
+    });
     const { action } = await import("~/routes/api/stripe.webhook");
-    const request = createWebhookRequest();
-
-    await action({ request } as never);
-    await action({ request: createWebhookRequest() } as never);
+    const request = () =>
+      new Request("https://polaris.test/api/stripe/webhook", {
+        method: "POST",
+        headers: { "stripe-signature": signature },
+        body: payload,
+      });
+    expect((await action({ request: request() } as never)).status).toBe(200);
+    expect((await action({ request: request() } as never)).status).toBe(200);
 
     expect(await getBalance(userId)).toBe(50);
     expect(await countPurchaseTransactions(userId, sessionId)).toBe(1);

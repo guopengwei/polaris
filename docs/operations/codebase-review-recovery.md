@@ -88,10 +88,15 @@ terminal. For an exhausted or ambiguous historical payment, inspect the provider
 idempotent result and local settlement records before any explicit resolution;
 never create a replacement charge simply to make a queue drain.
 
-Email submission and D1 receipt publication are separate effects. A provider
-acceptance followed by process loss before saving its receipt can still yield a
-duplicate email on retry; these changes do not claim exactly-once external email
-delivery.
+Template and report emails enter `submitting` immediately before the provider
+call. A saved provider receipt allows the next notification cron to publish
+`sent`. An interrupted submission with no receipt stays in `submitting`.
+After the in-flight send has ended, review Cloudflare Email Sending Activity
+for the recipient and submission time. Attach a confirmed provider message ID
+to that outbox row using its ID, `submitting` status, and lease token as guards.
+The next cron records delivery. Reset the row to `pending` under the same guards
+only when provider evidence confirms rejection. An inconclusive search leaves
+the row in `submitting` for follow-up.
 
 ## Professional artifact erasure and audit
 

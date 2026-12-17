@@ -24,13 +24,15 @@ export async function markJobNeedsManualReview(
 ): Promise<boolean> {
   let db = scopeDocumentAttempt(getWorkerDb(env), owner, true, "processing");
   const now = new Date();
-  const statusUpdated = await writeLatestDocumentStatus(db, {
-    documentId: message.documentId,
-    jobId: message.jobId,
-    status: "manual_review",
-    expectedAttempt: owner.expectedAttempt,
-    now,
-  });
+  const statusUpdated =
+    owner.workflowGeneration !== undefined ||
+    (await writeLatestDocumentStatus(db, {
+      documentId: message.documentId,
+      jobId: message.jobId,
+      status: "manual_review",
+      expectedAttempt: owner.expectedAttempt,
+      now,
+    }));
   if (!statusUpdated) {
     const latestJobId =
       (await getLatestDocumentJobId(db, message.documentId)) ?? "unknown";
@@ -38,14 +40,16 @@ export async function markJobNeedsManualReview(
       await markSuperseded(message, latestJobId);
     return false;
   }
-  if (owner.expectedDocumentRevision !== undefined)
+  if (!owner.workflowGeneration && owner.expectedDocumentRevision !== undefined)
     owner.expectedDocumentRevision += 1;
   db = scopeDocumentAttempt(getWorkerDb(env), owner);
   const changed = await db
     .update(documentProcessingJobs)
     .set({
       status: "needs_manual_review",
+      queueLeaseExpiresAt: null,
       lastError: reason,
+      completedAt: now,
       updatedAt: now,
     })
     .where(
@@ -56,7 +60,19 @@ export async function markJobNeedsManualReview(
     )
     .returning({ id: documentProcessingJobs.id });
   if (!changed.length) return false;
+  if (owner.workflowGeneration && owner.expectedDocumentRevision !== undefined)
+    owner.expectedDocumentRevision++;
+  db = scopeDocumentAttempt(getWorkerDb(env), owner);
 
+  return ensureDocumentReviewTask(db, message, reason, now);
+}
+
+export async function ensureDocumentReviewTask(
+  db: ReturnType<typeof getWorkerDb>,
+  message: Pick<DocumentQueueMessage, "patientId" | "documentId" | "jobId">,
+  reason: string,
+  now: Date,
+) {
   const activeRelease = await getActiveReleaseSet(db);
   if (!activeRelease) return true;
   const policy = await db.query.releaseContracts.findFirst({

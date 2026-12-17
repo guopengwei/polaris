@@ -15,19 +15,19 @@
     },
     "second_opinion": {
       "model": "gemini-4-hydrogen",
-      "promptVersion": 2,
+      "promptVersion": 4,
       "schemaVersion": 2,
       "requiresPdf": true
     },
     "trial_candidate_assessment": {
       "model": "gemini-4-hydrogen",
-      "promptVersion": 3,
+      "promptVersion": 4,
       "schemaVersion": 2,
       "requiresPdf": true
     },
     "molecular_tumor_board": {
       "model": "gemini-4-hydrogen",
-      "promptVersion": 6,
+      "promptVersion": 7,
       "schemaVersion": 2,
       "requiresPdf": true
     },

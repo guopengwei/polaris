@@ -203,16 +203,30 @@ describe("Wrangler config invariants", () => {
     expect(aiWorker.env?.development?.vars?.LLM_JOB_RUNTIME_V2_AI).toBe("true");
   });
 
-  it("keeps grounded evidence off in production and on in non-production", () => {
+  it("enables production Google Search for Second Opinion and Molecular Tumor Board", () => {
     const workers = [
-      ["wrangler.deep-search.jsonc", "GROUNDED_EVIDENCE_V1_DEEP_SEARCH"],
-      ["wrangler.second-opinion.jsonc", "GROUNDED_EVIDENCE_V1_SECOND_OPINION"],
-      ["wrangler.molecular-tumor-board.jsonc", "GROUNDED_EVIDENCE_V1_MTB"],
+      [
+        "wrangler.deep-search.jsonc",
+        "GROUNDED_EVIDENCE_V1_DEEP_SEARCH",
+        "false",
+      ],
+      [
+        "wrangler.second-opinion.jsonc",
+        "GROUNDED_EVIDENCE_V1_SECOND_OPINION",
+        "true",
+      ],
+      [
+        "wrangler.molecular-tumor-board.jsonc",
+        "GROUNDED_EVIDENCE_V1_MTB",
+        "true",
+      ],
     ] as const;
 
-    for (const [path, flag] of workers) {
+    const app = readWranglerConfig("wrangler.jsonc");
+    for (const [path, flag, production] of workers) {
       const worker = readWranglerConfig(path);
-      expect(worker.vars?.[flag], `${path}:production`).toBe("false");
+      expect(worker.vars?.[flag], `${path}:production`).toBe(production);
+      expect(app.vars?.[flag], flag).toBe(production);
       expect(worker.env?.staging?.vars?.[flag], `${path}:staging`).toBe("true");
       expect(worker.env?.development?.vars?.[flag], `${path}:development`).toBe(
         "true",

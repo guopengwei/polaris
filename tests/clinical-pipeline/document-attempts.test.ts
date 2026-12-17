@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import {
+  assertDocumentMessage,
   createDocumentQueueMessage,
   createDocumentRecoveryQueueMessage,
   type DocumentQueueEnvelope,
@@ -7,6 +8,8 @@ import {
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
+  creditBalances,
+  creditTransactions,
   documentInsights,
   documentProcessingJobs,
   documentRecoveryBatches,
@@ -16,6 +19,7 @@ import {
   timelineEvents,
   user,
 } from "~/lib/database/schema";
+import { reserveCredits } from "~/lib/services/credits.server";
 import { createTestContext } from "../utils/test-env";
 
 const { ingest, recover, structured } = vi.hoisted(() => ({
@@ -37,7 +41,8 @@ vi.mock("~/lib/documents/structured-extraction", async (importOriginal) => ({
   extractStructuredInsights: structured,
 }));
 
-import docWorker from "@workers/doc";
+import docWorker, { sweepUnenqueuedDocumentJobs } from "@workers/doc";
+import { claimDocumentJobForProcessing } from "@workers/doc/job-claim";
 
 let context: Awaited<ReturnType<typeof createTestContext>>;
 const now = new Date();
@@ -89,6 +94,7 @@ beforeEach(async () => {
   );
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   delete runtime.__CLOUDFLARE_ENV__;
   context.dispose();
@@ -248,6 +254,226 @@ async function seed(kind: "ingest" | "recovery") {
   });
 }
 
+async function reserveUploadCredit(jobId: string) {
+  await context.db.insert(creditBalances).values({
+    userId: "patient-001",
+    balance: 10,
+    freeTrialUsed: 3,
+    createdAt: now,
+    updatedAt: now,
+  });
+  const reservation = await reserveCredits(
+    "patient-001",
+    "document_ingestion",
+    jobId,
+    1,
+  );
+  await context.db
+    .update(jobPaymentRecords)
+    .set({
+      creditsCharged: 1,
+      reservationTransactionId: reservation.transactionId,
+    })
+    .where(eq(jobPaymentRecords.jobId, jobId));
+}
+
+it.each(["redelivery", "sweep"] as const)(
+  "recovers an interrupted upload on the same paid job through %s",
+  async (via) => {
+    const message = await seed("ingest");
+    await reserveUploadCredit(message.jobId);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
+    const job = { jobId: message.jobId };
+    const logger = { info: vi.fn(), warn: vi.fn() };
+    // The first worker acquired the job and disappeared before completing it.
+    await claimDocumentJobForProcessing(context.db, job, 1, now, logger);
+    vi.setSystemTime(now.getTime() + 120_000);
+    let delivery = batch(message, 2);
+    if (via === "sweep") {
+      const sweep = await sweepUnenqueuedDocumentJobs(context.env);
+      expect(sweep.requeued).toBe(1);
+      const [envelope] = context.queues.document.drain();
+      const requeued = assertDocumentMessage(envelope);
+      expect(requeued.jobId).toBe(job.jobId);
+      delivery = batch(requeued, 1);
+    }
+    ingest.mockResolvedValue(output("Recovered report"));
+    await docWorker.queue(delivery.value, context.env, execution);
+    await docWorker.queue(batch(message, 3).value, context.env, execution);
+    expect(delivery.ack).toHaveBeenCalledOnce();
+    expect(ingest).toHaveBeenCalledOnce();
+    expect(
+      await context.db.query.documentProcessingJobs.findFirst(),
+    ).toMatchObject({
+      id: job.jobId,
+      status: "completed",
+      attempts: 2,
+    });
+    expect(await context.db.query.documents.findFirst()).toMatchObject({
+      status: "ready",
+    });
+    expect(await context.db.select().from(jobPaymentRecords)).toMatchObject([
+      { jobId: job.jobId, paymentStatus: "charged" },
+    ]);
+    expect(
+      await context.db
+        .select()
+        .from(creditTransactions)
+        .where(eq(creditTransactions.type, "usage")),
+    ).toHaveLength(1);
+  },
+);
+
+it.each(["ingest", "recovery"] as const)(
+  "closes an interrupted %s after its final attempt without another provider call",
+  async (kind) => {
+    const message = await seed(kind);
+    await reserveUploadCredit(message.jobId);
+    await context.db.update(documents).set({ status: "processing" });
+    await context.db.update(documentProcessingJobs).set({
+      status: "processing",
+      currentStage: "content_ingestion",
+      attempts: 5,
+      maxAttempts: 5,
+      startedAt: now,
+      queueLeaseExpiresAt: new Date(Date.now() - 1),
+    });
+    const delivery = batch(message, 2);
+    await docWorker.queue(delivery.value, context.env, execution);
+    await docWorker.queue(batch(message, 3).value, context.env, execution);
+    expect(ingest).not.toHaveBeenCalled();
+    expect(recover).not.toHaveBeenCalled();
+    expect(delivery.ack).toHaveBeenCalledOnce();
+    expect(await context.db.query.documents.findFirst()).toMatchObject({
+      status: "failed",
+    });
+    expect(
+      await context.db.query.documentProcessingJobs.findFirst(),
+    ).toMatchObject({
+      status: "failed",
+      attempts: 5,
+      queueLeaseExpiresAt: null,
+    });
+    expect(await context.db.query.jobPaymentRecords.findFirst()).toMatchObject({
+      paymentStatus: "refunded",
+    });
+    expect(
+      await context.db
+        .select()
+        .from(creditTransactions)
+        .where(eq(creditTransactions.type, "refund")),
+    ).toHaveLength(1);
+    if (kind === "recovery")
+      expect(
+        await context.db.query.documentRecoveryBatches.findFirst(),
+      ).toMatchObject({ status: "failed" });
+  },
+);
+
+it("retries an interrupted final claim if its failure status could not be saved", async () => {
+  const message = await seed("ingest");
+  await context.db.update(documentProcessingJobs).set({
+    status: "processing",
+    attempts: 5,
+    startedAt: now,
+    queueLeaseExpiresAt: new Date(Date.now() - 1),
+  });
+  await context.env.DB.exec(`CREATE TRIGGER reject_interruption BEFORE UPDATE OF status ON document_processing_jobs
+    WHEN NEW.current_stage='processing_interrupted' BEGIN SELECT RAISE(ABORT,'injected storage failure'); END`);
+  const delivery = batch(message, 2);
+  await docWorker.queue(delivery.value, context.env, execution);
+  expect(delivery.retry).toHaveBeenCalledOnce();
+  expect(delivery.ack).not.toHaveBeenCalled();
+  expect(await context.db.query.jobPaymentRecords.findFirst()).toMatchObject({
+    paymentStatus: "reserved",
+  });
+  await context.env.DB.exec("DROP TRIGGER reject_interruption");
+  await docWorker.queue(batch(message, 3).value, context.env, execution);
+  expect(await context.db.query.jobPaymentRecords.findFirst()).toMatchObject({
+    paymentStatus: "refunded",
+  });
+  expect(ingest).not.toHaveBeenCalled();
+});
+
+it("preserves a newer job when an older upload exhausts its attempts", async () => {
+  const message = await seed("ingest");
+  await context.db.update(documents).set({ status: "processing" });
+  await context.db.update(documentProcessingJobs).set({
+    status: "processing",
+    attempts: 5,
+    startedAt: now,
+    queueLeaseExpiresAt: new Date(Date.now() - 1),
+  });
+  await context.db.insert(documentProcessingJobs).values({
+    id: "newer-job",
+    documentId: "doc-00001",
+    patientId: "patient-001",
+    jobType: "ingest",
+    status: "queued",
+    queuedAt: new Date(now.getTime() + 1000),
+    updatedAt: now,
+  });
+  await docWorker.queue(batch(message, 2).value, context.env, execution);
+  expect(await context.db.query.documents.findFirst()).toMatchObject({
+    status: "processing",
+  });
+  expect(
+    await context.db.query.documentProcessingJobs.findFirst({
+      where: eq(documentProcessingJobs.id, "newer-job"),
+    }),
+  ).toMatchObject({ status: "queued", attempts: 0 });
+  expect(await context.db.query.jobPaymentRecords.findFirst()).toMatchObject({
+    paymentStatus: "refunded",
+  });
+  expect(ingest).not.toHaveBeenCalled();
+});
+
+it.each(["ingest", "recovery"] as const)(
+  "keeps one owner while a slow %s provider call is still running",
+  async (kind) => {
+    const message = await seed(kind);
+    await context.db.update(documentProcessingJobs).set({ attempts: 4 });
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.setSystemTime(now);
+    const entered = deferred();
+    const release = deferred();
+    const provider = kind === "ingest" ? ingest : recover;
+    provider.mockImplementationOnce(async () => {
+      entered.resolve();
+      await release.promise;
+      return output("Long report");
+    });
+    const first = docWorker.queue(
+      batch(message, 1).value,
+      context.env,
+      execution,
+    );
+    await entered.promise;
+    try {
+      await vi.advanceTimersByTimeAsync(5 * 60_000);
+      const sweep = await sweepUnenqueuedDocumentJobs(context.env);
+      expect(sweep.requeued).toBe(0);
+      const duplicate = batch(message, 2);
+      await docWorker.queue(duplicate.value, context.env, execution);
+      const delay = duplicate.retry.mock.calls[0]?.[0]?.delaySeconds;
+      expect(delay).toBeGreaterThan(0);
+      expect(delay).toBeLessThanOrEqual(120);
+      expect(provider).toHaveBeenCalledOnce();
+    } finally {
+      release.resolve();
+      await first;
+    }
+    expect(await context.db.query.documents.findFirst()).toMatchObject({
+      status: "ready",
+    });
+    expect(
+      await context.db.query.documentProcessingJobs.findFirst(),
+    ).toMatchObject({ attempts: 5, queueLeaseExpiresAt: null });
+    expect(vi.getTimerCount()).toBe(0);
+  },
+);
+
 it.each([
   ["ingest", "late_publication"],
   ["ingest", "late_failure"],
@@ -340,7 +566,7 @@ it.each([
     await context.db
       .update(documentProcessingJobs)
       .set({
-        startedAt: new Date(Date.now() - 31 * 60_000),
+        queueLeaseExpiresAt: new Date(Date.now() - 1),
       })
       .where(eq(documentProcessingJobs.id, "job-00001"));
     const newDelivery = batch(message, 1);

@@ -10,6 +10,7 @@ import {
   patientContextSnapshots,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { getSnapshotConditionLabel } from "~/lib/documents/metadata-contracts";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -20,7 +21,6 @@ import { createLogger } from "~/lib/observability/logger";
 import {
   fetchSecondOpinionJobs,
   fetchSecondOpinionReports,
-  fetchSelectedGuidelineId,
 } from "~/lib/queries/second-opinion.server";
 import {
   type SecondOpinionActionData as ActionData,
@@ -107,52 +107,46 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     runtimeEnv = undefined;
   }
 
-  const [
-    reports,
-    jobs,
-    selectedGuidelineId,
-    hasMismatchReports,
-    hasMismatchJobs,
-  ] = await Promise.all([
-    fetchSecondOpinionReports(patientId, {
-      language: aiLanguage,
-      includeCandidAssessment: true,
-    }),
-    fetchSecondOpinionJobs(patientId, {
-      language: aiLanguage,
-      includeCandidAssessment: true,
-    }),
-    fetchSelectedGuidelineId(patientId),
-    db
-      .select({ one: sql<number>`1` })
-      .from(secondOpinionReports)
-      .where(
-        and(
-          eq(secondOpinionReports.patientId, patientId),
-          ne(
-            sql<string>`coalesce(${secondOpinionReports.language}, ${DEFAULT_LANGUAGE})`,
-            aiLanguage,
+  const [reports, jobs, hasMismatchReports, hasMismatchJobs] =
+    await Promise.all([
+      fetchSecondOpinionReports(patientId, {
+        language: aiLanguage,
+        includeCandidAssessment: true,
+      }),
+      fetchSecondOpinionJobs(patientId, {
+        language: aiLanguage,
+        includeCandidAssessment: true,
+      }),
+      db
+        .select({ one: sql<number>`1` })
+        .from(secondOpinionReports)
+        .where(
+          and(
+            eq(secondOpinionReports.patientId, patientId),
+            ne(
+              sql<string>`coalesce(${secondOpinionReports.language}, ${DEFAULT_LANGUAGE})`,
+              aiLanguage,
+            ),
           ),
-        ),
-      )
-      .limit(1)
-      .then((rows) => rows.length > 0),
-    db
-      .select({ one: sql<number>`1` })
-      .from(guidelineJobs)
-      .where(
-        and(
-          eq(guidelineJobs.type, "second-opinion"),
-          eq(guidelineJobs.patientId, patientId),
-          ne(
-            sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
-            aiLanguage,
+        )
+        .limit(1)
+        .then((rows) => rows.length > 0),
+      db
+        .select({ one: sql<number>`1` })
+        .from(guidelineJobs)
+        .where(
+          and(
+            eq(guidelineJobs.type, "second-opinion"),
+            eq(guidelineJobs.patientId, patientId),
+            ne(
+              sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
+              aiLanguage,
+            ),
           ),
-        ),
-      )
-      .limit(1)
-      .then((rows) => rows.length > 0),
-  ]);
+        )
+        .limit(1)
+        .then((rows) => rows.length > 0),
+    ]);
   const hasLanguageMismatchData = hasMismatchReports || hasMismatchJobs;
 
   const contextHashes = Array.from(
@@ -205,7 +199,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     patient: { name: proxyPatientName },
     reports,
     jobs,
-    selectedGuidelineId,
+    conditionLabel: getSnapshotConditionLabel(latestSnapshot?.metadata),
     hasLanguageMismatchData,
     metaTitle,
     latestSnapshotHash,
@@ -317,6 +311,19 @@ export async function action({
       cached: job.cached ?? false,
     });
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "condition_confirmation_required"
+    )
+      return data<ActionData>(
+        {
+          success: false,
+          intent: "second-opinion",
+          error: "missing_guideline",
+        },
+        { status: 409 },
+      );
+
     if (error instanceof Response) {
       throw error;
     }

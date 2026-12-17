@@ -177,6 +177,19 @@ describe("production PDF presentation", () => {
     for (const value of ["NCT01234567", "中文", "日本語", "한국어", "ລາວ"])
       expect(text).toContain(value);
   });
+  it("preserves East Asian punctuation in an otherwise English report", async () => {
+    const markdown = "Trial reference： A（B）。";
+    const pages = await inspect(
+      await renderPdfWithPdfKit({
+        ...base,
+        markdown,
+        fonts: fontsFor(markdown),
+      }),
+    );
+    expect(pages[0]?.text.replace(/\s/gu, "").normalize("NFKC")).toContain(
+      markdown.replace(/\s/gu, "").normalize("NFKC"),
+    );
+  });
   it("fails instead of publishing tofu when required fonts are missing or invalid", async () => {
     await expect(
       renderPdfWithPdfKit({ ...base, markdown: "ภาษาไทย" }),

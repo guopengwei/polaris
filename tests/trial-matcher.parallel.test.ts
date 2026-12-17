@@ -224,20 +224,34 @@ describe("durable parallel trial assessment", () => {
     const { store, checkpoints } = await setup(4);
     await checkpoints.save("other", fixture(2), { phase: "search", cursor: 0 });
     await store.enable("other");
+    expect(await store.hasReadyBatch("run", 3)).toBe(true);
     const first = await store.claim("run", 3);
     const second = await store.claim("other", 3);
     const third = await store.claim("run", 3);
     expect(first && second && third).toBeTruthy();
+    expect(await store.hasReadyBatch("other", 3)).toBe(false);
     expect(await store.claim("other", 3)).toBeNull();
     await store.fail(first!, {
       status: 429,
       headers: new Headers({ "retry-after": "120" }),
     });
     expect(await store.claim("other", 3)).toBeNull();
+    expect(await store.hasReadyBatch("other", 3)).toBe(false);
     const next = await context.env.DB.prepare(
       "SELECT next_retry_at AS nextRetryAt FROM trial_match_assessment_batches WHERE job_id = 'run' AND batch_index = 0",
     ).first<{ nextRetryAt: number }>();
     expect(next!.nextRetryAt).toBeGreaterThan(Date.now() + 110_000);
+  });
+
+  it("waits when every remaining batch is delayed and immediately resumes once due", async () => {
+    const { store } = await setup(1);
+    const claim = await store.claim("run", 3);
+    await store.fail(claim!, { status: 503 });
+    expect(await store.hasReadyBatch("run", 3)).toBe(false);
+    await context.env.DB.prepare(
+      "UPDATE trial_match_assessment_batches SET next_retry_at = 0 WHERE job_id = 'run'",
+    ).run();
+    expect(await store.hasReadyBatch("run", 3)).toBe(true);
   });
 
   it("fences canceled parent jobs even while a batch lease is live", async () => {

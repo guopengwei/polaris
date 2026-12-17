@@ -40,14 +40,20 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   // Parse request body
-  let body: { credits?: number };
+  let body: unknown;
   try {
     body = await request.json();
   } catch {
     return data({ error: apiErrors.invalidJsonBody }, { status: 400 });
   }
 
-  const { credits } = body;
+  const credits =
+    body &&
+    typeof body === "object" &&
+    !Array.isArray(body) &&
+    "credits" in body
+      ? body.credits
+      : undefined;
 
   // Validate credits
   if (

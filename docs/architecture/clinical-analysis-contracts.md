@@ -24,7 +24,7 @@ not an instruction to retrieve whatever is latest when the queue runs.
 | Generation | Source boundary |
 | --- | --- |
 | Guideline Analysis | Patient Snapshot and supplied guideline excerpt, registered as `patient:1` and `guideline:1` |
-| Second Opinion record pass | `patient:1`, the exact prerequisite machine report as `guideline:analysis`, and the supplied guideline excerpt as `guideline:1` |
+| Second Opinion | Diagnosis and treatment plan from the selected Patient Snapshot as `patient:1`, plus cited study passages from Gemini Google Search as `external:*` |
 | MTB | Selected pathology/genomics text and exact document/insight/job IDs in a digest-verified R2 package; snapshot-based requests resolve the snapshot's recorded revisions |
 | Patient Education | Patient-scoped snapshot ID and hash validated before generating the record-only aid |
 | Grounded research | A bounded research brief and provider-returned search/citation evidence; external sources never replace patient facts |
@@ -39,8 +39,7 @@ falling back to live document selection.
 
 Guideline and Second Opinion executions publish separate artifact identities.
 A cached result must satisfy the current model and
-`CLINICAL_EVIDENCE_CONTRACT`; Second Opinion also requires the exact prerequisite
-artifact identity. Forced/replacement generations do not overwrite completed
+`CLINICAL_EVIDENCE_CONTRACT`. Second Opinion requires the record-based evidence marker and the requested snapshot, language, questions and report versions. Forced/replacement generations do not overwrite completed
 reports. Queue recovery and failure updates address the execution's artifact,
 not any same-input report generated in the same second. See
 [Case Refresh](case-refresh.md) for release, policy, billing, and currentness.
@@ -112,29 +111,32 @@ Sources: [evidence validation](../../workers/guideline/evidence.ts),
 [normalization](../../app/lib/guideline/report.ts), and
 [holistic-care presentation](../../app/components/guideline/HolisticCareTab.tsx).
 
-## Record-only Second Opinion
+## Trial screening against registry criteria
 
-The initial generation request has no search tool. The prior Guideline Analysis
-is explicitly labeled machine-generated and distinct from both the patient
-record and the source guideline. For Case Refresh, the queue payload carries the
-exact prerequisite artifact/version and snapshot contract; the consumer checks
-that the prerequisite belongs to the pinned snapshot.
+Trial matching prompt 4 screens every requested candidate against its own numbered registry criteria and the pinned patient record. Gemini returns one result per trial, the count of criteria reviewed, a short rationale, and any criterion conclusions backed by an explicit patient evidence reference. The worker verifies the trial IDs, counts, criterion IDs, and evidence references before it accepts the response. Wrong counts, duplicate findings, and missing trials invalidate the batch.
 
-Optional `evidenceBindings` survive validation only when `statement === quote`
-and that quote appears verbatim in the named supplied source. Manifest key
-findings without validated references are omitted. Unbound interpretations or
-discussion questions do not automatically receive patient/guideline provenance.
+The worker restores each remaining criterion from the registry as unclear, with a localized site-verification note. When a long registry entry exceeds the evidence budget, a finding can transfer to the full checklist only when the wording and inclusion or exclusion meaning match. Missing information cannot establish a fit or a conflict. A directional screening result requires supporting evidence with the appropriate inclusion or exclusion meaning. The trial site determines eligibility.
 
-A separately enabled external pass can supply provider-grounded treatment
-alternatives, trials, emerging therapies, and care-team questions. It must not
-reassess patient facts, diagnosis, or current-care alignment. A recognized
-`GroundedEvidenceError` produces a partial record-only result for that external
-portion; unexpected errors propagate to job failure handling. Keeping the
-record pass tool-free is required even when the external pass is enabled.
+The published report retains schema 2. Older queued work uses its pinned prompt and records that version in its manifest. [Screening prompt](../../workers/trial-matcher/prompts.ts) · [Response validation](../../workers/trial-matcher/batch-response.ts) · [Batch scheduling](../operations/runtime.md#parallel-trial-assessment)
 
-Sources: [record generation and binding](../../workers/second-opinion/shared.ts),
-[dependency and external-pass orchestration](../../workers/second-opinion/index.ts),
-and [queue payload](../../workers/second-opinion/queue-payload.ts).
+## Second Opinion on the documented diagnosis and treatment plan
+
+Second Opinion reads the selected Patient Snapshot and the optional questions.
+The case facts come from the records uploaded by the patient or family. A resolved
+primary tumor type permits the job to run independently of guideline selection
+and Guideline Analysis.
+
+Gemini uses Google Search with a de-identified research brief containing the
+tumor type and available structured stage and treatment information. Older snapshots supply these fields from the labeled profile and clinical entity sections of the captured record. Citation
+validation binds study passages to provider-returned sources. The assessment
+compares these passages with the documented diagnosis and treatment plan,
+including limitations on applying study findings to the patient. Only exact
+source-bound statements receive manifest attribution. If external evidence
+cannot be verified, the report marks that portion unassessed and records a
+partial result. Search results are checkpointed for the specific job and snapshot.
+
+[Second Opinion generation](../../workers/second-opinion/shared.ts) ·
+[Search and citation handling](../../workers/second-opinion/research.ts)
 
 ## External research and citations
 
@@ -223,9 +225,8 @@ Sources: [Gemini adapter](../../workers/ai/adapters/gemini.ts),
 ## Flags, evidence, and verification
 
 The app and each consumer resolve their own checked-in configuration. Base
-production configuration enables schema-2 report families but keeps
-`GROUNDED_EVIDENCE_V1_DEEP_SEARCH`, `GROUNDED_EVIDENCE_V1_SECOND_OPINION`, and
-`GROUNDED_EVIDENCE_V1_MTB` false. Their staging/preview consumer overrides enable
+production configuration enables schema-2 report families and
+`GROUNDED_EVIDENCE_V1_SECOND_OPINION`. The production flags for grounded Deep Search and MTB remain false. Their staging/preview consumer overrides enable
 the grounded paths. Supported transitional prompt versions remain readable;
 "current" schema compatibility is separate from provenance, currentness, and
 clinical review.

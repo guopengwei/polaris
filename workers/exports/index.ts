@@ -225,6 +225,7 @@ async function processCampaignExportMessage(
     .set({
       status: "processing",
       executionToken,
+      patientId: message.patientId,
       executionAttempts: job.executionAttempts + 1,
       leaseExpiresAt: new Date(now.getTime() + 15 * 60_000),
       startedAt: now,
@@ -282,13 +283,14 @@ async function processCampaignExportMessage(
           ...(message.metadata ?? {}),
           jobId: message.jobId,
         },
+        execution: { jobId: message.jobId, token: executionToken },
         releaseApproved:
           env.RESEARCH_EXPORT_RELEASE_APPROVED?.trim().toLowerCase() === "true",
       },
       db,
     );
 
-    await db
+    const completed = await db
       .update(campaignExportJobs)
       .set({
         status: "completed",
@@ -306,6 +308,7 @@ async function processCampaignExportMessage(
         ),
       );
 
+    if (resolveD1Changes(completed) === 0) return;
     metrics.record("campaign_export.completed", {
       dims: {
         campaignId: message.campaignId,
@@ -320,7 +323,7 @@ async function processCampaignExportMessage(
         ? error
         : new DataExportError("unexpected_error", 500);
 
-    await db
+    const failed = await db
       .update(campaignExportJobs)
       .set({
         status:
@@ -352,6 +355,7 @@ async function processCampaignExportMessage(
         ),
       );
 
+    if (resolveD1Changes(failed) === 0) return;
     if (exportError.code === "consent_required") {
       logger.info("Campaign export canceled (consent revoked)");
       metrics.record("campaign_export.canceled", {

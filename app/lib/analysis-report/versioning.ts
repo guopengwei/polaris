@@ -15,10 +15,15 @@ export type AnalysisReportVersions = {
   schemaVersion: number;
 };
 
+export const COMPACT_TRIAL_SCREENING_PROMPT_VERSION = 4;
+
 export const ANALYSIS_REPORT_CURRENT_VERSIONS = {
   guideline: { promptVersion: 2, schemaVersion: 2 },
-  second_opinion: { promptVersion: 3, schemaVersion: 2 },
-  trial_matcher: { promptVersion: 3, schemaVersion: 2 },
+  second_opinion: { promptVersion: 4, schemaVersion: 2 },
+  trial_matcher: {
+    promptVersion: COMPACT_TRIAL_SCREENING_PROMPT_VERSION,
+    schemaVersion: 2,
+  },
   deep_search: { promptVersion: 5, schemaVersion: 2 },
   molecular_tumor_board: { promptVersion: 7, schemaVersion: 2 },
 } as const satisfies Record<AnalysisReportEngine, AnalysisReportVersions>;
@@ -89,6 +94,7 @@ export function resolveAnalysisReportCompatibility(
     schemaVersion === target.schemaVersion &&
     (promptVersion === target.promptVersion ||
       promptVersion === transitionalPromptVersion ||
+      (engine === "trial_matcher" && [2, 3].includes(promptVersion)) ||
       (engine === "molecular_tumor_board" && [6, 7, 8].includes(promptVersion)))
       ? "current"
       : promptVersion > target.promptVersion ||

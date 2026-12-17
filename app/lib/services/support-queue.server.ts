@@ -21,7 +21,8 @@ import type {
   AttentionSummaryEntry,
   PatientQueueItem,
 } from "~/lib/types/support";
-import { getPatientActions } from "./patient-action-queries.server";
+import { readableReportPatients } from "./patient-workspace-access.server";
+import { getQueuePatientActionCounts } from "./support-queue-action-counts.server";
 
 type QueueEvent = {
   id: string;
@@ -134,22 +135,22 @@ export async function getSupportQueue({
   pageSize = 25,
 }: GetSupportQueueArgs): Promise<QueueResult> {
   const relationships = await getCaregiverPatients(caregiverId);
-  const acceptedRelationships = relationships.filter(
+  const accepted = relationships.filter(
     (relationship) => relationship.status === "accepted",
   );
 
-  const allPatientIds = acceptedRelationships.map(
-    (relationship) => relationship.patient.id,
+  const readable = await readableReportPatients(
+    caregiverId,
+    accepted.map((relationship) => relationship.patient.id),
   );
-  const patientActions = new Map(
-    await Promise.all(
-      allPatientIds.map(
-        async (patientId) =>
-          [patientId, await getPatientActions(patientId, caregiverId)] as const,
-      ),
-    ),
+  const acceptedRelationships = accepted.filter((relationship) =>
+    readable.has(relationship.patient.id),
   );
-  const attentionEvents = await fetchAttentionEvents(allPatientIds);
+  const allPatientIds = [...readable];
+  const [patientActions, attentionEvents] = await Promise.all([
+    getQueuePatientActionCounts(allPatientIds),
+    fetchAttentionEvents(allPatientIds),
+  ]);
   for (const [patientId, actions] of patientActions) {
     if (actions.counts.total > 0)
       attentionEvents.push({
@@ -157,7 +158,7 @@ export async function getSupportQueue({
         patientId,
         reason: "manual_review",
         severity: "medium",
-        detectedAt: new Date(),
+        detectedAt: actions.detectedAt,
         metadata: { count: actions.counts.total },
       });
   }
@@ -331,7 +332,7 @@ async function fetchAttentionEvents(
     .from(patientAttentionEvents)
     .where(
       and(
-        inArray(patientAttentionEvents.patientId, patientIds),
+        sql`${patientAttentionEvents.patientId} IN (SELECT value FROM json_each(${JSON.stringify(patientIds)}))`,
         eq(patientAttentionEvents.status, "open"),
       ),
     );
@@ -378,7 +379,7 @@ async function fetchUnreadCounts({
     .where(
       and(
         eq(messageThreads.caregiverId, caregiverId),
-        inArray(messageThreads.patientId, patientIds),
+        sql`${messageThreads.patientId} IN (SELECT value FROM json_each(${JSON.stringify(patientIds)}))`,
       ),
     )
     .groupBy(messageThreads.patientId);
@@ -397,7 +398,7 @@ async function fetchTodoCounts(
     .from(todo)
     .where(
       and(
-        inArray(todo.patientId, patientIds),
+        sql`${todo.patientId} IN (SELECT value FROM json_each(${JSON.stringify(patientIds)}))`,
         eq(todo.completed, false),
         isNull(todo.deletedAt),
       ),
@@ -420,7 +421,7 @@ async function fetchDocumentCounts(
     .from(documents)
     .where(
       and(
-        inArray(documents.patientId, patientIds),
+        sql`${documents.patientId} IN (SELECT value FROM json_each(${JSON.stringify(patientIds)}))`,
         inArray(documents.status, ["pending", "processing", "failed"]),
       ),
     );
@@ -441,7 +442,9 @@ async function fetchPatientProfiles(patientIds: string[]) {
       primaryDiagnosis: patientProfiles.primaryDiagnosis,
     })
     .from(patientProfiles)
-    .where(inArray(patientProfiles.patientId, patientIds));
+    .where(
+      sql`${patientProfiles.patientId} IN (SELECT value FROM json_each(${JSON.stringify(patientIds)}))`,
+    );
   return new Map(rows.map((row) => [row.patientId, row]));
 }
 

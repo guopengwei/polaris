@@ -41,6 +41,75 @@ const LOCALIZED_SPECIMEN_SAMPLE_DATE_TEXTS = [
 ] as const;
 
 describe("structured extraction - report date priority", () => {
+  it("prefers the report date even when signing and collection appear first", () => {
+    const text = [
+      "Date Signed: 2025-01-18",
+      "Collection Date: 2025-01-10",
+      "Date Reported: 2025-01-15",
+    ].join("\n");
+    expect(normaliseDocumentDate("2025-01-18", text).documentDate).toBe(
+      "2025-01-15",
+    );
+  });
+
+  it.each([
+    "Addendum Report Date: 2025-01-18",
+    "补充报告日期：2025-01-18",
+    "| Panel | Addendum Report Date |\n| --- | --- |\n| CBC | 2025-01-18 |",
+  ])("keeps a separately labeled addendum on its own date: %s", (addendum) => {
+    const result = __private__.normaliseStructuredPayload(
+      {
+        timelineEvents: [
+          { title: "Report" },
+          { title: "Addendum", eventDate: "2025-01-18" },
+        ],
+      },
+      undefined,
+      `${addendum}\nReport Date: 2025-01-15`,
+    );
+    expect(result.documentDate).toBe("2025-01-15");
+    expect(result.timelineEvents).toMatchObject([
+      { eventDate: "2025-01-15", eventDateSource: "document_date" },
+      { eventDate: "2025-01-18", eventDateSource: "entry_date" },
+    ]);
+  });
+
+  it.each([
+    "Report Date: not supplied; Biopsy on 2025-01-15",
+    "Report Date: 03/04/2025; Biopsy on 2025-01-15",
+    "Hijri Report Date: 2025-01-15",
+  ])(
+    "leaves findings undated when the report field has no supported value: %s",
+    (text) => {
+      const result = __private__.normaliseStructuredPayload(
+        { timelineEvents: [{ title: "Report" }] },
+        undefined,
+        text,
+      );
+      expect(result.documentDate).toBeNull();
+      expect(result.dateReview.omittedTimelineEventsMissingDate).toBe(1);
+    },
+  );
+
+  it.each([
+    "Date Reported: 2025-01-16",
+    "| Panel | Report Date |\n| --- | --- |\n| CBC | 2025-01-16 |",
+  ])(
+    "leaves conflicting report dates unresolved across fields and tables",
+    (second) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          documentDate: "2025-01-15",
+          timelineEvents: [{ title: "Report finding" }],
+        },
+        { value: "2025-01-20", source: "title_date" },
+        `Report Date: 2025-01-15\n${second}`,
+      );
+      expect(result.documentDate).toBeNull();
+      expect(result.dateReview.omittedTimelineEventsMissingDate).toBe(1);
+    },
+  );
+
   it("prioritizes report date over specimen collection date", () => {
     const result = normaliseDocumentDate(
       "2025-01-15",

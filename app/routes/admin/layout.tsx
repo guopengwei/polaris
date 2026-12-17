@@ -28,7 +28,9 @@ export default function AuthenticatedLayout(_: Route.ComponentProps) {
         <AppSidebar variant="inset" />
         <SidebarInset className="min-w-0">
           <AppHeader />
-          <div
+          <main
+            id="app-main-content"
+            tabIndex={-1}
             data-authenticated-surface
             className="flex flex-1 flex-col bg-background md:bg-muted/10"
           >
@@ -40,7 +42,7 @@ export default function AuthenticatedLayout(_: Route.ComponentProps) {
             >
               <Outlet />
             </Container>
-          </div>
+          </main>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
@@ -67,6 +67,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
       id: documentProcessingJobs.id,
       status: documentProcessingJobs.status,
       currentStage: documentProcessingJobs.currentStage,
+      nextRetryAt: documentProcessingJobs.nextRetryAt,
+      lastProgressAt: documentProcessingJobs.updatedAt,
       updatedAt: documentProcessingJobs.updatedAt,
       completedAt: documentProcessingJobs.completedAt,
       lastError: documentProcessingJobs.lastError,
@@ -78,7 +80,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         eq(documentProcessingJobs.patientId, document.patientId),
       ),
     )
-    .orderBy(desc(documentProcessingJobs.queuedAt))
+    .orderBy(desc(documentProcessingJobs.queuedAt), sql`rowid DESC`)
     .limit(10);
 
   const signature = [
@@ -89,6 +91,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         job.id,
         job.status,
         job.currentStage ?? "",
+        toIsoString(job.nextRetryAt),
         toIsoString(job.updatedAt),
         toIsoString(job.completedAt),
         job.lastError ?? "",
@@ -104,6 +107,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
       id: job.id,
       status: job.status,
       currentStage: job.currentStage,
+      nextRetryAt: toIsoString(job.nextRetryAt),
+      lastProgressAt: toIsoString(job.lastProgressAt),
       updatedAt: toIsoString(job.updatedAt),
       completedAt: toIsoString(job.completedAt),
       lastError: job.lastError,

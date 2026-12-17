@@ -40,6 +40,7 @@ broader gate appropriate to the risk.
 | Durable queue dispatch | persist-before-send interruption, send-before-ack interruption, duplicate delivery, stale generation rejection, payment settlement, scheduled recovery, and Wrangler cron/self-producer inspection |
 | Provider structured-output boundary | request-schema assertion, valid/empty/malformed/truncated fixtures, retry classification, terminal payment, and dead-letter behavior |
 | D1 schema or write flow | migration apply, focused tests, `pnpm d1:writes:check` |
+| Clinical release activation | Exercise both scopes, concurrent submissions, delayed queue messages, preservation of current and stale reports, old job completion and the next request's pinned prompts. See [release integration tests](../../tests/case-refresh-future-activation.test.ts). |
 | Translation or visible copy | `pnpm i18n:check` plus affected locale rendering |
 | Acute clinical behavior | `pnpm clinical-safety:gate` and feature-specific tests |
 | Deployment or Wrangler binding | deployment-script tests, dry run, and built-config inspection |
@@ -52,7 +53,8 @@ cases through the production services and Workers:
 | Document ownership | superseded attempts, human revision before successor-job creation, stale cleanup, R2 write before guarded pointer publication, and failed correction exclusion | `tests/clinical-pipeline/document-attempts.test.ts`, `tests/document-insights.server.test.ts` |
 | Patient Snapshot | accepted sources before budgets, all-source/fact manifests, late-field preservation, explicit omissions, final withdrawal, language-stable identity, dirty recovery and competing publication | `tests/clinical-pipeline/document-snapshot.test.ts` |
 | Clinical analysis input/output | pinned revisions on retry, exact source bindings and excerpts, unsupported citations, unknown values, incomplete evidence and non-success provider completion | `tests/clinical-audit-sources.test.ts`, `tests/clinical-audit-llm.test.ts`, `tests/clinical-audit-completion.test.ts` |
-| Case Refresh planning | interruption after each durable phase, family-set extension, admission only after initialization, stable billing and exact Second Opinion prerequisite | `tests/clinical-pipeline/planning-recovery.test.ts` |
+| Case Refresh planning | interruption after each durable phase, family-set extension, admission only after initialization, stable billing, shared tumor-type review and independent Second Opinion dispatch | `tests/clinical-pipeline/planning-recovery.test.ts` |
+| Trial matching | compact screening across 100 candidates, complete registry checklists, evidence references, ready continuations, shared capacity and provider backoff | `tests/trial-matcher.compact-screening.test.ts`, `tests/trial-matcher.parallel.test.ts` |
 | Immutable reports and delivery | repeated equal inputs with distinct result IDs, replay of one execution, completed-content protection, historical-route authorization, effective source language and PDF retry identity | `tests/clinical-pipeline/report-publication.test.ts`, `tests/clinical-pipeline/pdf-recovery-history.test.ts` |
 | PDF presentation | extracted Unicode, mixed scripts, required notices, link annotations, inline emphasis, table pagination and governed trial detail | `tests/clinical-pipeline/pdf-rendering.test.ts`, `tests/pdf.worker.test.ts` |
 
@@ -157,7 +159,7 @@ repository hygiene, and the production dependency audit on pull requests and
 pushes to main. Configure that job as a required branch check in repository
 settings. Pull-request jobs do not receive staging credentials.
 
-On pushes to main or manual dispatch, a separate staging-environment job runs
+On manual verification dispatch, a separate staging-environment job runs
 Playwright when the repository variable `PLAYWRIGHT_BASE_URL` is configured. It
 requires all three synthetic persona credential pairs from staging environment
 secrets and installs pinned Chromium. Missing credentials fail that configured
@@ -179,4 +181,4 @@ presentation. Deployment checks are listed in
 
 ## CI gate results
 
-The reusable quality workflow runs lint, tests, build and route budgets, repository hygiene, and dependency audit in independent jobs. The required summary fails if a core job is missing, skipped, cancelled or unsuccessful. Pull requests run the core checks. Pushes and manual verification also run browser tests when the repository variable PLAYWRIGHT_BASE_URL is configured. The browser job uses credentials from the staging environment and checks the deployed revision before and after the suite.
+The reusable quality workflow runs lint, tests, build and route budgets, repository hygiene, and dependency audit in independent jobs. The required summary fails if a core job is missing, skipped, cancelled or unsuccessful. Pull requests run the core checks. Pushes qualify the commit independently of the current staging revision. Manual verification of an already deployed revision can run browser tests when the repository variable PLAYWRIGHT_BASE_URL is configured. The full release runs the browser job after staging deployment. It uses credentials from the staging environment and checks the deployed revision before and after the suite.

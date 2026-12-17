@@ -34,7 +34,9 @@ _Avoid_: Run all, reprocess case, rerun everything
 
 **Analysis Currentness**:
 The clinical usability relationship between an analysis artifact, the newest
-Patient Snapshot, and the active release contract. A readable historical
+Patient Snapshot, and the release contract accepted for that result. A
+future-runs-only activation retains the prior contract for selected results.
+A readable historical
 artifact may be stale without being invalid or deleted.
 _Avoid_: Job status, report freshness flag
 

@@ -133,6 +133,9 @@ export const releaseSetEvents = sqliteTable(
     eventType: text("event_type", {
       enum: ["activated", "rolled_back"],
     }).notNull(),
+    activationScope: text("activation_scope", {
+      enum: ["future_runs_only", "refresh_existing"],
+    }),
     revision: integer("revision").notNull(),
     reason: text("reason").notNull(),
     occurredAt: integer("occurred_at", { mode: "timestamp" }).notNull(),

@@ -1,6 +1,9 @@
 import { env } from "cloudflare:workers";
 import type { Env, SendEmailBinding } from "@workers/shared/bindings";
-import { sendEmailMessage } from "@workers/shared/email";
+import {
+  EmailSubmissionUnconfirmedError,
+  sendEmailMessage,
+} from "@workers/shared/email";
 import { DEFAULT_LANGUAGE, getLanguageMetadata } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -26,6 +29,7 @@ export interface EmailMessage {
 
 export interface EmailSendResult {
   success: boolean;
+  submissionUnconfirmed?: boolean;
   messageId?: string;
   error?: string;
 }
@@ -71,6 +75,9 @@ export async function sendEmail(
     logger.error("Email sending error", undefined, error);
     return {
       success: false,
+      ...(error instanceof EmailSubmissionUnconfirmedError && {
+        submissionUnconfirmed: true,
+      }),
       error:
         error instanceof Error &&
         error.message === "EMAIL binding is not configured"

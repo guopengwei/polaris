@@ -230,19 +230,21 @@ export async function createCheckoutSession(
 /**
  * Verify a Stripe webhook signature and return the event
  */
-export function verifyWebhookSignature(
+export async function verifyWebhookSignature(
   payload: string,
   signature: string,
-): Stripe.Event {
+): Promise<Stripe.Event> {
   if (!env.STRIPE_WEBHOOK_SECRET) {
     throw new Error("STRIPE_WEBHOOK_SECRET is not configured");
   }
 
   const stripe = getStripeClient();
-  return stripe.webhooks.constructEvent(
+  return stripe.webhooks.constructEventAsync(
     payload,
     signature,
     env.STRIPE_WEBHOOK_SECRET,
+    undefined,
+    Stripe.createSubtleCryptoProvider(),
   );
 }
 

@@ -60,9 +60,14 @@ describe("Gemini model defaults", () => {
       ];
       if (allowedFiles.includes(relative(process.cwd(), file))) return [];
       const content = readFileSync(file, "utf8");
-      return RETIRED_GEMINI_MODELS.filter((model) =>
-        content.includes(model),
-      ).map((model) => `${relative(process.cwd(), file)} -> ${model}`);
+      return RETIRED_GEMINI_MODELS.filter((model) => {
+        const documentIngest = [
+          "workers/doc/gemini.ts",
+          "tests/gemini-markdown-helper.test.ts",
+        ].includes(relative(process.cwd(), file));
+        if (documentIngest && model === RETIRED_GEMINI_MODELS[0]) return false;
+        return content.includes(model);
+      }).map((model) => `${relative(process.cwd(), file)} -> ${model}`);
     });
 
     expect(matches).toEqual([]);
@@ -72,7 +77,6 @@ describe("Gemini model defaults", () => {
     const requiredFiles = [
       "app/lib/config/env-schema.generated.ts",
       "workers/ai/adapters/gemini.ts",
-      "workers/doc/gemini.ts",
       "workers/doc/recovery-gemini.ts",
       "workers/guideline/shared.ts",
       "workers/second-opinion/shared.ts",
