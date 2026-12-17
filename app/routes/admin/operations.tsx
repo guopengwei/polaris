@@ -1,11 +1,37 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { Form, href, Link, redirect } from "react-router";
+import { and, eq } from "drizzle-orm";
+import { useEffect, useRef, useState } from "react";
+import {
+  data,
+  Form,
+  href,
+  Link,
+  redirect,
+  useNavigation,
+  useRevalidator,
+} from "react-router";
+import { z } from "zod";
 import { PageHeader } from "~/components/layout/page-header";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
 import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { db } from "~/lib/database/db.server";
+import { caseRefreshMigrationCohorts } from "~/lib/database/schema";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
+import { useWorkflowControlsCopy } from "~/lib/i18n/workflow-controls-copy";
+import { supportPatientRoutes } from "~/lib/routes";
 import { getAdminOperationsHealth } from "~/lib/services/admin-operations-health.server";
 import { startCaseRefreshHistoryBackfill } from "~/lib/services/case-refresh-backfill.server";
 import {
@@ -18,6 +44,7 @@ import {
   retryFailedCaseRefreshItem,
 } from "~/lib/services/case-refresh-retry.server";
 import { resolveClinicalReview } from "~/lib/services/patient-action-legacy-review.server";
+import { getPatientActions } from "~/lib/services/patient-action-queries.server";
 import { formatDateTime } from "~/lib/utils";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/operations";
@@ -40,7 +67,71 @@ export async function loader({ request }: Route.LoaderArgs) {
     getCaseRefreshOperations(),
     getFailedCaseRefreshItems(),
   ]);
-  return { health, caseRefresh, failedItems };
+  const params = new URL(request.url).searchParams;
+  // This staging-only diagnostic exposes the CAS pointer and audit reason.
+  // Keep it out of ordinary operations responses.
+  const rehearsal =
+    params.get("releaseRehearsal") === "1" &&
+    getRuntimeEnv().ENVIRONMENT === "staging"
+      ? await getRuntimeEnv()
+          .DB.prepare(`
+          SELECT s.id AS activeId, a.previous_release_set_id AS previousId,
+            coalesce(a.revision,0) AS revision, s.runtime_mode AS mode,
+            e.activation_scope AS scope,
+            CASE WHEN e.reason GLOB 'staging-rehearsal-in-progress:*'
+              OR e.reason GLOB 'staging-rehearsal-restored:*' THEN e.reason END AS reason
+          FROM release_sets s
+          LEFT JOIN release_activations a ON a.id='global'
+          LEFT JOIN release_set_events e ON e.release_set_id=s.id AND e.revision=a.revision
+          WHERE s.status='active' AND (a.id IS NULL OR a.active_release_set_id=s.id)
+        `)
+          .all<{
+            activeId: string;
+            previousId: string | null;
+            revision: number;
+            mode: string;
+            scope: string | null;
+            reason: string | null;
+          }>()
+      : null;
+
+  const reviewId = params.get("guide");
+  if (reviewId) {
+    const review = caseRefresh.reviews.find(
+      (row) =>
+        row.id === reviewId && String(row.revision) === params.get("revision"),
+    );
+    if (review) {
+      // A document review can be represented by document:<id>, not review:<id>.
+      const actions = await getPatientActions(review.patientId, user.id);
+      const issue = actions.issues.find(
+        (row) => row.taskId === review.id && row.group !== "resolved",
+      );
+      if (issue)
+        throw redirect(
+          `${supportPatientRoutes.workspace(review.patientId)}/needs-attention?attention=${encodeURIComponent(issue.id)}`,
+        );
+    }
+  }
+  const cohortId = params.get("cohort");
+  const cohort = cohortId
+    ? await db.query.caseRefreshMigrationCohorts.findFirst({
+        columns: { id: true, status: true },
+        where: and(
+          eq(caseRefreshMigrationCohorts.id, cohortId),
+          eq(caseRefreshMigrationCohorts.adminUserId, user.id),
+        ),
+      })
+    : null;
+  return {
+    health,
+    caseRefresh,
+    failedItems,
+    rehearsal: rehearsal?.results.length === 1 ? rehearsal.results[0] : null,
+    actorId: user.id,
+    cohort,
+    stale: Boolean(reviewId || (cohortId && !cohort)),
+  };
 }
 
 function requiredFormString(formData: FormData, key: string): string {
@@ -56,6 +147,45 @@ export async function action({ request }: Route.ActionArgs) {
   if (user.role !== "admin") throw new Response(null, { status: 403 });
   const formData = await request.formData();
   const intent = requiredFormString(formData, "intent");
+  if (intent === "exclude-review" || intent === "start-history-backfill") {
+    try {
+      if (formData.get("confirmed") !== intent)
+        throw new Response(null, { status: 422 });
+      const reason = requiredFormString(formData, "reason");
+      if (intent === "exclude-review") {
+        const expectedRevision = Number(
+          requiredFormString(formData, "expectedRevision"),
+        );
+        if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0)
+          throw new Response(null, { status: 422 });
+        await resolveClinicalReview({
+          taskId: requiredFormString(formData, "taskId"),
+          actorId: user.id,
+          expectedRevision,
+          reason,
+          action: "exclude",
+          freshSession: true,
+        });
+        return data({ result: "excluded" as const });
+      }
+      const parsed = z.string().uuid().safeParse(formData.get("operationId"));
+      if (!parsed.success) throw new Response(null, { status: 422 });
+      const { cohortId } = await startCaseRefreshHistoryBackfill({
+        env: getRuntimeEnv(),
+        adminUserId: user.id,
+        reason,
+        operationId: parsed.data,
+      });
+      return redirect(
+        `${href("/admin/operations")}?cohort=${encodeURIComponent(cohortId)}`,
+      );
+    } catch (error) {
+      return data(
+        { result: "unverified" as const },
+        { status: error instanceof Response ? error.status : 503 },
+      );
+    }
+  }
   const reason = requiredFormString(formData, "reason");
   if (intent === "retry-failed-item") {
     await retryFailedCaseRefreshItem({
@@ -91,24 +221,6 @@ export async function action({ request }: Route.ActionArgs) {
       ),
       reason,
     });
-  } else if (intent === "resolve-review" || intent === "exclude-review") {
-    await resolveClinicalReview({
-      taskId: requiredFormString(formData, "taskId"),
-      actorId: user.id,
-      expectedRevision: Number.parseInt(
-        requiredFormString(formData, "expectedRevision"),
-        10,
-      ),
-      reason,
-      action: intent === "resolve-review" ? "resolve" : "exclude",
-      freshSession: true,
-    });
-  } else if (intent === "start-history-backfill") {
-    await startCaseRefreshHistoryBackfill({
-      env: getRuntimeEnv(),
-      adminUserId: user.id,
-      reason,
-    });
   } else if (
     intent === "pause-refresh" ||
     intent === "resume-refresh" ||
@@ -136,11 +248,32 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function AdminOperationsRoute({
-  loaderData: { health, caseRefresh, failedItems },
+  loaderData: {
+    health,
+    caseRefresh,
+    failedItems,
+    actorId,
+    cohort,
+    stale,
+    rehearsal,
+  },
+  actionData,
 }: Route.ComponentProps) {
   const { admin, common, dashboard } = useTranslations();
   const { language } = useI18n();
   const operations = admin.operations;
+  const copy = useWorkflowControlsCopy();
+  const revalidator = useRevalidator();
+  const storageKey = `history-backfill:${actorId}`;
+  useEffect(() => {
+    if (!cohort) return;
+    try {
+      if (sessionStorage.getItem(storageKey) === cohort.id)
+        sessionStorage.removeItem(storageKey);
+    } catch {
+      /* Unavailable browser storage. */
+    }
+  }, [cohort, storageKey]);
   const metrics = [
     [
       operations.currentReleaseFailures,
@@ -208,6 +341,18 @@ export default function AdminOperationsRoute({
         title={admin.nav.operations}
         description={operations.description}
       />
+      {stale || actionData?.result === "unverified" ? (
+        <div role="alert">
+          {copy.stale}{" "}
+          <Link className="text-link" to={href("/admin/operations")}>
+            {copy.retry}
+          </Link>
+        </div>
+      ) : actionData?.result === "excluded" ? (
+        <p role="status">
+          {copy.exclude}: {common.status.success}
+        </p>
+      ) : null}
       <div
         className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
         role="status"
@@ -303,7 +448,7 @@ export default function AdminOperationsRoute({
                 value={item.revision}
               />
               <label className="text-sm">
-                {common.actions.confirm}
+                {copy.reason}
                 <input
                   name="reason"
                   required
@@ -327,23 +472,20 @@ export default function AdminOperationsRoute({
           <CardTitle>{operations.activeRefreshes}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Form method="post" className="flex flex-wrap gap-2">
-            <input type="hidden" name="intent" value="start-history-backfill" />
-            <label className="flex-1 text-sm">
-              {common.actions.confirm}
-              <input
-                className="mt-1 w-full rounded-md border bg-background px-3 py-2"
-                name="reason"
-                required
-              />
-            </label>
-            <button
-              className="rounded-md border px-3 py-2 text-sm"
-              type="submit"
-            >
-              {common.actions.continue}
-            </button>
-          </Form>
+          <OperationConfirmation storageKey={storageKey} />
+          {cohort && (
+            <div role="status" className="break-all">
+              {copy.backfill}: {cohort.id} · {cohort.status}{" "}
+              <Button
+                type="button"
+                variant="outline"
+                disabled={revalidator.state !== "idle"}
+                onClick={() => revalidator.revalidate()}
+              >
+                {copy.retry}
+              </Button>
+            </div>
+          )}
           {caseRefresh.refreshes.map((refresh) => (
             <div
               key={refresh.id}
@@ -366,7 +508,7 @@ export default function AdminOperationsRoute({
                     value={refresh.revision}
                   />
                   <label className="text-sm">
-                    {common.actions.confirm}
+                    {copy.reason}
                     <input
                       className="ml-2 rounded-md border bg-background px-3 py-2"
                       name="reason"
@@ -425,38 +567,20 @@ export default function AdminOperationsRoute({
                 </div>
                 <Badge variant="secondary">{review.status}</Badge>
               </div>
-              <Form method="post" className="flex flex-wrap gap-2">
-                <input type="hidden" name="taskId" value={review.id} />
-                <input
-                  type="hidden"
-                  name="expectedRevision"
-                  value={review.revision}
+              <div className="flex flex-wrap gap-2">
+                <Button asChild>
+                  <Link
+                    to={`?guide=${encodeURIComponent(review.id)}&revision=${review.revision}`}
+                  >
+                    {copy.guide}
+                  </Link>
+                </Button>
+                <OperationConfirmation
+                  key={review.revision}
+                  review={review}
+                  storageKey={storageKey}
                 />
-                <label className="flex-1 text-sm">
-                  {common.actions.confirm}
-                  <input
-                    className="mt-1 w-full rounded-md border bg-background px-3 py-2"
-                    name="reason"
-                    required
-                  />
-                </label>
-                <button
-                  className="rounded-md border px-3 py-2 text-sm"
-                  name="intent"
-                  type="submit"
-                  value="resolve-review"
-                >
-                  {common.actions.confirm}
-                </button>
-                <button
-                  className="rounded-md border px-3 py-2 text-sm"
-                  name="intent"
-                  type="submit"
-                  value="exclude-review"
-                >
-                  {common.actions.cancel}
-                </button>
-              </Form>
+              </div>
             </div>
           ))}
         </CardContent>
@@ -467,6 +591,9 @@ export default function AdminOperationsRoute({
         </CardHeader>
         <CardContent
           className="space-y-3"
+          data-release-rehearsal={
+            rehearsal ? JSON.stringify(rehearsal) : undefined
+          }
           data-active-release={health.releases.activeReleaseSetId ?? ""}
           data-previous-release={health.releases.previousReleaseSetId ?? ""}
         >
@@ -534,5 +661,124 @@ export default function AdminOperationsRoute({
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export function OperationConfirmation({
+  review,
+  storageKey,
+}: {
+  review?: {
+    id: string;
+    revision: number;
+    patientName: string | null;
+    kind: string;
+  };
+  storageKey: string;
+}) {
+  const copy = useWorkflowControlsCopy();
+  const { common } = useTranslations();
+  const intent = review ? "exclude-review" : "start-history-backfill";
+  const title = review ? copy.exclude : copy.backfill;
+  const navigation = useNavigation();
+  const [open, setOpen] = useState(false);
+  const [operationId, setOperationId] = useState("");
+  const submitted = useRef(false);
+  const pending = navigation.state !== "idle";
+  useEffect(() => {
+    if (!pending && submitted.current) {
+      submitted.current = false;
+      setOpen(false);
+    }
+  }, [pending]);
+  return (
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (pending) return;
+        if (next && !review) {
+          let id = operationId;
+          try {
+            id = sessionStorage.getItem(storageKey) ?? "";
+          } catch {
+            /* Fall back to component state. */
+          }
+          setOperationId(id || crypto.randomUUID());
+        }
+        setOpen(next);
+      }}
+    >
+      <AlertDialogTrigger asChild>
+        <Button type="button" variant="outline" disabled={pending}>
+          {title}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {review
+              ? `${review.patientName ?? ""} · ${review.kind} · ${review.id}. ${copy.excludeEffect}`
+              : copy.scope}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <Form
+          method="post"
+          action={href("/admin/operations")}
+          className="space-y-4"
+          onSubmit={(event) => {
+            if (pending || submitted.current) {
+              event.preventDefault();
+              return;
+            }
+            submitted.current = true;
+            if (!review) {
+              try {
+                sessionStorage.setItem(storageKey, operationId);
+              } catch {
+                /* In-memory retry remains available. */
+              }
+            }
+          }}
+        >
+          <input type="hidden" name="intent" value={intent} />
+          {review ? (
+            <>
+              <input type="hidden" name="taskId" value={review.id} />
+              <input
+                type="hidden"
+                name="expectedRevision"
+                value={review.revision}
+              />
+            </>
+          ) : (
+            <input type="hidden" name="operationId" value={operationId} />
+          )}
+          <label className="block text-sm">
+            {copy.reason}
+            <input
+              className="mt-1 w-full rounded-md border bg-background px-3 py-2"
+              name="reason"
+              required
+              pattern=".*\S.*"
+            />
+          </label>
+          <AlertDialogFooter>
+            <AlertDialogCancel type="button" disabled={pending}>
+              {common.actions.cancel}
+            </AlertDialogCancel>
+            <Button
+              type="submit"
+              disabled={pending}
+              variant="destructive"
+              name="confirmed"
+              value={intent}
+            >
+              {pending ? common.status.pending : title}
+            </Button>
+          </AlertDialogFooter>
+        </Form>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

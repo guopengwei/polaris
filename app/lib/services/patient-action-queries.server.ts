@@ -279,6 +279,7 @@ export async function getPatientActions(
         task.resolutionCode === "historical_only" ||
         doc?.status === "archived",
       taskId: task.id,
+      taskRevision: task.revision,
       itemId: task.refreshItemId,
       refreshId: task.refreshId,
       canResolve:

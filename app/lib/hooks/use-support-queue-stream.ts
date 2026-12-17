@@ -27,7 +27,8 @@ export function useSupportQueueStream(actorId: string, onUpdate: () => void) {
     }
     stream.onmessage = ({ data }) => {
       try {
-        if (JSON.parse(data)?.type === "queue:update") schedule();
+        const type = JSON.parse(data)?.type;
+        if (type === "queue:update" || type === "queue:degraded") schedule();
       } catch {
         logger.warn("support_queue_stream_parse_failed");
       }

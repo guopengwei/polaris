@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -29,6 +29,7 @@ import {
 } from "~/lib/queries/second-opinion.server";
 import {
   type SecondOpinionActionData as ActionData,
+  getSecondOpinionReportPage,
   getWorkspacePresentation,
   type SecondOpinionWorkspaceData as LoaderData,
 } from "~/lib/second-opinion/workspace";
@@ -84,11 +85,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
     runtimeEnv = undefined;
   }
 
-  const [reports, jobs, hasMismatchReports, hasMismatchJobs] =
+  const reportPage = getSecondOpinionReportPage(request.url);
+  const [reportRows, jobs, hasMismatchReports, hasMismatchJobs] =
     await Promise.all([
       fetchSecondOpinionReports(user.id, {
         language: aiLanguage,
         includeCandidAssessment: false,
+        reportPage,
       }),
       fetchSecondOpinionJobs(user.id, {
         language: aiLanguage,
@@ -126,16 +129,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
     ]);
   const hasLanguageMismatchData = hasMismatchReports || hasMismatchJobs;
 
-  const contextHashes = Array.from(
-    new Set(
-      reports
-        .map((report) => report.contextHash)
-        .filter((hash): hash is string => Boolean(hash?.trim())),
-    ),
-  );
-
-  const [snapshotRows, latestSnapshot] = await Promise.all([
-    contextHashes.length > 0
+  const reports = reportRows.slice(0, 1);
+  const contextHash = reports[0]?.contextHash;
+  const [snapshotRows, latestSnapshot, latestReportRows] = await Promise.all([
+    contextHash?.trim()
       ? db
           .select({
             inputHash: patientContextSnapshots.inputHash,
@@ -146,11 +143,23 @@ export async function loader({ request }: LoaderFunctionArgs) {
           .where(
             and(
               eq(patientContextSnapshots.patientId, user.id),
-              inArray(patientContextSnapshots.inputHash, contextHashes),
+              eq(patientContextSnapshots.inputHash, contextHash),
             ),
           )
+          .orderBy(
+            desc(patientContextSnapshots.generatedAt),
+            desc(patientContextSnapshots.id),
+          )
+          .limit(1)
       : Promise.resolve([]),
     getLatestPatientSnapshot(db, user.id),
+    reportPage === 0
+      ? Promise.resolve(reports)
+      : fetchSecondOpinionReports(user.id, {
+          language: aiLanguage,
+          includeCandidAssessment: false,
+          reportPage: 0,
+        }),
   ]);
 
   const snapshotMetaByHash = Object.fromEntries(
@@ -174,6 +183,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return data<LoaderData>({
     patient: { name: user.name ?? null },
     reports,
+    reportHistory: {
+      page: reportPage,
+      hasOlder: reportRows.length > 1,
+      latestReport: latestReportRows[0] ?? null,
+    },
     jobs,
     conditionLabel: getSnapshotConditionLabel(latestSnapshot?.metadata),
     hasLanguageMismatchData,

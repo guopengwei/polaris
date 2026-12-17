@@ -136,6 +136,7 @@ export const patientCaregivers = sqliteTable(
     })
       .notNull()
       .default("view"),
+    grantRevision: integer("grant_revision").notNull().default(0),
     manageConfirmedAt: integer("manage_confirmed_at", { mode: "timestamp" }),
     manageConfirmedBy: text("manage_confirmed_by").references(() => user.id),
     featureFlags: text("feature_flags"),
@@ -2755,6 +2756,7 @@ export const campaignExportJobs = sqliteTable(
     errorCode: text("error_code"),
     errorMessage: text("error_message"),
     payload: text("payload"),
+    requestBinding: text("request_binding"),
     queueEnqueuedAt: integer("queue_enqueued_at", { mode: "timestamp" }),
     dispatchAttempts: integer("dispatch_attempts").notNull().default(0),
     lastDispatchError: text("last_dispatch_error"),

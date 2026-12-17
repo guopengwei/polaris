@@ -53,6 +53,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
+import { useWorkflowControlsCopy } from "~/lib/i18n/workflow-controls-copy";
 import { resolveDashboardAttention } from "~/lib/patient-dashboard/attention";
 import {
   formatBiomarkerDate,
@@ -112,6 +113,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
   } = overview;
   const translations = useTranslations();
   const t = translations.dashboard.overview;
+  const workflowCopy = useWorkflowControlsCopy();
 
   const dashboardLayoutData = useRouteLoaderData<
     DashboardLayoutRoute.ComponentProps["loaderData"]
@@ -121,12 +123,18 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
       ? dashboardLayoutData.careTeamSummary.supportTeamMembers
       : 0;
 
+  const openPatientActions =
+    dashboardLayoutData && "patientActions" in dashboardLayoutData
+      ? dashboardLayoutData.patientActions.counts.total
+      : 0;
+
   const isBrandNew =
+    openPatientActions === 0 &&
     metrics.totalDocuments === 0 &&
     metrics.timelineEventsTracked === 0 &&
     metrics.trackedBiomarkers === 0 &&
     supportTeamMembers === 0 &&
-    todos.length === 0 &&
+    metrics.totalTodos === 0 &&
     selfReportHighlights.length === 0;
 
   const { language } = useI18n();
@@ -136,10 +144,22 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
   const mobileSummary = useMemo(() => {
     const attention = resolveDashboardAttention({
       flaggedBiomarkers,
+      openPatientActions,
+      conflictingTodos: metrics.conflictingTodos,
       pendingTodos: metrics.pendingTodos,
       pendingDocuments: metrics.pendingDocuments,
     });
     switch (attention) {
+      case "patient_action":
+        return {
+          summary: `${translations.attention.title} (${openPatientActions})`,
+          nextStepTo: "/dashboard/needs-attention",
+        };
+      case "task_conflict":
+        return {
+          summary: workflowCopy.taskReview,
+          nextStepTo: patientRoutes.tasks(),
+        };
       case "flagged_biomarker":
         return {
           summary: formatTranslation(t.mobileSummary.withFlaggedBiomarkers, {
@@ -161,12 +181,16 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
         };
       default:
         return {
-          summary: t.mobileSummary.allClear,
+          summary: workflowCopy.dashboardClear,
           nextStepTo: href("/dashboard/timeline"),
         };
     }
   }, [
     flaggedBiomarkers,
+    openPatientActions,
+    metrics.conflictingTodos,
+    translations.attention.title,
+    workflowCopy,
     metrics.pendingDocuments,
     metrics.pendingTodos,
     t.mobileSummary,
@@ -187,7 +211,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
           key={`hero-${language}`}
           metrics={metrics}
           supportTeamMembers={supportTeamMembers}
-          hasTasks={todos.length > 0}
+          hasTasks={metrics.totalTodos > 0}
           hasSymptomNotes={selfReportHighlights.length > 0}
           isBrandNew={isBrandNew}
         />
@@ -200,7 +224,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
             </div>
 
             <div className="grid items-start gap-4 md:gap-6 lg:grid-cols-2">
-              <TodoPanel todos={todos} />
+              <TodoPanel todos={todos} metrics={metrics} />
               <BiomarkerPanel biomarkers={biomarkerHighlights} />
             </div>
 
@@ -543,18 +567,18 @@ function TimelinePanel({
   );
 }
 
-function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
+function TodoPanel({
+  todos,
+  metrics,
+}: {
+  todos: PatientOverviewData["todos"];
+  metrics: PatientOverviewData["metrics"];
+}) {
   const { todos: todosT } = useTranslations();
+  const copy = useWorkflowControlsCopy();
   const formatRelativeTime = useRelativeTimeFormatter();
   const formatRelativeTimeDistance = useRelativeTimeDistanceFormatter();
-  const pendingTodos = todos.filter((t) => !t.completed);
-  const overdueTodos = pendingTodos.filter((todo) => {
-    if (!todo.dueDate) {
-      return false;
-    }
-    const dueDate = parseIsoDate(todo.dueDate);
-    return dueDate ? dueDate.getTime() < Date.now() : false;
-  });
+  const { pendingTodos, overdueTodos, conflictingTodos } = metrics;
 
   return (
     <Card>
@@ -564,15 +588,18 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
           {todosT.title}
         </CardTitle>
         <CardDescription>
-          {pendingTodos.length === 0
-            ? todosT.summary.caughtUp
+          {conflictingTodos > 0 && (
+            <span className="block">{copy.taskReview}</span>
+          )}
+          {pendingTodos === 0
+            ? conflictingTodos === 0 && todosT.summary.caughtUp
             : formatTranslation(
-                overdueTodos.length > 0
+                overdueTodos > 0
                   ? todosT.summary.pendingOverdueTemplate
                   : todosT.summary.pendingTemplate,
                 {
-                  pending: pendingTodos.length,
-                  overdue: overdueTodos.length,
+                  pending: pendingTodos,
+                  overdue: overdueTodos,
                 },
               )}
         </CardDescription>
@@ -589,7 +616,10 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
             {todos.slice(0, 5).map((todo) => {
               const dueDate = todo.dueDate ? parseIsoDate(todo.dueDate) : null;
               const isOverdue =
-                dueDate && dueDate.getTime() < Date.now() && !todo.completed;
+                dueDate &&
+                dueDate.getTime() < Date.now() &&
+                !todo.completed &&
+                !todo.completionConflict;
               const isDueToday = dueDate && isSameLocalDay(dueDate, new Date());
               const dueDateValue = todo.dueDate ?? "";
 
@@ -598,7 +628,7 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
                   key={todo.id}
                   className="flex items-start gap-3 rounded-md border border-border/60 p-3"
                 >
-                  {todo.completed ? (
+                  {todo.completed && !todo.completionConflict ? (
                     <CheckCircle2Icon
                       className="mt-0.5 size-4 text-emerald-600"
                       aria-hidden

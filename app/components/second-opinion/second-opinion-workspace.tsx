@@ -1,6 +1,11 @@
 import { AlertCircleIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useFetcher, useRevalidator } from "react-router";
+import {
+  Link,
+  useFetcher,
+  useRevalidator,
+  useSearchParams,
+} from "react-router";
 import { toast } from "sonner";
 import { PurchaseCreditsDialog } from "~/components/billing";
 import { DashboardFeatureHero } from "~/components/layout/dashboard-feature-hero";
@@ -63,6 +68,7 @@ export function SecondOpinionWorkspace({
   } = presentation;
   const {
     reports,
+    reportHistory,
     jobs,
     patient,
     conditionLabel,
@@ -71,7 +77,14 @@ export function SecondOpinionWorkspace({
     analysisReportV2Enabled,
   } = data;
   const revalidator = useRevalidator();
-  const dashboard = useTranslations().dashboard;
+  const { common, dashboard } = useTranslations();
+  const [searchParams] = useSearchParams();
+  function reportPageLink(page: number) {
+    const params = new URLSearchParams(searchParams);
+    if (page === 0) params.delete("reportPage");
+    else params.set("reportPage", String(page));
+    return `?${params.toString()}`;
+  }
   const t = dashboard.secondOpinionPage;
   const latestReport = useMemo(() => {
     const sortedReports = [...reports].sort((a, b) => {
@@ -118,20 +131,23 @@ export function SecondOpinionWorkspace({
 
   return (
     <div className="space-y-4 md:space-y-8">
-      {hasLanguageMismatchData && reports.length === 0 && jobs.length === 0 && (
-        <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
-          <AlertCircleIcon className="h-4 w-4" />
-          <AlertTitle>{t.languageMismatch.title}</AlertTitle>
-          <AlertDescription className="space-y-3">
-            <p>{t.languageMismatch.description}</p>
-            <Button asChild variant="outline" size="sm">
-              <Link to={explorePath}>{dashboard.sidebar.items.explore}</Link>
-            </Button>
-          </AlertDescription>
-        </Alert>
-      )}
+      {hasLanguageMismatchData &&
+        !reportHistory?.latestReport &&
+        reports.length === 0 &&
+        jobs.length === 0 && (
+          <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+            <AlertCircleIcon className="h-4 w-4" />
+            <AlertTitle>{t.languageMismatch.title}</AlertTitle>
+            <AlertDescription className="space-y-3">
+              <p>{t.languageMismatch.description}</p>
+              <Button asChild variant="outline" size="sm">
+                <Link to={explorePath}>{dashboard.sidebar.items.explore}</Link>
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
       <SecondOpinionHero
-        report={latestReport}
+        report={reportHistory ? reportHistory.latestReport : latestReport}
         jobs={secondOpinionJobs}
         conditionLabel={conditionLabel}
         latestSnapshotHash={latestSnapshotHash}
@@ -164,6 +180,27 @@ export function SecondOpinionWorkspace({
         />
       ))}
 
+      {reportHistory && (reportHistory.page > 0 || reportHistory.hasOlder) ? (
+        <nav
+          aria-label={common.pagination.ariaLabel}
+          className="flex flex-wrap gap-2 print:hidden"
+        >
+          {reportHistory.page > 0 ? (
+            <Button asChild variant="outline">
+              <Link to={reportPageLink(reportHistory.page - 1)}>
+                {common.pagination.previous}
+              </Link>
+            </Button>
+          ) : null}
+          {reportHistory.hasOlder ? (
+            <Button asChild variant="outline">
+              <Link to={reportPageLink(reportHistory.page + 1)}>
+                {common.pagination.next}
+              </Link>
+            </Button>
+          ) : null}
+        </nav>
+      ) : null}
       <PageFeedback page="dashboard_second_opinion" className="print:hidden" />
     </div>
   );

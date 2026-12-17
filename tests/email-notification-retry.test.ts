@@ -1,3 +1,4 @@
+import { dispatchUrgentTodoEmails } from "@workers/notifications/todo-delivery";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -371,5 +372,38 @@ describe("task outbox authority", () => {
     await processTodoReminders(context.env);
     await processTodoReminders(context.env);
     expect(await db.select().from(emailNotifications)).toHaveLength(36);
+  });
+  it("fans out every urgent receipt for a 102-occurrence backlog in one tick", async () => {
+    const db = context.db;
+    for (let offset = 0; offset < 51; offset += 7) {
+      await db.insert(todo).values(
+        Array.from({ length: Math.min(7, 51 - offset) }, (_, index) => ({
+          id: `urgent-${index + offset}`,
+          title: "Synthetic",
+          userId: "patient",
+          patientId: "patient",
+          createdBy: "patient",
+          dueDate: new Date(now.getTime() + 5 * 60_000),
+          createdAt: now,
+          updatedAt: now,
+        })),
+      );
+    }
+    await processTodoReminders(context.env);
+    await processTodoReminders(context.env);
+    const receipts = (await db.query.emailNotifications.findMany()).filter(
+      (row) => row.template === "todo_due_urgent",
+    );
+    expect(receipts).toHaveLength(102);
+    expect(new Set(receipts.map((row) => row.idempotencyKey)).size).toBe(102);
+    await dispatchUrgentTodoEmails(context.env);
+    expect(context.queues.notification.drain()).toEqual(
+      expect.arrayContaining(
+        receipts.map((row) => ({
+          type: "urgent_todo_email",
+          notificationId: row.id,
+        })),
+      ),
+    );
   });
 });

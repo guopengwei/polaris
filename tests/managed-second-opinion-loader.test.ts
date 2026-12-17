@@ -96,6 +96,7 @@ describe("managed second-opinion loader disclosure boundary", () => {
     expect(mockFetchSecondOpinionReports).toHaveBeenCalledWith("patient-1", {
       language: "en",
       includeCandidAssessment: true,
+      reportPage: 0,
     });
     expect(mockFetchSecondOpinionJobs).toHaveBeenCalledWith("patient-1", {
       language: "en",

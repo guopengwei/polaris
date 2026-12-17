@@ -1,3 +1,4 @@
+import { clinicalSummaryGenerationKey } from "@workers/lib/genai/text-generation-contract";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import {
   ArrowRightIcon,
@@ -87,6 +88,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   const env = getRuntimeEnv();
   const queue = env.AI_QUEUE;
+  const generationKey = clinicalSummaryGenerationKey(env);
   const { language } = await resolveRequestLanguage(request);
 
   const [summary, snapshot] = await Promise.all([
@@ -103,6 +105,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
           snapshotMetadata: snapshot.metadata,
           snapshotHash: snapshot.inputHash,
           promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+          generationKey,
           language,
         })
       : null;
@@ -116,6 +119,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         patientId,
         snapshotHash: snapshot.inputHash,
         language,
+        generationKey,
       })
     : null;
 

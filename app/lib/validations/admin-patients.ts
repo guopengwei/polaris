@@ -110,6 +110,7 @@ export function createAdminPatientSchemas(dictionary: TranslationDictionary) {
     intent: z.literal("admin:patient.support:update"),
     patientId: patientIdField,
     relationshipId: relationshipIdField,
+    grantRevision: z.coerce.number().int().nonnegative(),
     relationship: relationshipField,
     accessLevel: accessLevelField.optional(),
     status: statusField.optional(),

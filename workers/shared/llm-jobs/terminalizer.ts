@@ -1,6 +1,7 @@
 import { getRuntimeBindings } from "@workers/shared/bindings";
 import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { finalizeJobPayment, type ServiceType } from "@workers/shared/payment";
+import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { mapCaseRefreshFailure } from "~/lib/case-refresh/failures";
@@ -41,7 +42,13 @@ export type LlmJobOwnerTerminalizerResult = {
   readonly refundOnCompletion?: boolean;
 };
 
+export type RecoveredCompletion = {
+  status: "completed";
+  resultRef?: string | null;
+};
 export interface LlmJobOwnerTerminalizer {
+  /** A publication can commit before the original worker writes its intent. */
+  recoverCompletion?(job: LlmJobRow): Promise<RecoveredCompletion | undefined>;
   complete(
     job: LlmJobRow,
     result: unknown,
@@ -55,6 +62,16 @@ export interface LlmJobOwnerTerminalizer {
 export type TerminalizeLlmJobInput = {
   readonly jobId: string;
   readonly owner: LlmJobOwnerTerminalizer;
+  /** Recovery must act only on the generation and lease it observed. */
+  readonly expected?: Pick<
+    LlmJobRow,
+    | "dispatchGeneration"
+    | "phase"
+    | "jobType"
+    | "status"
+    | "updatedAt"
+    | "leaseExpiresAt"
+  >;
   readonly outcome:
     | {
         readonly status: "completed";
@@ -237,6 +254,17 @@ export async function terminalizeLlmJob(
 ): Promise<boolean> {
   let job = await readJob(db, input.jobId);
   if (!job) return false;
+  const expected = input.expected;
+  if (
+    expected &&
+    (job.dispatchGeneration !== expected.dispatchGeneration ||
+      job.phase !== expected.phase ||
+      job.jobType !== expected.jobType ||
+      job.status !== expected.status ||
+      job.updatedAt.getTime() !== expected.updatedAt.getTime() ||
+      job.leaseExpiresAt?.getTime() !== expected.leaseExpiresAt?.getTime())
+  )
+    return false;
   if (isTerminalLlmJobState(job.status)) {
     if (options.requireNewTransition) return false;
     if (job.status !== input.outcome.status)
@@ -251,19 +279,52 @@ export async function terminalizeLlmJob(
   // A durable intent belongs to its original winner. Only recovery may
   // finish an existing intent, never another live publisher's afterCommit.
   if (options.requireLiveLease && job.terminalOutcome) return false;
+  const recovered =
+    !job.terminalOutcome && input.outcome.status === "failed"
+      ? await input.owner.recoverCompletion?.(job)
+      : undefined;
+  const requested = recovered ?? input.outcome;
   if (!job.terminalOutcome) {
     const [claimed] = await db
       .update(llmJobs)
-      .set({ terminalOutcome: JSON.stringify(input.outcome) })
+      .set({ terminalOutcome: JSON.stringify(requested) })
       .where(
         and(
           eq(llmJobs.id, job.id),
           eq(llmJobs.status, job.status),
           eq(llmJobs.attempt, job.attempt),
+          eq(llmJobs.dispatchGeneration, job.dispatchGeneration),
+          eq(llmJobs.phase, job.phase),
+          eq(llmJobs.jobType, job.jobType),
+          expected
+            ? and(
+                eq(llmJobs.updatedAt, expected.updatedAt),
+                expected.leaseExpiresAt
+                  ? eq(llmJobs.leaseExpiresAt, expected.leaseExpiresAt)
+                  : isNull(llmJobs.leaseExpiresAt),
+              )
+            : undefined,
           job.traceId === null
             ? isNull(llmJobs.traceId)
             : eq(llmJobs.traceId, job.traceId),
           isNull(llmJobs.terminalOutcome),
+          // A late guarded owner write may land after the recovery read.
+          // Never pin a failure on top of a completed owner.
+          job.worker === "guideline" && requested.status === "failed"
+            ? sql`NOT EXISTS (SELECT 1 FROM guideline_jobs g WHERE g.id=${job.legacyJobId ?? job.id} AND g.status='completed')`
+            : undefined,
+          job.worker === "trial-matcher" &&
+            job.jobType === "trial-candidate-assessment" &&
+            requested.status === "failed"
+            ? sql`NOT EXISTS (SELECT 1 FROM trial_candidate_assessments a
+                WHERE a.id=${job.id} AND a.patient_id=${job.patientId} AND a.lifecycle='current'
+                AND a.snapshot_id=json_extract(${llmJobs.payload},'$.expectedSnapshotId')
+                AND a.created_at=${llmJobs.createdAt}
+                AND NOT EXISTS (SELECT 1 FROM trial_candidate_shadow_runs sh WHERE sh.assessment_id=a.id))`
+            : undefined,
+          job.worker === "guideline" && recovered
+            ? sql`EXISTS (SELECT 1 FROM recoverable_guideline_results g WHERE g.job_id=${job.id} AND g.result_ref IS ${recovered.resultRef ?? null})`
+            : undefined,
           options.requireLiveLease
             ? and(
                 eq(llmJobs.status, "processing"),
@@ -276,10 +337,12 @@ export async function terminalizeLlmJob(
     if (!claimed) return false;
     job = claimed;
   }
+  const terminalIntent = job.terminalOutcome;
+  if (!terminalIntent) return false;
   const outcome = JSON.parse(
-    job.terminalOutcome!,
+    terminalIntent,
   ) as TerminalizeLlmJobInput["outcome"];
-  if (outcome.status !== input.outcome.status) return false;
+  if (outcome.status !== requested.status) return false;
   const desiredStatus = outcome.status;
   const failureCode = outcome.status === "failed" ? outcome.code : null;
   const safeFailureCode = sanitizeTransitionError(failureCode) ?? "none";
@@ -377,6 +440,8 @@ export async function terminalizeLlmJob(
         eq(llmJobs.id, job.id),
         eq(llmJobs.status, job.status),
         eq(llmJobs.attempt, input.attempt ?? job.attempt),
+        eq(llmJobs.dispatchGeneration, job.dispatchGeneration),
+        eq(llmJobs.terminalOutcome, terminalIntent),
         input.traceId === undefined
           ? undefined
           : input.traceId === null
@@ -402,5 +467,29 @@ export async function terminalizeLlmJob(
   );
   recordMetric(options, "llm_job.terminalized", terminal, safeFailureCode);
   await publishTransition(terminal, desiredStatus);
-  return true;
+  // Direct successful deliveries own their own PDF afterCommit. Interrupted
+  // owners recovered by the sweeper/claim need the same one-winner handoff.
+  if (
+    desiredStatus === "completed" &&
+    terminal.worker === "guideline" &&
+    terminal.jobType === "analysis" &&
+    terminal.resultRef &&
+    (!options.requireNewTransition || recovered)
+  ) {
+    const result = await db.get<{ language: string }>(
+      sql`SELECT language FROM recoverable_guideline_results WHERE job_id=${terminal.id}`,
+    );
+    if (result)
+      await enqueueReportPdfJob({
+        queue: getRuntimeBindings().queues.pdf,
+        logger: diagnostics,
+        reportType: "guideline",
+        reportId: terminal.resultRef,
+        patientId: terminal.patientId,
+        language: result.language,
+        metadata: { sourceJobId: terminal.id },
+      });
+  }
+  // Never execute a failed delivery's afterCommit after adopting success.
+  return desiredStatus === input.outcome.status;
 }

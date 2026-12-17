@@ -10,8 +10,8 @@ import {
   patientResolutionCommands,
 } from "~/lib/database/schema";
 import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
+import { extractionHold } from "~/lib/documents/extraction-disposition";
 import { writeInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
-import { needsLabReview } from "~/lib/documents/lab-observation";
 import {
   serializeExtractionMetadata,
   serializeInsightMetadata,
@@ -20,6 +20,7 @@ import {
   type DocumentReviewFacts,
   toConfirmedStructuredFacts,
 } from "~/lib/documents/review-facts";
+import { reviewNarrative } from "~/lib/documents/review-narrative";
 import { createVersionedDocumentStatusUpdate } from "~/lib/documents/status-updates";
 import {
   extractStructuredInsights,
@@ -262,16 +263,9 @@ export async function updateDocumentMarkdown({
         jobId,
         documentId,
         patientId,
-        summary:
-          summary?.trim() ||
-          (facts
-            ? [
-                ...facts.diagnoses,
-                ...facts.treatments,
-                ...facts.medications,
-              ].join("; ")
-            : undefined) ||
-          trimmedMarkdown.slice(0, 1000),
+        summary: facts
+          ? "Pending structured review"
+          : summary?.trim() || trimmedMarkdown.slice(0, 1000),
         insightMetadata: JSON.stringify({
           ...safeParseJson<Record<string, unknown>>(
             previousInsight?.insightMetadata,
@@ -356,12 +350,6 @@ export async function updateDocumentMarkdown({
       reviewerAuthority: authority,
     });
 
-  const chunkManifest = await createChunkManifest(documentId, trimmedMarkdown);
-  const tokenCount = chunkManifest.reduce(
-    (total, chunk) => total + chunk.tokenEstimate,
-    0,
-  );
-
   const now = new Date();
   // The structured writer has just recorded which earlier source jobs
   // remain accepted. Bind this exact revision to the publication CAS.
@@ -380,6 +368,24 @@ export async function updateDocumentMarkdown({
     (facts && existingMetadata.structuredReviewJobId !== insight.jobId)
   )
     throw new ResolutionSourceChangedError("document_source_changed");
+  // The original ingestion artifacts and submitted command are audit
+  // evidence. Never promote free-form OCR to a reviewed assertion.
+  const publicationText =
+    facts && structured
+      ? reviewNarrative(
+          structured.entities,
+          await loadDocumentReviewRows(documentId, patientId, {
+            ...insight,
+            insightMetadata: current.insightMetadata,
+          }),
+        )
+      : trimmedMarkdown;
+  const chunkManifest = await createChunkManifest(documentId, publicationText);
+  const tokenCount = chunkManifest.reduce(
+    (total, chunk) => total + chunk.tokenEstimate,
+    0,
+  );
+
   const correctedDate = facts ? structured?.documentDate : null;
   const existingExtraction =
     safeParseJson<Record<string, unknown>>(insight.extractionMetadata) ?? {};
@@ -395,8 +401,8 @@ export async function updateDocumentMarkdown({
     documentId,
     jobId: insight.jobId,
     revisionId: `review-${publicationId}`,
-    markdown: trimmedMarkdown,
-    extractedText: trimmedMarkdown,
+    markdown: publicationText,
+    extractedText: publicationText,
   });
   const artifactMetadata = JSON.stringify({
     schemaVersion: 1,
@@ -443,6 +449,9 @@ export async function updateDocumentMarkdown({
   const updatedExtraction = {
     ...existingExtraction,
     reviewCandidates: undefined,
+    ...(facts
+      ? { dateValidation: structured?.dateReview, labOccurrences: undefined }
+      : {}),
     ...(structured?.labOccurrences
       ? { labOccurrences: structured.labOccurrences }
       : {}),
@@ -460,8 +469,9 @@ export async function updateDocumentMarkdown({
         markdownStorageKey: artifactReferences.markdownStorageKey,
         extractedTextStorageKey: artifactReferences.extractedTextStorageKey,
         artifactMetadata,
-        summary:
-          typeof summary === "string" && summary.trim()
+        summary: facts
+          ? publicationText.slice(0, 1000)
+          : typeof summary === "string" && summary.trim()
             ? summary.trim()
             : structured
               ? [
@@ -634,21 +644,7 @@ async function rebuildStructuredDataFromManualReview({
     structured = null;
   }
 
-  if (
-    !structured ||
-    needsLabReview(structured) ||
-    (structured.dateReview?.omittedLabResultsMissingDate ?? 0) > 0 ||
-    (structured.dateReview?.omittedTimelineEventsMissingDate ?? 0) > 0 ||
-    !(
-      structured.entities.diagnoses.length ||
-      structured.entities.treatments.length ||
-      structured.entities.medications.length ||
-      structured.timelineEvents.length ||
-      structured.labResults.length
-    )
-  ) {
-    return null;
-  }
+  if (!structured || extractionHold(structured)) return null;
 
   try {
     await persistStructuredData({

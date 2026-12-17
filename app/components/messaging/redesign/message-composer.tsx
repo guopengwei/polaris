@@ -33,6 +33,12 @@ export function MessageComposer({
     threadId: string;
     operationId: string;
     revision: number;
+    previousReceipt: unknown;
+  } | null>(null);
+  const retryKey = useRef<{
+    threadId: string;
+    revision: number;
+    operationId: string;
   } | null>(null);
   const revision = useRef(0);
   const [announcement, setAnnouncement] = useState("");
@@ -61,9 +67,14 @@ export function MessageComposer({
     formData.append("threadId", threadId);
     formData.append("content", value);
 
-    const operationId = crypto.randomUUID();
+    const draft = retryKey.current;
+    const operationId =
+      draft?.threadId === threadId && draft.revision === revision.current
+        ? draft.operationId
+        : crypto.randomUUID();
     formData.set("operationId", operationId);
-    submitted.current = { threadId, operationId, revision: revision.current };
+    retryKey.current = { threadId, operationId, revision: revision.current };
+    submitted.current = { ...retryKey.current, previousReceipt: fetcher.data };
     setAnnouncement("");
     fetcher.submit(formData, { method: "post" });
   };
@@ -98,7 +109,8 @@ export function MessageComposer({
       fetcher.state !== "idle" ||
       sent.threadId !== threadId ||
       receipt?.threadId !== threadId ||
-      receipt.operationId !== sent.operationId
+      receipt.operationId !== sent.operationId ||
+      receipt === sent.previousReceipt
     )
       return;
     submitted.current = null;
@@ -108,6 +120,7 @@ export function MessageComposer({
       setAnnouncement(error);
       return;
     }
+    retryKey.current = null;
     if (sent.revision === revision.current) {
       setValue("");
       textareaRef.current?.focus();

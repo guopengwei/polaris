@@ -2592,6 +2592,77 @@ describe("trial matcher worker payment settlement", () => {
     expect(paymentRecord?.paymentStatus).toBe("refunded");
   });
 
+  it("keeps a last-attempt assess continuation intact after stale search delivery", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-last-attempt-continuation";
+    const jobId = randomUUID();
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+    await seedCanonicalTrialMatcherJob({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      phase: "assess",
+      attempt: 3,
+      maxAttempts: 3,
+    });
+    await context.env.DB.prepare(
+      "UPDATE llm_jobs SET dispatch_generation=2 WHERE id=?",
+    )
+      .bind(jobId)
+      .run();
+    expect(
+      (await processJobPayment(patientId, "patient", jobId, "trial_matcher"))
+        .canProceed,
+    ).toBe(true);
+    const ack = vi.fn();
+    const retry = vi.fn();
+    await trialMatcherWorker.queue(
+      createMessageBatch(
+        createLlmJobQueueMessage({
+          jobId,
+          worker: "trial-matcher",
+          jobType: "trial-matching",
+          phase: "search",
+          attempt: 3,
+          dispatchGeneration: 1,
+          traceId: randomUUID(),
+        }),
+        { attempts: 1, ack, retry },
+      ),
+      context.env,
+      createExecutionContext(),
+    );
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    expect(
+      await context.db.query.llmJobs.findFirst({
+        where: (table, { eq }) => eq(table.id, jobId),
+      }),
+    ).toMatchObject({
+      status: "queued",
+      phase: "assess",
+      attempt: 3,
+      dispatchGeneration: 2,
+      terminalOutcome: null,
+    });
+    expect(
+      await context.db.query.trialMatchingJobs.findFirst({
+        where: (table, { eq }) => eq(table.id, jobId),
+      }),
+    ).toMatchObject({ status: "queued" });
+    const payment = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { eq }) => eq(table.jobId, jobId),
+    });
+    expect(payment?.paymentStatus).not.toBe("refunded");
+  });
+
   it("runtime-v2 retries instead of acknowledging when terminal mirroring fails", async () => {
     const patientId = await seedPatient();
     const snapshotId = randomUUID();

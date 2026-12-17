@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   type AnySQLiteColumn,
+  check,
   index,
   integer,
   sqliteTable,
@@ -115,6 +116,31 @@ export const releaseActivations = sqliteTable("release_activations", {
   activatedAt: integer("activated_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
 });
+
+export const releaseGraphAttestations = sqliteTable(
+  "release_graph_attestations",
+  {
+    id: text("id").primaryKey().notNull(),
+    generation: text("generation").notNull(),
+    deploying: integer("deploying", { mode: "boolean" }).notNull(),
+    graphDigest: text("graph_digest"),
+    releaseSetId: text("release_set_id").references(() => releaseSets.id, {
+      onDelete: "restrict",
+    }),
+    manifestDigest: text("manifest_digest"),
+    verifiedAt: integer("verified_at", { mode: "timestamp" }),
+  },
+  (table) => [
+    check("release_graph_singleton", sql`${table.id} = 'global'`),
+    check("release_graph_deploying", sql`${table.deploying} IN (0, 1)`),
+    check(
+      "release_graph_complete_attestation",
+      sql`${table.releaseSetId} IS NULL OR (
+      ${table.graphDigest} IS NOT NULL AND ${table.manifestDigest} IS NOT NULL AND ${table.verifiedAt} IS NOT NULL
+    )`,
+    ),
+  ],
+);
 
 export const releaseSetEvents = sqliteTable(
   "release_set_events",

@@ -24,7 +24,13 @@ type LabObservation =
       referenceMin?: number;
       referenceMax?: number;
     }
-  | { kind: "bound"; operator: string; numericValue: number; text: string }
+  | {
+      kind: "bound";
+      operator: string;
+      numericValue: number;
+      text: string;
+      unit?: string;
+    }
   | { kind: "qualitative"; text: string };
 
 // The provider may supply a canonical JSON number or the printed source
@@ -78,7 +84,8 @@ export function parseLabObservation(
       kind: "bound",
       operator,
       numericValue: number,
-      text: unit ? text + " " + unit : text,
+      text,
+      unit,
     };
   }
   if (number !== null && !explicit) {

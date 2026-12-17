@@ -287,7 +287,7 @@ export async function persistStructuredData({
               value: labResult.type === "numeric" ? labResult.value : null,
               stringValue:
                 labResult.type === "qualitative" ? labResult.value : null,
-              unit: labResult.type === "numeric" ? labResult.unit : "",
+              unit: labResult.unit ?? "",
               referenceMin:
                 labResult.type === "numeric"
                   ? (labResult.referenceMin ?? null)
@@ -323,7 +323,7 @@ export async function persistStructuredData({
                 resultType: "qualitative" as const,
                 value: null,
                 stringValue: labResult.value,
-                unit: "",
+                unit: labResult.unit ?? "",
                 referenceMin: null,
                 referenceMax: null,
                 isFlagged,

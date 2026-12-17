@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Env } from "@workers/shared/bindings";
 import { sendEmailMessage } from "@workers/shared/email";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import {
   afterAll,
   afterEach,
@@ -13,7 +13,12 @@ import {
   vi,
 } from "vitest";
 import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
-import { patientCaregivers, user } from "~/lib/database/schema";
+import {
+  emailNotifications,
+  patientCaregivers,
+  user,
+} from "~/lib/database/schema";
+import { updateCaregiverConnection } from "~/lib/services/admin-caregivers.server";
 import { removeSupportConnection } from "~/lib/services/admin-patients.server";
 import {
   acceptInvitation,
@@ -27,6 +32,7 @@ import {
   updateCaregiverAccessLevel,
 } from "~/lib/services/caregiver-access.server";
 import { notifyPendingInvitation } from "~/lib/services/caregiver-notifications.server";
+import { emailSubmissionFence } from "~/lib/services/email-submission-fence.server";
 import {
   approveSupportManageAccess,
   denySupportManageAccess,
@@ -276,6 +282,152 @@ describe("caregiver access service", () => {
     ).toBe(false);
     await revokeAccess({ ...grant, relationshipId: next.relationshipId });
     expect(await hasCaregiverAccess(grant)).toBe(false);
+  });
+
+  it("omits a former grant and only projects minimal contact data on a fresh invitation", async () => {
+    const grant = await activeGrant();
+    const updatedEmail = "updated-patient@example.test";
+    expect(await getCaregiverPatients(grant.caregiverId)).toHaveLength(1);
+    await revokeAccess(grant);
+    await context.db
+      .update(user)
+      .set({ email: updatedEmail })
+      .where(eq(user.id, grant.patientId));
+    expect(await getCaregiverPatients(grant.caregiverId)).toEqual([]);
+    const next = await inviteCaregiver({
+      patientId: grant.patientId,
+      invitedBy: grant.patientId,
+      caregiverEmail: "caregiver@example.com",
+    });
+    expect(await getCaregiverPatients(grant.caregiverId)).toMatchObject([
+      {
+        id: next.relationshipId,
+        status: "pending",
+        patient: { name: "Test Patient" },
+      },
+    ]);
+    expect(
+      JSON.stringify(await getCaregiverPatients(grant.caregiverId)),
+    ).not.toContain(updatedEmail);
+    await context.db
+      .update(patientCaregivers)
+      .set({ invitationExpiresAt: new Date(1) })
+      .where(eq(patientCaregivers.id, next.relationshipId));
+    expect(await getCaregiverPatients(grant.caregiverId)).toEqual([]);
+  });
+
+  it("consumes a pending Manage request when toggling permissions directly", async () => {
+    const grant = await activeGrant();
+    await requestSupportAccessElevation(grant);
+    expect(await getManageAccessRequests(grant.patientId)).toHaveLength(1);
+    await updateCaregiverAccessLevel({ ...grant, accessLevel: "edit" });
+    await updateCaregiverAccessLevel({ ...grant, accessLevel: "view" });
+    expect(await getManageAccessRequests(grant.patientId)).toHaveLength(0);
+    expect(
+      (await context.db.query.supportAuditEntries.findMany()).map(
+        (a) => a.action,
+      ),
+    ).toEqual([
+      "request_manage_access",
+      "approve_manage_access",
+      "deny_manage_access",
+    ]);
+    await requestSupportAccessElevation(grant);
+    expect(await getManageAccessRequests(grant.patientId)).toHaveLength(1);
+  });
+
+  it("keeps Manage across metadata edits and asks the patient to confirm a genuine upgrade", async () => {
+    const grant = await activeGrant();
+    await updateCaregiverAccessLevel({ ...grant, accessLevel: "edit" });
+    const current = await getPatientCaregivers(grant.patientId);
+    const updated = await updateCaregiverConnection({
+      ...grant,
+      relationship: "Family",
+      accessLevel: "edit",
+      grantRevision: current[0]?.grantRevision ?? -1,
+    });
+    expect(updated).toMatchObject({
+      relationship: "Family",
+      accessLevel: "edit",
+    });
+    const down = await updateCaregiverConnection({
+      ...grant,
+      accessLevel: "view",
+      grantRevision: updated.grantRevision,
+    });
+    const up = await updateCaregiverConnection({
+      ...grant,
+      accessLevel: "edit",
+      grantRevision: down.grantRevision,
+    });
+    expect(up).toMatchObject({
+      requestedAccessLevel: "edit",
+      accessLevel: "view",
+    });
+    expect(await getManageAccessRequests(grant.patientId)).toMatchObject([
+      { relationshipId: grant.relationshipId },
+    ]);
+  });
+
+  it("fences a queued approval superseded by a newer denial while allowing the current decision", async () => {
+    const grant = await activeGrant();
+    const approvalId = await updateCaregiverAccessLevel({
+      ...grant,
+      accessLevel: "edit",
+    });
+    context.env.CAREGIVER_MANAGE_CAPABILITIES_V1 = "false";
+    expect((await getPatientCaregivers(grant.patientId))[0]?.writes).toEqual({
+      documents: true,
+      messages: false,
+      tasks: false,
+    });
+    context.env.CAREGIVER_MANAGE_CAPABILITIES_V1 = "true";
+    expect((await getPatientCaregivers(grant.patientId))[0]?.writes).toEqual({
+      documents: true,
+      messages: true,
+      tasks: true,
+    });
+    const denialId = await updateCaregiverAccessLevel({
+      ...grant,
+      accessLevel: "view",
+    });
+    const now = new Date();
+    for (const [decisionId, decision] of [
+      [approvalId, "approved"],
+      [denialId, "denied"],
+    ]) {
+      const payload = {
+        patientId: grant.patientId,
+        relationshipId: grant.relationshipId,
+        decisionId,
+        decision,
+      };
+      const id = randomUUID();
+      const [row] = await context.db
+        .insert(emailNotifications)
+        .values({
+          id,
+          recipientUserId: grant.caregiverId,
+          to: "caregiver@example.com",
+          subject: "Manage decision",
+          template: "manage_access_request_decision",
+          data: JSON.stringify(payload),
+          createdAt: now,
+          updatedAt: now,
+        })
+        .returning();
+      if (!row) throw new Error("missing synthetic notification");
+      const result = await context.db
+        .select({ id: emailNotifications.id })
+        .from(emailNotifications)
+        .where(
+          and(
+            eq(emailNotifications.id, id),
+            emailSubmissionFence(row, payload, now),
+          ),
+        );
+      expect(result).toEqual(decision === "approved" ? [] : [{ id }]);
+    }
   });
 
   it("records one decision per request and projects only the matching grant", async () => {

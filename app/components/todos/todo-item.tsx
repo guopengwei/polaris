@@ -23,6 +23,8 @@ import {
 } from "~/hooks/use-relative-time";
 import type { SelectTodo } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
+import { useWorkflowControlsCopy } from "~/lib/i18n/workflow-controls-copy";
+import { hasTaskCompletionConflict } from "~/lib/task-state";
 import { cn, parseTodoDueDate } from "~/lib/utils";
 
 type TodoWithPatient = SelectTodo & { patientName?: string };
@@ -43,6 +45,8 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
   const formatRelativeTime = useRelativeTimeFormatter();
   const formatRelativeTimeDistance = useRelativeTimeDistanceFormatter();
   const fetcher = useFetcher();
+  const copy = useWorkflowControlsCopy();
+  const conflicting = hasTaskCompletionConflict(todo.completed, todo.column);
   const isChecked =
     fetcher.state !== "idle" && fetcher.formData?.get("completed") != null
       ? fetcher.formData.get("completed") === "true"
@@ -54,7 +58,8 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
   // Parse due date if it exists
   const dueDate = parseTodoDueDate(todo.dueDate);
   const now = new Date();
-  const isOverdue = dueDate && dueDate.getTime() < now.getTime() && !isChecked;
+  const isOverdue =
+    dueDate && dueDate.getTime() < now.getTime() && !isChecked && !conflicting;
   const isDueToday = dueDate && isSameLocalDay(dueDate, now);
   const dueDateIsoString = dueDate ? dueDate.toISOString() : "";
 
@@ -76,7 +81,10 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
             id={id}
             name={id}
             disabled={isSubmitting}
-            checked={isChecked}
+            checked={conflicting && !isSubmitting ? "indeterminate" : isChecked}
+            aria-describedby={
+              conflicting ? `${id}-completion-conflict` : undefined
+            }
             onCheckedChange={() => {
               fetcher.submit(
                 {
@@ -171,6 +179,14 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
             </div>
           </div>
 
+          {conflicting && (
+            <p
+              id={`${id}-completion-conflict`}
+              className="text-muted-foreground text-sm"
+            >
+              {copy.taskConflict}
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             {todo.patientName ? (
               <Badge

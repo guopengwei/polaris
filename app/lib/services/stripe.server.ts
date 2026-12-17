@@ -1,9 +1,10 @@
-import { and, eq, isNull, or } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 import Stripe from "stripe";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
 import {
   creditTransactions,
+  integrationDeadLetters,
   stripeCheckoutSessions,
   stripeCustomers,
 } from "~/lib/database/schema";
@@ -300,10 +301,18 @@ export async function fulfillCheckoutSessionPurchase(
   ) {
     return { manualReview: "checkout_payment_unverified" };
   }
-  const session = await db.query.stripeCheckoutSessions.findFirst({
-    where: eq(stripeCheckoutSessions.id, sessionId),
-  });
-  if (!session) throw new Error("checkout_session_not_found");
+  const readCheckout = () =>
+    db.query.stripeCheckoutSessions.findFirst({
+      where: eq(stripeCheckoutSessions.id, sessionId),
+    });
+  let session = await readCheckout();
+  if (!session) {
+    // Allow the local order write to become visible. If it never arrives,
+    // acknowledge only after the signed event enters durable manual review.
+    await new Promise<void>((resolve) => setTimeout(resolve, 100));
+    session = await readCheckout();
+  }
+  if (!session) return { manualReview: "checkout_session_not_found" };
   if (
     session.stripeCustomerId !== customerId ||
     session.amountCents !== checkout.amount_total ||
@@ -378,6 +387,9 @@ export async function markCheckoutSessionExpired(
       and(
         eq(stripeCheckoutSessions.id, sessionId),
         eq(stripeCheckoutSessions.status, "pending"),
+        sql`NOT EXISTS (SELECT 1 FROM credit_transactions t
+          WHERE t.stripe_session_id=${stripeCheckoutSessions.id}
+            AND t.user_id=${stripeCheckoutSessions.userId} AND t.type='purchase')`,
       ),
     );
 }
@@ -389,4 +401,66 @@ export async function getCheckoutSession(sessionId: string) {
   return db.query.stripeCheckoutSessions.findFirst({
     where: eq(stripeCheckoutSessions.id, sessionId),
   });
+}
+
+export async function getOwnedCheckoutPaymentStatus(
+  userId: string,
+  sessionHint: string | null,
+): Promise<{
+  id: string;
+  status: "pending" | "credited" | "canceled" | "review";
+  credits: number;
+} | null> {
+  const sessionId = stripeObjectId(sessionHint);
+  if (sessionHint !== null && !sessionId?.startsWith("cs_")) return null;
+  const checkout = await db.query.stripeCheckoutSessions.findFirst({
+    where: and(
+      eq(stripeCheckoutSessions.userId, userId),
+      sessionId
+        ? eq(stripeCheckoutSessions.id, sessionId)
+        : eq(stripeCheckoutSessions.status, "pending"),
+    ),
+    orderBy: [
+      desc(stripeCheckoutSessions.createdAt),
+      desc(stripeCheckoutSessions.id),
+    ],
+  });
+  if (!checkout) return null;
+  const review = await db.query.integrationDeadLetters.findFirst({
+    columns: { id: true },
+    where: and(
+      eq(integrationDeadLetters.queueName, "stripe-wallet-review"),
+      eq(integrationDeadLetters.status, "pending"),
+      sql`(json_extract(CASE WHEN json_valid(payload) THEN payload END, '$.objectId')=${checkout.id}
+        OR json_extract(CASE WHEN json_valid(payload) THEN payload END, '$.paymentIntentId')=${checkout.paymentIntentId})`,
+    ),
+  });
+  const purchase =
+    checkout.status === "completed"
+      ? await db.query.creditTransactions.findFirst({
+          columns: { id: true },
+          where: and(
+            eq(creditTransactions.userId, userId),
+            eq(creditTransactions.type, "purchase"),
+            eq(creditTransactions.stripeSessionId, checkout.id),
+            eq(creditTransactions.amount, checkout.creditsPurchased),
+            checkout.paymentIntentId
+              ? eq(
+                  creditTransactions.stripePaymentIntentId,
+                  checkout.paymentIntentId,
+                )
+              : sql`0`,
+          ),
+        })
+      : null;
+  const status = review
+    ? "review"
+    : purchase
+      ? "credited"
+      : checkout.status === "pending"
+        ? "pending"
+        : checkout.status === "expired"
+          ? "canceled"
+          : "review";
+  return { id: checkout.id, status, credits: checkout.creditsPurchased };
 }

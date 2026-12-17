@@ -9,7 +9,6 @@ import {
   getThreadMessages,
   getUserThreads,
   type Message,
-  markMessagesAsRead,
 } from "~/lib/services/messaging.server";
 import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import MessagesRoute, {
@@ -29,16 +28,27 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const includeArchived = url.searchParams.get("includeArchived") === "true";
   const requestedThreadId = url.searchParams.get("threadId");
 
-  const threads = (
+  const allThreads = (
     await getUserThreads({
       userId: access.actor.id,
       userRole,
-      includeArchived,
+      includeArchived: true,
     })
   ).filter((thread) => thread.patientId === patientId);
+  const threads = allThreads.filter(
+    (thread) =>
+      includeArchived ===
+      Boolean(
+        userRole === "patient"
+          ? thread.archivedByPatient
+          : thread.archivedByCaregiver,
+      ),
+  );
   const currentThread = requestedThreadId
-    ? threads.find((thread) => thread.id === requestedThreadId)
-    : threads[0];
+    ? allThreads.find((thread) => thread.id === requestedThreadId)
+    : url.searchParams.get("view") === "threads"
+      ? undefined
+      : threads[0];
 
   let messages: Message[] | undefined;
   let unreadCount = 0;
@@ -49,19 +59,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       userId: access.actor.id,
       limit: 100,
     });
-    if (access.capabilities["message.write"]) {
-      const marked = await markMessagesAsRead({
-        threadId: currentThread.id,
-        userId: access.actor.id,
-        userRole,
-        messageIds: messages.map((message) => message.id),
-      });
-      // Keep the pre-read count for the divider, but only remove the IDs
-      // acknowledged by this page from the sidebar badge.
-      if (marked > 0) {
-        currentThread.unreadCountCaregiver = Math.max(0, unreadCount - marked);
-      }
-    }
   }
 
   return data<MessagesLoaderData>({

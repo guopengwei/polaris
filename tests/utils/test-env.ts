@@ -206,9 +206,23 @@ function cleanSql(source: string) {
     .join("\n");
 }
 
-async function applySeed(db: SqlJsD1Database) {
+async function applySeed(
+  db: SqlJsD1Database,
+  seedUnsettledResearchRewards: boolean,
+) {
   const contents = await readFile(seedFile, "utf8");
   const sql = cleanSql(contents).trim();
+  if (!seedUnsettledResearchRewards) {
+    // Most tests use the demo account as a generic fixture, not a payout
+    // participant. Preserve realistic hold behavior without burdening teardown.
+    await db.exec(
+      sql.replace(
+        /INSERT INTO (reward_ledger_entries|payment_batches|payment_batch_items|payment_records) \([\s\S]*?;\n/g,
+        "",
+      ),
+    );
+    return;
+  }
   if (sql.length === 0) return;
   await db.exec(sql);
 }
@@ -494,6 +508,7 @@ async function ensureDefaultAdmin(
 
 type TestContextOptions = {
   seed?: boolean;
+  seedUnsettledResearchRewards?: boolean;
   maxBoundParameters?: number;
 };
 
@@ -510,11 +525,15 @@ export async function createTestContext(options: TestContextOptions = {}) {
 
 async function initializeTestContext(
   sqlite: SqlJsDatabase,
-  { seed = true, maxBoundParameters }: TestContextOptions,
+  {
+    seed = true,
+    seedUnsettledResearchRewards = false,
+    maxBoundParameters,
+  }: TestContextOptions,
 ) {
   const d1 = new SqlJsD1Database(sqlite, maxBoundParameters);
   if (seed) {
-    await applySeed(d1);
+    await applySeed(d1, seedUnsettledResearchRewards);
   }
 
   const documentQueue = createMemoryQueue();

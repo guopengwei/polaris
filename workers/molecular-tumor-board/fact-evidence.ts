@@ -65,6 +65,14 @@ export function alterationIdentity(
   if (!a.gene || !a.alteration || normalize(a.gene) === normalize(a.alteration))
     return "";
   if (!/^[A-Za-z0-9.-]+$/u.test(a.gene)) return "";
+  // A negative record must not be promoted by copying the negation into
+  // the alteration label instead of providing an affirmative identity.
+  if (
+    /\b(?:no|not|negative|absent|undetected|without|excluded|wild[ -]?type)\b|未检出|未见|阴性/iu.test(
+      [a.gene, a.alteration, a.hgvs].join(" "),
+    )
+  )
+    return "";
   const labels = [a.gene, a.alteration];
   if (a.hgvs && normalize(a.hgvs) !== normalize(a.alteration))
     labels.push(a.hgvs);
@@ -187,56 +195,95 @@ export function projectMtbExtraction(
     existing.push(row);
     byIdentity.set(row.identity, existing);
   }
-  const alterations = structuredClone(extraction?.alterations);
+  if (!extraction) return { projected: null, rows, evidenceFor };
+  const projected = structuredClone(extraction);
   let rejected = false;
-  if (extraction && alterations) {
-    for (const records of Object.values(alterations)) {
-      for (const record of records) {
-        const identity = alterationIdentity({
-          gene: record.gene ?? null,
-          alteration:
-            record.alteration ?? record.proteinChange ?? record.hgvs ?? "",
-          hgvs: record.hgvs ?? null,
+  const retained = new Set<string>();
+  const accept = (identity: string) => {
+    if (!evidenceFor(identity).length) {
+      rejected = true;
+      return false;
+    }
+    retained.add(identity);
+    return true;
+  };
+  // Filter before assigning IDs: compacted arrays must never inherit
+  // interpretation, tiers, or notes intended for a rejected record.
+  for (const records of Object.values(projected.alterations)) {
+    let count = 0;
+    for (const record of records) {
+      const identity = alterationIdentity({
+        gene: record.gene ?? null,
+        alteration:
+          record.alteration ?? record.proteinChange ?? record.hgvs ?? "",
+        hgvs: record.hgvs ?? null,
+      });
+      if (!accept(identity)) continue;
+      const evidence = evidenceFor(identity);
+      for (const key of MTB_ATTRIBUTES) {
+        const value = record[key];
+        if (value == null) continue;
+        const matches = evidence.filter((entry) => {
+          const row = entry.factId && rows.get(entry.factId);
+          return row && attributeMatches(key, value, row.attributes[key]);
         });
-        const evidence = evidenceFor(identity);
-        for (const key of MTB_ATTRIBUTES) {
-          const value = record[key];
-          if (value == null) continue;
-          const matches = evidence.filter((entry) => {
-            const row = entry.factId && rows.get(entry.factId);
-            return row && attributeMatches(key, value, row.attributes[key]);
-          });
-          const conflict = byIdentity
-            .get(identity)
-            ?.some(
-              (row) =>
-                key in row.attributes &&
-                !attributeMatches(key, value, row.attributes[key]),
-            );
-          if (!matches.length || conflict) {
-            rejected = true;
-            record[key] = null;
-          } else {
-            for (const match of matches) {
-              const keys = match.verifiedAttributes ?? [];
-              if (!keys.includes(key))
-                match.verifiedAttributes = [...keys, key];
-            }
+        const conflict = byIdentity
+          .get(identity)
+          ?.some(
+            (row) =>
+              key in row.attributes &&
+              !attributeMatches(key, value, row.attributes[key]),
+          );
+        if (!matches.length || conflict) {
+          rejected = true;
+          record[key] = null;
+        } else {
+          for (const match of matches) {
+            const keys = match.verifiedAttributes ?? [];
+            if (!keys.includes(key)) match.verifiedAttributes = [...keys, key];
           }
         }
       }
+      // The legacy renderer prints all fields in the record; carry only
+      // the bound identity and the individually checked attributes.
+      records[count++] = {
+        gene: record.gene ?? null,
+        alteration:
+          record.alteration ?? record.proteinChange ?? record.hgvs ?? null,
+        hgvs: record.hgvs ?? null,
+        vaf: record.vaf ?? null,
+        copyNumber: record.copyNumber ?? null,
+        classification: record.classification ?? null,
+      };
     }
+    records.length = count;
   }
-  const projected =
-    extraction && alterations
-      ? {
-          ...extraction,
-          alterations,
-          sourceGaps: [
-            ...new Set([...extraction.sourceGaps, ...(rejected ? [gap] : [])]),
-          ],
-        }
-      : null;
+  for (const key of ["msi", "tmb", "pdl1", "er", "pr", "her2"] as const) {
+    const value = projected.biomarkers[key];
+    if (value !== null && !accept(biomarkerIdentity(key, value)))
+      projected.biomarkers[key] = null;
+  }
+  projected.biomarkers.other = projected.biomarkers.other.filter((value) =>
+    accept(biomarkerIdentity("other", value)),
+  );
+  // Reconstruct provenance exclusively from bound rows. This also makes
+  // repeated projection of a checkpoint independent of model locators.
+  projected.factProvenance = [...retained].flatMap((identity) =>
+    evidenceFor(identity).flatMap((e) => {
+      const row = e.factId && rows.get(e.factId);
+      return row
+        ? [
+            {
+              fact: row.identity,
+              sourceRef: row.sourceRef,
+              locator: row.locator,
+            },
+          ]
+        : [];
+    }),
+  );
+  if (rejected || !retained.size)
+    projected.sourceGaps = [...new Set([gap, ...projected.sourceGaps])];
   return { projected, rows, evidenceFor };
 }
 

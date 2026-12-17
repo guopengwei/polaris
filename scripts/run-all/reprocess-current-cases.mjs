@@ -115,7 +115,9 @@ export async function runCurrentCaseReprocessingCli(
   const write = args.write === "true";
   const limit = Math.min(parseLimit(args.limit, 5), 5);
   const origin = args.origin ?? DEFAULT_ORIGIN;
-  const scope = args.scope;
+  const scope = args.scope ?? (write ? null : "all-current");
+  if (!["all-current", "failed-trials", "failed-documents"].includes(scope))
+    throw new Error("case_reprocessing_scope_required");
   const generation = Math.max(
     1,
     Math.min(Number.parseInt(args.generation ?? "1", 10), 5),
@@ -125,13 +127,14 @@ export async function runCurrentCaseReprocessingCli(
     Math.min(Number.parseInt(args["assessment-limit"] ?? "100", 10), 100),
   );
   const delayMs = Math.max(0, Number.parseInt(args["delay-ms"] ?? "0", 10));
-  const parsedMaxBatches = Number.parseInt(
-    args["max-batches"] ?? String(Number.MAX_SAFE_INTEGER),
-    10,
-  );
-  const maxBatches = Number.isSafeInteger(parsedMaxBatches)
-    ? Math.max(1, parsedMaxBatches)
-    : Number.MAX_SAFE_INTEGER;
+  const maxBatchesValue = args["max-batches"] ?? (write ? "" : "1");
+  const maxBatches = Number(maxBatchesValue);
+  if (
+    !/^[1-9]\d*$/u.test(maxBatchesValue) ||
+    !Number.isSafeInteger(maxBatches) ||
+    maxBatches > 100
+  )
+    throw new Error("case_reprocessing_max_batches_required_1_to_100");
   const token = randomBytes(32).toString("hex");
   const aggregate = {
     mode: write ? "write" : "dry-run",
@@ -142,6 +145,7 @@ export async function runCurrentCaseReprocessingCli(
     ambiguousCount: 0,
     retryableFailureCount: 0,
     issues: [],
+    nextCursor: null,
   };
 
   let operationError;
@@ -175,6 +179,7 @@ export async function runCurrentCaseReprocessingCli(
       aggregate.issues.push(...report.issues);
       batchCount += 1;
       cursor = report.nextCursor ?? undefined;
+      aggregate.nextCursor = cursor ?? null;
       if (cursor && delayMs > 0 && write && report.startedCount > 0) {
         await new Promise((resolve) => setTimeout(resolve, delayMs));
       }

@@ -8,12 +8,20 @@ import {
   type LlmJobMachineSnapshot,
 } from "~/lib/llm-jobs/fsm";
 import { createLogger } from "~/lib/observability/logger";
+import { consumesClaimAttempt } from "./attempt-policy";
 import { dispatchLlmJob, recoverPendingLlmJobDispatches } from "./dispatch";
 import {
   type LlmJobOwnerTerminalizer,
   terminalizeLlmJob,
 } from "./terminalizer";
 import type { LlmJobWorker } from "./types";
+
+// Paid D1: reserve 24 calls per terminal sync (owner proof, ledger, CAS,
+// recovery write), 4 per dispatch, two scans and >400 for sibling work.
+// Updated/due ordering is the durable continuation, including failed sends.
+const RECOVERY_CALL_BUDGET = 560;
+const DISPATCH_PAGE = 20;
+const SWEEP_PAGE = Math.floor((RECOVERY_CALL_BUDGET - 4 * DISPATCH_PAGE) / 24);
 
 const diagnostics = createLogger("llm-job-sweeper");
 
@@ -128,6 +136,7 @@ export async function sweepStuckLlmJobs(
   const staleJobs = await db
     .select({
       id: llmJobs.id,
+      dispatchGeneration: llmJobs.dispatchGeneration,
       terminalOutcome: llmJobs.terminalOutcome,
       worker: llmJobs.worker,
       jobType: llmJobs.jobType,
@@ -151,7 +160,7 @@ export async function sweepStuckLlmJobs(
       and(
         eq(llmJobs.worker, options.worker),
         options.jobType ? eq(llmJobs.jobType, options.jobType) : undefined,
-        or(isNull(llmJobs.terminalOutcome), lte(llmJobs.availableAt, now)),
+        lte(llmJobs.availableAt, now),
         or(
           and(
             eq(llmJobs.status, "queued"),
@@ -176,7 +185,7 @@ export async function sweepStuckLlmJobs(
       ),
     )
     .orderBy(llmJobs.updatedAt, llmJobs.id)
-    .limit(100);
+    .limit(SWEEP_PAGE);
 
   let requeued = 0;
   let markedFailed = 0;
@@ -191,6 +200,7 @@ export async function sweepStuckLlmJobs(
           db,
           {
             jobId: job.id,
+            expected: job,
             owner: options.ownerTerminalizer,
             outcome,
             attempt: job.attempt,
@@ -201,15 +211,20 @@ export async function sweepStuckLlmJobs(
         );
         continue;
       }
-      if (job.sweepAttempts >= maxSweepAttempts) {
+      const exhausted =
+        consumesClaimAttempt(job) && job.attempt >= job.maxAttempts;
+      if (exhausted || job.sweepAttempts >= maxSweepAttempts) {
         const failed = await terminalizeLlmJob(
           db,
           {
             jobId: job.id,
+            expected: job,
             owner: options.ownerTerminalizer,
             outcome: {
               status: "failed",
-              code: `${STALE_LLM_JOB_ERROR} (exceeded sweep retry cap)`,
+              code: exhausted
+                ? "attempt_budget_exhausted"
+                : `${STALE_LLM_JOB_ERROR} (exceeded sweep retry cap)`,
             },
             attempt: job.attempt,
             traceId: job.traceId,
@@ -231,7 +246,9 @@ export async function sweepStuckLlmJobs(
               sweepAttempts: job.sweepAttempts,
             },
             dims: {
-              reason: "sweep_retry_cap",
+              reason: exhausted
+                ? "attempt_budget_exhausted"
+                : "sweep_retry_cap",
             },
           });
         }
@@ -266,6 +283,10 @@ export async function sweepStuckLlmJobs(
             eq(llmJobs.id, job.id),
             eq(llmJobs.status, job.status),
             eq(llmJobs.updatedAt, job.updatedAt),
+            eq(llmJobs.dispatchGeneration, job.dispatchGeneration),
+            job.leaseExpiresAt
+              ? eq(llmJobs.leaseExpiresAt, job.leaseExpiresAt)
+              : isNull(llmJobs.leaseExpiresAt),
             isNull(llmJobs.terminalOutcome),
           ),
         )
@@ -349,6 +370,11 @@ export async function sweepStuckLlmJobs(
             eq(llmJobs.id, job.id),
             eq(llmJobs.attempt, job.attempt),
             eq(llmJobs.status, job.status),
+            eq(llmJobs.dispatchGeneration, job.dispatchGeneration),
+            eq(llmJobs.updatedAt, job.updatedAt),
+            job.traceId === null
+              ? isNull(llmJobs.traceId)
+              : eq(llmJobs.traceId, job.traceId),
           ),
         );
     }
@@ -376,6 +402,7 @@ export async function recoverAndSweepLlmJobs(
   options: SweepOptions,
 ): Promise<{ requeued: number; markedFailed: number }> {
   const recovered = await recoverPendingLlmJobDispatches(db, queue, {
+    limit: DISPATCH_PAGE,
     worker: options.worker,
     jobType: options.jobType,
     nowMs: options.nowMs,

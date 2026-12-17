@@ -1,11 +1,12 @@
 import { ArrowDownIcon, ArrowUpIcon, ClockIcon, CoinsIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   data,
   type LoaderFunctionArgs,
   type MetaFunction,
   redirect,
   useLoaderData,
+  useRevalidator,
 } from "react-router";
 
 import { CreditBalance, PurchaseCreditsDialog } from "~/components/billing";
@@ -29,6 +30,7 @@ import {
 } from "~/components/ui/table";
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getCreditCheckoutCopy } from "~/lib/i18n/credit-checkout-copy";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
@@ -37,6 +39,7 @@ import {
   getTransactionHistory,
   type TransactionHistoryEntry,
 } from "~/lib/services/credits.server";
+import { getOwnedCheckoutPaymentStatus } from "~/lib/services/stripe.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 export const meta: MetaFunction = ({ matches }) =>
@@ -50,12 +53,22 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw redirect("/settings/account");
   }
 
-  const [balance, transactions] = await Promise.all([
+  const query = new URL(request.url).searchParams;
+  const [balance, transactions, checkout] = await Promise.all([
     getCreditBalance(user.id),
     getTransactionHistory(user.id, 10),
+    getOwnedCheckoutPaymentStatus(user.id, query.get("session_id")),
   ]);
 
-  return data({ balance, transactions });
+  return data(
+    {
+      balance,
+      transactions,
+      checkout,
+      exitedCheckout: query.get("canceled") === "true",
+    },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }
 
 function getTransactionIcon(type: string) {
@@ -72,10 +85,27 @@ function getTransactionIcon(type: string) {
 }
 
 export default function CreditSettingsRoute() {
-  const { balance, transactions } = useLoaderData<typeof loader>();
+  const { balance, transactions, checkout, exitedCheckout } =
+    useLoaderData<typeof loader>();
+  const { state: refreshState, revalidate } = useRevalidator();
+  const poll = useRef({ id: "", attempts: 0 });
+  const checkoutId = checkout?.id;
+  const checkoutStatus = checkout?.status;
+  useEffect(() => {
+    if (!checkoutId || checkoutStatus !== "pending") return;
+    if (poll.current.id !== checkoutId)
+      poll.current = { id: checkoutId, attempts: 0 };
+    if (poll.current.attempts >= 5 || refreshState !== "idle") return;
+    const timer = window.setTimeout(() => {
+      poll.current.attempts += 1;
+      void revalidate();
+    }, 4_000);
+    return () => window.clearTimeout(timer);
+  }, [checkoutId, checkoutStatus, refreshState, revalidate]);
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
   const { language } = useI18n();
   const localeTag = getIntlLocaleTag(language);
+  const checkoutCopy = getCreditCheckoutCopy(language);
   const t = useTranslations();
   const settingsT = t.dashboard.settings.pages.credits;
   const transactionT = t.dashboard.billing.transactions;
@@ -123,6 +153,30 @@ export default function CreditSettingsRoute() {
   return (
     <SettingsLayout title={settingsT.title} description={settingsT.description}>
       <div className="space-y-6 px-4 py-6 sm:px-6">
+        {(checkout || exitedCheckout) && (
+          <div className="rounded-lg border bg-card p-4 text-sm">
+            <p role="status">
+              {checkout
+                ? formatTranslation(checkoutCopy[checkout.status], {
+                    credits: new Intl.NumberFormat(localeTag).format(
+                      checkout.credits,
+                    ),
+                  })
+                : checkoutCopy.exited}
+            </p>
+            {checkoutStatus === "pending" && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void revalidate()}
+                disabled={refreshState !== "idle"}
+                className="mt-3 min-h-11"
+              >
+                {checkoutCopy.refresh}
+              </Button>
+            )}
+          </div>
+        )}
         <div className="grid gap-4 lg:grid-cols-2">
           <CreditBalance
             data={balance}

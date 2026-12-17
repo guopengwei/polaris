@@ -522,7 +522,8 @@ export function assessMtbResultQuality(result: MtbResult) {
             ),
         ),
       ) &&
-      (evidenceCovered === findings.length ||
+      evidenceCovered === findings.length &&
+      (findings.length > 0 ||
         (result.summary.assessmentStatus !== "assessed" &&
           result.dataGaps.length > 0)),
     evidenceCovered,

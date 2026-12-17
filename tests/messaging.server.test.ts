@@ -73,6 +73,40 @@ describe("messaging service", () => {
     runtime.__CLOUDFLARE_ENV__ = context.env;
   });
 
+  it("returns one stable receipt and projection when a send acknowledgment is lost", async () => {
+    const { patientId, relationshipId } = await seedPatientAndCaregiver();
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+    const command = {
+      threadId: thread.id,
+      senderId: patientId,
+      senderRole: "patient" as const,
+      content: "A synthetic message",
+      operationId: "retry-operation-one",
+    };
+    const first = await sendMessage(command);
+    const originalSummary = await context.db.query.messageThreads.findFirst({
+      where: eq(messageThreads.id, thread.id),
+    });
+    const repeated = await sendMessage(command);
+    expect(repeated.id).toEqual(first.id);
+    expect(await context.db.select().from(messages)).toHaveLength(1);
+    expect(
+      await context.db.query.messageThreads.findFirst({
+        where: eq(messageThreads.id, thread.id),
+      }),
+    ).toMatchObject({
+      unreadCountCaregiver: 1,
+      lastMessagePreview: command.content,
+      mutationVersion: originalSummary?.mutationVersion,
+    });
+    await expect(
+      sendMessage({ ...command, content: "Unrelated content" }),
+    ).rejects.toThrow("message-operation-conflict");
+  });
+
   it("pages the latest 225 messages with tied timestamps and reads only delivered IDs", async () => {
     const { patientId, caregiverId, relationshipId } =
       await seedPatientAndCaregiver();

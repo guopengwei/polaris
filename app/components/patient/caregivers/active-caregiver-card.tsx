@@ -83,17 +83,8 @@ export function ActiveCaregiverCard({
 
   const accessForm = accessFetcher.formData;
   const isUpdatingAccess = accessForm?.get("relationshipId") === member.id;
-  const requestedAccess = isUpdatingAccess
-    ? accessForm?.get("accessLevel")
-    : null;
-
-  const effectiveAccessLevel =
-    isUpdatingAccess &&
-    (requestedAccess === "view" || requestedAccess === "edit")
-      ? (requestedAccess as CaregiverAccessLevel)
-      : member.accessLevel;
-
-  const canEdit = effectiveAccessLevel === "edit";
+  // Show committed permissions only. A submitted request is not a grant.
+  const canEdit = member.accessLevel === "edit";
   const accessLabel = canEdit
     ? t.card.permissionsSheet.levels.manage
     : t.card.permissionsSheet.levels.view;
@@ -115,6 +106,7 @@ export function ActiveCaregiverCard({
       {
         _intent: "update-access-level",
         relationshipId: member.id,
+        grantRevision: String(member.grantRevision),
         accessLevel: nextLevel,
       },
       { method: "post" },
@@ -210,142 +202,155 @@ export function ActiveCaregiverCard({
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between rounded-lg border border-border/60 bg-background px-3 py-2">
-        <div className="flex items-center gap-2">
-          <p className="font-semibold text-foreground text-sm">
-            {canEdit ? t.card.access.canEditTitle : t.card.access.viewOnlyTitle}
-          </p>
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-auto p-0.5 hover:bg-transparent"
-              >
-                <InfoIcon className="size-4 text-muted-foreground hover:text-foreground" />
-                <span className="sr-only">
-                  {t.card.permissionsSheet.viewDetailsAria}
-                </span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <SheetHeader>
-                <SheetTitle>{t.card.permissionsSheet.title}</SheetTitle>
-                <SheetDescription>
-                  {formatTranslation(
-                    t.card.permissionsSheet.descriptionTemplate,
-                    {
-                      name: memberDisplayName,
-                      level: accessLabel,
-                    },
-                  )}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="mt-6 space-y-6">
-                <div>
-                  <h4 className="mb-3 font-semibold text-sm">
-                    {t.card.permissionsSheet.whatTheyCanDo}
-                  </h4>
-                  <div className="space-y-3">
-                    <PermissionItem
-                      icon={<CheckCircleIcon className="size-5 text-success" />}
-                      label={t.card.permissionsSheet.items.viewDocuments.label}
-                      description={
-                        t.card.permissionsSheet.items.viewDocuments.description
-                      }
-                    />
-                    <PermissionItem
-                      icon={
-                        canEdit ? (
+      {member.status === "accepted" && (
+        <div className="mt-4 flex items-center justify-between rounded-lg border border-border/60 bg-background px-3 py-2">
+          <div className="flex items-center gap-2">
+            <p className="font-semibold text-foreground text-sm">
+              {canEdit
+                ? t.card.access.canEditTitle
+                : t.card.access.viewOnlyTitle}
+            </p>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto p-0.5 hover:bg-transparent"
+                >
+                  <InfoIcon className="size-4 text-muted-foreground hover:text-foreground" />
+                  <span className="sr-only">
+                    {t.card.permissionsSheet.viewDetailsAria}
+                  </span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent>
+                <SheetHeader>
+                  <SheetTitle>{t.card.permissionsSheet.title}</SheetTitle>
+                  <SheetDescription>
+                    {formatTranslation(
+                      t.card.permissionsSheet.descriptionTemplate,
+                      {
+                        name: memberDisplayName,
+                        level: accessLabel,
+                      },
+                    )}
+                  </SheetDescription>
+                </SheetHeader>
+                <div className="mt-6 space-y-6">
+                  <div>
+                    <h4 className="mb-3 font-semibold text-sm">
+                      {t.card.permissionsSheet.whatTheyCanDo}
+                    </h4>
+                    <div className="space-y-3">
+                      <PermissionItem
+                        icon={
                           <CheckCircleIcon className="size-5 text-success" />
-                        ) : (
-                          <ShieldAlertIcon className="size-5 text-muted-foreground" />
-                        )
-                      }
-                      label={
-                        t.card.permissionsSheet.items.uploadDocuments.label
-                      }
-                      description={
-                        t.card.permissionsSheet.items.uploadDocuments
-                          .description
-                      }
-                      disabled={!canEdit}
-                    />
-                    <PermissionItem
-                      icon={<CheckCircleIcon className="size-5 text-success" />}
-                      label={t.card.permissionsSheet.items.readMessages.label}
-                      description={
-                        t.card.permissionsSheet.items.readMessages.description
-                      }
-                    />
-                    <PermissionItem
-                      icon={
-                        canEdit ? (
+                        }
+                        label={
+                          t.card.permissionsSheet.items.viewDocuments.label
+                        }
+                        description={
+                          t.card.permissionsSheet.items.viewDocuments
+                            .description
+                        }
+                      />
+                      <PermissionItem
+                        icon={
+                          member.writes?.documents ? (
+                            <CheckCircleIcon className="size-5 text-success" />
+                          ) : (
+                            <ShieldAlertIcon className="size-5 text-muted-foreground" />
+                          )
+                        }
+                        label={
+                          t.card.permissionsSheet.items.uploadDocuments.label
+                        }
+                        description={
+                          t.card.permissionsSheet.items.uploadDocuments
+                            .description
+                        }
+                        disabled={!member.writes?.documents}
+                      />
+                      <PermissionItem
+                        icon={
                           <CheckCircleIcon className="size-5 text-success" />
-                        ) : (
-                          <ShieldAlertIcon className="size-5 text-muted-foreground" />
-                        )
-                      }
-                      label={t.card.permissionsSheet.items.sendMessages.label}
-                      description={
-                        t.card.permissionsSheet.items.sendMessages.description
-                      }
-                      disabled={!canEdit}
-                    />
-                    <PermissionItem
-                      icon={<CheckCircleIcon className="size-5 text-success" />}
-                      label={t.card.permissionsSheet.items.viewTasks.label}
-                      description={
-                        t.card.permissionsSheet.items.viewTasks.description
-                      }
-                    />
-                    <PermissionItem
-                      icon={
-                        canEdit ? (
+                        }
+                        label={t.card.permissionsSheet.items.readMessages.label}
+                        description={
+                          t.card.permissionsSheet.items.readMessages.description
+                        }
+                      />
+                      <PermissionItem
+                        icon={
+                          member.writes?.messages ? (
+                            <CheckCircleIcon className="size-5 text-success" />
+                          ) : (
+                            <ShieldAlertIcon className="size-5 text-muted-foreground" />
+                          )
+                        }
+                        label={t.card.permissionsSheet.items.sendMessages.label}
+                        description={
+                          t.card.permissionsSheet.items.sendMessages.description
+                        }
+                        disabled={!member.writes?.messages}
+                      />
+                      <PermissionItem
+                        icon={
                           <CheckCircleIcon className="size-5 text-success" />
-                        ) : (
-                          <ShieldAlertIcon className="size-5 text-muted-foreground" />
-                        )
-                      }
-                      label={t.card.permissionsSheet.items.manageTasks.label}
-                      description={
-                        t.card.permissionsSheet.items.manageTasks.description
-                      }
-                      disabled={!canEdit}
-                    />
+                        }
+                        label={t.card.permissionsSheet.items.viewTasks.label}
+                        description={
+                          t.card.permissionsSheet.items.viewTasks.description
+                        }
+                      />
+                      <PermissionItem
+                        icon={
+                          member.writes?.tasks ? (
+                            <CheckCircleIcon className="size-5 text-success" />
+                          ) : (
+                            <ShieldAlertIcon className="size-5 text-muted-foreground" />
+                          )
+                        }
+                        label={t.card.permissionsSheet.items.manageTasks.label}
+                        description={
+                          t.card.permissionsSheet.items.manageTasks.description
+                        }
+                        disabled={!member.writes?.tasks}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-              <SheetFooter className="mt-6">
-                <SheetClose asChild>
-                  <Button variant="outline">{commonT.actions.close}</Button>
-                </SheetClose>
-              </SheetFooter>
-            </SheetContent>
-          </Sheet>
-        </div>
+                <SheetFooter className="mt-6">
+                  <SheetClose asChild>
+                    <Button variant="outline">{commonT.actions.close}</Button>
+                  </SheetClose>
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
+          </div>
 
-        <div className="flex rounded-md border border-border p-0.5">
-          <Button
-            variant={!canEdit ? "secondary" : "ghost"}
-            size="sm"
-            className="h-7 px-3 text-xs"
-            onClick={() => handleAccessToggle("view")}
-            disabled={isUpdatingAccess}
-          >
-            {t.card.permissionsSheet.levels.view}
-          </Button>
-          <Button
-            variant={canEdit ? "secondary" : "ghost"}
-            size="sm"
-            className="h-7 px-3 text-xs"
-            onClick={() => handleAccessToggle("edit")}
-            disabled={isUpdatingAccess}
-          >
-            {t.card.permissionsSheet.levels.manage}
-          </Button>
+          <div className="flex rounded-md border border-border p-0.5">
+            <Button
+              variant={!canEdit ? "secondary" : "ghost"}
+              size="sm"
+              className="h-7 px-3 text-xs"
+              onClick={() => handleAccessToggle("view")}
+              disabled={isUpdatingAccess}
+            >
+              {t.card.permissionsSheet.levels.view}
+            </Button>
+            <Button
+              variant={canEdit ? "secondary" : "ghost"}
+              size="sm"
+              className="h-7 px-3 text-xs"
+              onClick={() => handleAccessToggle("edit")}
+              disabled={isUpdatingAccess}
+            >
+              {t.card.permissionsSheet.levels.manage}
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

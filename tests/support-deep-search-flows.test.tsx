@@ -86,8 +86,13 @@ function response(report: DeepSearchReportSummary, patientId = "patient") {
     citations: [],
   });
 }
-function open(reports: DeepSearchReportSummary[]) {
-  const loaderData = { reports, patientId: "patient", canManage: true };
+function open(reports: DeepSearchReportSummary[], searchAvailable = true) {
+  const loaderData = {
+    reports,
+    patientId: "patient",
+    canManage: true,
+    searchAvailable,
+  };
   const router = createMemoryRouter(
     [
       {
@@ -254,4 +259,18 @@ it("checks access and binds the private summary response to the named patient an
   expect(result.init?.headers).toMatchObject({
     "Cache-Control": "private, no-store",
   });
+});
+
+it("keeps history available when new external research is disabled", async () => {
+  open([], false);
+  expect(
+    (await screen.findByRole("tab", { name: t.newSearch.title })).hasAttribute(
+      "disabled",
+    ),
+  ).toBe(true);
+  expect(
+    (
+      await screen.findByRole("tab", { name: t.previousSearches.title })
+    ).getAttribute("aria-selected"),
+  ).toBe("true");
 });

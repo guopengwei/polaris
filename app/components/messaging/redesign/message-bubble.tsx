@@ -29,7 +29,9 @@ function MessageBubbleComponent({
   showTimestamp = true,
   canMutate = true,
 }: MessageBubbleProps) {
-  const common = useTranslations().common.actions;
+  const translations = useTranslations();
+  const common = translations.common.actions;
+  const statusLabels = translations.dashboard.messages.statusLabels;
   const formatRelativeTime = useRelativeTimeFormatter();
 
   let messageStatus: "sending" | "sent" | "read" = "sent";
@@ -123,14 +125,21 @@ function MessageBubbleComponent({
           </time>
           {isOwn && isLastInGroup && (
             <span className="ms-1">
+              <span className="sr-only">{statusLabels[messageStatus]}</span>
               {messageStatus === "read" && (
-                <CheckCheckIcon className="size-3 text-primary" />
+                <CheckCheckIcon className="size-3 text-primary" aria-hidden />
               )}
               {messageStatus === "sent" && (
-                <CheckIcon className="size-3 text-muted-foreground" />
+                <CheckIcon
+                  className="size-3 text-muted-foreground"
+                  aria-hidden
+                />
               )}
               {messageStatus === "sending" && (
-                <span className="size-2 animate-pulse rounded-full bg-muted-foreground motion-reduce:animate-none" />
+                <span
+                  className="size-2 animate-pulse rounded-full bg-muted-foreground motion-reduce:animate-none"
+                  aria-hidden
+                />
               )}
             </span>
           )}

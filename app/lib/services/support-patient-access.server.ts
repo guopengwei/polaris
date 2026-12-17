@@ -288,11 +288,15 @@ async function notifyCaregiverManageAccessDecision({
   env,
   caregiverId,
   decision,
+  decisionId,
+  relationshipId,
   patientId,
 }: {
   env?: Env | null;
   caregiverId: string;
   decision: "approved" | "denied";
+  decisionId: string;
+  relationshipId: string;
   patientId: string;
 }) {
   if (!env) return;
@@ -315,6 +319,8 @@ async function notifyCaregiverManageAccessDecision({
         patientId,
         caregiverName: caregiver.name ?? "there",
         decision: decisionLabel,
+        decisionId,
+        relationshipId,
         patientName: patient?.name ?? "your patient",
         dashboardUrl,
       },
@@ -433,6 +439,8 @@ async function settleManageRequest(
   await notifyCaregiverManageAccessDecision({
     env,
     patientId,
+    decisionId: id,
+    relationshipId,
     caregiverId: JSON.parse(result.metadata).caregiverId,
     decision: decision === "approve_manage_access" ? "approved" : "denied",
   }).catch(() => logger.warn("Manage access notification unavailable"));

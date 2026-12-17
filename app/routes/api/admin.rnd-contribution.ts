@@ -126,6 +126,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
         includeDocuments,
         includeBiomarkers,
         includeTimeline,
+        operationId: String(formData.get("operationId") ?? ""),
+        observedConsentRevision: String(
+          formData.get("observedConsentRevision") ?? "",
+        ),
         messages: {
           invalidCampaignStatus: errorsT.invalidCampaignStatus,
           campaignNotFound: errorsT.campaignNotFound,
@@ -138,6 +142,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
             uiCopy.dashboard.marketplace.toasts.exports.releaseNotApproved,
           sectionRequired: uiCopy.common.messages.invalidRequest,
           startFailed: uiCopy.common.messages.pleaseTryAgain,
+          consentChanged: errorsT.patientConsentRequired,
         },
       });
 

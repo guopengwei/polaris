@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { ErrorList } from "~/components/forms";
@@ -70,10 +70,15 @@ export function AddSupportDialog({
     },
   });
 
+  const consumed = useRef(fetcher.data);
   useEffect(() => {
-    if (fetcher.state !== "idle" || !fetcher.data) {
+    if (
+      fetcher.state !== "idle" ||
+      !fetcher.data ||
+      fetcher.data === consumed.current
+    )
       return;
-    }
+    consumed.current = fetcher.data;
     if (fetcher.data.status === "success") {
       toast.success(fetcher.data.message ?? t.toasts.added);
       setOpen(false);

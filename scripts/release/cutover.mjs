@@ -206,8 +206,48 @@ const historicalPins = readFileSync(
 ).match(/^WITH historical_review_pins AS \(\n {2}SELECT [^;]+?\n\)$/mu)?.[0];
 if (!historicalPins) throw new Error("cutover_review_query_missing");
 
-function reviewDrainQuery(afterPinning) {
-  return `${historicalPins}
+// After 0104, validate the persisted activation instead of re-inferring a
+// pre-migration pin. Rollback selects a release at a new, legitimate revision.
+const pinnedHistoricalReviews = `WITH historical_review_pins AS (
+  SELECT r.id AS refresh_id, e.revision AS original_revision
+  FROM case_refreshes r
+  JOIN release_sets s ON s.id = r.release_set_id AND s.status = 'retired'
+  JOIN release_activations a ON a.id = 'global' AND a.activated_at > r.created_at
+    AND a.active_release_set_id <> r.release_set_id
+  JOIN release_set_events e ON e.release_set_id = r.release_set_id
+    AND e.event_type IN ('activated', 'rolled_back') AND e.occurred_at < r.created_at
+    AND e.revision = r.activation_revision
+    AND e.revision > 0 AND e.revision < a.revision
+  WHERE r.status = 'waiting_for_review' AND r.initialized_revision = r.planning_revision
+    AND NOT EXISTS (SELECT 1 FROM patient_analysis_state p WHERE p.refresh_id = r.id)
+    AND NOT EXISTS (
+      SELECT 1 FROM release_set_events other WHERE other.event_id <> e.event_id AND (
+        other.revision = e.revision OR other.occurred_at = r.created_at
+        OR (other.occurred_at < r.created_at AND
+          (other.occurred_at >= e.occurred_at OR other.revision >= e.revision))
+        OR (other.occurred_at > r.created_at AND other.revision <= e.revision)
+      )
+    )
+    AND EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.refresh_id = r.id)
+    AND NOT EXISTS (
+      SELECT 1 FROM case_refresh_items i WHERE i.refresh_id = r.id AND (
+        i.status NOT IN ('blocked', 'completed', 'failed', 'review_required')
+        OR NOT EXISTS (
+          SELECT 1 FROM patient_analysis_state p
+          JOIN case_refreshes newer ON newer.id = p.refresh_id
+            AND newer.patient_id = r.patient_id AND newer.created_at > r.created_at
+            AND newer.snapshot_id = p.snapshot_id AND newer.release_set_id = p.release_set_id
+            AND newer.activation_revision > r.activation_revision
+          JOIN case_refresh_items current_item ON current_item.id = p.refresh_item_id
+            AND current_item.refresh_id = newer.id AND current_item.work_type = i.work_type
+          WHERE p.patient_id = r.patient_id AND p.report_family = i.work_type
+        )
+      )
+    )
+)`;
+
+function reviewDrainQuery(pins) {
+  return `${pins}
 SELECT
   (SELECT count(*) FROM analysis_admission_reservations WHERE state='active' AND lease_expires_at>unixepoch()) AS leases,
   (SELECT count(*) FROM campaign_export_jobs WHERE status IN ('queued','processing') OR lease_expires_at > unixepoch()) AS activeExports,
@@ -215,13 +255,12 @@ SELECT
   (SELECT count(*) FROM historical_review_pins) AS historicalReviews,
   (SELECT count(*) FROM case_refreshes r WHERE status IN ('planned','queued','running') OR
     (status='waiting_for_review' AND NOT EXISTS(SELECT 1 FROM patient_analysis_state p WHERE p.refresh_id=r.id)
-      AND NOT EXISTS(SELECT 1 FROM historical_review_pins h WHERE h.refresh_id=r.id
-        ${afterPinning ? "AND h.original_revision = r.activation_revision" : ""}))) AS unsafeRefreshes,
+      AND NOT EXISTS(SELECT 1 FROM historical_review_pins h WHERE h.refresh_id=r.id))) AS unsafeRefreshes,
   COALESCE((SELECT revision FROM release_activations WHERE id='global'),0) AS activationRevision`;
 }
 
-export const drainQuery = reviewDrainQuery(false);
-export const pinnedDrainQuery = reviewDrainQuery(true);
+export const drainQuery = reviewDrainQuery(historicalPins);
+export const pinnedDrainQuery = reviewDrainQuery(pinnedHistoricalReviews);
 
 export function applyCutover(
   target,

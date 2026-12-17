@@ -87,6 +87,7 @@ export function createAdminCaregiverSchemas(dictionary: TranslationDictionary) {
     intent: z.literal("admin:caregiver.patient:update"),
     caregiverId: caregiverIdField,
     relationshipId: relationshipIdField,
+    grantRevision: z.coerce.number().int().nonnegative(),
     relationship: relationshipField,
     accessLevel: accessLevelField.optional(),
     status: statusField.optional(),

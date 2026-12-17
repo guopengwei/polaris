@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -277,7 +277,7 @@ export async function processArtifactDeletionJob(input: {
     .update(artifactDeletionJobs)
     .set({
       status: "processing",
-      attempts: job.attempts + 1,
+      attempts: sql`${artifactDeletionJobs.attempts} + 1`,
       updatedAt: now,
     })
     .where(
@@ -374,12 +374,14 @@ export async function processArtifactDeletionJob(input: {
     !failures.length
   ) {
     try {
-      const verification = await input.r2.list({
-        prefix: `documents/${job.sourceId}/`,
-        limit: 1,
-      });
-      remainingPrefixPages =
-        verification.truncated || verification.objects.length > 0;
+      for (const family of ["documents", "reports"]) {
+        const verification = await input.r2.list({
+          prefix: `${family}/${job.sourceId}/`,
+          limit: 1,
+        });
+        remainingPrefixPages ||=
+          verification.truncated || verification.objects.length > 0;
+      }
     } catch {
       failures.push(new Error("original-inventory-incomplete"));
     }

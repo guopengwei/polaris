@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm";
-import { useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -7,8 +6,11 @@ import type {
 } from "react-router";
 import {
   data,
+  Form,
   redirect,
+  useActionData,
   useFetcher,
+  useNavigation,
   useRevalidator,
   useSearchParams,
 } from "react-router";
@@ -20,12 +22,14 @@ import { ConversationLayout } from "~/components/messaging/redesign/conversation
 import { ConversationSidebar } from "~/components/messaging/redesign/conversation-sidebar";
 import { ConversationView } from "~/components/messaging/redesign/conversation-view";
 import { useMessagePolling } from "~/components/messaging/use-message-polling";
+import { Button } from "~/components/ui/button";
 import { toCareRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { messages as messageRows, messageThreads } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { useWorkflowControlsCopy } from "~/lib/i18n/workflow-controls-copy";
 import { createLogger } from "~/lib/observability/logger";
 import { patientRoutes, supportRoutes, withQuery } from "~/lib/routes";
 import type {
@@ -37,7 +41,6 @@ import {
   getOrCreateThread,
   getThreadMessages,
   getUserThreads,
-  markMessagesAsRead,
   sendMessage,
   toggleThreadArchive,
 } from "~/lib/services/messaging.server";
@@ -56,6 +59,7 @@ export type MessagesLoaderData = {
   includeArchived: boolean;
   canonicalRoute?: string;
   canWriteMessages?: boolean;
+  startRelationshipId?: string;
 };
 
 const MESSAGES_ROUTE = "/dashboard/messages" as const;
@@ -101,7 +105,7 @@ export async function loader({
   const threads = await getUserThreads({
     userId: user.id,
     userRole,
-    includeArchived,
+    includeArchived: true,
   });
 
   let currentThread: MessageThreadWithParticipants | undefined;
@@ -113,27 +117,30 @@ export async function loader({
       ? thread.relationshipId === relationshipId
       : thread.id === threadId,
   );
+  let startRelationshipId: string | undefined;
   let canWriteMessages = userRole === "patient";
   if (relationshipId && !currentThread) {
     const relationship = await db.query.patientCaregivers.findFirst({
       where: (fields, operators) => operators.eq(fields.id, relationshipId),
     });
-    if (relationship) {
+    if (
+      relationship?.status === "accepted" &&
+      !relationship.revokedAt &&
+      !relationship.deletedAt &&
+      (userRole === "patient"
+        ? relationship.patientId === user.id
+        : relationship.caregiverId === user.id)
+    ) {
       const access = await requirePatientWorkspaceCapability(
         request,
         relationship.patientId,
         "message.read",
       );
-      if (access.capabilities["message.write"]) {
-        try {
-          currentThread = await getOrCreateThread({
-            relationshipId,
-            userId: user.id,
-          });
-        } catch (error) {
-          logger.error("Failed to load thread", undefined, error);
-        }
-      }
+      if (
+        access.capabilities["message.write"] &&
+        (userRole === "patient" || access.relationship?.id === relationshipId)
+      )
+        startRelationshipId = relationshipId;
     }
   }
   if (currentThread) {
@@ -156,22 +163,20 @@ export async function loader({
       userId: user.id,
       limit: 100,
     });
-    if (canWriteMessages) {
-      const marked = await markMessagesAsRead({
-        threadId: currentThread.id,
-        userId: user.id,
-        userRole,
-        messageIds: messages.map((message) => message.id),
-      });
-      const key =
-        userRole === "patient" ? "unreadCountPatient" : "unreadCountCaregiver";
-      currentThread[key] = Math.max(0, unreadCount - marked);
-    }
   }
 
   return data<MessagesLoaderData>({
-    threads,
+    threads: threads.filter(
+      (thread) =>
+        includeArchived ===
+        Boolean(
+          userRole === "patient"
+            ? thread.archivedByPatient
+            : thread.archivedByCaregiver,
+        ),
+    ),
     currentThread,
+    startRelationshipId,
     messages,
     unreadCount,
     userRole,
@@ -227,6 +232,7 @@ export async function action({
         senderId: user.id,
         senderRole,
         content,
+        operationId,
       });
       return data({
         status: "success",
@@ -248,25 +254,30 @@ export async function action({
     }
   }
 
-  if (actionType === "mark-read") {
-    const threadId = formData.get("threadId");
-    if (typeof threadId !== "string") {
+  if (actionType === "start-thread") {
+    const relationshipId = formData.get("relationshipId");
+    if (typeof relationshipId !== "string" || !relationshipId) {
       return data(
         { error: uiCopy.common.messages.invalidRequest },
         { status: 400 },
       );
     }
     try {
-      await markMessagesAsRead({
-        threadId,
+      const thread = await getOrCreateThread({
+        relationshipId,
         userId: user.id,
-        userRole: toCareRole(user.role),
       });
-      return data({ status: "success" });
+      const route =
+        toCareRole(user.role) === "patient"
+          ? patientRoutes.messages()
+          : supportRoutes.messages();
+      return redirect(
+        withQuery(route, new URLSearchParams({ threadId: thread.id })),
+      );
     } catch (error) {
-      logger.error("Failed to mark read", undefined, error);
+      logger.error("Failed to open conversation", undefined, error);
       return data(
-        { status: "error", error: uiCopy.common.messages.pleaseTryAgain },
+        { error: uiCopy.common.messages.pleaseTryAgain },
         { status: 400 },
       );
     }
@@ -336,14 +347,17 @@ export default function MessagesRoute({
     unreadCount,
     userRole,
     userId,
-    includeArchived,
+    includeArchived: showArchived,
+    startRelationshipId,
   } = loaderData;
   const [searchParams, setSearchParams] = useSearchParams();
   const sendFetcher = useFetcher({
     key: JSON.stringify(["chat-send", userId, currentThread?.id]),
   });
   const revalidator = useRevalidator();
-  const [showArchived, setShowArchived] = useState(includeArchived);
+  const navigation = useNavigation();
+  const actionResult = useActionData<{ error?: string }>();
+  const copy = useWorkflowControlsCopy();
 
   // Poll for new messages every 20 s
   useMessagePolling();
@@ -351,6 +365,7 @@ export default function MessagesRoute({
   const handleThreadSelect = (threadId: string) => {
     const nextParams = new URLSearchParams(searchParams);
     nextParams.set("threadId", threadId);
+    nextParams.delete("view");
     nextParams.delete("relationshipId");
     setSearchParams(nextParams);
   };
@@ -358,12 +373,12 @@ export default function MessagesRoute({
   const handleBack = () => {
     const newParams = new URLSearchParams(searchParams);
     newParams.delete("threadId");
+    newParams.set("view", "threads");
     newParams.delete("relationshipId");
     setSearchParams(newParams);
   };
 
   const handleToggleArchived = (show: boolean) => {
-    setShowArchived(show);
     const newParams = new URLSearchParams(searchParams);
     if (show) {
       newParams.set("includeArchived", "true");
@@ -374,44 +389,62 @@ export default function MessagesRoute({
   };
 
   return (
-    <>
-      {threads.length === 0 && !showArchived ? (
-        <EmptyThreads userRole={userRole} />
-      ) : (
-        <ConversationLayout
-          isSidebarOpen={!currentThread}
-          sidebar={
-            <ConversationSidebar
-              threads={threads}
-              selectedThreadId={currentThread?.id}
-              userRole={userRole}
-              showArchived={showArchived}
-              onToggleArchived={handleToggleArchived}
-              onSelectThread={handleThreadSelect}
-            />
-          }
-        >
-          {currentThread && initialMessages ? (
-            <ConversationView
-              key={JSON.stringify([userId, currentThread.id])}
-              thread={currentThread}
-              messages={initialMessages}
-              userRole={userRole}
-              userId={userId}
-              unreadCount={unreadCount}
-              fetcher={sendFetcher}
-              onReadPage={() => void revalidator.revalidate()}
-              onBack={handleBack}
-              canWrite={loaderData.canWriteMessages !== false}
-            />
-          ) : (
-            <div className="hidden h-full flex-col items-center justify-center bg-muted/5 text-center lg:flex">
-              <SelectThreadPlaceholder />
-            </div>
+    <ConversationLayout
+      isSidebarOpen={!currentThread}
+      sidebar={
+        <>
+          {startRelationshipId && (
+            <Form method="post" className="px-4 py-2">
+              <input type="hidden" name="action" value="start-thread" />
+              <input
+                type="hidden"
+                name="relationshipId"
+                value={startRelationshipId}
+              />
+              <Button
+                size="sm"
+                type="submit"
+                disabled={navigation.state !== "idle"}
+              >
+                {copy.openConversation}
+              </Button>
+              {actionResult?.error && <p role="alert">{actionResult.error}</p>}
+            </Form>
           )}
-        </ConversationLayout>
+          <ConversationSidebar
+            threads={threads}
+            selectedThreadId={currentThread?.id}
+            userRole={userRole}
+            showArchived={showArchived}
+            onToggleArchived={handleToggleArchived}
+            onSelectThread={handleThreadSelect}
+          />
+          {threads.length === 0 &&
+            !showArchived &&
+            !currentThread &&
+            !startRelationshipId && <EmptyThreads userRole={userRole} />}
+        </>
+      }
+    >
+      {currentThread && initialMessages ? (
+        <ConversationView
+          key={JSON.stringify([userId, currentThread.id])}
+          thread={currentThread}
+          messages={initialMessages}
+          userRole={userRole}
+          userId={userId}
+          unreadCount={unreadCount}
+          fetcher={sendFetcher}
+          onReadPage={() => void revalidator.revalidate()}
+          onBack={handleBack}
+          canWrite={loaderData.canWriteMessages !== false}
+        />
+      ) : (
+        <div className="hidden h-full flex-col items-center justify-center bg-muted/5 text-center lg:flex">
+          <SelectThreadPlaceholder />
+        </div>
       )}
-    </>
+    </ConversationLayout>
   );
 }
 

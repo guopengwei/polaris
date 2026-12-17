@@ -1181,7 +1181,11 @@ function buildLabResultSection(
   const rows = labResults
     .map((row) => projectLabFlag(row))
     .map((result) => [
-      sanitizeMarkdownText(result.biomarker ?? copy.defaults.unknownBiomarker),
+      sanitizeMarkdownText(
+        [result.biomarker ?? copy.defaults.unknownBiomarker, result.sourcePanel]
+          .filter(Boolean)
+          .join(" · "),
+      ),
       sanitizeMarkdownText(
         describeBiomarkerValue(result, copy.defaults.notReported),
       ),

@@ -36,6 +36,7 @@ import { supportPatientRoutes, supportRoutes } from "~/lib/routes";
 import { getPatientActions } from "~/lib/services/patient-action-queries.server";
 import { resolvePatientWorkspaceAccess } from "~/lib/services/patient-workspace-access-request.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
+import { pendingTask } from "~/lib/task-state.server";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 import type { Route } from "./+types/_layout";
 
@@ -128,7 +129,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       ),
     }),
     db.query.todo.findMany({
-      where: and(eq(todo.patientId, patientId), eq(todo.completed, false)),
+      where: and(eq(todo.patientId, patientId), pendingTask),
     }),
   ]);
 

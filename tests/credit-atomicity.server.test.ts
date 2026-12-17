@@ -1,11 +1,16 @@
 import { randomUUID } from "node:crypto";
 
-import { reconcileTransitionalJobPayments } from "@workers/shared/payment";
+import {
+  finalizeJobPayment,
+  reconcileTransitionalJobPayments,
+  refundUnadmittedDirectPayment,
+} from "@workers/shared/payment";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   creditBalances,
   creditTransactions,
+  guidelineJobs,
   jobPaymentRecords,
   supportAuditEntries,
   user,
@@ -13,8 +18,10 @@ import {
 import {
   adjustCredits,
   getCreditBalance,
+  getTransactionHistory,
   reserveCredits,
 } from "~/lib/services/credits.server";
+import { admitDirectPaidJob } from "~/lib/services/direct-paid-admission.server";
 import { processJobPayment } from "~/lib/services/payment-gate.server";
 
 import { createTestContext } from "./utils/test-env";
@@ -354,6 +361,130 @@ describe("credit wallet atomicity", () => {
     ).rejects.toThrow("credit_adjustment_conflict");
     expect(await readWallet(userId)).toMatchObject({ balance: 17 });
     expect(await context.db.select().from(supportAuditEntries)).toHaveLength(2);
+  });
+
+  it.each([0, 9])(
+    "reconciles a direct admission interruption exactly once (trial limit %i)",
+    async (limit) => {
+      context.env.FREE_TRIAL_CREDITS = String(limit);
+      const userId = await seedUser({ balance: 18, freeTrialUsed: 0 });
+      const input = {
+        patientId: userId,
+        userId,
+        userRole: "patient",
+        serviceType: "second_opinion" as const,
+        contextHash: "approved-snapshot",
+        scope: ["fixture"],
+      };
+      const receiptKeys: string[] = [];
+      await expect(
+        admitDirectPaidJob(input, async (jobId) => {
+          receiptKeys.push(jobId);
+          throw new Error("synthetic acknowledgement unavailable");
+        }),
+      ).rejects.toThrow("synthetic acknowledgement unavailable");
+      const held = await context.db.query.jobPaymentRecords.findFirst({
+        where: eq(jobPaymentRecords.userId, userId),
+      });
+      expect(held?.paymentStatus).toBe(limit ? "free_trial" : "reserved");
+      expect(receiptKeys).toEqual([held?.jobId, held?.jobId]);
+
+      const now = new Date();
+      let deliveryCalls = 0;
+      const admitted = await admitDirectPaidJob(input, async (jobId) => {
+        expect(jobId).toBe(held?.jobId);
+        await context.db
+          .insert(guidelineJobs)
+          .values({
+            id: jobId,
+            type: "second-opinion",
+            patientId: userId,
+            contextHash: input.contextHash,
+            createdAt: now,
+            updatedAt: now,
+            queuedAt: now,
+          })
+          .onConflictDoNothing();
+        deliveryCalls += 1;
+        if (deliveryCalls === 1)
+          throw new Error("synthetic lost owner acknowledgement");
+        return { jobId, queued: true };
+      });
+      expect(deliveryCalls).toBe(2);
+      await refundUnadmittedDirectPayment(
+        context.db,
+        admitted.paymentRecordId as string,
+        "synthetic_no_refund",
+      );
+      await reconcileTransitionalJobPayments(
+        context.db,
+        new Date(now.getTime() + 60_000),
+      );
+      await finalizeJobPayment(
+        context.db,
+        admitted.jobId,
+        "second_opinion",
+        true,
+      );
+      await finalizeJobPayment(
+        context.db,
+        admitted.jobId,
+        "second_opinion",
+        true,
+      );
+      expect(await getTransactionHistory(userId)).toMatchObject([
+        { type: "usage", amount: -9 },
+      ]);
+      expect(await readWallet(userId)).toMatchObject({
+        balance: limit ? 18 : 9,
+        reservedBalance: 0,
+      });
+    },
+  );
+
+  it("settles an orphaned direct hold and cannot admit late work under that receipt", async () => {
+    context.env.FREE_TRIAL_CREDITS = "0";
+    const userId = await seedUser({ balance: 9 });
+    const input = {
+      patientId: userId,
+      userId,
+      userRole: "patient",
+      serviceType: "guideline_analysis" as const,
+      contextHash: "approved-snapshot",
+      scope: ["fixture"],
+    };
+    await expect(
+      admitDirectPaidJob(input, async () => {
+        throw new Error("worker unavailable");
+      }),
+    ).rejects.toThrow("worker unavailable");
+    const held = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.userId, userId),
+    });
+    if (!held) throw new Error("fixture payment missing");
+    const now = new Date();
+    await reconcileTransitionalJobPayments(
+      context.db,
+      new Date(now.getTime() + 60_000),
+    );
+    await expect(
+      context.db.insert(guidelineJobs).values({
+        id: held.jobId,
+        type: "analysis",
+        patientId: userId,
+        contextHash: input.contextHash,
+        createdAt: now,
+        updatedAt: now,
+        queuedAt: now,
+      }),
+    ).rejects.toThrow();
+    expect(await getTransactionHistory(userId)).toMatchObject([
+      { type: "refund", amount: 9 },
+    ]);
+    expect(await readWallet(userId)).toMatchObject({
+      balance: 9,
+      reservedBalance: 0,
+    });
   });
 
   async function seedUser(

@@ -126,6 +126,7 @@ const dashboard = {
   recentConsents: [
     {
       id: "consent-1",
+      revision: "legacy:consent-1",
       patientId: "patient-1",
       patientName: "Pat Patient",
       patientEmail: "pat@example.com",

@@ -122,3 +122,53 @@ export function registryLocationSummary(input: {
   );
   return Array.from(labels).join("; ");
 }
+
+// Do not infer screening from discovery text. Historical deferred rows could
+// store hits from any part of a registry entry (even exclusion criteria) in
+// matched_criteria. Rebuild the display list from the same bound findings for
+// lists, shares, assistant context and PDFs; never trust that text column.
+export function trialNeedsAssessment(row: {
+  decision: string;
+  criteriaAssessments: string | null;
+}) {
+  return (
+    row.decision === "Not Assessed" ||
+    row.decision === "Error" ||
+    (row.decision === "More Information Needed" &&
+      row.criteriaAssessments == null)
+  );
+}
+
+const inclusionMatch = z.object({
+  criterion: z.string().trim().min(1),
+  criterion_kind: z.literal("inclusion"),
+  result: z.literal("met"),
+  patient_evidence_refs: z.array(z.string()),
+});
+
+export function matchedInclusionCriteria(row: {
+  decision: string;
+  criteriaAssessments: string | null;
+}) {
+  if (trialNeedsAssessment(row) || !row.criteriaAssessments) return [];
+  try {
+    const findings: unknown = JSON.parse(row.criteriaAssessments);
+    if (!Array.isArray(findings)) return [];
+    const matched = new Set<string>();
+    for (const finding of findings) {
+      const parsed = inclusionMatch.safeParse(finding);
+      if (
+        parsed.success &&
+        parsed.data.patient_evidence_refs.some((ref) =>
+          /^patient:1:line:\d+:\d{4}-\d\d-\d\d:[a-z0-9]+:(?:positive|negative)$/u.test(
+            ref,
+          ),
+        )
+      )
+        matched.add(parsed.data.criterion);
+    }
+    return Array.from(matched);
+  } catch {
+    return [];
+  }
+}

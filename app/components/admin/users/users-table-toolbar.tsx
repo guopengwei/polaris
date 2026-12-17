@@ -1,6 +1,6 @@
 import type { Table } from "@tanstack/react-table";
 import { AlertCircleIcon, SearchIcon, TrashIcon, XIcon } from "lucide-react";
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,24 +33,33 @@ export function UsersTableToolbar({
   const t = translations.admin.users.table;
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const appliedSearch = (table.getColumn("name")?.getFilterValue() ??
+    "") as string;
+  const [search, setSearch] = useState(appliedSearch);
+  useEffect(() => setSearch(appliedSearch), [appliedSearch]);
   const selectedCount = table.getSelectedRowModel().rows.length;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       {/* Left side - Search */}
-      <div className="flex w-full items-center gap-3 sm:w-auto">
+      <form
+        className="flex w-full items-center gap-3 sm:w-auto"
+        onSubmit={(event) => {
+          event.preventDefault();
+          table.getColumn("name")?.setFilterValue(search.trim());
+        }}
+      >
         <div className="relative w-full sm:w-auto">
           <Input
             id={`${id}-input`}
             ref={inputRef}
             className={cn(
               "peer h-11 w-full min-w-0 bg-background bg-gradient-to-br from-accent/60 to-accent ps-10 sm:min-w-60 md:h-9",
-              Boolean(table.getColumn("name")?.getFilterValue()) && "pe-9",
+              Boolean(search) && "pe-9",
             )}
-            value={(table.getColumn("name")?.getFilterValue() ?? "") as string}
-            onChange={(e) =>
-              table.getColumn("name")?.setFilterValue(e.target.value)
-            }
+            value={search}
+            maxLength={80}
+            onChange={(e) => setSearch(e.target.value)}
             placeholder={t.search.placeholder}
             type="text"
             aria-label={t.search.ariaLabel}
@@ -58,12 +67,13 @@ export function UsersTableToolbar({
           <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-2 text-muted-foreground/60 peer-disabled:opacity-50">
             <SearchIcon size={16} aria-hidden="true" />
           </div>
-          {Boolean(table.getColumn("name")?.getFilterValue()) && (
+          {Boolean(search) && (
             <button
               type="button"
               className="absolute inset-y-0 end-0 flex h-full w-11 items-center justify-center rounded-e-lg text-muted-foreground/60 outline-offset-2 transition-colors hover:text-foreground focus:z-10 focus-visible:outline-2 focus-visible:outline-ring/70 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:w-9"
               aria-label={t.search.clearFilterAriaLabel}
               onClick={() => {
+                setSearch("");
                 table.getColumn("name")?.setFilterValue("");
                 if (inputRef.current) {
                   inputRef.current.focus();
@@ -74,7 +84,11 @@ export function UsersTableToolbar({
             </button>
           )}
         </div>
-      </div>
+        <Button type="submit" variant="outline">
+          <SearchIcon size={16} aria-hidden="true" />
+          <span className="sr-only">{t.search.ariaLabel}</span>
+        </Button>
+      </form>
 
       {/* Right side - Actions and Filters */}
       <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">

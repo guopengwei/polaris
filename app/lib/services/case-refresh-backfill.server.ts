@@ -290,7 +290,8 @@ export async function startCaseRefreshHistoryBackfill(input: {
   env: Env;
   adminUserId: string;
   reason: string;
-}): Promise<{ cohortId: string }> {
+  operationId?: string;
+}): Promise<{ cohortId: string; status: string }> {
   if (!input.reason.trim()) throw new Error("history_backfill_reason_required");
   const db = getWorkerDb(input.env);
   const admin = await db.query.user.findFirst({
@@ -300,28 +301,45 @@ export async function startCaseRefreshHistoryBackfill(input: {
   if (!admin || !isAdminRole(admin.role))
     throw new Response(null, { status: 403 });
   const now = new Date();
-  const cohortId = crypto.randomUUID();
-  await db.insert(caseRefreshMigrationCohorts).values({
-    id: cohortId,
-    status: "pending",
-    phase: "inventory",
-    adminUserId: input.adminUserId,
-    reason: input.reason,
-    highWaterMark: now,
-    createdAt: now,
-    updatedAt: now,
-  });
-  if (!input.env.CASE_REFRESH_QUEUE) {
-    throw new Error("case_refresh_queue_missing");
+  const cohortId = input.operationId ?? crypto.randomUUID();
+  const queue = input.env.CASE_REFRESH_QUEUE;
+  if (!queue) throw new Error("case_refresh_queue_missing");
+  const [created] = await db
+    .insert(caseRefreshMigrationCohorts)
+    .values({
+      id: cohortId,
+      status: "pending",
+      phase: "inventory",
+      adminUserId: input.adminUserId,
+      reason: input.reason,
+      highWaterMark: now,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing({ target: caseRefreshMigrationCohorts.id })
+    .returning({ id: caseRefreshMigrationCohorts.id });
+  if (!created) {
+    // The scheduled reconciler also picks up stale pending cohorts, including
+    // a lost enqueue. Never create or dispatch a second operation on replay.
+    const existing = await db.query.caseRefreshMigrationCohorts.findFirst({
+      where: eq(caseRefreshMigrationCohorts.id, cohortId),
+    });
+    if (
+      !existing ||
+      existing.adminUserId !== input.adminUserId ||
+      existing.reason !== input.reason
+    )
+      throw new Response("operation_conflict", { status: 409 });
+    return { cohortId, status: existing.status };
   }
-  await input.env.CASE_REFRESH_QUEUE.send({
+  await queue.send({
     version: 1,
     type: "history_backfill",
     eventId: crypto.randomUUID(),
     cohortId,
     occurredAt: now.getTime(),
   });
-  return { cohortId };
+  return { cohortId, status: "pending" };
 }
 
 export async function runCaseRefreshHistoryBackfillBatch(input: {

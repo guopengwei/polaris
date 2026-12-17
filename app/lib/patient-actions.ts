@@ -101,6 +101,7 @@ export type PatientAction = {
   excluded?: boolean;
   prerequisiteIssueId?: string;
   taskId: string | null;
+  taskRevision?: number;
   itemId: string | null;
   refreshId: string | null;
 };

@@ -6,12 +6,9 @@ import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 import type { GuidelineAnalysisAudience } from "~/lib/guideline/contract";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { admitDirectPaidJob } from "./direct-paid-admission.server";
 import { ensureLatestSnapshot } from "./patient-context.server";
-import {
-  PaymentRequiredError,
-  processJobPayment,
-  refundPaymentRecord,
-} from "./payment-gate.server";
+import { PaymentRequiredError } from "./payment-gate.server";
 import {
   type GuidelineSchedulingOutcome,
   resolveGuidelineSchedulingOutcome,
@@ -323,29 +320,22 @@ export async function scheduleGuidelineRecommendationJob(
     }
   }
 
-  const jobId = crypto.randomUUID();
-  let paymentRecordId: string | null = null;
-  try {
-    const paymentResult = await processJobPayment(
-      input.userId,
-      input.userRole,
-      jobId,
-      "guideline_recommendation",
-    );
-
-    if (!paymentResult.canProceed) {
-      throw new PaymentRequiredError(
-        paymentResult.reason,
-        paymentResult.creditBalance,
-        paymentResult.freeTrialRemaining,
-      );
-    }
-
-    paymentRecordId = paymentResult.paymentRecordId;
-
-    const result = await enqueueGuidelineRecommendationJobWithReservedPayment(
-      env,
-      {
+  if (!env.GUIDELINE_SERVICE || !env.API_AUTH_TOKEN)
+    throw new Error("guideline_service_unavailable");
+  return admitDirectPaidJob(
+    {
+      ...input,
+      serviceType: "guideline_recommendation",
+      contextHash: snapshot.inputHash,
+      scope: [
+        boundedRequestedLimit,
+        input.force ?? false,
+        requestedLanguage,
+        conditionFingerprint,
+      ],
+    },
+    (jobId) =>
+      enqueueGuidelineRecommendationJobWithReservedPayment(env, {
         jobId,
         patientId: input.patientId,
         limit: boundedRequestedLimit,
@@ -357,27 +347,8 @@ export async function scheduleGuidelineRecommendationJob(
         snapshotId: snapshot.id,
         snapshotHash: snapshot.inputHash,
         force: input.force,
-      },
-    );
-
-    if (paymentRecordId && (!result.queued || result.cached)) {
-      await refundPaymentRecord(
-        paymentRecordId,
-        "guideline_recommendation_cached",
-      );
-      return { ...result, paymentRecordId: null };
-    }
-
-    return { ...result, paymentRecordId };
-  } catch (error) {
-    if (paymentRecordId) {
-      await refundPaymentRecord(
-        paymentRecordId,
-        "guideline_recommendation_error",
-      );
-    }
-    throw error;
-  }
+      }),
+  );
 }
 
 export async function scheduleGuidelineAnalysisJob(
@@ -471,60 +442,36 @@ export async function scheduleGuidelineAnalysisJob(
 
   const canonical = isLlmJobRuntimeV2GuidelineEnabled(env);
   if (canonical) requireSnapshotLineage(input.patientId, snapshot);
-  const jobId = crypto.randomUUID();
-  let paymentRecordId: string | null = null;
-  try {
-    const paymentResult = await processJobPayment(
-      input.userId,
-      input.userRole,
-      jobId,
-      "guideline_analysis",
-    );
-
-    if (!paymentResult.canProceed) {
-      throw new PaymentRequiredError(
-        paymentResult.reason,
-        paymentResult.creditBalance,
-        paymentResult.freeTrialRemaining,
-      );
-    }
-
-    paymentRecordId = paymentResult.paymentRecordId;
-
-    const result = await enqueueGuidelineAnalysisJobWithReservedPayment(env, {
-      jobId,
-      ...(canonical && {
+  if (!env.GUIDELINE_SERVICE || !env.API_AUTH_TOKEN)
+    throw new Error("guideline_service_unavailable");
+  return admitDirectPaidJob(
+    {
+      ...input,
+      serviceType: "guideline_analysis",
+      contextHash: snapshot.inputHash,
+      scope: [
+        input.guidelineId,
+        requestedAudience,
+        forceFlag,
+        requestedLanguage,
+      ],
+    },
+    (jobId) =>
+      enqueueGuidelineAnalysisJobWithReservedPayment(env, {
+        jobId,
+        patientId: input.patientId,
+        guidelineId: input.guidelineId,
+        audience: requestedAudience,
+        language: requestedLanguage,
+        languageRequest: input.languageRequest,
+        languageRequestSource: input.languageRequestSource,
+        languageStoredPreference: input.languageStoredPreference,
+        languageEffectiveSource: input.languageEffectiveSource,
         snapshotId: snapshot.id,
         snapshotHash: snapshot.inputHash,
+        force: input.force,
       }),
-      patientId: input.patientId,
-      guidelineId: input.guidelineId,
-      audience: requestedAudience,
-      force: forceFlag,
-      language: requestedLanguage,
-      languageRequest: input.languageRequest,
-      languageRequestSource: input.languageRequestSource,
-      languageStoredPreference: input.languageStoredPreference,
-      languageEffectiveSource: input.languageEffectiveSource,
-    });
-
-    if (paymentRecordId && (!result.queued || result.cached)) {
-      await refundPaymentRecord(
-        paymentRecordId,
-        result.cached
-          ? "guideline_analysis_cached"
-          : "guideline_analysis_reused",
-      );
-      return { ...result, paymentRecordId: null };
-    }
-
-    return { ...result, paymentRecordId };
-  } catch (error) {
-    if (paymentRecordId) {
-      await refundPaymentRecord(paymentRecordId, "guideline_analysis_error");
-    }
-    throw error;
-  }
+  );
 }
 
 export async function fetchGuidelineAnalysis(

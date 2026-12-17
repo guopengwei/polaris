@@ -14,6 +14,7 @@ export type LabResultCategory = (typeof LAB_RESULT_CATEGORIES)[number];
 
 export const LAB_RESULT_RELEVANCE_REASONS = [
   "outside_range",
+  "source_flagged",
   "oncology_relevant",
   "cancer_care_monitoring",
 ] as const;
@@ -157,7 +158,7 @@ const KIDNEY_ELECTROLYTE_NAMES = new Set([
   "UREA",
   "UREA NITROGEN",
   "BUN/CREATININE RATIO",
-  "EGFR",
+  "eGFR",
   "ESTIMATED GFR",
 ]);
 
@@ -284,56 +285,91 @@ export function qualitativeFlag(
   );
 }
 
-// Legacy records may still carry a flag produced by the earlier keyword
-// matcher. Correct only the active projection; never rewrite source bytes.
+// Normalize legacy records only in the active projection. Never rewrite
+// original observations or let numeric renal bounds masquerade as gene results.
 export function projectLabFlag<
   T extends {
     resultType: string;
     stringValue: string | null;
     isFlagged: boolean | null;
     relevanceReasons: string | null;
+    biomarker?: string;
+    unit?: string | null;
+    category?: string;
   },
 >(row: T): T {
-  if (row.resultType !== "qualitative") return row;
-  const isFlagged = qualitativeFlag(row.stringValue, row.isFlagged);
-  let reasons: unknown;
+  let parsed: unknown;
   try {
-    reasons = JSON.parse(row.relevanceReasons ?? "[]");
+    parsed = JSON.parse(row.relevanceReasons ?? "[]");
   } catch {
-    reasons = [];
+    parsed = [];
   }
-  const relevant = new Set(Array.isArray(reasons) ? reasons : []);
-  if (isFlagged) relevant.add("outside_range");
-  else relevant.delete("outside_range");
-  return { ...row, isFlagged, relevanceReasons: JSON.stringify([...relevant]) };
+  const reasons = new Set(Array.isArray(parsed) ? parsed : []);
+  if (
+    row.biomarker &&
+    renalIdentity(row.biomarker, row.unit, row.stringValue)
+  ) {
+    reasons.delete("oncology_relevant");
+    reasons.add("cancer_care_monitoring");
+    const legacyBound = !row.unit
+      ? /^([<>≤≥]=?\s*\S+)\s*(mL\s*\/\s*min.*)$/iu.exec(row.stringValue ?? "")
+      : null;
+    row = {
+      ...row,
+      biomarker: "eGFR",
+      category: "kidney_electrolytes",
+      ...(legacyBound?.[1] && legacyBound[2]
+        ? { stringValue: legacyBound[1], unit: legacyBound[2] }
+        : {}),
+      relevanceReasons: JSON.stringify([...reasons]),
+    };
+  }
+  if (row.resultType !== "qualitative")
+    return reasons.has("source_flagged") ? { ...row, isFlagged: true } : row;
+
+  const isFlagged = qualitativeFlag(row.stringValue, row.isFlagged);
+  if (isFlagged) reasons.add("outside_range");
+  else reasons.delete("outside_range");
+  return { ...row, isFlagged, relevanceReasons: JSON.stringify([...reasons]) };
 }
 
 export function normalizeLabResultName(name: string): string {
   return normalizeBiomarkerName(name.replace(LEADING_SPECIMEN_PATTERN, ""));
 }
 
+function renalIdentity(
+  name: string,
+  unit?: string | null,
+  text?: string | null,
+) {
+  const normalized = normalizeLabResultName(name);
+  return (
+    normalized === "eGFR" ||
+    (/\bEGFR\b/u.test(normalized) &&
+      (/\b(?:CKD[- ]?EPI|MDRD)\b/iu.test(name) ||
+        /mL\s*\/\s*min/iu.test(`${unit ?? ""} ${text ?? ""}`)))
+  );
+}
+
 export function classifyLabResult(
   input: LabResultInput,
 ): LabResultClassification {
-  const name = normalizeLabResultName(input.name);
-  const renalEgfr =
-    name === "EGFR" &&
-    (/\beGFR\b/u.test(input.name) ||
-      /estimated\s+(?:glomerular\s+filtration\s+rate|GFR)/iu.test(input.name) ||
-      /mL\s*\/\s*min/iu.test(input.unit ?? ""));
+  const renalEgfr = renalIdentity(input.name, input.unit, input.stringValue);
+  const name = renalEgfr ? "eGFR" : normalizeLabResultName(input.name);
   const category = renalEgfr
     ? "kidney_electrolytes"
     : categorizeLabResultName(name);
   const reasons = new Set<LabResultRelevanceReason>();
 
-  for (const reason of input.relevanceReasons ?? []) {
-    if (input.resultType === "qualitative" && reason === "outside_range")
-      continue;
-    reasons.add(reason);
-  }
-
+  if (input.resultType === "numeric" && input.abnormalFlag === true)
+    reasons.add("source_flagged");
   if (isOutsideReferenceRange(input)) {
     reasons.add("outside_range");
+  }
+  for (const reason of input.relevanceReasons ?? []) {
+    if (reason === "source_flagged" || reason === "outside_range") continue;
+    if (renalEgfr && reason === "oncology_relevant") continue;
+    reasons.add(reason);
   }
 
   if (!renalEgfr && isOncologyRelevantLabResult(name)) {
@@ -385,15 +421,18 @@ export function assessLabResult(
   }
 
   const value = finiteNumberOrNull(input.value);
-  if (value === null) return "not_assessed";
+  if (value === null) return input.isFlagged ? "flagged" : "not_assessed";
 
   const min = finiteNumberOrNull(input.referenceMin);
   const max = finiteNumberOrNull(input.referenceMax);
-  if (min != null && max != null && min > max) return "not_assessed";
+  if (min != null && max != null && min > max)
+    return input.isFlagged ? "flagged" : "not_assessed";
   if (max != null && value > max) return "above_range";
   if (min != null && value < min) return "below_range";
-  if (min != null || max != null) return "within_range";
-  return input.isFlagged ? "flagged" : "not_assessed";
+  // A partial interval cannot refute an explicit source flag. Preserve
+  // even a conflict with complete bounds for review, without guessing direction.
+  if (input.isFlagged) return "flagged";
+  return min != null || max != null ? "within_range" : "not_assessed";
 }
 
 export function isOutsideRangeAssessment(
@@ -442,7 +481,6 @@ function isOutsideReferenceRange(input: LabResultInput): boolean {
       value: input.value,
       referenceMin: input.referenceMin,
       referenceMax: input.referenceMax,
-      isFlagged: input.abnormalFlag,
     }),
   );
 }

@@ -1,5 +1,5 @@
 import type { getWorkerDb } from "@workers/shared/database";
-import { and, eq, lt } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { mtbReviewFingerprint } from "~/lib/case-refresh/execution";
 import {
   analysisAdmissionReservations,
@@ -37,6 +37,7 @@ export async function claimAdmission(input: {
   worker: string;
   weight: number;
   now: Date;
+  leaseToken?: string;
 }): Promise<boolean> {
   const existing = await input.db.query.analysisAdmissionReservations.findFirst(
     {
@@ -47,44 +48,49 @@ export async function claimAdmission(input: {
     },
   );
   if (existing?.state === "active" && existing.leaseExpiresAt > input.now) {
-    return true;
+    return (
+      existing.worker === input.worker &&
+      existing.releaseSetId === input.releaseSetId
+    );
   }
+  const leaseToken = input.leaseToken ?? crypto.randomUUID();
   const leaseExpiresAt = new Date(input.now.getTime() + 15 * 60_000);
   const capacity = capacityForWorker(input.env, input.worker);
   if (existing) {
-    if (existing.state === "active") {
-      await input.db
-        .update(analysisAdmissionReservations)
-        .set({ state: "expired", updatedAt: input.now })
-        .where(
-          and(
-            eq(analysisAdmissionReservations.id, existing.id),
-            eq(analysisAdmissionReservations.state, "active"),
-            lt(analysisAdmissionReservations.leaseExpiresAt, input.now),
-          ),
-        );
-    }
+    // An already registered execution owns its original weight, even after
+    // a prior runtime expired the provisional lease. Do not reacquire it.
+    const live = await input.db.get<{ item_id: string }>(sql`
+      SELECT item_id FROM case_live_admissions WHERE item_id=${input.refreshItemId}
+      AND worker=${input.worker}
+    `);
+    if (live) return true;
+    const now = Math.floor(input.now.getTime() / 1_000);
     const renewed = await input.env.DB.prepare(
       `UPDATE analysis_admission_reservations
        SET state = 'active', lease_token = ?, lease_expires_at = ?,
            released_at = NULL, updated_at = ?
-       WHERE id = ? AND state IN ('expired', 'released')
+       WHERE id = ? AND lease_token = ? AND worker = ? AND release_set_id = ?
+         AND (state IN ('expired', 'released') OR (state='active' AND lease_expires_at<=?))
+         AND NOT EXISTS (SELECT 1 FROM case_live_admissions l WHERE l.item_id=refresh_item_id)
          AND ? >= ? + COALESCE((
-           SELECT SUM(weight)
-           FROM analysis_admission_reservations
-           WHERE worker = ? AND state = 'active'
-             AND lease_expires_at > ?
+           SELECT SUM(a.weight) FROM analysis_admission_reservations a
+           WHERE a.worker = ? AND ((a.state='active' AND a.lease_expires_at > ?)
+             OR EXISTS (SELECT 1 FROM case_live_admissions l WHERE l.item_id=a.refresh_item_id))
          ), 0)`,
     )
       .bind(
-        crypto.randomUUID(),
+        leaseToken,
         Math.floor(leaseExpiresAt.getTime() / 1_000),
-        Math.floor(input.now.getTime() / 1_000),
+        now,
         existing.id,
+        existing.leaseToken,
+        input.worker,
+        input.releaseSetId,
+        now,
         capacity,
         input.weight,
         input.worker,
-        Math.floor(input.now.getTime() / 1_000),
+        now,
       )
       .run();
     return Number(renewed.meta.changes ?? 0) === 1;
@@ -95,10 +101,9 @@ export async function claimAdmission(input: {
        lease_token, lease_expires_at, created_at, updated_at)
      SELECT ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?
      WHERE ? >= ? + COALESCE((
-       SELECT SUM(weight)
-       FROM analysis_admission_reservations
-       WHERE worker = ? AND state = 'active'
-         AND lease_expires_at > ?
+       SELECT SUM(a.weight) FROM analysis_admission_reservations a
+       WHERE a.worker = ? AND ((a.state='active' AND a.lease_expires_at > ?)
+         OR EXISTS (SELECT 1 FROM case_live_admissions l WHERE l.item_id=a.refresh_item_id))
      ), 0)
      ON CONFLICT(refresh_item_id) DO NOTHING`,
   ).bind(
@@ -107,7 +112,7 @@ export async function claimAdmission(input: {
     input.releaseSetId,
     input.worker,
     input.weight,
-    crypto.randomUUID(),
+    leaseToken,
     Math.floor(leaseExpiresAt.getTime() / 1_000),
     Math.floor(input.now.getTime() / 1_000),
     Math.floor(input.now.getTime() / 1_000),
@@ -160,6 +165,7 @@ export async function releaseAdmission(
   db: WorkerDb,
   refreshItemId: string,
   now: Date,
+  condition?: { losingToken: string } | { itemRevision: number },
 ): Promise<void> {
   await db
     .update(analysisAdmissionReservations)
@@ -168,6 +174,21 @@ export async function releaseAdmission(
       and(
         eq(analysisAdmissionReservations.refreshItemId, refreshItemId),
         eq(analysisAdmissionReservations.state, "active"),
+        sql`NOT EXISTS (SELECT 1 FROM case_live_admissions l WHERE l.item_id=${refreshItemId})`,
+        condition && "losingToken" in condition
+          ? and(
+              eq(
+                analysisAdmissionReservations.leaseToken,
+                condition.losingToken,
+              ),
+              sql`EXISTS (SELECT 1 FROM case_refresh_items i JOIN case_refreshes r ON r.id=i.refresh_id
+            WHERE i.id=${refreshItemId} AND i.status IN ('planned','retrying')
+            AND r.reason_code='operator_paused')`,
+            )
+          : condition
+            ? sql`EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.id=${refreshItemId}
+              AND i.revision=${condition.itemRevision})`
+            : undefined,
       ),
     );
 }

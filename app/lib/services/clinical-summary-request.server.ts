@@ -1,3 +1,4 @@
+import { clinicalSummaryGenerationKey } from "@workers/lib/genai/text-generation-contract";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
@@ -25,8 +26,10 @@ export async function requestClinicalSummary(input: {
 }) {
   const queue = input.env.AI_QUEUE;
   if (!queue) throw new Error("AI_QUEUE binding is not configured");
+  const generationKey = clinicalSummaryGenerationKey(input.env);
   const key = buildClinicalSummaryIdempotencyKey({
     patientId: input.patientId,
+    generationKey,
     snapshotHash: input.snapshot.inputHash,
     promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
     language: input.language,
@@ -88,6 +91,7 @@ export async function requestClinicalSummary(input: {
       snapshotId: input.snapshot.id,
       snapshotHash: input.snapshot.inputHash,
       promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+      generationKey,
       forceRegenerate: input.forceRegenerate ?? false,
       runtimeV2: true,
       language: input.language,
@@ -148,6 +152,7 @@ export async function requestClinicalSummary(input: {
 }
 
 export async function getActiveClinicalSummaryTask(input: {
+  generationKey: string;
   patientId: string;
   snapshotHash: string;
   language: string;
@@ -191,6 +196,7 @@ export async function readSummaryObservation(
   patientId: string,
   language: string,
   canRequest: boolean,
+  generationKey: string,
 ) {
   const [current] = await db
     .select({
@@ -216,6 +222,7 @@ export async function readSummaryObservation(
         snapshotHash,
         snapshotMetadata: current?.metadata ?? null,
         language,
+        generationKey,
         promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
       })
     : null;
@@ -224,6 +231,7 @@ export async function readSummaryObservation(
         patientId,
         snapshotHash,
         language,
+        generationKey,
         promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
       })
     : null;

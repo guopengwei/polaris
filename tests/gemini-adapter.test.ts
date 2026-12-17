@@ -1,8 +1,11 @@
+import type { GoogleGenAI } from "@google/genai";
 import { GeminiAdapter } from "@workers/ai/adapters/gemini";
 import { CircuitBreaker } from "@workers/shared/circuit-breaker";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import type OpenAI from "openai";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { KNOWN_LANGUAGES } from "~/lib/i18n/config";
+import { hasExpectedSummaryLanguage } from "~/lib/i18n/summary-language";
 import { createLogger } from "~/lib/observability/logger";
 
 import { createTestContext } from "./utils/test-env";
@@ -27,39 +30,30 @@ describe("GeminiAdapter", () => {
     });
     const logger = createLogger("test-ai");
 
-    // Mock the GoogleGenAI client to avoid actual API calls
+    const generateContent = vi.fn().mockResolvedValue({
+      text: "Cached summary",
+      candidates: [{ finishReason: "STOP" }],
+    });
     const adapter = new GeminiAdapter({
       env: context.env,
       cache,
       breaker,
       logger,
       apiKey: "test-key",
+      client: { models: { generateContent } } as unknown as GoogleGenAI,
       maxAttempts: 1,
     });
-
-    // Manually populate cache to test cache hit
-    await cache.write({
-      namespace: "pipeline",
-      fingerprint: await import("@workers/shared/llm-cache").then((m) =>
-        m.hashFingerprint([
-          "gemini-4-hydrogen",
-          "Summarise document",
-          "",
-          "en",
-          {},
-        ]),
-      ),
-      response: "Cached summary",
-      metadata: { taskId: "task-1" },
-      ttlSeconds: 3600,
-    });
-
-    const result = await adapter.generateText({
+    await adapter.generateText({
       namespace: "pipeline",
       prompt: "Summarise document",
       metadata: { taskId: "task-1" },
     });
-
+    const result = await adapter.generateText({
+      namespace: "pipeline",
+      prompt: "Summarise document",
+      metadata: { taskId: "task-2" },
+    });
+    expect(generateContent).toHaveBeenCalledTimes(1);
     expect(result.cached).toBe(true);
     expect(result.text).toBe("Cached summary");
   });
@@ -133,6 +127,7 @@ describe("GeminiAdapter", () => {
     const createResponse = vi.fn().mockResolvedValue({
       choices: [
         {
+          finish_reason: "stop",
           message: { role: "assistant", content: "fallback response" },
         },
       ],
@@ -186,6 +181,7 @@ describe("GeminiAdapter", () => {
     const createResponse = vi.fn().mockResolvedValue({
       choices: [
         {
+          finish_reason: "stop",
           message: { role: "assistant", content: "gemini fallback response" },
         },
       ],
@@ -217,5 +213,121 @@ describe("GeminiAdapter", () => {
     expect(createResponse).toHaveBeenCalledWith(
       expect.objectContaining({ model: "gemini-4-hydrogen" }),
     );
+  });
+  it("uses every product locale and rejects obvious wrong-language output before caching", async () => {
+    const context = await createTestContext({ seed: false });
+    contexts.push(context);
+    const cache = await EncryptedLlmCache.fromEnv(context.env);
+    const logs = createLogger("test-ai");
+    const generateContent = vi.fn().mockResolvedValue({
+      text: "The care team reviewed the findings from the medical record.",
+      candidates: [{ finishReason: "STOP" }],
+    });
+    const adapter = new GeminiAdapter({
+      env: {
+        ...context.env,
+        GEMINI_MODEL: "synthetic-configured-model",
+      } as unknown as Env,
+      cache,
+      breaker: new CircuitBreaker({ failureThreshold: 5, successThreshold: 1 }),
+      logger: logs,
+      apiKey: "test-key",
+      client: { models: { generateContent } } as unknown as GoogleGenAI,
+      maxAttempts: 1,
+    });
+    for (const { code, label, nativeName } of KNOWN_LANGUAGES) {
+      await adapter.generateText({
+        namespace: "capture-languages",
+        prompt: "Summarize a synthetic fixture",
+        language: code,
+      });
+      expect(generateContent).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          model: "synthetic-configured-model",
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: expect.stringContaining(
+                    `${label} (${nativeName}), language code ${code}`,
+                  ),
+                },
+              ],
+            },
+          ],
+        }),
+      );
+    }
+    const write = vi.spyOn(cache, "write");
+    for (const language of ["lo", "my", "sw"] as const) {
+      await expect(
+        adapter.generateText({
+          namespace: "validate-languages",
+          prompt: "Summarize a synthetic fixture",
+          language,
+          validateText: (text) => hasExpectedSummaryLanguage(text, language),
+        }),
+      ).rejects.toThrow("expected language policy");
+    }
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it("isolates provider and output budget and refuses partial OpenAI-compatible output", async () => {
+    const context = await createTestContext({ seed: false });
+    contexts.push(context);
+    const cache = await EncryptedLlmCache.fromEnv(context.env);
+    const common = {
+      cache,
+      breaker: new CircuitBreaker({ failureThreshold: 5, successThreshold: 1 }),
+      logger: createLogger("test-ai"),
+      maxAttempts: 1,
+    };
+    const generateContent = vi.fn().mockResolvedValue({
+      text: "Google complete result.",
+      candidates: [{ finishReason: "STOP" }],
+    });
+    const google = new GeminiAdapter({
+      ...common,
+      env: context.env,
+      model: "same-label",
+      apiKey: "test-key",
+      client: { models: { generateContent } } as unknown as GoogleGenAI,
+    });
+    const prompt = {
+      namespace: "cache-contract",
+      prompt: "Synthetic",
+      maxOutputTokens: 1000,
+    };
+    await google.generateText(prompt);
+    await google.generateText({ ...prompt, maxOutputTokens: 500 });
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    const create = vi.fn().mockResolvedValue({
+      choices: [
+        {
+          finish_reason: "length",
+          message: { content: "Nonempty partial text" },
+        },
+      ],
+    });
+    const alternate = new GeminiAdapter({
+      ...common,
+      env: {
+        ...context.env,
+        GENAI_PROVIDER_MODE: "openai",
+        OPENAI_API_KEY: "test-key",
+        OPENAI_BASE_URL: "https://example.test/v1",
+        OPENAI_MODEL: "same-label",
+      } as unknown as Env,
+      openAiClient: { chat: { completions: { create } } } as unknown as OpenAI,
+    });
+    const write = vi.spyOn(cache, "write");
+    await expect(alternate.generateText(prompt)).rejects.toThrow(
+      "did not complete",
+    );
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ model: "same-label" }),
+    );
+    expect(write).not.toHaveBeenCalled();
   });
 });

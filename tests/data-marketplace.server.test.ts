@@ -95,6 +95,52 @@ describe("data marketplace service", () => {
     return { patientId, actorId, campaignId };
   }
 
+  it("totals older settled compensation by currency without counting recent pending amounts", async () => {
+    const { patientId, campaignId } = await seedCampaign();
+    const { id: consentId } = await toggleCampaignConsent({
+      patientId,
+      actorId: patientId,
+      campaignId,
+      commandId: randomUUID(),
+      observedRevision: "new",
+      consentGiven: true,
+      offerToken: (await getMarketplaceSnapshot(patientId)).campaigns[0]
+        ?.offerToken,
+    });
+    for (const [index, status, currency, amountCents] of [
+      [0, "completed", "USD", 500],
+      [1, "completed", "SGD", 700],
+      [2, "submitted", "SGD", 900],
+      ...Array.from(
+        { length: 51 },
+        (_, i) => [i + 3, "pending", "USD", 100] as const,
+      ),
+    ] as const) {
+      const now = new Date(1_700_000_000_000 + index * 1000);
+      await context.db.insert(rewardLedgerEntries).values({
+        id: randomUUID(),
+        patientId,
+        campaignId,
+        consentId,
+        entryType: "export",
+        status,
+        currency,
+        amountCents,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    const snapshot = await getMarketplaceSnapshot(patientId);
+    expect(snapshot.rewards).toHaveLength(50);
+    expect(snapshot.rewards.every((entry) => entry.status === "pending")).toBe(
+      true,
+    );
+    expect(snapshot.settledCompensation).toEqual([
+      { currency: "SGD", amountCents: 700 },
+      { currency: "USD", amountCents: 500 },
+    ]);
+  });
+
   it("limits batch history and item counts to the selected patient", async () => {
     const first = await seedCampaign();
     const second = await seedCampaign();

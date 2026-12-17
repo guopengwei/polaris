@@ -1,5 +1,6 @@
 import { getR2Binding } from "@workers/shared/bindings";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import { guidelineJobs, llmJobs } from "~/lib/database/schema";
 import {
@@ -11,6 +12,7 @@ import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
 export type ProfessionalReportArtifact = {
   id: string;
   pdfKey: string | null;
+  sourceRevision?: string;
   completedAt: Date | string | null;
   snapshotId: string | null;
   guidelineJobId: string | null;
@@ -84,6 +86,9 @@ export async function getProfessionalReportArtifact(
   ]);
   const artifact: ProfessionalReportArtifact = {
     id: published.id,
+    sourceRevision: published.resultRef
+      ? await sha256Hex(published.resultRef)
+      : undefined,
     pdfKey,
     completedAt: published.completedAt,
     snapshotId,

@@ -275,13 +275,15 @@ describe("admin marketplace service", () => {
   });
 
   it("schedules exports and queues payouts with per-patient audit trail", async () => {
-    const { campaignId, patientId } = await seedCampaign();
+    const { campaignId, patientId, consentId } = await seedCampaign();
 
     const exportResult = await requestAdminCampaignExport({
       campaignId,
       patientId,
       actorId: adminDefaults.id,
       env: context.env,
+      operationId: randomUUID(),
+      observedConsentRevision: `legacy:${consentId}`,
       includeDocuments: true,
       includeBiomarkers: false,
       includeTimeline: true,

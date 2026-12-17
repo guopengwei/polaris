@@ -1,5 +1,4 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
-
 import { db } from "~/lib/database/db.server";
 import {
   documents,
@@ -12,6 +11,7 @@ import {
   todo,
   user,
 } from "~/lib/database/schema";
+import { pendingTask } from "~/lib/task-state.server";
 
 export type SupportPatientSummary = {
   patient: {
@@ -125,13 +125,7 @@ export async function getSupportPatientSummary({
           priority: todo.priority,
         })
         .from(todo)
-        .where(
-          and(
-            eq(todo.patientId, patientId),
-            isNull(todo.deletedAt),
-            eq(todo.completed, false),
-          ),
-        )
+        .where(and(eq(todo.patientId, patientId), pendingTask))
         .orderBy(desc(prioritySortExpr), ascNullable(todo.dueDate))
         .limit(5);
     })(),

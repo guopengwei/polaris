@@ -5,6 +5,11 @@ import type {
 export type SecondOpinionWorkspaceData = {
   patient: { name: string | null };
   reports: SecondOpinionReportView[];
+  reportHistory?: {
+    page: number;
+    hasOlder: boolean;
+    latestReport: SecondOpinionReportView | null;
+  };
   jobs: SecondOpinionJobView[];
   conditionLabel: string | null;
   hasLanguageMismatchData: boolean;
@@ -91,4 +96,9 @@ export function formatRelative(
   } catch {
     return unknownLabel;
   }
+}
+
+export function getSecondOpinionReportPage(url: string): number {
+  const raw = new URL(url).searchParams.get("reportPage") ?? "";
+  return /^\d{1,7}$/.test(raw) ? Number(raw) : 0;
 }

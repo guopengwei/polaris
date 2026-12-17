@@ -5,17 +5,18 @@ import {
   Loader2Icon,
 } from "lucide-react";
 import { useState } from "react";
-import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { redactAiModelNames } from "~/lib/ai/display";
 import { useTranslations } from "~/lib/i18n/context";
+import { useWorkflowControlsCopy } from "~/lib/i18n/workflow-controls-copy";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { HIS_EXPORT_REVIEW_WARNING } from "~/lib/pro-reports/his-export";
 import type { ProfessionalReportArtifact } from "~/lib/services/pro-report-provenance.server";
 import type { HisExportResult } from "~/lib/services/pro-reports.server";
 import { cn } from "~/lib/utils";
+import { useProfessionalGeneration } from "./use-professional-generation";
 
 type LatestGuidelineSummary = {
   id: string;
@@ -93,7 +94,9 @@ export function HisExportCard({
   job,
   result,
 }: HisExportCardProps) {
-  const fetcher = useFetcher();
+  const { fetcher, failure, submit } =
+    useProfessionalGeneration("scheduleHisExport");
+  const workflowCopy = useWorkflowControlsCopy();
   const translations = useTranslations();
   const t = translations.dashboard.explore;
   const fieldLabels = t.hisExportFields;
@@ -106,6 +109,9 @@ export function HisExportCard({
   const isSubmitting =
     fetcher.state !== "idle" || isActiveOrPendingLlmJobStatus(job?.status);
   const isFailed = job?.status === "failed";
+  const priorOutput = Boolean(
+    result && (failure || isFailed || isSubmitting || job?.artifact?.stale),
+  );
   const fields = result ? formatResultFields(result, fieldLabels) : [];
 
   const handleCopy = async (value: string, field: string) => {
@@ -148,6 +154,14 @@ export function HisExportCard({
         ) : null}
       </CardHeader>
       <CardContent className="space-y-4">
+        {priorOutput && (
+          <p
+            role="status"
+            className="text-amber-700 text-sm dark:text-amber-300"
+          >
+            {workflowCopy.earlier}
+          </p>
+        )}
         {result ? (
           <>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -221,7 +235,7 @@ export function HisExportCard({
             {new Date(job.artifact.completedAt).toLocaleDateString()}
           </p>
         ) : null}
-        <fetcher.Form method="post" className="space-y-3">
+        <fetcher.Form method="post" className="space-y-3" onSubmit={submit}>
           <input type="hidden" name="intent" value="scheduleHisExport" />
           <input
             type="hidden"
@@ -247,8 +261,13 @@ export function HisExportCard({
               t.hisExport
             )}
           </Button>
+          {failure && (
+            <p role="alert" className="text-destructive text-sm">
+              {failure}
+            </p>
+          )}
           {isFailed && job?.lastError ? (
-            <p className="text-destructive text-sm">
+            <p role="alert" className="text-destructive text-sm">
               {redactAiModelNames(job.lastError)}
             </p>
           ) : null}

@@ -231,6 +231,7 @@ export type PatientSelfReport = {
 };
 
 export type PatientTodo = {
+  completionConflict?: boolean;
   id: string;
   title: string;
   completed: boolean;
@@ -258,6 +259,8 @@ export type PatientOverviewMetrics = {
   selfReportsThisWeek: number;
   pendingTodos: number;
   overdueTodos: number;
+  conflictingTodos: number;
+  totalTodos: number;
 };
 
 export type PatientOverviewData = {

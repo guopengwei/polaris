@@ -5,7 +5,6 @@ import {
   type CaregiverRole,
   isCaregiverRole,
   isPatientRole,
-  resolveCaregiverAccessLevel,
 } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
@@ -21,6 +20,7 @@ import type {
 } from "~/lib/services/caregiver-access.server";
 
 import {
+  adminGrantAccess,
   changeAdminGrant,
   createCaregiverGrant,
   removeAdminGrant,
@@ -86,6 +86,8 @@ export type AdminCaregiverSummary = {
 };
 
 export type AdminCaregiverConnection = {
+  grantRevision: number;
+  requestedAccessLevel: CaregiverAccessLevel;
   id: string;
   patientId: string;
   patientName: string;
@@ -131,6 +133,7 @@ export type CreateCaregiverConnectionInput = {
 };
 
 export type UpdateCaregiverConnectionInput = {
+  grantRevision: number;
   caregiverId: string;
   relationshipId: string;
   accessLevel?: CaregiverAccessLevel;
@@ -446,7 +449,9 @@ export async function listCaregiverConnections(
       patientEmail: user.email,
       status: patientCaregivers.status,
       role: patientCaregivers.role,
-      accessLevel: patientCaregivers.accessLevel,
+      grantRevision: patientCaregivers.grantRevision,
+      manageConfirmedAt: patientCaregivers.manageConfirmedAt,
+      manageConfirmedBy: patientCaregivers.manageConfirmedBy,
       relationship: patientCaregivers.relationship,
       invitedAt: patientCaregivers.invitedAt,
       acceptedAt: patientCaregivers.acceptedAt,
@@ -469,10 +474,7 @@ export async function listCaregiverConnections(
     patientName: row.patientName,
     patientEmail: row.patientEmail,
     status: row.status as CaregiverRelationshipStatus,
-    accessLevel: resolveCaregiverAccessLevel({
-      role: row.role,
-      accessLevel: row.accessLevel,
-    }) as CaregiverAccessLevel,
+    ...adminGrantAccess(row),
     relationship: row.relationship,
     invitedAt: row.invitedAt,
     acceptedAt: row.acceptedAt ?? null,

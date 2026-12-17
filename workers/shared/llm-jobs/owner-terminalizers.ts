@@ -1,8 +1,9 @@
+import { recoverTrialAssessmentCompletion } from "@workers/shared/trial-assessment-publication";
 import {
   completedTrialPublication,
   loadTrialPublicationRows,
 } from "@workers/shared/trial-publication";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -10,13 +11,12 @@ import {
   deepSearchReports,
   guidelineJobs,
   molecularTumorBoardReports,
-  trialCandidateAssessments,
   trialMatchingJobs,
 } from "~/lib/database/schema";
-import { releasedAssessmentFilter } from "~/lib/trial-candidate-assessment/persistence.server";
 import type {
   LlmJobOwnerTerminalizer,
   LlmJobOwnerTerminalizerResult,
+  RecoveredCompletion,
 } from "./terminalizer";
 import type { LlmJobWorker } from "./types";
 import { safeParseObject } from "./utils";
@@ -25,6 +25,10 @@ type Database = DrizzleD1Database<typeof schema>;
 type Job = Parameters<LlmJobOwnerTerminalizer["fail"]>[0];
 
 export type AnalysisOwnerDefinition = {
+  recoverCompletion?(
+    db: Database,
+    job: Job,
+  ): Promise<RecoveredCompletion | undefined>;
   complete(db: Database, job: Job): Promise<LlmJobOwnerTerminalizerResult>;
   fail(
     db: Database,
@@ -103,7 +107,7 @@ const aiDefinition = standardDefinition({
   },
 });
 
-const guidelineDefinition = standardDefinition({
+const guidelineBase = standardDefinition({
   read: (db, id) =>
     db.query.guidelineJobs.findFirst({
       columns: { status: true, type: true, result: true },
@@ -141,6 +145,18 @@ const guidelineDefinition = standardDefinition({
     );
   },
 });
+
+const guidelineDefinition: AnalysisOwnerDefinition = {
+  ...guidelineBase,
+  async recoverCompletion(db, job) {
+    if (job.worker !== "guideline") return;
+    const verified = await db.get<{ result_ref: string | null }>(
+      sql`SELECT result_ref FROM recoverable_guideline_results WHERE job_id=${job.id}`,
+    );
+    if (verified)
+      return { status: "completed", resultRef: verified.result_ref };
+  },
+};
 
 const secondOpinionDefinition = standardDefinition({
   read: (db, id) =>
@@ -236,6 +252,7 @@ const trialDefinitionBase = standardDefinition({
 });
 
 const trialDefinition: AnalysisOwnerDefinition = {
+  recoverCompletion: recoverTrialAssessmentCompletion,
   async complete(db, job) {
     if (job.jobType === "single-trial-assessment") {
       const nctId = safeParseObject(job.payload)?.nctId;
@@ -257,15 +274,8 @@ const trialDefinition: AnalysisOwnerDefinition = {
     if (job.jobType !== "trial-candidate-assessment") {
       return trialDefinitionBase.complete(db, job);
     }
-    const assessment = await db.query.trialCandidateAssessments.findFirst({
-      columns: { id: true },
-      where: and(
-        releasedAssessmentFilter(),
-        eq(trialCandidateAssessments.id, job.id),
-        eq(trialCandidateAssessments.patientId, job.patientId),
-      ),
-    });
-    if (!assessment) throw new Error(`llm_job_owner_not_completed:${job.id}`);
+    if (!(await recoverTrialAssessmentCompletion(db, job)))
+      throw new Error(`llm_job_owner_not_completed:${job.id}`);
     return { repaired: false };
   },
   fail(db, job, code) {
@@ -339,7 +349,9 @@ export function createAnalysisOwnerTerminalizer(
   db: Database,
   definition: AnalysisOwnerDefinition,
 ): LlmJobOwnerTerminalizer {
+  const recover = definition.recoverCompletion;
   return {
+    recoverCompletion: recover ? (job) => recover(db, job) : undefined,
     complete: (job) => definition.complete(db, job),
     fail: (job, code) => definition.fail(db, job, code),
   };

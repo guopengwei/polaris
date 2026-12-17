@@ -212,6 +212,7 @@ export async function resolvePatientAction(input: {
       JSON.stringify({
         reviewPlan,
         taskId: details?.issue.taskId,
+        taskRevision: details?.issue.taskRevision,
         itemId: details?.issue.itemId,
         refreshId: details?.issue.refreshId,
         snapshotId: details?.snapshotId,
@@ -250,6 +251,7 @@ export async function resolvePatientAction(input: {
 
 type ResolutionEvidence = {
   taskId?: string;
+  taskRevision?: number;
   itemId?: string;
   refreshId?: string;
   snapshotId?: string;
@@ -326,7 +328,9 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
     await appendResolutionPhase(command.id, "evidence_applied");
   }
   if (
-    decision.type === "document" &&
+    (decision.type === "document" ||
+      (decision.type === "exclude" &&
+        command.issueId.startsWith("document:"))) &&
     !(await getResolutionPhase(command.id, "work_resumed"))
   ) {
     const current = await db.query.documents.findFirst({
@@ -337,7 +341,7 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
     });
     if (
       !current ||
-      current.status !== "ready" ||
+      current.status !== (decision.type === "exclude" ? "archived" : "ready") ||
       current.lastResolutionCommandId !== command.id ||
       current.statusVersion !== command.sourceRevision + 1
     ) {
@@ -664,7 +668,7 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
           ),
         );
   }
-  if (evidence.taskId) {
+  if (evidence.taskId && !command.issueId.startsWith("document:")) {
     await db
       .update(clinicalReviewTasks)
       .set({
@@ -711,7 +715,7 @@ async function supersedeResolution(
   evidence: ResolutionEvidence,
 ) {
   await appendResolutionPhase(command.id, "superseded");
-  if (evidence.taskId)
+  if (evidence.taskId && !command.issueId.startsWith("document:"))
     await db
       .update(clinicalReviewTasks)
       .set({
@@ -801,12 +805,22 @@ async function applyEvidence(
     documentId &&
     command.issueId.startsWith("document:")
   ) {
-    await db
+    // D1 batches are forbidden here. The archive itself is a durable
+    // receipt; a lost acknowledgement resumes only its own task revision.
+    const receipt = and(
+      eq(documents.id, documentId),
+      eq(documents.patientId, command.patientId),
+      eq(documents.status, "archived"),
+      eq(documents.statusVersion, command.sourceRevision + 1),
+      eq(documents.lastResolutionCommandId, command.id),
+    );
+    const [archived] = await db
       .update(documents)
       .set({
         status: "archived",
         archivedAt: new Date(),
         statusVersion: sql`${documents.statusVersion} + 1`,
+        lastResolutionCommandId: command.id,
         updatedAt: new Date(),
       })
       .where(
@@ -814,8 +828,16 @@ async function applyEvidence(
           eq(documents.id, documentId),
           eq(documents.patientId, command.patientId),
           eq(documents.statusVersion, command.sourceRevision),
+          sql`${documents.status} <> 'archived'`,
         ),
-      );
+      )
+      .returning({ id: documents.id });
+    if (!archived && !(await db.query.documents.findFirst({ where: receipt })))
+      throw new ResolutionSourceChangedError("document_source_changed");
+    const { taskId, taskRevision } = JSON.parse(
+      command.evidenceReferences,
+    ) as ResolutionEvidence;
+    if (!taskId || taskRevision === undefined) return;
     await db
       .update(clinicalReviewTasks)
       .set({
@@ -832,6 +854,9 @@ async function applyEvidence(
       .where(
         and(
           eq(clinicalReviewTasks.patientId, command.patientId),
+          eq(clinicalReviewTasks.id, taskId),
+          eq(clinicalReviewTasks.revision, taskRevision),
+          sql`EXISTS (SELECT 1 FROM ${documents} WHERE ${receipt})`,
           eq(clinicalReviewTasks.kind, "document_review"),
           inArray(clinicalReviewTasks.status, ["open", "claimed", "resolved"]),
           sql`(${clinicalReviewTasks.sourceDocumentId} = ${documentId} OR EXISTS (SELECT 1 FROM json_each(${clinicalReviewTasks.evidenceReferences}) ref WHERE ref.value = ${documentId} OR CASE WHEN ref.type = 'object' THEN COALESCE(json_extract(ref.value, '$.documentId'), json_extract(ref.value, '$.sourceDocumentId')) END = ${documentId}))`,

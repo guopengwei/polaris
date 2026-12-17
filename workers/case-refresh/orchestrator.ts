@@ -6,7 +6,6 @@ import {
   caseExecutionKey,
   settleStoppedCaseWork,
 } from "~/lib/case-refresh/execution";
-import { selectedResultReleaseIds } from "~/lib/case-refresh/release";
 import type {
   CanonicalJobTransitionV2,
   CaseRefreshQueueMessage,
@@ -16,7 +15,6 @@ import type {
 } from "~/lib/case-refresh/types";
 import { getWorkloadDefinition } from "~/lib/case-refresh/workloads";
 import {
-  analysisArtifactProvenance,
   caseRefreshDependencies,
   caseRefreshEvents,
   caseRefreshes,
@@ -32,13 +30,13 @@ import {
   getCaseRefreshFamilyRequest,
   resumeCaseRefreshPlanning,
 } from "~/lib/services/case-refresh.server";
-import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { refundPaymentRecord } from "~/lib/services/payment-gate.server";
 import {
   claimAdmission,
   createReviewTask,
   releaseAdmission,
 } from "./admission";
+import { publishArtifact } from "./artifact-publication";
 import { appendAcceptedEvent } from "./events";
 import {
   hasConfirmedGuidelineForRefresh,
@@ -308,9 +306,11 @@ export async function admitReadyCaseRefreshItems(
               sql`NOT ${selection}`,
             ),
           )
-          .returning({ id: caseRefreshItems.id });
+          .returning({ revision: caseRefreshItems.revision });
         if (skipped) {
-          await releaseAdmission(db, item.id, new Date());
+          await releaseAdmission(db, item.id, new Date(), {
+            itemRevision: skipped.revision,
+          });
           result.terminal++;
           return;
         }
@@ -332,6 +332,7 @@ export async function admitReadyCaseRefreshItems(
       });
       if (!applicable) return;
       const now = new Date();
+      const leaseToken = crypto.randomUUID();
       const admitted = await claimAdmission({
         env,
         db,
@@ -340,6 +341,7 @@ export async function admitReadyCaseRefreshItems(
         worker: definition.worker,
         weight: item.admissionWeight,
         now,
+        leaseToken,
       });
       if (!admitted) {
         result.capacityBlocked += 1;
@@ -358,13 +360,22 @@ export async function admitReadyCaseRefreshItems(
             eq(caseRefreshItems.revision, item.revision),
             inArray(caseRefreshItems.status, ["planned", "retrying"]),
             selection,
-            sql`EXISTS (SELECT 1 FROM case_refreshes r WHERE r.id=${refresh.id} AND r.planning_revision=r.initialized_revision)`,
+            sql`EXISTS (SELECT 1 FROM case_refreshes r WHERE r.id=${refresh.id}
+              AND r.planning_revision=r.initialized_revision
+              AND r.status IN ('planned','waiting_for_review','queued','running','partial')
+              AND r.reason_code IS NOT 'operator_paused')`,
+            sql`EXISTS (SELECT 1 FROM analysis_admission_reservations a WHERE a.refresh_item_id=${item.id}
+              AND a.worker=${definition.worker} AND a.state='active'
+              AND a.lease_expires_at>unixepoch())`,
           ),
         )
         .returning({ id: caseRefreshItems.id });
       // The reservation belongs to the item. A losing scheduler must never
       // release capacity already being used by the winning scheduler.
-      if (!claimedItem) return;
+      if (!claimedItem) {
+        await releaseAdmission(db, item.id, now, { losingToken: leaseToken });
+        return;
+      }
       const dispatchGuard = and(
         eq(caseRefreshItems.id, item.id),
         eq(caseRefreshItems.status, "admitted"),
@@ -430,9 +441,15 @@ export async function admitReadyCaseRefreshItems(
               updatedAt: now,
             })
             .where(dispatchGuard)
-            .returning({ id: caseRefreshItems.id });
+            .returning({ revision: caseRefreshItems.revision });
           if (!transitioned) return;
-          if (dispatched.status === "review_required") {
+          if (
+            dispatched.status === "review_required" &&
+            !(
+              item.workType === "molecular_tumor_board" &&
+              dispatched.reason === "molecular_tumor_board_sources_unreadable"
+            )
+          ) {
             await createReviewTask(db, {
               item,
               refresh,
@@ -440,7 +457,9 @@ export async function admitReadyCaseRefreshItems(
               now,
             });
           }
-          await releaseAdmission(db, item.id, now);
+          await releaseAdmission(db, item.id, now, {
+            itemRevision: transitioned.revision,
+          });
           result.terminal += 1;
         }
       } catch (error) {
@@ -592,133 +611,6 @@ async function reconcileDependencies(
   return newlyReady;
 }
 
-async function publishArtifact(
-  db: WorkerDb,
-  input: {
-    item: typeof caseRefreshItems.$inferSelect;
-    refresh: typeof caseRefreshes.$inferSelect;
-    job: typeof llmJobs.$inferSelect;
-    resultArtifactId: string | null;
-    occurredAt: Date;
-  },
-): Promise<void> {
-  const workType = asWorkType(input.item.workType);
-  const definition = getWorkloadDefinition(workType);
-  const resolved = await definition.resolveResult(db, input.job.id);
-  const resultArtifactId =
-    input.resultArtifactId ?? input.job.resultRef ?? resolved.resultArtifactId;
-  const pdfKey =
-    resolved.pdfKey && resolved.pdfKey !== "failed"
-      ? resolved.pdfKey
-      : input.job.pdfKey;
-  const contract = await db.query.releaseContracts.findFirst({
-    where: and(
-      eq(releaseContracts.releaseSetId, input.refresh.releaseSetId),
-      eq(releaseContracts.reportFamily, workType),
-    ),
-  });
-  if (!contract) throw new Error("case_refresh_release_contract_missing");
-  if (
-    input.job.releaseSetId !== input.refresh.releaseSetId ||
-    input.job.policyVersion !== contract.policyVersion ||
-    input.job.promptVersion !== contract.promptVersion ||
-    input.job.schemaVersion !== contract.schemaVersion ||
-    !definition.validateResult({
-      resultArtifactId,
-      pdfKey: pdfKey ?? (definition.requiresPdf ? "pending" : null),
-    })
-  ) {
-    throw new Error("case_refresh_artifact_validation_failed");
-  }
-  if (!resultArtifactId) {
-    throw new Error("case_refresh_result_artifact_missing");
-  }
-  // Keep the validated report identity available for the PDF worker's completion
-  // notification, including older executions which didn't record a result ref.
-  if (input.job.resultRef !== resultArtifactId || input.job.pdfKey !== pdfKey) {
-    await db
-      .update(llmJobs)
-      .set({ resultRef: resultArtifactId, pdfKey, updatedAt: input.occurredAt })
-      .where(eq(llmJobs.id, input.job.id));
-  }
-  if (definition.requiresPdf && (!pdfKey || pdfKey === "failed"))
-    throw new Error("case_refresh_pdf_pending");
-
-  const previousState = await db.query.patientAnalysisState.findFirst({
-    where: and(
-      eq(patientAnalysisState.patientId, input.refresh.patientId),
-      eq(patientAnalysisState.reportFamily, workType),
-    ),
-  });
-  const provenanceId = crypto.randomUUID();
-  await db
-    .insert(analysisArtifactProvenance)
-    .values({
-      id: provenanceId,
-      patientId: input.refresh.patientId,
-      reportFamily: workType,
-      artifactKind: definition.ownerTable,
-      artifactId: resultArtifactId,
-      snapshotId: input.refresh.snapshotId,
-      releaseSetId: input.refresh.releaseSetId,
-      releaseContractId: contract.id,
-      model: contract.model,
-      promptVersion: contract.promptVersion,
-      schemaVersion: contract.schemaVersion,
-      policyVersion: contract.policyVersion,
-      refreshItemId: input.item.id,
-      supersedesProvenanceId: previousState?.artifactProvenanceId ?? null,
-      resultValidatedAt: input.occurredAt,
-      pdfValidatedAt: definition.requiresPdf ? input.occurredAt : null,
-      generatedAt: input.job.completedAt ?? input.occurredAt,
-      createdAt: input.occurredAt,
-    })
-    .onConflictDoNothing();
-  const provenance = await db.query.analysisArtifactProvenance.findFirst({
-    where: and(
-      eq(analysisArtifactProvenance.artifactKind, definition.ownerTable),
-      eq(analysisArtifactProvenance.artifactId, resultArtifactId),
-    ),
-  });
-  if (!provenance)
-    throw new Error("case_refresh_provenance_persistence_failed");
-
-  const latestSnapshot = await getLatestPatientSnapshot(
-    db,
-    input.refresh.patientId,
-  );
-  if (latestSnapshot?.id !== input.refresh.snapshotId) return;
-  await db
-    .update(patientAnalysisState)
-    .set({
-      currentness: "current",
-      artifactProvenanceId: provenance.id,
-      artifactId: resultArtifactId,
-      refreshId: input.refresh.id,
-      refreshItemId: input.item.id,
-      snapshotId: input.refresh.snapshotId,
-      releaseSetId: input.refresh.releaseSetId,
-      reasonCode: null,
-      generatedAt: input.job.completedAt ?? input.occurredAt,
-      revision: sql`${patientAnalysisState.revision} + 1`,
-      updatedAt: input.occurredAt,
-    })
-    .where(
-      and(
-        eq(patientAnalysisState.patientId, input.refresh.patientId),
-        eq(patientAnalysisState.reportFamily, workType),
-        eq(patientAnalysisState.revision, previousState?.revision ?? 0),
-        eq(patientAnalysisState.refreshItemId, input.item.id),
-        inArray(
-          sql<string>`${input.refresh.releaseSetId}`,
-          selectedResultReleaseIds(db),
-        ),
-        sql`${input.refresh.snapshotId} = (SELECT snapshot_id FROM patient_snapshot_selection WHERE patient_id=${input.refresh.patientId} AND dirty=0)`,
-        sql`EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.id=${input.item.id} AND i.revision=${input.item.revision} AND i.status IN ('planned','admitted','queued','running','retrying'))`,
-      ),
-    );
-}
-
 async function handleCanonicalTransition(
   env: Env,
   db: WorkerDb,
@@ -740,6 +632,9 @@ async function handleCanonicalTransition(
   });
   if (!refresh || !job) return;
   if (TERMINAL_ITEM_STATUSES.includes(item.status as RefreshItemStatus)) return;
+  if (event.state === "completed" && job.status !== "completed") return;
+  if (event.state === "failed" && job.status !== "failed") return;
+  if (event.state === "canceled" && job.status !== "canceled") return;
   if (event.state === "retrying" && job.status !== "queued") return;
   if (event.state === "running" && job.status !== "processing") return;
   if (event.state === "queued" && job.status !== "queued") return;
@@ -764,11 +659,13 @@ async function handleCanonicalTransition(
   }
 
   const now = new Date(event.occurredAt);
+  let publication: Awaited<ReturnType<typeof publishArtifact>> | undefined;
   if (targetStatus === "completed") {
-    const resultArtifactId = event.resultArtifactId ?? job.resultRef;
+    const resultArtifactId = job.resultRef ?? event.resultArtifactId ?? null;
     try {
-      await publishArtifact(db, {
+      publication = await publishArtifact(db, {
         item,
+        workType: asWorkType(item.workType),
         refresh,
         job,
         resultArtifactId,
@@ -777,11 +674,16 @@ async function handleCanonicalTransition(
     } catch (error) {
       if (
         error instanceof Error &&
+        error.message === "case_refresh_projection_retry"
+      )
+        throw error;
+      if (
+        error instanceof Error &&
         error.message === "case_refresh_pdf_pending" &&
         Date.now() - (job.completedAt ?? job.updatedAt).getTime() <
           24 * 60 * 60 * 1000
       ) {
-        await db
+        const [pending] = await db
           .update(caseRefreshItems)
           .set({
             status: "retrying",
@@ -796,8 +698,12 @@ async function handleCanonicalTransition(
               eq(caseRefreshItems.id, item.id),
               eq(caseRefreshItems.revision, item.revision),
             ),
-          );
-        await releaseAdmission(db, item.id, new Date());
+          )
+          .returning({ revision: caseRefreshItems.revision });
+        if (pending)
+          await releaseAdmission(db, item.id, new Date(), {
+            itemRevision: pending.revision,
+          });
         return;
       }
       const failure = await getWorkloadDefinition(
@@ -808,12 +714,17 @@ async function handleCanonicalTransition(
         attempt: job.attempt,
         retryable: true,
       });
-      await db
+      const [invalid] = await db
         .update(caseRefreshItems)
         .set({
           status: item.retryGeneration >= 3 ? "failed" : "retrying",
           completedAt: item.retryGeneration >= 3 ? new Date() : null,
-          retryGeneration: sql`${caseRefreshItems.retryGeneration} + 1`,
+          ...(item.retryGeneration >= 3
+            ? {}
+            : {
+                canonicalJobId: null,
+                retryGeneration: sql`${caseRefreshItems.retryGeneration} + 1`,
+              }),
           failureCategory: failure.category,
           failureCode: failure.code,
           failurePhase: failure.phase,
@@ -827,8 +738,12 @@ async function handleCanonicalTransition(
             eq(caseRefreshItems.id, item.id),
             eq(caseRefreshItems.revision, item.revision),
           ),
-        );
-      await releaseAdmission(db, item.id, new Date());
+        )
+        .returning({ revision: caseRefreshItems.revision });
+      if (!invalid) return;
+      await releaseAdmission(db, item.id, new Date(), {
+        itemRevision: invalid.revision,
+      });
       await reconcileDependencies(db, refresh.id, new Date());
       await reconcileTerminalProjections(db, refresh.id);
       await updateParentState(db, refresh.id, new Date());
@@ -842,8 +757,8 @@ async function handleCanonicalTransition(
       status: targetStatus,
       resultArtifactId:
         targetStatus === "completed"
-          ? (event.resultArtifactId ??
-            job.resultRef ??
+          ? (job.resultRef ??
+            event.resultArtifactId ??
             (
               await getWorkloadDefinition(
                 asWorkType(item.workType),
@@ -856,7 +771,9 @@ async function handleCanonicalTransition(
           : item.resultArtifactKind,
       terminalReason:
         targetStatus === "completed"
-          ? "validated"
+          ? publication === "promoted"
+            ? "validated"
+            : "validated_historical"
           : targetStatus === "failed"
             ? "generation_failed"
             : item.terminalReason,
@@ -897,7 +814,9 @@ async function handleCanonicalTransition(
     occurredAt: event.occurredAt,
   });
   if (TERMINAL_ITEM_STATUSES.includes(targetStatus)) {
-    await releaseAdmission(db, item.id, now);
+    await releaseAdmission(db, item.id, now, {
+      itemRevision: updated.revision,
+    });
     if (await reconcileDependencies(db, refresh.id, now)) {
       await admitReadyCaseRefreshItems(env, refresh.id);
       return;

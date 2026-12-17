@@ -207,9 +207,13 @@ export async function action({ request, context }: ActionFunctionArgs) {
   if (intent === "update-access-level") {
     const relationshipId = formData.get("relationshipId");
     const accessLevel = formData.get("accessLevel");
+    const revision = formData.get("grantRevision");
 
     if (
       typeof relationshipId !== "string" ||
+      typeof revision !== "string" ||
+      !/^\d+$/.test(revision) ||
+      !Number.isSafeInteger(Number(revision)) ||
       !isCaregiverAccessLevel(accessLevel)
     ) {
       return data({ error: actionsT.invalidRequest }, { status: 400 });
@@ -220,7 +224,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
       const relationshipData = await getRelationship(relationshipId);
       const previousPermission = relationshipData?.accessLevel;
 
-      await updateCaregiverAccessLevel({
+      const decisionId = await updateCaregiverAccessLevel({
+        grantRevision: Number(revision),
         relationshipId,
         actorId: user.id,
         accessLevel,
@@ -228,7 +233,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
       // Send notification email
       const updatedRelationship = await getRelationship(relationshipId);
-      if (updatedRelationship && previousPermission) {
+      if (decisionId && updatedRelationship && previousPermission) {
         await notifyPermissionUpdated(
           {
             relationshipId,
@@ -239,6 +244,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
             caregiverName: updatedRelationship.caregiver.name,
             caregiverEmail: updatedRelationship.caregiver.email,
             timestamp: new Date().toISOString(),
+            decisionId,
             previousPermission,
             newPermission: accessLevel,
             updatedBy: user.id,

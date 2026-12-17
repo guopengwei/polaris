@@ -1,6 +1,7 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { REQUIRED_RELEASE_WORKERS } from "~/lib/case-refresh/release";
+import { GUARDED_RELEASE_ACTIVATION } from "~/lib/case-refresh/release-attestation";
 import { CASE_REFRESH_WORK_TYPES } from "~/lib/case-refresh/types";
 import { isAdminRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -12,6 +13,9 @@ import {
   releaseSets,
   user,
 } from "~/lib/database/schema";
+import { createLogger } from "~/lib/observability/logger";
+
+const log = createLogger("release-activation");
 
 export type ActivateReleaseSetCommand = {
   actorId: string;
@@ -106,35 +110,63 @@ export async function activateReleaseSet(command: ActivateReleaseSetCommand) {
   const previousReleaseSetId =
     activation?.activeReleaseSetId ?? legacyActive?.id ?? null;
   const revision = command.expectedRevision + 1;
-  const [event] = await db
-    .insert(releaseSetEvents)
-    .values({
-      eventId: crypto.randomUUID(),
-      releaseSetId: target.id,
-      previousReleaseSetId,
-      actorId: command.actorId,
-      eventType: isRollbackTarget ? "rolled_back" : "activated",
-      activationScope,
-      revision,
-      reason: command.reason,
-      occurredAt: now,
-    })
-    .returning({ eventId: releaseSetEvents.eventId });
-  if (!event) throw new Response("stale_revision", { status: 409 });
+  const eventId = crypto.randomUUID();
+  const eventType = isRollbackTarget ? "rolled_back" : "activated";
+  const env = getRuntimeEnv();
+  const event =
+    env.ENVIRONMENT === "development"
+      ? (
+          await db
+            .insert(releaseSetEvents)
+            .values({
+              eventId,
+              releaseSetId: target.id,
+              previousReleaseSetId,
+              actorId: command.actorId,
+              eventType,
+              activationScope,
+              revision,
+              reason: command.reason,
+              occurredAt: now,
+            })
+            .returning({ eventId: releaseSetEvents.eventId })
+        )[0]
+      : await env.DB.prepare(GUARDED_RELEASE_ACTIVATION)
+          .bind(
+            eventId,
+            target.id,
+            previousReleaseSetId,
+            command.actorId,
+            eventType,
+            activationScope,
+            revision,
+            command.reason,
+            Math.floor(now.getTime() / 1000),
+            isRollbackTarget ? 1 : 0,
+            target.id,
+            target.id,
+            target.manifestDigest,
+          )
+          .first<{ eventId: string }>();
+  if (!event)
+    throw new Response("stale_revision_or_graph_attestation", { status: 409 });
+  // The persisted activation event owns the decision. The Case Refresh cron
+  // reconciles this exact revision even if the best-effort wake fails.
   if (
     activationScope === "refresh_existing" &&
     target.runtimeMode === "case_refresh"
   ) {
-    const queue = getRuntimeEnv().CASE_REFRESH_QUEUE;
-    if (queue) {
-      await queue.send({
+    try {
+      await getRuntimeEnv().CASE_REFRESH_QUEUE?.send({
         version: 1,
         type: "release_activated",
-        eventId: crypto.randomUUID(),
+        eventId: event.eventId,
         releaseSetId: target.id,
         previousReleaseSetId,
         occurredAt: now.getTime(),
       });
+    } catch {
+      log.warn("release_activation_wake_pending", { revision });
     }
   }
   return {

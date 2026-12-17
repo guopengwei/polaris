@@ -67,6 +67,7 @@ type SecondOpinionQueryFilters = {
   language?: LanguageCode;
   includeCandidAssessment?: boolean;
   statuses?: SecondOpinionReportView["status"][];
+  reportPage?: number;
 };
 
 export async function fetchSecondOpinionReports(
@@ -97,11 +98,17 @@ export async function fetchSecondOpinionReports(
     ...(languageFilter ? [languageFilter] : []),
   );
 
-  const rows = await db
+  const query = db
     .select()
     .from(secondOpinionReports)
     .where(whereClause)
-    .orderBy(desc(secondOpinionReports.generatedAt));
+    .orderBy(
+      desc(secondOpinionReports.generatedAt),
+      desc(secondOpinionReports.id),
+    );
+  const rows = await (filters.reportPage === undefined
+    ? query
+    : query.limit(2).offset(filters.reportPage));
 
   return rows.map((row) => {
     const report = normalizeSecondOpinionPayload(
@@ -172,6 +179,10 @@ export async function fetchSecondOpinionJobs(
       secondOpinionReports,
       and(
         eq(guidelineJobs.patientId, secondOpinionReports.patientId),
+        eq(
+          secondOpinionReports.id,
+          sql<string>`coalesce(${guidelineJobs.resultId}, 'second_opinion:' || ${guidelineJobs.id})`,
+        ),
         eq(guidelineJobs.guidelineId, secondOpinionReports.guidelineId),
         eq(guidelineJobs.contextHash, secondOpinionReports.contextHash),
         eq(guidelineJobs.questionHash, secondOpinionReports.questionHash),
@@ -197,15 +208,15 @@ export async function fetchSecondOpinionJobs(
       nested ? parsedResult.report : parsedResult,
       row.job.language ?? DEFAULT_LANGUAGE,
     );
-    const sharedReport = patientSecondOpinionProjection(jobReport);
+    const sharedReport = patientSecondOpinionProjection(
+      jobReport ?? opinionReport,
+    );
     const opinionCompletedAt =
       row.opinionGeneratedAt ?? row.opinionUpdatedAt ?? null;
     const opinionCompletedAfterJob =
       (jobStatus === "queued" || jobStatus === "processing") &&
       row.opinionStatus === "completed" &&
-      opinionReport !== null &&
-      opinionCompletedAt !== null &&
-      opinionCompletedAt.getTime() >= row.job.queuedAt.getTime();
+      opinionReport !== null;
     const status = opinionCompletedAfterJob
       ? "completed"
       : jobStatus === "completed" && !jobReport && !opinionReport

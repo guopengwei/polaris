@@ -71,10 +71,6 @@ export type MessageThreadWithParticipants = MessageThread & {
   };
 };
 
-function buildMessagePreview(content: string): string {
-  return content.length > 100 ? `${content.substring(0, 100)}...` : content;
-}
-
 // Repeat the exact grant identity at the D1 read/write boundary; a new grant
 // for the same people never inherits the prior conversation.
 function activeGrant(
@@ -152,21 +148,30 @@ async function syncThreadUnreadCounts(threadId: string, now: Date) {
 }
 
 async function syncThreadPreview(threadId: string, now: Date) {
-  const latestMessage = await db.query.messages.findFirst({
-    where: and(eq(messages.threadId, threadId), isNull(messages.deletedAt)),
-    orderBy: [desc(messages.createdAt), desc(messages.updatedAt)],
-  });
-
-  await db
-    .update(messageThreads)
-    .set({
-      lastMessageAt: latestMessage?.createdAt ?? null,
-      lastMessagePreview: latestMessage
-        ? buildMessagePreview(latestMessage.content)
-        : null,
-      updatedAt: now,
-    })
-    .where(eq(messageThreads.id, threadId));
+  // Derive the latest presentation and both counts from the same commit.
+  // No mutation is recorded if a retry sees already-reconciled state.
+  await db.run(sql`
+    WITH latest AS (
+      SELECT created_at,
+        CASE WHEN length(content)>100 THEN substr(content,1,100)||'...' ELSE content END AS preview
+      FROM messages WHERE thread_id=${threadId} AND deleted_at IS NULL
+      ORDER BY created_at DESC,id DESC LIMIT 1
+    ), totals AS (
+      SELECT coalesce(sum(read_by_patient=0),0) AS patient,coalesce(sum(read_by_caregiver=0),0) AS caregiver
+      FROM messages WHERE thread_id=${threadId} AND deleted_at IS NULL
+    )
+    UPDATE message_threads SET
+      last_message_at=(SELECT created_at FROM latest),
+      last_message_preview=(SELECT preview FROM latest),
+      unread_count_patient=(SELECT patient FROM totals),
+      unread_count_caregiver=(SELECT caregiver FROM totals),
+      updated_at=${Math.floor(now.getTime() / 1000)}
+    WHERE id=${threadId} AND (
+      last_message_at IS NOT (SELECT created_at FROM latest) OR
+      last_message_preview IS NOT (SELECT preview FROM latest) OR
+      unread_count_patient IS NOT (SELECT patient FROM totals) OR
+      unread_count_caregiver IS NOT (SELECT caregiver FROM totals)
+    )`);
 }
 
 /**
@@ -287,12 +292,14 @@ export async function sendMessage({
   senderRole,
   content,
   contentType = "text/markdown",
+  operationId,
 }: {
   threadId: string;
   senderId: string;
   senderRole: "patient" | "caregiver";
   content: string;
   contentType?: string;
+  operationId?: string;
 }): Promise<Message> {
   // Verify thread exists
   const thread = await db.query.messageThreads.findFirst({
@@ -323,7 +330,17 @@ export async function sendMessage({
   }
 
   const now = new Date();
-  const messageId = crypto.randomUUID();
+  // The primary key doubles as a durable receipt for this sender/thread operation.
+  const messageId = operationId
+    ? await sha256Hex(
+        JSON.stringify([
+          "message-operation:v1",
+          senderId,
+          threadId,
+          operationId,
+        ]),
+      )
+    : crypto.randomUUID();
 
   const timestamp = Math.floor(now.getTime() / 1000);
   const inserted = await db.get<{ id: string }>(sql`
@@ -332,31 +349,67 @@ export async function sendMessage({
     SELECT ${messageId},${threadId},${senderId},${senderRole},${sanitizedContent},${contentType},
       ${Number(senderRole === "patient")},${Number(senderRole === "caregiver")},
       ${senderRole === "patient" ? timestamp : null},${senderRole === "caregiver" ? timestamp : null},${timestamp},${timestamp}
-    WHERE ${activeGrant(thread, senderRole === "caregiver")} RETURNING id`);
-  if (!inserted) throw new Error("thread-access-denied");
+    WHERE ${activeGrant(thread, senderRole === "caregiver")}
+    ON CONFLICT(id) DO NOTHING RETURNING id`);
+  if (!inserted && !operationId) throw new Error("thread-access-denied");
 
-  await syncThreadUnreadCounts(threadId, now);
-  await syncThreadPreview(threadId, now);
+  const message: Message | undefined = inserted
+    ? {
+        id: messageId,
+        threadId,
+        senderId,
+        senderRole,
+        content: sanitizedContent,
+        contentType,
+        readByPatient: senderRole === "patient",
+        readByCaregiver: senderRole === "caregiver",
+        readByPatientAt:
+          senderRole === "patient" ? new Date(timestamp * 1000) : null,
+        readByCaregiverAt:
+          senderRole === "caregiver" ? new Date(timestamp * 1000) : null,
+        editedAt: null,
+        deletedAt: null,
+        metadata: null,
+        createdAt: new Date(timestamp * 1000),
+        updatedAt: new Date(timestamp * 1000),
+      }
+    : await db.query.messages.findFirst({
+        where: and(
+          eq(messages.id, messageId),
+          eq(messages.threadId, threadId),
+          eq(messages.senderId, senderId),
+          activeGrant(thread, senderRole === "caregiver"),
+        ),
+      });
 
-  // Await the durable notification insert so the Worker cannot terminate the
-  // task after the response. Notification failure does not roll back a message
-  // that was already stored.
+  if (!message) throw new Error("thread-access-denied");
+  if (
+    message.content !== sanitizedContent ||
+    message.contentType !== contentType ||
+    message.senderRole !== senderRole
+  )
+    throw new Error("message-operation-conflict");
+
   try {
-    await queueMessageNotification({
-      threadId,
-      senderId,
-      senderRole,
-    });
-  } catch (_error) {
-    logger.warn("Secure message notification could not be queued");
+    await syncThreadPreview(threadId, now);
+  } catch {
+    // A committed message remains acknowledged. A replay can also repair the projection.
+    logger.warn(
+      "Message saved; conversation projection could not be refreshed",
+    );
   }
 
-  const message = await db.query.messages.findFirst({
-    where: eq(messages.id, messageId),
-  });
-
-  if (!message) {
-    throw new Error("message-create-failed");
+  try {
+    if (!message.deletedAt)
+      await queueMessageNotification({
+        threadId,
+        senderId,
+        senderRole,
+        messageId,
+        messageCreatedAt: message.createdAt,
+      });
+  } catch {
+    logger.warn("Secure message notification could not be queued");
   }
 
   return {
@@ -765,10 +818,14 @@ export async function queueMessageNotification({
   threadId,
   senderId,
   senderRole,
+  messageId,
+  messageCreatedAt,
 }: {
   threadId: string;
   senderId: string;
   senderRole: "patient" | "caregiver";
+  messageId?: string;
+  messageCreatedAt?: Date;
 }): Promise<void> {
   const thread = await db.query.messageThreads.findFirst({
     where: eq(messageThreads.id, threadId),
@@ -824,7 +881,7 @@ export async function queueMessageNotification({
   const scheduledAt =
     prefs.frequency === "immediate"
       ? null
-      : nextMessageSlot(now, prefs.frequency, digestTime);
+      : nextMessageSlot(messageCreatedAt ?? now, prefs.frequency, digestTime);
   const id = scheduledAt
     ? await sha256Hex(
         JSON.stringify([
@@ -836,7 +893,16 @@ export async function queueMessageNotification({
           scheduledAt.toISOString(),
         ]),
       )
-    : crypto.randomUUID();
+    : messageId
+      ? await sha256Hex(
+          JSON.stringify([
+            "message-notice:individual:v1",
+            recipientUserId,
+            threadId,
+            messageId,
+          ]),
+        )
+      : crypto.randomUUID();
   await db
     .insert(emailNotifications)
     .values({

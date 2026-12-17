@@ -11,6 +11,7 @@ import {
   type LlmJobMachineSnapshot,
   type LlmJobMachineStatus,
 } from "~/lib/llm-jobs/fsm";
+import { consumesClaimAttempt, matchesClaimIdentity } from "./attempt-policy";
 import {
   invokeLlmJobMirrorHook,
   type LlmJobMirror,
@@ -110,6 +111,8 @@ export type ClaimLlmJobInput = {
   readonly jobId: string;
   readonly worker: LlmJobWorker;
   readonly traceId: string;
+  readonly jobType?: string;
+  readonly phase?: string;
   readonly dispatchGeneration?: number;
   readonly leaseMs: number;
   readonly consumeAttempt?: boolean;
@@ -657,8 +660,21 @@ export async function claimLlmJob(
 ): Promise<ClaimLlmJobResult | null> {
   const nowMs = input.nowMs ?? Date.now();
   const now = new Date(nowMs);
-  await cancelSupersededPendingJob(db, input.jobId);
-  const consumeAttempt = input.consumeAttempt !== false;
+  const identity = and(
+    eq(llmJobs.worker, input.worker),
+    input.jobType === undefined
+      ? undefined
+      : eq(llmJobs.jobType, input.jobType),
+    input.phase === undefined ? undefined : eq(llmJobs.phase, input.phase),
+    input.dispatchGeneration == null
+      ? undefined
+      : eq(llmJobs.dispatchGeneration, input.dispatchGeneration),
+  );
+  await cancelSupersededPendingJob(db, input.jobId, identity);
+  const consumeAttempt =
+    input.jobType === undefined
+      ? input.consumeAttempt !== false
+      : consumesClaimAttempt(input);
   const leaseExpiresAt = new Date(nowMs + input.leaseMs);
   const next = applyLlmJobTransition(
     createMachineSnapshot({ status: "queued" }),
@@ -688,31 +704,31 @@ export async function claimLlmJob(
     .where(
       and(
         eq(llmJobs.id, input.jobId),
-        eq(llmJobs.worker, input.worker),
+        identity,
         eq(llmJobs.status, "queued"),
+        sql`${llmJobs.terminalOutcome} IS NULL`,
         eligibleCaseRefreshExecution,
         consumeAttempt
           ? sql`${llmJobs.attempt} < ${llmJobs.maxAttempts}`
           : sql`${llmJobs.attempt} <= ${llmJobs.maxAttempts}`,
         lte(llmJobs.availableAt, now),
-        input.dispatchGeneration == null
-          ? undefined
-          : eq(llmJobs.dispatchGeneration, input.dispatchGeneration),
       ),
     )
     .returning();
 
   if (!claimed) {
     const current = await readLlmJob(db, input.jobId);
-    if (current?.status === "queued" && current.availableAt > now) {
+    if (!current) return null;
+    if (!matchesClaimIdentity(input, current) || current.terminalOutcome)
+      return { kind: "not-claimable", job: current };
+    if (current.status === "queued" && current.availableAt > now) {
       throw new LlmJobEarlyDeliveryError(
         Math.max(1, Math.ceil((current.availableAt.getTime() - nowMs) / 1000)),
       );
     }
     if (
-      current?.worker === input.worker &&
       current.status === "queued" &&
-      consumeAttempt &&
+      consumesClaimAttempt(current) &&
       current.attempt >= current.maxAttempts
     ) {
       if (input.ownerTerminalizer) {
@@ -720,6 +736,7 @@ export async function claimLlmJob(
           db,
           {
             jobId: current.id,
+            expected: current,
             owner: input.ownerTerminalizer,
             outcome: { status: "failed", code: "attempt_budget_exhausted" },
             attempt: current.attempt,

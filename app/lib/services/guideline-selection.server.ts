@@ -2,7 +2,7 @@ import {
   extractGuidelineRecommendations,
   inspectGuidelineRecommendationPayload,
 } from "@workers/guideline/recommendations";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { guidelineJobs, userGuidelineSelections } from "~/lib/database/schema";
@@ -14,6 +14,33 @@ import {
 import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
 
 type Database = DrizzleD1Database<typeof schema>;
+export async function readCaseRecommendationJob(
+  db: Database,
+  itemId: string,
+): Promise<{ mode: "legacy" } | { mode: "pinned"; jobId: string | null }> {
+  const matches = await db.all<{
+    plan: string | null;
+    edge: string | null;
+    owner: string | null;
+  }>(sql`
+    SELECT r.planning_command AS plan, e.id AS edge,
+      CASE WHEN j.status = 'completed' AND j.legacy_table = 'guideline_jobs'
+        AND j.patient_id = r.patient_id THEN j.legacy_job_id END AS owner
+    FROM case_refresh_items i JOIN case_refreshes r ON r.id = i.refresh_id
+    LEFT JOIN case_refresh_dependencies e ON e.item_id = i.id AND e.refresh_id = r.id
+    LEFT JOIN case_refresh_items p ON p.id = e.prerequisite_item_id AND p.refresh_id = r.id
+      AND p.work_type = 'guideline_recommendation' AND p.status = 'completed'
+    LEFT JOIN llm_jobs j ON j.id = p.canonical_job_id AND j.refresh_item_id = p.id
+      AND j.release_set_id = r.release_set_id
+    WHERE i.id = ${itemId}
+    LIMIT 2
+  `);
+  const match = matches.length === 1 ? matches[0] : null;
+  return match && !match.plan && !match.edge
+    ? { mode: "legacy" }
+    : { mode: "pinned", jobId: match?.owner ?? null };
+}
+
 export type GuidelineSelection = {
   guidelineId: string | null;
   state: "selected" | "pending" | "review_required" | "unavailable";
@@ -28,6 +55,7 @@ export async function resolvePatientGuidelineSelection(
   patientId: string,
   language: string,
   snapshotHash?: string,
+  prerequisite?: Awaited<ReturnType<typeof readCaseRecommendationJob>>,
 ): Promise<GuidelineSelection> {
   const manual = await db.query.userGuidelineSelections.findFirst({
     where: eq(userGuidelineSelections.patientId, patientId),
@@ -40,15 +68,22 @@ export async function resolvePatientGuidelineSelection(
   const hash =
     snapshotHash ?? (await getLatestPatientSnapshot(db, patientId))?.inputHash;
   if (!hash) return { guidelineId: null, state: "unavailable" as const };
-  const job = await db.query.guidelineJobs.findFirst({
+  if (prerequisite?.mode === "pinned" && !prerequisite.jobId)
+    return { guidelineId: null, state: "unavailable" };
+  const jobs = await db.query.guidelineJobs.findMany({
     where: and(
+      prerequisite?.mode === "pinned" && prerequisite.jobId
+        ? eq(guidelineJobs.id, prerequisite.jobId)
+        : undefined,
       eq(guidelineJobs.patientId, patientId),
       eq(guidelineJobs.type, "recommendation"),
       eq(guidelineJobs.contextHash, hash),
       eq(guidelineJobs.language, language),
     ),
     orderBy: [desc(guidelineJobs.createdAt), desc(guidelineJobs.id)],
+    limit: prerequisite?.mode === "legacy" ? 2 : 1,
   });
+  const job = jobs.length === 1 ? jobs[0] : undefined;
   if (!job || job.status === "failed")
     return { guidelineId: null, state: "unavailable" as const };
   if (job.status !== "completed")

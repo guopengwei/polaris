@@ -8,10 +8,12 @@ import {
 } from "~/lib/database/schema";
 import { en } from "~/lib/i18n/locales/en";
 import {
+  matchedInclusionCriteria,
   openRegistrySites,
   readTrialRanking,
   registryLocationSummary,
   type TrialSite,
+  trialNeedsAssessment,
 } from "~/lib/trial-ranking-evidence";
 import { trialRecruitment } from "~/lib/trial-recruitment";
 
@@ -383,6 +385,8 @@ export function buildTrialShareSummary({
       trial.sponsor
         ? formatTemplate(copy.sponsorTemplate, { sponsor: trial.sponsor })
         : null,
+      !trial.needsAssessment &&
+      trial.decision !== "Not Assessed" &&
       trial.matchedCriteria.length
         ? formatTemplate(copy.matchedTemplate, {
             criteria: trial.matchedCriteria.join(", "),
@@ -484,15 +488,11 @@ function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
     ),
   );
   const matchedCriteriaRaw = parseJsonArray(trial.matchedCriteria);
-  const { originHint, filtered } = extractOriginHint(matchedCriteriaRaw);
+  const originHint = extractOriginHint(matchedCriteriaRaw);
   const missingInformation = parseJsonArray(trial.missingInformation);
   // The decision is persisted independently of localized fallback text.
   // Older deferred records lack structured assessments.
-  const needsAssessment =
-    trial.decision === "Not Assessed" ||
-    trial.decision === "Error" ||
-    (trial.decision === "More Information Needed" &&
-      trial.criteriaAssessments == null);
+  const needsAssessment = trialNeedsAssessment(trial);
   return {
     id: trial.id,
     nctId: trial.nctId,
@@ -506,7 +506,7 @@ function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
     decision: trial.decision,
     rankingScore: sanitizeScore(trial.rankingScore),
     rationale: trial.rationale,
-    matchedCriteria: filtered,
+    matchedCriteria: matchedInclusionCriteria(trial),
     missingInformation,
     needsAssessment,
     resultSetId: trial.resultSetId,
@@ -517,7 +517,9 @@ function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
     originHint: trial.resultSetId
       ? originHint
       : (originHint ?? "Historical legacy record"),
-    criteriaAssessments: parseCriteriaAssessments(trial.criteriaAssessments),
+    criteriaAssessments: needsAssessment
+      ? []
+      : parseCriteriaAssessments(trial.criteriaAssessments),
     scoreBreakdown: parseScoreBreakdown(
       ranking ? JSON.stringify(ranking.factors) : trial.scoreBreakdown,
     ),
@@ -538,7 +540,7 @@ function normalizeResearchTrial(
   const matchCriteria = trial.rationale
     ? extractCriteriaFromText(trial.rationale)
     : [];
-  const { originHint, filtered } = extractOriginHint(matchCriteria);
+  const originHint = extractOriginHint(matchCriteria);
 
   return {
     id: trial.id,
@@ -551,7 +553,7 @@ function normalizeResearchTrial(
     decision: DEEP_RESEARCH_DECISION,
     rankingScore: inferredScore,
     rationale: trial.rationale ?? request.topic ?? null,
-    matchedCriteria: filtered,
+    matchedCriteria: [],
     missingInformation: [],
     needsAssessment: false,
     contextHash: request.traceId ?? null,
@@ -644,25 +646,13 @@ function isRecruitingStatus(status: string | null | undefined): boolean {
   return trialRecruitment(status) === "open";
 }
 
-function extractOriginHint(criteria: string[]): {
-  originHint: string | null;
-  filtered: string[];
-} {
-  let originHint: string | null = null;
-  const filtered: string[] = [];
-
-  for (const entry of criteria) {
-    if (
-      originHint === null &&
-      entry.toLowerCase().startsWith("search origin:")
-    ) {
-      originHint = entry.replace(/search origin:/i, "").trim() || null;
-    } else {
-      filtered.push(entry);
-    }
-  }
-
-  return { originHint, filtered };
+function extractOriginHint(criteria: string[]): string | null {
+  return (
+    criteria
+      .find((entry) => /^search origin:/iu.test(entry))
+      ?.replace(/^search origin:/iu, "")
+      .trim() || null
+  );
 }
 
 function dedupeTrialsByNctId(trials: TrialMatch[]) {

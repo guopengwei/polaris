@@ -84,6 +84,33 @@ describe("caregiver queue stream route", () => {
     expect(readSupportQueueStreamState).toHaveBeenCalledTimes(2);
   });
 
+  it("requests fallback refresh when the cursor is unavailable, then recovers", async () => {
+    readSupportQueueStreamState.mockReset();
+    readSupportQueueStreamState
+      .mockRejectedValueOnce(new Error("cursor unavailable"))
+      .mockResolvedValueOnce({
+        caregiverId: "caregiver-1",
+        cursor: "recovered",
+      });
+    const { loader } = await import("~/routes/api.caregiver.queue.stream");
+    const controller = new AbortController();
+    const response = await loader({
+      request: new Request("http://localhost/api/caregiver/queue/stream", {
+        signal: controller.signal,
+      }),
+    } as never);
+    const reader = response.body?.getReader();
+    const decoder = new TextDecoder();
+    const first = await reader?.read();
+    expect(decoder.decode(first?.value)).toContain('"type":"queue:degraded"');
+    const next = reader?.read();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(decoder.decode((await next)?.value)).toContain(
+      '"cursor":"recovered"',
+    );
+    controller.abort();
+  });
+
   it("denies authenticated patient roles before opening the stream", async () => {
     getCurrentUser.mockResolvedValue({ id: "patient-1", role: "patient" });
     const { loader } = await import("~/routes/api.caregiver.queue.stream");

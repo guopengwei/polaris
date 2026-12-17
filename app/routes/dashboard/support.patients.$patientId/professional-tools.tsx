@@ -17,6 +17,7 @@ import {
   schedulePatientEducationJob,
 } from "~/lib/services/pro-reports.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
+import { readTaskOperationId } from "~/lib/task-state";
 import type { Route } from "./+types/professional-tools";
 
 const HIS_EXPORT_INTENT = "scheduleHisExport";
@@ -61,6 +62,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   );
   const formData = await request.formData();
   const intent = formData.get("intent");
+  const operationId = readTaskOperationId(formData);
   const { language } = await resolveRequestLanguage(request);
   const copy = getMergedDictionary(language);
   const env = context.cloudflare?.env ?? getRuntimeEnv();
@@ -70,7 +72,12 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       const guidelineJobId = formData.get("guidelineJobId");
       if (typeof guidelineJobId !== "string" || !guidelineJobId.trim()) {
         return data(
-          { success: false, error: copy.common.messages.invalidRequest },
+          {
+            success: false,
+            intent,
+            operationId,
+            error: copy.common.messages.invalidRequest,
+          },
           { status: 400 },
         );
       }
@@ -82,7 +89,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
         guidelineJobId: guidelineJobId.trim(),
         audience: "caregiver",
       });
-      return data({ success: true, intent, jobId });
+      return data({ success: true, intent, jobId, operationId });
     }
     if (intent === PATIENT_EDUCATION_INTENT) {
       const jobId = await schedulePatientEducationJob(env, {
@@ -91,7 +98,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
         userRole: access.actor.role,
         language: aiLanguage,
       });
-      return data({ success: true, intent, jobId });
+      return data({ success: true, intent, jobId, operationId });
     }
     return data(
       { success: false, error: copy.common.messages.invalidAction },
@@ -102,6 +109,8 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       return data(
         {
           success: false,
+          intent,
+          operationId,
           error: "payment_required",
           creditBalance: error.creditBalance,
           freeTrialRemaining: error.freeTrialRemaining,
@@ -112,6 +121,8 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     return data(
       {
         success: false,
+        intent,
+        operationId,
         error: error instanceof Error ? error.message : copy.errors.unexpected,
       },
       { status: 400 },
@@ -132,6 +143,7 @@ export default function SupportProfessionalToolsRoute({
         description={t.description}
       />
       <ProfessionalToolsPanel
+        patientScope={loaderData.access.patientId}
         latestGuideline={loaderData.latestGuideline}
         hisExportJob={loaderData.hisExportJob}
         hisExportResult={loaderData.hisExportResult}

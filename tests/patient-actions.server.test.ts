@@ -1024,7 +1024,7 @@ describe("guided patient actions", () => {
         await (
           await context.env.R2.get(firstInsight?.markdownStorageKey ?? "")
         )?.text(),
-      ).toBe("First manual diagnosis");
+      ).toContain("Diagnosis: First manual diagnosis");
       expect(
         await context.db.query.documents.findFirst({
           where: eq(documents.id, "versioned-record"),
@@ -1050,7 +1050,9 @@ describe("guided patient actions", () => {
       expect(details.evidence[0]?.sourceJobId).toBe(
         `manual:${second.commandId}`,
       );
-      expect(details.evidence[0]?.text).toBe("Corrected manual diagnosis");
+      expect(details.evidence[0]?.text).toContain(
+        "Diagnosis: Corrected manual diagnosis",
+      );
       expect(await context.db.select().from(documentAuditEntries)).toHaveLength(
         2,
       );

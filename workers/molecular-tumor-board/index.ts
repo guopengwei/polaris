@@ -1048,7 +1048,7 @@ async function processTask(
     const extractionInputDigest = await sha256Hex(
       JSON.stringify({
         source: sourceProof.sourceDigest,
-        evidenceContract: "mtb-exact-facts-v2",
+        evidenceContract: "mtb-exact-facts-v3",
         model,
         language: jobLanguage,
         promptVersion: payload.promptVersion,
@@ -1094,12 +1094,17 @@ async function processTask(
       });
     }
 
+    const provenanceGap =
+      getMergedDictionary(jobLanguage).dashboard.molecularTumorBoard.result.gaps
+        .provenance;
     extractionOutcome.extraction = projectMtbExtraction(
       extractionOutcome.extraction,
       sourceProof,
-      getMergedDictionary(jobLanguage).dashboard.molecularTumorBoard.result.gaps
-        .provenance,
+      provenanceGap,
     ).projected;
+    const incompleteProvenance =
+      extractionOutcome.extraction?.sourceGaps.includes(provenanceGap);
+
     if (payload.promptVersion >= 8 && extractionOutcome.extraction) {
       payload = {
         ...payload,
@@ -1141,6 +1146,7 @@ async function processTask(
       );
 
     const useGroundedEvidenceV1 =
+      !incompleteProvenance &&
       payload.googleSearch !== false &&
       isMtbGoogleSearchEnabled(context.env, payload.promptVersion);
     let groundingStatus: "verified" | "partial" = "partial";
@@ -1148,7 +1154,7 @@ async function processTask(
     const researchInputDigest = await sha256Hex(
       JSON.stringify({
         source: sourceProof.sourceDigest,
-        evidenceContract: "mtb-exact-facts-v2",
+        evidenceContract: "mtb-exact-facts-v3",
         extraction: extractionOutcome.extraction,
         language: jobLanguage,
         promptVersion: payload.promptVersion,
@@ -1235,27 +1241,30 @@ async function processTask(
           groundingStatus,
         }),
       );
-      const interpretation = await resolveCachedMtbInterpretation({
-        digest: interpretationInputDigest,
-        cachedDigest: payload.interpretationInputDigest,
-        cached: payload.interpretation,
-        generate: () =>
-          runMtbInterpretation({
-            prompt: buildMtbInterpretationPrompt({
-              extraction: extractionOutcome.extraction,
-              language: jobLanguage,
-              pathologyReport: pathology,
-              genomicsReport: genomics,
-              claims: groundedClaims,
-            }),
-            generateReport: (prompt) =>
-              generateMolecularTumorBoardReport(client, {
-                prompt,
-                model,
-                deadlineAt,
-              }),
-          }),
-      });
+      const interpretation =
+        incompleteProvenance || !extractionOutcome.extraction
+          ? null
+          : await resolveCachedMtbInterpretation({
+              digest: interpretationInputDigest,
+              cachedDigest: payload.interpretationInputDigest,
+              cached: payload.interpretation,
+              generate: () =>
+                runMtbInterpretation({
+                  prompt: buildMtbInterpretationPrompt({
+                    extraction: extractionOutcome.extraction,
+                    language: jobLanguage,
+                    pathologyReport: pathology,
+                    genomicsReport: genomics,
+                    claims: groundedClaims,
+                  }),
+                  generateReport: (prompt) =>
+                    generateMolecularTumorBoardReport(client, {
+                      prompt,
+                      model,
+                      deadlineAt,
+                    }),
+                }),
+            });
       const finalized = finalizeMtbResult({
         extraction: extractionOutcome.extraction,
         interpretation,

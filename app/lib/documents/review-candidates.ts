@@ -9,6 +9,7 @@ export function stageReviewCandidates(result: StructuredExtractionResult) {
     entities: result.entities,
     labResults: result.labResults,
     timelineEvents: result.timelineEvents,
+    undatedEvents: result.undatedEvents,
   };
 }
 export type ReviewCandidates = ReturnType<typeof stageReviewCandidates>;

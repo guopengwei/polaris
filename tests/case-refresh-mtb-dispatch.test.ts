@@ -1,4 +1,5 @@
 import { admitReadyCaseRefreshItems } from "@workers/case-refresh/orchestrator";
+import { reconcileMissingMtbReviews } from "@workers/case-refresh/recovery";
 import { loadPinnedTumorBoardSources } from "@workers/molecular-tumor-board/sources";
 import { sweepStuckMolecularTumorBoardTasks } from "@workers/molecular-tumor-board/sweeper";
 import type { Env } from "@workers/shared/bindings";
@@ -10,6 +11,7 @@ import {
   aiTasks,
   caseRefreshes,
   caseRefreshItems,
+  clinicalReviewTasks,
   creditTransactions,
   llmJobs,
   molecularTumorBoardReports,
@@ -60,8 +62,13 @@ describe("Case Refresh molecular tumor board dispatch", () => {
   const runtime = globalThis as typeof globalThis & {
     __CLOUDFLARE_ENV__?: Env;
   };
-  beforeEach(async () => {
-    context = await createTestContext({ seed: false });
+  beforeEach(async ({ task }) => {
+    context = await createTestContext({
+      seed: false,
+      maxBoundParameters: task.name.includes("D1 parameter limit")
+        ? 100
+        : undefined,
+    });
     runtime.__CLOUDFLARE_ENV__ = context.env;
     const now = new Date();
     await context.db.insert(user).values({
@@ -164,6 +171,70 @@ describe("Case Refresh molecular tumor board dispatch", () => {
       terminalReason: "molecular_tumor_board_sources_unreadable",
     });
     expect(await context.db.select().from(aiTasks)).toEqual([]);
+    const readReviews = () =>
+      context.db.query.clinicalReviewTasks.findMany({
+        where: eq(clinicalReviewTasks.refreshItemId, id),
+      });
+    expect(await readReviews()).toMatchObject([
+      {
+        status: "open",
+        inputFingerprint: `mtb:${id}:generation:1`,
+      },
+    ]);
+    // Simulate an older split commit missing its review task. Repair makes the
+    // exact generation actionable again and replay cannot duplicate it.
+    await context.db
+      .delete(clinicalReviewTasks)
+      .where(eq(clinicalReviewTasks.refreshItemId, id));
+    await expect(
+      reconcileMissingMtbReviews(context.db, new Date()),
+    ).resolves.toBe(1);
+    await expect(
+      reconcileMissingMtbReviews(context.db, new Date()),
+    ).resolves.toBe(0);
+    expect(await readReviews()).toHaveLength(1);
+  });
+
+  it("loads all pinned narrative revisions above the D1 parameter limit", async () => {
+    const id = await refresh();
+    // One statement per fixture table keeps the synthetic batch independent
+    // of D1's parameter ceiling. The late entry must never be truncated.
+    context.sqlite.exec(`
+      WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<130)
+      INSERT INTO documents (id,patient_id,storage_key,checksum,content_type,size_bytes,status,uploaded_at,created_at,updated_at)
+      SELECT 'source-'||x,'mtb-dispatch-patient','fixture/'||x,'checksum-'||x,'text/plain',1,'ready',unixepoch(),unixepoch(),unixepoch() FROM n;
+      WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<131)
+      INSERT INTO document_processing_jobs (id,document_id,patient_id,job_type,status,queued_at,updated_at)
+      SELECT 'insight-'||x,'source-'||min(x,130),'mtb-dispatch-patient','extract','completed',unixepoch(),unixepoch() FROM n;
+      WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<131)
+      INSERT INTO document_insights (job_id,document_id,patient_id,extracted_text,created_at,updated_at)
+      SELECT 'insight-'||x,'source-'||min(x,130),'mtb-dispatch-patient','text-'||x,unixepoch(),unixepoch() FROM n;
+    `);
+    const refs = Array.from({ length: 131 }, (_, index) => {
+      const n = index + 1;
+      return {
+        documentId: `source-${Math.min(n, 130)}`,
+        documentInsightId: `insight-${n}`,
+        sourceJobId: `insight-${n}`,
+      };
+    });
+    await context.db
+      .update(patientContextSnapshots)
+      .set({ metadata: JSON.stringify({ sourceInsights: refs }) })
+      .where(eq(patientContextSnapshots.id, id));
+    const { loadSnapshotTumorBoardInputs } = await import(
+      "~/lib/services/molecular-tumor-board-source-package.server"
+    );
+    const loaded = await loadSnapshotTumorBoardInputs("mtb-dispatch-patient", {
+      snapshotId: id,
+      snapshotHash: id,
+    });
+    expect(loaded.candidateDocs).toHaveLength(130);
+    expect(loaded.insights.size).toBe(130);
+    expect(loaded.insights.get("source-130")).toMatchObject({
+      documentInsightId: "insight-130",
+      extractedText: "text-130",
+    });
   });
 
   it("dispatches a new refresh with identical documents after an earlier report completes", async () => {

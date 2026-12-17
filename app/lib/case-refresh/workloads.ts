@@ -28,7 +28,10 @@ import {
 } from "~/lib/documents/metadata-contracts";
 import { AUTOMATIC_GUIDELINE_CANDIDATE_LIMIT } from "~/lib/guidelines/automatic-selection";
 import type { LanguageCode } from "~/lib/i18n/types";
-import { resolvePatientGuidelineSelection } from "~/lib/services/guideline-selection.server";
+import {
+  readCaseRecommendationJob,
+  resolvePatientGuidelineSelection,
+} from "~/lib/services/guideline-selection.server";
 import {
   deriveTumorBoardInputHash,
   getTumorBoardSources,
@@ -249,6 +252,7 @@ async function dispatchGuidelineAnalysis(
     context.patientId,
     context.language,
     context.snapshotHash,
+    await readCaseRecommendationJob(context.db, context.refreshItemId),
   );
   if (!selection.guidelineId) {
     if (selection.state !== "review_required")

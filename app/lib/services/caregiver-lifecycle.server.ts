@@ -88,6 +88,7 @@ export async function createCaregiverGrant(input: {
 export async function changeAdminGrant(
   grant: Grant,
   input: {
+    grantRevision: number;
     status?: Grant["status"];
     accessLevel?: Grant["accessLevel"];
     relationship?: string | null;
@@ -110,7 +111,8 @@ export async function changeAdminGrant(
       ...(input.relationship !== undefined
         ? { relationship: input.relationship?.trim() || null }
         : {}),
-      ...(input.accessLevel
+      ...(input.accessLevel &&
+      mapCaregiverAccessLevelToRole(input.accessLevel) !== grant.role
         ? {
             accessLevel: input.accessLevel,
             role: mapCaregiverAccessLevelToRole(input.accessLevel),
@@ -133,6 +135,7 @@ export async function changeAdminGrant(
         eq(grants.patientId, grant.patientId),
         eq(grants.caregiverId, grant.caregiverId),
         eq(grants.status, grant.status),
+        eq(grants.grantRevision, input.grantRevision),
         isNull(grants.revokedAt),
         isNull(grants.deletedAt),
         accepting
@@ -162,4 +165,30 @@ export async function removeAdminGrant(grant: Grant, error: string) {
     )
     .returning({ id: grants.id });
   if (!removed) throw new Error(error);
+}
+
+export function adminGrantAccess(
+  grant: Pick<
+    Grant,
+    | "status"
+    | "role"
+    | "manageConfirmedBy"
+    | "manageConfirmedAt"
+    | "patientId"
+    | "revokedAt"
+    | "grantRevision"
+  >,
+) {
+  const requestedAccessLevel = grant.role === "manage" ? "edit" : "view";
+  const confirmed =
+    grant.status === "accepted" &&
+    !grant.revokedAt &&
+    grant.role === "manage" &&
+    grant.manageConfirmedAt !== null &&
+    grant.manageConfirmedBy === grant.patientId;
+  return {
+    grantRevision: grant.grantRevision,
+    requestedAccessLevel,
+    accessLevel: confirmed ? "edit" : "view",
+  } as const;
 }

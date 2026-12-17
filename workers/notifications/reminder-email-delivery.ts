@@ -1,7 +1,7 @@
 import { getWorkerDb } from "@workers/shared/database";
 import { sendEmailMessage } from "@workers/shared/email";
 import type { ReminderQueueMessage } from "@workers/shared/queues";
-import { and, count, eq, gte, isNull } from "drizzle-orm";
+import { and, count, eq, gte } from "drizzle-orm";
 import {
   biomarkerResults,
   documents,
@@ -13,6 +13,7 @@ import { processEmailNotifications } from "~/lib/jobs/process-email-notification
 import { managedPatientRoutes, patientRoutes } from "~/lib/routes";
 import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
+import { pendingTask } from "~/lib/task-state.server";
 import type { NotificationWorkerEnv } from "./index";
 
 /** The outbox owns delivery; reminder history is a projection of its receipt. */
@@ -72,13 +73,7 @@ export async function processReminderEmail(
       db
         .select({ value: count() })
         .from(todo)
-        .where(
-          and(
-            eq(todo.patientId, message.patientId),
-            eq(todo.completed, false),
-            isNull(todo.deletedAt),
-          ),
-        ),
+        .where(and(eq(todo.patientId, message.patientId), pendingTask)),
     ]);
     await db
       .insert(emailNotifications)

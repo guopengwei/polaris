@@ -1225,6 +1225,23 @@ export function applyModelCriterionFindings(input: {
   });
 }
 
+// The same V1 referral policy must govern admission to the assessment
+// budget and the final review portfolio. A search hit alone is not a site.
+export function legacyReferralBlock(version: RegistryVersion) {
+  if (trialRecruitment(version.recruitmentStatus) !== "open")
+    return "Overall registration does not confirm open recruitment";
+  if (!version.sites.some((site) => trialRecruitment(site.status) === "open"))
+    return "No explicitly recruiting site was reported";
+  if (
+    !version.criteria.some(
+      (criterion) =>
+        criterion.assessmentScope !== "audit-only" && criterion.text.trim(),
+    )
+  )
+    return "No assessable registry criteria were reported";
+  return null;
+}
+
 export function runTrialCandidateAssessment(
   input: TrialAssessmentJobInput,
 ): TrialCandidateAssessment {
@@ -1241,13 +1258,7 @@ export function runTrialCandidateAssessment(
       );
       const referralBlock =
         input.contractVersion === TRIAL_CANDIDATE_ASSESSMENT_CONTRACT
-          ? trialRecruitment(version.recruitmentStatus) !== "open"
-            ? "Overall registration does not confirm open recruitment"
-            : !sites.some((site) => trialRecruitment(site.status) === "open")
-              ? "No explicitly recruiting site was reported"
-              : !assessedCriteria.some((criterion) => criterion.text.trim())
-                ? "No assessable registry criteria were reported"
-                : null
+          ? legacyReferralBlock(assessedVersion)
           : null;
       if (referralBlock) referralBlocked.add(version.id);
       const evaluated = assessedCriteria.map((criterion) =>

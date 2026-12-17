@@ -147,9 +147,8 @@ describe("stripe checkout fulfillment", () => {
       creditsPurchased: 25,
     });
 
-    const { fulfillCheckoutSessionPurchase } = await import(
-      "~/lib/services/stripe.server"
-    );
+    const { fulfillCheckoutSessionPurchase, markCheckoutSessionExpired } =
+      await import("~/lib/services/stripe.server");
 
     const verified = createCompletedEvent({
       sessionId,
@@ -176,6 +175,8 @@ describe("stripe checkout fulfillment", () => {
 
     expect(await getBalance(userId)).toBe(25);
     expect(await countPurchaseTransactions(userId, sessionId)).toBe(1);
+    expect(await getCheckoutStatus(sessionId)).toBe("pending");
+    await markCheckoutSessionExpired(sessionId);
     expect(await getCheckoutStatus(sessionId)).toBe("pending");
 
     await fulfillCheckoutSessionPurchase(verified);
@@ -334,6 +335,70 @@ describe("stripe checkout fulfillment", () => {
     expect(await getBalance(second)).toBe(0);
     expect(await getCheckoutStatus(sessionId)).toBe("completed");
   });
+  it("blocks account deletion while checkout is pending and displays owned verified payment state", async () => {
+    const userId = randomUUID();
+    const sessionId = `cs_${randomUUID().replaceAll("-", "")}`;
+    await seedPendingCheckoutSession({
+      userId,
+      sessionId,
+      creditsPurchased: 9,
+    });
+    const { getOwnedCheckoutPaymentStatus } = await import(
+      "~/lib/services/stripe.server"
+    );
+    expect(
+      await getOwnedCheckoutPaymentStatus(userId, sessionId),
+    ).toMatchObject({ status: "pending", credits: 9 });
+    expect(
+      await getOwnedCheckoutPaymentStatus(randomUUID(), sessionId),
+    ).toBeNull();
+    await expect(
+      context.db.delete(user).where(eq(user.id, userId)),
+    ).rejects.toThrow();
+    const event = createCompletedEvent({
+      userId,
+      sessionId,
+      credits: "9",
+      paymentIntentId: `pi_${sessionId}`,
+    });
+    stripeServiceMocks.verifyWebhookSignature.mockResolvedValue(event);
+    const { action } = await import("~/routes/api/stripe.webhook");
+    expect(
+      (await action({ request: createWebhookRequest() } as never)).status,
+    ).toBe(200);
+    expect(
+      await getOwnedCheckoutPaymentStatus(userId, sessionId),
+    ).toMatchObject({ status: "credited", credits: 9 });
+    expect(await getBalance(userId)).toBe(9);
+  });
+
+  it("captures a verified payment with no local order once, without creating a wallet", async () => {
+    const userId = randomUUID();
+    const sessionId = `cs_${randomUUID().replaceAll("-", "")}`;
+    const event = createCompletedEvent({
+      userId,
+      sessionId,
+      credits: "9",
+      paymentIntentId: `pi_${sessionId}`,
+    });
+    stripeServiceMocks.verifyWebhookSignature.mockResolvedValue(event);
+    const { action } = await import("~/routes/api/stripe.webhook");
+    for (let attempt = 0; attempt < 2; attempt += 1)
+      expect(
+        (await action({ request: createWebhookRequest() } as never)).status,
+      ).toBe(200);
+    const reviews = await context.db
+      .select()
+      .from(integrationDeadLetters)
+      .where(eq(integrationDeadLetters.id, `stripe-review:${event.id}`));
+    expect(reviews).toMatchObject([
+      { status: "pending", lastError: "checkout_session_not_found" },
+    ]);
+    expect(reviews[0]?.payload).not.toContain(userId);
+    expect(await countPurchaseTransactions(userId, sessionId)).toBe(0);
+    expect(await getCheckoutStatus(sessionId)).toBeNull();
+  });
+
   it("rejects an invalid signature before creating a review", async () => {
     const rows = await context.db.select().from(integrationDeadLetters);
     stripeServiceMocks.verifyWebhookSignature.mockRejectedValueOnce(

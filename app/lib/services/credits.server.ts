@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { parseBillingConfig } from "~/lib/config/billing";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
@@ -681,8 +681,22 @@ export async function getTransactionHistory(
   const transactions = await db
     .select()
     .from(creditTransactions)
-    .where(eq(creditTransactions.userId, userId))
-    .orderBy(desc(creditTransactions.createdAt))
+    .where(
+      and(
+        eq(creditTransactions.userId, userId),
+        sql`${creditTransactions.type} <> 'release'
+          AND (
+            ${creditTransactions.type} NOT IN ('reservation','free_trial')
+            OR NOT EXISTS (
+              SELECT 1 FROM credit_transactions terminal
+              WHERE terminal.source_transaction_id=${creditTransactions.id}
+                AND terminal.user_id=${creditTransactions.userId}
+                AND terminal.type IN ('usage','refund')
+            )
+          )`,
+      ),
+    )
+    .orderBy(desc(creditTransactions.createdAt), desc(creditTransactions.id))
     .limit(limit);
 
   return transactions.map((t) => ({

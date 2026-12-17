@@ -3,15 +3,21 @@ import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import {
+  caseRefreshDependencies,
   caseRefreshes,
   caseRefreshItems,
   clinicalReviewTasks,
   guidelineJobs,
+  llmJobs,
   patientContextSnapshots,
   releaseContracts,
   releaseSets,
   user,
 } from "~/lib/database/schema";
+import {
+  readCaseRecommendationJob,
+  resolvePatientGuidelineSelection,
+} from "~/lib/services/guideline-selection.server";
 import { createTestContext } from "./utils/test-env";
 
 let context: Awaited<ReturnType<typeof createTestContext>>;
@@ -199,3 +205,66 @@ it.each(["guideline_selection_required", null])(
     ).toMatchObject({ admitted: 0 });
   },
 );
+
+it("pins the same-snapshot recommendation to the exact prerequisite owner", async () => {
+  await recommend(0.95);
+  const now = new Date();
+  const recommendation = await context.db.query.guidelineJobs.findFirst({
+    where: eq(guidelineJobs.id, "recommendation"),
+  });
+  if (!recommendation) throw new Error("missing fixture");
+  await context.db.insert(guidelineJobs).values({
+    ...recommendation,
+    id: "other-release-recommendation",
+    status: "queued",
+    createdAt: new Date(now.getTime() + 5000),
+  });
+  await context.db.insert(llmJobs).values({
+    id: "pinned-job",
+    worker: "guideline",
+    jobType: "recommendation",
+    patientId: "patient",
+    status: "completed",
+    refreshItemId: "recommendation-item",
+    releaseSetId: "release",
+    legacyTable: "guideline_jobs",
+    legacyJobId: "recommendation",
+    availableAt: now,
+    queuedAt: now,
+    createdAt: now,
+    updatedAt: now,
+  });
+  await context.db.insert(caseRefreshItems).values({
+    id: "recommendation-item",
+    refreshId: "refresh",
+    sequence: 2,
+    workType: "guideline_recommendation",
+    status: "completed",
+    canonicalJobId: "pinned-job",
+    admissionWeight: 1,
+    createdAt: now,
+    updatedAt: now,
+  });
+  await context.db.insert(caseRefreshDependencies).values({
+    id: "pinned-edge",
+    refreshId: "refresh",
+    itemId: "analysis",
+    prerequisiteItemId: "recommendation-item",
+    createdAt: now,
+  });
+  const pin = await readCaseRecommendationJob(context.db, "analysis");
+  expect(pin).toEqual({ mode: "pinned", jobId: "recommendation" });
+  expect(
+    await resolvePatientGuidelineSelection(
+      context.db,
+      "patient",
+      "en",
+      "current",
+      pin,
+    ),
+  ).toMatchObject({
+    state: "selected",
+    guidelineId: "Breast Cancer",
+    recommendationJobId: "recommendation",
+  });
+});

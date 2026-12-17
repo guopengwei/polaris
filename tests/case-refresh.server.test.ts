@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { processCaseRefreshMessage } from "@workers/case-refresh/orchestrator";
 import { notifyCaseRefreshPdfReady } from "@workers/pdf/index";
 import type { Env } from "@workers/shared/bindings";
@@ -12,6 +13,7 @@ import {
   caseRefreshEvents,
   caseRefreshes,
   caseRefreshItems,
+  creditBalances,
   guidelineAnalysisRuns,
   guidelineJobs,
   jobPaymentRecords,
@@ -164,7 +166,7 @@ describe("Case Refresh interface", () => {
       ["guideline_analysis", "blocked"],
       ["second_opinion", "planned"],
       ["trial_candidate_assessment", "planned"],
-      ["molecular_tumor_board", "planned"],
+      ["molecular_tumor_board", "not_applicable"],
     ]);
 
     const dependencies = await context.db
@@ -187,13 +189,21 @@ describe("Case Refresh interface", () => {
     const state = await getPatientAnalysisState(PATIENT_ID);
     expect(state.families).toHaveLength(5);
     expect(
-      state.families.every((family) => family.currentness === "refreshing"),
-    ).toBe(true);
+      state.families.filter((family) => family.currentness === "refreshing"),
+    ).toHaveLength(4);
+    expect(state.families).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          reportFamily: "molecular_tumor_board",
+          currentness: "not_applicable",
+        }),
+      ]),
+    );
     expect(await context.db.select().from(patientAnalysisState)).toHaveLength(
       5,
     );
     const payments = await context.db.select().from(jobPaymentRecords);
-    expect(payments).toHaveLength(4);
+    expect(payments).toHaveLength(3);
     expect(
       payments.every(
         (payment) =>
@@ -511,7 +521,7 @@ describe("Case Refresh interface", () => {
       await context.db.query.jobPaymentRecords.findFirst({
         where: eq(jobPaymentRecords.serviceType, "molecular_tumor_board"),
       }),
-    ).toMatchObject({ paymentStatus: "refunded" });
+    ).toBeUndefined();
   });
 
   it("switches the legacy route adapter when the release pointer activates", async () => {
@@ -568,5 +578,142 @@ describe("Case Refresh interface", () => {
       orchestrationVersion: 3,
     });
     expect(polling?.children).toHaveLength(5);
+  });
+
+  async function seedPaidSnapshot(balance: number) {
+    const patientId = randomUUID();
+    const now = new Date();
+    const template = await context.db.query.patientContextSnapshots.findFirst({
+      where: eq(patientContextSnapshots.id, "snapshot-current-1"),
+    });
+    if (!template) throw new Error("missing template fixture");
+    await context.db.insert(user).values({
+      id: patientId,
+      name: "Synthetic patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      role: "patient",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(creditBalances).values({
+      userId: patientId,
+      balance,
+      lifetimePurchased: balance,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const snapshotId = randomUUID();
+    await context.db.insert(patientContextSnapshots).values({
+      ...template,
+      id: snapshotId,
+      patientId,
+      inputHash: randomUUID(),
+    });
+    return {
+      patientId,
+      actorId: patientId,
+      billingOwnerId: patientId,
+      snapshotId,
+      trigger: "user_request" as const,
+    };
+  }
+
+  it.each([27, 36])(
+    "does not reserve unavailable MTB work for balances of %i",
+    async (balance) => {
+      context.env.FREE_TRIAL_CREDITS = "0";
+      const request = await seedPaidSnapshot(balance);
+      const receipt = await requestCaseRefresh({
+        ...request,
+        idempotencyKey: "paid-bundle",
+      });
+      const items = await context.db
+        .select()
+        .from(caseRefreshItems)
+        .where(eq(caseRefreshItems.refreshId, receipt.refreshId));
+      expect(
+        items.find((i) => i.workType === "molecular_tumor_board"),
+      ).toMatchObject({
+        status: "not_applicable",
+        paymentRecordId: null,
+      });
+      expect(
+        await context.db.query.creditBalances.findFirst({
+          where: eq(creditBalances.userId, request.patientId),
+        }),
+      ).toMatchObject({ balance: balance - 27, reservedBalance: 27 });
+    },
+  );
+
+  it("retries only unfunded families after top-up without restarting active work", async () => {
+    context.env.FREE_TRIAL_CREDITS = "0";
+    const request = await seedPaidSnapshot(9);
+    const initial = await requestCaseRefresh({
+      ...request,
+      requestedFamilies: ["second_opinion"],
+      idempotencyKey: "original",
+    });
+    const readFamily = (
+      workType: typeof caseRefreshItems.$inferSelect.workType,
+    ) =>
+      context.db.query.caseRefreshItems.findFirst({
+        where: and(
+          eq(caseRefreshItems.refreshId, initial.refreshId),
+          eq(caseRefreshItems.workType, workType),
+        ),
+      });
+    const originalItem = await readFamily("second_opinion");
+    if (!originalItem) throw new Error("missing initial item fixture");
+    const extension = {
+      ...request,
+      requestedFamilies: ["trial_candidate_assessment" as const],
+    };
+    await expect(
+      requestCaseRefresh({
+        ...extension,
+        idempotencyKey: "unfunded-extension",
+      }),
+    ).rejects.toThrow("Payment required");
+    expect(await readFamily("trial_candidate_assessment")).toMatchObject({
+      status: "canceled",
+      terminalReason: "payment_required",
+    });
+    expect(await readFamily("second_opinion")).toEqual(originalItem);
+
+    await context.db
+      .update(creditBalances)
+      .set({ balance: 9 })
+      .where(eq(creditBalances.userId, request.patientId));
+    const retried = await requestCaseRefresh({
+      ...extension,
+      idempotencyKey: "funded-retry",
+    });
+    expect(retried.refreshId).toBe(initial.refreshId);
+    await requestCaseRefresh({ ...extension, idempotencyKey: "funded-retry" });
+    await requestCaseRefresh({
+      ...extension,
+      idempotencyKey: "second-explicit-retry",
+    });
+    const item = await readFamily("trial_candidate_assessment");
+    expect(item).toMatchObject({
+      status: "planned",
+      terminalReason: null,
+      paymentRecordId: expect.any(String),
+    });
+    expect(await readFamily("second_opinion")).toEqual(originalItem);
+    const payments = await context.db.query.jobPaymentRecords.findMany({
+      where: eq(jobPaymentRecords.userId, request.patientId),
+    });
+    expect(payments.map(({ paymentStatus }) => paymentStatus).sort()).toEqual([
+      "reservation_failed",
+      "reserved",
+      "reserved",
+    ]);
+    expect(
+      await context.db.query.creditBalances.findFirst({
+        where: eq(creditBalances.userId, request.patientId),
+      }),
+    ).toMatchObject({ balance: 0, reservedBalance: 18 });
   });
 });

@@ -63,9 +63,10 @@ export function assembleMtbResult(
     evidenceFor,
   } = projectMtbExtraction(input.extraction, input, copy.gaps.provenance);
   // A removed attribute may have been repeated anywhere in free text.
-  const interpretation = extraction?.sourceGaps.includes(copy.gaps.provenance)
-    ? null
-    : input.interpretation;
+  const interpretation =
+    !extraction || extraction.sourceGaps.includes(copy.gaps.provenance)
+      ? null
+      : input.interpretation;
   const alterations = getMtbAlterations(extraction).map(
     ({ id, category, record }) => {
       const interpreted = interpretation?.alterations.find((a) => a.id === id);

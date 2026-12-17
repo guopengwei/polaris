@@ -15,6 +15,7 @@ import {
 } from "~/lib/database/schema";
 import { isLanguageCode } from "~/lib/i18n/config";
 import type { Logger } from "~/lib/observability/logger";
+import { currentEducationPdf } from "~/lib/pro-reports/artifacts";
 import {
   beginEmailSubmission,
   reconcileAcceptedEmails,
@@ -462,7 +463,15 @@ export async function persistReportEmailDelivery(
   const authority = approved ?? (await currentReportAuthority(env, message));
   if (!authority) return false;
   const object = await getR2Binding(env).head(message.pdfR2Key);
-  if (!object?.etag) return false;
+  if (
+    !object?.etag ||
+    (message.reportType === "patient-education" &&
+      !currentEducationPdf(
+        object.customMetadata,
+        authority.record.educationSourceRef ?? null,
+      ))
+  )
+    return false;
   const db = getWorkerDb(env);
   const deliveryKey = buildReportEmailDeliveryKey(message);
   const language = isLanguageCode(message.language)

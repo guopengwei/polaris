@@ -4,7 +4,15 @@ import {
   type DocumentQueueMessage,
 } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   documentProcessingJobs,
   documents,
@@ -12,6 +20,8 @@ import {
   user,
 } from "~/lib/database/schema";
 
+import { getCreditBalance } from "~/lib/services/credits.server";
+import { processJobPayment } from "~/lib/services/payment-gate.server";
 import { createTestContext } from "./utils/test-env";
 
 describe("document upload enqueue sweeper", () => {
@@ -90,14 +100,101 @@ describe("document upload enqueue sweeper", () => {
     expect(missingJob?.queueEnqueueError).toContain("R2 object missing");
   });
 
+  it("bounds repeated missing source observations and refunds an unused trial hold once", async () => {
+    const { sweepUnenqueuedDocumentJobs } = await import("@workers/doc");
+    const initial = Date.parse("2026-06-11T12:00:00.000Z");
+    const missing = await seedStrandedJob({
+      storageKey: `documents/${randomUUID()}/missing.pdf`,
+      updatedAt: new Date(initial - 120_000),
+      writeObject: false,
+      useLedger: true,
+    });
+    expect((await getCreditBalance(missing.patientId)).freeTrialUsed).toBe(9);
+    for (let n = 0; n < 4; n += 1) {
+      await sweepUnenqueuedDocumentJobs(context.env, {
+        now: new Date(initial + n * 120_000),
+      });
+    }
+    expect(
+      await context.db.query.documentProcessingJobs.findFirst({
+        where: eq(documentProcessingJobs.id, missing.jobId),
+      }),
+    ).toMatchObject({
+      status: "failed",
+      lastError: "document_source_missing_reupload_required",
+    });
+    expect(
+      await context.db.query.documents.findFirst({
+        where: eq(documents.id, missing.documentId),
+      }),
+    ).toMatchObject({ status: "failed" });
+    expect(
+      await context.db.query.jobPaymentRecords.findFirst({
+        where: eq(jobPaymentRecords.jobId, missing.jobId),
+      }),
+    ).toMatchObject({ paymentStatus: "refunded" });
+    expect((await getCreditBalance(missing.patientId)).freeTrialUsed).toBe(0);
+    expect(context.queues.document.drain()).toHaveLength(0);
+  });
+
+  it("isolates a transient head exception and then admits a recovered object", async () => {
+    const { sweepUnenqueuedDocumentJobs } = await import("@workers/doc");
+    const initial = Date.parse("2026-06-11T12:00:00.000Z");
+    const delayed = await seedStrandedJob({
+      storageKey: `documents/${randomUUID()}/delayed.pdf`,
+      updatedAt: new Date(initial - 180_000),
+      writeObject: false,
+      useLedger: true,
+    });
+    const ready = await seedStrandedJob({
+      storageKey: `documents/${randomUUID()}/ready.pdf`,
+      updatedAt: new Date(initial - 120_000),
+      writeObject: true,
+      useLedger: true,
+    });
+    const bucket = context.env.R2;
+    const realHead = bucket.head.bind(bucket);
+    const head = vi.spyOn(bucket, "head").mockImplementation((key) => {
+      if (key === delayed.storageKey)
+        return Promise.reject(new Error("synthetic outage"));
+      return realHead(key);
+    });
+    try {
+      expect(
+        await sweepUnenqueuedDocumentJobs(context.env, {
+          now: new Date(initial),
+        }),
+      ).toMatchObject({ requeued: 1, failed: 1, missingObjects: 0 });
+    } finally {
+      head.mockRestore();
+    }
+    expect(
+      context.queues.document.drain().map(assertDocumentMessage),
+    ).toMatchObject([{ jobId: ready.jobId }]);
+    await bucket.put(delayed.storageKey, "synthetic report fixture");
+    expect(
+      await sweepUnenqueuedDocumentJobs(context.env, {
+        now: new Date(initial + 120_000),
+      }),
+    ).toMatchObject({ failed: 0, missingObjects: 0 });
+    expect(context.queues.document.drain().map(assertDocumentMessage)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ jobId: delayed.jobId }),
+      ]),
+    );
+    expect((await getCreditBalance(delayed.patientId)).freeTrialUsed).toBe(9);
+  });
+
   async function seedStrandedJob({
     storageKey,
     updatedAt,
     writeObject,
+    useLedger = false,
   }: {
     storageKey: string;
     updatedAt: Date;
     writeObject: boolean;
+    useLedger?: boolean;
   }) {
     const patientId = randomUUID();
     const documentId = randomUUID();
@@ -164,18 +261,26 @@ describe("document upload enqueue sweeper", () => {
       completedAt: null,
       updatedAt,
     });
-    await context.db.insert(jobPaymentRecords).values({
-      id: paymentRecordId,
-      userId: patientId,
-      serviceType: "document_ingestion",
-      jobId,
-      paymentStatus: "reserved",
-      reservationTransactionId: null,
-      creditsCharged: 1,
-      metadata: null,
-      createdAt: now,
-      updatedAt: now,
-    });
+    if (useLedger) {
+      await processJobPayment(
+        patientId,
+        "patient",
+        jobId,
+        "document_ingestion",
+      );
+    } else
+      await context.db.insert(jobPaymentRecords).values({
+        id: paymentRecordId,
+        userId: patientId,
+        serviceType: "document_ingestion",
+        jobId,
+        paymentStatus: "reserved",
+        reservationTransactionId: null,
+        creditsCharged: 1,
+        metadata: null,
+        createdAt: now,
+        updatedAt: now,
+      });
     if (writeObject) {
       await context.env.R2.put(storageKey, "fake pdf body");
     }

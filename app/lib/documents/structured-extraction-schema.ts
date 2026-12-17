@@ -18,6 +18,7 @@ export const labRowSchema = z.object({
   relevanceReasons: z.array(z.string()).nullish(),
   abnormalFlag: z.boolean().nullish(),
   sourcePanel: z.string().nullish(),
+  specimen: z.string().nullish(),
   clinicalNote: z.string().nullish(),
 });
 export type GeminiStructuredLabResultEntry = z.infer<typeof labRowSchema>;

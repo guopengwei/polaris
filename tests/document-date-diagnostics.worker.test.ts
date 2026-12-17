@@ -85,6 +85,7 @@ async function checkIncomplete(reason: string) {
             title: "Valid event",
             eventDate: "2025-09-16",
           },
+          { eventType: "surgery", title: "Undated surgery" },
         ],
       }),
     );
@@ -221,7 +222,17 @@ async function checkIncomplete(reason: string) {
     expect(record?.labResults).toMatchObject([
       { name: "KRAS", sourcePanel: "Panel B", sourceRows: ["0:labResults:1"] },
     ]);
-    expect(record?.timelineEvents).toMatchObject([{ title: "Valid event" }]);
+    const surgery = {
+      reviewId: "undated:0:timelineEvents:1",
+      eventType: "surgery",
+      title: "Undated surgery",
+      description: "",
+      eventDate: "",
+    };
+    expect(record?.timelineEvents).toMatchObject([
+      { title: "Valid event" },
+      surgery,
+    ]);
     expect(record?.entities).toMatchObject([
       { kind: "diagnosis", value: "Synthetic diagnosis" },
     ]);
@@ -252,7 +263,7 @@ async function checkIncomplete(reason: string) {
       status: 422,
     });
     expect(await getPatientLabResults(patientId)).toHaveLength(0);
-    const result = await resolvePatientAction({
+    const correctedLab = {
       ...input,
       decision: {
         ...input.decision,
@@ -273,6 +284,22 @@ async function checkIncomplete(reason: string) {
           excludedLabOccurrences: ["0:labResults:2"],
         },
       },
+    };
+    await expect(resolvePatientAction(correctedLab)).rejects.toMatchObject({
+      status: 422,
+    });
+    expect(await getPatientTimeline(patientId)).toHaveLength(0);
+    const result = await resolvePatientAction({
+      ...correctedLab,
+      decision: {
+        ...correctedLab.decision,
+        facts: {
+          ...correctedLab.decision.facts,
+          timelineEvents: [
+            { ...surgery, eventDate: "2025-09-14", dateConfirmed: true },
+          ],
+        },
+      },
     });
     expect(result.state).toBe("saved");
     const labs = await getPatientLabResults(patientId);
@@ -287,9 +314,15 @@ async function checkIncomplete(reason: string) {
       dateSource: "manual",
       dateConfidence: "high",
     });
-    expect(await getPatientTimeline(patientId)).toMatchObject([
-      { title: "Valid event" },
-    ]);
+    expect(await getPatientTimeline(patientId)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ title: "Valid event" }),
+        expect.objectContaining({
+          title: "Undated surgery",
+          eventDate: "2025-09-14",
+        }),
+      ]),
+    );
     return;
   }
   expect(

@@ -48,6 +48,7 @@ export type SecondOpinionRouteContext = RouteContext<SecondOpinionWorkerEnv>;
 export type SecondOpinionClient = { google: GoogleGenAI };
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
+const OPINION_EVIDENCE_CONTRACT = `${CLINICAL_EVIDENCE_CONTRACT}:complete-spans-v1`;
 export const SECOND_OPINION_MODEL = "gemini-4-hydrogen";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
 export { DEFAULT_SECOND_OPINION_HASH } from "./queue-payload";
@@ -119,7 +120,7 @@ export async function loadSecondOpinion(
     filters.push(
       eq(secondOpinionReports.model, SECOND_OPINION_MODEL),
       eq(secondOpinionReports.status, "completed"),
-      sql`json_extract(CASE WHEN json_valid(${secondOpinionReports.metadata}) THEN ${secondOpinionReports.metadata} ELSE '{}' END, '$.evidenceContract') = ${CLINICAL_EVIDENCE_CONTRACT}`,
+      sql`json_extract(CASE WHEN json_valid(${secondOpinionReports.metadata}) THEN ${secondOpinionReports.metadata} ELSE '{}' END, '$.evidenceContract') = ${OPINION_EVIDENCE_CONTRACT}`,
     );
     filters.push(
       sql`${secondOpinionReports.analysisRunId} IS NULL`,
@@ -286,7 +287,7 @@ export async function upsertSecondOpinion(
     model: SECOND_OPINION_MODEL,
     latencyMs: input.latencyMs,
     metadata: JSON.stringify({
-      evidenceContract: CLINICAL_EVIDENCE_CONTRACT,
+      evidenceContract: OPINION_EVIDENCE_CONTRACT,
       recordEvidence: true,
       ...(input.grounding
         ? {
@@ -407,7 +408,7 @@ export async function performSecondOpinion(
     "Answer the supplied questions using the record and cited studies. Explain when evidence is insufficient. Write all human-facing text in the requested language.",
     JSON.stringify({ patientQuestions: options?.questions ?? [] }),
     evidencePacket.text,
-    "Return one complete JSON object conforming to the supplied schema. Every array may be empty. State why information is missing. Use not_assessed or insufficient_evidence when appropriate. For evidenceBindings, use a registered sourceRef and a statement and quote that both exactly match a passage from that source. Leave inferred statements unbound.",
+    "Return one complete JSON object conforming to the supplied schema. Every array may be empty. State why information is missing. Use not_assessed or insufficient_evidence when appropriate. For evidenceBindings, use a registered sourceRef and a statement and quote that both exactly match one whole patient paragraph (including any qualifiers and line wraps) or one whole supplied study passage. Preserve subject, timing and negation. Leave inferred statements unbound.",
   ].join("\n\n");
   const response = await generateGeminiContent(
     client.google.models,
@@ -443,14 +444,33 @@ export async function performSecondOpinion(
       classifySecondOpinionPayloadFailure(parsed),
     );
   }
-  const suppliedSources = new Map(
-    sources.map((source) => [source.id, source.content]),
+  // Newlines may wrap a date, subject or negation onto a separate
+  // line. A blank-line-delimited record, not an arbitrary substring,
+  // is the smallest general-purpose patient citation. External sources
+  // retain the provider's individual span boundaries, even across lines.
+  const patientRecords = new Set(
+    patientSummary.split(/\r?\n[ \t]*\r?\n/u).map((record) => record.trim()),
   );
-  normalized.evidenceBindings = (normalized.evidenceBindings ?? []).filter(
-    (binding) =>
-      binding.quote.trim().length > 0 &&
+  const suppliedBindings = normalized.evidenceBindings ?? [];
+  const rejected = new Set<string>();
+  normalized.evidenceBindings = suppliedBindings.filter((binding) => {
+    const valid =
+      !!binding.quote.trim() &&
       binding.statement === binding.quote &&
-      suppliedSources.get(binding.sourceRef)?.includes(binding.quote),
+      (binding.sourceRef === "patient:1"
+        ? patientRecords.has(binding.quote)
+        : options?.studies?.spans.some(
+            (span) =>
+              span.text === binding.quote &&
+              span.sourceRefs.some((ref) => ref === binding.sourceRef),
+          ));
+    if (!valid) rejected.add(binding.statement);
+    return valid;
+  });
+  // The UI and PDF also render takeaways independently of the manifest.
+  // Never silently downgrade a failed direct quotation into free prose.
+  normalized.keyTakeaways = normalized.keyTakeaways.filter(
+    (statement) => !rejected.has(statement),
   );
   return normalized;
 }

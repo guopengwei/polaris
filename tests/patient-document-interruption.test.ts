@@ -27,6 +27,7 @@ import {
   getPatientLabResults,
   getPatientTimeline,
 } from "~/lib/services/patient-dashboard.server";
+import { readTumorBoardSourceText } from "~/lib/services/tumor-board-source-text.server";
 import { constructPatientEvidenceManifest } from "~/lib/trial-candidate-assessment";
 import { dispose, fixture } from "./utils/patient-actions-fixture";
 
@@ -540,3 +541,147 @@ it("filters archive and supersession before the active-view limit while keeping 
     dispose(context);
   }
 });
+
+it.each(["correct", "remove"])(
+  "keeps superseded OCR out of accepted %s projections",
+  async (action) => {
+    const { context, input } = await reviewedRecord();
+    try {
+      const transcript = "HER2 positive";
+      await context.db
+        .update(documentInsights)
+        .set({ markdown: transcript })
+        .where(eq(documentInsights.jobId, "prior-record"));
+      await context.db
+        .update(biomarkerResults)
+        .set({
+          biomarker: "HER2",
+          stringValue: "positive",
+          clinicalNote: transcript,
+        })
+        .where(eq(biomarkerResults.id, "editable"));
+      const { issue } = await getPatientActionDetails(
+        patient,
+        patient,
+        input.issueId,
+      );
+      const result = await resolvePatientAction({
+        ...input,
+        expectedRevision: issue.revision,
+        sourceFingerprint: issue.fingerprint,
+        decision: {
+          ...input.decision,
+          markdown: transcript,
+          facts: {
+            ...input.decision.facts,
+            diagnoses: [],
+            sourceJobId: "prior-record",
+            removedLabIds: action === "remove" ? ["editable"] : [],
+            labResults:
+              action === "remove"
+                ? []
+                : [
+                    {
+                      reviewId: "editable",
+                      type: "qualitative",
+                      name: "HER2",
+                      value: "negative",
+                      observedAt: "2025-07-02",
+                    },
+                  ],
+          },
+        },
+      });
+      const insight = await context.db.query.documentInsights.findFirst({
+        where: eq(documentInsights.jobId, `manual:${result.commandId}`),
+      });
+      if (!insight) throw new Error("no correction");
+      const source = await readTumorBoardSourceText({
+        insight,
+        r2: context.env.R2,
+      });
+      const snapshot = await ensureLatestSnapshot(context.db, patient);
+      for (const text of [source, insight.summary, snapshot?.summary]) {
+        expect(text).toContain("CEA");
+        expect(text).not.toContain(transcript);
+        if (action === "remove") expect(text).not.toContain("HER2");
+        else expect(text).toContain("HER2: negative");
+      }
+      expect(
+        (
+          await context.db.query.documentInsights.findFirst({
+            where: eq(documentInsights.jobId, "prior-record"),
+          })
+        )?.markdown,
+      ).toBe(transcript);
+    } finally {
+      dispose(context);
+    }
+  },
+);
+
+it.each(["source-change", "lost-ack"])(
+  "guards a document exclusion through %s",
+  async (mode) => {
+    const { context, input } = await record();
+    try {
+      const skip = {
+        ...input,
+        decision: { type: "exclude", reason: "Wrong record" },
+      };
+      const originalPrepare = context.env.DB.prepare.bind(context.env.DB);
+      let fail = true;
+      const update = vi
+        .spyOn(context.env.DB, "prepare")
+        .mockImplementation((query) => {
+          if (
+            query.startsWith(
+              mode === "source-change"
+                ? 'update "documents" set "status"'
+                : 'update "clinical_review_tasks" set "status"',
+            ) &&
+            fail
+          ) {
+            fail = false;
+            throw new Error("test interruption");
+          }
+          return originalPrepare(query);
+        });
+      const pending = await resolvePatientAction(skip);
+      update.mockRestore();
+      expect(pending.state).toBe("saved_pending");
+      if (mode === "source-change")
+        await context.db
+          .update(documents)
+          .set({ statusVersion: 1, title: "New revision" })
+          .where(eq(documents.id, "ready-record"));
+      await resumePatientResolutionCommands();
+      const task = await context.db.query.clinicalReviewTasks.findFirst({
+        where: eq(clinicalReviewTasks.id, "ready-review"),
+      });
+      const document = await context.db.query.documents.findFirst({
+        where: eq(documents.id, "ready-record"),
+      });
+      if (mode === "source-change") {
+        expect(task?.status).toBe("resolved");
+        expect(document?.status).toBe("ready");
+        await expect(resolvePatientAction(skip)).rejects.toMatchObject({
+          status: 409,
+        });
+      } else {
+        expect(task?.status).toBe("excluded");
+        expect(document).toMatchObject({
+          status: "archived",
+          statusVersion: 1,
+          lastResolutionCommandId: pending.commandId,
+        });
+        expect((await resolvePatientAction(skip)).commandId).toBe(
+          pending.commandId,
+        );
+      }
+    } finally {
+      vi.restoreAllMocks();
+      dispose(context);
+    }
+  },
+);

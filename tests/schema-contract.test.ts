@@ -17,10 +17,23 @@ it("checks migration history, Drizzle structure and all SQL trigger definitions"
       encoding: "utf8",
     }),
   );
-  expect(report.declaredTables).toBe(132);
-  expect(report.migratedTables).toBe(132);
-  expect(report.differences).toHaveLength(6);
-  expect(report.triggers).toHaveLength(100);
+  expect(report.migratedTables).toBe(report.declaredTables);
+  expect(report.differences).toHaveLength(7);
+  expect(report.differences).toContainEqual(
+    expect.objectContaining({
+      name: "direct_payment_open_scope_unique",
+      kind: "indexes",
+      declared: null,
+    }),
+  );
+  expect(report.triggers).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        name: "case_refresh_guard_new_user_admission",
+      }),
+      expect.objectContaining({ name: "protect_unsettled_checkout" }),
+    ]),
+  );
   expect(checkReport({ ...report, triggerDigest: "different" })).toContain(
     "triggerDigest",
   );

@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Textarea } from "~/components/ui/textarea";
+import { useTaskTimeZone } from "~/lib/hooks/use-task-time-zone";
 import { useTranslations } from "~/lib/i18n/context";
 import { createTodoSchema } from "~/lib/validations/todo";
 
@@ -26,6 +27,7 @@ interface TodoFormProps {
   patientId: string;
   patientOptions?: PatientOption[];
   isPatient: boolean;
+  operationId: string;
   actionData?: SubmissionResult<string[]> | undefined;
 }
 
@@ -34,6 +36,7 @@ export function TodoForm({
   patientOptions,
   isPatient,
   actionData,
+  operationId,
 }: TodoFormProps) {
   const dictionary = useTranslations();
   const {
@@ -49,6 +52,7 @@ export function TodoForm({
     shouldRevalidate: "onInput",
   });
 
+  const timeZone = useTaskTimeZone();
   const navigation = useNavigation();
   const isSubmitting =
     navigation.state !== "idle" &&
@@ -67,6 +71,7 @@ export function TodoForm({
 
   return (
     <Form method="POST" className="space-y-4" {...getFormProps(form)}>
+      <input type="hidden" name="operationId" value={operationId} />
       <ErrorList errors={form.errors} />
       <input
         {...getInputProps(intent, { type: "hidden" })}
@@ -89,7 +94,13 @@ export function TodoForm({
             }
             disabled={!patientOptions?.length}
           >
-            <SelectTrigger>
+            <SelectTrigger
+              id={patientIdField.id}
+              aria-invalid={!!fields.patientId?.errors}
+              aria-describedby={
+                fields.patientId?.errors ? fields.patientId.errorId : undefined
+              }
+            >
               <SelectValue placeholder={t.selectPatient} />
             </SelectTrigger>
             <SelectContent>
@@ -101,7 +112,11 @@ export function TodoForm({
             </SelectContent>
           </Select>
           {fields.patientId?.errors && (
-            <p className="text-destructive text-xs" role="alert">
+            <p
+              id={fields.patientId.errorId}
+              className="text-destructive text-xs"
+              role="alert"
+            >
               {fields.patientId.errors.join(", ")}
             </p>
           )}
@@ -132,7 +147,13 @@ export function TodoForm({
                 : "normal"
             }
           >
-            <SelectTrigger>
+            <SelectTrigger
+              id={priority.id}
+              aria-invalid={!!fields.priority?.errors}
+              aria-describedby={
+                fields.priority?.errors ? fields.priority.errorId : undefined
+              }
+            >
               <SelectValue placeholder={t.selectPriority} />
             </SelectTrigger>
             <SelectContent>
@@ -143,7 +164,11 @@ export function TodoForm({
             </SelectContent>
           </Select>
           {fields.priority?.errors && (
-            <p className="text-destructive text-xs" role="alert">
+            <p
+              id={fields.priority.errorId}
+              className="text-destructive text-xs"
+              role="alert"
+            >
               {fields.priority.errors.join(", ")}
             </p>
           )}
@@ -159,7 +184,13 @@ export function TodoForm({
                 : "other"
             }
           >
-            <SelectTrigger>
+            <SelectTrigger
+              id={category.id}
+              aria-invalid={!!fields.category?.errors}
+              aria-describedby={
+                fields.category?.errors ? fields.category.errorId : undefined
+              }
+            >
               <SelectValue placeholder={t.selectCategory} />
             </SelectTrigger>
             <SelectContent>
@@ -172,7 +203,11 @@ export function TodoForm({
             </SelectContent>
           </Select>
           {fields.category?.errors && (
-            <p className="text-destructive text-xs" role="alert">
+            <p
+              id={fields.category.errorId}
+              className="text-destructive text-xs"
+              role="alert"
+            >
               {fields.category.errors.join(", ")}
             </p>
           )}
@@ -181,7 +216,20 @@ export function TodoForm({
 
       <div className="space-y-2">
         <Label htmlFor={dueDate.id}>{t.dueDate}</Label>
-        <Input {...getInputProps(dueDate, { type: "datetime-local" })} />
+        <Input
+          {...getInputProps(dueDate, { type: "datetime-local" })}
+          disabled={!timeZone}
+          aria-describedby={timeZone ? `${dueDate.id}-zone` : undefined}
+        />
+        <input type="hidden" name="dueDateZone" value={timeZone} />
+        {timeZone ? (
+          <p
+            id={`${dueDate.id}-zone`}
+            className="text-muted-foreground text-xs"
+          >
+            {timeZone}
+          </p>
+        ) : null}
         {fields.dueDate?.errors && (
           <p className="text-destructive text-xs" role="alert">
             {fields.dueDate.errors.join(", ")}

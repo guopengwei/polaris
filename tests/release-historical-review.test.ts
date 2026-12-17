@@ -121,3 +121,44 @@ it("preserves superseded reviews and verifies the original activation after 0104
     db.close();
   }
 });
+
+it("accepts only uniquely pinned, fully superseded rollback-era reviews", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    const migrations = await loadMigrations();
+    await replayMigrationFiles((sql) => db.exec(sql), migrations.slice(0, 104));
+    seedReviews(db);
+    await replayMigrationFiles((sql) => db.exec(sql), migrations.slice(104));
+    db.exec(`
+      INSERT INTO release_sets(id,git_sha,lockfile_digest,migration_high_water_mark,manifest_digest,manifest_signature,created_at,updated_at)
+        VALUES('c','third-sha','lock','0104','digest3','fixture',1,1);
+      INSERT INTO release_set_events(event_id,release_set_id,previous_release_set_id,actor_id,event_type,activation_scope,revision,reason,occurred_at)
+        VALUES('rollback','old','new','admin','rolled_back','future_runs_only',3,'fixture',50);
+      UPDATE case_refreshes SET created_at=60, activation_revision=3 WHERE id='r0';
+      INSERT INTO release_set_events(event_id,release_set_id,previous_release_set_id,actor_id,event_type,activation_scope,revision,reason,occurred_at)
+        VALUES('third','c','old','admin','activated','future_runs_only',4,'fixture',70);
+      UPDATE case_refreshes SET created_at=80, release_set_id='c', activation_revision=4 WHERE id='n0';
+      UPDATE patient_analysis_state SET release_set_id='c' WHERE refresh_id='n0';
+    `);
+    expect(db.prepare(pinnedDrainQuery).get()).toMatchObject({
+      historicalReviews: 40,
+      unsafeRefreshes: 0,
+      activationRevision: 4,
+    });
+    for (const change of [
+      "UPDATE case_refreshes SET activation_revision=1 WHERE id='r0'",
+      "UPDATE case_refresh_items SET status='running' WHERE id='a0-0'",
+      "DELETE FROM patient_analysis_state WHERE id='state0-4'",
+      "INSERT INTO release_set_events(event_id,release_set_id,actor_id,event_type,revision,reason,occurred_at) VALUES('collision','old','admin','rolled_back',3,'fixture',51)",
+    ]) {
+      db.exec("SAVEPOINT variation");
+      db.exec(change);
+      expect(db.prepare(pinnedDrainQuery).get()?.unsafeRefreshes, change).toBe(
+        1,
+      );
+      db.exec("ROLLBACK TO variation; RELEASE variation;");
+    }
+  } finally {
+    db.close();
+  }
+});

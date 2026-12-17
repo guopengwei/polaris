@@ -5,6 +5,7 @@ import {
   createNewLlmJob,
   ensureClaimableLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
+import { refundUnadmittedTrialPayment } from "@workers/shared/payment";
 import {
   createSingleTrialAssessmentQueueMessage,
   createTrialMatchingQueueMessage,
@@ -22,7 +23,6 @@ import {
   getRequestedAnalysisReportVersions,
   resolveAnalysisReportCompatibility,
 } from "~/lib/analysis-report/versioning";
-import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   clinicalTrialMatches,
@@ -42,6 +42,12 @@ import {
   processJobPayment,
   refundPaymentRecord,
 } from "./payment-gate.server";
+import {
+  admitCanonicalTrialMatchingJob,
+  digestTrialMatchingRequestDependencies,
+  dispatchAcceptedTrialMatchingJob,
+  hasCanonicalTrialMatchingReceipt,
+} from "./trial-matching/admission.server";
 import { trialSearchCondition } from "./trial-matching/condition";
 
 type TrialMatchingJobRecord = typeof trialMatchingJobs.$inferSelect;
@@ -207,16 +213,14 @@ export async function triggerTrialMatchingJob(
   const now = new Date();
   const jobId = suppliedJobId ?? crypto.randomUUID();
   const traceId = crypto.randomUUID();
-  const requestDependencyHash = await sha256Hex(
-    stableJsonStringify({
-      assessmentLimit: limit,
-      patientId: input.patientId,
-      snapshotId: snapshot.id,
-      registryPolicy: "scoped-recruitment/3",
-      searchOverrides: input.searchOverrides ?? null,
-      strictLocation: input.strictLocation === true,
-    }),
-  );
+  const requestDependencyHash = await digestTrialMatchingRequestDependencies({
+    assessmentLimit: limit,
+    patientId: input.patientId,
+    snapshotId: snapshot.id,
+    registryPolicy: "scoped-recruitment/4",
+    searchOverrides: input.searchOverrides ?? null,
+    strictLocation: input.strictLocation === true,
+  });
   const requestKey = buildVersionedAnalysisKey({
     engine: "trial_matcher",
     ...versions,
@@ -235,7 +239,11 @@ export async function triggerTrialMatchingJob(
       (!suppliedJobId && input.force)
     )
       throw new Error(actionsT.startMatchingError);
-    if (suppliedJobId)
+    if (runtimeV2Enabled && !suppliedJobId) {
+      if (!(await hasCanonicalTrialMatchingReceipt(active)))
+        throw new Error(actionsT.startMatchingError);
+      await dispatchAcceptedTrialMatchingJob(queue, active.id);
+    } else if (suppliedJobId)
       await enqueueTrialMatchingJobForRecord(env, active, {
         language: resolvedUiLanguage,
         searchOverrides: input.searchOverrides,
@@ -270,6 +278,7 @@ export async function triggerTrialMatchingJob(
     generationKey = `${generationKey}:retry-${jobId}`;
   }
   let paymentRecordId: string | null = null;
+  let refundOnFailure = true;
 
   const analysisLineage = runtimeV2Enabled
     ? requireSnapshotLineage(input.patientId, snapshot)
@@ -282,6 +291,8 @@ export async function triggerTrialMatchingJob(
         input.userRole,
         jobId,
         "trial_matcher",
+        undefined,
+        runtimeV2Enabled ? "recovery" : undefined,
       );
 
       if (!paymentResult.canProceed) {
@@ -293,6 +304,67 @@ export async function triggerTrialMatchingJob(
       }
 
       paymentRecordId = paymentResult.paymentRecordId;
+    }
+
+    if (runtimeV2Enabled) {
+      const owner = {
+        id: jobId,
+        patientId: input.patientId,
+        requestedBy: input.requestedBy,
+        snapshotId: snapshot.id,
+        contextHash: snapshot.inputHash,
+        promptVersion: versions.promptVersion,
+        schemaVersion: versions.schemaVersion,
+        generationKey,
+      };
+      try {
+        await admitCanonicalTrialMatchingJob({
+          owner: {
+            ...owner,
+            traceId,
+            assessmentLimit: limit,
+            language: resolvedUiLanguage,
+          },
+          analysisLineage,
+          snapshotGeneratedAt: snapshot.generatedAt,
+          searchOverrides: input.searchOverrides,
+          strictLocation: input.strictLocation,
+          paymentMode,
+          now,
+        });
+        refundOnFailure = false;
+      } catch (error) {
+        // A lost write acknowledgement can still leave a runnable receipt.
+        // On a failed read, absence is unproven; let reconciliation handle
+        // the reservation rather than refunding work that may already run.
+        refundOnFailure = false;
+        const accepted = await hasCanonicalTrialMatchingReceipt(owner);
+        if (!accepted) {
+          refundOnFailure = true;
+          const activeConflict =
+            !input.force && !suppliedJobId
+              ? await findActiveTrialMatchingJob(input.patientId, versions)
+              : null;
+          if (
+            activeConflict &&
+            sameGeneration(activeConflict, requestKey) &&
+            (await hasCanonicalTrialMatchingReceipt(activeConflict))
+          ) {
+            if (paymentRecordId) {
+              await refundUnadmittedTrialPayment(
+                db,
+                paymentRecordId,
+                "trial_matching_duplicate_active_job",
+              );
+            }
+            await dispatchAcceptedTrialMatchingJob(queue, activeConflict.id);
+            return { jobId: activeConflict.id, paymentRecordId: null };
+          }
+          throw error;
+        }
+      }
+      await dispatchAcceptedTrialMatchingJob(queue, jobId);
+      return { jobId, paymentRecordId };
     }
 
     try {
@@ -357,38 +429,6 @@ export async function triggerTrialMatchingJob(
       throw error;
     }
 
-    if (runtimeV2Enabled) {
-      await createNewLlmJob(db, {
-        id: jobId,
-        worker: "trial-matcher",
-        jobType: "trial-matching",
-        patientId: input.patientId,
-        requestedBy: input.requestedBy,
-        priority: "interactive",
-        ...versions,
-        payload: {
-          analysisLineage,
-          patientId: input.patientId,
-          requestedBy: input.requestedBy,
-          snapshotId: snapshot.id ?? undefined,
-          contextHash: snapshot.inputHash,
-          assessmentLimit: limit,
-          language: resolvedUiLanguage,
-          metadata: {
-            phase: "search",
-            assessmentLimit: limit,
-            snapshotGeneratedAt: snapshot.generatedAt,
-            searchOverrides: input.searchOverrides,
-            strictLocation: input.strictLocation,
-          },
-        },
-        availableAt: now,
-        queuedAt: now,
-        legacyTable: "trial_matching_jobs",
-        legacyJobId: jobId,
-      });
-    }
-
     const legacyMessage = createTrialMatchingQueueMessage({
       jobId,
       patientId: input.patientId,
@@ -407,34 +447,23 @@ export async function triggerTrialMatchingJob(
         strictLocation: input.strictLocation,
       },
     });
-    if (runtimeV2Enabled) {
-      await dispatchLlmJob(db, queue, { jobId, worker: "trial-matcher" });
-    } else {
-      await enqueueTrialMatchingMessage(queue, legacyMessage);
-    }
+    await enqueueTrialMatchingMessage(queue, legacyMessage);
 
     return { jobId, paymentRecordId };
   } catch (error) {
-    if (paymentMode === "charge" && paymentRecordId) {
-      await refundPaymentRecord(paymentRecordId, "trial_matching_error");
+    if (refundOnFailure && paymentMode === "charge" && paymentRecordId) {
+      if (runtimeV2Enabled) {
+        await refundUnadmittedTrialPayment(
+          db,
+          paymentRecordId,
+          "trial_matching_error",
+        );
+      } else {
+        await refundPaymentRecord(paymentRecordId, "trial_matching_error");
+      }
     }
     throw error;
   }
-}
-
-function stableJsonStringify(value: unknown): string {
-  if (Array.isArray(value)) {
-    return `[${value.map((item) => stableJsonStringify(item)).join(",")}]`;
-  }
-  if (value && typeof value === "object") {
-    return `{${Object.entries(value as Record<string, unknown>)
-      .sort(([left], [right]) => left.localeCompare(right))
-      .map(
-        ([key, item]) => `${JSON.stringify(key)}:${stableJsonStringify(item)}`,
-      )
-      .join(",")}}`;
-  }
-  return JSON.stringify(value) ?? "null";
 }
 
 export async function triggerSingleTrialAssessment(

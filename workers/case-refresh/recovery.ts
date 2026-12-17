@@ -27,9 +27,32 @@ export async function recoverAdmittedItems(db: WorkerDb, refreshId: string) {
         eq(caseRefreshItems.status, "admitted"),
         sql`NOT EXISTS (SELECT 1 FROM analysis_admission_reservations reservation
       WHERE reservation.refresh_item_id = ${caseRefreshItems.id} AND reservation.state = 'active'
-      AND reservation.lease_expires_at > ${Math.floor(Date.now() / 1000)})`,
+      AND (reservation.lease_expires_at > ${Math.floor(Date.now() / 1000)}
+        OR EXISTS (SELECT 1 FROM case_live_admissions live WHERE live.item_id=reservation.refresh_item_id)))`,
       ),
     );
+}
+
+/** Retroactive repair for rows committed before the atomic review trigger.
+ * The existing unique fingerprint keeps duplicate wakes idempotent. */
+export async function reconcileMissingMtbReviews(db: WorkerDb, now: Date) {
+  const timestamp = Math.floor(now.getTime() / 1000);
+  const result = await db.run(sql`
+    INSERT INTO clinical_review_tasks (id,patient_id,refresh_id,refresh_item_id,
+      kind,status,reason_code,input_fingerprint,policy_version,evidence_references,created_at,updated_at)
+    SELECT lower(hex(randomblob(16))),r.patient_id,r.id,i.id,'missing_condition_evidence','open',
+      i.terminal_reason,'mtb:' || i.id || ':generation:' || i.retry_generation,r.policy_version,
+      '[]',${timestamp},${timestamp}
+    FROM case_refresh_items i JOIN case_refreshes r ON r.id=i.refresh_id
+    WHERE i.status='review_required' AND i.work_type='molecular_tumor_board'
+      AND i.canonical_job_id IS NULL AND i.terminal_reason='molecular_tumor_board_sources_unreadable'
+      AND r.status NOT IN ('canceled','excluded')
+      AND NOT EXISTS (SELECT 1 FROM clinical_review_tasks t WHERE t.patient_id=r.patient_id
+        AND t.kind='missing_condition_evidence' AND t.policy_version=r.policy_version
+        AND t.input_fingerprint='mtb:' || i.id || ':generation:' || i.retry_generation)
+    ORDER BY i.updated_at,i.id LIMIT 20 ON CONFLICT DO NOTHING
+  `);
+  return result.meta.changes;
 }
 
 /** Repair projections independently of event receipt, including old terminal rows.
@@ -74,7 +97,15 @@ export async function reconcileTerminalProjections(
       .set({
         currentness,
         reasonCode:
-          item.terminalReason ?? item.failureCode ?? `refresh_${item.status}`,
+          item.status === "completed"
+            ? sql`CASE WHEN EXISTS (
+                SELECT 1 FROM patient_snapshot_selection head
+                WHERE head.patient_id=${state.patientId}
+                AND (head.dirty=1 OR head.snapshot_id IS NOT ${state.snapshotId})
+              ) THEN 'patient_snapshot_changed' ELSE ${item.terminalReason ?? "validated"} END`
+            : (item.terminalReason ??
+              item.failureCode ??
+              `refresh_${item.status}`),
         revision: sql`${patientAnalysisState.revision} + 1`,
         updatedAt: new Date(),
       })
@@ -140,8 +171,8 @@ export async function recoverDispatchFailure(
           : sql`NOT EXISTS (SELECT 1 FROM llm_jobs WHERE refresh_item_id = ${item.id} AND idempotency_key = ${key})`,
       ),
     )
-    .returning({ id: caseRefreshItems.id });
+    .returning({ revision: caseRefreshItems.revision });
   if (!updated || job || !exhausted) return false;
-  await releaseAdmission(db, item.id, now);
+  await releaseAdmission(db, item.id, now, { itemRevision: updated.revision });
   return true;
 }

@@ -66,7 +66,8 @@ export function EditPatientConnectionDialog({
       caregiverId,
       relationshipId: connection.id,
       relationship: connection.relationship ?? "",
-      accessLevel: connection.accessLevel,
+      accessLevel: connection.requestedAccessLevel,
+      grantRevision: String(connection.grantRevision),
       status: connection.status,
     },
     onValidate({ formData }) {
@@ -128,6 +129,11 @@ export function EditPatientConnectionDialog({
           <input
             {...getInputProps(fields.caregiverId, { type: "hidden" })}
             value={caregiverId}
+          />
+          <input
+            type="hidden"
+            name={fields.grantRevision.name}
+            defaultValue={fields.grantRevision.initialValue}
           />
           <input
             {...getInputProps(fields.relationshipId, { type: "hidden" })}

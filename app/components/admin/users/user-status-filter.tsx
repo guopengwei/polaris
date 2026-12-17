@@ -10,6 +10,7 @@ import {
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { useIsMobile } from "~/hooks/use-mobile";
+import { ALL_USER_ROLE_VALUES } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 import type { UserItem } from "./users-table";
@@ -29,7 +30,6 @@ export function UserStatusFilter({
 
   // Role filter
   const roleColumn = table.getColumn("role");
-  const roleFacetedValues = roleColumn?.getFacetedUniqueValues();
   const roleFilterValue = roleColumn?.getFilterValue();
 
   // Banned filter
@@ -38,19 +38,7 @@ export function UserStatusFilter({
 
   // Proxy filter
   const proxyColumn = table.getColumn("isProxy");
-  const proxyFacetedValues = proxyColumn?.getFacetedUniqueValues();
   const proxyFilterValue = proxyColumn?.getFilterValue();
-
-  const uniqueRoleValues = useMemo(() => {
-    if (!roleColumn) return [];
-    const values = Array.from(roleFacetedValues?.keys() ?? []);
-    return values.sort();
-  }, [roleColumn, roleFacetedValues]);
-
-  const roleCounts = useMemo(() => {
-    if (!roleColumn) return new Map();
-    return roleFacetedValues ?? new Map();
-  }, [roleColumn, roleFacetedValues]);
 
   const selectedRoles = useMemo(() => {
     return (roleFilterValue as string[]) ?? [];
@@ -128,14 +116,6 @@ export function UserStatusFilter({
   const roleLabels = admin.users.table.roles;
   const statusLabels = admin.users.table.status;
   const proxyLabels = admin.users.table.proxy.status;
-  const proxyCounts = {
-    proxy: Number(
-      proxyFacetedValues?.get(true) ?? proxyFacetedValues?.get("true") ?? 0,
-    ),
-    regular: Number(
-      proxyFacetedValues?.get(false) ?? proxyFacetedValues?.get("false") ?? 0,
-    ),
-  };
 
   return (
     <Popover>
@@ -168,7 +148,7 @@ export function UserStatusFilter({
               {admin.users.table.columns.role}
             </div>
             <div className="space-y-2">
-              {uniqueRoleValues.map((value, i) => (
+              {ALL_USER_ROLE_VALUES.map((value, i) => (
                 <div key={value} className="flex min-h-11 items-center gap-2">
                   <Checkbox
                     id={`${id}-role-${i}`}
@@ -182,9 +162,6 @@ export function UserStatusFilter({
                     className="flex grow justify-between gap-2 font-normal capitalize"
                   >
                     {roleLabels[value as keyof typeof roleLabels] ?? value}{" "}
-                    <span className="ms-2 text-muted-foreground text-xs">
-                      {roleCounts.get(value)}
-                    </span>
                   </Label>
                 </div>
               ))}
@@ -237,9 +214,6 @@ export function UserStatusFilter({
                     className="flex grow justify-between gap-2 font-normal capitalize"
                   >
                     {proxyLabels[value]}
-                    <span className="ms-2 text-muted-foreground text-xs">
-                      {proxyCounts[value]}
-                    </span>
                   </Label>
                 </div>
               ))}

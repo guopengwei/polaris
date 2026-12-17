@@ -9,12 +9,12 @@ import {
   taskPreferencesAllow,
 } from "~/lib/services/task-mail.server";
 
-// One relational write per priority, not an invocation per task or recipient.
+// One relational write per page, not an invocation per task or recipient.
 // Durable occurrence keys are the cursor: exclude existing receipts BEFORE
 // LIMIT so a repeated tick advances even after the original hour was missed.
 async function enqueueDue(database: Database, now: number, urgent: boolean) {
   const template = urgent ? "todo_due_urgent" : "todo_due_soon";
-  await database.run(sql`
+  const result = await database.run(sql`
     WITH due AS (
       SELECT t.id,t.due_date,t.patient_id FROM todo t
       WHERE t.deleted_at IS NULL AND t.completed=0 AND t."column"<>'done'
@@ -46,11 +46,16 @@ async function enqueueDue(database: Database, now: number, urgent: boolean) {
       AND NOT EXISTS(SELECT 1 FROM email_notifications e WHERE e.idempotency_key=o.occurrence)
     ORDER BY o.due_date,o.id,o.recipient LIMIT 25
     ON CONFLICT DO NOTHING`);
+  return result.meta.changes;
 }
 
 export async function processTodoReminders(env?: Env) {
   const database = env ? getWorkerDb(env) : db;
   const now = Math.floor(Date.now() / 1000);
-  await enqueueDue(database, now, true);
+  // Advance full urgent pages in this wake instead of waiting out the last
+  // hour. Limit the work per invocation and leave remaining due rows eligible.
+  for (let page = 0; page < 8; page++) {
+    if ((await enqueueDue(database, now, true)) < 25) break;
+  }
   await enqueueDue(database, now, false);
 }

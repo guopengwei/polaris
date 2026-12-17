@@ -87,3 +87,32 @@ reverting workers. Do not undo the triggers or replay a provider submission.
   ambiguous amounts for a separate decision. Record the reviewer, decision,
   linked adjustment ID if applicable and acknowledgement time. Mark related
   reviews resolved only after verifying the ledger and provider outcome.
+
+## Direct paid analyses and unsettled checkout closure (0114)
+
+Apply 0114 before activating the direct payment writers. It adds an unsettled
+request index, fences late owner insertion against wallet compensation, and
+blocks account closure while an order is pending. It does not backfill or
+reinterpret historical direct holds. Rollback requires stopping new direct
+admission and reconciling unsettled operations before restoring older writers;
+leave the migration in place.
+
+- Direct Guideline and Second Opinion retries reuse the unfinished receipt for
+  the same wallet, patient, snapshot and request scope. A worker exception is
+  not a refund. The scheduler settles aged holds without an owner, and repairs
+  a matching durable owner missing its canonical receipt when the corresponding
+  runtime is enabled. A later operation after settlement may legitimately use
+  a new receipt; do not blindly resubmit a completed paid request.
+- A checkout can remain pending after someone leaves Stripe. Use a verified
+  completion or expiry, or route an unresolved order to the billing operator
+  before closure. Do not infer expiry from the displayed timer or set the
+  order to expired to bypass review. A verified paid event without a local
+  order is stored once in Stripe wallet review, without creating a wallet.
+- Payout setup problems leave the original member list and submission key
+  intact, use no provider attempt, and alert on the first local block per batch.
+  Fix the configured endpoint or key and let existing recovery dispatch the
+  batch. Use manual reconciliation for any unknown provider outcome.
+- A queued document with three confirmed missing-source observations is
+  marked failed with `document_source_missing_reupload_required`. Its unused
+  reservation is settled once. A storage lookup error is tracked independently,
+  and does not count as missing evidence.

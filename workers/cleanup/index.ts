@@ -1,4 +1,5 @@
 import { cleanupAbandonedUploads } from "@workers/shared/upload-intents";
+import { cleanupExpiredLlmCache } from "./llm-cache-expiration";
 import { runProfessionalArtifactAudit } from "./professional-artifact-audit";
 /**
  * Cleanup Worker
@@ -52,6 +53,7 @@ export default {
       // Run cleanup tasks
       const results = await Promise.all([
         runProfessionalArtifactAudit(env),
+        cleanupExpiredLlmCache(db, new Date()),
         cleanupExpiredInvitations(db),
         cleanupAbandonedUploads(env.DB, bindings.r2),
         cleanupStaleAttentionEvents(db),
@@ -88,6 +90,7 @@ export default {
 
       const [
         professionalArtifactAudit,
+        expiredLlmCache,
         expiredInvitations,
         abandonedUploads,
         clearedAttentionEvents,
@@ -100,6 +103,7 @@ export default {
 
       cleanupLogger.info("Cleanup job completed", {
         professionalArtifactAudit,
+        expiredLlmCache,
         expiredInvitations,
         abandonedUploads,
         clearedAttentionEvents,

@@ -170,7 +170,7 @@ async function handleCreate(
   }
 
   const { title, dueDate, priority, category, notes } = validation.data;
-  const dueDateValue = dueDate ? new Date(dueDate) : null;
+  const dueDateValue = dueDate ?? null;
 
   const now = new Date();
   const todoId = crypto.randomUUID();
@@ -249,7 +249,7 @@ async function handleUpdate(
 
   if (title !== undefined) updates.title = title;
   if (dueDate !== undefined) {
-    updates.dueDate = dueDate ? new Date(dueDate) : null;
+    updates.dueDate = dueDate ?? null;
   }
   if (priority !== undefined) updates.priority = priority;
   if (category !== undefined) updates.category = category;

@@ -44,6 +44,7 @@ vi.mock("~/lib/env.server", () => ({
 
 import type { StructuredExtractionResult } from "~/lib/documents/structured-extraction";
 import { persistStructuredData } from "~/lib/services/document-structured-data.server";
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { createTestContext } from "./utils/test-env";
 
 describe("biomarker is_flagged logic", () => {
@@ -437,6 +438,98 @@ describe("biomarker is_flagged logic", () => {
     expect(rows[0]?.referenceMin).toBeNull();
     expect(rows[0]?.referenceMax).toBeNull();
     expect(rows[0]?.isFlagged).toBe(true);
+  });
+
+  it("preserves explicit numeric source flags with partial and apparently normal complete intervals", async () => {
+    await seedInsight();
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "HEMOGLOBIN",
+          value: 92,
+          unit: "g/L",
+          observedAt: "2025-08-25",
+          abnormalFlag: true,
+          referenceMax: 150,
+        },
+        {
+          type: "numeric",
+          name: "ALBUMIN",
+          value: 40,
+          unit: "g/L",
+          observedAt: "2025-08-25",
+          abnormalFlag: true,
+          referenceMin: 35,
+          referenceMax: 50,
+        },
+        {
+          type: "qualitative",
+          name: "eGFR",
+          value: ">90",
+          unit: "mL/min/1.73m²",
+          observedAt: "2025-08-25",
+          sourcePanel: "Serum",
+        },
+        {
+          type: "qualitative",
+          name: "EGFR",
+          value: "Positive",
+          observedAt: "2025-08-25",
+          sourcePanel: "Tumor tissue",
+        },
+      ]),
+    });
+    const rows = await ctx.db.select().from(biomarkerResults);
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          biomarker: "HEMOGLOBIN",
+          referenceMin: null,
+          referenceMax: 150,
+          isFlagged: true,
+          relevanceReasons: expect.stringContaining('"source_flagged"'),
+        }),
+        expect.objectContaining({
+          biomarker: "ALBUMIN",
+          referenceMin: 35,
+          referenceMax: 50,
+          isFlagged: true,
+          relevanceReasons: expect.stringContaining('"source_flagged"'),
+        }),
+        expect.objectContaining({
+          biomarker: "eGFR",
+          category: "kidney_electrolytes",
+          stringValue: ">90",
+          unit: "mL/min/1.73m²",
+          sourcePanel: "Serum",
+        }),
+        expect.objectContaining({
+          biomarker: "EGFR",
+          category: "cancer_biomarker",
+          stringValue: "Positive",
+          sourcePanel: "Tumor tissue",
+        }),
+      ]),
+    );
+    const snapshot = await ensureLatestSnapshot(ctx.db, patientId);
+    const lines = snapshot?.summary.split("\n") ?? [];
+    expect(lines.find((line) => line.includes("| HEMOGLOBIN |"))).toMatch(
+      /source_flagged[^|]*\| yes \|/u,
+    );
+    expect(lines.find((line) => line.includes("| ALBUMIN |"))).toMatch(
+      /source_flagged[^|]*\| yes \|/u,
+    );
+    expect(lines.find((line) => line.includes("| eGFR · Serum |"))).toContain(
+      ">90 mL/min/1.73m²",
+    );
+    expect(
+      lines.find((line) => line.includes("| EGFR · Tumor tissue |")),
+    ).toContain("Positive");
   });
 
   it("preserves microbiology culture findings for cancer-care monitoring", async () => {

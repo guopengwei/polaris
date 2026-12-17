@@ -407,13 +407,15 @@ version that contains the maintenance route:
 
 ```bash
 pnpm run-all:reprocess-current-cases -- \
-  --remote --batch-id=<reviewed-batch-id>
+  --remote --scope=all-current --max-batches=1 --batch-id=<reviewed-batch-id>
 pnpm run-all:reprocess-current-cases -- \
-  --remote --write --batch-id=<reviewed-batch-id>
+  --remote --write --scope=all-current --max-batches=1 --batch-id=<reviewed-batch-id>
 ```
 
 The runner installs a random, temporary `CLINICAL_REPROCESS_TOKEN` on the main
 app, invokes batches of at most five cases, and deletes the token in cleanup.
+Writes require an explicit scope and a bound of 1–100 batches. Use the returned
+`nextCursor` to resume a reviewed batch with the same batch ID.
 Admin recovery always uses the latest orchestration version, creates
 deterministic run identities, and uses `free_admin` payment rows so patient and
 caregiver balances are unchanged. Reusing a batch ID is idempotent.
@@ -446,7 +448,7 @@ reviewing their status and latest job state:
 pnpm run-all:reprocess-current-cases -- \
   --remote --scope=failed-documents --batch-id=<reviewed-batch-id>
 pnpm run-all:reprocess-current-cases -- \
-  --remote --write --scope=failed-documents --delay-ms=30000 \
+  --remote --write --scope=failed-documents --max-batches=1 --delay-ms=30000 \
   --batch-id=<reviewed-batch-id>
 ```
 

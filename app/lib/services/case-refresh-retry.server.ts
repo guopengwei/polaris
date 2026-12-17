@@ -4,6 +4,7 @@ import {
 } from "@workers/shared/analysis-lineage";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, asc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
+import { hasSupersedingBroadActivation } from "~/lib/case-refresh/release";
 import { CASE_REFRESH_WORK_TYPES } from "~/lib/case-refresh/types";
 import { db } from "~/lib/database/db.server";
 import {
@@ -249,7 +250,10 @@ export async function retryFailedCaseRefreshItem(input: {
       ? sourceJob.providerRetryAt
       : sourceJob?.availableAt,
   );
-  if (snapshotId !== refresh.snapshotId)
+  if (
+    snapshotId !== refresh.snapshotId ||
+    (await hasSupersedingBroadActivation(db, refresh.activationRevision))
+  )
     return resumeCaseRecoverySuccessor(
       recoveryCommand,
       item,
@@ -420,7 +424,7 @@ export async function retryFailedCaseRefreshItem(input: {
         sql`EXISTS (SELECT 1 FROM case_refresh_items WHERE id = ${item.id} AND status = 'retrying')`,
       ),
     );
-  await db
+  const [selection] = await db
     .update(patientAnalysisState)
     .set({
       currentness: "refreshing",
@@ -434,7 +438,19 @@ export async function retryFailedCaseRefreshItem(input: {
         eq(patientAnalysisState.currentness, "failed"),
         sql`EXISTS (SELECT 1 FROM case_refresh_items WHERE id = ${item.id} AND status IN ('retrying', 'queued', 'running', 'admitted'))`,
       ),
+    )
+    .returning({ id: patientAnalysisState.id });
+  if (
+    !selection &&
+    (await hasSupersedingBroadActivation(db, refresh.activationRevision))
+  ) {
+    return resumeCaseRecoverySuccessor(
+      recoveryCommand,
+      item,
+      refresh.billingOwnerId,
+      snapshotId,
     );
+  }
   await appendResolutionPhase(recoveryCommand.id, "work_resumed", {
     refreshId: refresh.id,
     snapshotId: refresh.snapshotId,

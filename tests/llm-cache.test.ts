@@ -1,3 +1,4 @@
+import { cleanupExpiredLlmCache } from "@workers/cleanup/llm-cache-expiration";
 import { EncryptedLlmCache, hashFingerprint } from "@workers/shared/llm-cache";
 import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
@@ -81,5 +82,52 @@ describe("EncryptedLlmCache", () => {
 
     const hit = await cache.read("expiry", fingerprint);
     expect(hit).toBeNull();
+  });
+  it("reclaims expired rows in bounded sweeps while retaining refreshed, current and non-expiring entries", async () => {
+    const context = await createTestContext({ seed: false });
+    contexts.push(context);
+    const now = new Date(Date.UTC(2027, 0, 2));
+    const past = new Date(Date.UTC(2027, 0, 1));
+    const future = new Date(Date.UTC(2027, 0, 3));
+    const entry = {
+      namespace: "fixture",
+      payload: "测试",
+      expiresAt: past,
+      createdAt: past,
+      updatedAt: past,
+    };
+    for (let i = 0; i < 407; i++) {
+      await context.db
+        .insert(llmCacheEntries)
+        .values({ ...entry, cacheKey: `expired-${i}` });
+    }
+    await context.db
+      .insert(llmCacheEntries)
+      .values({ ...entry, cacheKey: "active", expiresAt: future });
+    await context.db
+      .insert(llmCacheEntries)
+      .values({ ...entry, cacheKey: "permanent", expiresAt: null });
+    await context.db
+      .update(llmCacheEntries)
+      .set({ expiresAt: future })
+      .where(eq(llmCacheEntries.cacheKey, "expired-0"));
+    expect(await cleanupExpiredLlmCache(context.db, now)).toEqual({
+      deleted: 400,
+      payloadBytes: 400 * 6,
+      oldestRemainingExpiry: past.toISOString(),
+    });
+    expect(await cleanupExpiredLlmCache(context.db, now)).toEqual({
+      deleted: 6,
+      payloadBytes: 6 * 6,
+      oldestRemainingExpiry: null,
+    });
+    const remaining = await context.db
+      .select({ key: llmCacheEntries.cacheKey })
+      .from(llmCacheEntries);
+    expect(remaining.map(({ key }) => key).sort()).toEqual([
+      "active",
+      "expired-0",
+      "permanent",
+    ]);
   });
 });

@@ -72,7 +72,8 @@ function createDeferredAssessment(
             reasons: reasons.join("; "),
           })
         : copy.manualReviewRequired,
-    matched_criteria: trial.matchSignals ?? [],
+    // Discovery signals can come from exclusion text, never patient evidence.
+    matched_criteria: [],
     missing_information: Array.from(missing),
   };
 }
@@ -92,7 +93,9 @@ export function enrichAssessmentWithSignals(
   _trial: ClinicalTrial,
   additionalWarnings: string[] = [],
 ): TrialAssessment {
-  const matches = new Set(assessment.matched_criteria ?? []);
+  const matches = new Set(
+    assessment.decision === "Not Assessed" ? [] : assessment.matched_criteria,
+  );
 
   const warnings = new Set([
     ...(assessment.missing_information ?? []),
@@ -240,6 +243,7 @@ export class TrialRankingPublication {
               assessment,
               input.language,
               input.contextSummary,
+              trials[pending.index]?.eligibility_criteria ?? "",
             )
           : assessment,
       );

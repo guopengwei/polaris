@@ -5,7 +5,6 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   deleteMessage,
-  getOrCreateThread,
   getThreadMessages,
   getThreadUpdates,
   getUserThreads,
@@ -62,25 +61,17 @@ export async function loader({
     }
   }
 
-  // Get or create thread for a relationship
+  // Resolve already-created conversations only; GET never opens or acknowledges one.
   if (relationshipId) {
-    try {
-      const thread = await getOrCreateThread({
-        relationshipId,
-        userId: user.id,
-      });
-      return data({ thread });
-    } catch (error) {
-      const message = resolveMessagingErrorMessage(
-        error,
-        uiCopy,
-        errorsT.failedToGetThread,
-      );
-      return data(
-        { error: message },
-        { status: resolveMessagingErrorStatus(error) },
-      );
-    }
+    const threads = await getUserThreads({
+      userId: user.id,
+      userRole: toCareRole(user.role),
+      includeArchived: true,
+    });
+    return data({
+      thread:
+        threads.find((item) => item.relationshipId === relationshipId) ?? null,
+    });
   }
 
   // Get messages in a thread
@@ -105,26 +96,8 @@ export async function loader({
           beforeId && beforeAt
             ? { id: beforeId, createdAt: new Date(Number(beforeAt)) }
             : undefined,
-        messageIds: url.searchParams.has("messageIds")
-          ? url.searchParams.get("messageIds")!.split(",")
-          : undefined,
+        messageIds: url.searchParams.get("messageIds")?.split(","),
       });
-      if (url.searchParams.get("markRead") === "true") {
-        try {
-          await markMessagesAsRead({
-            threadId,
-            userId: user.id,
-            userRole: toCareRole(user.role),
-            messageIds: threadMessages.map((message) => message.id),
-          });
-        } catch (error) {
-          if (
-            !(error instanceof Error) ||
-            error.message !== "thread-access-denied"
-          )
-            throw error;
-        }
-      }
       return data({ messages: threadMessages });
     } catch (error) {
       const message = resolveMessagingErrorMessage(
@@ -179,6 +152,7 @@ export async function action({
     const threadId = formData.get("threadId");
     const content = formData.get("content");
     const contentType = formData.get("contentType");
+    const operationId = formData.get("operationId");
 
     if (typeof threadId !== "string" || typeof content !== "string") {
       return data(
@@ -187,6 +161,14 @@ export async function action({
       );
     }
 
+    if (
+      operationId !== null &&
+      (typeof operationId !== "string" ||
+        !operationId ||
+        operationId.length > 128)
+    ) {
+      return data({ error: errorsT.invalidAction }, { status: 400 });
+    }
     const senderRole = toCareRole(user.role);
 
     try {
@@ -195,6 +177,7 @@ export async function action({
         senderId: user.id,
         senderRole,
         content,
+        operationId: operationId ?? undefined,
         contentType:
           typeof contentType === "string" ? contentType : "text/markdown",
       });
@@ -220,15 +203,27 @@ export async function action({
       return data({ error: errorsT.threadIdRequired }, { status: 400 });
     }
 
+    const messageIds = formData.getAll("messageId");
+    if (
+      messageIds.length === 0 ||
+      messageIds.length > 75 ||
+      !messageIds.every(
+        (id): id is string =>
+          typeof id === "string" && id.length > 0 && id.length <= 128,
+      )
+    ) {
+      return data({ error: errorsT.invalidAction }, { status: 400 });
+    }
     const userRole = toCareRole(user.role);
 
     try {
-      await markMessagesAsRead({
+      const markedCount = await markMessagesAsRead({
         threadId,
         userId: user.id,
         userRole,
+        messageIds: [...new Set(messageIds)],
       });
-      return data({ success: true });
+      return data({ success: true, markedCount });
     } catch (error) {
       const message = resolveMessagingErrorMessage(
         error,

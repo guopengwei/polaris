@@ -1,4 +1,4 @@
-import { asc, like, or } from "drizzle-orm";
+import { asc, or, sql } from "drizzle-orm";
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { user } from "~/lib/database/schema";
@@ -15,10 +15,9 @@ export async function searchAdminDirectory(
   query: string,
   limit = 20,
 ): Promise<AdminSearchResult[]> {
-  const normalized = query.trim().slice(0, 80);
+  const normalized = [...query.trim()].slice(0, 80).join("");
   if (normalized.length < 2) return [];
   const boundedLimit = Math.max(1, Math.min(limit, 20));
-  const pattern = `%${normalized.replaceAll("%", "").replaceAll("_", "")}%`;
   const rows = await db
     .select({
       id: user.id,
@@ -27,8 +26,13 @@ export async function searchAdminDirectory(
       role: user.role,
     })
     .from(user)
-    .where(or(like(user.name, pattern), like(user.email, pattern)))
-    .orderBy(asc(user.name), asc(user.email))
+    .where(
+      or(
+        sql`instr(lower(${user.name}), lower(${normalized})) > 0`,
+        sql`instr(lower(${user.email}), lower(${normalized})) > 0`,
+      ),
+    )
+    .orderBy(asc(user.name), asc(user.email), asc(user.id))
     .limit(boundedLimit);
 
   return rows.map((row) => {

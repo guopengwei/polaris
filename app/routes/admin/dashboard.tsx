@@ -9,13 +9,7 @@ import {
   UserRoundIcon,
   UsersIcon,
 } from "lucide-react";
-import {
-  type ComponentType,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   data,
   type FetcherWithComponents,
@@ -25,6 +19,11 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
+import {
+  formatCurrency,
+  MetricCard,
+  StatusPill,
+} from "~/components/admin/dashboard-metrics";
 import { PageHeader } from "~/components/layout/page-header";
 import {
   AlertDialog,
@@ -46,7 +45,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import { MetricStrip, MetricStripItem } from "~/components/ui/metric-strip";
+import { MetricStrip } from "~/components/ui/metric-strip";
 import {
   Select,
   SelectContent,
@@ -69,6 +68,7 @@ import {
   ADMIN_CAMPAIGN_STATUSES,
   type AdminCampaignStatus,
 } from "~/lib/constants/admin";
+import { useExportOperation } from "~/lib/hooks/use-export-operation";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -135,6 +135,8 @@ type AdminConfirmation =
       patientId: string;
       patientName: string;
       exportKey: string;
+      consentId: string;
+      consentRevision: string;
     };
 
 export default function AdminIndexRoute({
@@ -153,6 +155,8 @@ export default function AdminIndexRoute({
   const statusFetcher = useFetcher<IntentResponse>();
   const payoutFetcher = useFetcher<IntentResponse>();
   const exportFetcher = useFetcher<IntentResponse>();
+  const { prepare: prepareExport, acknowledge: acknowledgeExport } =
+    useExportOperation();
   const toastCopy = t.toasts;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const formatRelative = (value: string | null) =>
@@ -195,6 +199,7 @@ export default function AdminIndexRoute({
   useFetcherResult(exportFetcher, {
     onComplete: () => setPendingExportKey(null),
     onSuccess: () => {
+      acknowledgeExport();
       toast.success(toastCopy.exportRequested);
       revalidator.revalidate();
     },
@@ -248,9 +253,13 @@ export default function AdminIndexRoute({
     campaignId: string,
     patientId: string,
     exportKey: string,
+    consentId: string,
+    consentRevision: string,
   ) => {
+    if (exportFetcher.state !== "idle") return;
     setPendingExportKey(exportKey);
     const formData = new FormData();
+    prepareExport(formData, "admin", consentId, consentRevision);
     formData.append("intent", "request-export");
     formData.append("campaignId", campaignId);
     formData.append("patientId", patientId);
@@ -280,6 +289,8 @@ export default function AdminIndexRoute({
           confirmation.campaignId,
           confirmation.patientId,
           confirmation.exportKey,
+          confirmation.consentId,
+          confirmation.consentRevision,
         );
         break;
     }
@@ -838,6 +849,8 @@ export default function AdminIndexRoute({
                                   consent.patientName ??
                                   recentConsentsCopy.patientUnknown,
                                 exportKey,
+                                consentId: consent.id,
+                                consentRevision: consent.revision,
                               })
                             }
                           >
@@ -946,6 +959,8 @@ export default function AdminIndexRoute({
                                       consent.patientName ??
                                       recentConsentsCopy.patientUnknown,
                                     exportKey,
+                                    consentId: consent.id,
+                                    consentRevision: consent.revision,
                                   })
                                 }
                               >
@@ -1172,32 +1187,6 @@ export default function AdminIndexRoute({
   );
 }
 
-function MetricCard({
-  title,
-  helper,
-  value,
-  icon: Icon,
-  locale = "en-US",
-  to,
-}: {
-  title: string;
-  helper: string;
-  value: number;
-  icon: ComponentType<{ className?: string }>;
-  locale?: string;
-  to?: string;
-}) {
-  return (
-    <MetricStripItem
-      label={title}
-      value={value.toLocaleString(locale)}
-      icon={Icon}
-      detail={helper}
-      to={to}
-    />
-  );
-}
-
 function resolveConfirmationContent(
   confirmation: AdminConfirmation | null,
   copy: TranslationDictionary["admin"]["dashboard"]["confirmations"],
@@ -1232,31 +1221,6 @@ function resolveConfirmationContent(
         confirm: copy.export.confirm,
       };
   }
-}
-
-function StatusPill({
-  label,
-  value,
-  locale = "en-US",
-}: {
-  label: string;
-  value: number;
-  locale?: string;
-}) {
-  const variant = value > 0 ? "default" : "outline";
-  return (
-    <Badge variant={variant} className="h-6 w-fit px-2 text-[11px]">
-      {label}: {value.toLocaleString(locale)}
-    </Badge>
-  );
-}
-
-function formatCurrency(value: number, currency = "USD", locale = "en-US") {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(value / 100);
 }
 
 function useFetcherResult(

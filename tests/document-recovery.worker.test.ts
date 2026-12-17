@@ -16,6 +16,7 @@ import {
   vi,
 } from "vitest";
 import {
+  biomarkerResults,
   documentInsights,
   documentProcessingJobs,
   documentRecoveryBatches,
@@ -208,6 +209,70 @@ describe("document recovery worker", () => {
     expect(repairedSnapshot?.documentCount).toBe(1);
     expect(repairedJob?.currentStage).toBe("completed");
   });
+
+  it.each(["missing_clinical_dates", "empty_structured_results"])(
+    "holds warning-free recovery with %s outside current evidence",
+    async (reason) => {
+      const seeded = await seedRecoveryBatch(context);
+      recoverMock.mockResolvedValueOnce({
+        markdown: "Synthetic result",
+        summary: "Recovered report",
+        model: "test",
+        documentType: "Lab report",
+        latencyMs: 1,
+        warnings: [],
+      });
+      const missing = reason === "missing_clinical_dates";
+      const labs = missing
+        ? [
+            {
+              name: "CEA",
+              type: "numeric",
+              value: 3,
+              unit: "ng/mL",
+              observedAt: "2025-01-01",
+              observedAtSource: "entry_date",
+              observedAtConfidence: "high",
+            },
+          ]
+        : [];
+      structuredExtractionMock.mockResolvedValueOnce({
+        entities: { diagnoses: [], treatments: [], medications: [] },
+        clinicalImplications: "Unverified impression",
+        labResults: labs,
+        biomarkers: labs,
+        timelineEvents: [],
+        dateReview: {
+          omittedTimelineEventsMissingDate: missing ? 1 : 0,
+          omittedLabResultsMissingDate: 0,
+        },
+      });
+      await docWorker.queue(
+        createBatch(seeded.message),
+        context.env,
+        executionContext(),
+      );
+      const document = await context.db.query.documents.findFirst({
+        where: eq(documents.id, seeded.documentId),
+      });
+      const job = await context.db.query.documentProcessingJobs.findFirst({
+        where: eq(documentProcessingJobs.id, seeded.jobId),
+      });
+      const insight = await context.db.query.documentInsights.findFirst({
+        where: eq(documentInsights.jobId, seeded.jobId),
+      });
+      expect(document?.status).toBe("manual_review");
+      expect(job?.status).toBe("needs_manual_review");
+      expect(
+        JSON.parse(insight?.insightMetadata ?? "{}").manualReviewReason,
+      ).toBe(reason);
+      expect(insight?.clinicalImplications).toBeNull();
+      expect(await context.db.select().from(biomarkerResults)).toHaveLength(0);
+      expect(
+        await context.db.select().from(patientContextSnapshots),
+      ).toHaveLength(0);
+    },
+  );
 
   it("marks partial recovery as manual review", async () => {
     const seeded = await seedRecoveryBatch(context);

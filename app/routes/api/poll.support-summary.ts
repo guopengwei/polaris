@@ -1,3 +1,4 @@
+import { clinicalSummaryGenerationKey } from "@workers/lib/genai/text-generation-contract";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import type { LoaderFunctionArgs } from "react-router";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -9,10 +10,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (!patientId) throw new Response(null, { status: 400 });
   await requireSupportWorkspaceUser(request, patientId);
   const { language } = await resolveRequestLanguage(request);
+  const env = getRuntimeEnv();
   const signature = await readSummaryObservation(
     patientId,
     language,
-    Boolean(getRuntimeEnv().AI_QUEUE),
+    Boolean(env.AI_QUEUE),
+    clinicalSummaryGenerationKey(env),
   );
   return Response.json(
     { signature },

@@ -66,7 +66,9 @@ function fixture(environment = "staging", appliedCount = 104) {
     caseRefresh: lane("polaris-case-refresh", suffix),
     researchExports: {
       ...lane("polaris-campaign-exports", suffix),
-      deadLetterQueue: null,
+      deadLetterQueue: suffix
+        ? `polaris-campaign-exports-dead-letter${suffix}`
+        : null,
     },
   };
   const env = {

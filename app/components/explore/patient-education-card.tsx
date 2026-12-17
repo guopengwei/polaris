@@ -1,6 +1,5 @@
 import { BookOpenTextIcon, Loader2Icon } from "lucide-react";
-import { useMemo, useState } from "react";
-import { useFetcher } from "react-router";
+import { useMemo, useRef, useState } from "react";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
 import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Button } from "~/components/ui/button";
@@ -13,9 +12,12 @@ import {
 } from "~/lib/constants/report-pdf";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
+import { useWorkflowControlsCopy } from "~/lib/i18n/workflow-controls-copy";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { printReviewedReport } from "~/lib/pro-reports/isolated-print";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import type { ProfessionalReportArtifact } from "~/lib/services/pro-report-provenance.server";
+import { useProfessionalGeneration } from "./use-professional-generation";
 
 type ProReportJob = {
   id: string;
@@ -34,30 +36,54 @@ export function PatientEducationCard({
   job,
   result,
 }: PatientEducationCardProps) {
-  const fetcher = useFetcher();
+  const { fetcher, failure, submit } = useProfessionalGeneration(
+    "schedulePatientEducation",
+  );
+  const workflowCopy = useWorkflowControlsCopy();
   const translations = useTranslations();
   const t = translations.dashboard.explore;
   const reportPdfActions = translations.common.reportPdfActions;
-  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
+  const [composition, setComposition] = useState<{
+    id: string;
+    artifactId: string;
+    endpoint: string;
+    revision: string;
+  } | null>(null);
+  const [printFailed, setPrintFailed] = useState(false);
+  const visibleReport = useRef<HTMLDivElement>(null);
 
   const isSubmitting =
     fetcher.state !== "idle" || isActiveOrPendingLlmJobStatus(job?.status);
   const isCompleted = Boolean(result);
-  const artifactId = job?.artifact?.id ?? job?.id;
-  const artifactStatus = job?.artifact ? "completed" : job?.status;
+  const artifact = job?.artifact;
+  const artifactId = artifact?.id;
+  const revision = artifact?.sourceRevision;
+  const artifactStatus = artifact ? "completed" : null;
   const isFailed = job?.status === "failed";
-  const pdfKey = job?.artifact?.pdfKey ?? job?.pdfKey ?? null;
-  const downloadHref = job
-    ? buildReportPdfDownloadPath("patient-education", artifactId ?? job.id)
-    : null;
-  const emailEndpoint = job
-    ? buildReportPdfEmailPath("patient-education", artifactId ?? job.id)
-    : null;
+  const priorOutput = Boolean(
+    result && (failure || isFailed || isSubmitting || artifact?.stale),
+  );
+  const pdfKey = artifact?.pdfKey ?? null;
+  const downloadHref =
+    artifactId && revision
+      ? `${buildReportPdfDownloadPath("patient-education", artifactId)}?revision=${encodeURIComponent(revision)}`
+      : null;
+  const emailEndpoint =
+    artifactId && revision
+      ? buildReportPdfEmailPath("patient-education", artifactId)
+      : null;
+  const validComposition =
+    composition &&
+    result &&
+    composition.artifactId === artifactId &&
+    composition.revision === revision
+      ? composition
+      : null;
   const pdfState = resolveReportPdfState({
     reportStatus: artifactStatus ?? null,
     pdfKey,
   });
-  const isPdfReady = pdfState === "ready";
+  const isPdfReady = pdfState === "ready" && Boolean(emailEndpoint);
   const isPdfFailed = pdfState === "failed";
   const isPdfGenerating = pdfState === "generating";
 
@@ -66,7 +92,7 @@ export function PatientEducationCard({
     reportId: artifactId ?? null,
     reportStatus: artifactStatus ?? null,
     pdfKey,
-    isEnabled: Boolean(job && result),
+    isEnabled: Boolean(artifactId && result),
   });
 
   const emailDialogLabels = useMemo(
@@ -93,8 +119,10 @@ export function PatientEducationCard({
   );
 
   const handlePrintReportFallback = () => {
-    if (typeof window === "undefined") return;
-    window.setTimeout(() => window.print(), 0);
+    if (!visibleReport.current || !result) return;
+    setPrintFailed(
+      !printReviewedReport(visibleReport.current, t.patientEducation),
+    );
   };
 
   return (
@@ -109,6 +137,27 @@ export function PatientEducationCard({
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
+        {priorOutput && (
+          <p
+            role="status"
+            className="text-amber-700 text-sm dark:text-amber-300"
+          >
+            {workflowCopy.earlier}
+          </p>
+        )}
+        {composition && !validComposition && (
+          <p
+            role="alert"
+            className="text-amber-700 text-sm dark:text-amber-300"
+          >
+            {workflowCopy.replaced}
+          </p>
+        )}
+        {printFailed && (
+          <p role="alert" className="text-destructive text-sm">
+            {translations.common.messages.pleaseTryAgain}
+          </p>
+        )}
         {!result && job?.status === "completed" ? (
           <p role="status" className="text-destructive text-sm">
             {reportPdfActions.emailDialog.errors.reportNotFound}
@@ -116,7 +165,10 @@ export function PatientEducationCard({
         ) : null}
         {isCompleted ? (
           <>
-            <div className="rounded-lg border border-border/60 bg-background p-4">
+            <div
+              ref={visibleReport}
+              className="rounded-lg border border-border/60 bg-background p-4"
+            >
               <Markdown className="[&>*]:overflow-wrap-anywhere text-sm leading-relaxed">
                 {result ?? ""}
               </Markdown>
@@ -125,7 +177,16 @@ export function PatientEducationCard({
             <div className="flex justify-end">
               <ReportActionMenu
                 downloadHref={downloadHref}
-                onEmail={() => setIsEmailDialogOpen(true)}
+                onEmail={() => {
+                  if (artifactId && emailEndpoint && revision) {
+                    setComposition({
+                      id: crypto.randomUUID(),
+                      artifactId,
+                      endpoint: emailEndpoint,
+                      revision,
+                    });
+                  }
+                }}
                 onPrint={handlePrintReportFallback}
                 isPdfReady={isPdfReady}
                 isPdfGenerating={isPdfGenerating}
@@ -141,12 +202,23 @@ export function PatientEducationCard({
               />
             </div>
 
-            <ReportEmailDialog
-              open={isEmailDialogOpen}
-              onOpenChange={setIsEmailDialogOpen}
-              endpoint={emailEndpoint}
-              labels={emailDialogLabels}
-            />
+            {validComposition && (
+              <ReportEmailDialog
+                key={validComposition.id}
+                open
+                onOpenChange={(open) => {
+                  if (!open) {
+                    setComposition((current) =>
+                      current?.id === validComposition.id ? null : current,
+                    );
+                  }
+                }}
+                endpoint={validComposition.endpoint}
+                sourceRevision={validComposition.revision}
+                revisionChangedMessage={workflowCopy.replaced}
+                labels={emailDialogLabels}
+              />
+            )}
           </>
         ) : null}
         {job?.artifact?.stale ? (
@@ -163,7 +235,7 @@ export function PatientEducationCard({
             {new Date(job.artifact.completedAt).toLocaleDateString()}
           </p>
         ) : null}
-        <fetcher.Form method="post" className="space-y-3">
+        <fetcher.Form method="post" className="space-y-3" onSubmit={submit}>
           <input type="hidden" name="intent" value="schedulePatientEducation" />
           <Button type="submit" className="h-11 w-full" disabled={isSubmitting}>
             {isSubmitting ? (
@@ -180,8 +252,13 @@ export function PatientEducationCard({
               t.patientEducation
             )}
           </Button>
+          {failure && (
+            <p role="alert" className="text-destructive text-sm">
+              {failure}
+            </p>
+          )}
           {isFailed && job?.lastError ? (
-            <p className="text-destructive text-sm">
+            <p role="alert" className="text-destructive text-sm">
               {redactAiModelNames(job.lastError)}
             </p>
           ) : null}

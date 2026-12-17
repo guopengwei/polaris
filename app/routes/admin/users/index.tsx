@@ -1,5 +1,6 @@
 import { parseWithZod } from "@conform-to/zod/v3";
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { data, href, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
@@ -7,6 +8,7 @@ import { AdjustUserCreditsDialog } from "~/components/admin/users/adjust-user-cr
 import { UsersTable } from "~/components/admin/users/users-table";
 import { PageHeader } from "~/components/layout/page-header";
 import { Card, CardContent } from "~/components/ui/card";
+import { ALL_USER_ROLE_VALUES } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { creditBalances, user as users } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
@@ -38,6 +40,59 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw data({ error: "forbidden" }, { status: 403 });
   }
 
+  const params = new URL(request.url).searchParams;
+  const name = [...(params.get("name") ?? "").trim()].slice(0, 80).join("");
+  const roles = ALL_USER_ROLE_VALUES.filter((role) =>
+    params.getAll("role").includes(role),
+  );
+  const banned = ["active", "banned"].filter((status) =>
+    params.getAll("banned").includes(status),
+  );
+  const isProxy = ["proxy", "regular"].filter((status) =>
+    params.getAll("isProxy").includes(status),
+  );
+  const proxyOwners = alias(users, "proxy_owner");
+  const sortColumns = {
+    name: sql`lower(${users.name})`,
+    id: users.id,
+    role: users.role,
+    proxyOwnerEmail: proxyOwners.email,
+    isProxy: users.isProxy,
+    banned: users.banned,
+    emailVerified: users.emailVerified,
+    creditBalance: sql`coalesce(${creditBalances.balance}, 0)`,
+    createdAt: users.createdAt,
+  };
+  const requestedSort = params.get("sort") ?? "name";
+  const sort = Object.hasOwn(sortColumns, requestedSort)
+    ? (requestedSort as keyof typeof sortColumns)
+    : "name";
+  const descending = params.get("direction") === "desc";
+  const pageSize = 10;
+  const pageInput = params.get("page") ?? "";
+  const requestedPageIndex = /^\d{1,7}$/.test(pageInput)
+    ? Math.max(0, Number(pageInput) - 1)
+    : 0;
+  const where = and(
+    name
+      ? or(
+          sql`instr(lower(${users.name}), lower(${name})) > 0`,
+          sql`instr(lower(${users.email}), lower(${name})) > 0`,
+        )
+      : undefined,
+    roles.length ? inArray(users.role, roles) : undefined,
+    banned.length === 1
+      ? eq(sql`coalesce(${users.banned}, 0)`, banned[0] === "banned" ? 1 : 0)
+      : undefined,
+    isProxy.length === 1
+      ? eq(sql`coalesce(${users.isProxy}, 0)`, isProxy[0] === "proxy" ? 1 : 0)
+      : undefined,
+  );
+  const counts = await db.select({ total: count() }).from(users).where(where);
+  const total = counts[0]?.total ?? 0;
+  const pageCount = Math.ceil(total / pageSize);
+  const pageIndex = Math.min(requestedPageIndex, Math.max(0, pageCount - 1));
+  const order = descending ? desc : asc;
   const rows = await db
     .select({
       id: users.id,
@@ -49,51 +104,38 @@ export async function loader({ request }: Route.LoaderArgs) {
       banned: users.banned,
       isProxy: users.isProxy,
       proxyOwnerId: users.proxyOwnerId,
+      proxyOwnerName: proxyOwners.name,
+      proxyOwnerEmail: proxyOwners.email,
       createdAt: users.createdAt,
       updatedAt: users.updatedAt,
       creditBalance: creditBalances.balance,
       creditReservedBalance: creditBalances.reservedBalance,
     })
     .from(users)
+    .leftJoin(proxyOwners, eq(users.proxyOwnerId, proxyOwners.id))
     .leftJoin(creditBalances, eq(creditBalances.userId, users.id))
-    .orderBy(desc(users.createdAt));
-
-  const proxyOwnerIds = Array.from(
-    new Set(
-      rows
-        .map((row) => row.proxyOwnerId)
-        .filter((id): id is string => typeof id === "string" && id.length > 0),
-    ),
-  );
-
-  const proxyOwners =
-    proxyOwnerIds.length > 0
-      ? await db
-          .select({
-            id: users.id,
-            name: users.name,
-            email: users.email,
-          })
-          .from(users)
-          .where(inArray(users.id, proxyOwnerIds))
-      : [];
-
-  const proxyOwnerMap = new Map(proxyOwners.map((owner) => [owner.id, owner]));
-
-  const usersResult = rows.map((row) => ({
-    ...row,
-    creditBalance: row.creditBalance ?? 0,
-    creditReservedBalance: row.creditReservedBalance ?? 0,
-    proxyOwnerName: row.proxyOwnerId
-      ? (proxyOwnerMap.get(row.proxyOwnerId)?.name ?? null)
-      : null,
-    proxyOwnerEmail: row.proxyOwnerId
-      ? (proxyOwnerMap.get(row.proxyOwnerId)?.email ?? null)
-      : null,
-  }));
-
+    .where(where)
+    .orderBy(order(sortColumns[sort]), asc(users.id))
+    .limit(pageSize)
+    .offset(pageIndex * pageSize);
   return data({
-    users: usersResult,
+    users: rows.map((row) => ({
+      ...row,
+      creditBalance: row.creditBalance ?? 0,
+      creditReservedBalance: row.creditReservedBalance ?? 0,
+    })),
+    tableQuery: {
+      name,
+      roles,
+      banned,
+      isProxy,
+      sort,
+      descending,
+      pageCount,
+      pageSize,
+      pageIndex,
+      total,
+    },
     adminId: user.id,
   });
 }
@@ -190,7 +232,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function UsersPage({
-  loaderData: { users, adminId },
+  loaderData: { users, adminId, tableQuery },
 }: Route.ComponentProps) {
   const t = useTranslations();
   const adminT = t.admin;
@@ -261,15 +303,17 @@ export default function UsersPage({
         title={
           <>
             {adminT.nav.users}
-            <span className="ml-2 text-muted-foreground">({users.length})</span>
+            <span className="ml-2 text-muted-foreground">
+              ({tableQuery.total})
+            </span>
           </>
         }
       />
       <Card className="border-border/60 shadow-sm">
         <CardContent className="p-4 sm:p-5">
           <UsersTable
-            key={users.length} // Reset component state when data changes
             data={users}
+            query={tableQuery}
             onAdjustCredits={(target) => {
               // Keep the key across dialog closes, reloads and lost responses.
               // Do not store the amount or free-text reason on the device.

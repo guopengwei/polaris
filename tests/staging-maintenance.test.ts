@@ -158,6 +158,34 @@ it("defers a document workflow step during a hold and tracks it once released", 
   expect(write).toHaveBeenCalledOnce();
   expect(running()).toHaveLength(0);
 });
+it("holds a workflow for a week without consuming provider attempts or changing its stage", async () => {
+  const { env, R2 } = staging();
+  await R2.put(hold);
+  const steps: string[] = [];
+  let wait = 0;
+  const week = 7 * 24 * 60 * 60 * 1000;
+  const step = {
+    async do(name: string, ...args: unknown[]) {
+      steps.push(name);
+      return (args.at(-1) as () => Promise<unknown>)();
+    },
+    async sleep(_name: string, milliseconds: number) {
+      wait += milliseconds;
+      if (wait >= week) await R2.delete(hold);
+    },
+  } as Pick<import("cloudflare:workers").WorkflowStep, "do" | "sleep">;
+  const extraction = vi.fn(async () => "published" as const);
+  const { runDocumentStep } = await import(
+    "../workers/shared/staging-maintenance"
+  );
+  expect(
+    await runDocumentStep(env, step, "extract-and-publish-v1-0", extraction),
+  ).toBe("published");
+  expect(extraction).toHaveBeenCalledOnce();
+  expect(steps.length).toBeLessThan(24);
+  expect(steps[0]).toBe("extract-and-publish-v1-0");
+  expect(wait).toBeGreaterThanOrEqual(week);
+});
 it("denies a request on unavailable control storage without calling the app", async () => {
   const { env, R2, ctx } = staging();
   vi.spyOn(R2, "head").mockRejectedValue(new Error("storage unavailable"));

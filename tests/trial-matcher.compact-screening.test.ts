@@ -165,6 +165,59 @@ describe("compact trial screening", () => {
     },
   );
   it.each([
+    ["One of the following:", "met"],
+    ["One of the following:", "unclear"],
+    ["For cohort A only:", "met"],
+    ["Unless a prior exception applies:", "unclear"],
+    ["", "met"],
+  ])(
+    "abstains on a failed alternative in %s when its sibling is %s",
+    async (scope, sibling) => {
+      const candidate = trial(1, 0);
+      candidate.eligibilityCriteria += `${scope}\n- HER2 positive\n- ER positive`;
+      const offset = scope ? 1 : 0;
+      const raw = {
+        ...response(candidate.trialKey, offset + 2),
+        decision: "Likely Ineligible",
+        criteria_assessments: [
+          {
+            criterion_id: `criterion:${offset + 1}`,
+            result: "not_met",
+            patient_evidence_refs: ["patient:1"],
+          },
+          ...(sibling === "met"
+            ? [
+                {
+                  criterion_id: `criterion:${offset + 2}`,
+                  result: "met",
+                  patient_evidence_refs: ["patient:1"],
+                },
+              ]
+            : []),
+        ],
+      };
+      const result = await withProvider(
+        vi.fn().mockResolvedValue({ text: JSON.stringify([raw]) }),
+      ).run({
+        ...common,
+        contextSummary:
+          "## Lab Results\n| Test | Value | Range | Category | Relevance | Flagged | Observed |\n| --- | --- | --- | --- | --- | --- | --- |\n| HER2 | negative | - | - | - | No | 2025-01-01 |\n| ER | positive | - | - | - | No | 2025-01-01 |",
+        batch: [candidate],
+        promptVersion: 4,
+      });
+      expect(result[candidate.trialKey]).toMatchObject({
+        decision: "More Information Needed",
+        matched_criteria: [],
+      });
+      expect(
+        result[candidate.trialKey]?.criteria_assessments?.every(
+          (f) => f.result === "unclear",
+        ),
+      ).toBe(true);
+    },
+  );
+
+  it.each([
     ["out-of-range ID", "criterion:3", ["patient:1"]],
     ["unknown evidence source", "criterion:1", ["trial:1"]],
     ["missing evidence", "criterion:1", []],

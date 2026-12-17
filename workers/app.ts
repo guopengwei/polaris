@@ -8,6 +8,7 @@ import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import { createLogger } from "~/lib/observability/logger";
 import { acceptRunAllJobTransitionEvent } from "~/lib/services/condition-analysis-events.server";
+import { recoverDirectPaidAdmissions } from "~/lib/services/direct-paid-admission-recovery.server";
 import { recoverStaleReportPdfs } from "~/lib/services/report-pdf-recovery.server";
 import { recoverRunAllDispatches } from "~/lib/services/run-all-orchestrator.server";
 
@@ -79,6 +80,15 @@ const handlers = {
       recoverRunAllDispatches(env).catch((error) => {
         diagnostics.error(
           "Scheduled run-all dispatch recovery failed",
+          undefined,
+          error,
+        );
+      }),
+    );
+    ctx.waitUntil(
+      recoverDirectPaidAdmissions(env).catch((error) => {
+        diagnostics.error(
+          "Direct payment admission recovery pending",
           undefined,
           error,
         );

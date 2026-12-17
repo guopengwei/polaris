@@ -7,6 +7,7 @@ import {
   MessageDateSeparator,
 } from "../message-date-separator";
 import { NewMessagesDivider } from "../new-messages-divider";
+import { useVisibleReadReceipts } from "../use-visible-read-receipts";
 import { MessageBubble } from "./message-bubble";
 
 interface MessageListProps {
@@ -19,6 +20,8 @@ interface MessageListProps {
   optimisticMessage?: Message | null;
   unreadCount: number;
   canMutate?: boolean;
+  receiptThreadId?: string;
+  onReadAcknowledged?: () => void;
 }
 
 export function MessageList({
@@ -31,6 +34,8 @@ export function MessageList({
   optimisticMessage,
   unreadCount,
   canMutate = true,
+  receiptThreadId,
+  onReadAcknowledged,
 }: MessageListProps) {
   const prefersReducedMotion = useReducedMotion();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -42,6 +47,27 @@ export function MessageList({
   }>({
     firstId: null,
     lastId: null,
+  });
+
+  const unreadMessageIds = useMemo(
+    () =>
+      messages
+        .filter(
+          (message) =>
+            message.threadId === receiptThreadId &&
+            message.senderId !== userId &&
+            !(userRole === "patient"
+              ? message.readByPatient
+              : message.readByCaregiver),
+        )
+        .map((message) => message.id),
+    [messages, receiptThreadId, userId, userRole],
+  );
+  useVisibleReadReceipts({
+    root: scrollContainerRef,
+    threadId: canMutate ? (receiptThreadId ?? null) : null,
+    messageIds: unreadMessageIds,
+    onAcknowledged: onReadAcknowledged,
   });
 
   const previousGeometry = useRef({ height: 0, top: 0 });
@@ -93,7 +119,7 @@ export function MessageList({
   // Intersection Observer for loading more
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (!sentinel) return;
+    if (!sentinel || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -174,15 +200,17 @@ export function MessageList({
               <MessageDateSeparator date={message.createdAt} />
             )}
             {metadata?.showNewMessagesDivider && <NewMessagesDivider />}
-            <MessageBubble
-              message={message}
-              isOwn={message.senderId === userId}
-              userRole={userRole}
-              isGrouped={metadata?.isGroupedWithPrevious}
-              isLastInGroup={metadata?.isLastInGroup}
-              showTimestamp={metadata?.showTimestamp}
-              canMutate={canMutate}
-            />
+            <div data-read-receipt-id={message.id}>
+              <MessageBubble
+                message={message}
+                isOwn={message.senderId === userId}
+                userRole={userRole}
+                isGrouped={metadata?.isGroupedWithPrevious}
+                isLastInGroup={metadata?.isLastInGroup}
+                showTimestamp={metadata?.showTimestamp}
+                canMutate={canMutate}
+              />
+            </div>
           </div>
         );
       })}

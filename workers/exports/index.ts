@@ -219,6 +219,26 @@ async function processCampaignExportMessage(
     return;
   }
 
+  // New queue deliveries are wake-ups; the admitted scope remains in D1.
+  if (job.requestBinding) {
+    let admitted: CampaignExportQueueMessage;
+    try {
+      admitted = assertCampaignExportMessage(JSON.parse(job.payload ?? ""));
+    } catch {
+      throw new CampaignExportWorkerError("export_admission_missing", false);
+    }
+    if (
+      admitted.jobId !== job.id ||
+      admitted.patientId !== job.patientId ||
+      admitted.requestedBy !== job.requestedBy ||
+      admitted.campaignId !== job.campaignId ||
+      typeof admitted.metadata?.consentRevision !== "string"
+    ) {
+      throw new CampaignExportWorkerError("export_admission_mismatch", false);
+    }
+    message = admitted;
+  }
+
   const now = new Date();
   const executionToken = crypto.randomUUID();
   const claimResult = await db
@@ -489,13 +509,7 @@ async function recordCampaignExportDeadLetter(
     .values({
       id: `export:${payload.jobId}`,
       queueName: CAMPAIGN_EXPORT_QUEUE_NAME,
-      payload: JSON.stringify({
-        jobId: payload.jobId,
-        campaignId: payload.campaignId,
-        patientId: payload.patientId,
-        requestedBy: payload.requestedBy,
-        metadata: payload.metadata ?? null,
-      }),
+      payload: JSON.stringify({ jobId: payload.jobId }),
       lastError: error.message,
       attempts,
       status: "pending",

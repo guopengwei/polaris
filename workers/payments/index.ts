@@ -88,28 +88,24 @@ function parseBatchMetadata(
   return {};
 }
 
-function resolveProviderBaseUrl(env: PaymentWorkerEnv): string {
-  const baseUrl = (env as unknown as Record<string, unknown>)
-    .PAYMENT_PROVIDER_BASE_URL;
-  if (typeof baseUrl !== "string" || baseUrl.length === 0) {
-    throw new PaymentProviderError(
-      "PAYMENT_PROVIDER_BASE_URL is not set",
-      false,
-    );
+function resolveProviderConfig(env: PaymentWorkerEnv) {
+  const apiKey = env.PAYMENT_PROVIDER_API_KEY?.trim();
+  const baseUrl = env.PAYMENT_PROVIDER_BASE_URL?.trim();
+  if (!apiKey || !baseUrl) return null;
+  try {
+    const url = new URL(baseUrl);
+    if (
+      !["https:", "http:"].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash
+    )
+      return null;
+    return { endpoint: `${baseUrl.replace(/\/+$/u, "")}/batches`, apiKey };
+  } catch {
+    return null;
   }
-  return baseUrl.replace(/\/+$/u, "");
-}
-
-function resolveProviderApiKey(env: PaymentWorkerEnv): string {
-  const apiKey = (env as unknown as Record<string, unknown>)
-    .PAYMENT_PROVIDER_API_KEY;
-  if (typeof apiKey !== "string" || apiKey.length === 0) {
-    throw new PaymentProviderError(
-      "PAYMENT_PROVIDER_API_KEY is not set",
-      false,
-    );
-  }
-  return apiKey;
 }
 
 async function fetchPaymentBatch(env: PaymentWorkerEnv, batchId: string) {
@@ -133,14 +129,11 @@ async function fetchPaymentBatch(env: PaymentWorkerEnv, batchId: string) {
 }
 
 async function submitPaymentBatch(
-  env: PaymentWorkerEnv,
+  { endpoint, apiKey }: NonNullable<ReturnType<typeof resolveProviderConfig>>,
   message: PaymentQueueMessage,
   idempotencyKey: string,
   orders: ProviderOrder[],
 ) {
-  const baseUrl = resolveProviderBaseUrl(env);
-  const apiKey = resolveProviderApiKey(env);
-  const endpoint = `${baseUrl}/batches`;
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
@@ -290,10 +283,55 @@ async function processPaymentMessage(
     );
   }
 
+  // Local configuration is not provider rejection. Leave membership, the
+  // submission key and any earlier uncertain submission unchanged. The
+  // scheduled dispatcher will revisit the same batch after the cooling period.
+  const providerConfig = resolveProviderConfig(env);
+  if (!providerConfig) {
+    const retryAt = Math.floor(now.getTime() / 1_000) + 15 * 60;
+    const [deferred] = await db
+      .update(paymentBatches)
+      .set({
+        metadata: sql`json_set(
+          CASE WHEN json_valid(${paymentBatches.metadata}) THEN ${paymentBatches.metadata}
+               WHEN ${paymentBatches.metadata} IS NULL THEN '{}'
+               ELSE json_object('unparsedBatchMetadata', ${paymentBatches.metadata}) END,
+          '$.providerConfiguration', json_object('retryAt', ${retryAt}, 'reason', 'provider_configuration_unavailable'))`,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(paymentBatches.id, message.batchId),
+          eq(paymentBatches.status, batchData.batch.status),
+          eq(paymentBatches.retryAttempts, attempts),
+          or(
+            eq(paymentBatches.status, "pending"),
+            and(
+              eq(paymentBatches.status, "submitting"),
+              or(
+                isNull(paymentBatches.submissionLeaseExpiresAt),
+                lte(paymentBatches.submissionLeaseExpiresAt, now),
+              ),
+            ),
+          ),
+          sql`coalesce(json_extract(CASE WHEN json_valid(${paymentBatches.metadata}) THEN ${paymentBatches.metadata} END, '$.providerConfiguration.retryAt'), 0) <= unixepoch()`,
+        ),
+      )
+      .returning({ id: paymentBatches.id });
+    if (deferred)
+      logger.error(
+        "Payout batch blocked: restore payment provider configuration",
+      );
+    return deferred && !baseMetadata.providerConfiguration
+      ? ("configuration_blocked_first" as const)
+      : ("configuration_blocked" as const);
+  }
+
   const metadataWithoutLastError: Record<string, unknown> = {
     ...baseMetadata,
   };
   delete metadataWithoutLastError.lastError;
+  delete metadataWithoutLastError.providerConfiguration;
   metadataWithoutLastError.submission = {
     idempotencyKey,
     claimedAt: now.toISOString(),
@@ -373,7 +411,7 @@ async function processPaymentMessage(
       return "reconciliation_required" as const;
     }
     providerResult = await submitPaymentBatch(
-      env,
+      providerConfig,
       {
         ...message,
         processor: batchData.batch.processor,
@@ -525,13 +563,23 @@ async function handleQueue(
       metrics.queueJob({
         queue: "PAYMENT_QUEUE",
         jobType: "payment_batch",
-        status: outcome === "reconciliation_required" ? "failed" : "succeeded",
+        status: outcome ? "failed" : "succeeded",
         durationMs: context.now() - start,
         attempts: message.attempts,
         traceId: context.traceId,
         requestId: context.requestId,
       });
       message.ack();
+      if (outcome === "configuration_blocked_first") {
+        await alerts.notify({
+          worker: "payment-worker",
+          severity: "warning",
+          kind: "payments.provider_configuration_blocked",
+          message:
+            "Payout submission is blocked by local provider configuration. The original batch will resume when corrected.",
+          context: { batchId: payload.batchId, processor: payload.processor },
+        });
+      }
     } catch (error) {
       if (error instanceof PaymentSubmissionInFlightError) {
         metrics.queueJob({

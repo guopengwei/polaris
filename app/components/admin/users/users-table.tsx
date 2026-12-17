@@ -2,11 +2,6 @@ import type { Route } from ".react-router/types/app/routes/admin/users/+types";
 import {
   type ColumnFiltersState,
   getCoreRowModel,
-  getFacetedUniqueValues,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  type PaginationState,
   type Row,
   type SortingState,
   useReactTable,
@@ -14,6 +9,7 @@ import {
 } from "@tanstack/react-table";
 import { CheckIcon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { DataTablePagination } from "~/components/admin/data-table-pagination";
 import { ResponsiveDataTable } from "~/components/admin/mobile-data-cards";
 import { Badge } from "~/components/ui/badge";
@@ -30,29 +26,42 @@ export type UserItem = UsersData[number];
 export function UsersTable({
   data,
   onAdjustCredits,
+  query,
 }: {
   data: UsersData;
+  query: Route.ComponentProps["loaderData"]["tableQuery"];
   onAdjustCredits?: (user: UserItem) => void;
 }) {
   const t = useTranslations().admin.users.table;
   const { language } = useI18n();
-  // Use local state for optimistic updates (delete rows)
-  const [tableData, setTableData] = useState<UsersData>(data);
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [hiddenRows, setHiddenRows] = useState<{
+    source: UsersData;
+    ids: Set<string>;
+  } | null>(null);
+  const tableData = useMemo(
+    () =>
+      hiddenRows?.source === data
+        ? data.filter((row) => !hiddenRows.ids.has(row.id))
+        : data,
+    [data, hiddenRows],
+  );
+  const columnFilters: ColumnFiltersState = [
+    { id: "name", value: query.name },
+    { id: "role", value: query.roles },
+    { id: "banned", value: query.banned },
+    { id: "isProxy", value: query.isProxy },
+  ];
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     isProxy: false,
   });
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  });
-
-  const [sorting, setSorting] = useState<SortingState>([
-    {
-      id: "name",
-      desc: false,
-    },
-  ]);
+  const pagination = { pageSize: query.pageSize, pageIndex: query.pageIndex };
+  const sorting: SortingState = [{ id: query.sort, desc: query.descending }];
+  function navigate(update: (params: URLSearchParams) => void) {
+    const next = new URLSearchParams(searchParams);
+    update(next);
+    setSearchParams(next);
+  }
 
   const columns = useMemo(
     () => getUsersTableColumns(t, { onAdjustCredits }),
@@ -60,11 +69,16 @@ export function UsersTable({
   );
 
   const handleDeleteRows = () => {
-    const selectedRows = table.getSelectedRowModel().rows;
-    const updatedData = tableData.filter((item: UserItem) => {
-      return !selectedRows.some((row) => row.original.id === item.id);
-    });
-    setTableData(updatedData);
+    const selected = table
+      .getSelectedRowModel()
+      .rows.map((row) => row.original.id);
+    setHiddenRows((previous) => ({
+      source: data,
+      ids: new Set([
+        ...(previous?.source === data ? previous.ids : []),
+        ...selected,
+      ]),
+    }));
     table.resetRowSelection();
   };
 
@@ -72,15 +86,43 @@ export function UsersTable({
     data: tableData,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    onSortingChange: setSorting,
+    getRowId: (row) => row.id,
+    manualSorting: true,
+    manualFiltering: true,
+    manualPagination: true,
+    pageCount: query.pageCount,
+    onSortingChange: (update) => {
+      const next = (typeof update === "function" ? update(sorting) : update)[0];
+      if (!next) return;
+      navigate((params) => {
+        params.set("sort", next.id);
+        params.set("direction", next.desc ? "desc" : "asc");
+        params.delete("page");
+      });
+    },
     enableSortingRemoval: false,
-    getPaginationRowModel: getPaginationRowModel(),
-    onPaginationChange: setPagination,
-    onColumnFiltersChange: setColumnFilters,
+    onPaginationChange: (update) => {
+      const next = typeof update === "function" ? update(pagination) : update;
+      navigate((params) => params.set("page", String(next.pageIndex + 1)));
+    },
+    onColumnFiltersChange: (update) => {
+      const next =
+        typeof update === "function" ? update(columnFilters) : update;
+      navigate((params) => {
+        for (const key of ["name", "role", "banned", "isProxy"])
+          params.delete(key);
+        for (const filter of next) {
+          if (typeof filter.value === "string" && filter.value)
+            params.set(filter.id, filter.value);
+          else if (Array.isArray(filter.value)) {
+            for (const value of filter.value)
+              params.append(filter.id, String(value));
+          }
+        }
+        params.delete("page");
+      });
+    },
     onColumnVisibilityChange: setColumnVisibility,
-    getFilteredRowModel: getFilteredRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
     state: {
       sorting,
       pagination,

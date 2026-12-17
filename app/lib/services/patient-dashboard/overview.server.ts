@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
 import { db } from "~/lib/database/db.server";
 import {
@@ -12,6 +12,15 @@ import {
   timelineEvents,
   todo,
 } from "~/lib/database/schema";
+import { hasTaskCompletionConflict } from "~/lib/task-state";
+import {
+  activeTask,
+  overdueTask,
+  pendingTask,
+  taskCompletionConflict,
+  taskPreview,
+  taskPreviewOrder,
+} from "~/lib/task-state.server";
 import { acceptedTimelineSource } from "../patient-context-eligibility";
 import { getPatientDocuments } from "./documents.server";
 import { determineGuidelineStatus } from "./guidelines.server";
@@ -68,7 +77,6 @@ export async function getPatientDashboardOverview(
   const startOfWeek = calculateStartOfWeek();
   const startOfWeekDateTime = `${startOfWeek}T00:00:00.000Z`;
   const now = new Date();
-  const nowIso = now.toISOString();
 
   const [
     profile,
@@ -139,16 +147,18 @@ export async function getPatientDashboardOverview(
       .where(eq(documents.patientId, patientId)),
     db
       .select({
-        pending: sql<number>`SUM(CASE WHEN ${todo.completed} = 0 THEN 1 ELSE 0 END)`,
-        overdue: sql<number>`SUM(CASE WHEN ${todo.completed} = 0 AND ${todo.dueDate} IS NOT NULL AND ${todo.dueDate} < ${nowIso} THEN 1 ELSE 0 END)`,
+        pending: sql<number>`SUM(CASE WHEN ${pendingTask} THEN 1 ELSE 0 END)`,
+        conflicts: sql<number>`SUM(CASE WHEN ${taskCompletionConflict} THEN 1 ELSE 0 END)`,
+        total: sql<number>`COUNT(*)`,
+        overdue: sql<number>`SUM(CASE WHEN ${overdueTask(now)} THEN 1 ELSE 0 END)`,
       })
       .from(todo)
-      .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt))),
+      .where(and(eq(todo.patientId, patientId), activeTask)),
     db
       .select()
       .from(todo)
-      .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
-      .orderBy(desc(todo.dueDate), desc(todo.createdAt))
+      .where(and(eq(todo.patientId, patientId), taskPreview))
+      .orderBy(...taskPreviewOrder)
       .limit(6),
     db.query.guidelineAnalysisRuns.findFirst({
       where: and(
@@ -183,6 +193,7 @@ export async function getPatientDashboardOverview(
     id: t.id,
     title: t.title,
     completed: t.completed,
+    completionConflict: hasTaskCompletionConflict(t.completed, t.column),
     dueDate: t.dueDate ? toIsoString(t.dueDate) : null,
     priority: t.priority,
     category: t.category,
@@ -216,6 +227,8 @@ export async function getPatientDashboardOverview(
       selfReportsThisWeek,
       pendingTodos,
       overdueTodos,
+      conflictingTodos: Number(todoMetricsRow?.conflicts ?? 0),
+      totalTodos: Number(todoMetricsRow?.total ?? 0),
     },
     recentDocuments,
     recentTimeline: timeline,

@@ -1,17 +1,6 @@
 import { getWorkerDb } from "@workers/shared/database";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
-import {
-  and,
-  asc,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-  lt,
-  lte,
-  or,
-  sql,
-} from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import { CASE_REFRESH_WORK_TYPES } from "~/lib/case-refresh/types";
 import {
@@ -57,7 +46,6 @@ export async function planReleaseRefreshes(
         eq(state.currentness, "stale"),
         eq(state.reasonCode, "release_contract_changed"),
         inArray(state.reportFamily, CASE_REFRESH_WORK_TYPES),
-        isNotNull(state.artifactId),
         sql`(${state.reportFamily} <> 'guideline_analysis' OR NOT EXISTS (
           SELECT 1 FROM patient_analysis_state p WHERE p.patient_id = ${state.patientId}
           AND p.report_family = 'guideline_recommendation' AND p.currentness = 'excluded'

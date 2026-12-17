@@ -191,6 +191,7 @@ export async function recoverPaymentBatchDispatches(
     .where(
       and(
         sql`coalesce(json_extract(CASE WHEN json_valid(${paymentBatches.metadata}) THEN ${paymentBatches.metadata} END, '$.payoutRecovery.retryAt'), 0) <= unixepoch()`,
+        sql`coalesce(json_extract(CASE WHEN json_valid(${paymentBatches.metadata}) THEN ${paymentBatches.metadata} END, '$.providerConfiguration.retryAt'), 0) <= unixepoch()`,
         or(
           eq(paymentBatches.status, "building"),
           and(

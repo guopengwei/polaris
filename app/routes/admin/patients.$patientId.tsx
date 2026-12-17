@@ -1,4 +1,5 @@
 import { parseWithZod } from "@conform-to/zod/v3";
+import { clinicalSummaryGenerationKey } from "@workers/lib/genai/text-generation-contract";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import {
   CalendarIcon,
@@ -133,6 +134,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const env = getRuntimeEnv();
   const queue = env.AI_QUEUE;
+  const generationKey = clinicalSummaryGenerationKey(env);
   const { language } = await resolveRequestLanguage(request);
 
   const snapshot = await ensureLatestSnapshot(db, patientId);
@@ -142,6 +144,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
           snapshotMetadata: snapshot.metadata,
           snapshotHash: snapshot.inputHash,
           promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+          generationKey,
           language,
         })
       : null;
@@ -155,6 +158,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         patientId,
         snapshotHash: snapshot.inputHash,
         language,
+        generationKey,
       })
     : null;
 
@@ -304,6 +308,21 @@ export async function action({ request, context }: Route.ActionArgs) {
         );
     }
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "patient-delete-requires-retention-review"
+    ) {
+      return data<AdminPatientActionResponse>(
+        {
+          status: "error",
+          message:
+            uiCopy.dashboard.settings.pages.account.errors
+              .deletionRequiresReview,
+          submission: submission.reply(),
+        },
+        { status: 409 },
+      );
+    }
     if (error instanceof Error && isAdminPatientErrorCode(error.message)) {
       const code = error.message;
       return data<AdminPatientActionResponse>(
@@ -439,10 +458,7 @@ export default function AdminPatientDetailRoute({
                     relative: joinedRelative,
                   })}
                 </Badge>
-                <EditPatientDialog
-                  patient={patient}
-                  onSuccess={() => revalidator.revalidate()}
-                />
+                <EditPatientDialog patient={patient} />
               </div>
             </div>
           </CardHeader>
@@ -585,7 +601,6 @@ export default function AdminPatientDetailRoute({
               </div>
               <AddSupportDialog
                 patientId={patient.id}
-                onSuccess={() => revalidator.revalidate()}
                 triggerClassName="w-full sm:w-auto"
               />
             </CardHeader>

@@ -1,3 +1,10 @@
+import {
+  TRIAL_CANDIDATE_ASSESSMENT_CONTRACT,
+  TRIAL_CANDIDATE_ASSESSMENT_V2_CONTRACT,
+  TRIAL_CANDIDATE_ASSESSMENT_V3_CONTRACT,
+  TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT,
+  TRIAL_CANDIDATE_ASSESSMENT_V5_CONTRACT,
+} from "./contracts";
 import type { ReleaseState } from "./governance";
 
 export interface AssessmentBoundaryAccessInput {
@@ -84,6 +91,16 @@ export function isTrialCandidateAssessmentV2StagingEnabled(input: {
   flag: string | undefined;
 }): boolean {
   return input.environment === "staging" && input.flag === "true";
+}
+
+export function assessmentContractForVersion(version: 1 | 2 | 3 | 4 | 5) {
+  return {
+    1: TRIAL_CANDIDATE_ASSESSMENT_CONTRACT,
+    2: TRIAL_CANDIDATE_ASSESSMENT_V2_CONTRACT,
+    3: TRIAL_CANDIDATE_ASSESSMENT_V3_CONTRACT,
+    4: TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT,
+    5: TRIAL_CANDIDATE_ASSESSMENT_V5_CONTRACT,
+  }[version];
 }
 
 export function resolveTrialCandidateAssessmentStagingVersion(input: {

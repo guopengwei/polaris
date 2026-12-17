@@ -23,6 +23,7 @@ import {
   supportAuditEntries,
   user,
 } from "~/lib/database/schema";
+import { scheduleCampaignExport } from "~/lib/services/campaign-exports.server";
 import {
   getMarketplaceSnapshot,
   toggleCampaignConsent,
@@ -114,7 +115,11 @@ describe("patient data export service", () => {
       updatedAt: now,
     });
 
-    const { id: consentId, receiptHash } = await toggleCampaignConsent({
+    const {
+      id: consentId,
+      receiptHash,
+      revision,
+    } = await toggleCampaignConsent({
       patientId,
       actorId: patientId,
       campaignId,
@@ -126,8 +131,111 @@ describe("patient data export service", () => {
       consentGiven: true,
     });
 
-    return { patientId, campaignId, consentId, receiptHash, now };
+    return { patientId, campaignId, consentId, receiptHash, revision, now };
   }
+
+  it("keeps one durable admission, audit, publication and obligation after a lost dispatch acknowledgement", async () => {
+    const { patientId, campaignId, revision } = await seedConsent();
+    const { db, env, queues } = context;
+    queues.campaignExport.drain();
+    const request = {
+      patientId,
+      campaignId,
+      requestedBy: patientId,
+      initiatedBy: "patient" as const,
+      operationId: randomUUID(),
+      observedConsentRevision: revision,
+    };
+    const send = queues.campaignExport.send.bind(queues.campaignExport);
+    const uncertain = vi
+      .spyOn(queues.campaignExport, "send")
+      .mockImplementationOnce(async (message) => {
+        await send(message);
+        throw new Error("synthetic receipt lost");
+      });
+    const accepted = await scheduleCampaignExport(env, request);
+    await expect(scheduleCampaignExport(env, request)).resolves.toEqual(
+      accepted,
+    );
+    await expect(
+      scheduleCampaignExport(env, { ...request, includeTimeline: false }),
+    ).rejects.toMatchObject({ statusCode: 409 });
+    expect(uncertain).toHaveBeenCalledTimes(1);
+    uncertain.mockRestore();
+    const { jobId } = accepted;
+    expect(queues.campaignExport.drain()).toHaveLength(1);
+    expect(await db.select().from(campaignExportJobs)).toHaveLength(1);
+    expect(
+      await db.query.supportAuditEntries.findMany({
+        where: eq(supportAuditEntries.action, "requested_campaign_export"),
+      }),
+    ).toHaveLength(1);
+
+    await db
+      .update(campaignExportJobs)
+      .set({
+        status: "processing",
+        executionToken: "synthetic-owner",
+        leaseExpiresAt: new Date(Date.now() + 60_000),
+      })
+      .where(eq(campaignExportJobs.id, jobId));
+    const exportRequest = {
+      patientId,
+      campaignId,
+      requestedBy: patientId,
+      releaseApproved: true,
+      metadata: { consentRevision: revision },
+      execution: { jobId, token: "synthetic-owner" },
+    };
+    await generatePatientDataExport(exportRequest, db);
+    await expect(scheduleCampaignExport(env, request)).resolves.toEqual(
+      accepted,
+    );
+    expect(
+      await db.query.campaignExportJobs.findFirst({
+        where: eq(campaignExportJobs.id, jobId),
+      }),
+    ).toMatchObject({ status: "completed", payload: null });
+    expect(await db.select().from(dataExports)).toHaveLength(1);
+    expect(await db.select().from(rewardLedgerEntries)).toHaveLength(1);
+
+    // The payout obligation and the accepted account both survive a blocked erasure.
+    await expect(
+      env.DB.prepare("DELETE FROM user WHERE id=?").bind(patientId).run(),
+    ).rejects.toThrow("research_settlement_required");
+    expect(
+      await db.query.user.findFirst({ where: eq(user.id, patientId) }),
+    ).toBeTruthy();
+    expect(await db.select().from(rewardLedgerEntries)).toHaveLength(1);
+
+    const next = await scheduleCampaignExport(env, {
+      ...request,
+      operationId: randomUUID(),
+    });
+    expect(next.jobId).not.toBe(jobId);
+    await db
+      .update(rewardLedgerEntries)
+      .set({ status: "completed" })
+      .where(eq(rewardLedgerEntries.patientId, patientId));
+    await db
+      .update(dataExports)
+      .set({ paymentStatus: "paid" })
+      .where(eq(dataExports.patientId, patientId));
+    await env.DB.prepare("DELETE FROM user WHERE id=?").bind(patientId).run();
+    expect(
+      await db.query.campaignExportJobs.findFirst({
+        where: eq(campaignExportJobs.id, next.jobId),
+      }),
+    ).toMatchObject({
+      status: "canceled",
+      errorCode: "OWNER_ERASED",
+      patientId: null,
+      requestedBy: null,
+      payload: null,
+      requestBinding: null,
+    });
+    expect(await db.select().from(rewardLedgerEntries)).toHaveLength(0);
+  });
 
   it("requires a verifiable current receipt and pins the original sponsor reward", async () => {
     const { patientId, campaignId, consentId } = await seedConsent();
