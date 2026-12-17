@@ -5,7 +5,10 @@ import {
   trialSearchTermsResponseSchema,
 } from "@workers/trial-matcher/gemini-schemas";
 import { describe, expect, it } from "vitest";
-import { geminiStructuredPayloadSchema } from "~/lib/documents/structured-extraction-schema";
+import {
+  geminiStructuredPayloadSchema,
+  labRowSchema,
+} from "~/lib/documents/structured-extraction-schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 
 describe("Gemini decoder boundaries", () => {
@@ -19,9 +22,20 @@ describe("Gemini decoder boundaries", () => {
     expect(schema.safeParse(value).success).toBe(false);
   });
 
-  it("rejects wrong nested fields and malformed partial arrays", () => {
+  it("rejects malformed lab rows without shifting valid observations", () => {
+    const valid = { name: "Hemoglobin", value: "14.2", unit: "g/dL" };
+    const { labResults } = geminiStructuredPayloadSchema.parse({
+      labResults: [null, valid],
+    });
+    expect(labResults).toEqual([null, valid]);
+    expect(labRowSchema.safeParse(labResults?.[0]).success).toBe(false);
+    expect(labRowSchema.parse(labResults?.[1])).toEqual(valid);
+  });
+
+  it("rejects malformed array fields", () => {
     expect(
-      geminiStructuredPayloadSchema.safeParse({ labResults: [null] }).success,
+      geminiStructuredPayloadSchema.safeParse({ labResults: "invalid" })
+        .success,
     ).toBe(false);
     expect(
       trialSearchTermsResponseSchema.safeParse({ biomarkers: [42] }).success,

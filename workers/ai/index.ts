@@ -359,10 +359,8 @@ function buildAdminClinicalSummaryPrompt(input: {
 }
 
 function resolveCacheTtl(priority: "background" | "interactive"): number {
-  if (priority === "interactive") {
-    return 60 * 60 * 6; // 6 hours
-  }
-  return 60 * 60 * 24; // 24 hours
+  const hours = priority === "interactive" ? 6 : 24;
+  return hours * 60 * 60;
 }
 
 type CanonicalAiPayload = {
@@ -563,6 +561,7 @@ async function processAiMessage(
 
         const result = await adapter.generateText({
           namespace: `clinical_summary/${message.patientId}`,
+          bypassCacheRead: payload.forceRegenerate,
           prompt: prompt.prompt,
           context: ADMIN_CLINICAL_SUMMARY_CONTEXT,
           language,

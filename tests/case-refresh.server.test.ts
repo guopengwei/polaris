@@ -527,6 +527,11 @@ describe("Case Refresh interface", () => {
     const existing = (await context.db.select().from(caseRefreshes))[0];
     if (!existing) throw new Error("refresh fixture missing");
 
+    // The previous activation can still have work awaiting dispatch.
+    await context.db
+      .update(caseRefreshes)
+      .set({ status: "planned" })
+      .where(eq(caseRefreshes.id, existing.id));
     const started = await startProxyPatientRunAll(context.env, {
       patientId: PATIENT_ID,
       requestedBy: PATIENT_ID,
@@ -535,11 +540,31 @@ describe("Case Refresh interface", () => {
       language: "en",
       sources: { pathologyReport: null, genomicsReport: null },
     });
-    expect(started).toMatchObject({ success: true, runId: existing.id });
-    expect(context.queues.caseRefresh.drain()).toHaveLength(0);
+    if (!started.success) throw new Error("refresh did not start");
+    expect(started.runId).not.toBe(existing.id);
+    expect(
+      await context.db.query.caseRefreshes.findFirst({
+        where: eq(caseRefreshes.id, started.runId),
+      }),
+    ).toMatchObject({
+      activationRevision: 1,
+      releaseSetId: existing.releaseSetId,
+      snapshotId: existing.snapshotId,
+    });
+    expect(context.queues.caseRefresh.drain()).toEqual([
+      expect.objectContaining({
+        type: "refresh_requested",
+        refreshId: started.runId,
+      }),
+    ]);
+    // D1 stores these timestamps in seconds. Both runs can start in one tick.
+    await context.db
+      .update(caseRefreshes)
+      .set({ createdAt: existing.createdAt })
+      .where(eq(caseRefreshes.id, started.runId));
     const polling = await getLatestRunAllPollingSnapshot(PATIENT_ID);
     expect(polling?.run).toMatchObject({
-      id: existing.id,
+      id: started.runId,
       orchestrationVersion: 3,
     });
     expect(polling?.children).toHaveLength(5);

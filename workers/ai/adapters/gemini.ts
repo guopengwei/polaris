@@ -40,6 +40,8 @@ export interface GeminiPromptConfig {
   readonly language?: string; // Target language for response (e.g., "en", "es", "fr")
   readonly metadata?: Record<string, unknown>;
   readonly ttlSeconds?: number;
+  /** Explicit regeneration replaces a warm entry only after provider success. */
+  readonly bypassCacheRead?: boolean;
   readonly maxOutputTokens?: number;
   readonly model?: string;
 }
@@ -135,8 +137,10 @@ export class GeminiAdapter {
     ]);
     let cacheHit: LlmCacheReadResult | null = null;
     try {
-      cacheHit =
-        (await this.cache?.read(config.namespace, fingerprint)) ?? null;
+      if (!config.bypassCacheRead) {
+        cacheHit =
+          (await this.cache?.read(config.namespace, fingerprint)) ?? null;
+      }
     } catch (error) {
       this.logger.warn("Gemini cache read failed; generating fresh output", {
         error: error instanceof Error ? error.message : String(error),
