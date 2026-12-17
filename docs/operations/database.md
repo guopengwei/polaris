@@ -126,7 +126,7 @@ name. At 0100 the next file is 0101 on both installations.
 ## Workflow and report migrations
 
 Review the target's pending SQL before starting the release workflow. These
-migrations change existing data, indexes and write paths. Apply the
+migrations change existing data, indexes and write paths. For production, apply the
 [writer barrier](#writer-barrier-for-0104-and-0105) before the migration batch.
 Do not release the barrier between migrations or during a partial rollout.
 
@@ -145,13 +145,19 @@ the migrated database in place.
 
 ### Writer barrier for 0104 and 0105
 
-The following signed procedure applies to full release preparation.
+Staging applies pending migrations without pausing writers or requiring a
+signed receipt. The release workflow checks migration history, Worker traffic,
+durable work, review counts and activation stability. These checks cannot
+exclude concurrent writes. Use isolated synthetic data and verify all 68
+browser checks before production.
+
+The following signed procedure applies to production during full release preparation.
 [Direct production deployment](deployment.md#direct-production-deployment)
 omits signed freeze evidence and staging qualification and refuses pending SQL. It still checks
 the journal, single-version traffic, durable work, activation stability and
 review assignments. An empty durable queue cannot rule out racing writes.
 
-1. In **each** environment, exclude other deploys and pointer changes.
+1. In **production**, exclude other deploys and pointer changes.
    Suspend direct HTTP admissions, producers, cron and replay for PDF,
    Case Refresh and research exports (including legacy exporters before 0107), including constituent workers capable of submitting work.
    Drain consumers, then keep delivery paused. Confirm zero active writers,
@@ -162,10 +168,9 @@ review assignments. An empty durable queue cannot rule out racing writes.
 2. Capture the target's current migration history, global activation revision,
    all 19 active version IDs, freeze controls and zero counts in a restricted
    evidence bundle. The operator must attest these observations, not copy a
-   test receipt. Use the protected environment's approval window to supply
-   `CUTOVER_RECEIPT_STAGING` or `CUTOVER_RECEIPT_PRODUCTION` before its
-   migration job starts. Each receipt must still be current after migration.
-   The jobs read these separately in the GitHub `production` environment.
+   test receipt. Set `CUTOVER_RECEIPT_PRODUCTION` in the GitHub
+   `production` environment before the production job starts. The receipt must
+   remain current after migration.
 3. [The gate](../../scripts/release/cutover.mjs) checks the approved main SHA,
    applied D1 journal prefix through at least 0100, live single-version 100%
    traffic against the signed inventory, unexpired reservations, open job
@@ -173,86 +178,16 @@ review assignments. An empty durable queue cannot rule out racing writes.
    after apply. Migration 0104 pins each linked selection to the current
    activation. For a fully superseded review, the migration preserves its
    original activation under the conditions below.
-   Any pending migration requires a drain receipt. A partially deployed
+   Any pending production migration requires a drain receipt. A partially deployed
    graph still requires one even with no pending SQL. A complete already
    migrated graph skips this barrier only when all live versions match a
    single recorded signed release at the exact current watermark.
 4. Maintain the freeze until the immutable graph uploader confirms all 19
    new versions at 100%. Before resuming, verify the admission revision,
-   selected projection and registration-before-upload path. Release staging
-   for synthetic browser checks only. On any failure, keep incompatible
+   selected projection and registration-before-upload path. On any failure, keep incompatible
    writers stopped, reconcile applied SQL and versions, and obtain new
    evidence for the next run. A prior contract rollback does not downgrade
    the database or restore an older writer.
-
-#### Holding writers in staging
-
-The [staging maintenance control](../../scripts/release/staging-maintenance.mjs)
-uses a private R2 object shared by the 11 staging Workers that can submit
-or consume PDF, Case Refresh or export work. Verify those exact deployed
-versions before relying on it. It has no production target. Static assets
-can still be served. Test a Worker route such as `/auth/sign-in`.
-
-Use one operator at a time, exclude other deployments and control changes,
-and retain the window UUID privately. From the repository root, inspect the
-current state before closing admission.
-
-```sh
-node scripts/release/staging-maintenance.mjs status
-```
-
-Before issuing a hold, natively pause delivery for every staging queue with a
-guarded consumer. The hold command checks the exact queue IDs and their
-provider pause settings both before and after closing admission; it records
-the initial observation with the R2 hold. Save the window UUID and command
-output, even if the command times out. If the post-close verification fails,
-the hold remains closed. Reconcile delivery and re-read the hold; never treat
-the failed confirmation as a drain receipt.
-
-```sh
-window_id="$(node -p 'crypto.randomUUID()')"
-printf '%s\n' "$window_id"
-node scripts/release/staging-maintenance.mjs hold "$window_id"
-node scripts/release/staging-maintenance.mjs status
-```
-
-The [Worker handlers](../../workers/shared/staging-maintenance.ts) register
-an anonymous marker before checking the hold a second time. The marker
-remains through response streaming, background work and document Workflow
-steps. HTTP admissions return 503 with a 60-second retry interval. Scheduled
-invocations skip application work. Already delivered batches still retry once
-and spend one provider attempt; native pause preserves the retry budget for
-the waiting backlog. Provision the staging export dead-letter queue before
-publishing its binding. Treat queue and DLQ inventories separately from
-persisted job receipts. Reconcile any deferred staging export by its existing
-job identity and status before any bounded replay; do not create another
-export or replay a whole DLQ. Triggers stay registered.
-
-Held document steps keep their original names and back off from 30 seconds to
-daily checks for long holds, without entering extraction or settlement while
-held. This substantially reduces workflow history growth but is not an
-indefinite pause mechanism. For extended windows, inventory and use native
-pause/resume for waiting staging Workflow instances; a sleeping step can still
-take up to its current delay to resume. Verify the 503 responses, provider
-pause, queue and Workflow inventories, and all other barrier checks above.
-
-`tracked` counts registered operations only. Zero cannot establish that work
-started before instrumentation finished. Use independent telemetry for
-those requests and uploads. A terminated invocation may leave a marker.
-Investigate missing telemetry or remaining markers before signing. Avoid
-clearing markers by age. The control neither signs evidence nor changes
-clinical activation.
-
-Only reopen after verifying a compatible graph and completing the checks
-above. Use the original window UUID. Open the R2 hold before resuming native
-delivery, to avoid burning retries on resumed queues. Confirm the hold is off,
-native delivery is restored, and the same routes serve normal responses
-again.
-
-```sh
-node scripts/release/staging-maintenance.mjs resume "$window_id"
-node scripts/release/staging-maintenance.mjs status
-```
 
 #### Exact graph qualification and recovery
 
@@ -313,7 +248,7 @@ selections, items, billing and the active release unchanged.
 
 #### Signed drain receipt format
 
-An independent operator uses the dedicated protected `CUTOVER_SIGNING_KEY`
+For production, an independent operator uses the dedicated protected `CUTOVER_SIGNING_KEY`
 and [signManifest(canonical(payload), key)](../../scripts/release/manifest.mjs).
 Supply the resulting JSON, including `manifestDigest` and `signature`. Do not
 store evidence, receipts or keys in the repository or in workflow inputs.

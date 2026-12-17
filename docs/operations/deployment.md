@@ -57,8 +57,8 @@ Use the full SHA that the workflow will check out. The browser job runs
 again for a rerun, even at the same SHA.
 
 Review [all pending migrations](database.md#workflow-and-report-migrations)
-for each target that has yet to apply them. Plan maintenance for incompatible migrations. The full release path also requires
-[signed evidence](database.md#writer-barrier-for-0104-and-0105) for each environment. A successful build cannot establish
+for each target that has yet to apply them. Plan maintenance for incompatible migrations. The production migration job requires
+[signed evidence](database.md#writer-barrier-for-0104-and-0105). A successful build cannot establish
 whether old writers are still active.
 
 ### Preflight checks for each environment
@@ -350,7 +350,9 @@ and current-assessment queue-to-publication latency.
 
 Run the manually dispatched `Prepare Case Refresh release` workflow only after
 reviewing all unapplied target migrations. [Remote migration gates](database.md#writer-barrier-for-0104-and-0105)
-require a verified main revision. Full release preparation also requires signed evidence of a sustained writer freeze. They do not suspend writers themselves. An environment before 0100
+require a verified main revision. Staging checks durable work and applies migrations
+with writers running. The production cutover requires signed evidence of a
+sustained writer freeze. The workflow does not suspend writers itself. An environment before 0100
 requires a separately reviewed upgrade, including any earlier schema barriers.
 
 With `target=all`, deploy the staging graph, run 68 synthetic browser checks,
@@ -374,7 +376,7 @@ It skips staging, browser qualification and operator receipts. It does not
 create a signed clinical release, qualify app-only promotion or change the
 active clinical release. Use `target=all` for clinical release preparation.
 
-Use the signed cutover for pending SQL. A direct code deployment still requires compatibility with existing writers and consumers during a rolling deployment; durable checks cannot detect every in-flight request. A partial deployment may require forward repair.
+Use the signed cutover for pending production SQL. A direct code deployment still requires compatibility with existing writers and consumers during a rolling deployment; durable checks cannot detect every in-flight request. A partial deployment may require forward repair.
 
 ### Clinical activation
 

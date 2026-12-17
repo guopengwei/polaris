@@ -142,72 +142,95 @@ function fixture(environment = "staging", appliedCount = 104) {
   };
 }
 
-it.each(["staging", "production"])(
-  "requires an exact, current %s drain before applying the journal",
-  (environment) => {
-    const { apply, env, write, expected } = fixture(environment);
-    for (const invalid of [
-      "",
-      "not JSON",
-      signed({ ...expected, gitSha: "b".repeat(40) }),
-      signed({ ...expected, accountId: "a".repeat(32) }),
-      signed({ ...expected, databaseId: "wrong" }),
-      signed({ ...expected, environment: "wrong" }),
-      signed({ ...expected, runAttempt: "2" }),
-      signed({ ...expected, pending: [] }),
-      signed({
-        ...expected,
-        activeVersions: { ...versions, "wrangler.pdf.jsonc": "different" },
-      }),
-      signed({ ...expected, observedAt: now - 901 }),
-      signed({ ...expected, observedAt: now + 1 }),
-      signed({ ...expected, holdUntilGraphVerified: false }),
-      signed({ ...expected, activationRevision: 2 }),
-      signed({ ...expected, pdf: { ...expected.pdf, inFlight: 1 } }),
-      signed({ ...expected, pdf: { ...expected.pdf, delayed: 1 } }),
-      signed({ ...expected, pdf: { ...expected.pdf, deadLetters: 1 } }),
-      signed({ ...expected, pdf: { ...expected.pdf, leases: 1 } }),
-      signed({
-        ...expected,
-        caseRefresh: { ...expected.caseRefresh, httpPaused: false },
-      }),
-      signed({
-        ...expected,
-        caseRefresh: { ...expected.caseRefresh, producersPaused: false },
-      }),
-      signed({
-        ...expected,
-        caseRefresh: { ...expected.caseRefresh, cronPaused: false },
-      }),
-      signed({
-        ...expected,
-        caseRefresh: { ...expected.caseRefresh, delayed: 1 },
-      }),
-      signed({ ...expected, caseRefresh: undefined }),
-      signed({
-        ...expected,
-        researchExports: { ...expected.researchExports, leases: 1 },
-      }),
-      signed(expected).replace("drain-v1", "drain-v2"),
-    ]) {
-      env.CUTOVER_RECEIPT = invalid;
-      expect(apply).toThrow();
-    }
-    expect(write).not.toHaveBeenCalled();
-    env.CUTOVER_RECEIPT = signed(expected);
-    apply();
-    expect(write).toHaveBeenCalledExactlyOnceWith([
-      "d1",
-      "migrations",
-      "apply",
-      "DB",
-      "--remote",
-      "--config",
-      "wrangler.jsonc",
-      ...(environment === "staging" ? ["--env", "staging"] : []),
-    ]);
-  },
-);
+it("applies staging SQL without a freeze and still checks durable work and activation", () => {
+  const { apply, env, write, live } = fixture("staging", 101);
+  env.CUTOVER_RECEIPT = "";
+  env.CUTOVER_SIGNING_KEY = "";
+  live.work.jobs = 1;
+  expect(apply).toThrow("durable_work_outstanding");
+  expect(write).not.toHaveBeenCalled();
+  live.work.jobs = 0;
+  apply();
+  expect(write).toHaveBeenCalledExactlyOnceWith([
+    "d1",
+    "migrations",
+    "apply",
+    "DB",
+    "--remote",
+    "--config",
+    "wrangler.jsonc",
+    "--env",
+    "staging",
+  ]);
+  const changed = fixture("staging");
+  changed.write.mockImplementationOnce(() => {
+    changed.live.work.activationRevision++;
+  });
+  expect(changed.apply).toThrow("activation_changed");
+});
+
+it("requires an exact, current production drain before applying the journal", () => {
+  const { apply, env, write, expected } = fixture("production");
+  for (const invalid of [
+    "",
+    "not JSON",
+    signed({ ...expected, gitSha: "b".repeat(40) }),
+    signed({ ...expected, accountId: "a".repeat(32) }),
+    signed({ ...expected, databaseId: "wrong" }),
+    signed({ ...expected, environment: "wrong" }),
+    signed({ ...expected, runAttempt: "2" }),
+    signed({ ...expected, pending: [] }),
+    signed({
+      ...expected,
+      activeVersions: { ...versions, "wrangler.pdf.jsonc": "different" },
+    }),
+    signed({ ...expected, observedAt: now - 901 }),
+    signed({ ...expected, observedAt: now + 1 }),
+    signed({ ...expected, holdUntilGraphVerified: false }),
+    signed({ ...expected, activationRevision: 2 }),
+    signed({ ...expected, pdf: { ...expected.pdf, inFlight: 1 } }),
+    signed({ ...expected, pdf: { ...expected.pdf, delayed: 1 } }),
+    signed({ ...expected, pdf: { ...expected.pdf, deadLetters: 1 } }),
+    signed({ ...expected, pdf: { ...expected.pdf, leases: 1 } }),
+    signed({
+      ...expected,
+      caseRefresh: { ...expected.caseRefresh, httpPaused: false },
+    }),
+    signed({
+      ...expected,
+      caseRefresh: { ...expected.caseRefresh, producersPaused: false },
+    }),
+    signed({
+      ...expected,
+      caseRefresh: { ...expected.caseRefresh, cronPaused: false },
+    }),
+    signed({
+      ...expected,
+      caseRefresh: { ...expected.caseRefresh, delayed: 1 },
+    }),
+    signed({ ...expected, caseRefresh: undefined }),
+    signed({
+      ...expected,
+      researchExports: { ...expected.researchExports, leases: 1 },
+    }),
+    signed(expected).replace("drain-v1", "drain-v2"),
+  ]) {
+    env.CUTOVER_RECEIPT = invalid;
+    expect(apply).toThrow();
+  }
+  expect(write).not.toHaveBeenCalled();
+  env.CUTOVER_RECEIPT = signed(expected);
+  apply();
+  expect(write).toHaveBeenCalledExactlyOnceWith([
+    "d1",
+    "migrations",
+    "apply",
+    "DB",
+    "--remote",
+    "--config",
+    "wrangler.jsonc",
+  ]);
+});
 
 it("rejects missing staging qualification, drift, split traffic, live admissions and a changed release", () => {
   const { env, apply, live, write } = fixture("production", 105);
@@ -237,22 +260,33 @@ it("stops if a writer changes during apply or evidence ages out before release",
       "00000000-abcd-abcd-abcd-000000000001";
   });
   expect(job.apply).toThrow("worker_changed");
-  const later = fixture();
+  const later = fixture("production");
   const clock = vi
     .fn()
     .mockReturnValueOnce(now)
     .mockReturnValue(now + 901);
   expect(() =>
-    applyCutover("staging", later.env, sha, later.run, clock),
+    applyCutover("production", later.env, sha, later.run, clock),
   ).toThrow("evidence_expired");
 });
 
-it("does not skip the freeze after D1 success and a failed graph rollout", () => {
-  const { apply, env, live, write, run } = fixture("staging", files.length);
+it("requires a production receipt after a failed graph rollout", () => {
+  const { apply, env, live, write } = fixture("production", files.length);
   env.CUTOVER_RECEIPT = "";
   expect(apply).toThrow("receipt_required");
   live.qualified = true;
   apply();
+  expect(write).not.toHaveBeenCalled();
+});
+
+it("keeps staging graph qualification separate from migration checks", () => {
+  const { apply, env, live, write, run } = fixture("staging", files.length);
+  env.CUTOVER_RECEIPT = "";
+  apply();
+  expect(() => assertStagingQualified(sha, inventory("staging", run))).toThrow(
+    "unqualified",
+  );
+  live.qualified = true;
   const db = inventory("staging", run);
   assertStagingQualified(sha, db);
   expect(() => assertStagingQualified("b".repeat(40), db)).toThrow(

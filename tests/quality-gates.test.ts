@@ -78,9 +78,13 @@ it("runs both security jobs independently of a failed build and checks the same 
     release.indexOf("Record prepared staging"),
   );
   expect(release).toContain("needs: qualify_staging");
-  expect(release.match(/CUTOVER_RECEIPT: /gu)).toHaveLength(2);
-  expect(release).toContain("secrets.CUTOVER_RECEIPT_STAGING");
-  expect(release).toContain("secrets.CUTOVER_RECEIPT_PRODUCTION");
+  const staging = release
+    .split("\n  staging:\n")[1]
+    ?.split("\n  browser:\n")[0];
+  expect(staging).toContain("pnpm db:apply:staging");
+  expect(staging).not.toContain("CUTOVER_");
+  expect(prepare).toContain("secrets.CUTOVER_RECEIPT_PRODUCTION");
+  expect(prepare).toContain("secrets.CUTOVER_SIGNING_KEY");
   const browser = readFileSync(".github/workflows/staging-browser.yml", "utf8");
   expect(browser).toContain(
     "inputs.require_attention && !inputs.rehearse_future_activation",

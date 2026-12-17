@@ -64,11 +64,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler d1 time-travel info DB --env staging --json
-      - name: Check writer drain and apply staging migrations
+      - name: Check durable work and apply staging migrations
         env:
           VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
-          CUTOVER_RECEIPT: ${{ secrets.CUTOVER_RECEIPT_STAGING }}
-          CUTOVER_SIGNING_KEY: ${{ secrets.CUTOVER_SIGNING_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm db:apply:staging

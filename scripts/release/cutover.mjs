@@ -273,8 +273,8 @@ export function applyCutover(
   const environment = direct ? "production" : target;
   assertRelease(env.GITHUB_REF, head, env.VERIFIED_SHA);
   assertRevision(head, env.GITHUB_SHA);
-  if (!direct && environment === "production")
-    assertRevision(head, env.BROWSER_VERIFIED_SHA);
+  const requireDrain = target === "production";
+  if (requireDrain) assertRevision(head, env.BROWSER_VERIFIED_SHA);
   if (
     ![env.GITHUB_RUN_ID, env.GITHUB_RUN_ATTEMPT].every((v) =>
       /^[1-9]\d*$/u.test(v),
@@ -284,8 +284,7 @@ export function applyCutover(
     throw new Error("cutover_run_identity_required");
   const db = inventory(environment, run);
   const pending = db.pending();
-  // Sampling durable jobs cannot establish a writer barrier. Direct deploys
-  // are code-only; every schema change goes through the signed cutover.
+  // Production schema changes always require the signed cutover.
   if (direct && pending.length)
     throw new Error("cutover_direct_pending_migrations");
   const activeVersions = db.versions();
@@ -293,7 +292,7 @@ export function applyCutover(
     return;
   let receipt;
   try {
-    if (!direct) receipt = JSON.parse(env.CUTOVER_RECEIPT || "null");
+    if (requireDrain) receipt = JSON.parse(env.CUTOVER_RECEIPT || "null");
   } catch {
     throw new Error("cutover_drain_receipt_invalid");
   }
@@ -311,7 +310,7 @@ export function applyCutover(
       rows[0].activationRevision < 0
     )
       throw new Error("cutover_durable_work_outstanding");
-    if (!direct)
+    if (requireDrain)
       assertDrainReceipt(
         receipt,
         env.CUTOVER_SIGNING_KEY,
@@ -341,6 +340,10 @@ export function applyCutover(
     throw new Error("cutover_activation_changed");
   if (after.historicalReviews !== before.historicalReviews)
     throw new Error("cutover_review_count_changed");
+  if (environment === "staging") {
+    console.log("Staging migration checks passed.", after);
+    return;
+  }
   if (direct) {
     console.log(
       "Direct production checks passed. No pending SQL; no staging qualification.",
