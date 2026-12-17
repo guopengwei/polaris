@@ -38,6 +38,7 @@ async function rehearseFutureActivation(page: Page) {
   const sha = process.env.GITHUB_SHA;
   expect(sha).toMatch(/^[a-f0-9]{40}$/u);
   const revision = await page.request.get("/polaris-revision.json");
+  expect(revision.status()).toBe(200);
   expect((await revision.json()).commit).toBe(sha);
   const releases = page.locator("[data-active-release]");
   const target = releases.locator(
@@ -80,12 +81,12 @@ for (const persona of PERSONAS) {
     );
 
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/auth/sign-in");
+    expect((await page.goto("/auth/sign-in"))?.status()).toBe(200);
     await page.locator('input[name="email"]').fill(persona.email ?? "");
     await page.locator('input[name="password"]').fill(persona.password ?? "");
     await page.locator('button[type="submit"]').click();
     await page.waitForURL(/\/dashboard|\/admin/u);
-    await page.goto(persona.route);
+    expect((await page.goto(persona.route))?.status()).toBe(200);
     await expect(page).toHaveURL((url) => url.pathname === persona.route);
     if (
       persona.name === "administrator" &&
@@ -110,7 +111,7 @@ for (const persona of PERSONAS) {
     expect(seriousViolations).toEqual([]);
 
     await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-    await page.reload();
+    expect((await page.reload())?.status()).toBe(200);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );

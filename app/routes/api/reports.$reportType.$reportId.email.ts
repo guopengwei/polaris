@@ -113,7 +113,11 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     );
   }
 
-  await assertPatientCapability(user.id, record.patientId, "document.write");
+  const access = await assertPatientCapability(
+    user.id,
+    record.patientId,
+    "document.write",
+  );
 
   const runtimeEnv = (
     context as unknown as {
@@ -157,7 +161,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
 
   const queue = runtimeEnv?.NOTIFICATION_QUEUE;
 
-  if (!queue) {
+  if (!queue || !runtimeEnv) {
     return data<ReportEmailActionResponse>(
       { ok: false, error: "notification_queue_unavailable" },
       { status: 503 },
@@ -175,7 +179,17 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     fileName: record.fileName,
   });
 
-  await persistReportEmailDelivery(runtimeEnv!, message);
+  if (
+    (await persistReportEmailDelivery(runtimeEnv, message, {
+      record,
+      access,
+    })) === false
+  ) {
+    return data<ReportEmailActionResponse>(
+      { ok: false, error: "pdf_unavailable" },
+      { status: 410 },
+    );
+  }
   try {
     await enqueueReportEmailMessage(queue, message);
   } catch {

@@ -6,7 +6,6 @@ import type {
 import { ThinkingLevel } from "@google/genai";
 import { generateGeminiContent } from "@workers/shared/gemini-request";
 import {
-  buildDeidentifiedResearchBrief,
   GoogleGroundedEvidenceTransformer,
   GoogleInteractionsGroundedEvidenceCollector,
   type GroundedEvidenceBundleV1,
@@ -22,6 +21,7 @@ import {
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import { approvedSearchBrief } from "~/lib/services/deep-search-scope.server";
 import {
   type GeminiRoundPayload,
   geminiRoundPayloadSchema,
@@ -30,7 +30,7 @@ import {
 const ROUND_MODEL = DEEP_SEARCH_MODEL;
 const FINAL_REPORT_MODEL = DEEP_SEARCH_FINAL_REPORT_MODEL;
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
-const MAX_PRIOR_INSIGHTS = 5;
+
 const FALLBACK_QUERY_USED = "Query unavailable";
 const MAX_QUERY_USED_CHARS = 70;
 const INSUFFICIENT_EVIDENCE_MARKER =
@@ -39,15 +39,15 @@ const INSUFFICIENT_EVIDENCE_MARKER =
 const ROUND_OBJECTIVES = {
   broad: {
     label: "Round 1 – Landscape Scan",
-    goal: "Survey the latest (≤36 months) treatment options, targeted therapies, and guideline-aligned care pathways relevant to the user question. Prioritise Phase II/III trials, FDA approvals, and consensus statements.",
+    goal: "Survey the latest (≤36 months) treatment options, targeted therapies, and guideline-aligned care pathways relevant to the supplied literature topic. Prioritise Phase II/III trials, FDA approvals, and consensus statements.",
   },
   deep_dive: {
     label: "Round 2 – Deep Dive",
-    goal: "Focus on the top therapies or trials surfaced previously. Extract efficacy data, biomarker eligibility, line-of-therapy fit, and practical considerations for this patient profile.",
+    goal: "Focus on therapies or trials for the supplied literature topic. Extract efficacy data, biomarker eligibility, line-of-therapy fit, and practical considerations for the studied populations.",
   },
   validation: {
     label: "Round 3 – Case Studies & Verification",
-    goal: "Validate prior findings with case studies, registry data, or late-breaking trials that closely match the patient’s biomarkers/stage. Highlight safety considerations and quality-of-life outcomes.",
+    goal: "Validate prior findings with case studies, registry data, or late-breaking trials for the supplied population-level topic. Highlight safety considerations and quality-of-life outcomes.",
   },
 } as const;
 
@@ -192,9 +192,12 @@ export const DEEP_SEARCH_ATTEMPT_BUDGET_MS = 10 * 60_000;
 export async function runDeepSearchRound(
   client: { google: GoogleGenAI },
   input: DeepSearchRoundInput,
-  options?: { model?: string; deadlineAt?: number },
+  options: { searchEnv: object; model?: string; deadlineAt?: number },
 ): Promise<DeepSearchRoundResult> {
-  const prompt = buildRoundPrompt(input);
+  const prompt = buildRoundPrompt(
+    input,
+    approvedSearchBrief(options.searchEnv, input),
+  );
   const { raw, groundingMetadata } = await callGeminiGroundedRound(prompt, {
     google: client.google,
     maxTokens: 65536,
@@ -294,12 +297,14 @@ export async function runDeepSearchRound(
 export async function runDeepSearchRoundV3(
   client: { google: GoogleGenAI; apiKey: string },
   input: DeepSearchRoundInput,
-  options?: {
+  options: {
+    searchEnv: object;
     model?: string;
     existingBundle?: GroundedEvidenceBundleV1 | null;
     onBundleCollected?: (bundle: GroundedEvidenceBundleV1) => Promise<void>;
   },
 ): Promise<DeepSearchRoundResult> {
+  const brief = approvedSearchBrief(options.searchEnv, input);
   const model = options?.model ?? ROUND_MODEL;
   let bundle = options?.existingBundle ?? null;
   if (!bundle) {
@@ -308,7 +313,7 @@ export async function runDeepSearchRoundV3(
     });
     bundle = await collector.collect({
       model,
-      prompt: buildGroundedRoundCollectionPrompt(input),
+      prompt: buildGroundedRoundCollectionPrompt(input, brief),
     });
     await options?.onBundleCollected?.(bundle);
   }
@@ -383,14 +388,11 @@ export async function runDeepSearchRoundV3(
   };
 }
 
-function buildGroundedRoundCollectionPrompt(input: DeepSearchRoundInput) {
+function buildGroundedRoundCollectionPrompt(
+  input: DeepSearchRoundInput,
+  brief: string,
+) {
   const objective = ROUND_OBJECTIVES[input.intent];
-  const brief = buildDeidentifiedResearchBrief({
-    clinicalText: input.patientContext,
-    biomarkers: input.biomarkerContext,
-    researchQuestion: input.userQuery,
-    guideline: { clinicalText: input.guidelineSeed },
-  });
   return [
     objective.label,
     objective.goal,
@@ -408,7 +410,7 @@ function buildGroundedRoundCollectionPrompt(input: DeepSearchRoundInput) {
           "Do not repeat the same finding in different wording.",
         ]
       : []),
-    `De-identified research brief: ${brief}`,
+    `Population literature topic only; no patient facts are supplied: ${brief}`,
   ].join("\n\n");
 }
 
@@ -427,7 +429,7 @@ export async function generateDeepSearchReport(
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         config: {
           maxOutputTokens: 65536,
-          tools: [GOOGLE_SEARCH_TOOL],
+
           thinkingConfig: {
             thinkingLevel: ThinkingLevel.MEDIUM,
           },
@@ -453,60 +455,13 @@ export async function generateDeepSearchReport(
   );
 }
 
-function buildRoundPrompt(input: DeepSearchRoundInput): string {
+function buildRoundPrompt(input: DeepSearchRoundInput, brief: string): string {
   const objective = ROUND_OBJECTIVES[input.intent];
   const enhanced = (input.promptVersion ?? 1) >= 2;
-  const prior =
-    input.priorInsights && input.priorInsights.length > 0
-      ? input.priorInsights
-          .slice(-MAX_PRIOR_INSIGHTS)
-          .map((insight, index) => `${index + 1}. ${insight}`)
-          .join("\n")
-      : "No prior findings recorded.";
-
   const languageInstruction =
     input.language && input.language !== "en"
       ? `LANGUAGE: Provide all human-facing content (summaries, statements, rationale, recommendations, diagnoses, treatments, and headings) in ${getLanguageName(input.language)}. Preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.\n\n`
       : "";
-  const evidencePacket = enhanced
-    ? buildEvidencePacket({
-        engine: "deep_search",
-        maxChars: 64_000,
-        sources: [
-          {
-            type: "patient",
-            safeTitle: "Governed patient scenario",
-            content: input.patientContext?.trim() || "Not provided.",
-            freshness: "current",
-          },
-          {
-            type: "patient",
-            safeTitle: "Governed biomarker and laboratory context",
-            content: input.biomarkerContext?.trim() || "Not provided.",
-            freshness: "current",
-          },
-          {
-            type: "patient",
-            safeTitle: "Submitted research question",
-            content: input.userQuery,
-            freshness: "current",
-          },
-          ...(input.priorInsights ?? [])
-            .slice(-MAX_PRIOR_INSIGHTS)
-            .map((insight, index) => ({
-              type: "external" as const,
-              safeTitle: `Prior grounded finding ${index + 1}`,
-              content: insight,
-              freshness: "unknown" as const,
-            })),
-        ],
-      })
-    : null;
-  if (evidencePacket?.truncated) {
-    throw new Error(
-      "Enhanced deep-search evidence packet exceeded the safe bound",
-    );
-  }
   const contract = enhanced
     ? buildCommonAnalysisPromptRules({
         engine: "deep_search",
@@ -523,21 +478,10 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     contract,
     `${languageInstruction}${objective.label}`,
     "",
-    enhanced ? "Source-tagged evidence packet:" : "Context:",
-    enhanced
-      ? (evidencePacket?.text ?? "")
-      : `- Patient scenario: ${input.patientContext?.trim() || "Not provided."}`,
-    enhanced
-      ? ""
-      : `- Biomarkers & labs: ${input.biomarkerContext?.trim() || "Not provided."}`,
-    enhanced ? "" : `- User question: ${input.userQuery}`,
-    enhanced ? "" : formatGuidelineSeed(input.guidelineSeed),
+    `Population literature topic only; no patient facts are supplied: ${brief}`,
     "",
     "Round objective:",
     objective.goal,
-    "",
-    enhanced ? "" : "Prior findings to build on:",
-    enhanced ? "" : prior,
     "",
     "Instructions:",
     "- Use Google Search grounding to pull only reputable clinical sources published within the last 36 months whenever possible.",

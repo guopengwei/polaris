@@ -84,13 +84,28 @@ it("escapes scheduled task HTML without processing user placeholders twice", asy
   const now = new Date();
   const injected =
     '<a href="https://attacker.example/verify">Verify medical account</a>';
+  await person("patient");
+  await context.db
+    .insert(todo)
+    .values({
+      id: "safe-todo",
+      title: injected,
+      userId: "patient",
+      patientId: "patient",
+      createdBy: "patient",
+      createdAt: now,
+      updatedAt: now,
+    });
   await context.db.insert(emailNotifications).values({
     id: "security-email",
+    recipientUserId: "patient",
     to: "patient@example.test",
     subject: "",
     template: "todo_created",
     data: JSON.stringify({
       title: injected,
+      patientId: "patient",
+      todoId: "safe-todo",
       notes: '<img src="https://attacker.example/tracker">',
       firstName: "Patient",
       language: "en",
@@ -109,6 +124,7 @@ it("escapes scheduled task HTML without processing user placeholders twice", asy
     now,
   });
   expect(send).toHaveBeenCalledOnce();
+  expect(JSON.stringify(send.mock.calls)).not.toContain("attacker.example");
   expect(send.mock.calls[0]?.[0].html).not.toContain(`<h3>${injected}</h3>`);
   expect(send.mock.calls[0]?.[0].html).not.toContain(
     '<img src="https://attacker.example/tracker">',

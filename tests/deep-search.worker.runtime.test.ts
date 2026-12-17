@@ -164,6 +164,7 @@ describe("deep search worker runtime", () => {
     context.queues.pdf.drain();
     context.metrics.drain();
 
+    Object.assign(context.env, { GROUNDED_EVIDENCE_V1_DEEP_SEARCH: "true" });
     capturedPrompts = [];
     genAiMock.generateContent.mockReset();
     genAiMock.generateContent.mockImplementation(async (request) => {
@@ -420,8 +421,10 @@ describe("deep search worker runtime", () => {
     );
     expect(roundPrompts).toHaveLength(1);
     expect(
-      roundPrompts.every((prompt) =>
-        prompt.includes("Existing Guideline Analysis:"),
+      roundPrompts.every(
+        (prompt) =>
+          !prompt.includes("Existing Guideline Analysis:") &&
+          prompt.includes('"topic":"lung cancer"'),
       ),
     ).toBe(true);
     expect(finalPrompt).toContain("Existing Guideline Analysis:");
@@ -502,6 +505,48 @@ describe("deep search worker runtime", () => {
   });
 
   it.each(["canonical", "legacy"] as const)(
+    "closes the %s worker before any provider call when search is off",
+    async (kind) => {
+      Object.assign(context.env, { GROUNDED_EVIDENCE_V1_DEEP_SEARCH: "false" });
+      const reportId = randomUUID();
+      const patientId = randomUUID();
+      const snapshotId = randomUUID();
+      const at = new Date();
+      await seedPatient(patientId, at);
+      await seedLineageSnapshot(context.db, {
+        snapshotId,
+        patientId,
+        at,
+        contextHash: "off",
+        summary: "NSCLC",
+        documentIds: [],
+      });
+      await seedDeepSearchReport({ reportId, patientId, snapshotId, at });
+      const payload = createDeepSearchQueueMessage({
+        reportId,
+        patientId,
+        snapshotId,
+        userQuery: "NSCLC",
+        totalRounds: 1,
+      });
+      const execution = createExecutionContext();
+      await deepSearchWorker.queue(
+        createMessageBatch(await deliveryBody(kind, payload, 1), {
+          attempts: 1,
+          ack: vi.fn(),
+          retry: vi.fn(),
+        }),
+        context.env,
+        execution,
+      );
+      await execution.flush();
+      expect(genAiMock.generateContent).not.toHaveBeenCalled();
+      expect(
+        (await context.db.query.deepSearchReports.findFirst())?.status,
+      ).toBe("failed");
+    },
+  );
+  it.each(["canonical", "legacy"] as const)(
     "retries without completing a report when grounding is absent (%s)",
     async (kind) => {
       const at = new Date("2026-06-12T00:00:00.000Z");
@@ -515,7 +560,7 @@ describe("deep search worker runtime", () => {
         patientId,
         contextHash: "ctx-deep-search-ungrounded",
         at,
-        summary: "Patient context for an ungrounded search.",
+        summary: "NSCLC context for an ungrounded search.",
         documentIds: [],
       });
       await seedDeepSearchReport({ reportId, patientId, snapshotId, at });
@@ -619,7 +664,7 @@ describe("deep search worker runtime", () => {
         patientId,
         contextHash: "ctx-deep-search-grounding-exhausted",
         at,
-        summary: "Patient context for an ungrounded search.",
+        summary: "NSCLC context for an ungrounded search.",
         documentIds: [],
       });
       await seedDeepSearchReport({ reportId, patientId, snapshotId, at });
@@ -712,7 +757,7 @@ describe("deep search worker runtime", () => {
         patientId,
         contextHash: "ctx-deep-search-invalid-final",
         at,
-        summary: "Patient context for a grounded search.",
+        summary: "NSCLC context for a grounded search.",
         documentIds: [],
       });
       await seedDeepSearchReport({ reportId, patientId, snapshotId, at });

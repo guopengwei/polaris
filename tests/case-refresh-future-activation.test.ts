@@ -21,9 +21,11 @@ import {
   patientContextSnapshots,
   releaseActivations,
   releaseContracts,
+  releaseRefreshRepairs,
   releaseSetEvents,
   releaseSetMembers,
   releaseSets,
+  user,
 } from "~/lib/database/schema";
 import { serializePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 import {
@@ -31,6 +33,10 @@ import {
   requestCaseRefresh,
   resumeCaseRefreshPlanning,
 } from "~/lib/services/case-refresh.server";
+import {
+  getCaseRefreshOperations,
+  operateCaseRefresh,
+} from "~/lib/services/case-refresh-operations.server";
 import { activateReleaseSet } from "~/lib/services/case-refresh-release.server";
 import { createTestContext } from "./utils/test-env";
 
@@ -364,5 +370,172 @@ describe("future-runs-only clinical activation", () => {
       currentness: "stale",
       reasonCode: "patient_snapshot_changed",
     });
+  });
+
+  it.each([false, true])(
+    "uses fresh rollback work (changed snapshot: %s) and fences old publication",
+    async (changed) => {
+      const { db, env } = context;
+      await activate("new-release", null, 0, "refresh_existing");
+      expect(await planReleaseRefreshes(env)).toBe(1);
+      const old = await db.query.caseRefreshes.findFirst();
+      if (!old) throw new Error("missing first activation");
+      if (changed) {
+        const prior = await db.query.patientContextSnapshots.findFirst({
+          where: eq(patientContextSnapshots.id, "current-snapshot"),
+        });
+        if (!prior) throw new Error("missing fixture snapshot");
+        await db
+          .insert(patientContextSnapshots)
+          .values({
+            ...prior,
+            id: "newer-snapshot",
+            inputHash: "newer-hash",
+            generatedAt: new Date(now.getTime() + 60_000),
+          });
+        await db
+          .update(caseRefreshes)
+          .set({ status: "completed", completedAt: now })
+          .where(eq(caseRefreshes.id, old.id));
+      }
+      await activate("old-release", "new-release", 1, "refresh_existing");
+      await activate("new-release", "old-release", 2, "refresh_existing");
+      // Even if an old writer still has the item ID it cannot reselect it.
+      await db
+        .update(patientAnalysisState)
+        .set({ currentness: "current", refreshId: old.id })
+        .where(eq(patientAnalysisState.id, "saved"));
+      expect(
+        await db.query.patientAnalysisState.findFirst({
+          where: eq(patientAnalysisState.id, "saved"),
+        }),
+      ).toMatchObject({ currentness: "stale", refreshId: null });
+      expect(await planReleaseRefreshes(env)).toBe(1);
+      expect(await planReleaseRefreshes(env)).toBe(0);
+      const next = await db.query.caseRefreshes.findFirst({
+        where: eq(caseRefreshes.activationRevision, 3),
+      });
+      expect(next).toMatchObject({
+        snapshotId: changed ? "newer-snapshot" : "current-snapshot",
+        releaseSetId: "new-release",
+      });
+      expect(next?.id).not.toBe(old.id);
+      expect(
+        await db.query.patientAnalysisState.findFirst({
+          where: eq(patientAnalysisState.id, "saved"),
+        }),
+      ).toMatchObject({ currentness: "refreshing", refreshId: next?.id });
+      await expect(
+        requestCaseRefresh({
+          patientId,
+          actorId: null,
+          billingOwnerId: patientId,
+          trigger: "release_change",
+          activationRevision: 1,
+          idempotencyKey: "delayed",
+          releaseSetId: "new-release",
+        }),
+      ).rejects.toThrow("case_refresh_activation_changed");
+    },
+  );
+
+  it.each([1, 2])(
+    "isolates an absent snapshot across a release repair page of %s",
+    async (limit) => {
+      const { db, env } = context;
+      const invalid = "000-no-snapshot";
+      await db
+        .insert(user)
+        .values({
+          id: invalid,
+          name: "Unknown snapshot",
+          email: "missing@example.test",
+          role: "patient",
+          emailVerified: false,
+          createdAt: now,
+          updatedAt: now,
+        });
+      await db
+        .insert(patientAnalysisState)
+        .values({
+          id: "bad",
+          patientId: invalid,
+          reportFamily: "second_opinion",
+          currentness: "current",
+          artifactId: "unrepairable",
+          updatedAt: now,
+        });
+      await activate("new-release", null, 0, "refresh_existing");
+      expect(await planReleaseRefreshes(env, undefined, limit, now)).toBe(
+        limit - 1,
+      );
+      const at = (seconds: number) => new Date(now.getTime() + seconds * 1000);
+      expect(await planReleaseRefreshes(env, undefined, limit, at(1))).toBe(
+        2 - limit,
+      );
+      expect(await db.query.caseRefreshes.findFirst()).toMatchObject({
+        patientId,
+        activationRevision: 1,
+      });
+      const quarantine = () =>
+        db.query.releaseRefreshRepairs.findFirst({
+          where: eq(releaseRefreshRepairs.patientId, invalid),
+        });
+      expect(await quarantine()).toMatchObject({ attempts: 1 });
+      expect(await planReleaseRefreshes(env, undefined, limit, at(60))).toBe(0);
+      expect(await planReleaseRefreshes(env, undefined, limit, at(120))).toBe(
+        0,
+      );
+      expect(await quarantine()).toMatchObject({ attempts: 2 });
+    },
+  );
+
+  it("applies the same operator transition policy in the console and the write CAS", async () => {
+    const { db, env } = context;
+    expect(await planReleaseRefreshes(env)).toBe(1);
+    const first = await db.query.caseRefreshes.findFirst();
+    if (!first) throw new Error("missing refresh");
+    const run = (
+      action: "pause" | "resume" | "cancel" | "exclude",
+      expectedRevision = first.revision,
+    ) =>
+      operateCaseRefresh({
+        action,
+        actorId: patientId,
+        refreshId: first.id,
+        reason: "fixture",
+        expectedRevision,
+      });
+    await expect(run("resume")).rejects.toMatchObject({ status: 409 });
+    const paused = await run("pause");
+    await expect(run("pause", paused.revision)).rejects.toMatchObject({
+      status: 409,
+    });
+    await expect(run("cancel")).rejects.toMatchObject({ status: 409 });
+    expect(
+      (await getCaseRefreshOperations()).refreshes[0]?.allowedActions,
+    ).toEqual(["resume", "cancel", "exclude"]);
+    const resumed = await run("resume", paused.revision);
+    for (const status of [
+      "completed",
+      "failed",
+      "partial",
+      "excluded",
+      "canceled",
+    ] as const) {
+      await db
+        .update(caseRefreshes)
+        .set({ status, completedAt: now })
+        .where(eq(caseRefreshes.id, first.id));
+      const before = await db.query.caseRefreshes.findFirst();
+      for (const action of ["pause", "resume", "cancel", "exclude"] as const)
+        await expect(run(action, resumed.revision)).rejects.toMatchObject({
+          status: 409,
+        });
+      expect(
+        (await getCaseRefreshOperations()).refreshes[0]?.allowedActions,
+      ).toEqual([]);
+      expect(await db.query.caseRefreshes.findFirst()).toEqual(before);
+    }
   });
 });

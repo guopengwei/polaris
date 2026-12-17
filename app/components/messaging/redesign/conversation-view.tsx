@@ -26,6 +26,7 @@ interface ConversationViewProps {
   unreadCount: number;
   fetcher: ReturnType<typeof useFetcher>;
   onBack?: () => void;
+  onReadPage?: () => void;
   canWrite?: boolean;
 }
 
@@ -37,6 +38,7 @@ export function ConversationView({
   unreadCount,
   fetcher,
   onBack,
+  onReadPage,
   canWrite = true,
 }: ConversationViewProps) {
   const translations = useTranslations();
@@ -70,7 +72,11 @@ export function ConversationView({
     setOlderMessages([]);
     setLoadingMore(false);
     setHasMore(messages.length >= 100);
-  }, [thread.id]);
+    return () => {
+      paginationRequestIdRef.current += 1;
+      paginationAbortControllerRef.current?.abort();
+    };
+  }, [thread.id, messages.length]);
 
   const displayedRef = useRef<Message[]>([]);
   // Reconcile every previously displayed message, including rows outside the newest page.
@@ -133,9 +139,14 @@ export function ConversationView({
 
   // Optimistic message
   const optimisticMessage =
-    canWrite && fetcher.formData?.get("content")
+    canWrite &&
+    fetcher.state === "submitting" &&
+    fetcher.formData?.get("action") === "send" &&
+    fetcher.formData.get("threadId") === thread.id &&
+    fetcher.formData.get("operationId") &&
+    fetcher.formData.get("content")
       ? {
-          id: `temp-${Date.now()}`,
+          id: `temp-${fetcher.formData.get("operationId")}`,
           content: fetcher.formData.get("content") as string,
           senderId: userId,
           senderRole: userRole,
@@ -189,6 +200,13 @@ export function ConversationView({
         // Parse date strings back to Date objects
         const parsed = fetched.map(parseMessageDates);
         setOlderMessages((prev) => [...parsed, ...prev]);
+        if (
+          canWrite &&
+          parsed.some((row) =>
+            userRole === "patient" ? !row.readByPatient : !row.readByCaregiver,
+          )
+        )
+          onReadPage?.();
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
@@ -207,7 +225,15 @@ export function ConversationView({
         setLoadingMore(false);
       }
     }
-  }, [loadingMore, hasMore, allMessages, thread.id, canWrite]);
+  }, [
+    loadingMore,
+    hasMore,
+    allMessages,
+    thread.id,
+    canWrite,
+    userRole,
+    onReadPage,
+  ]);
 
   return (
     <div className="flex h-full flex-col">
@@ -298,7 +324,11 @@ export function ConversationView({
       {/* Composer */}
       {canWrite ? (
         <div className="border-t bg-background">
-          <MessageComposer threadId={thread.id} fetcher={fetcher} />
+          <MessageComposer
+            key={thread.id}
+            threadId={thread.id}
+            fetcher={fetcher}
+          />
         </div>
       ) : (
         <p

@@ -25,7 +25,7 @@ describe("patient-scoped caregiver messages", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetThreadMessages.mockResolvedValue([{ id: "message-1" }]);
-    mockMarkMessagesAsRead.mockResolvedValue(undefined);
+    mockMarkMessagesAsRead.mockResolvedValue(1);
   });
 
   it("keeps only the selected patient thread inside the workspace", async () => {
@@ -59,6 +59,16 @@ describe("patient-scoped caregiver messages", () => {
       "/dashboard/support/patients/patient-1/messages",
     );
     expect(mockMarkMessagesAsRead).toHaveBeenCalledOnce();
+    expect(mockMarkMessagesAsRead).toHaveBeenCalledWith({
+      threadId: "thread-1",
+      userId: "caregiver-1",
+      userRole: "caregiver",
+      messageIds: ["message-1"],
+    });
+    expect(result.data.unreadCount).toBe(1);
+    expect(result.data.currentThread).toMatchObject({
+      unreadCountCaregiver: 0,
+    });
   });
 
   it("does not mutate read state for View access", async () => {

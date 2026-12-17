@@ -320,3 +320,26 @@ cannot claim a newer item's projection.
 
 The [compatibility register](compatibility-register.md) tracks Run All projections,
 canonical and family queue envelopes, recovery paths and historical readers.
+
+## Activation and inventory repair
+
+Refresh-existing cutovers key work by release, activation revision and patient.
+The active-work uniqueness index includes the revision. Selection and publication
+fences reject owners superseded by a later refresh-existing transition; future-only
+transitions still preserve valid in-flight results. Apply the release-repair
+migration before rolling out the matching app and worker.
+
+Repair processes five patients per scheduled tick. Claims persist before launch;
+a failed patient backs off from one to 64 minutes, independently of the next
+activation. Check the case_refresh.release_repair deferred/quarantined counts and
+case_refresh.recovery_lane failures. A quarantined row remains retryable. Repair
+the missing snapshot rather than replaying an old activation. Operator controls
+apply only to active, unfinished work; terminal rows require the dedicated
+failed-item workflow where eligible.
+
+Historical cohorts inventory ineligible as well as eligible source rows.
+A completed legacy artifact with a usable result and PDF reference can seed
+an empty projection as stale; an unknown snapshot requires review instead.
+A stored reference does not prove object availability. An existing selection
+always wins. Changes to inventory fingerprints interrupt the two stable passes
+required for completion, even if no new source IDs were discovered.

@@ -11,6 +11,11 @@ vi.mock("~/lib/i18n/context", () => ({
     dashboard: {
       messages: {
         pageTitle: "Messages",
+        toasts: {
+          sent: "Sent",
+          sentLive: "Sent message",
+          sendFailed: "Failed",
+        },
         search: {
           placeholder: "Search",
           noMatches: "No matches",
@@ -116,13 +121,38 @@ describe("messaging composer and touch targets", () => {
     expect(submit).toHaveBeenCalledTimes(1);
     expect(textarea.value).toBe("hello");
 
+    const operationId = submit.mock.calls[0]?.[0].get("operationId");
+    expect(operationId).toBeTruthy();
+    for (const stale of [
+      { threadId: "other", operationId },
+      { threadId: "thread-1", operationId: "other" },
+    ]) {
+      rerender(
+        <MessageComposer
+          threadId="thread-1"
+          fetcher={
+            {
+              state: "idle",
+              data: { status: "success", ...stale, messageId: "msg" },
+              submit,
+            } as never
+          }
+        />,
+      );
+      expect(textarea.value).toBe("hello");
+    }
     rerender(
       <MessageComposer
         threadId="thread-1"
         fetcher={
           {
             state: "idle",
-            data: { status: "success" },
+            data: {
+              status: "success",
+              threadId: "thread-1",
+              operationId,
+              messageId: "msg",
+            },
             submit,
           } as never
         }

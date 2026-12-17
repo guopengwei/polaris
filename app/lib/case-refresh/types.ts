@@ -94,6 +94,7 @@ export type RequestCaseRefreshCommand = {
   idempotencyKey: string;
   snapshotId?: string;
   releaseSetId?: string;
+  activationRevision?: number;
   requestedFamilies?: readonly CaseRefreshWorkType[];
   reasonCode?: string;
 };

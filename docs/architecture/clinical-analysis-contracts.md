@@ -226,8 +226,11 @@ Sources: [Gemini adapter](../../workers/ai/adapters/gemini.ts),
 
 The app and each consumer resolve their own checked-in configuration. Base
 production configuration enables schema-2 report families and
-`GROUNDED_EVIDENCE_V1_SECOND_OPINION`. The production flags for grounded Deep Search and MTB remain false. Their staging/preview consumer overrides enable
-the grounded paths. Supported transitional prompt versions remain readable;
+`GROUNDED_EVIDENCE_V1_SECOND_OPINION`. The checked-in MTB Worker
+configuration also enables `GROUNDED_EVIDENCE_V1_MTB`. The production Deep
+Search V1 flag remains false; consult the specific consumer configuration for
+staging/preview behavior. These declarations are not proof of deployed flags.
+Supported transitional prompt versions remain readable;
 "current" schema compatibility is separate from provenance, currentness, and
 clinical review.
 
@@ -251,3 +254,20 @@ adjudication of generated reports.
 The non-streaming Gemini calls in Guideline Analysis, Second Opinion, Molecular Tumor Board, Trial Matching and Deep Search use a shared request deadline. It passes the remaining time to the SDK, aborts on expiry and rejects late responses. Callers retain their own execution budgets and queue retry policies. [Gemini request implementation](../../workers/shared/gemini-request.ts)
 
 New canonical Guideline Analysis, Second Opinion, Trial Matching and Deep Search requests pin the selected snapshot’s source manifest before charging or dispatch. Previously admitted work may finish with unknown provenance if its exact inputs are unavailable. A later document correction cannot supply the missing historical source. [Publication and replay rules](clinical-lineage-compatibility.md)
+
+### Outbound research capability
+
+`GROUNDED_EVIDENCE_V1_DEEP_SEARCH` must equal the string `true` on both the
+producer and worker for new Deep Search work. False or absent means no
+external research, including legacy rounds. Production stays disabled until
+the research scope is approved. Existing reports remain readable. Reject
+disabled/unsupported requests before charging and settle existing queued
+work via the terminal failure path if it is no longer authorized.
+
+Search-enabled rounds receive only a closed vocabulary of population topics
+and question categories. A topic is a retrieval hint, never a diagnosis.
+Unsupported or ambiguous topics require clarification or a reviewed vocabulary
+change. No free text, prior answers, biomarkers or patient packets may be
+added to these prompts. Full-context synthesis, assistant responses and
+report translation must not enable search tools; they still use their
+configured model providers.

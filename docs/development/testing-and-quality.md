@@ -182,3 +182,23 @@ presentation. Deployment checks are listed in
 ## CI gate results
 
 The reusable quality workflow runs lint, tests, build and route budgets, repository hygiene, and dependency audit in independent jobs. The required summary fails if a core job is missing, skipped, cancelled or unsuccessful. Pull requests run the core checks. Pushes qualify the commit independently of the current staging revision. Manual verification of an already deployed revision can run browser tests when the repository variable PLAYWRIGHT_BASE_URL is configured. The full release runs the browser job after staging deployment. It uses credentials from the staging environment and checks the deployed revision before and after the suite.
+
+### Release attention fixtures
+
+A release through staging requires all 68 browser checks, including 20 decision,
+access and expiry cases. The ordinary manual smoke job can omit the attention suite.
+For the release job, provision fresh **synthetic** records on the isolated staging
+Worker before launch. Set the staging environment secret
+`PLAYWRIGHT_ATTENTION_FIXTURE_JSON` to an object with `synthetic: true`, `revision`
+(the exact Git SHA) and a `scenarios` map. Never commit this file or use real records.
+
+Use one entry per `{scenario}-{width}` (patient, supported, managed, arabic, expiry;
+375, 768, 1024, 1440). Each has `password`, `emails`, `ids`, `conditionIds` and
+`docs`. The email key is patient, caregiver for supported/managed, or patient and
+viewer for expiry. Use the patient key in ids and conditionIds (proxy for managed).
+Give each entry an independent patient with an open condition review. Supply a
+manual-review document keyed by the full scenario-width string in docs for
+patient/supported/managed, otherwise use an empty object. The gate checks the
+staging origin, revision, distinct IDs, HTTP responses and decisions; retries
+are disabled because the tests consume state. Reseed and rotate the fixture before
+a rerun. The test suite does not provision or delete staging records.

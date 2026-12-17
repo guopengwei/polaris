@@ -8,6 +8,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { queueReportFixture } from "./utils/report-mail-fixture";
 
 vi.mock("~/lib/jobs/todo-reminders.server", () => ({
   processTodoReminders: vi.fn(),
@@ -26,7 +27,10 @@ import {
 import { eq } from "drizzle-orm";
 import {
   emailNotifications,
+  guidelineAnalysisRuns,
   integrationDeadLetters,
+  patientCaregivers,
+  user,
 } from "~/lib/database/schema";
 import { es } from "~/lib/i18n/locales/es";
 import { createTestContext } from "./utils/test-env";
@@ -128,6 +132,7 @@ describe("notifications worker report_email queue path", () => {
       requestedBy: "patient-1",
       fileName: "guideline-analysis-report-1.pdf",
     });
+    await queueReportFixture(context, payload);
 
     const ack = vi.fn();
     const retry = vi.fn();
@@ -190,6 +195,7 @@ describe("notifications worker report_email queue path", () => {
       pdfR2Key: pdfKey,
       requestedBy: "patient-1",
     });
+    await queueReportFixture(context, payload);
 
     const execution = createExecutionContext();
     await notificationWorker.queue(
@@ -228,6 +234,7 @@ describe("notifications worker report_email queue path", () => {
       pdfR2Key: "reports/patient-1/guideline/missing.pdf",
       requestedBy: "patient-1",
     });
+    await queueReportFixture(context, payload);
 
     const ack = vi.fn();
     const retry = vi.fn();
@@ -266,6 +273,7 @@ describe("notifications worker report_email queue path", () => {
       requestedBy: "patient-1",
     });
 
+    await queueReportFixture(context, payload);
     const firstBatch = createMessageBatch(payload, {
       attempts: 1,
       ack: vi.fn(),
@@ -303,13 +311,11 @@ describe("notifications worker report_email queue path", () => {
       pdfR2Key: "reports/patient-1/guideline/missing-terminal.pdf",
       requestedBy: "patient-1",
     });
+    await queueReportFixture(context, payload);
 
     const ack = vi.fn();
     const retry = vi.fn();
-    const { persistReportEmailDelivery } = await import(
-      "@workers/notifications/report-email-delivery"
-    );
-    await persistReportEmailDelivery(context.env, payload);
+
     await context.db
       .update(emailNotifications)
       .set({ retryCount: 4 })
@@ -334,5 +340,97 @@ describe("notifications worker report_email queue path", () => {
     const deadLetters = await context.db.select().from(integrationDeadLetters);
     expect(deadLetters).toHaveLength(1);
     expect(deadLetters[0]?.queueName).toBe("polaris-notifications");
+  });
+
+  it.each([
+    "deleted",
+    "revoked",
+    "changed PDF",
+    "banned",
+    "replaced destination",
+    "upgraded distribution",
+    "changed revision",
+  ])("does not submit after %s", async (kind) => {
+    const key = "reports/synthetic.pdf";
+    const payload = createReportEmailQueueMessage({
+      to: "doctor@example.test",
+      reportType: "guideline",
+      reportId: "report-new",
+      patientId: "patient-1",
+      pdfR2Key: key,
+      requestedBy: kind === "revoked" ? "caregiver-123" : "patient-1",
+    });
+    const at = new Date();
+    await context.env.R2.put(key, "Synthetic");
+    const db = context.db;
+    if (kind === "revoked") {
+      await db
+        .insert(user)
+        .values([
+          {
+            id: "patient-1",
+            name: "Pat",
+            role: "patient",
+            email: "fixture@example.test",
+            emailVerified: true,
+            createdAt: at,
+            updatedAt: at,
+          },
+          {
+            id: "caregiver-123",
+            name: "Care",
+            role: "caregiver_support",
+            email: "helper@example.test",
+            emailVerified: true,
+            createdAt: at,
+            updatedAt: at,
+          },
+        ])
+        .onConflictDoNothing();
+      await db.insert(patientCaregivers).values({
+        id: "grant-test",
+        patientId: "patient-1",
+        caregiverId: "caregiver-123",
+        status: "accepted",
+        role: "manage",
+        manageConfirmedAt: at,
+        manageConfirmedBy: "patient-1",
+        invitedAt: at,
+        createdAt: at,
+        updatedAt: at,
+      });
+    }
+    await queueReportFixture(context, payload);
+    if (kind === "deleted") await db.delete(emailNotifications);
+    if (kind === "revoked")
+      await db.update(patientCaregivers).set({ revokedAt: at });
+    if (kind === "changed PDF")
+      await context.env.R2.put(key, "Different length");
+    if (kind === "changed revision")
+      await db
+        .update(guidelineAnalysisRuns)
+        .set({ updatedAt: new Date(at.getTime() + 12000) });
+    if (kind === "banned") await db.update(user).set({ banned: true });
+    if (kind === "replaced destination")
+      await db.update(emailNotifications).set({ to: "different@example.test" });
+    const env =
+      kind === "upgraded distribution"
+        ? { ...context.env, ANALYSIS_REPORT_V2_GUIDELINE: "true" }
+        : context.env;
+    const ack = vi.fn();
+    try {
+      await notificationWorker.queue(
+        createMessageBatch(payload, { attempts: 1, ack, retry: vi.fn() }),
+        env as Env,
+        createExecutionContext(),
+      );
+      expect(ack).toHaveBeenCalledOnce();
+      expect(sendMock).not.toHaveBeenCalled();
+      const notification = await db.query.emailNotifications.findFirst();
+      if (kind === "deleted") expect(notification).toBeUndefined();
+      else expect(notification?.status).toBe("cancelled");
+    } finally {
+      if (kind === "banned") await db.update(user).set({ banned: false });
+    }
   });
 });

@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -12,7 +12,6 @@ import {
   useRevalidator,
   useSearchParams,
 } from "react-router";
-import { toast } from "sonner";
 import {
   EmptyThreads,
   SelectThreadPlaceholder,
@@ -24,7 +23,6 @@ import { useMessagePolling } from "~/components/messaging/use-message-polling";
 import { toCareRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { messages as messageRows, messageThreads } from "~/lib/database/schema";
-import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -205,8 +203,15 @@ export async function action({
   if (actionType === "send") {
     const threadId = formData.get("threadId");
     const content = formData.get("content");
+    const operationId = formData.get("operationId");
 
-    if (typeof threadId !== "string" || typeof content !== "string") {
+    if (
+      typeof threadId !== "string" ||
+      typeof content !== "string" ||
+      typeof operationId !== "string" ||
+      !operationId ||
+      operationId.length > 128
+    ) {
       return data(
         { error: uiCopy.common.messages.invalidRequest },
         { status: 400 },
@@ -216,17 +221,27 @@ export async function action({
     const senderRole = toCareRole(user.role);
 
     try {
-      await sendMessage({
+      const message = await sendMessage({
         threadId,
         senderId: user.id,
         senderRole,
         content,
       });
-      return data({ status: "success" });
+      return data({
+        status: "success",
+        threadId,
+        operationId,
+        messageId: message.id,
+      });
     } catch (error) {
       logger.error("Failed to send message", undefined, error);
       return data(
-        { status: "error", error: uiCopy.dashboard.messages.toasts.sendFailed },
+        {
+          status: "error",
+          threadId,
+          operationId,
+          error: uiCopy.dashboard.messages.toasts.sendFailed,
+        },
         { status: 400 },
       );
     }
@@ -322,42 +337,15 @@ export default function MessagesRoute({
     userId,
     includeArchived,
   } = loaderData;
-  const t = useTranslations().dashboard.messages;
   const [searchParams, setSearchParams] = useSearchParams();
-  const sendFetcher = useFetcher<{
-    status?: "success" | "error";
-    error?: string;
-  }>();
+  const sendFetcher = useFetcher({
+    key: JSON.stringify(["chat-send", userId, currentThread?.id]),
+  });
   const revalidator = useRevalidator();
-  const [liveMessage, setLiveMessage] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(includeArchived);
 
   // Poll for new messages every 20 s
   useMessagePolling();
-
-  const lastDataRef = useRef(sendFetcher.data);
-
-  useEffect(() => {
-    if (sendFetcher.state !== "idle" || !sendFetcher.data) return;
-    if (sendFetcher.data === lastDataRef.current) return;
-    lastDataRef.current = sendFetcher.data;
-
-    if (sendFetcher.data.status === "success") {
-      toast.success(t.toasts.sent);
-      revalidator.revalidate();
-      setLiveMessage(t.toasts.sentLive);
-    } else if (sendFetcher.data.error) {
-      toast.error(sendFetcher.data.error ?? t.toasts.sendFailed);
-      setLiveMessage(sendFetcher.data.error ?? t.toasts.sendFailed);
-    }
-  }, [
-    sendFetcher.data,
-    sendFetcher.state,
-    revalidator,
-    t.toasts.sent,
-    t.toasts.sentLive,
-    t.toasts.sendFailed,
-  ]);
 
   const handleThreadSelect = (threadId: string) => {
     const nextParams = new URLSearchParams(searchParams);
@@ -386,10 +374,6 @@ export default function MessagesRoute({
 
   return (
     <>
-      <div aria-live="assertive" className="sr-only">
-        {liveMessage}
-      </div>
-
       {threads.length === 0 && !showArchived ? (
         <EmptyThreads userRole={userRole} />
       ) : (
@@ -408,13 +392,14 @@ export default function MessagesRoute({
         >
           {currentThread && initialMessages ? (
             <ConversationView
-              key={currentThread.id}
+              key={JSON.stringify([userId, currentThread.id])}
               thread={currentThread}
               messages={initialMessages}
               userRole={userRole}
               userId={userId}
               unreadCount={unreadCount}
               fetcher={sendFetcher}
+              onReadPage={() => void revalidator.revalidate()}
               onBack={handleBack}
               canWrite={loaderData.canWriteMessages !== false}
             />

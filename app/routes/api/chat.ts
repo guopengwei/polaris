@@ -12,6 +12,14 @@ import {
 } from "~/lib/assistant/release";
 import { estimateTokenUsage } from "~/lib/assistant/token-estimator";
 import {
+  assistantTurn,
+  completedHistory,
+} from "~/lib/assistant/turn-history.server";
+import {
+  storedTurnResponse,
+  streamAssistantTurn,
+} from "~/lib/assistant/turn-stream.server";
+import {
   detectAcuteRisk,
   getAcuteRiskResponse,
 } from "~/lib/clinical/acute-risk";
@@ -32,7 +40,6 @@ import {
   createAssistantMessage,
   getAssistantSession,
   getAssistantThreadMessages,
-  touchAssistantSession,
   updateUsageCounters,
 } from "~/lib/services/assistant-workspace.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
@@ -183,6 +190,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ error: errorsT.missingMessages }, { status: 400 });
     }
     const lastClientMessage = messages[messages.length - 1];
+    const operationId = lastClientMessage?.id;
+    if (!operationId?.trim()) {
+      return data({ error: errorsT.invalidRequestBody }, { status: 400 });
+    }
     const userMessageContent = extractTextFromMessage(lastClientMessage).trim();
     if (
       !userMessageContent ||
@@ -226,9 +237,6 @@ export async function action({ request, context }: ActionFunctionArgs) {
     }
 
     const acuteRisk = detectAcuteRisk(userMessageContent);
-    if (!acuteRisk) {
-      await enforceAssistantRateLimit(patientId);
-    }
     if (
       !acuteRisk &&
       !isAssistantAiReleaseApproved(env.PATIENT_ASSISTANT_AI_RELEASE_APPROVED)
@@ -245,6 +253,18 @@ export async function action({ request, context }: ActionFunctionArgs) {
       );
     }
 
+    const { userMessageId, assistantMessageId, recover } = await assistantTurn({
+      patientId,
+      sessionId,
+      actorId: user.id,
+      actorRole,
+      operationId,
+      prompt: userMessageContent,
+    });
+    const recovered = await recover();
+    if (recovered) return recovered;
+    if (!acuteRisk) await enforceAssistantRateLimit(patientId);
+
     const existingMessages = await getAssistantThreadMessages(
       patientId,
       sessionId,
@@ -252,8 +272,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     );
 
     // Persist user message
-    const userMessageId = crypto.randomUUID();
-    await createAssistantMessage({
+    const claimed = await createAssistantMessage({
       id: userMessageId,
       sessionId,
       patientId,
@@ -264,6 +283,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       content: userMessageContent,
       metadata: JSON.stringify({
         source: "workspace-ai-sdk",
+        operationId,
         language,
         actorId: user.id,
         actorRole: user.role,
@@ -271,9 +291,16 @@ export async function action({ request, context }: ActionFunctionArgs) {
       createdAt: new Date(),
     });
 
-    await touchAssistantSession(patientId, sessionId, actorAccess);
+    if (!claimed) {
+      // A concurrent request won the insert. Never run or count this turn twice.
+      const receipt = await recover();
+      return (
+        receipt ??
+        data({ error: errorsT.failedToProcessRequest }, { status: 409 })
+      );
+    }
 
-    const sanitizedHistory = existingMessages.map(toUiMessage);
+    const sanitizedHistory = completedHistory(existingMessages);
     const promptTokensEstimate = estimateTokenUsage(userMessageContent);
 
     await updateUsageCounters(patientId, {
@@ -286,8 +313,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
     if (acuteRisk) {
       const responseText = getAcuteRiskResponse(language);
       const completionTokens = estimateTokenUsage(responseText);
-      await createAssistantMessage({
-        id: crypto.randomUUID(),
+      const stored = await createAssistantMessage({
+        id: assistantMessageId,
         sessionId,
         patientId,
         actorId: null,
@@ -297,6 +324,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         content: responseText,
         metadata: JSON.stringify({
           source: "deterministic-acute-risk-router",
+          operationId,
           language,
           riskCategory: acuteRisk.category,
           ruleId: acuteRisk.ruleId,
@@ -305,15 +333,13 @@ export async function action({ request, context }: ActionFunctionArgs) {
         tokenCount: completionTokens,
         createdAt: new Date(),
       });
-      await Promise.all([
-        touchAssistantSession(patientId, sessionId, actorAccess),
-        updateUsageCounters(patientId, {
-          prompts: 0,
-          responses: 1,
-          tokensPrompt: 0,
-          tokensCompletion: completionTokens,
-        }),
-      ]);
+      if (!stored) throw new Error("assistant_turn_not_persisted");
+      await updateUsageCounters(patientId, {
+        prompts: 0,
+        responses: 1,
+        tokensPrompt: 0,
+        tokensCompletion: completionTokens,
+      });
       metrics.record("clinical_safety.triage", {
         dims: {
           feature: "assistant.chat",
@@ -325,14 +351,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         traceId: sessionId,
         requestId,
       });
-      return new Response(responseText, {
-        status: 200,
-        headers: {
-          "Cache-Control": "private, no-store, max-age=0",
-          "Content-Type": "text/plain; charset=utf-8",
-          "X-Polaris-Safety-Status": "escalated",
-        },
-      });
+      return storedTurnResponse(operationId, responseText, "complete", true);
     }
 
     // Load clinical context only after validation, authorization, and rate limit.
@@ -395,10 +414,14 @@ ${supplementalContext}
       system: [systemPrompt, contextPrompt, supplementalContextPrompt]
         .filter(Boolean)
         .join("\n\n"),
-      onFinish: async ({ text, usage, finishReason }) => {
-        // Persist assistant message
-        const assistantMessageId = crypto.randomUUID();
-        await createAssistantMessage({
+      abortSignal: request.signal,
+    });
+
+    return streamAssistantTurn(
+      result.stream,
+      operationId,
+      async ({ text, usage, finishReason, state }) => {
+        const stored = await createAssistantMessage({
           id: assistantMessageId,
           sessionId,
           patientId,
@@ -410,32 +433,24 @@ ${supplementalContext}
           metadata: JSON.stringify({
             source: "workspace-ai-sdk",
             model: env.GEMINI_MODEL,
+            operationId,
             usage,
             language,
             finishReason,
-            safetyStatus: finishReason === "stop" ? "completed" : "incomplete",
+            safetyStatus: state === "complete" ? "completed" : "incomplete",
           }),
-          tokenCount: usage.totalTokens,
+          tokenCount: usage?.totalTokens,
           createdAt: new Date(),
         });
 
-        // Update session activity
-        await touchAssistantSession(patientId, sessionId, actorAccess);
-
-        // Update usage counters
-        const requestTokens =
-          "promptTokens" in usage
-            ? Math.max((usage.promptTokens as number) ?? 0, 0)
-            : promptTokensEstimate;
+        if (!stored) throw new Error("assistant_turn_not_persisted");
+        const requestTokens = usage?.inputTokens ?? promptTokensEstimate;
         const promptTokenActual = Math.max(
           requestTokens - promptTokensEstimate,
           0,
         );
         const completionTokens =
-          ("completionTokens" in usage
-            ? (usage.completionTokens as number)
-            : undefined) || estimateTokenUsage(text);
-
+          usage?.outputTokens ?? estimateTokenUsage(text);
         await updateUsageCounters(patientId, {
           prompts: 0,
           responses: 1,
@@ -461,7 +476,7 @@ ${supplementalContext}
           dims: {
             provider: "gemini",
             feature: "assistant.chat",
-            status: "succeeded",
+            status: state === "complete" ? "succeeded" : "incomplete",
           },
           values: {
             durationMs: streamDurationMs,
@@ -471,16 +486,7 @@ ${supplementalContext}
           requestId,
         });
       },
-    });
-
-    // Return a plain text stream (deltas only) so the client can consume the
-    // response without bundling the AI SDK UI stream helpers.
-    return result.toTextStreamResponse({
-      headers: {
-        "Cache-Control": "private, no-store, max-age=0",
-        "X-Polaris-Safety-Status": "screened-non-acute",
-      },
-    });
+    );
   } catch (error) {
     if (error instanceof Response) {
       throw error;
@@ -536,7 +542,7 @@ async function readJsonBodyWithLimit(request: Request, maxBytes: number) {
 }
 
 function extractTextFromMessage(message: UIMessage | undefined) {
-  if (!message || message.role !== "user") {
+  if (message?.role !== "user") {
     return "";
   }
   return message.parts
@@ -558,19 +564,4 @@ function parseSnapshotDocumentIds(value: string | null | undefined): string[] {
   } catch {
     return [];
   }
-}
-
-function toUiMessage(
-  message: Awaited<ReturnType<typeof getAssistantThreadMessages>>[number],
-): UIMessage {
-  return {
-    id: message.id,
-    role: message.role,
-    parts: [
-      {
-        type: "text" as const,
-        text: message.content,
-      },
-    ],
-  };
 }

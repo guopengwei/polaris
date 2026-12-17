@@ -173,17 +173,18 @@ function withProfessionalCapability(
 export async function resolvePatientWorkspaceAccessForActor(
   actorId: string,
   patientId: string,
+  database = db,
 ): Promise<PatientWorkspaceAccess> {
   const [actor, patient] = await Promise.all([
-    db.query.user.findFirst({ where: eq(users.id, actorId) }),
-    db.query.user.findFirst({ where: eq(users.id, patientId) }),
+    database.query.user.findFirst({ where: eq(users.id, actorId) }),
+    database.query.user.findFirst({ where: eq(users.id, patientId) }),
   ]);
-  if (!actor || !patient || patient.banned)
+  if (!actor || actor.banned || !patient || patient.banned)
     throw new Response(null, { status: 404 });
   const relationship =
     isCaregiverRole(actor.role) &&
     !(patient.isProxy && patient.proxyOwnerId === actor.id && !actor.banned)
-      ? await db.query.patientCaregivers.findFirst({
+      ? await database.query.patientCaregivers.findFirst({
           where: and(
             eq(patientCaregivers.patientId, patientId),
             eq(patientCaregivers.caregiverId, actorId),

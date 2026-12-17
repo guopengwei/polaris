@@ -28,6 +28,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
+import { deepSearchPermitted, searchTopic } from "./deep-search-scope.server";
 import {
   ensureLatestSnapshot,
   getSnapshotDataHash,
@@ -124,7 +125,7 @@ export type DeepSearchContext = {
 
 export class DeepSearchTriggerError extends Error {
   constructor(
-    public readonly code: "insufficient_data",
+    public readonly code: "insufficient_data" | "start_failed",
     message: string,
     public readonly statusCode = 400,
   ) {
@@ -344,6 +345,16 @@ export async function triggerDeepSearch(
     generationDependencyKey?: string;
   },
 ): Promise<TriggerDeepSearchResult> {
+  const resolvedLanguage: LanguageCode = isLanguageCode(input.language)
+    ? input.language
+    : DEFAULT_LANGUAGE;
+  const uiCopy = getMergedDictionary(resolvedLanguage);
+  if (!deepSearchPermitted(env))
+    throw new DeepSearchTriggerError(
+      "start_failed",
+      uiCopy.dashboard.deepSearch.newSearch.toastError,
+      503,
+    );
   const queue = env.DEEP_SEARCH_QUEUE;
   if (!queue) {
     throw new Error("DEEP_SEARCH_QUEUE binding is not configured");
@@ -352,10 +363,6 @@ export async function triggerDeepSearch(
   // Build or refresh snapshot before charging credits
   const snapshot = await ensureLatestSnapshot(db, input.patientId);
   const versions = getRequestedAnalysisReportVersions(env, "deep_search");
-  const resolvedLanguage: LanguageCode = isLanguageCode(input.language)
-    ? input.language
-    : DEFAULT_LANGUAGE;
-  const uiCopy = getMergedDictionary(resolvedLanguage);
   if (!snapshot?.summary) {
     throw new DeepSearchTriggerError(
       "insufficient_data",
@@ -364,6 +371,17 @@ export async function triggerDeepSearch(
     );
   }
 
+  if (
+    !searchTopic({
+      userQuery: input.userQuery,
+      patientContext: snapshot.summary,
+    })
+  )
+    throw new DeepSearchTriggerError(
+      "start_failed",
+      uiCopy.dashboard.deepSearch.newSearch.toastError,
+      422,
+    );
   const reportId = crypto.randomUUID();
   let paymentRecordId: string | null = null;
   let reportInserted = false;
@@ -384,7 +402,8 @@ export async function triggerDeepSearch(
     language: resolvedLanguage,
     audience: input.userRole === "patient" ? "patient" : "support",
     dependencyKey:
-      "exact-citations-v1:" + (input.generationDependencyKey ?? queryHash),
+      "exact-citations-topic-v2:" +
+      (input.generationDependencyKey ?? queryHash),
   });
   const paymentMode = input.paymentMode ?? "charge";
 

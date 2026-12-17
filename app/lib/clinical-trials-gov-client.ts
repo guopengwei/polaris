@@ -30,6 +30,48 @@ export function registryPageUrl(
   return url.toString();
 }
 
+// Bound decoded bytes, including chunked and compressed responses, before
+// parsing. Reject the entire page rather than silently dropping a study.
+const MAX_REGISTRY_PAGE_BYTES = 8 * 1024 * 1024;
+class OversizedRegistryPage extends Error {
+  constructor() {
+    super("registry-page-too-large");
+  }
+}
+
+async function readRegistryPage(response: Response): Promise<unknown> {
+  if (!response.body) {
+    // Non-streaming adapters can expose JSON directly.
+    const page: unknown = await response.json();
+    if (
+      new TextEncoder().encode(JSON.stringify(page)).byteLength >
+      MAX_REGISTRY_PAGE_BYTES
+    )
+      throw new OversizedRegistryPage();
+    return page;
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let bytes = 0;
+  const chunks: string[] = [];
+  try {
+    while (true) {
+      const next = await reader.read();
+      if (next.done) break;
+      bytes += next.value.byteLength;
+      if (bytes > MAX_REGISTRY_PAGE_BYTES) {
+        await reader.cancel().catch(() => {});
+        throw new OversizedRegistryPage();
+      }
+      chunks.push(decoder.decode(next.value, { stream: true }));
+    }
+    chunks.push(decoder.decode());
+    return JSON.parse(chunks.join(""));
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function fetchRegistryPage(
   url: string,
   options: {
@@ -57,7 +99,7 @@ export async function fetchRegistryPage(
         signal: controller.signal,
       });
       if (!response.ok) throw new Error(`upstream-http-${response.status}`);
-      const page: unknown = await response.json();
+      const page = await readRegistryPage(response);
       if (!isRegistryPage(page)) {
         throw new Error("invalid-registry-page");
       }
@@ -66,7 +108,8 @@ export async function fetchRegistryPage(
         nextPageToken: page.nextPageToken || undefined,
       };
     } catch (error) {
-      if (attempt >= options.attempts) throw error;
+      if (error instanceof OversizedRegistryPage || attempt >= options.attempts)
+        throw error;
     } finally {
       clearTimeout(timer);
     }

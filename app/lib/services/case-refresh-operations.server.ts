@@ -15,10 +15,35 @@ import {
   user,
 } from "~/lib/database/schema";
 
+type RefreshAction = "pause" | "resume" | "cancel" | "exclude";
+
+// One transition policy supplies both the admin controls and the write guard.
+function allowedActions(
+  row: Pick<
+    typeof caseRefreshes.$inferSelect,
+    "status" | "reasonCode" | "completedAt"
+  >,
+): RefreshAction[] {
+  if (row.completedAt !== null) return [];
+  switch (row.status) {
+    case "planned":
+    case "waiting_for_review":
+    case "queued":
+    case "running":
+      return [
+        row.reasonCode === "operator_paused" ? "resume" : "pause",
+        "cancel",
+        "exclude",
+      ];
+    default:
+      return [];
+  }
+}
+
 export async function operateCaseRefresh(input: {
   refreshId: string;
   actorId: string;
-  action: "pause" | "resume" | "cancel" | "exclude";
+  action: RefreshAction;
   expectedRevision: number;
   reason: string;
 }) {
@@ -35,6 +60,8 @@ export async function operateCaseRefresh(input: {
   if (!actor || !isAdminRole(actor.role))
     throw new Response(null, { status: 403 });
   if (!refresh) throw new Response(null, { status: 404 });
+  if (!allowedActions(refresh).includes(input.action))
+    throw new Response("invalid_refresh_transition", { status: 409 });
   const now = new Date();
   const targetStatus =
     input.action === "cancel"
@@ -68,6 +95,9 @@ export async function operateCaseRefresh(input: {
       and(
         eq(caseRefreshes.id, refresh.id),
         eq(caseRefreshes.revision, input.expectedRevision),
+        eq(caseRefreshes.status, refresh.status),
+        sql`${caseRefreshes.completedAt} IS NULL`,
+        sql`${caseRefreshes.reasonCode} IS ${refresh.reasonCode}`,
       ),
     )
     .returning();
@@ -123,6 +153,8 @@ export async function getCaseRefreshOperations(limit = 25) {
         patientId: caseRefreshes.patientId,
         trigger: caseRefreshes.trigger,
         status: caseRefreshes.status,
+        completedAt: caseRefreshes.completedAt,
+        reasonCode: caseRefreshes.reasonCode,
         revision: caseRefreshes.revision,
         releaseSetId: caseRefreshes.releaseSetId,
         snapshotId: caseRefreshes.snapshotId,
@@ -188,6 +220,7 @@ export async function getCaseRefreshOperations(limit = 25) {
   return {
     refreshes: refreshes.map((refresh) => ({
       ...refresh,
+      allowedActions: allowedActions(refresh),
       itemCount: Number(refresh.itemCount),
       updatedAt: refresh.updatedAt.toISOString(),
     })),

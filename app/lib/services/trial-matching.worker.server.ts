@@ -191,39 +191,6 @@ export async function triggerTrialMatchingJob(
     throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
   }
 
-  if (suppliedJobId) {
-    const activeSuppliedJob = await findActiveTrialMatchingJobById(
-      suppliedJobId,
-      input.patientId,
-      versions,
-    );
-    if (activeSuppliedJob) {
-      await enqueueTrialMatchingJobForRecord(env, activeSuppliedJob, {
-        language: input.language,
-        searchOverrides: input.searchOverrides,
-        strictLocation: input.strictLocation,
-      });
-      return { jobId: activeSuppliedJob.id, paymentRecordId: null };
-    }
-  }
-
-  if (runtimeV2Enabled && !input.force) {
-    const activeCanonicalJob = await findActiveCanonicalTrialMatchingJob(
-      input.patientId,
-      versions,
-    );
-    if (activeCanonicalJob) {
-      return { jobId: activeCanonicalJob.id, paymentRecordId: null };
-    }
-  }
-
-  const activeJob = input.force
-    ? null
-    : await findActiveTrialMatchingJob(input.patientId, versions);
-  if (activeJob) {
-    return { jobId: activeJob.id, paymentRecordId: null };
-  }
-
   const limit = clampTrialAssessmentLimit(input.assessmentLimit);
   const snapshot = await resolveSnapshot(
     input.patientId,
@@ -247,7 +214,7 @@ export async function triggerTrialMatchingJob(
       strictLocation: input.strictLocation === true,
     }),
   );
-  let generationKey = buildVersionedAnalysisKey({
+  const requestKey = buildVersionedAnalysisKey({
     engine: "trial_matcher",
     ...versions,
     inputHash: snapshot.inputHash,
@@ -255,6 +222,31 @@ export async function triggerTrialMatchingJob(
     audience: input.userRole === "patient" ? "patient" : "support",
     dependencyKey: requestDependencyHash,
   });
+  // An incompatible active run must not masquerade as this search. The
+  // per-patient/version uniqueness constraint prevents starting it in parallel.
+  const active = await findActiveTrialMatchingJob(input.patientId, versions);
+  if (active) {
+    if (
+      !sameGeneration(active, requestKey) ||
+      (suppliedJobId && active.id !== suppliedJobId) ||
+      (!suppliedJobId && input.force)
+    )
+      throw new Error(actionsT.startMatchingError);
+    if (suppliedJobId)
+      await enqueueTrialMatchingJobForRecord(env, active, {
+        language: resolvedUiLanguage,
+        searchOverrides: input.searchOverrides,
+        strictLocation: input.strictLocation,
+      });
+    return { jobId: active.id, paymentRecordId: null };
+  }
+  if (
+    runtimeV2Enabled &&
+    (await findActiveCanonicalTrialMatchingJob(input.patientId, versions))
+  )
+    throw new Error(actionsT.startMatchingError);
+
+  let generationKey = requestKey;
   if (!suppliedJobId && !input.force) {
     const cached = await findCachedCompletedJob(
       input.patientId,
@@ -324,7 +316,12 @@ export async function triggerTrialMatchingJob(
           input.patientId,
           versions,
         );
-        if (activeConflict) {
+        if (
+          activeConflict &&
+          sameGeneration(activeConflict, requestKey) &&
+          !input.force &&
+          !suppliedJobId
+        ) {
           await refundPaymentRecord(
             paymentRecordId,
             "trial_matching_duplicate_active_job",
@@ -338,7 +335,7 @@ export async function triggerTrialMatchingJob(
           input.patientId,
           versions,
         );
-        if (activeConflict) {
+        if (activeConflict && sameGeneration(activeConflict, requestKey)) {
           if (paymentRecordId) {
             await refundPaymentRecord(
               paymentRecordId,
@@ -346,7 +343,7 @@ export async function triggerTrialMatchingJob(
             );
           }
           await enqueueTrialMatchingJobForRecord(env, activeConflict, {
-            language: input.language,
+            language: resolvedUiLanguage,
             searchOverrides: input.searchOverrides,
             strictLocation: input.strictLocation,
           });
@@ -372,7 +369,7 @@ export async function triggerTrialMatchingJob(
           snapshotId: snapshot.id ?? undefined,
           contextHash: snapshot.inputHash,
           assessmentLimit: limit,
-          language: input.language,
+          language: resolvedUiLanguage,
           metadata: {
             phase: "search",
             assessmentLimit: limit,
@@ -395,7 +392,7 @@ export async function triggerTrialMatchingJob(
       snapshotId: snapshot.id ?? undefined,
       contextHash: snapshot.inputHash,
       assessmentLimit: limit,
-      language: input.language,
+      language: resolvedUiLanguage,
       traceId,
       ...versions,
       metadata: {
@@ -512,7 +509,7 @@ export async function triggerSingleTrialAssessment(
       requestedBy: input.requestedBy,
       contextHash: snapshot.inputHash,
       snapshotId: snapshot.id ?? undefined,
-      language: input.language,
+      language: resolvedUiLanguage,
       traceId,
       ...versions,
       metadata: {
@@ -765,6 +762,12 @@ async function findActiveSingleTrialAssessmentJob(
   return job ?? null;
 }
 
+function sameGeneration(job: TrialMatchingJobRecord, key: string): boolean {
+  return (
+    job.generationKey === key || job.generationKey === `${key}:retry-${job.id}`
+  );
+}
+
 /** Reuse only an exact, published run. Starting time bounds source age
  * conservatively even when assessment takes longer than the cache window. */
 async function findCachedCompletedJob(
@@ -796,10 +799,7 @@ async function findCachedCompletedJob(
   if (
     !job?.startedAt ||
     job.matchCount <= 0 ||
-    !(
-      job.generationKey === generationKey ||
-      job.generationKey === `${generationKey}:retry-${job.id}`
-    ) ||
+    !sameGeneration(job, generationKey) ||
     !(
       job.startedAt.getTime() <= Date.now() &&
       Date.now() - job.startedAt.getTime() < 15 * 60_000

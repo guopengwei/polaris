@@ -777,8 +777,6 @@ export class TrialSearchDiscovery {
     }
     return url.toString();
   }
-
-  // biome-ignore lint/suspicious/noExplicitAny: External API response structure
 }
 
 export function validateDiscoveryResult(

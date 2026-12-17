@@ -25,30 +25,21 @@ import {
 import { db } from "~/lib/database/db.server";
 import {
   careTeamMembers,
-  emailNotifications,
   patientCaregivers,
   type SelectTodo,
   todo,
   user,
 } from "~/lib/database/schema";
-import { env as appEnv } from "~/lib/env.server";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import {
-  managedPatientRoutes,
-  patientRoutes,
-  supportRoutes,
-  withQuery,
-} from "~/lib/routes";
-import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
+import { patientRoutes, supportRoutes, withQuery } from "~/lib/routes";
 import {
   type PatientWorkspaceCapability,
   resolvePatientWorkspaceAccess,
 } from "~/lib/services/patient-workspace-access-request.server";
-import { getUserLanguage } from "~/lib/services/user-language.server";
+import { queueCreatedTask } from "~/lib/services/task-mail.server";
 import { formatDate, parseTodoDueDate } from "~/lib/utils";
 import { createTodoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -205,55 +196,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
         updatedAt: now,
       });
 
-      // Queue email notification (proxy patients notify the owning caregiver).
-      const notificationRecipient =
-        await resolveNotificationRecipientUser(patientId);
-
-      if (notificationRecipient) {
-        const priorityColors: Record<string, string> = {
-          low: "#64748b",
-          normal: "#0891b2",
-          high: "#f59e0b",
-          urgent: "#dc2626",
-        };
-
-        const language = await getUserLanguage(notificationRecipient.userId);
-        const todosUrl = notificationRecipient.isProxyTarget
-          ? `${appEnv.APP_BASE_URL}${managedPatientRoutes.tasks(patientId)}`
-          : `${appEnv.APP_BASE_URL}${patientRoutes.tasks()}`;
-
-        const emailData = {
-          language,
-          firstName: notificationRecipient.name || "there",
-          title: submission.value.title,
-          dueDate: dueDateValue
-            ? new Intl.DateTimeFormat(getIntlLocaleTag(language), {
-                dateStyle: "full",
-                timeStyle: "short",
-              }).format(dueDateValue)
-            : undefined,
-          priority: submission.value.priority || "normal",
-          priorityColor:
-            priorityColors[submission.value.priority || "normal"] ||
-            priorityColors.normal,
-          category: (submission.value.category || "other").replace("_", " "),
-          notes: submission.value.notes || undefined,
-          createdByName: currentUser.name,
-          todosUrl,
-          todoId,
-        };
-
-        await db.insert(emailNotifications).values({
-          id: crypto.randomUUID(),
-          to: notificationRecipient.email,
-          subject: "",
-          template: "todo_created",
-          priority: "normal",
-          status: "pending",
-          data: JSON.stringify(emailData),
-          createdAt: now,
-        });
-      }
+      await queueCreatedTask(patientId, todoId);
       break;
     }
     case "delete": {

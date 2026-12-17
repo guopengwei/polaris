@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, type TestInfo, test } from "@playwright/test";
+import { requireAttentionScenarios } from "../scripts/quality/staging-browser";
 
 // Sign-in requests contain reusable credentials and session cookies.
 test.use({ trace: "off" });
@@ -12,34 +13,66 @@ type Fixture = {
   conditionIds: Record<string, string>;
   docs: Record<string, string>;
 };
+const scenarios =
+  process.env.PLAYWRIGHT_REQUIRE_ATTENTION === "true"
+    ? requireAttentionScenarios(
+        process.env.PLAYWRIGHT_ATTENTION_FIXTURE_JSON,
+        process.env.GITHUB_SHA,
+        process.env.PLAYWRIGHT_BASE_URL,
+      )
+    : null;
 const fixturePath = process.env.PLAYWRIGHT_ATTENTION_FIXTURE;
 const fixture: Fixture | null = fixturePath
   ? JSON.parse(readFileSync(fixturePath, "utf8"))
   : null;
-function getFixture(): Fixture {
-  if (!fixture) throw new Error("synthetic_fixture_required");
-  return fixture;
+function getFixture(name: string, info: TestInfo): Fixture {
+  const selected = scenarios
+    ? scenarios[`${name}-${info.project.use.viewport?.width}`]
+    : fixture;
+  if (!selected) throw new Error("synthetic_fixture_required");
+  return selected;
 }
 test.setTimeout(120_000);
 test.beforeEach(() =>
   test.skip(
-    !fixture,
+    !fixture && !scenarios,
     "Set PLAYWRIGHT_ATTENTION_FIXTURE to a private synthetic staging fixture file.",
   ),
 );
-async function login(page: Page, persona: "patient" | "caregiver" | "viewer") {
+async function navigate(page: Page, url: string) {
+  expect((await page.goto(url))?.status()).toBe(200);
+}
+async function checkIssue(
+  page: Page,
+  patientId: string,
+  id: string,
+  expectedGroup: string,
+) {
+  const response = await page.request.get(`/api/patients/${patientId}/actions`);
+  expect(response.status()).toBe(200);
+  const { issues } = (await response.json()) as {
+    issues: { id: string; group: string }[];
+  };
+  expect(issues.find((issue) => issue.id === id)?.group).toBe(expectedGroup);
+}
+async function login(
+  page: Page,
+  selected: Fixture,
+  persona: "patient" | "caregiver" | "viewer",
+) {
   await page.context().clearCookies();
-  await page.goto("/auth/sign-in");
-  const email = getFixture().emails[persona];
+  await navigate(page, "/auth/sign-in");
+  const email = selected.emails[persona];
   if (!email) throw new Error("synthetic_persona_required");
   await page.locator('input[name="email"]').fill(email);
-  await page.locator('input[name="password"]').fill(getFixture().password);
+  await page.locator('input[name="password"]').fill(selected.password);
   await page.locator('button[type="submit"]').click();
   await page.waitForURL(/\/dashboard/u);
-  await page.request.post("/settings/language", {
+  const language = await page.request.post("/settings/language", {
     form: { language: "en" },
     headers: { Origin: new URL(page.url()).origin },
   });
+  expect(language.ok()).toBe(true);
 }
 async function accessible(page: Page) {
   const issues = (
@@ -59,21 +92,26 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
     page,
   }, testInfo) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await login(page, workspace === "patient" ? "patient" : "caregiver");
+    const selected = getFixture(workspace, testInfo);
+    await login(
+      page,
+      selected,
+      workspace === "patient" ? "patient" : "caregiver",
+    );
     const base =
       workspace === "patient"
         ? "/dashboard"
         : workspace === "supported"
-          ? `/dashboard/support/patients/${getFixture().ids.patient}`
-          : `/dashboard/managed-patients/${getFixture().ids.proxy}`;
+          ? `/dashboard/support/patients/${selected.ids.patient}`
+          : `/dashboard/managed-patients/${selected.ids.proxy}`;
     const patientId =
-      workspace === "managed"
-        ? getFixture().ids.proxy
-        : getFixture().ids.patient;
+      workspace === "managed" ? selected.ids.proxy : selected.ids.patient;
     const width = testInfo.project.use.viewport?.width ?? 1440;
-    const documentId = getFixture().docs[`${workspace}-${width}`];
+    const documentId = selected.docs[`${workspace}-${width}`];
+    if (!patientId || !documentId) throw new Error("missing_document_fixture");
+    await checkIssue(page, patientId, `document:${documentId}`, "input");
     const destination = `${base}/documents?lang=en&attention=document%3A${documentId}`;
-    await page.goto(destination);
+    await navigate(page, destination);
     const panel = page.getByRole("dialog");
     await expect(panel.locator("#review-markdown")).toBeVisible();
     await page.route("**/api/patients/*/actions*", async (route) => {
@@ -126,7 +164,7 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(page).toHaveURL(new RegExp(`${base}/documents\\?lang=en$`));
-    await page.goto(destination);
+    await navigate(page, destination);
     await expect(panel.locator("#review-diagnoses")).toHaveValue(
       "Synthetic diagnosis",
     );
@@ -136,21 +174,13 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
     await expect(
       panel.getByRole("status").filter({ hasText: /Saved/u }).first(),
     ).toBeVisible({ timeout: 30_000 });
-    const response = await page.request.get(
-      `/api/patients/${patientId}/actions`,
-    );
-    expect(response.status()).toBe(200);
-    const result = (await response.json()) as {
-      issues: { id: string; group: string }[];
-    };
-    expect(
-      result.issues.find((issue) => issue.id === `document:${documentId}`)
-        ?.group,
-    ).toBe("resolved");
+    await checkIssue(page, patientId, `document:${documentId}`, "resolved");
     await page.keyboard.press("Escape");
     const conditionId =
-      getFixture().conditionIds[workspace === "managed" ? "proxy" : "patient"];
-    await page.goto(
+      selected.conditionIds[workspace === "managed" ? "proxy" : "patient"];
+    await checkIssue(page, patientId, `review:${conditionId}`, "input");
+    await navigate(
+      page,
       `${base}/needs-attention?lang=en&attention=review%3A${conditionId}`,
     );
     await expect(panel.locator("#condition-label")).toBeVisible();
@@ -179,6 +209,7 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
       panel.getByRole("status").filter({ hasText: /Saved/u }).first(),
     ).toBeVisible({ timeout: 30_000 });
     await page.keyboard.press("Escape");
+    await checkIssue(page, patientId, `review:${conditionId}`, "resolved");
     await expect(page.locator(":focus")).toBeVisible();
   });
 }
@@ -186,13 +217,16 @@ test("Arabic RTL, dark theme and reduced motion keep the manual form accessible"
   page,
 }, testInfo) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await login(page, "patient");
-  await page.request.post("/settings/language", {
+  const selected = getFixture("arabic", testInfo);
+  await login(page, selected, "patient");
+  const language = await page.request.post("/settings/language", {
     form: { language: "ar" },
     headers: { Origin: new URL(page.url()).origin },
   });
-  await page.goto(
-    `/dashboard/needs-attention?lang=ar&attention=review%3A${getFixture().conditionIds.patient}`,
+  expect(language.ok()).toBe(true);
+  await navigate(
+    page,
+    `/dashboard/needs-attention?lang=ar&attention=review%3A${selected.conditionIds.patient}`,
   );
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(
@@ -211,20 +245,22 @@ test("Arabic RTL, dark theme and reduced motion keep the manual form accessible"
 });
 test("View caregivers cannot submit decisions and expired sessions return to sign-in", async ({
   page,
-}) => {
-  await login(page, "viewer");
-  await page.goto(
-    `/dashboard/support/patients/${getFixture().ids.patient}/needs-attention?attention=review%3A${getFixture().conditionIds.patient}`,
+}, testInfo) => {
+  const selected = getFixture("expiry", testInfo);
+  await login(page, selected, "viewer");
+  await navigate(
+    page,
+    `/dashboard/support/patients/${selected.ids.patient}/needs-attention?attention=review%3A${selected.conditionIds.patient}`,
   );
   await expect(
     page.getByRole("dialog").locator("#condition-label"),
   ).toBeDisabled();
   const response = await page.request.post(
-    `/api/patients/${getFixture().ids.patient}/actions`,
+    `/api/patients/${selected.ids.patient}/actions`,
     {
       data: {
         intent: "resolve",
-        issueId: `review:${getFixture().conditionIds.patient}`,
+        issueId: `review:${selected.conditionIds.patient}`,
         expectedRevision: 0,
         sourceFingerprint: "fixture",
         idempotencyKey: "view-denied",
@@ -238,13 +274,21 @@ test("View caregivers cannot submit decisions and expired sessions return to sig
     },
   );
   expect(response.status()).toBe(403);
-  await login(page, "patient");
-  const returnPath = `/dashboard/needs-attention?attention=review%3A${getFixture().conditionIds.patient}`;
-  await page.goto(returnPath);
+  await login(page, selected, "patient");
+  const returnPath = `/dashboard/needs-attention?attention=review%3A${selected.conditionIds.patient}`;
+  await navigate(page, returnPath);
   await page
     .getByRole("dialog")
     .locator("#decision-reason")
     .fill("Not submitted after session expiry");
+  const currentPatient = selected.ids.patient;
+  if (!currentPatient) throw new Error("missing_patient_fixture");
+  await checkIssue(
+    page,
+    currentPatient,
+    `review:${selected.conditionIds.patient}`,
+    "input",
+  );
   await page.context().clearCookies();
   await page
     .getByRole("dialog")
@@ -252,4 +296,11 @@ test("View caregivers cannot submit decisions and expired sessions return to sig
     .click();
   await expect(page).toHaveURL(/\/auth\/sign-in/u);
   expect(new URL(page.url()).searchParams.get("redirectTo")).toBe(returnPath);
+  await login(page, selected, "patient");
+  await checkIssue(
+    page,
+    currentPatient,
+    `review:${selected.conditionIds.patient}`,
+    "input",
+  );
 });

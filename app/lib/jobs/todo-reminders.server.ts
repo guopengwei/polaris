@@ -1,428 +1,56 @@
 import type { Env } from "@workers/shared/bindings";
-import { and, eq, gt, isNull, lte } from "drizzle-orm";
-import { db } from "~/lib/database/db.server";
+import { getWorkerDb } from "@workers/shared/database";
+import { sql } from "drizzle-orm";
+import { type Database, db } from "~/lib/database/db.server";
 import {
-  careTeamMembers,
-  emailNotifications,
-  notificationPreferences,
-  patientCaregivers,
-  todo,
-  user,
-} from "~/lib/database/schema";
-import { env as appEnv } from "~/lib/env.server";
-import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import type { LanguageCode } from "~/lib/i18n/types";
-import { createLogger } from "~/lib/observability/logger";
-import {
-  managedPatientRoutes,
-  patientRoutes,
-  supportPatientRoutes,
-} from "~/lib/routes";
-import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
-import { getUserLanguage } from "~/lib/services/user-language.server";
+  caregiverRole,
+  ownerId,
+  ownerRole,
+  taskPreferencesAllow,
+} from "~/lib/services/task-mail.server";
 
-const logger = /* @__PURE__ */ createLogger("jobs.todo-reminders");
-
-interface TodoReminderData {
-  todoId: string;
-  title: string;
-  dueDate: Date;
-  priority: string;
-  category: string;
-  notes: string | null;
-  patientId: string;
+// One relational write per priority, not an invocation per task or recipient.
+// Durable occurrence keys are the cursor: exclude existing receipts BEFORE
+// LIMIT so a repeated tick advances even after the original hour was missed.
+async function enqueueDue(database: Database, now: number, urgent: boolean) {
+  const template = urgent ? "todo_due_urgent" : "todo_due_soon";
+  await database.run(sql`
+    WITH due AS (
+      SELECT t.id,t.due_date,t.patient_id FROM todo t
+      WHERE t.deleted_at IS NULL AND t.completed=0 AND t."column"<>'done'
+        AND t.due_date>${now + (urgent ? 0 : 3600)} AND t.due_date<=${now + (urgent ? 3600 : 86400)}
+    ), recipients AS (
+      SELECT t.*,u.id AS recipient,NULL AS grant_id FROM due t
+        JOIN user p ON p.id=t.patient_id JOIN user u ON u.id=${ownerId}
+        WHERE p.role='patient' AND p.banned=0 AND ${ownerRole}
+      UNION ALL
+      SELECT t.*,u.id AS recipient,g.id AS grant_id FROM due t
+        JOIN user p ON p.id=t.patient_id JOIN patient_caregivers g ON g.patient_id=p.id
+        JOIN user u ON g.caregiver_id=u.id
+        WHERE p.role='patient' AND p.banned=0 AND ${caregiverRole}
+          AND u.id IS NOT ${ownerId} AND g.status='accepted' AND g.deleted_at IS NULL AND g.revoked_at IS NULL
+    ), occurrences AS (
+      SELECT r.*,json_array('task-reminder',r.id,${template},
+        strftime('%Y-%m-%dT%H:%M:%fZ',r.due_date,'unixepoch'),r.recipient) AS occurrence
+      FROM recipients r
+    )
+    INSERT INTO email_notifications
+       (id,recipient_user_id,"to",subject,template,data,priority,status,created_at,idempotency_key)
+    SELECT lower(hex(randomblob(16))),u.id,u.email,'',${template},
+      json_object('patientId',o.patient_id,'todoId',o.id,'dueAt',o.due_date,
+         'grantId',o.grant_id,'language',u.preferredLanguage),
+      ${urgent ? "high" : "normal"},'pending',${now},o.occurrence
+    FROM occurrences o JOIN user u ON u.id=o.recipient
+    LEFT JOIN notification_preferences prefs ON prefs.user_id=u.id
+    WHERE u.banned=0 AND u.emailVerified=1 AND ${taskPreferencesAllow}
+      AND NOT EXISTS(SELECT 1 FROM email_notifications e WHERE e.idempotency_key=o.occurrence)
+    ORDER BY o.due_date,o.id,o.recipient LIMIT 25
+    ON CONFLICT DO NOTHING`);
 }
 
-interface CaregiverInfo {
-  id: string;
-  email: string;
-  firstName: string;
-}
-
-const PRIORITY_COLORS: Record<string, string> = {
-  low: "#64748b",
-  normal: "#0891b2",
-  high: "#f59e0b",
-  urgent: "#dc2626",
-};
-
-/**
- * Get caregivers for a patient who should receive notifications
- */
-async function getPatientCaregivers(
-  patientId: string,
-): Promise<CaregiverInfo[]> {
-  // Get caregivers from patient_caregivers table
-  const caregivers = await db
-    .select({
-      id: user.id,
-      email: user.email,
-      firstName: user.name,
-    })
-    .from(patientCaregivers)
-    .innerJoin(user, eq(patientCaregivers.caregiverId, user.id))
-    .where(
-      and(
-        eq(patientCaregivers.patientId, patientId),
-        eq(patientCaregivers.status, "accepted"),
-      ),
-    );
-
-  // Get care team members
-  const careTeam = await db
-    .select({
-      id: user.id,
-      email: user.email,
-      firstName: user.name,
-    })
-    .from(careTeamMembers)
-    .innerJoin(user, eq(careTeamMembers.memberEmail, user.email))
-    .where(
-      and(
-        eq(careTeamMembers.patientId, patientId),
-        eq(careTeamMembers.status, "active"),
-      ),
-    );
-
-  return [
-    ...new Map(
-      [...caregivers, ...careTeam].map((person) => [person.id, person]),
-    ).values(),
-  ];
-}
-
-/**
- * Check if user has notifications enabled for tasks category
- */
-async function hasTasksNotificationsEnabled(userId: string): Promise<boolean> {
-  const prefs = await db
-    .select()
-    .from(notificationPreferences)
-    .where(eq(notificationPreferences.userId, userId))
-    .limit(1);
-
-  if (prefs.length === 0) return true; // Default to enabled
-
-  const pref = prefs[0];
-  if (!pref?.enabled) return false;
-  if (pref.frequency === "never") return false;
-
-  // Parse categories JSON
-  try {
-    const categories = JSON.parse(pref.categories || "{}") as {
-      tasks?: boolean;
-    };
-    return categories.tasks !== false;
-  } catch {
-    return true; // Default to enabled if parsing fails
-  }
-}
-
-/**
- * Queue an email notification for a todo reminder
- */
-type QueueTodoReminderEmailResult =
-  | "queued"
-  | "skipped_notifications_disabled"
-  | "skipped_already_sent";
-
-async function queueTodoReminderEmail(
-  recipientUserId: string,
-  recipientEmail: string,
-  recipientFirstName: string,
-  todoData: TodoReminderData,
-  template: "todo_created" | "todo_due_soon" | "todo_due_urgent",
-  language: LanguageCode,
-  _env?: Env,
-  options?: {
-    todosUrl?: string;
-  },
-): Promise<QueueTodoReminderEmailResult> {
-  // Check if notifications are enabled for this user
-  const hasNotificationsEnabled =
-    await hasTasksNotificationsEnabled(recipientUserId);
-  if (!hasNotificationsEnabled) {
-    return "skipped_notifications_disabled";
-  }
-
-  const idempotencyKey = JSON.stringify([
-    "task-reminder",
-    todoData.todoId,
-    template,
-    todoData.dueDate.toISOString(),
-    recipientUserId,
-  ]);
-
-  const emailData = {
-    patientId: todoData.patientId,
-    language,
-    firstName: recipientFirstName,
-    title: todoData.title,
-    dueDate: new Intl.DateTimeFormat(getIntlLocaleTag(language), {
-      dateStyle: "full",
-      timeStyle: "short",
-    }).format(todoData.dueDate),
-    priority: todoData.priority,
-    priorityColor: PRIORITY_COLORS[todoData.priority] || PRIORITY_COLORS.normal,
-    category: todoData.category.replace("_", " "),
-    notes: todoData.notes,
-    // Use dedicated app base URL from validated Cloudflare bindings
-    todosUrl:
-      options?.todosUrl ??
-      `${appEnv.APP_BASE_URL}${supportPatientRoutes.tasks(todoData.patientId)}`,
-    todoId: todoData.todoId,
-  };
-
-  // Queue email notification in database
-  const inserted = await db
-    .insert(emailNotifications)
-    .values({
-      recipientUserId,
-      idempotencyKey,
-      id: crypto.randomUUID(),
-      to: recipientEmail,
-      subject: "",
-      template,
-      priority: template === "todo_due_urgent" ? "high" : "normal",
-      status: "pending",
-      data: JSON.stringify(emailData),
-      createdAt: new Date(),
-    })
-    .onConflictDoNothing()
-    .returning({ id: emailNotifications.id });
-
-  return inserted.length ? "queued" : "skipped_already_sent";
-}
-
-/**
- * Process todos due in 24 hours (send "due soon" reminders)
- */
-async function processDueSoonReminders(env?: Env) {
-  const now = new Date();
-  const in24Hours = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  const in23Hours = new Date(now.getTime() + 23 * 60 * 60 * 1000);
-
-  // Find todos due in approximately 24 hours (between 23-24 hours)
-  const dueSoonTodos = await db
-    .select({
-      id: todo.id,
-      title: todo.title,
-      dueDate: todo.dueDate,
-      priority: todo.priority,
-      category: todo.category,
-      notes: todo.notes,
-      patientId: todo.patientId,
-    })
-    .from(todo)
-    .where(
-      and(
-        isNull(todo.deletedAt),
-        eq(todo.completed, false),
-        gt(todo.dueDate, in23Hours),
-        lte(todo.dueDate, in24Hours),
-      ),
-    );
-
-  logger.info("Tasks due within 24 hours", { count: dueSoonTodos.length });
-
-  let queued = 0;
-  let skippedNotificationsDisabled = 0;
-  let skippedAlreadySent = 0;
-
-  for (const todoItem of dueSoonTodos) {
-    if (!todoItem.dueDate) continue;
-
-    const todoData: TodoReminderData = {
-      todoId: todoItem.id,
-      title: todoItem.title,
-      dueDate:
-        todoItem.dueDate instanceof Date
-          ? todoItem.dueDate
-          : new Date(Number(todoItem.dueDate) * 1000),
-      priority: todoItem.priority,
-      category: todoItem.category,
-      notes: todoItem.notes,
-      patientId: todoItem.patientId,
-    };
-
-    // Send reminder to patient (or proxy owner if patient is a proxy record).
-    const primaryRecipient = await resolveNotificationRecipientUser(
-      todoData.patientId,
-    );
-    if (primaryRecipient) {
-      const language: LanguageCode = await getUserLanguage(
-        primaryRecipient.userId,
-      );
-      const patientResult = await queueTodoReminderEmail(
-        primaryRecipient.userId,
-        primaryRecipient.email,
-        primaryRecipient.name || "there",
-        todoData,
-        "todo_due_soon",
-        language,
-        env,
-        {
-          todosUrl: primaryRecipient.isProxyTarget
-            ? `${appEnv.APP_BASE_URL}${managedPatientRoutes.tasks(todoData.patientId)}`
-            : `${appEnv.APP_BASE_URL}${patientRoutes.tasks()}`,
-        },
-      );
-      if (patientResult === "queued") queued++;
-      if (patientResult === "skipped_notifications_disabled")
-        skippedNotificationsDisabled++;
-      if (patientResult === "skipped_already_sent") skippedAlreadySent++;
-    }
-
-    // Send reminder to caregivers/caregivers
-    const caregivers = await getPatientCaregivers(todoData.patientId);
-    for (const caregiver of caregivers) {
-      const caregiverLanguage: LanguageCode = await getUserLanguage(
-        caregiver.id,
-      );
-      const caregiverResult = await queueTodoReminderEmail(
-        caregiver.id,
-        caregiver.email,
-        caregiver.firstName || "there",
-        todoData,
-        "todo_due_soon",
-        caregiverLanguage,
-        env,
-      );
-      if (caregiverResult === "queued") queued++;
-      if (caregiverResult === "skipped_notifications_disabled")
-        skippedNotificationsDisabled++;
-      if (caregiverResult === "skipped_already_sent") skippedAlreadySent++;
-    }
-  }
-
-  logger.info("Due-soon reminders processed", {
-    queued,
-    skippedNotificationsDisabled,
-    skippedAlreadySent,
-  });
-}
-
-/**
- * Process todos due in 1 hour (send "urgent" reminders)
- */
-async function processDueUrgentReminders(env?: Env) {
-  const now = new Date();
-  const in1Hour = new Date(now.getTime() + 60 * 60 * 1000);
-  const in30Minutes = new Date(now.getTime() + 30 * 60 * 1000);
-
-  // Find todos due in approximately 1 hour (between 30 min - 1 hour)
-  const dueUrgentTodos = await db
-    .select({
-      id: todo.id,
-      title: todo.title,
-      dueDate: todo.dueDate,
-      priority: todo.priority,
-      category: todo.category,
-      notes: todo.notes,
-      patientId: todo.patientId,
-    })
-    .from(todo)
-    .where(
-      and(
-        isNull(todo.deletedAt),
-        eq(todo.completed, false),
-        gt(todo.dueDate, in30Minutes),
-        lte(todo.dueDate, in1Hour),
-      ),
-    );
-
-  logger.info("Tasks due within one hour", { count: dueUrgentTodos.length });
-
-  let queued = 0;
-  let skippedNotificationsDisabled = 0;
-  let skippedAlreadySent = 0;
-
-  for (const todoItem of dueUrgentTodos) {
-    if (!todoItem.dueDate) continue;
-
-    const todoData: TodoReminderData = {
-      todoId: todoItem.id,
-      title: todoItem.title,
-      dueDate:
-        todoItem.dueDate instanceof Date
-          ? todoItem.dueDate
-          : new Date(Number(todoItem.dueDate) * 1000),
-      priority: todoItem.priority,
-      category: todoItem.category,
-      notes: todoItem.notes,
-      patientId: todoItem.patientId,
-    };
-
-    // Send urgent reminder to patient (or proxy owner for proxy patients).
-    const primaryRecipient = await resolveNotificationRecipientUser(
-      todoData.patientId,
-    );
-    if (primaryRecipient) {
-      const language: LanguageCode = await getUserLanguage(
-        primaryRecipient.userId,
-      );
-      const patientResult = await queueTodoReminderEmail(
-        primaryRecipient.userId,
-        primaryRecipient.email,
-        primaryRecipient.name || "there",
-        todoData,
-        "todo_due_urgent",
-        language,
-        env,
-        {
-          todosUrl: primaryRecipient.isProxyTarget
-            ? `${appEnv.APP_BASE_URL}${managedPatientRoutes.tasks(todoData.patientId)}`
-            : `${appEnv.APP_BASE_URL}${patientRoutes.tasks()}`,
-        },
-      );
-      if (patientResult === "queued") queued++;
-      if (patientResult === "skipped_notifications_disabled")
-        skippedNotificationsDisabled++;
-      if (patientResult === "skipped_already_sent") skippedAlreadySent++;
-    }
-
-    // Send urgent reminder to caregivers/caregivers
-    const caregivers = await getPatientCaregivers(todoData.patientId);
-    for (const caregiver of caregivers) {
-      const caregiverLanguage: LanguageCode = await getUserLanguage(
-        caregiver.id,
-      );
-      const caregiverResult = await queueTodoReminderEmail(
-        caregiver.id,
-        caregiver.email,
-        caregiver.firstName || "there",
-        todoData,
-        "todo_due_urgent",
-        caregiverLanguage,
-        env,
-      );
-      if (caregiverResult === "queued") queued++;
-      if (caregiverResult === "skipped_notifications_disabled")
-        skippedNotificationsDisabled++;
-      if (caregiverResult === "skipped_already_sent") skippedAlreadySent++;
-    }
-  }
-
-  logger.info("Urgent reminders processed", {
-    queued,
-    skippedNotificationsDisabled,
-    skippedAlreadySent,
-  });
-}
-
-/**
- * Main function to process all todo reminders
- * This should be called by a scheduled cron job (every hour)
- */
 export async function processTodoReminders(env?: Env) {
-  logger.info("[Todo Reminders] Starting scheduled job...");
-
-  try {
-    await processDueSoonReminders(env);
-    await processDueUrgentReminders(env);
-    logger.info("[Todo Reminders] Job completed successfully");
-  } catch (error) {
-    logger.error("[Todo Reminders] Job failed", undefined, error);
-    throw error;
-  }
+  const database = env ? getWorkerDb(env) : db;
+  const now = Math.floor(Date.now() / 1000);
+  await enqueueDue(database, now, true);
+  await enqueueDue(database, now, false);
 }

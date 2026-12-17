@@ -1,6 +1,7 @@
 import { PaperclipIcon, SendIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { useFetcher } from "react-router";
+import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
 import {
@@ -28,7 +29,13 @@ export function MessageComposer({
 }: MessageComposerProps) {
   const t = useTranslations().dashboard.messages;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const submittedValueRef = useRef<string | null>(null);
+  const submitted = useRef<{
+    threadId: string;
+    operationId: string;
+    revision: number;
+  } | null>(null);
+  const revision = useRef(0);
+  const [announcement, setAnnouncement] = useState("");
   const messageInputId = useId();
   const [value, setValue] = useState("");
 
@@ -47,47 +54,74 @@ export function MessageComposer({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!value.trim()) return;
+    if (!value.trim() || fetcher.state !== "idle" || submitted.current) return;
 
     const formData = new FormData();
     formData.append("action", "send");
     formData.append("threadId", threadId);
     formData.append("content", value);
 
-    submittedValueRef.current = value;
+    const operationId = crypto.randomUUID();
+    formData.set("operationId", operationId);
+    submitted.current = { threadId, operationId, revision: revision.current };
+    setAnnouncement("");
     fetcher.submit(formData, { method: "post" });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+    if (
+      !e.nativeEvent.isComposing &&
+      e.keyCode !== 229 &&
+      (e.metaKey || e.ctrlKey) &&
+      e.key === "Enter"
+    ) {
       e.preventDefault();
       handleSubmit(e as unknown as React.FormEvent);
     }
   };
 
   const isSending = fetcher.state !== "idle";
-  const fetcherData = fetcher.data as
-    | { status?: "success" | "error" }
+  const receipt = fetcher.data as
+    | {
+        status?: "success" | "error";
+        threadId?: string;
+        operationId?: string;
+        messageId?: string;
+        error?: string;
+      }
     | undefined;
 
   useEffect(() => {
-    if (fetcher.state !== "idle") {
+    const sent = submitted.current;
+    if (
+      !sent ||
+      fetcher.state !== "idle" ||
+      sent.threadId !== threadId ||
+      receipt?.threadId !== threadId ||
+      receipt.operationId !== sent.operationId
+    )
+      return;
+    submitted.current = null;
+    if (receipt.status !== "success" || !receipt.messageId) {
+      const error = receipt.error ?? t.toasts.sendFailed;
+      toast.error(error);
+      setAnnouncement(error);
       return;
     }
-
-    if (submittedValueRef.current && fetcherData?.status === "success") {
+    if (sent.revision === revision.current) {
       setValue("");
-      submittedValueRef.current = null;
-      if (textareaRef.current) {
-        textareaRef.current.style.height = "auto";
-        textareaRef.current.focus();
-      }
-      onSent?.();
+      textareaRef.current?.focus();
     }
-  }, [fetcher.state, fetcherData, onSent]);
+    toast.success(t.toasts.sent);
+    setAnnouncement(t.toasts.sentLive);
+    onSent?.();
+  }, [fetcher.state, receipt, threadId, onSent, t.toasts]);
 
   return (
     <div className={cn("bg-background px-3 pt-3 pb-3 sm:px-4", className)}>
+      <div aria-live="assertive" className="sr-only">
+        {announcement}
+      </div>
       <form
         onSubmit={handleSubmit}
         className="relative flex items-end gap-2 rounded-xl border bg-muted/30 p-2 shadow-sm transition focus-within:border-primary/50 focus-within:bg-background focus-within:ring-1 focus-within:ring-primary/20"
@@ -118,7 +152,10 @@ export function MessageComposer({
           placeholder={t.input.placeholder}
           className="max-h-[150px] min-h-[36px] flex-1 resize-none border-0 bg-transparent p-2 text-sm placeholder:text-muted-foreground focus-visible:ring-0"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            revision.current += 1;
+            setValue(e.target.value);
+          }}
           onKeyDown={handleKeyDown}
           maxLength={MAX_CHARS}
           disabled={isSending}

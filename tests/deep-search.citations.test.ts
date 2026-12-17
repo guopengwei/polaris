@@ -15,6 +15,7 @@ import {
 } from "../workers/deep-search/index";
 import { buildGroundedEvidenceBundle } from "../workers/shared/grounded-evidence";
 
+const searchEnv = { GROUNDED_EVIDENCE_V1_DEEP_SEARCH: "true" };
 function groundedRound(input: {
   roundNumber: number;
   intent: DeepSearchRoundResult["intent"];
@@ -103,9 +104,9 @@ describe("deep search citations", () => {
         {
           roundNumber: 1,
           intent: "broad",
-          userQuery: "EGFR treatment evidence",
+          userQuery: "EGFR NSCLC treatment evidence",
         },
-        { existingBundle: bundle },
+        { existingBundle: bundle, searchEnv },
       ),
     ).resolves.toMatchObject({ summary: text, assessmentStatus: "assessed" });
     expect(create).not.toHaveBeenCalled();
@@ -218,7 +219,9 @@ describe("deep search citations", () => {
         roundNumber: 1,
         intent: "broad",
         userQuery: "What evidence exists?",
+        patientContext: "NSCLC",
       },
+      { searchEnv },
     );
 
     expect(result.sources).toEqual([
@@ -274,7 +277,13 @@ describe("deep search citations", () => {
         {
           google: { models: { generateContent } } as never,
         },
-        { roundNumber: 1, intent: "broad", userQuery: "What next?" },
+        {
+          roundNumber: 1,
+          intent: "broad",
+          userQuery: "What next?",
+          patientContext: "NSCLC",
+        },
+        { searchEnv },
       ),
     ).rejects.toThrow(
       "Google Search returned no verifiable grounding metadata",
@@ -317,7 +326,13 @@ describe("deep search citations", () => {
         {
           google: { models: { generateContent } } as never,
         },
-        { roundNumber: 1, intent: "broad", userQuery: "What next?" },
+        {
+          roundNumber: 1,
+          intent: "broad",
+          userQuery: "What next?",
+          patientContext: "NSCLC",
+        },
+        { searchEnv },
       ),
     ).rejects.toThrow(
       "Google Search returned no verifiable grounding metadata",
@@ -656,7 +671,7 @@ describe("deep search citations", () => {
     ).toBe(true);
   });
 
-  it("includes guideline context in grounded round prompts", async () => {
+  it("projects only a population topic into grounded round prompts", async () => {
     const roundSummary = "Focused evidence summary.";
     const generateContent = vi.fn().mockResolvedValue({
       text: JSON.stringify({
@@ -700,12 +715,17 @@ describe("deep search citations", () => {
         userQuery: "What next?",
         patientContext: "EGFR-mutated NSCLC after osimertinib.",
         guidelineSeed: "guideline-supported treatment path",
+        biomarkerContext: "Private marker note",
+        priorInsights: ["Private prior finding"],
       },
+      { searchEnv },
     );
 
     const prompt = generateContent.mock.calls[0]?.[0]?.contents as string;
-    expect(prompt).toContain("Existing Guideline Analysis:");
-    expect(prompt).toContain("guideline-supported treatment path");
+    expect(prompt).toContain('"topic":"lung cancer"');
+    expect(prompt).not.toMatch(
+      /guideline-supported treatment path|Private marker note|Private prior finding|EGFR-mutated NSCLC|What next/,
+    );
   });
 
   it("includes guideline context in final report prompts", async () => {
@@ -811,7 +831,9 @@ describe("claim-level citation binding", () => {
         roundNumber: 1,
         intent: "broad",
         userQuery: "What was evaluated?",
+        patientContext: "NSCLC",
       },
+      { searchEnv },
     );
   }
   it("keeps rationale sources separate and rejects partial spans, substrings and incomplete source sets", async () => {
@@ -853,4 +875,50 @@ describe("claim-level citation binding", () => {
       ),
     ).toBe(false);
   });
+});
+
+it.each(["false", undefined, "1"])(
+  "blocks both grounded adapters when policy is %s",
+  async (flag) => {
+    const generateContent = vi.fn();
+    const client = {
+      google: { models: { generateContent } },
+      apiKey: "synthetic",
+    } as never;
+    const input = {
+      roundNumber: 1,
+      intent: "broad" as const,
+      userQuery: "NSCLC treatments",
+    };
+    const options = { searchEnv: { GROUNDED_EVIDENCE_V1_DEEP_SEARCH: flag } };
+    await expect(runDeepSearchRound(client, input, options)).rejects.toThrow(
+      "disabled",
+    );
+    await expect(runDeepSearchRoundV3(client, input, options)).rejects.toThrow(
+      "disabled",
+    );
+    expect(generateContent).not.toHaveBeenCalled();
+  },
+);
+it("does not turn an unsupported or ambiguous topic into a generic search", async () => {
+  const generateContent = vi.fn();
+  const client = { google: { models: { generateContent } } } as never;
+  for (const patientContext of [
+    "unmapped context",
+    "NSCLC and breast cancer",
+  ]) {
+    await expect(
+      runDeepSearchRound(
+        client,
+        {
+          roundNumber: 1,
+          intent: "broad",
+          userQuery: "Next options?",
+          patientContext,
+        },
+        { searchEnv },
+      ),
+    ).rejects.toThrow("topic unavailable");
+  }
+  expect(generateContent).not.toHaveBeenCalled();
 });

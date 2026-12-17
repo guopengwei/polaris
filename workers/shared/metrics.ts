@@ -25,13 +25,6 @@ type MetricValues = Record<string, number>;
 const MAX_INDEX_LENGTH = 80;
 const MAX_BLOB_LENGTH = 512;
 
-const UUID_SEGMENT_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const HEX_SEGMENT_PATTERN = /^[0-9a-f]{16,}$/i;
-const DIGIT_SEGMENT_PATTERN = /^\d+$/;
-const ULID_SEGMENT_PATTERN = /^[0-9A-HJKMNP-TV-Z]{26}$/;
-const MIXED_ID_SEGMENT_PATTERN = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9_-]{12,}$/;
-
 const EMAIL_REDACTION_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const UUID_REDACTION_PATTERN =
   /\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/gi;
@@ -180,42 +173,62 @@ function stringFromDims(
   return sanitiseBlob(value, fallback);
 }
 
-function normalisePathSegment(segment: string): string {
-  if (!segment) {
-    return segment;
-  }
-  if (UUID_SEGMENT_PATTERN.test(segment)) {
-    return ":id";
-  }
-  if (DIGIT_SEGMENT_PATTERN.test(segment)) {
-    return ":id";
-  }
-  if (HEX_SEGMENT_PATTERN.test(segment)) {
-    return ":id";
-  }
-  if (ULID_SEGMENT_PATTERN.test(segment)) {
-    return ":id";
-  }
-  if (MIXED_ID_SEGMENT_PATTERN.test(segment)) {
-    return ":id";
-  }
-  return segment;
+// Only static labels may leave this boundary. A route we have not classified
+// is one bucket, never a truncated path or a guess based on ID shape.
+const HTTP_ROUTE_LABELS: readonly [RegExp, string][] = [
+  [/^\/$/, "/"],
+  [/^\/dashboard$/, "/dashboard"],
+  [
+    /^\/dashboard\/support\/patients\/[^/]+(?:\/.*)?$/,
+    "/dashboard/support/patients/:id/*",
+  ],
+  [
+    /^\/dashboard\/managed-patients\/[^/]+(?:\/.*)?$/,
+    "/dashboard/managed-patients/:id/*",
+  ],
+  [/^\/dashboard\/reports\/[^/]+\/[^/]+$/, "/dashboard/reports/:type/:id"],
+  [/^\/dashboard\//, "/dashboard/*"],
+  [/^\/upload\/managed-patient\/[^/]+$/, "/upload/managed-patient/:token"],
+  [
+    /^\/api\/managed-patient-upload-links\/[^/]+\/documents$/,
+    "/api/managed-patient-upload-links/:token/documents",
+  ],
+  [
+    /^\/api\/managed-patient-upload-links\/[^/]+\/recovered-reports$/,
+    "/api/managed-patient-upload-links/:token/recovered-reports",
+  ],
+  [
+    /^\/api\/patients\/[^/]+\/encounters\/[^/]+\/events\/[^/]+$/,
+    "/api/patients/:id/encounters/:id/events/:id",
+  ],
+  [/^\/api\/patients\/[^/]+\/documents$/, "/api/patients/:id/documents"],
+  [/^\/api\/patients\/[^/]+\/todos$/, "/api/patients/:id/todos"],
+  [/^\/api\/patients\/[^/]+(?:\/.*)?$/, "/api/patients/:id/*"],
+  [/^\/api\/reports\/[^/]+\/[^/]+\/email$/, "/api/reports/:type/:id/email"],
+  [/^\/api\/reports\/[^/]+\/[^/]+\/pdf$/, "/api/reports/:type/:id/pdf"],
+  [/^\/api\//, "/api/*"],
+  [/^\/auth\//, "/auth/*"],
+  [/^\/admin\//, "/admin/*"],
+];
+
+function normaliseRoutePath(path: unknown): string {
+  if (typeof path !== "string") return "/unknown";
+  return (
+    HTTP_ROUTE_LABELS.find(([pattern]) => pattern.test(path))?.[1] ?? "/unknown"
+  );
 }
 
-function normaliseRoutePath(path: string): string {
-  if (!path || path === "/") {
-    return "/";
-  }
-
-  const segments = path.split("/");
-  const normalised = segments.map((segment, index) => {
-    if (index === 0) {
-      return "";
-    }
-    return normalisePathSegment(segment);
-  });
-  const result = normalised.join("/");
-  return result || "/";
+function httpDimensions(input: MetricDims | undefined): MetricDims {
+  const method = input?.method;
+  return {
+    method:
+      typeof method === "string" &&
+      /^(GET|POST|PATCH|PUT|DELETE|HEAD|OPTIONS)$/u.test(method)
+        ? method
+        : "OTHER",
+    path: normaliseRoutePath(input?.path),
+    status: typeof input?.status === "number" ? input.status : 0,
+  };
 }
 
 function sanitiseMetricError(error: Nullable<string>): string {
@@ -570,7 +583,7 @@ class AnalyticsMetricsDispatcher implements MetricsDispatcher {
     this.recordEvent("http.request", {
       dims: {
         method: metric.method,
-        path: normaliseRoutePath(metric.path),
+        path: metric.path,
         status: metric.status,
       },
       values: {
@@ -628,9 +641,11 @@ class AnalyticsMetricsDispatcher implements MetricsDispatcher {
         sanitiseIndex(`${this.scope}:${name}`, "unknown:unknown"),
       ];
 
+      const dims =
+        name === "http.request" ? httpDimensions(options?.dims) : options?.dims;
       const structured = serialiseStructured({
         name,
-        dims: options?.dims,
+        dims,
         values: options?.values,
       });
 
@@ -638,7 +653,7 @@ class AnalyticsMetricsDispatcher implements MetricsDispatcher {
         sanitiseBlob(options?.traceId),
         sanitiseBlob(options?.requestId),
         sanitiseBlob(sanitiseMetricError(options?.error)),
-        sanitiseBlob(serialiseJson(options?.dims)),
+        sanitiseBlob(serialiseJson(dims)),
         sanitiseBlob(serialiseJson(options?.values)),
         sanitiseBlob(structured.status),
         sanitiseBlob(structured.primary),

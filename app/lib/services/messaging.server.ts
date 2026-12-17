@@ -117,19 +117,18 @@ async function assertThreadAccess({
 }
 
 async function syncThreadUnreadCounts(threadId: string, now: Date) {
-  const [counts] = await db
-    .select({
-      unreadCountPatient: sql<number>`coalesce(sum(case when ${messages.deletedAt} is null and ${messages.readByPatient} = 0 then 1 else 0 end), 0)`,
-      unreadCountCaregiver: sql<number>`coalesce(sum(case when ${messages.deletedAt} is null and ${messages.readByCaregiver} = 0 then 1 else 0 end), 0)`,
-    })
-    .from(messages)
-    .where(eq(messages.threadId, threadId));
-
+  // Calculate both badges in the update itself. A second request can otherwise
+  // insert a message between a SELECT and an older count being written back.
+  const remaining = (
+    column: typeof messages.readByPatient | typeof messages.readByCaregiver,
+  ) =>
+    sql<number>`(SELECT count(*) FROM ${messages}
+      WHERE ${messages.threadId} = ${threadId} AND ${messages.deletedAt} IS NULL AND ${column} = 0)`;
   await db
     .update(messageThreads)
     .set({
-      unreadCountPatient: Number(counts?.unreadCountPatient ?? 0),
-      unreadCountCaregiver: Number(counts?.unreadCountCaregiver ?? 0),
+      unreadCountPatient: remaining(messages.readByPatient),
+      unreadCountCaregiver: remaining(messages.readByCaregiver),
       updatedAt: now,
     })
     .where(eq(messageThreads.id, threadId));

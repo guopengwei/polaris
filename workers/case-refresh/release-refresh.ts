@@ -1,14 +1,29 @@
 import { getWorkerDb } from "@workers/shared/database";
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  or,
+} from "drizzle-orm";
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import { CASE_REFRESH_WORK_TYPES } from "~/lib/case-refresh/types";
-import { patientAnalysisState } from "~/lib/database/schema";
+import {
+  releaseRefreshRepairs as repair,
+  patientAnalysisState as state,
+} from "~/lib/database/schema";
 import { requestCaseRefresh } from "~/lib/services/case-refresh.server";
 
 export async function planReleaseRefreshes(
   env: Env,
   expectedReleaseSetId?: string,
-  limit = 50,
+  limit = 5,
+  now = new Date(),
 ): Promise<number> {
   const db = getWorkerDb(env);
   const active = await getActiveReleaseSet(db);
@@ -19,29 +34,79 @@ export async function planReleaseRefreshes(
   )
     return 0;
   const releaseSetId = active.release.id;
+  const activationRevision = active.activation?.revision ?? 0;
+  const metrics = createMetricsDispatcher({
+    dataset: env.METRICS,
+    scope: "case-refresh",
+  });
+  // A durable due-time cursor puts unattempted patients first, then retries
+  // in time and patient order. A new activation immediately resets eligibility.
   const patients = await db
-    .select({ patientId: patientAnalysisState.patientId })
-    .from(patientAnalysisState)
-    .where(
+    .select({ patientId: state.patientId, attempts: repair.attempts })
+    .from(state)
+    .leftJoin(
+      repair,
       and(
-        eq(patientAnalysisState.currentness, "stale"),
-        eq(patientAnalysisState.reasonCode, "release_contract_changed"),
-        inArray(patientAnalysisState.reportFamily, CASE_REFRESH_WORK_TYPES),
-        isNotNull(patientAnalysisState.artifactId),
+        eq(repair.patientId, state.patientId),
+        eq(repair.activationRevision, activationRevision),
       ),
     )
-    .groupBy(patientAnalysisState.patientId)
-    .limit(limit);
-  for (const { patientId } of patients) {
-    await requestCaseRefresh({
-      patientId,
-      trigger: "release_change",
-      actorId: null,
-      billingOwnerId: patientId,
-      releaseSetId,
-      idempotencyKey: `release-change:${releaseSetId}:${patientId}`,
-      reasonCode: "release_contract_changed",
-    });
+    .where(
+      and(
+        eq(state.currentness, "stale"),
+        eq(state.reasonCode, "release_contract_changed"),
+        inArray(state.reportFamily, CASE_REFRESH_WORK_TYPES),
+        isNotNull(state.artifactId),
+        or(isNull(repair.retryAt), lte(repair.retryAt, now)),
+      ),
+    )
+    .groupBy(state.patientId)
+    .orderBy(asc(repair.retryAt), asc(state.patientId))
+    .limit(Math.max(1, Math.min(limit, 10)));
+  let planned = 0;
+  for (const { patientId, attempts } of patients) {
+    try {
+      // Claim before launching so a crash or overlap cannot pin a whole page.
+      const next = {
+        activationRevision,
+        attempts: (attempts ?? 0) + 1,
+        retryAt: new Date(
+          now.getTime() + 60_000 * 2 ** Math.min(6, attempts ?? 0),
+        ),
+      };
+      const [claimed] = await db
+        .insert(repair)
+        .values({ patientId, ...next })
+        .onConflictDoUpdate({
+          target: repair.patientId,
+          set: next,
+          setWhere: or(
+            lt(repair.activationRevision, activationRevision),
+            and(
+              eq(repair.activationRevision, activationRevision),
+              lte(repair.retryAt, now),
+            ),
+          ),
+        })
+        .returning({ patientId: repair.patientId });
+      if (!claimed) continue;
+      await requestCaseRefresh({
+        patientId,
+        trigger: "release_change",
+        actorId: null,
+        billingOwnerId: patientId,
+        releaseSetId,
+        activationRevision,
+        idempotencyKey: `release-change:${releaseSetId}:${activationRevision}:${patientId}`,
+        reasonCode: "release_contract_changed",
+      });
+      planned++;
+    } catch {
+      metrics.record("case_refresh.release_repair", {
+        dims: { status: (attempts ?? 0) >= 2 ? "quarantined" : "deferred" },
+        values: { count: 1 },
+      });
+    }
   }
-  return patients.length;
+  return planned;
 }

@@ -75,3 +75,82 @@ it("runs both security jobs independently of a failed build and checks the same 
     release.indexOf("ensure-case-refresh-queues"),
   );
 });
+
+import {
+  completeBrowserMatrix,
+  requireAttentionScenarios,
+} from "../scripts/quality/staging-browser";
+
+it("requires a complete release browser matrix with no skips", () => {
+  const results = [375, 768, 1024, 1440].flatMap((width) =>
+    Object.entries({
+      "accessibility.spec.ts": 9,
+      "authenticated-journeys.spec.ts": 3,
+      "patient-attention.spec.ts": 5,
+    }).flatMap(([file, count]) =>
+      Array.from({ length: count }, () => ({
+        project: `chromium-${width}`,
+        file,
+        passed: true,
+      })),
+    ),
+  );
+  expect(completeBrowserMatrix(results)).toBe(true);
+  expect(completeBrowserMatrix(results.slice(0, -1))).toBe(false);
+  expect(
+    completeBrowserMatrix(
+      results.map((r) => ({
+        ...r,
+        passed: r.file !== "patient-attention.spec.ts",
+      })),
+    ),
+  ).toBe(false);
+});
+
+it("rejects missing, stale or shared attention fixtures without printing input", () => {
+  const url = "https://polaris-app-staging.dpathsg.workers.dev";
+  const sha = "a".repeat(40);
+  const scenarios = Object.fromEntries(
+    [375, 768, 1024, 1440].flatMap((width) =>
+      ["patient", "supported", "managed", "arabic", "expiry"].map((name) => {
+        const id = `${name}-${width}`;
+        return [
+          id,
+          {
+            password: "example",
+            emails: {
+              patient: "patient@example.test",
+              caregiver: "caregiver@example.test",
+              viewer: "viewer@example.test",
+            },
+            ids: { patient: id, proxy: `proxy-${id}` },
+            conditionIds: {
+              patient: `review-${id}`,
+              proxy: `proxy-review-${id}`,
+            },
+            docs: { [id]: `doc-${id}` },
+          },
+        ] as const;
+      }),
+    ),
+  );
+  const fixture = () =>
+    JSON.stringify({ revision: sha, synthetic: true, scenarios });
+  expect(
+    Object.keys(requireAttentionScenarios(fixture(), sha, url)),
+  ).toHaveLength(20);
+  for (const input of [undefined, "invalid", "{}"])
+    expect(() => requireAttentionScenarios(input, sha, url)).toThrow(
+      /isolated synthetic/,
+    );
+  expect(() =>
+    requireAttentionScenarios(fixture(), "b".repeat(40), url),
+  ).toThrow();
+  expect(() =>
+    requireAttentionScenarios(fixture(), sha, "https://other.test"),
+  ).toThrow();
+  const duplicate = scenarios["patient-375"];
+  if (!duplicate) throw new Error("fixture missing");
+  scenarios["supported-375"] = duplicate;
+  expect(() => requireAttentionScenarios(fixture(), sha, url)).toThrow();
+});

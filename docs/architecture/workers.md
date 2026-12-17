@@ -94,3 +94,25 @@ and the differences between production and staging grounding flags. The
 assets, actual-runtime validation and versioned presentation derivatives.
 
 New document uploads can pin the `DocumentIngestionWorkflow` class in the document Worker. The app binds the same Workflow using its environment-specific script name. D1 owns the accepted job, payment eligibility, capacity reservation, current generation and publication state. Workflow parameters contain a job ID and generation. Stage text is stored under the patient and document's R2 prefix. The legacy document queue and its processing lease remain in use for previously admitted work. See [document Workflow operations](../operations/runtime.md#document-workflow-admission-and-recovery).
+
+### Email authority and request metrics
+
+The notification queue wakes an existing D1 outbox entry. It cannot create one.
+Only the report producer records the approved recipient, requester, workspace
+grant, report revision and R2 object identity. The consumer checks the current
+distribution policy and grant after loading the bytes and submits only on a
+guarded lease transition. Keep the notification Worker's analysis-version
+switches aligned with the app. Older, unverifiable report or task entries are
+cancelled; request a new delivery through the app if still needed.
+
+Immediate and scheduled template mail use one dispatcher. A missing provider
+acknowledgement stays in `submitting` until reconciled, never automatically
+resent. Task email contains a generic authenticated dashboard link. Each tick
+admits at most 25 new urgent and 25 other upcoming task occurrences, excluding
+durable keys before applying each limit. It can catch up while a task is still
+due; this is not an unlimited throughput guarantee. Changes in grant, verified
+address, preferences, due time, completion or deletion suppress stale notices.
+
+HTTP request metrics use fixed route labels and a constant fallback in both
+structured and JSON dimensions. This applies to new events only; historical
+telemetry requires a separate authorized retention review.

@@ -1,6 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { act, type ComponentProps, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  encodeTurnFrame,
+  TURN_CONTENT_TYPE,
+} from "~/lib/assistant/turn-stream";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
 import type { AssistantPromptSuggestion } from "~/lib/services/assistant-workspace.server";
@@ -223,6 +227,26 @@ function renderWorkspace(data = loaderData) {
   );
 }
 
+function turnResponse(
+  init: RequestInit,
+  text: string,
+  state: "complete" | "incomplete" | "interrupted" = "complete",
+) {
+  const operationId = JSON.parse(String(init.body)).messages[0].id;
+  return new Response(
+    encodeTurnFrame({ type: "text", text }) +
+      (state === "interrupted"
+        ? ""
+        : encodeTurnFrame({
+            type: "terminal",
+            operationId,
+            state,
+            length: text.length,
+          })),
+    { headers: { "Content-Type": TURN_CONTENT_TYPE } },
+  );
+}
+
 describe("assistant workspace reliability", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -246,7 +270,9 @@ describe("assistant workspace reliability", () => {
           headers: { "Content-Type": "application/json" },
         }),
       )
-      .mockResolvedValueOnce(new Response("Recovered answer"));
+      .mockImplementationOnce(async (_, init) =>
+        turnResponse(init, "Recovered answer"),
+      );
     vi.stubGlobal("fetch", fetchMock);
 
     renderWorkspace();
@@ -281,6 +307,9 @@ describe("assistant workspace reliability", () => {
     await screen.findByText("Recovered answer");
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(mocks.revalidate).toHaveBeenCalledOnce());
+    expect(fetchMock.mock.calls[1]?.[1].body).toBe(
+      fetchMock.mock.calls[0]?.[1].body,
+    );
     expect(screen.queryByRole("alert")).toBeNull();
     expect(input.value).toBe("");
     expect(screen.getAllByText("What should I do next?")).toHaveLength(1);
@@ -289,7 +318,9 @@ describe("assistant workspace reliability", () => {
   it("does not submit while confirming an IME candidate", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValue(new Response("Answer received"));
+      .mockImplementation(async (_, init) =>
+        turnResponse(init, "Answer received"),
+      );
     vi.stubGlobal("fetch", fetchMock);
     renderWorkspace();
     const input = screen.getByRole("textbox", {
@@ -306,6 +337,91 @@ describe("assistant workspace reliability", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     await screen.findByText("Answer received");
     expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("treats a nonempty EOF without a terminal as interrupted and recovers the same turn", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(async (_, init) =>
+        turnResponse(init, "Partial result", "interrupted"),
+      )
+      .mockImplementationOnce(async (_, init) =>
+        turnResponse(init, "Complete result"),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    renderWorkspace();
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: "First question" } });
+    fireEvent.submit(input.closest("form") as HTMLFormElement);
+    expect(
+      (await screen.findByRole("alert")).getAttribute("data-response-state"),
+    ).toBe("incomplete");
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: en.dashboard.assistant.reliability.retry,
+      }),
+    );
+    await screen.findByText("Complete result");
+    expect(screen.queryByText("Partial result")).toBeNull();
+    expect(fetchMock.mock.calls[1]?.[1].body).toBe(
+      fetchMock.mock.calls[0]?.[1].body,
+    );
+  });
+
+  it("distinguishes a confirmed incomplete result from a new generation", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(async (_, init) =>
+        turnResponse(init, "Cut off", "incomplete"),
+      )
+      .mockImplementationOnce(async (_, init) =>
+        turnResponse(init, "New result"),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    renderWorkspace();
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: "Try another" } });
+    fireEvent.submit(input.closest("form") as HTMLFormElement);
+    await screen.findByRole("alert");
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: en.supportWorkspace.summary.clinicalSummary.regenerate,
+      }),
+    );
+    await screen.findByText("New result");
+    expect(fetchMock.mock.calls[1]?.[1].body).not.toBe(
+      fetchMock.mock.calls[0]?.[1].body,
+    );
+    expect(
+      screen.getByText("Cut off").closest('[data-response-state="incomplete"]'),
+    ).toBeTruthy();
+  });
+
+  it("labels persisted partial output after reload even with a newer turn", () => {
+    const rows = ["incomplete", "complete"].map((state, index) => ({
+      id: String(index),
+      role: "assistant" as const,
+      content: `Output ${index}`,
+      createdAt: "2026-01-01",
+      tokenEstimate: 1,
+      responseState: state as "complete" | "incomplete",
+    }));
+    render(
+      <I18nProvider dictionary={en} language="en">
+        <AssistantWorkspaceRoute
+          loaderData={{ ...loaderData, messages: rows }}
+        />
+      </I18nProvider>,
+    );
+    expect(
+      screen.getByText("Output 0").closest('[data-response-state="incomplete"]')
+        ?.textContent,
+    ).toContain(en.dashboard.assistant.reliability.incompleteResponse);
+    expect(
+      screen.getByText("Output 1").closest('[data-response-state="complete"]'),
+    ).toBeTruthy();
   });
 
   it("offers Stop during streaming and marks a cancelled answer incomplete", async () => {

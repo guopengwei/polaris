@@ -29,7 +29,9 @@ vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: mocks.requireUser,
 }));
 
-vi.mock("~/lib/database/db.server", () => ({ db: {} }));
+vi.mock("~/lib/database/db.server", () => ({
+  db: { query: { assistantMessages: { findMany: async () => [] } } },
+}));
 
 vi.mock("~/lib/i18n/server", () => ({
   resolveRequestLanguage: vi.fn().mockResolvedValue({
@@ -114,6 +116,7 @@ describe("patient Assistant AI release boundary", () => {
       status: "active",
     });
     mocks.getMessages.mockResolvedValue([]);
+    mocks.createAssistantMessage.mockResolvedValue(true);
   });
 
   it("requires the exact literal true", () => {

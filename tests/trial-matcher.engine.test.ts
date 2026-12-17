@@ -2052,7 +2052,6 @@ describe("trial match phases", () => {
   it("upserts duplicate NCT entries and removes stale matches", async () => {
     const patientId = "patient-nct-upsert";
     const now = new Date();
-    type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
 
     await context.db.insert(user).values({
       id: patientId,
@@ -2176,7 +2175,6 @@ describe("trial match phases", () => {
   it("preserves existing matches when replacement insert fails", async () => {
     const patientId = "patient-replace-failure";
     const now = new Date();
-    type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
 
     await context.db.insert(user).values({
       id: patientId,

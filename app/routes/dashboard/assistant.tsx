@@ -68,6 +68,7 @@ import { useAssistantScope } from "~/hooks/use-assistant-scope";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { handleAssistantComposerKeyDown } from "~/lib/assistant/composer-keyboard";
 import { getAssistantMessageContentClassName } from "~/lib/assistant/message-styles";
+import { readAssistantTurn } from "~/lib/assistant/turn-stream";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
@@ -133,6 +134,8 @@ type LoaderData = {
     content: string;
     createdAt: string;
     tokenEstimate: number | null;
+    responseState?: "complete" | "incomplete";
+    operationId?: string;
   }>;
   suggestions: AssistantPromptSuggestion[];
   insights: AssistantWorkspaceInsights;
@@ -319,6 +322,16 @@ type AssistantRouteComponentProps = {
 export default function AssistantWorkspaceRoute({
   loaderData,
 }: AssistantRouteComponentProps) {
+  const { patientId } = useAssistantScope();
+  return (
+    <SessionWorkspace
+      key={JSON.stringify([patientId, loaderData.activeSessionId])}
+      loaderData={loaderData}
+    />
+  );
+}
+
+function SessionWorkspace({ loaderData }: AssistantRouteComponentProps) {
   const { patientId, basePath } = useAssistantScope();
   const proxyPatientId = patientId;
   const {
@@ -331,6 +344,8 @@ export default function AssistantWorkspaceRoute({
   } = loaderData;
 
   const t = useTranslations().dashboard.assistant;
+  const regenerateLabel =
+    useTranslations().supportWorkspace.summary.clinicalSummary.regenerate;
   const uiStrings = useTranslations().common.assistant.ui;
   const quickPromptsLabel = uiStrings.quickPrompts;
   const thinkingLabel = uiStrings.thinking;
@@ -356,6 +371,9 @@ export default function AssistantWorkspaceRoute({
     kind: "failed" | "incomplete";
     prompt: string;
     assistantMessageId?: string;
+    operationId: string;
+    confirmed?: boolean;
+    pending?: boolean;
   };
 
   // Convert initial messages (filter out system messages)
@@ -366,7 +384,10 @@ export default function AssistantWorkspaceRoute({
         id: msg.id,
         role: msg.role as "user" | "assistant",
         parts: [{ type: "text" as const, text: msg.content }],
-        responseState: msg.role === "assistant" ? "complete" : undefined,
+        responseState:
+          msg.role === "assistant"
+            ? (msg.responseState ?? "incomplete")
+            : undefined,
       }));
   }, [initialMessages]);
 
@@ -383,25 +404,52 @@ export default function AssistantWorkspaceRoute({
     "user" | "reset" | "initial-timeout" | "idle-timeout" | null
   >(null);
 
+  const appliedRows = useRef<typeof initialMessages | null>(null);
   useEffect(() => {
-    if (abortControllerRef.current) {
-      abortReasonRef.current = "reset";
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
-    setStatus("idle");
+    if (appliedRows.current === initialMessages || abortControllerRef.current)
+      return;
+    appliedRows.current = initialMessages;
+    // A background revalidation must not erase an unsent draft or a retry key.
+    const last = initialMessages.at(-1);
+    if (
+      sendIssue &&
+      !initialMessages.some(
+        (row) =>
+          row.role === "assistant" && row.operationId === sendIssue.operationId,
+      )
+    )
+      return;
     setMessages(convertedInitialMessages);
-    setInput("");
-    setSendIssue(null);
+    const prompt = initialMessages.find(
+      (row) => row.role === "user" && row.operationId === last?.operationId,
+    );
+    if (
+      prompt &&
+      last?.operationId &&
+      (last.role === "user" || last.responseState === "incomplete")
+    ) {
+      setSendIssue({
+        kind: "incomplete",
+        operationId: last.operationId,
+        prompt: prompt.content,
+        pending: last.role === "user",
+        confirmed: last.role === "assistant",
+        assistantMessageId: last.role === "assistant" ? last.id : undefined,
+      });
+    } else setSendIssue(null);
+  }, [convertedInitialMessages, initialMessages, sendIssue]);
 
-    return () => {
-      if (abortControllerRef.current) {
+  useEffect(
+    () => () => {
+      const controller = abortControllerRef.current;
+      if (controller) {
         abortReasonRef.current = "reset";
-        abortControllerRef.current.abort();
         abortControllerRef.current = null;
+        controller.abort();
       }
-    };
-  }, [convertedInitialMessages]);
+    },
+    [],
+  );
 
   // Ensure input has a default value to prevent undefined errors
   const safeInput = input ?? "";
@@ -441,10 +489,7 @@ export default function AssistantWorkspaceRoute({
   }, [isStreaming, messages]);
 
   const sendPrompt = useCallback(
-    async (
-      prompt: string,
-      { appendUserMessage = true }: { appendUserMessage?: boolean } = {},
-    ) => {
+    async (prompt: string, retry?: SendIssue) => {
       const trimmed = prompt.trim();
       if (!trimmed) {
         return;
@@ -455,7 +500,7 @@ export default function AssistantWorkspaceRoute({
         return;
       }
 
-      if (status !== "idle") {
+      if (status !== "idle" || abortControllerRef.current) {
         void showToast("info", t.toasts.waitStreaming);
         return;
       }
@@ -467,9 +512,14 @@ export default function AssistantWorkspaceRoute({
         return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
       };
 
-      const userMessageId = makeId();
+      const userMessageId = retry?.operationId ?? makeId();
+      const issue = {
+        prompt: trimmed,
+        operationId: userMessageId,
+        assistantMessageId: retry?.assistantMessageId,
+      };
       setSendIssue(null);
-      if (appendUserMessage) {
+      if (!retry) {
         setMessages((previous) => [
           ...previous,
           {
@@ -555,198 +605,99 @@ export default function AssistantWorkspaceRoute({
           signal: controller.signal,
         });
 
+        if (abortControllerRef.current !== controller) return;
         if (!response.ok) {
-          let errorMessage = t.toasts.sendFailed;
-          try {
-            const payload = (await response.json()) as {
-              error?: string;
-            } | null;
-            if (payload?.error) {
-              errorMessage = payload.error;
-            }
-          } catch {
-            // Fall back to the default error copy.
-          }
-          void showToast("error", errorMessage);
-          setSendIssue({ kind: "failed", prompt: trimmed });
-          restoreDraft();
-          return;
-        }
-
-        if (!response.body) {
-          void showToast("error", t.toasts.sendFailed);
-          setSendIssue({ kind: "failed", prompt: trimmed });
-          restoreDraft();
-          return;
-        }
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let flushScheduled = false;
-
-        const flushAssistant = () => {
-          if (!assistantMessageId) {
-            return;
-          }
-
-          setMessages((previous) => {
-            const index = previous.findIndex(
-              (message) => message.id === assistantMessageId,
-            );
-            if (index === -1) {
-              return previous;
-            }
-
-            const next = [...previous];
-            const message = next[index];
-            if (!message) {
-              return previous;
-            }
-            next[index] = {
-              ...message,
-              parts: [{ type: "text" as const, text: assistantText }],
-            };
-            return next;
-          });
-        };
-
-        const scheduleFlush = () => {
-          if (flushScheduled) {
-            return;
-          }
-
-          flushScheduled = true;
-          requestAnimationFrame(() => {
-            flushScheduled = false;
-            flushAssistant();
-          });
-        };
-
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) {
-            clearResponseDeadline();
-            break;
-          }
-
-          const chunk = decoder.decode(value, { stream: true });
-          if (!chunk) {
-            continue;
-          }
-
-          armResponseDeadline(
-            ASSISTANT_STREAM_IDLE_DEADLINE_MS,
-            "idle-timeout",
-          );
-
-          if (!assistantMessageId) {
-            const newAssistantId = makeId();
-            assistantMessageId = newAssistantId;
-            assistantText = chunk;
-            setMessages((previous) => [
-              ...previous,
-              {
-                id: newAssistantId,
-                role: "assistant",
-                parts: [{ type: "text" as const, text: assistantText }],
-                responseState: "streaming",
-              },
-            ]);
-            setStatus("streaming");
-            continue;
-          }
-
-          assistantText += chunk;
-          scheduleFlush();
-        }
-
-        if (controller.signal.aborted) {
-          throw new DOMException("Assistant response aborted", "AbortError");
-        }
-
-        const tail = decoder.decode();
-        if (tail) {
-          if (!assistantMessageId) {
-            const newAssistantId = makeId();
-            assistantMessageId = newAssistantId;
-            assistantText = tail;
-            setMessages((previous) => [
-              ...previous,
-              {
-                id: newAssistantId,
-                role: "assistant",
-                parts: [{ type: "text" as const, text: assistantText }],
-                responseState: "streaming",
-              },
-            ]);
-          } else {
-            assistantText += tail;
-          }
-        }
-
-        flushAssistant();
-        if (!assistantMessageId) {
-          setSendIssue({ kind: "failed", prompt: trimmed });
-          restoreDraft();
-          void showToast("error", t.toasts.sendFailed);
-          return;
-        }
-        setMessages((previous) =>
-          previous.map((message) =>
-            message.id === assistantMessageId
-              ? { ...message, responseState: "complete" as const }
-              : message,
-          ),
-        );
-        void revalidator.revalidate();
-      } catch (error) {
-        const errorName =
-          error && typeof error === "object" && "name" in error
-            ? String(error.name)
-            : "";
-        const abortReason = abortReasonRef.current;
-        if (errorName === "AbortError" || controller.signal.aborted) {
-          if (abortReason === "user") {
-            markIncompleteResponse();
-            setSendIssue({
-              kind: "incomplete",
-              prompt: trimmed,
-              assistantMessageId: assistantMessageId ?? undefined,
-            });
-            if (!assistantMessageId) {
-              restoreDraft();
-            }
-          } else if (
-            abortReason === "initial-timeout" ||
-            abortReason === "idle-timeout"
-          ) {
-            if (assistantMessageId) {
-              markIncompleteResponse();
-              setSendIssue({
-                kind: "incomplete",
-                prompt: trimmed,
-                assistantMessageId,
-              });
-            } else {
-              setSendIssue({ kind: "failed", prompt: trimmed });
-            }
-            restoreDraft();
-            void showToast("error", t.toasts.sendFailed);
-          }
-          return;
-        }
-        if (assistantMessageId) {
-          markIncompleteResponse();
+          const payload = (await response.json().catch(() => null)) as {
+            error?: string;
+            code?: string;
+          } | null;
+          if (abortControllerRef.current !== controller) return;
+          const pending = payload?.code === "assistant_operation_pending";
           setSendIssue({
-            kind: "incomplete",
-            prompt: trimmed,
-            assistantMessageId,
+            ...issue,
+            kind:
+              pending || retry?.assistantMessageId ? "incomplete" : "failed",
+            pending,
           });
-        } else {
-          setSendIssue({ kind: "failed", prompt: trimmed });
           restoreDraft();
+          if (!pending)
+            void showToast("error", payload?.error ?? t.toasts.sendFailed);
+          return;
         }
-        void showToast("error", t.toasts.sendFailed);
+
+        let frameScheduled = false;
+        const writeResponse = (
+          responseState: "streaming" | "complete" | "incomplete",
+        ) => {
+          const id = assistantMessageId;
+          if (!id || abortControllerRef.current !== controller) return;
+          const message: ChatMessage = {
+            id,
+            role: "assistant",
+            parts: [{ type: "text", text: assistantText }],
+            responseState,
+          };
+          setMessages((previous) => [
+            ...previous.filter(
+              (item) => item.id !== id && item.id !== retry?.assistantMessageId,
+            ),
+            message,
+          ]);
+        };
+        const terminal = await readAssistantTurn(
+          response,
+          userMessageId,
+          (chunk) => {
+            if (
+              controller.signal.aborted ||
+              controller !== abortControllerRef.current
+            )
+              return;
+            armResponseDeadline(
+              ASSISTANT_STREAM_IDLE_DEADLINE_MS,
+              "idle-timeout",
+            );
+            assistantText += chunk;
+            if (!assistantMessageId) {
+              assistantMessageId = makeId();
+              setStatus("streaming");
+              writeResponse("streaming");
+            } else if (!frameScheduled) {
+              frameScheduled = true;
+              requestAnimationFrame(() => {
+                frameScheduled = false;
+                writeResponse("streaming");
+              });
+            }
+          },
+        );
+        if (controller.signal.aborted)
+          throw new DOMException("Aborted", "AbortError");
+        if (abortControllerRef.current !== controller) return;
+        writeResponse(terminal);
+        if (terminal === "incomplete" || !assistantText.trim()) {
+          setSendIssue({
+            ...issue,
+            kind: "incomplete",
+            confirmed: true,
+            assistantMessageId: assistantMessageId ?? issue.assistantMessageId,
+          });
+          return;
+        }
+        void revalidator.revalidate();
+      } catch {
+        if (abortControllerRef.current !== controller) return;
+        const stopped = abortReasonRef.current === "user";
+        markIncompleteResponse();
+        const partialId = assistantMessageId ?? issue.assistantMessageId;
+        setSendIssue({
+          ...issue,
+          kind: stopped || partialId ? "incomplete" : "failed",
+          assistantMessageId: partialId,
+        });
+        if (!partialId || abortReasonRef.current === "idle-timeout")
+          restoreDraft();
+        if (!stopped) void showToast("error", t.toasts.sendFailed);
       } finally {
         clearResponseDeadline();
         if (abortControllerRef.current === controller) {
@@ -784,35 +735,24 @@ export default function AssistantWorkspaceRoute({
     abortControllerRef.current.abort();
   }, []);
 
-  const handleRetry = useCallback(() => {
-    if (!sendIssue || isBusy) {
+  const handleRetry = (regenerate: boolean) => {
+    if (!sendIssue || isBusy) return;
+    const prompt = sendIssue.prompt;
+    setInput((current) => (current.trim() === prompt ? "" : current));
+    void sendPrompt(prompt, regenerate ? undefined : sendIssue);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = safeInput.trim();
+    if (!trimmed || isBusy) return;
+    if (sendIssue?.prompt === trimmed && !sendIssue.confirmed) {
+      handleRetry(false);
       return;
     }
-    const prompt = sendIssue.prompt;
-    const incompleteMessageId = sendIssue.assistantMessageId;
-    setInput((current) => (current.trim() === prompt.trim() ? "" : current));
-    if (incompleteMessageId) {
-      setMessages((previous) =>
-        previous.filter((message) => message.id !== incompleteMessageId),
-      );
-    }
-    setSendIssue(null);
-    void sendPrompt(prompt, { appendUserMessage: false });
-  }, [isBusy, sendIssue, sendPrompt]);
-
-  const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      const trimmed = safeInput.trim();
-      if (!trimmed || isBusy) {
-        return;
-      }
-
-      void sendPrompt(trimmed);
-      setInput("");
-    },
-    [isBusy, safeInput, sendPrompt],
-  );
+    void sendPrompt(trimmed);
+    setInput("");
+  };
 
   const topSuggestions = useMemo(() => suggestions.slice(0, 8), [suggestions]);
   const formatRelativeTime = useRelativeTimeFormatter();
@@ -987,6 +927,12 @@ export default function AssistantWorkspaceRoute({
                             message.role,
                           )}
                         >
+                          {message.responseState === "incomplete" &&
+                          sendIssue?.assistantMessageId !== message.id ? (
+                            <p className="font-semibold text-amber-800 dark:text-amber-200">
+                              {t.reliability.incompleteResponse}
+                            </p>
+                          ) : null}
                           {message.parts.map((part, index) => {
                             if (part.type === "text") {
                               const key = `${message.id}-part-${index}`;
@@ -1042,14 +988,27 @@ export default function AssistantWorkspaceRoute({
                           variant="outline"
                           className="w-fit gap-2"
                           disabled={isBusy}
-                          onClick={handleRetry}
+                          onClick={() => handleRetry(!!sendIssue.confirmed)}
                         >
                           <RefreshCwIcon
                             className="size-4"
                             aria-hidden="true"
                           />
-                          {t.reliability.retry}
+                          {sendIssue.confirmed
+                            ? regenerateLabel
+                            : t.reliability.retry}
                         </Button>
+                        {sendIssue.pending ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="w-fit"
+                            disabled={isBusy}
+                            onClick={() => handleRetry(true)}
+                          >
+                            {regenerateLabel}
+                          </Button>
+                        ) : null}
                       </div>
                     ) : null}
 

@@ -28,6 +28,9 @@ type ActionResponse = {
   status: "success" | "error";
   message?: string;
   code?: string;
+  operationId?: string;
+  patientId?: string;
+  documentId?: string;
 };
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -108,6 +111,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   if (intent === "add-note") {
+    const operationId = formData.get("operationId");
     const body = formData.get("body");
     const excerpt = formData.get("excerpt");
     if (typeof body !== "string" || body.trim().length === 0) {
@@ -141,6 +145,12 @@ export async function action({ request, params }: ActionFunctionArgs) {
       return data<ActionResponse>({
         status: "success",
         code: "note-added",
+        operationId:
+          typeof operationId === "string" && operationId.length <= 128
+            ? operationId
+            : undefined,
+        patientId,
+        documentId,
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : undefined;

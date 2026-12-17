@@ -15,14 +15,17 @@ it.each(["round", "report", "translation"])(
       const deadlineAt = Date.now() + 25;
       const input = {
         userQuery: "Question",
-        patientContext: "Synthetic context",
+        patientContext: "Synthetic NSCLC context",
       };
       const result =
         kind === "round"
           ? runDeepSearchRound(
               client,
               { ...input, roundNumber: 1, intent: "deep_dive" },
-              { deadlineAt },
+              {
+                deadlineAt,
+                searchEnv: { GROUNDED_EVIDENCE_V1_DEEP_SEARCH: "true" },
+              },
             )
           : kind === "report"
             ? generateDeepSearchReport(
@@ -42,7 +45,9 @@ it.each(["round", "report", "translation"])(
       await assertion;
       const request = generateContent.mock.calls[0]?.[0];
       expect(request.config.abortSignal.aborted).toBe(true);
-      expect(request.config.tools).toEqual([{ googleSearch: {} }]);
+      if (kind === "round")
+        expect(request.config.tools).toEqual([{ googleSearch: {} }]);
+      else expect(request.config.tools).toBeUndefined();
       expect(vi.getTimerCount()).toBe(0);
     } finally {
       vi.useRealTimers();

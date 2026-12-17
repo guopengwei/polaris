@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { and, eq, gt, isNotNull, type SQL, sql } from "drizzle-orm";
 import type { Database } from "~/lib/database/db.server";
 import { emailNotifications } from "~/lib/database/schema";
 
@@ -7,6 +7,7 @@ export async function beginEmailSubmission(
   id: string,
   leaseToken: string,
   now: Date,
+  guard: SQL,
 ) {
   const [owned] = await db
     .update(emailNotifications)
@@ -20,6 +21,8 @@ export async function beginEmailSubmission(
       and(
         eq(emailNotifications.id, id),
         eq(emailNotifications.status, "processing"),
+        gt(emailNotifications.leaseExpiresAt, now),
+        guard,
         eq(emailNotifications.leaseToken, leaseToken),
       ),
     )

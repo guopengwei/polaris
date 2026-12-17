@@ -9,7 +9,9 @@ import { MAX_LOCATION_SUMMARY_ITEMS } from "./constants";
 import { loadRegistryPage } from "./registry-cache";
 import type { ClinicalTrial } from "./types";
 
-function formatLocation(locations: any[] | undefined): string {
+function formatLocation(
+  locations: Record<string, unknown>[] | undefined,
+): string {
   if (!Array.isArray(locations) || locations.length === 0) {
     return "Not specified";
   }

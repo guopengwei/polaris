@@ -58,3 +58,28 @@ it("refetches malformed cached studies", async () => {
   expect(page.studies).toEqual([{ id: "fresh" }]);
   expect(fetchPage).toHaveBeenCalledTimes(1);
 });
+
+it("bounds streamed registry bytes without retrying or parsing a truncated page", async () => {
+  const block = new Uint8Array(1024 * 1024);
+  const cancel = vi.fn();
+  const fetcher = vi.fn(
+    async () =>
+      new Response(
+        new ReadableStream({
+          pull(controller) {
+            controller.enqueue(block);
+          },
+          cancel,
+        }),
+      ),
+  );
+  await expect(
+    fetchRegistryPage(registryStudiesUrl, {
+      fetcher,
+      attempts: 3,
+      userAgent: "test",
+    }),
+  ).rejects.toThrow("registry-page-too-large");
+  expect(cancel).toHaveBeenCalledOnce();
+  expect(fetcher).toHaveBeenCalledOnce();
+});

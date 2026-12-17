@@ -8,6 +8,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { readAssistantTurn } from "~/lib/assistant/turn-stream";
 
 import {
   assistantMessages,
@@ -122,7 +123,7 @@ describe("chat API model context", () => {
       ),
     );
     mockStreamText.mockReturnValue({
-      toTextStreamResponse: () => new Response("ok"),
+      stream: modelStream("ok", "stop"),
     });
     mockEnsureLatestSnapshot.mockResolvedValue(null);
   });
@@ -307,7 +308,7 @@ describe("chat API model context", () => {
       },
     });
 
-    await action({
+    const reply = await action({
       request: new Request("https://polaris.test/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -325,6 +326,9 @@ describe("chat API model context", () => {
       context: { cloudflare: { env: context.env } },
     } as never);
 
+    expect(await readAssistantTurn(reply as Response, "msg-1", () => {})).toBe(
+      "complete",
+    );
     const systemPrompt = mockStreamText.mock.calls[0]?.[0]?.system;
     const tools = mockStreamText.mock.calls[0]?.[0]?.tools;
 
@@ -347,6 +351,126 @@ describe("chat API model context", () => {
     expect(systemPrompt).toContain("EGFR exon 19 deletion");
     expect(systemPrompt).toContain("Research Results");
     expect(systemPrompt).toContain("MARIPOSA");
+  });
+
+  async function makeChat() {
+    const patientId = randomUUID();
+    const sessionId = randomUUID();
+    const now = new Date();
+    await context.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.test`,
+      name: "Fixture",
+      role: "patient",
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(assistantSessions).values({
+      id: sessionId,
+      patientId,
+      sessionType: "patient",
+      status: "active",
+      contextVersion: 1,
+      startedAt: now,
+      lastActiveAt: now,
+    });
+    mockRequireUser.mockResolvedValue({
+      user: { id: patientId, role: "patient", name: "Fixture" },
+    });
+    return {
+      patientId,
+      sessionId,
+      async send(id: string, prompt = "A test question") {
+        return (await action({
+          request: new Request("https://polaris.test/api/chat", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              sessionId,
+              messages: [
+                { id, role: "user", parts: [{ type: "text", text: prompt }] },
+              ],
+            }),
+          }),
+          context: { cloudflare: { env: context.env } },
+        } as never)) as Response;
+      },
+    };
+  }
+
+  it.each(["length", "content-filter", "interrupted", "abort", "error"])(
+    "persists %s as incomplete and excludes both sides of the turn",
+    async (reason) => {
+      const { send, patientId, sessionId } = await makeChat();
+      mockStreamText.mockReturnValueOnce({
+        stream: modelStream("Partial answer", reason),
+      });
+      const response = await send("first");
+      expect(await readAssistantTurn(response, "first", () => {})).toBe(
+        "incomplete",
+      );
+      const { getAssistantThreadMessages } = await import(
+        "~/lib/services/assistant-workspace.server"
+      );
+      const rows = await getAssistantThreadMessages(patientId, sessionId);
+      expect(rows[1]).toMatchObject({
+        content: "Partial answer",
+        responseState: "incomplete",
+        operationId: "first",
+      });
+      const second = await send("second", "Second question");
+      expect(await readAssistantTurn(second, "second", () => {})).toBe(
+        "complete",
+      );
+      const contextText = JSON.stringify(
+        mockStreamText.mock.calls[1]?.[0]?.messages,
+      );
+      expect(contextText).not.toContain("Partial answer");
+      expect(contextText).not.toContain("A test question");
+      expect(contextText).toContain("Second question");
+    },
+  );
+
+  it("replays a durable receipt, rejects changed input, and never recounts the same turn", async () => {
+    const { send } = await makeChat();
+    const first = await send("same");
+    const firstBody = await first.text();
+    const replay = await send("same");
+    expect(await replay.text()).toBe(firstBody);
+    expect((await send("same", "A changed question")).status).toBe(409);
+    expect(mockStreamText).toHaveBeenCalledOnce();
+    expect(await context.db.query.assistantMessages.findMany()).toHaveLength(2);
+    expect(
+      await context.db.query.assistantUsageDaily.findFirst(),
+    ).toMatchObject({ prompts: 1, responses: 1 });
+    expect(
+      await context.db.query.assistantRateLimits.findFirst(),
+    ).toMatchObject({ used: 1 });
+  });
+
+  it("does not rerun a turn whose receipt is still pending", async () => {
+    const { send } = await makeChat();
+    let release!: () => void;
+    const wait = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    mockStreamText.mockReturnValueOnce({
+      stream: (async function* () {
+        await wait;
+        yield* modelStream("delayed", "stop");
+      })(),
+    });
+    const first = await send("pending");
+    try {
+      expect((await send("pending")).status).toBe(409);
+      expect(mockStreamText).toHaveBeenCalledOnce();
+    } finally {
+      release();
+    }
+    expect(await readAssistantTurn(first, "pending", () => {})).toBe(
+      "complete",
+    );
   });
 
   it("bypasses the model and persists a fixed escalation for acute risk", async () => {
@@ -421,3 +545,17 @@ describe("chat API model context", () => {
     expect(storedMessages[1]?.metadata).toContain("oncology_fever");
   });
 });
+
+async function* modelStream(text: string, finishReason: string) {
+  yield { type: "text-delta", text };
+  if (finishReason === "interrupted") return;
+  if (finishReason === "abort" || finishReason === "error") {
+    yield { type: finishReason };
+    return;
+  }
+  yield {
+    type: "finish",
+    finishReason,
+    totalUsage: { inputTokens: 100, outputTokens: 20, totalTokens: 120 },
+  };
+}

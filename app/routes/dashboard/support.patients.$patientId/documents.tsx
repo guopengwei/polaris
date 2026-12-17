@@ -201,6 +201,7 @@ function DocumentsTab({
         </Card>
       </div>
       <DocumentPreviewSheet
+        key={previewPath}
         document={selected}
         open={selected !== null}
         onOpenChange={(isOpen) => {
@@ -250,7 +251,16 @@ function DocumentPreviewSheet({
     status: "success" | "error";
     message?: string;
     code?: string;
+    operationId?: string;
+    patientId?: string;
+    documentId?: string;
   }>();
+  const { patientId } = useParams();
+  const noteRevision = useRef(0);
+  const submittedNote = useRef<{
+    operationId: string;
+    revision: number;
+  } | null>(null);
   const annotations = detail?.annotations ?? [];
   const insight = detail?.insight;
   const latestJob = detail?.jobs?.[0] ?? null;
@@ -277,15 +287,27 @@ function DocumentPreviewSheet({
       consumedResult.current !== actionFetcher.data
     ) {
       consumedResult.current = actionFetcher.data;
+      const receipt = actionFetcher.data;
+      const submission = submittedNote.current;
+      if (
+        receipt.code === "note-added" &&
+        submission &&
+        receipt.operationId === submission.operationId &&
+        receipt.documentId === document?.id &&
+        receipt.patientId === patientId
+      ) {
+        submittedNote.current = null;
+        if (submission.revision === noteRevision.current) setNoteDraft("");
+      }
       onRefresh();
-      setNoteDraft("");
     }
-  }, [actionFetcher.state, actionFetcher.data, onRefresh]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset note when the document changes
-  useEffect(() => {
-    setNoteDraft("");
-  }, [document?.id]);
+  }, [
+    actionFetcher.state,
+    actionFetcher.data,
+    onRefresh,
+    patientId,
+    document?.id,
+  ]);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -465,6 +487,25 @@ function DocumentPreviewSheet({
                       <actionFetcher.Form
                         method="post"
                         action={resourcePath}
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          if (
+                            !noteDraft.trim() ||
+                            actionFetcher.state !== "idle"
+                          )
+                            return;
+                          const operationId = crypto.randomUUID();
+                          submittedNote.current = {
+                            operationId,
+                            revision: noteRevision.current,
+                          };
+                          const form = new FormData(event.currentTarget);
+                          form.set("operationId", operationId);
+                          void actionFetcher.submit(form, {
+                            method: "post",
+                            action: resourcePath,
+                          });
+                        }}
                         className="mt-3 space-y-2"
                       >
                         <input type="hidden" name="_intent" value="add-note" />
@@ -473,9 +514,10 @@ function DocumentPreviewSheet({
                           placeholder={t.notes.placeholder}
                           rows={3}
                           value={noteDraft}
-                          onChange={(event) =>
-                            setNoteDraft(event.currentTarget.value)
-                          }
+                          onChange={(event) => {
+                            noteRevision.current += 1;
+                            setNoteDraft(event.currentTarget.value);
+                          }}
                         />
                         <Button
                           type="submit"

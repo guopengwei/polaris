@@ -63,6 +63,7 @@ import {
   completePersistedAnalysisReportUpgradeByJob,
   releaseFailedAnalysisReportUpgradeJob,
 } from "~/lib/services/analysis-report-upgrade.server";
+import { deepSearchPermitted } from "~/lib/services/deep-search-scope.server";
 import {
   DEEP_SEARCH_ATTEMPT_BUDGET_MS,
   DeepSearchEvidenceValidationError,
@@ -608,6 +609,8 @@ async function processDeepSearchTask(
   > | null = null;
 
   try {
+    if (!deepSearchPermitted(context.env))
+      throw new Error("External research disabled");
     const client = createGeminiClient(context.env);
     for (let index = 0; index < totalRounds; index += 1) {
       const roundNumber = index + 1;
@@ -648,9 +651,9 @@ async function processDeepSearchTask(
           promptVersion: message.promptVersion,
         };
         result =
-          context.env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH === "true" &&
           message.promptVersion >= 3
             ? await runDeepSearchRoundV3(client, roundInput, {
+                searchEnv: context.env,
                 model: roundModel,
                 existingBundle: groundedEvidenceBundles[index] ?? null,
                 onBundleCollected: async (bundle) => {
@@ -674,6 +677,7 @@ async function processDeepSearchTask(
                 },
               })
             : await runDeepSearchRound(client, roundInput, {
+                searchEnv: context.env,
                 deadlineAt,
                 model: roundModel,
               });
@@ -853,9 +857,7 @@ async function processDeepSearchTask(
         null,
       );
     }
-    const useGroundedEvidenceV1 =
-      context.env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH === "true" &&
-      message.promptVersion >= 3;
+    const useGroundedEvidenceV1 = message.promptVersion >= 3;
     let finalReport: string;
     let finalReportSource: string;
     if (useGroundedEvidenceV1) {
@@ -1431,7 +1433,7 @@ export async function translateMarkdownReport(
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
         maxOutputTokens: 65536,
-        tools: [{ googleSearch: {} }],
+
         thinkingConfig: {
           thinkingLevel: ThinkingLevel.MEDIUM,
         },

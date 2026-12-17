@@ -11,10 +11,11 @@ import {
   vi,
 } from "vitest";
 import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
-import { emailNotifications, user } from "~/lib/database/schema";
+import { emailNotifications, todo, user } from "~/lib/database/schema";
 import { es } from "~/lib/i18n/locales/es";
 import {
   createEmailService,
+  renderEmailNotification,
   resolveNotificationRecipient,
   resolveNotificationRecipientUser,
 } from "~/lib/services/email-notifications.server";
@@ -149,77 +150,106 @@ describe("email notification recipient resolution", () => {
     } as Env;
 
     const service = createEmailService(runtime.__CLOUDFLARE_ENV__);
+    const patientId = await seedPatient();
+    const email = `${patientId}@example.com`;
+    const at = new Date();
+    await context.db.insert(todo).values({
+      id: "safe-task",
+      userId: patientId,
+      patientId,
+      createdBy: patientId,
+      title: "Book CT",
+      createdAt: at,
+      updatedAt: at,
+    });
 
     await service.sendTemplatedEmail(
-      "patient@example.com",
+      email,
       "todo_created",
       {
         firstName: "Pat",
+        patientId,
+        todoId: "safe-task",
         title: "Book CT",
         todosUrl: "https://polaris.test/todos",
       },
-      { language: "es" },
+      { language: "es", recipientUserId: patientId },
     );
 
     expect(sendMock).toHaveBeenCalledOnce();
     expect(sendMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        to: "patient@example.com",
-        subject: es.emails.taskReminder.created.subject.replace(
-          "{title}",
-          "Book CT",
-        ),
+        to: email,
+        subject: es.emails.taskReminder.created.heading,
         html: expect.stringContaining(es.emails.taskReminder.created.heading),
         text: expect.stringContaining(es.emails.taskReminder.common.cta),
       }),
     );
 
     const stored = await context.db.query.emailNotifications.findFirst({
-      where: eq(emailNotifications.to, "patient@example.com"),
+      where: eq(emailNotifications.to, email),
     });
     const rawStored = await context.env.DB.prepare(`
       SELECT created_at
       FROM email_notifications
       WHERE "to" = ?1
     `)
-      .bind("patient@example.com")
+      .bind(email)
       .first<{ created_at: unknown }>();
 
     expect(stored?.status).toBe("sent");
-    expect(stored?.subject).toBe(
-      es.emails.taskReminder.created.subject.replace("{title}", "Book CT"),
-    );
+    expect(stored?.subject).toBe("");
+    expect(stored?.data).not.toContain("Book CT");
+    expect(JSON.stringify(sendMock.mock.calls)).not.toContain("Book CT");
     expect(stored?.createdAt).toBeInstanceOf(Date);
     expect(rawStored?.created_at).toEqual(expect.any(Number));
   });
 
   it("escapes HTML variables and rejects unsafe template URLs", async () => {
-    const sendMock = vi.fn().mockResolvedValue({ messageId: "email-safe" });
-    runtime.__CLOUDFLARE_ENV__ = {
-      ...context.env,
-      EMAIL: { send: sendMock } as SendEmailBinding,
-      EMAIL_SENDER_NAME: "Polaris Health",
-      EMAIL_SENDER_ADDRESS: "support@example.com",
-    } as Env;
-
-    const service = createEmailService(runtime.__CLOUDFLARE_ENV__);
-    await service.sendTemplatedEmail(
-      "patient@example.com",
-      "todo_created",
-      {
+    const sent = {
+      html: renderEmailNotification("todo_created", "en", {
         firstName: "Pat",
         title: '<img src="https://tracker.example/pixel">',
         notes: "<script>alert(1)</script>",
         todosUrl: "javascript:alert(1)",
-      },
-      { language: "en" },
-    );
-
-    const sent = vi.mocked(sendMock).mock.calls[0]?.[0];
+      })?.htmlBody,
+    };
     expect(sent?.html).toContain("&lt;img");
     expect(sent?.html).toContain("&lt;script&gt;");
     expect(sent?.html).not.toContain("<img");
     expect(sent?.html).not.toContain("javascript:");
     expect(sent?.html).toContain('href="#"');
   });
+
+  it.each(["receipt", "lost response"])(
+    "shares one lease with cron after an immediate %s",
+    async (kind) => {
+      const competitor = vi.fn();
+      const { processEmailNotifications } = await import(
+        "~/lib/jobs/process-email-notifications.server"
+      );
+      const send = vi.fn(async () => {
+        await processEmailNotifications(context.env, { send: competitor });
+        if (kind === "lost response")
+          throw new Error("provider response unavailable");
+        return { messageId: "known" };
+      });
+      const env = { ...context.env, EMAIL: { send } } as Env;
+      await createEmailService(env).sendTemplatedEmail(
+        "recipient@example.test",
+        "appointment_reminder",
+        { title: "Test" },
+      );
+      await processEmailNotifications(env, { send: competitor });
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(competitor).not.toHaveBeenCalled();
+      expect(
+        await context.db.query.emailNotifications.findFirst(),
+      ).toMatchObject(
+        kind === "lost response"
+          ? { status: "submitting", providerMessageId: null }
+          : { status: "sent", providerMessageId: "known" },
+      );
+    },
+  );
 });
