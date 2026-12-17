@@ -31,3 +31,12 @@ export function safeJson(value: string | null | undefined) {
     return null;
   }
 }
+
+export function parseDate(input: string | undefined | null): Date | null {
+  if (!input) return null;
+  const parsed = Date.parse(input);
+  if (Number.isNaN(parsed)) {
+    return null;
+  }
+  return new Date(parsed);
+}

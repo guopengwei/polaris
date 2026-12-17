@@ -43,6 +43,7 @@ import {
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
+import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import { and, eq, notInArray } from "drizzle-orm";
 import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
 import {
@@ -80,7 +81,7 @@ import {
   runDeepSearchRound,
   runDeepSearchRoundV3,
 } from "./gemini-grounding";
-import { resolveD1Changes, safeJson } from "./persistence-utils";
+import { parseDate, resolveD1Changes, safeJson } from "./persistence-utils";
 
 const DEEP_SEARCH_QUEUE_NAME = "polaris-deep-search-tasks";
 const MAX_QUEUE_ATTEMPTS = 3;
@@ -146,7 +147,7 @@ function resolveDeepSearchFinalReportModel(env: DeepSearchWorkerEnv): string {
   );
 }
 
-export default {
+const handlers = {
   async fetch(request: Request, _env: DeepSearchWorkerEnv) {
     const url = new URL(request.url);
     if (url.pathname === "/health") {
@@ -338,6 +339,8 @@ export default {
     });
   },
 };
+
+export default withStagingMaintenance("deep-search", handlers);
 
 class DeepSearchWorkerError extends Error {
   retryable: boolean;
@@ -2036,15 +2039,6 @@ function isFallbackRoundSummary(summary: string | null | undefined) {
     trimmed === DEEP_SEARCH_FALLBACK_ROUND_SUMMARY ||
     trimmed === INSUFFICIENT_EVIDENCE_MARKER
   );
-}
-
-function parseDate(input: string | undefined | null): Date | null {
-  if (!input) return null;
-  const parsed = Date.parse(input);
-  if (Number.isNaN(parsed)) {
-    return null;
-  }
-  return new Date(parsed);
 }
 
 function parseStatusCodeFromError(message: string): number | null {

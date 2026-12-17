@@ -11,6 +11,7 @@ import {
   assertCampaignExportMessage,
   type CampaignExportQueueMessage,
 } from "@workers/shared/queues";
+import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import { and, eq, isNull, lte, or } from "drizzle-orm";
 
 import {
@@ -441,7 +442,7 @@ async function handleFetch(
   }
 }
 
-export default {
+const handlers = {
   async fetch(
     request: Request,
     env: ExportWorkerEnv,
@@ -463,6 +464,8 @@ export default {
     });
   },
 };
+
+export default withStagingMaintenance("campaign-exports", handlers);
 type CampaignExportJob = typeof campaignExportJobs.$inferSelect;
 
 function computeExportRetryDelay(attempt: number): number {

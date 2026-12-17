@@ -181,6 +181,57 @@ the migrated database in place.
    evidence for the next run. A prior contract rollback does not downgrade
    the database or restore an older writer.
 
+#### Holding writers in staging
+
+The [staging maintenance control](../../scripts/release/staging-maintenance.mjs)
+uses a private R2 object shared by the 11 staging Workers that can submit
+or consume PDF, Case Refresh or export work. Verify those exact deployed
+versions before relying on it. It has no production target. Static assets
+can still be served. Test a Worker route such as `/auth/sign-in`.
+
+Use one operator at a time, exclude other deployments and control changes,
+and retain the window UUID privately. From the repository root, inspect the
+current state before closing admission.
+
+```sh
+node scripts/release/staging-maintenance.mjs status
+```
+
+When ready to begin a staging window, save the identifier before issuing
+the hold. Retain it even if the command times out.
+
+```sh
+window_id="$(node -p 'crypto.randomUUID()')"
+printf '%s\n' "$window_id"
+node scripts/release/staging-maintenance.mjs hold "$window_id"
+node scripts/release/staging-maintenance.mjs status
+```
+
+The [Worker handlers](../../workers/shared/staging-maintenance.ts) register
+an anonymous marker before checking the hold a second time. The marker
+remains through response streaming, background work and document Workflow
+steps. HTTP admissions return 503 with a 60-second retry interval. Scheduled
+invocations skip application work, queue batches retry and held document
+steps sleep. Triggers stay registered. Verify the 503 responses, native queue
+pauses, queue and Workflow inventories, and all other barrier checks above.
+Account for any retries or work deferred by the control.
+
+`tracked` counts registered operations only. Zero cannot establish that work
+started before instrumentation finished. Use independent telemetry for
+those requests and uploads. A terminated invocation may leave a marker.
+Investigate missing telemetry or remaining markers before signing. Avoid
+clearing markers by age. The control neither signs evidence nor changes
+clinical activation.
+
+Only reopen after verifying a compatible graph and completing the checks
+above. Use the original window UUID. Confirm that delivery is restored,
+the hold is off and the same routes serve normal responses again.
+
+```sh
+node scripts/release/staging-maintenance.mjs resume "$window_id"
+node scripts/release/staging-maintenance.mjs status
+```
+
 #### Superseded review verification
 
 An unlinked review can remain open only when its release is retired, its

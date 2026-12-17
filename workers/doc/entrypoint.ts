@@ -3,10 +3,12 @@ import {
   type WorkflowEvent,
   type WorkflowStep,
 } from "cloudflare:workers";
+import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import type { DocumentWorkerEnv } from "./index";
+import handlers from "./index";
 import { executeDocumentWorkflow } from "./workflow";
 
-export { default } from "./index";
+export default withStagingMaintenance("doc", handlers);
 
 type Params = { jobId: string; generation: number };
 export class DocumentIngestionWorkflow extends WorkflowEntrypoint<

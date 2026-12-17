@@ -44,6 +44,7 @@ import {
 import { GlobalApiRateLimiter } from "@workers/shared/rate-limit";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { getGovernedRetryDelaySeconds } from "@workers/shared/retry-policy";
+import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import {
   loadTrialPublicationRows,
   loadTrialReassessmentSource,
@@ -370,7 +371,7 @@ function isRetryableTrialMatcherError(error: Error): boolean {
   return true;
 }
 
-export default {
+const handlers = {
   async fetch(
     request: Request,
     env: TrialMatcherWorkerEnv,
@@ -685,6 +686,8 @@ export default {
     });
   },
 };
+
+export default withStagingMaintenance("trial-matcher", handlers);
 
 async function consumeCanonicalTrial(
   context: WorkerContext<TrialMatcherWorkerEnv>,

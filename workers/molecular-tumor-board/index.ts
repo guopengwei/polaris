@@ -45,6 +45,7 @@ import {
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
+import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import {
   isMtbGoogleSearchEnabled,
@@ -246,7 +247,7 @@ async function generateMolecularTumorBoardReport(
 // Worker Logic
 // ---------------------------------------------------------------------------
 
-export default {
+const handlers = {
   async fetch(request: Request, _env: MolecularTumorBoardWorkerEnv) {
     const url = new URL(request.url);
     if (url.pathname === "/health") {
@@ -448,6 +449,8 @@ export default {
     await handleScheduled(event, env, execution);
   },
 };
+
+export default withStagingMaintenance("molecular-tumor-board", handlers);
 
 // Canonical diagnostics are intentionally coarser than the four public MTB
 // report codes. Restore only those known codes to the family projection.

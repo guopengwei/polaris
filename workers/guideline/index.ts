@@ -34,6 +34,7 @@ import {
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { Router } from "@workers/shared/router";
+import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import { analysisArtifactId } from "~/lib/analysis-report/artifact-identity";
 import { resolveCanonicalNccnGuidelineId } from "~/lib/guidelines/nccn-data.server";
 import { hydrateGuidelineMessageFromCanonicalJob } from "./canonical-message";
@@ -920,7 +921,7 @@ async function handleScheduled(
   }
 }
 
-export default {
+const handlers = {
   async fetch(
     request: Request,
     env: GuidelineWorkerEnv,
@@ -949,3 +950,5 @@ export default {
     await handleScheduled(event, env, execution);
   },
 };
+
+export default withStagingMaintenance("guideline", handlers);

@@ -6,6 +6,7 @@ import {
   assertReportPdfMessage,
   type ReportPdfQueueMessage,
 } from "@workers/shared/queues";
+import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import { and, eq, isNotNull, or } from "drizzle-orm";
 import type { CanonicalJobTransitionV2 } from "~/lib/case-refresh/types";
 import { llmJobs } from "~/lib/database/schema";
@@ -200,7 +201,7 @@ async function handleQueue(
   }
 }
 
-export default {
+const handlers = {
   async fetch(request: Request) {
     const url = new URL(request.url);
     if (url.pathname === "/health") {
@@ -217,3 +218,5 @@ export default {
     await handleQueue(batch, env, execution);
   },
 };
+
+export default withStagingMaintenance("pdf", handlers);

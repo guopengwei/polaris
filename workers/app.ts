@@ -4,6 +4,7 @@ import { resolveRequestId, resolveTraceId } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { reconcileTransitionalJobPayments } from "@workers/shared/payment";
+import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import { createLogger } from "~/lib/observability/logger";
 import { acceptRunAllJobTransitionEvent } from "~/lib/services/condition-analysis-events.server";
@@ -27,7 +28,7 @@ const requestHandler = createRequestHandler(
   import.meta.env.MODE,
 );
 
-export default {
+const handlers = {
   async fetch(request, env, ctx) {
     const bindings = getBindingRegistry(env);
     const metrics = createMetricsDispatcher({
@@ -129,3 +130,5 @@ export default {
     }
   },
 } satisfies ExportedHandler<Env>;
+
+export default withStagingMaintenance("app", handlers);

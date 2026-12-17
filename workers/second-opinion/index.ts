@@ -39,6 +39,7 @@ import {
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { Router } from "@workers/shared/router";
+import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import { and, eq, inArray } from "drizzle-orm";
 import { analysisArtifactId } from "~/lib/analysis-report/artifact-identity";
 import { getRequestedAnalysisReportVersions } from "~/lib/analysis-report/versioning";
@@ -1593,7 +1594,7 @@ function invalidField(key: string, type: string) {
   });
 }
 
-export default {
+const handlers = {
   async fetch(
     request: Request,
     env: SecondOpinionWorkerEnv,
@@ -1622,3 +1623,5 @@ export default {
     await handleScheduled(event, env, execution);
   },
 };
+
+export default withStagingMaintenance("second-opinion", handlers);

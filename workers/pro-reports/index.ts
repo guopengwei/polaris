@@ -12,6 +12,7 @@ import {
   type LlmJobQueueMessage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
+import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import { and, eq } from "drizzle-orm";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { getResponseText } from "~/lib/gemini/response";
@@ -75,7 +76,7 @@ type ProcessPatientEducationJobOptions = {
   generateContent?: (prompt: string) => Promise<string>;
 };
 
-export default {
+const handlers = {
   async fetch(): Promise<Response> {
     return new Response("ok");
   },
@@ -184,6 +185,8 @@ export default {
     });
   },
 };
+
+export default withStagingMaintenance("pro-reports", handlers);
 
 export async function processHisExportJob(
   db: ReturnType<typeof getWorkerDb>,

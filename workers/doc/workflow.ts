@@ -1,4 +1,5 @@
 import type { WorkflowStep } from "cloudflare:workers";
+import { runDocumentStep } from "@workers/shared/staging-maintenance";
 import { failWorkflowExecution, workflowInstanceId } from "./dispatch";
 import type { DocumentWorkerEnv } from "./index";
 import {
@@ -20,7 +21,7 @@ export async function executeDocumentWorkflow(
   let capacityWaits = 0;
   let failedAttempt: number | undefined;
   for (let turn = 0; ; turn++) {
-    const state = await step.do(`capacity-${turn}`, () =>
+    const state = await runDocumentStep(env, step, `capacity-${turn}`, () =>
       reserveExecution(env, jobId, generation, capacityWaits),
     );
     if (state === "done") return;
@@ -34,9 +35,10 @@ export async function executeDocumentWorkflow(
       );
       continue;
     }
-    const outcome = await step.do(
+    const outcome = await runDocumentStep(
+      env,
+      step,
       `extract-and-publish-v1-${repeats}`,
-      { retries: { limit: 1, delay: "5 seconds" }, timeout: "12 minutes" },
       async () => {
         try {
           await runReservedDocument(env, jobId, generation);
@@ -58,6 +60,7 @@ export async function executeDocumentWorkflow(
             : { state: "retry" as const, delay };
         }
       },
+      { retries: { limit: 1, delay: "5 seconds" }, timeout: "12 minutes" },
     );
     if (outcome.state === "failed") {
       failedAttempt = outcome.attempt;
@@ -70,7 +73,7 @@ export async function executeDocumentWorkflow(
     }
     return;
   }
-  await step.do("settle-failure", () =>
+  await runDocumentStep(env, step, "settle-failure", () =>
     failWorkflowExecution(env, jobId, generation, failedAttempt),
   );
 }
