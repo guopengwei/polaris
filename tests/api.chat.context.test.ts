@@ -248,20 +248,18 @@ describe("chat API model context", () => {
       updatedAt: now,
     });
     const publishedId = randomUUID();
-    await db
-      .insert(trialMatchingJobs)
-      .values({
-        id: publishedId,
-        patientId,
-        requestedBy: patientId,
-        snapshotId,
-        contextHash: "ctx-snapshot",
-        status: "completed",
-        completedAt: now,
-        createdAt: now,
-        updatedAt: now,
-        matchCount: 1,
-      });
+    await db.insert(trialMatchingJobs).values({
+      id: publishedId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId,
+      contextHash: "ctx-snapshot",
+      status: "completed",
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+      matchCount: 1,
+    });
     await db.insert(clinicalTrialMatches).values({
       id: randomUUID(),
       patientId,

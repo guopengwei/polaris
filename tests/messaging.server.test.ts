@@ -1081,15 +1081,13 @@ describe("messaging service", () => {
         userId: patientId,
       });
       const now = new Date();
-      await context.db
-        .insert(notificationPreferences)
-        .values({
-          userId: caregiverId,
-          email: "caregiver@example.com",
-          frequency: "immediate",
-          createdAt: now,
-          updatedAt: now,
-        });
+      await context.db.insert(notificationPreferences).values({
+        userId: caregiverId,
+        email: "caregiver@example.com",
+        frequency: "immediate",
+        createdAt: now,
+        updatedAt: now,
+      });
       const post = () =>
         sendMessage({
           threadId: thread.id,

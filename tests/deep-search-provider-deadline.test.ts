@@ -176,13 +176,11 @@ it.each([false, true])(
 it.each(["round", "report"])(
   "discards %s provider text at the adapter while preserving retries",
   async (kind) => {
-    const generateContent = vi
-      .fn()
-      .mockRejectedValue(
-        Object.assign(new Error("fictional private clinical fragment"), {
-          status: 503,
-        }),
-      );
+    const generateContent = vi.fn().mockRejectedValue(
+      Object.assign(new Error("fictional private clinical fragment"), {
+        status: 503,
+      }),
+    );
     const client = { google: { models: { generateContent } } as never };
     const result =
       kind === "round"

@@ -253,18 +253,16 @@ describe("patient data export service", () => {
   it("completes the owned export and its accounting before later withdrawal", async () => {
     const { patientId, campaignId, now } = await seedConsent();
     const jobId = randomUUID();
-    await context.db
-      .insert(campaignExportJobs)
-      .values({
-        id: jobId,
-        patientId,
-        campaignId,
-        requestedBy: patientId,
-        status: "processing",
-        executionToken: "owner",
-        leaseExpiresAt: new Date(Date.now() + 60_000),
-        createdAt: now,
-      });
+    await context.db.insert(campaignExportJobs).values({
+      id: jobId,
+      patientId,
+      campaignId,
+      requestedBy: patientId,
+      status: "processing",
+      executionToken: "owner",
+      leaseExpiresAt: new Date(Date.now() + 60_000),
+      createdAt: now,
+    });
     await generatePatientDataExport(
       {
         patientId,
