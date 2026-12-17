@@ -59,7 +59,7 @@ export async function reconcileTerminalProjections(
         ]),
       ),
     )
-    .limit(100);
+    .limit(refreshId ? 100 : 20);
   for (const { state, item } of rows) {
     const currentness =
       item.status === "completed" || item.status === "canceled"

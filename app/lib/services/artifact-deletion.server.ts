@@ -15,7 +15,7 @@ import {
   documentUploadAttempts,
   user,
 } from "~/lib/database/schema";
-import { inventoryAccountReports } from "./report-pdf-ownership.server";
+import { inventoryAccountPrefix } from "./report-pdf-ownership.server";
 
 const PROCESSING_STALE_MS = 15 * 60 * 1000;
 
@@ -308,12 +308,16 @@ export async function processArtifactDeletionJob(input: {
   const failures: Error[] = [];
   let remainingPrefixPages = false;
   try {
-    remainingPrefixPages = await inventoryAccountReports(
-      input.db,
-      input.r2,
-      job,
-      now,
-    );
+    for (const family of ["reports", "documents"] as const) {
+      const more = await inventoryAccountPrefix(
+        input.db,
+        input.r2,
+        job,
+        now,
+        family,
+      );
+      remainingPrefixPages ||= more;
+    }
   } catch {
     failures.push(new Error("report-inventory-incomplete"));
   }
@@ -349,8 +353,8 @@ export async function processArtifactDeletionJob(input: {
           updatedAt: now,
         })
         .where(eq(artifactDeletionItems.id, item.id));
-    } catch (cause) {
-      const error = cause instanceof Error ? cause : new Error(String(cause));
+    } catch {
+      const error = new Error("artifact-delete-failed");
       failures.push(error);
       await input.db
         .update(artifactDeletionItems)
@@ -364,6 +368,27 @@ export async function processArtifactDeletionJob(input: {
     }
   }
 
+  if (
+    job.sourceType === "account" &&
+    !remainingPrefixPages &&
+    !failures.length
+  ) {
+    try {
+      const verification = await input.r2.list({
+        prefix: `documents/${job.sourceId}/`,
+        limit: 1,
+      });
+      remainingPrefixPages =
+        verification.truncated || verification.objects.length > 0;
+    } catch {
+      failures.push(new Error("original-inventory-incomplete"));
+    }
+  }
+  const stillClaimed = and(
+    eq(artifactDeletionJobs.id, job.id),
+    eq(artifactDeletionJobs.status, "processing"),
+    eq(artifactDeletionJobs.attempts, claimed.attempts),
+  );
   if ((nextStageCleanup || remainingPrefixPages) && failures.length === 0) {
     await input.db
       .update(artifactDeletionJobs)
@@ -372,7 +397,7 @@ export async function processArtifactDeletionJob(input: {
         nextAttemptAt: nextStageCleanup,
         updatedAt: now,
       })
-      .where(eq(artifactDeletionJobs.id, job.id));
+      .where(stillClaimed);
     return "pending";
   }
   if (failures.length > 0) {
@@ -388,12 +413,12 @@ export async function processArtifactDeletionJob(input: {
         nextAttemptAt: new Date(now.getTime() + delayMinutes * 60_000),
         updatedAt: now,
       })
-      .where(eq(artifactDeletionJobs.id, job.id));
+      .where(stillClaimed);
     await input.notify?.(error, job.id);
     return "pending";
   }
 
-  await input.db
+  const [completed] = await input.db
     .update(artifactDeletionJobs)
     .set({
       status: "completed",
@@ -402,8 +427,9 @@ export async function processArtifactDeletionJob(input: {
       completedAt: now,
       updatedAt: now,
     })
-    .where(eq(artifactDeletionJobs.id, job.id));
-  return "completed";
+    .where(stillClaimed)
+    .returning({ id: artifactDeletionJobs.id });
+  return completed ? "completed" : "pending";
 }
 
 export async function listDueArtifactDeletionJobIds(

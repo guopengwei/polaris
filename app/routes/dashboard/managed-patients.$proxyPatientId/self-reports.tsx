@@ -1,6 +1,10 @@
 import type { SubmissionResult } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod/v3";
 import { data, href } from "react-router";
+import {
+  detectSelfReportAcuteRisk,
+  getCaregiverAcuteRiskResponse,
+} from "~/lib/clinical/acute-risk";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary, pageTitle } from "~/lib/i18n/meta";
@@ -22,7 +26,7 @@ const logger = /* @__PURE__ */ createLogger(
 type SelfReportSubmissionResult = SubmissionResult<string[]>;
 
 type SelfReportActionResponse = {
-  status: "success" | "error";
+  status: "success" | "error" | "urgent";
   message: string;
   submission?: SelfReportSubmissionResult;
 };
@@ -88,10 +92,12 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
+  const entry = submission.value;
+  const acuteRisk = detectSelfReportAcuteRisk(entry);
   try {
-    const entry = submission.value;
-    await createSelfReportEntry({
+    const savedEntry = await createSelfReportEntry({
       patientId: proxyPatient.id,
+      actorId: user.id,
       category: entry.category,
       recordedAt: entry.recordedAt,
       symptom: entry.symptom,
@@ -101,14 +107,26 @@ export async function action({ request, params }: Route.ActionArgs) {
 
     return data<SelfReportActionResponse>(
       {
-        status: "success",
-        message: "",
+        status: savedEntry.acuteRisk ? "urgent" : "success",
+        message: savedEntry.acuteRisk
+          ? getCaregiverAcuteRiskResponse(language)
+          : "",
         submission: submission.reply({ resetForm: true }),
       },
       { status: 200 },
     );
   } catch (error) {
     logger.error("Self report entry error", undefined, error);
+    if (acuteRisk) {
+      return data<SelfReportActionResponse>(
+        {
+          status: "urgent",
+          message: `${getCaregiverAcuteRiskResponse(language)} ${dictionary.dashboard.selfReports.toasts.saveError}`,
+          submission: submission.reply(),
+        },
+        { status: 500 },
+      );
+    }
     return data<SelfReportActionResponse>(
       {
         status: "error",

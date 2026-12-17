@@ -64,8 +64,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler d1 time-travel info DB --env staging --json
-      - name: Apply additive staging migrations
+      - name: Check writer drain and apply staging migrations
         env:
+          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
+          CUTOVER_RECEIPT: ${{ secrets.CUTOVER_RECEIPT_STAGING }}
+          CUTOVER_SIGNING_KEY: ${{ secrets.CUTOVER_SIGNING_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm db:apply:staging
@@ -76,11 +79,58 @@ jobs:
         run: >-
           node scripts/release/upload-worker-versions.mjs staging
           .scratch/worker-versions-staging.json --deploy
+      - uses: actions/upload-artifact@v7
+        with:
+          name: staged-worker-versions
+          include-hidden-files: true
+          if-no-files-found: error
+          path: .scratch/worker-versions-staging.json
+  browser:
+    needs: [quality, staging]
+    if: always() && !cancelled() && needs.quality.result == 'success' && (needs.staging.result == 'success' || (inputs.target == 'production' && needs.staging.result == 'skipped'))
+    uses: ./.github/workflows/staging-browser.yml
+    with:
+      require_attention: true
+    secrets:
+      PLAYWRIGHT_PATIENT_EMAIL: ${{ secrets.PLAYWRIGHT_PATIENT_EMAIL }}
+      PLAYWRIGHT_PATIENT_PASSWORD: ${{ secrets.PLAYWRIGHT_PATIENT_PASSWORD }}
+      PLAYWRIGHT_CAREGIVER_EMAIL: ${{ secrets.PLAYWRIGHT_CAREGIVER_EMAIL }}
+      PLAYWRIGHT_CAREGIVER_PASSWORD: ${{ secrets.PLAYWRIGHT_CAREGIVER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+  qualify_staging:
+    needs: [quality, staging, browser]
+    if: inputs.target == 'all' && needs.browser.outputs.verified_sha == github.sha
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      # Vite chunk rendering exceeds the runner's default Node heap.
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify release commit before remote writes
+        env:
+          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
+        run: node scripts/quality/check-required-gates.mjs release
+      - uses: actions/download-artifact@v8
+        with:
+          name: staged-worker-versions
+          path: .scratch
       - name: Create signed staging release manifest
         env:
+          BROWSER_VERIFIED_SHA: ${{ needs.browser.outputs.verified_sha }}
           RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
         run: >-
           node scripts/release/create-manifest.mjs
+          --environment staging
           --versions .scratch/worker-versions-staging.json
           --output .scratch/release-manifest-staging.json
       - name: Record prepared staging release set
@@ -108,12 +158,12 @@ jobs:
             .scratch/worker-versions-staging.json
             .scratch/release-manifest-staging.json
             .scratch/release-manifest-legacy-staging.json
-  browser:
-    needs: staging
+  rehearsal:
+    needs: qualify_staging
+    if: inputs.rehearse_future_activation
     uses: ./.github/workflows/staging-browser.yml
     with:
-      require_attention: true
-      rehearse_future_activation: ${{ inputs.rehearse_future_activation }}
+      rehearse_future_activation: true
     secrets:
       PLAYWRIGHT_PATIENT_EMAIL: ${{ secrets.PLAYWRIGHT_PATIENT_EMAIL }}
       PLAYWRIGHT_PATIENT_PASSWORD: ${{ secrets.PLAYWRIGHT_PATIENT_PASSWORD }}
@@ -122,8 +172,14 @@ jobs:
       PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
       PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
   prepare:
-    needs: [quality, staging, browser]
-    if: always() && github.ref == 'refs/heads/main' && needs.quality.result == 'success' && (inputs.target == 'production' || (needs.staging.result == 'success' && needs.browser.result == 'success'))
+    needs: [quality, staging, browser, qualify_staging, rehearsal]
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.quality.result == 'success' && needs.browser.result == 'success' &&
+      needs.browser.outputs.verified_sha == github.sha &&
+      ((inputs.target == 'production' && !inputs.rehearse_future_activation && needs.staging.result == 'skipped') ||
+      (inputs.target == 'all' && needs.qualify_staging.result == 'success' &&
+      (!inputs.rehearse_future_activation || needs.rehearsal.result == 'success')))
     runs-on: ubuntu-latest
     environment: production
     env:
@@ -149,6 +205,11 @@ jobs:
         with:
           name: prepared-staging-inputs
           path: .scratch
+      - name: Confirm the qualified staging graph still serves this revision
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/release/verify-qualified-graph.mjs staging
       - name: Ensure Case Refresh queues exist
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -159,8 +220,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler d1 time-travel info DB --json
-      - name: Apply additive production migrations
+      - name: Check writer drain and apply production migrations
         env:
+          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
+          CUTOVER_RECEIPT: ${{ secrets.CUTOVER_RECEIPT_PRODUCTION }}
+          CUTOVER_SIGNING_KEY: ${{ secrets.CUTOVER_SIGNING_KEY }}
+          BROWSER_VERIFIED_SHA: ${{ needs.browser.outputs.verified_sha }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm db:apply-prod
@@ -173,9 +238,11 @@ jobs:
           .scratch/worker-versions-production.json --deploy
       - name: Create signed production release manifest
         env:
+          BROWSER_VERIFIED_SHA: ${{ needs.browser.outputs.verified_sha }}
           RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
         run: >-
           node scripts/release/create-manifest.mjs
+          --environment production
           --versions .scratch/worker-versions-production.json
           --output .scratch/release-manifest-production.json
       - name: Record prepared production release set

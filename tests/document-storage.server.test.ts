@@ -77,6 +77,9 @@ describe("document storage service", () => {
       where: (fields, { eq }) => eq(fields.id, result.documentId),
     });
     expect(storedDocument).toBeDefined();
+    expect(storedDocument?.storageKey).toBe(
+      `documents/${storedDocument?.patientId}/${storedDocument?.id}`,
+    );
     const queuedJobs = queues.document.drain();
     expect(queuedJobs).toHaveLength(1);
     // biome-ignore lint/style/noNonNullAssertion: checked by toBeDefined above

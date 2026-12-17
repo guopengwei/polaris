@@ -10,6 +10,7 @@ import {
   trialCandidateAssessments,
   trialMatchingJobs,
 } from "~/lib/database/schema";
+import { releasedAssessmentFilter } from "~/lib/trial-candidate-assessment/persistence.server";
 import type {
   LlmJobOwnerTerminalizer,
   LlmJobOwnerTerminalizerResult,
@@ -250,6 +251,7 @@ const trialDefinition: AnalysisOwnerDefinition = {
     const assessment = await db.query.trialCandidateAssessments.findFirst({
       columns: { id: true },
       where: and(
+        releasedAssessmentFilter(),
         eq(trialCandidateAssessments.id, job.id),
         eq(trialCandidateAssessments.patientId, job.patientId),
       ),

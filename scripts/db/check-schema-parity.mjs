@@ -195,8 +195,8 @@ function differences(actual, declared) {
   return differences;
 }
 
-// Published watermark: docs/validation/run-all-trial-screening-2026-12-03.md.
-const lastReleasedMigration = 99;
+// Published watermark: docs/validation/document-queue-recovery-2026-12-03.md.
+const lastReleasedMigration = 100;
 
 export function immutableMigrationDigest(directory) {
   const historic = ["drizzle", "drizzle/meta"].flatMap((dir) =>
@@ -281,10 +281,10 @@ export async function parityReport() {
   }
 }
 
-// Schema digests reviewed at migration 0105. Review the report before updating a digest.
+// Schema digests reviewed at migration 0108. Review the report before updating a digest.
 const baseline = {
   migrationDigest:
-    "2baf560425526438d2eec771c836dfd1f0a6fb46a1d48e9515299b8ee4daac2f",
+    "806a8a3650ed8ba2224b8424581709a3ae7539fe885e385d526906f652ad8e4b",
   migratedDigest:
     "1b2f56f2b2effeac3cd9d49e1f973a7b4e62ff196e80cee3f302f46ed6e7d2d5",
   declaredDigest:
@@ -292,7 +292,7 @@ const baseline = {
   driftDigest:
     "a67f5ebe68f6d5b0898924974facb7f515b2e5d9c9a5b3bf7b24b7bc3b4a37d8",
   triggerDigest:
-    "7202dfe955c9e5711761a001fdbc9e0c2c3f5e25d5ae5335551d3c08a93581e7",
+    "883c48ab3f6d78aeacd9bc3fd4e4f34bdc7123a5f3458de4f7fac27567be77d4",
 };
 
 export function checkReport(report) {

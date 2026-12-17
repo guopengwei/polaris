@@ -290,25 +290,19 @@ async function processCampaignExportMessage(
       db,
     );
 
-    const completed = await db
-      .update(campaignExportJobs)
-      .set({
-        status: "completed",
-        executionToken: null,
-        leaseExpiresAt: null,
-        recordCount: result.recordCount,
-        completedAt: new Date(),
-        updatedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(campaignExportJobs.id, message.jobId),
-          eq(campaignExportJobs.status, "processing"),
-          eq(campaignExportJobs.executionToken, executionToken),
-        ),
-      );
-
-    if (resolveD1Changes(completed) === 0) return;
+    // The publication trigger already closed this execution in the same
+    // statement as audit and reward. Never write another outcome on replay.
+    const completed = await db.query.campaignExportJobs.findFirst({
+      columns: { id: true },
+      where: and(
+        eq(campaignExportJobs.id, message.jobId),
+        eq(campaignExportJobs.status, "completed"),
+        eq(campaignExportJobs.patientId, message.patientId),
+        eq(campaignExportJobs.campaignId, message.campaignId),
+        eq(campaignExportJobs.recordCount, result.recordCount),
+      ),
+    });
+    if (!completed) throw new Error("export_completion_unconfirmed");
     metrics.record("campaign_export.completed", {
       dims: {
         campaignId: message.campaignId,

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type TestInfo, test } from "@playwright/test";
+import { enAttention } from "../app/lib/i18n/workspace-copy/en";
 import { requireAttentionScenarios } from "../scripts/quality/staging-browser";
 
 // Sign-in requests contain reusable credentials and session cookies.
@@ -48,12 +49,35 @@ async function checkIssue(
   id: string,
   expectedGroup: string,
 ) {
-  const response = await page.request.get(`/api/patients/${patientId}/actions`);
-  expect(response.status()).toBe(200);
-  const { issues } = (await response.json()) as {
-    issues: { id: string; group: string }[];
-  };
-  expect(issues.find((issue) => issue.id === id)?.group).toBe(expectedGroup);
+  // A pending acknowledgement may close the panel before the command finishes.
+  // Only an independent read of this exact issue proves the decision stuck.
+  await expect
+    .poll(
+      async () => {
+        const response = await page.request.get(
+          `/api/patients/${patientId}/actions`,
+          {
+            headers: { "Cache-Control": "no-cache" },
+          },
+        );
+        expect(response.status()).toBe(200);
+        const { issues } = (await response.json()) as {
+          issues: { id: string; group: string }[];
+        };
+        return issues.find((issue) => issue.id === id)?.group;
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(expectedGroup);
+}
+async function submitDecision(page: Page, name: string, returnPath: string) {
+  const panel = page.getByRole("dialog");
+  await panel
+    .locator("form")
+    .getByRole("button", { name, exact: true })
+    .click();
+  await expect(panel).toBeHidden({ timeout: 30_000 });
+  await expect(page).toHaveURL(new URL(returnPath, page.url()).href);
 }
 async function login(
   page: Page,
@@ -168,14 +192,12 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
     await expect(panel.locator("#review-diagnoses")).toHaveValue(
       "Synthetic diagnosis",
     );
-    await panel
-      .getByRole("button", { name: "Review record", exact: true })
-      .click();
-    await expect(
-      panel.getByRole("status").filter({ hasText: /Saved/u }).first(),
-    ).toBeVisible({ timeout: 30_000 });
+    await submitDecision(
+      page,
+      enAttention.saveReview,
+      `${base}/documents?lang=en`,
+    );
     await checkIssue(page, patientId, `document:${documentId}`, "resolved");
-    await page.keyboard.press("Escape");
     const conditionId =
       selected.conditionIds[workspace === "managed" ? "proxy" : "patient"];
     await checkIssue(page, patientId, `review:${conditionId}`, "input");
@@ -202,13 +224,11 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
       path: testInfo.outputPath(`${workspace}-${width}.png`),
       fullPage: true,
     });
-    await panel
-      .getByRole("button", { name: "Confirm diagnosis", exact: true })
-      .click();
-    await expect(
-      panel.getByRole("status").filter({ hasText: /Saved/u }).first(),
-    ).toBeVisible({ timeout: 30_000 });
-    await page.keyboard.press("Escape");
+    await submitDecision(
+      page,
+      enAttention.condition,
+      `${base}/needs-attention?lang=en`,
+    );
     await checkIssue(page, patientId, `review:${conditionId}`, "resolved");
     await expect(page.locator(":focus")).toBeVisible();
   });
@@ -277,6 +297,11 @@ test("View caregivers cannot submit decisions and expired sessions return to sig
   await login(page, selected, "patient");
   const returnPath = `/dashboard/needs-attention?attention=review%3A${selected.conditionIds.patient}`;
   await navigate(page, returnPath);
+  // Make the input valid regardless of whether the synthetic fixture has a
+  // source document, so the expired-session request reaches the auth guard.
+  const panel = page.getByRole("dialog");
+  await panel.getByRole("radio", { name: enAttention.knowledge }).check();
+  await panel.locator("#condition-label").fill("Synthetic expiry fixture");
   await page
     .getByRole("dialog")
     .locator("#decision-reason")

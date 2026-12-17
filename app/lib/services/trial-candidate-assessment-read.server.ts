@@ -4,7 +4,7 @@ import {
   getR2Binding,
   getRuntimeEnv,
 } from "@workers/shared/bindings";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   clinicalTrialMatches,
@@ -27,10 +27,8 @@ import {
   resolveTrialCandidateAssessmentStagingVersion,
   type TrialCandidateAssessment,
 } from "~/lib/trial-candidate-assessment";
-import {
-  isCurrentAssessmentOwnerActivationApproved,
-  resolveCurrentAssessmentBoundaryAccess,
-} from "./trial-candidate-assessment-access.server";
+import { releasedAssessmentFilter } from "~/lib/trial-candidate-assessment/persistence.server";
+import { resolveCurrentAssessmentBoundaryAccess } from "./trial-candidate-assessment-access.server";
 import { recordShadowConsumptionAttempt } from "./trial-candidate-assessment-generation.server";
 
 export async function getLatestAccessibleTrialCandidateAssessmentId(input: {
@@ -46,9 +44,12 @@ export async function getLatestAccessibleTrialCandidateAssessmentId(input: {
   }
   const assessments = await db.query.trialCandidateAssessments.findMany({
     columns: { id: true, contractVersion: true },
-    where: eq(trialCandidateAssessments.patientId, input.patientId),
-    orderBy: [desc(trialCandidateAssessments.createdAt)],
-    limit: 25,
+    where: and(
+      releasedAssessmentFilter(),
+      eq(trialCandidateAssessments.lifecycle, "current"),
+      eq(trialCandidateAssessments.patientId, input.patientId),
+    ),
+    orderBy: [desc(trialCandidateAssessments.createdAt), sql`rowid DESC`],
   });
   return (
     assessments.find((assessment) =>
@@ -108,7 +109,6 @@ async function passesShadowGuard(input: {
 }): Promise<boolean> {
   if (
     input.enabled &&
-    !isCurrentAssessmentOwnerActivationApproved() &&
     (await recordShadowConsumptionAttempt(db, input.assessmentId))
   ) {
     const logger = createLogger("trial-candidate-assessment-shadow", {
@@ -140,6 +140,7 @@ async function loadLegacyAssessment(input: {
   const legacy = await db.query.clinicalTrialMatches.findFirst({
     where: and(
       eq(clinicalTrialMatches.id, legacyId),
+      isNull(clinicalTrialMatches.resultSetId),
       eq(clinicalTrialMatches.patientId, input.patientId),
     ),
   });

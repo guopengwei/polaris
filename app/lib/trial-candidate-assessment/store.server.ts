@@ -26,6 +26,7 @@ import {
 } from "./contracts";
 import {
   getTrialCandidateAssessment,
+  releasedAssessmentFilter,
   saveReassessmentVersion,
   saveTrialCandidateAssessment,
 } from "./persistence.server";
@@ -61,6 +62,7 @@ export class TrialCandidateAssessmentStoreError extends Error {
 }
 
 export interface TrialCandidateAssessmentPackage {
+  mode?: "active" | "shadow";
   assessment: TrialCandidateAssessment;
   discoveredRegistryVersions: RegistryVersion[];
   discoveryDecisions: DiscoveryDecision[];
@@ -533,6 +535,7 @@ async function resolveLifecycle(
   const successor = await db.query.trialCandidateAssessments.findFirst({
     columns: { id: true },
     where: and(
+      releasedAssessmentFilter(),
       eq(trialCandidateAssessments.supersedesAssessmentId, assessment.id),
       eq(trialCandidateAssessments.patientId, assessment.patientId),
     ),
@@ -556,6 +559,7 @@ export function createTrialCandidateAssessmentStore(input: {
       const previous = await input.db.query.trialCandidateAssessments.findFirst(
         {
           where: and(
+            releasedAssessmentFilter(),
             eq(trialCandidateAssessments.id, assessment.supersedesAssessmentId),
             eq(trialCandidateAssessments.patientId, assessment.patientId),
           ),
@@ -829,7 +833,8 @@ export function createTrialCandidateAssessmentStore(input: {
           patientId: assessment.patientId,
           snapshotId: assessment.snapshotId,
           contractVersion: assessment.contractVersion,
-          lifecycle: assessment.lifecycle,
+          lifecycle:
+            packageValue.mode === "shadow" ? "shadow" : assessment.lifecycle,
           payload: "",
           payloadDigest: packageDigest,
           packageId: assessment.id,
@@ -843,6 +848,7 @@ export function createTrialCandidateAssessmentStore(input: {
       });
       if (
         !marker ||
+        (marker.lifecycle === "shadow") !== (packageValue.mode === "shadow") ||
         marker.patientId !== assessment.patientId ||
         marker.packageId !== assessment.id ||
         marker.storageFormat !== V2_STORAGE_FORMAT ||
@@ -1127,6 +1133,11 @@ export function createTrialCandidateAssessmentStore(input: {
       packageValue: TrialCandidateAssessmentPackage,
     ): Promise<void> {
       if (
+        packageValue.mode === "shadow" &&
+        packageValue.assessment.supersedesAssessmentId
+      )
+        fail("trial-assessment-store-invalid-package");
+      if (
         packageValue.assessment.contractVersion ===
           TRIAL_CANDIDATE_ASSESSMENT_V2_CONTRACT ||
         packageValue.assessment.contractVersion ===
@@ -1147,7 +1158,11 @@ export function createTrialCandidateAssessmentStore(input: {
         });
         return;
       }
-      await saveTrialCandidateAssessment(input.db, assessment);
+      await saveTrialCandidateAssessment(
+        input.db,
+        assessment,
+        packageValue.mode,
+      );
     },
 
     loadFull,

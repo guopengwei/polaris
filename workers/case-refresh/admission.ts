@@ -1,6 +1,6 @@
 import type { getWorkerDb } from "@workers/shared/database";
 import { and, eq, lt } from "drizzle-orm";
-
+import { mtbReviewFingerprint } from "~/lib/case-refresh/execution";
 import {
   analysisAdmissionReservations,
   type caseRefreshes,
@@ -143,9 +143,11 @@ export async function createReviewTask(
       status: "open",
       reasonCode: input.reason,
       inputFingerprint:
-        input.reason === "missing_condition_evidence"
-          ? `${input.refresh.snapshotId}:condition`
-          : `${input.refresh.snapshotId}:${input.item.workType}`,
+        input.item.workType === "molecular_tumor_board"
+          ? mtbReviewFingerprint(input.item.id, input.item.retryGeneration)
+          : input.reason === "missing_condition_evidence"
+            ? `${input.refresh.snapshotId}:condition`
+            : `${input.refresh.snapshotId}:${input.item.workType}`,
       policyVersion: input.refresh.policyVersion,
       evidenceReferences: "[]",
       createdAt: input.now,

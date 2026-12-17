@@ -24,7 +24,7 @@ deployment order.
 | `wrangler.exports.jsonc` | `workers/exports/index.ts` | consented campaign export bundles | queue, 1-minute dispatch recovery |
 | `wrangler.payments.jsonc` | `workers/payments/index.ts` | external reward/payment batch delivery | queue |
 | `wrangler.payouts.jsonc` | `workers/payouts/index.ts` | schedules pending payout work | 30-minute cron, payment producer |
-| `wrangler.cohorts.jsonc` | `workers/cohorts/index.ts` | campaign cohort matching | daily cron, operational fetch |
+| `wrangler.cohorts.jsonc` | `workers/cohorts/index.ts` | campaign cohort matching | 15-minute cron, up to four checkpointed pages per tick, operational fetch |
 | `wrangler.cleanup.jsonc` | `workers/cleanup/index.ts` | expiry and orphan cleanup | daily cron |
 | `wrangler.gemini-proxy.jsonc` | `workers/gemini-proxy/index.ts` | restricted Gemini Live/API proxy | authenticated HTTP/custom route |
 

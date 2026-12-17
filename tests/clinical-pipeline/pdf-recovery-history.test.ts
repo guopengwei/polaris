@@ -18,6 +18,7 @@ import {
   trialMatchingJobs,
   user,
 } from "~/lib/database/schema";
+import { createFallbackSecondOpinionReport } from "~/lib/second-opinion/report";
 import {
   reportPdfFingerprint,
   reportPdfIssueId,
@@ -102,7 +103,16 @@ async function seed(
       contextHash: id,
       questionHash: id,
       language,
-      report: marker,
+      report: JSON.stringify(
+        createFallbackSecondOpinionReport({
+          executiveSummary: marker,
+          diagnosticCertaintyExplanation: "Limited",
+          diagnosticQuality: "Limited",
+          treatmentAssessment: "Limited",
+          alignmentWithStandards: "Limited",
+          candidAssessment: "Private assessment",
+        }),
+      ),
       status: "completed",
       model: "test",
       generatedAt: now,
@@ -194,6 +204,7 @@ describe("immutable report destinations", () => {
         if (family !== "trial-search")
           expect(selected.report?.markdown).toContain(`OLDER-${family}`);
         expect(selected.report?.markdown).not.toContain(`NEWER-${family}`);
+        expect(selected.report?.markdown).not.toContain("Private assessment");
         await expect(
           loadReportArtifact({
             request: new Request("https://example.test"),

@@ -409,6 +409,18 @@ describe("clinical trials service", () => {
     const published = await getPublishedPatientTrialMatches(patientId, null);
 
     expect(published.map((trial) => trial.nctId)).toEqual(["NCT-LEGACY"]);
+    expect(
+      await getPatientTrialDetail(patientId, "NCT-PROVISIONAL"),
+    ).toBeNull();
+    expect(
+      await getPatientTrialDetail(patientId, "NCT-PROVISIONAL", {
+        contextHash: "current-snapshot",
+        promptVersion: 3,
+        schemaVersion: 2,
+        resultSetId: "running-job",
+        matchCount: 0,
+      }),
+    ).toBeNull();
   });
 
   it("does not resurrect a legacy result after a completed empty run", async () => {

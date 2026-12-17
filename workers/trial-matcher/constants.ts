@@ -72,6 +72,7 @@ export const COUNTRY_ALIAS_TO_CANONICAL = new Map<string, string>([
   ["finland", "finland"],
   ["japan", "japan"],
   ["china", "china"],
+  ["cn", "china"],
   ["india", "india"],
   ["singapore", "singapore"],
   ["south korea", "south korea"],

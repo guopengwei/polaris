@@ -1,4 +1,3 @@
-import { runCaseRefreshReconciler } from "@workers/case-refresh/index";
 import { admitReadyCaseRefreshItems } from "@workers/case-refresh/orchestrator";
 import { loadPinnedTumorBoardSources } from "@workers/molecular-tumor-board/sources";
 import { sweepStuckMolecularTumorBoardTasks } from "@workers/molecular-tumor-board/sweeper";
@@ -15,13 +14,22 @@ import {
   llmJobs,
   molecularTumorBoardReports,
   patientContextSnapshots,
+  patientProfiles,
+  patientSnapshotHeads,
   releaseContracts,
   releaseSets,
   user,
 } from "~/lib/database/schema";
 import { operateCaseRefresh } from "~/lib/services/case-refresh-operations.server";
+import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
+import { getPatientActionDetails } from "~/lib/services/patient-action-queries.server";
+import {
+  resolvePatientAction,
+  resumePatientResolutionCommands,
+} from "~/lib/services/patient-action-resolution.server";
 import { processJobPayment } from "~/lib/services/payment-gate.server";
 import releases from "../config/release-contracts.json";
+import { runRecoveryPass } from "./utils/case-refresh-recovery";
 import { createTestContext } from "./utils/test-env";
 
 vi.mock(
@@ -316,6 +324,81 @@ describe("Case Refresh molecular tumor board dispatch", () => {
     return id;
   }
 
+  it("replays source recovery for unchanged documents without a second reservation or an empty completion", async () => {
+    const { getTumorBoardSources } = await import(
+      "~/lib/services/molecular-tumor-board.server"
+    );
+    const { TumorBoardSourceUnavailable } = await import(
+      "~/lib/services/tumor-board-source-text.server"
+    );
+    vi.mocked(getTumorBoardSources).mockRejectedValueOnce(
+      new TumorBoardSourceUnavailable(),
+    );
+    const id = await paidRefresh();
+    await admitReadyCaseRefreshItems(context.env, id);
+    const { db } = context;
+    const task = await db.query.clinicalReviewTasks.findFirst();
+    if (!task) throw Error("missing review");
+    const patientId = "mtb-dispatch-patient";
+    const { issue } = await getPatientActionDetails(
+      patientId,
+      patientId,
+      `review:${task.id}`,
+    );
+    expect(issue).toMatchObject({
+      kind: "dependency",
+      affectedWork: ["molecular_tumor_board"],
+    });
+    const resolve = () =>
+      resolvePatientAction({
+        patientId,
+        actorId: patientId,
+        issueId: issue.id,
+        sourceFingerprint: issue.fingerprint,
+        expectedRevision: issue.revision,
+        idempotencyKey: "source-available",
+        decision: { type: "regenerate", reason: "sources available" },
+      });
+    const send = vi
+      .spyOn(context.queues.caseRefresh, "send")
+      .mockRejectedValueOnce(Error("lost delivery"));
+    await expect(resolve()).resolves.toMatchObject({ state: "saved_pending" });
+    send.mockRestore();
+    await expect(resolve()).resolves.toMatchObject({ state: "resuming" });
+    expect(await db.query.caseRefreshItems.findFirst()).toMatchObject({
+      retryGeneration: 2,
+      status: "retrying",
+    });
+    expect(await db.query.clinicalReviewTasks.findFirst()).toMatchObject({
+      status: "open",
+    });
+    expect(await db.query.caseRefreshes.findFirst()).toMatchObject({
+      status: "planned",
+    });
+    expect(context.queues.caseRefresh.drain()).toMatchObject([
+      { type: "refresh_requested", refreshId: id },
+    ]);
+    await admitReadyCaseRefreshItems(context.env, id);
+    await admitReadyCaseRefreshItems(context.env, id);
+    expect(await resumePatientResolutionCommands()).toBe(1);
+    await expect(resolve()).resolves.toMatchObject({ state: "resuming" });
+    expect(await db.query.clinicalReviewTasks.findFirst()).toMatchObject({
+      status: "resolved",
+    });
+    expect(await db.query.caseRefreshItems.findFirst()).toMatchObject({
+      retryGeneration: 2,
+      status: "queued",
+      canonicalJobId: expect.any(String),
+    });
+    expect(await db.select().from(llmJobs)).toMatchObject([
+      { idempotencyKey: `case-refresh-item:${id}:generation:2` },
+    ]);
+    expect(await db.query.jobPaymentRecords.findMany()).toMatchObject([
+      { paymentStatus: "free_trial" },
+    ]);
+    expect(context.queues.molecularTumorBoard.drain()).toHaveLength(1);
+  });
+
   it("does not advance the generation or refund if registration already committed", async () => {
     const id = await paidRefresh();
     const definition = getWorkloadDefinition("molecular_tumor_board");
@@ -457,6 +540,72 @@ describe("Case Refresh molecular tumor board dispatch", () => {
     },
   );
 
+  it.each(["cancel", "exclude", "exhaust"] as const)(
+    "retires the matching owner on %s, releases capacity and allows a new start",
+    async (action) => {
+      const id = await paidRefresh();
+      if (action === "exhaust") {
+        await context.env.DB.exec(
+          "CREATE TRIGGER missing_registration BEFORE INSERT ON llm_jobs BEGIN SELECT RAISE(ABORT,'simulated'); END;",
+        );
+        for (let i = 0; i < 3; i++)
+          await admitReadyCaseRefreshItems(context.env, id);
+        await context.env.DB.exec("DROP TRIGGER missing_registration;");
+        expect(await context.db.select().from(llmJobs)).toHaveLength(0);
+      } else {
+        await admitReadyCaseRefreshItems(context.env, id);
+        const now = new Date();
+        await context.db.insert(user).values({
+          id: "operator",
+          email: "operator@example.test",
+          name: "Operator",
+          role: "admin",
+          emailVerified: true,
+          createdAt: now,
+          updatedAt: now,
+        });
+        const parent = await context.db.query.caseRefreshes.findFirst();
+        if (!parent) throw new Error("missing parent");
+        await operateCaseRefresh({
+          actorId: "operator",
+          action,
+          refreshId: id,
+          expectedRevision: parent.revision,
+          reason: "stop fixture",
+        });
+        expect(await context.db.query.llmJobs.findFirst()).toMatchObject({
+          status: "canceled",
+        });
+      }
+      await settleStoppedCaseWork(context.db);
+      const tasks = await listMolecularTumorBoardTasks("mtb-dispatch-patient");
+      expect(tasks).toMatchObject([
+        { status: "failed", lastError: "case_refresh_stopped" },
+      ]);
+      expect(
+        await context.db.query.molecularTumorBoardReports.findFirst(),
+      ).toMatchObject({ status: "failed", lastError: "case_refresh_stopped" });
+      expect(
+        await context.db.query.analysisAdmissionReservations.findFirst(),
+      ).toMatchObject({ state: "released" });
+      expect(
+        await context.db
+          .select()
+          .from(creditTransactions)
+          .where(eq(creditTransactions.type, "refund")),
+      ).toHaveLength(1);
+      const next = await refresh();
+      expect(await admitReadyCaseRefreshItems(context.env, next)).toMatchObject(
+        { admitted: 1 },
+      );
+      expect(
+        (await listMolecularTumorBoardTasks("mtb-dispatch-patient")).filter(
+          (t) => t.status === "queued",
+        ),
+      ).toHaveLength(1);
+    },
+  );
+
   it("reaches a ready result behind 100 pending PDFs without touching settled partials", async () => {
     const now = new Date();
     const dormant = await refresh("settled-partial");
@@ -509,17 +658,59 @@ describe("Case Refresh molecular tumor board dispatch", () => {
         .set({ status: "queued", canonicalJobId: id })
         .where(eq(caseRefreshItems.id, id));
     }
+    const stopped = await paidRefresh();
+    await context.db
+      .update(caseRefreshItems)
+      .set({ status: "canceled" })
+      .where(eq(caseRefreshItems.id, stopped));
+    await context.db
+      .update(caseRefreshes)
+      .set({ status: "canceled" })
+      .where(eq(caseRefreshes.id, stopped));
+    await context.db.insert(user).values({
+      id: "dirty-fixture",
+      name: "Dirty Fixture",
+      email: "dirty@example.test",
+      role: "patient",
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(patientProfiles).values({
+      patientId: "dirty-fixture",
+      primaryDiagnosis: "Synthetic",
+      createdAt: now,
+      updatedAt: now,
+    });
+    const meter = vi.spyOn(context.env.DB, "prepare");
+    const lanes = new Map<string, number[]>();
+    const pass = await runRecoveryPass(context.env, now, (lane) => {
+      const costs = lanes.get(lane) ?? [];
+      costs.push(meter.mock.calls.length);
+      lanes.set(lane, costs);
+      meter.mockClear();
+    });
+    meter.mockRestore();
+    expect(pass.terminalJobs).toBe(100);
+    expect(lanes.get("terminal")).toHaveLength(100);
+    expect(lanes.get("active")).toHaveLength(50);
+    expect(lanes.get("stopped")).toHaveLength(1);
+    expect(lanes.get("dirty")).toHaveLength(1);
+    expect(Math.max(...(lanes.get("cron") ?? []))).toBeLessThan(50);
+    expect(Math.max(...Array.from(lanes.values()).flat())).toBeLessThan(100);
+    expect(await context.db.query.jobPaymentRecords.findFirst()).toMatchObject({
+      paymentStatus: "refunded",
+    });
     expect(
-      (await runCaseRefreshReconciler(context.env, now)).terminalJobs,
-    ).toBe(100);
+      await context.db.query.patientSnapshotHeads.findFirst({
+        where: eq(patientSnapshotHeads.patientId, "dirty-fixture"),
+      }),
+    ).toMatchObject({ dirty: false, snapshotId: expect.any(String) });
     const ready = eq(caseRefreshItems.id, "fixture-pdf-100");
     expect(
       await context.db.query.caseRefreshItems.findFirst({ where: ready }),
     ).toMatchObject({ status: "queued" });
-    await runCaseRefreshReconciler(
-      context.env,
-      new Date(now.getTime() + 60_000),
-    );
+    await runRecoveryPass(context.env, new Date(now.getTime() + 60_000));
     expect(
       await context.db.query.caseRefreshItems.findFirst({ where: ready }),
     ).toMatchObject({ status: "completed" });

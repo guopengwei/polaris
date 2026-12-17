@@ -156,7 +156,7 @@ async function resolveRelease(command: RequestCaseRefreshCommand) {
 async function resolveRequestedFamilies(
   command: RequestCaseRefreshCommand,
 ): Promise<CaseRefreshWorkType[]> {
-  if (command.requestedFamilies) {
+  if (command.requestedFamilies && command.trigger !== "release_change") {
     return addDependencyClosure(new Set(command.requestedFamilies));
   }
   if (
@@ -171,24 +171,38 @@ async function resolveRequestedFamilies(
       reportFamily: patientAnalysisState.reportFamily,
       currentness: patientAnalysisState.currentness,
       artifactId: patientAnalysisState.artifactId,
+      reasonCode: patientAnalysisState.reasonCode,
     })
     .from(patientAnalysisState)
     .where(eq(patientAnalysisState.patientId, command.patientId));
-  return addDependencyClosure(
-    new Set(
-      previous
-        .filter(
-          (
-            state,
-          ): state is typeof state & { reportFamily: CaseRefreshWorkType } =>
-            state.artifactId !== null &&
-            state.currentness !== "failed" &&
-            state.currentness !== "excluded" &&
-            isCaseRefreshWorkType(state.reportFamily),
-        )
-        .map((state) => state.reportFamily),
-    ),
+  // Resolve each eligible root separately. Closing the union first would
+  // silently re-add an excluded prerequisite (e.g. recommendation → analysis).
+  const exclusions = new Set(
+    previous
+      .filter((s) => s.currentness === "excluded")
+      .map((s) => s.reportFamily),
   );
+  const roots = new Set<CaseRefreshWorkType>();
+  for (const state of previous) {
+    const family = state.reportFamily;
+    if (
+      !isCaseRefreshWorkType(family) ||
+      !state.artifactId ||
+      state.currentness === "failed"
+    )
+      continue;
+    if (
+      command.trigger === "release_change" &&
+      (state.currentness !== "stale" ||
+        state.reasonCode !== "release_contract_changed" ||
+        (command.requestedFamilies &&
+          !command.requestedFamilies.includes(family)))
+    )
+      continue;
+    const closure = addDependencyClosure(new Set([family]));
+    if (!closure.some((f) => exclusions.has(f))) roots.add(family);
+  }
+  return addDependencyClosure(roots);
 }
 
 function receiptFromRow(

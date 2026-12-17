@@ -40,6 +40,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { DASHBOARD_SPLIT_PANE_CLASS_NAME } from "~/components/layout/dashboard-shell";
+import { ResearchOfferDetails } from "~/components/patient/research-offer-details";
 import { handleRovingFocusKey } from "~/lib/accessibility/roving-focus";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -296,6 +297,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         patientId: user.id,
         actorId: user.id,
         campaignId,
+        offerToken: String(formData.get("offerToken") ?? ""),
         commandId: String(formData.get("commandId") ?? ""),
         observedRevision: String(formData.get("observedRevision") ?? ""),
         consentGiven,
@@ -737,6 +739,7 @@ export default function RndContributionRoute({
       : (selectedConsent?.consentGiven ?? false);
   const disableConsentToggle =
     !selectedCampaign ||
+    (!optimisticConsent && !selectedCampaign.offerToken) ||
     (isPendingForSelection && consentFetcher.state !== "idle");
   const selectedPayoutReferences = selectedExports.filter(
     (entry) => entry.paymentReference,
@@ -746,6 +749,7 @@ export default function RndContributionRoute({
     intent: "toggle-consent",
     campaignId,
     commandId: crypto.randomUUID(),
+    offerToken: allowed ? (campaignMap.get(campaignId)?.offerToken ?? "") : "",
     observedRevision: consentMap.get(campaignId)?.revision ?? "new",
     consentGiven: String(allowed),
   });
@@ -1107,7 +1111,7 @@ export default function RndContributionRoute({
                         <Badge variant="outline">
                           {t.campaigns.rewardLabel.replace(
                             "{amount}",
-                            (campaign.rewardValue / 100).toFixed(2),
+                            `${campaign.rewardCurrency} ${(campaign.rewardValue / 100).toFixed(2)}`,
                           )}
                         </Badge>
                       ) : null}
@@ -1235,6 +1239,10 @@ export default function RndContributionRoute({
                       {selectedCampaign.description ??
                         t.campaigns.descriptionFallback}
                     </p>
+                    <ResearchOfferDetails
+                      campaign={selectedCampaign}
+                      rewardLabel={t.campaigns.rewardLabel}
+                    />
                   </div>
 
                   <div className="space-y-3">

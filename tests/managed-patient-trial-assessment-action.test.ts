@@ -166,34 +166,37 @@ describe("managed-patient trial assessment action", () => {
     });
   });
 
-  it("generates a current assessment from the authorized support workspace", async () => {
-    mocks.canRequestCurrentTrialCandidateAssessment.mockReturnValue(true);
-    const formData = new FormData();
-    formData.set("assessmentLimit", "5");
+  it.each([5, 15, 5])(
+    "generates a support assessment with the selected limit %i",
+    async (limit) => {
+      mocks.canRequestCurrentTrialCandidateAssessment.mockReturnValue(true);
+      const formData = new FormData();
+      formData.set("assessmentLimit", String(limit));
 
-    const response = (await supportAction({
-      request: new Request(
-        "https://polaris.test/dashboard/support/patients/patient-1/trials",
-        { method: "POST", body: formData },
-      ),
-      params: { patientId: "patient-1" },
-    } as never)) as { data: Record<string, unknown> };
+      const response = (await supportAction({
+        request: new Request(
+          "https://polaris.test/dashboard/support/patients/patient-1/trials",
+          { method: "POST", body: formData },
+        ),
+        params: { patientId: "patient-1" },
+      } as never)) as { data: Record<string, unknown> };
 
-    expect(mocks.scheduleCurrentTrialCandidateAssessment).toHaveBeenCalledWith(
-      db,
-      {
+      expect(
+        mocks.scheduleCurrentTrialCandidateAssessment,
+      ).toHaveBeenCalledWith(db, {
         patientId: "patient-1",
+        assessmentLimit: limit,
         actorId: "caregiver-1",
         actorRole: "caregiver_oncologist",
-      },
-    );
-    expect(mocks.triggerTrialMatchingJob).not.toHaveBeenCalled();
-    expect(response.data).toMatchObject({
-      success: true,
-      assessmentId: "assessment-current-1",
-      assessmentFormat: "current",
-    });
-  });
+      });
+      expect(mocks.triggerTrialMatchingJob).not.toHaveBeenCalled();
+      expect(response.data).toMatchObject({
+        success: true,
+        assessmentId: "assessment-current-1",
+        assessmentFormat: "current",
+      });
+    },
+  );
 
   it("reports unavailable current generation without falling back to legacy matching", async () => {
     const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});

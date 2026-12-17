@@ -496,6 +496,19 @@ describe("current Trial Candidate Assessment request", () => {
       payload: unchangedOriginal?.payload,
       payloadDigest: unchangedOriginal?.payloadDigest,
     }).toEqual(originalBytes);
+    for (const assessmentLimit of [5, 15]) {
+      const bounded = await requestCurrentTrialCandidateAssessment(context.db, {
+        patientId,
+        actorRole: "caregiver_oncologist",
+        assessmentLimit,
+      });
+      expect(bounded.assessment.candidates).toHaveLength(assessmentLimit);
+      expect(bounded.assessment.discoveryCoverage).toMatchObject({
+        discovered: 145,
+        assessed: assessmentLimit,
+        deferred: 145 - assessmentLimit,
+      });
+    }
   });
 
   it("persists a repeated current request as an immutable reassessment", async () => {

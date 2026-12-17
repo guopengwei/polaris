@@ -20,7 +20,7 @@ describe("admin patient service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>> | null = null;
 
   beforeEach(async () => {
-    context = await createTestContext();
+    context = await createTestContext({ maxBoundParameters: 100 });
     (
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
     ).__CLOUDFLARE_ENV__ = context.env;
@@ -31,6 +31,38 @@ describe("admin patient service", () => {
       .__CLOUDFLARE_ENV__;
     context?.dispose();
     context = null;
+  });
+
+  it("projects both directories above the D1 bind limit", async () => {
+    if (!context) throw new Error("missing test database");
+    const now = new Date();
+    for (const role of ["patient", "caregiver_support"] as const) {
+      for (let i = 0; i < 105; i++) {
+        const id = `synthetic-${role}-${i}`;
+        await context.db.insert(user).values({
+          id,
+          name: "Synthetic directory entry",
+          email: `${id}@example.test`,
+          role,
+          emailVerified: true,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+    }
+    const { listAdminCaregivers } = await import(
+      "~/lib/services/admin-caregivers.server"
+    );
+    expect(
+      (await listAdminPatients()).filter(({ id }) =>
+        id.startsWith("synthetic-patient-"),
+      ),
+    ).toHaveLength(105);
+    expect(
+      (await listAdminCaregivers()).filter(({ id }) =>
+        id.startsWith("synthetic-caregiver_support-"),
+      ),
+    ).toHaveLength(105);
   });
 
   it("creates a patient with a profile", async () => {

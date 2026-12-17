@@ -5,7 +5,6 @@ import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   analysisArtifactProvenance,
-  biomarkerResults,
   caseRefreshDependencies,
   caseRefreshes,
   caseRefreshItems,
@@ -18,13 +17,13 @@ import {
   patientAnalysisState,
   patientResolutionCommands,
   patientResolutionPhases,
-  timelineEvents,
 } from "~/lib/database/schema";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-ids";
 import type { PatientAction, PatientActions } from "~/lib/patient-actions";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
+import { loadDocumentReviewRows } from "./document-review-rows.server";
 import {
   classifyActionDocument,
   classifyReviewTask,
@@ -231,6 +230,7 @@ export async function getPatientActions(
         task: task.inputFingerprint,
         revision: task.revision,
         snapshot: latestSnapshot?.id,
+        documentJob: documentInsight?.jobId,
         documentVersion: doc?.statusVersion,
       }),
     );
@@ -321,6 +321,7 @@ export async function getPatientActions(
           documentId: record.id,
           version: record.statusVersion,
           insight: insight?.updatedAt,
+          documentJob: insight?.jobId,
           snapshot: latestSnapshot?.id,
         }),
       ),
@@ -523,14 +524,22 @@ export async function getPatientActionDetails(
       if (!document) return null;
       const [insight, entities] = await Promise.all([
         db.query.documentInsights.findFirst({
-          where: eq(documentInsights.documentId, document.id),
-          orderBy: [desc(documentInsights.updatedAt), sql`rowid DESC`],
+          where: and(
+            eq(documentInsights.documentId, document.id),
+            eq(documentInsights.patientId, patientId),
+            sql`${documentInsights.jobId} = (SELECT j.id FROM document_processing_jobs j WHERE j.document_id = ${document.id} ORDER BY j.queued_at DESC, j.rowid DESC LIMIT 1)`,
+          ),
         }),
         db
           .select()
           .from(documentEntities)
           .where(eq(documentEntities.documentId, document.id)),
       ]);
+      const rows = await loadDocumentReviewRows(
+        document.id,
+        patientId,
+        insight,
+      );
       const text = insight
         ? await readInsightTextArtifacts({ r2: getR2Binding(), insight }).catch(
             () => ({ markdown: null, extractedText: null }),
@@ -542,54 +551,18 @@ export async function getPatientActionDetails(
         status: document.status,
         documentDate: document.documentDate,
         contentType: document.contentType,
-        labResults: (
-          await db
-            .select()
-            .from(biomarkerResults)
-            .where(eq(biomarkerResults.documentId, document.id))
-        ).map((row) =>
-          row.resultType === "numeric" && row.value !== null
-            ? {
-                reviewId: row.id,
-                type: "numeric" as const,
-                name: row.biomarker,
-                value: row.value,
-                unit: row.unit ?? "",
-                observedAt: row.observedAt ?? "",
-                ...(row.referenceMin !== null
-                  ? { referenceMin: row.referenceMin }
-                  : {}),
-                ...(row.referenceMax !== null
-                  ? { referenceMax: row.referenceMax }
-                  : {}),
-              }
-            : {
-                reviewId: row.id,
-                type: "qualitative" as const,
-                name: row.biomarker,
-                value: row.stringValue ?? String(row.value ?? ""),
-                observedAt: row.observedAt ?? "",
-              },
-        ),
-        timelineEvents: (
-          await db
-            .select()
-            .from(timelineEvents)
-            .where(eq(timelineEvents.documentId, document.id))
-        ).map((row) => ({
-          reviewId: row.id,
-          eventType: row.eventType,
-          eventDate: row.eventDate ?? "",
-          title: row.title,
-          description: row.description ?? "",
-        })),
+        ...rows,
         sourceJobId: insight?.jobId ?? null,
         text: text?.markdown ?? text?.extractedText ?? "",
         summary: insight?.summary ?? "",
-        entities: entities.map((entity) => ({
-          kind: entity.entityType,
-          value: entity.value,
-        })),
+        entities:
+          rows.stagedEntities ??
+          entities
+            .filter((entity) => entity.jobId === insight?.jobId)
+            .map((entity) => ({
+              kind: entity.entityType,
+              value: entity.value,
+            })),
       };
     }),
   );

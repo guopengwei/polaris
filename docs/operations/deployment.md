@@ -40,8 +40,8 @@ gh run list --workflow prepare-release.yml --limit 3
 The [release workflow](../../.github/workflows/prepare-release.yml) checks the
 commit, including the production dependency audit, before writing to staging.
 It builds staging assets, applies pending migrations, deploys immutable Worker
-versions and records the prepared release. The staging browser suite must pass
-on that revision before production preparation can begin. Record the workflow
+versions and runs the full staging browser suite. Recording either prepared
+release and any optional rehearsal require all 68 checks on that revision. Record the workflow
 URL, SHA, environment outcomes and live checks in a dated release receipt.
 Clinical activation is a [separate action](#case-refresh-release-preparation-and-cutover).
 
@@ -49,17 +49,18 @@ The immutable deployment script publishes each Worker’s triggers after its ver
 
 ## Release prerequisites
 
-Before dispatching `target=all`, prepare fresh synthetic records and the
+Before dispatching either target, prepare fresh synthetic records and the
 `PLAYWRIGHT_ATTENTION_FIXTURE_JSON` secret in the GitHub staging environment.
 Use the full SHA that the workflow will check out. The browser job runs
 **after staging deployment** and consumes the records. Follow the
 [fixture instructions](../development/testing-and-quality.md#release-attention-fixtures)
 again for a rerun, even at the same SHA.
 
-Review [migrations 0101–0105](database.md#workflow-and-report-migrations)
-for each target that has yet to apply them. In particular, coordinate the
-PDF writer drain before the workflow reaches migration 0105. A successful
-build cannot establish whether old writers are still active.
+Review [all pending migrations](database.md#workflow-and-report-migrations)
+for each target that has yet to apply them. Coordinate the
+[writer barrier and signed evidence](database.md#writer-barrier-for-0104-and-0105)
+with the operator for each environment. A successful build cannot establish
+whether old writers are still active.
 
 ### Preflight checks for each environment
 
@@ -205,7 +206,8 @@ or queue; creating only the main application's queue bindings is insufficient.
 
 ```bash
 pnpm staging:bootstrap-secrets
-pnpm db:apply:staging
+# Stop for separately approved empty-database bootstrap and first graph
+# provisioning. The guarded remote aliases require an existing installation.
 pnpm db:seed:staging
 pnpm staging:seed-qa-users
 pnpm deploy:all:staging
@@ -219,10 +221,8 @@ docs, issues, and commits. Rerun `pnpm staging:seed-qa-users` after rotating the
 QA password; the operation replaces the test credentials and invalidates their
 sessions.
 
-For an ordinary staging update, review pending migrations for compatibility,
-apply compatible migrations before the first Worker that depends on them, then
-run `pnpm deploy:all:staging`. Incompatible changes need the same writer barrier
-as production. Do not reseed unless the release specifically needs the canonical
+For an ordinary staging update involving migrations, follow the same guarded
+workflow as production. Do not reseed unless the release specifically needs the canonical
 fixtures restored.
 
 ## Production
@@ -237,18 +237,9 @@ the package command accordingly.
    pnpm env:push:production
    ```
 
-2. Apply required backward-compatible migrations before code that reads or
-   writes the new shape:
-
-   ```bash
-   pnpm db:apply-prod
-   ```
-
-3. Deploy the complete graph:
-
-   ```bash
-   pnpm deploy:all:production
-   ```
+2. Use the [guarded release workflow](#case-refresh-release-preparation-and-cutover)
+   for migrations and graph deployment. Never use an app-only or manual deploy
+   to bridge an outstanding schema boundary.
 
 ### Gemini 4 Hydrogen rollout
 
@@ -266,9 +257,8 @@ Retain a production D1 Time Travel bookmark before applying it. Verify the new
 default, foreign-key integrity, and preserved report/round/citation counts.
 
 Use `Prepare Case Refresh release` to deploy immutable Worker versions and
-record the signed Hydrogen contracts. A production-only run uses
-`target=production`; it skips staging and must be recorded as such in the
-release receipt. Verify the prepared release and complete the existing Admin
+record the signed Hydrogen contracts. `target=production` now requires the
+already-qualified staging graph and a new staging browser pass. Verify the prepared release and complete the existing Admin
 Operations activation procedure below. Deployment alone does not update the
 active clinical release pointer. Existing reports keep their original model
 provenance; do not bulk-relabel historical artifacts.
@@ -332,9 +322,11 @@ remain eligible, and future `scheduled_at` rows must remain pending.
 
 `pnpm run deploy --env staging` (or explicit `--env production`) deploys only the built main application. Use it only for an
 intentional app-only release whose Worker interfaces, bindings, queues, and
-schema remain compatible. `deploy:version` and `deploy:promote` expose Wrangler
-version upload/promotion for the main app; they do not version the entire
-multi-Worker graph.
+schema remain compatible. `deploy:version` uploads a main-app version only.
+`deploy:promote <staging|production> <signed-manifest>` requires the protected
+signing key and matching `GITHUB_SHA` at the qualified checkout, a v2 manifest
+for this environment, current migration watermark and all companion versions
+already live. It refuses a raw version ID or an older incompatible manifest.
 
 ### Legacy run-all v2 compatibility
 
@@ -359,19 +351,23 @@ and current-assessment queue-to-publication latency.
 ## Case Refresh release preparation and cutover
 
 Run the manually dispatched `Prepare Case Refresh release` workflow only after
-reviewing all unapplied target migrations. Its steps are labeled additive, but
-they call the ordinary migration commands and do not enforce compatibility or
-suspend writers. An environment still before 0092 requires the coordinated
-barrier above before those steps may execute. The workflow builds and tests the
-repository, uploads and deploys the exact target Worker versions, creates a
-signed release manifest, and records the release as prepared. Download and retain
-the manifest artifact with the qualification evidence.
+reviewing all unapplied target migrations. [Remote migration gates](database.md#writer-barrier-for-0104-and-0105)
+require a verified main revision and current evidence of a sustained writer
+freeze. They do not suspend writers themselves. An environment before 0100
+requires a separately reviewed upgrade, including any earlier schema barriers.
 
-The workflow input `target=production` skips every staging step while retaining
-production lint, full tests, build, queue provisioning, migrations, all 19
-Worker deployments, manifest signing, and release-set recording. Use it only
-under an explicit operator instruction to bypass staging, and record that
-exception in the production validation receipt.
+With `target=all`, deploy the staging graph, run 68 synthetic browser checks,
+then sign and record the exact staging version set after another live check.
+Optional rehearsal follows that recording. Both targets check the staging
+revision before and after the browser run, and confirm its live recorded graph
+again before production writes. The production step signs and records the
+qualified revision and environment with its production Worker versions.
+Download and retain the manifest artifact with the qualification evidence.
+
+`target=production` skips staging **deployment**, not verification. It requires
+an existing qualified staging graph at the same commit and fresh staging
+fixtures. Use `target=all` for any activation rehearsal. Neither target
+activates production clinical contracts.
 
 Before activation, complete the history cohort from Admin Operations and
 verify that it reached `verify/completed` after two zero-delta scans. Confirm
@@ -394,6 +390,9 @@ requires its own Admin Operations action.
 Production activation is only the fresh-session, compare-and-swap action in
 Admin Operations. After migration 0099, enter the reason under the prepared
 release that matches the deployed SHA and choose the intended scope.
+The app refuses a forward activation for a different build revision.
+The previous clinical contract remains available for pointer rollback; that
+operation never installs old binaries.
 
 - **Activate for future runs only** switches new requests to the prepared contracts. Existing reports and in-flight runs retain their release. Verify the pointer revision and its `release_set_events.activation_scope = 'future_runs_only'`, the new family prompt versions and zero `case_refreshes` rows with `trigger = 'release_change'` for the new release. An earlier backlog can still exist under the previous release.
 - **Activate and refresh existing cases** marks saved report states stale and schedules eligible families under the new Case Refresh release. The legacy target's confirmation marks saved states stale and stops new Case Refresh planning.
@@ -490,6 +489,10 @@ durable jobs or artifacts. Database migrations are not automatically rolled
 back; destructive reverse migrations require a separately reviewed recovery
 plan.
 
+Never restore revision-zero admissions after 0104 or unregistered PDF writers
+after 0105. Keep out-of-band rollback and trigger changes locked during the
+cutover: repository gates cannot intercept direct Dashboard or Wrangler actions.
+
 After migration 0092, a restored code version must support immutable report
 generations and the nonunique input indexes. Do not deploy an old input-upsert
 writer or recreate input uniqueness after multiple generations exist. A rollback
@@ -501,4 +504,4 @@ schedule owner. Its monitor implementations remain separate modules under
 `workers/analytics/`, but they are deployed together through
 `wrangler.analytics.jsonc`.
 
-Release preparation consumes the required checks for its own commit and checks the commit again before the first remote write. Preparing all environments requires the synthetic staging browser suite against that revision. A production-only preparation retains the production Worker qualification steps. The staging website serves the build commit in polaris-revision.json from the Workers asset directory. On December 2, 2026, GitHub confirmed that the production environment uses a custom deployment branch policy with exactly one entry, the branch `main`. The protected-branches-only option was disabled. The workflow declares that environment before using deployment credentials.
+Release preparation consumes the required checks for its own commit and checks the commit again before the first remote write. Both targets require the synthetic staging browser suite against that revision. The staging website serves the build commit in polaris-revision.json from the Workers asset directory. On December 2, 2026, GitHub confirmed that the production environment uses a custom deployment branch policy with exactly one entry, the branch `main`. The protected-branches-only option was disabled. The workflow declares that environment before using deployment credentials.

@@ -108,64 +108,64 @@ export async function loader({
   let messages: Message[] | undefined;
   let unreadCount = 0;
 
-  if (relationshipId) {
+  currentThread = threads.find((thread) =>
+    relationshipId
+      ? thread.relationshipId === relationshipId
+      : thread.id === threadId,
+  );
+  let canWriteMessages = userRole === "patient";
+  if (relationshipId && !currentThread) {
     const relationship = await db.query.patientCaregivers.findFirst({
       where: (fields, operators) => operators.eq(fields.id, relationshipId),
     });
     if (relationship) {
-      await requirePatientWorkspaceCapability(
+      const access = await requirePatientWorkspaceCapability(
         request,
         relationship.patientId,
-        "message.write",
+        "message.read",
       );
+      if (access.capabilities["message.write"]) {
+        try {
+          currentThread = await getOrCreateThread({
+            relationshipId,
+            userId: user.id,
+          });
+        } catch (error) {
+          logger.error("Failed to load thread", undefined, error);
+        }
+      }
     }
-    try {
-      currentThread = await getOrCreateThread({
-        relationshipId,
-        userId: user.id,
-      });
-
-      // Capture unread count before marking as read
-      unreadCount =
-        userRole === "patient"
-          ? currentThread.unreadCountPatient
-          : currentThread.unreadCountCaregiver;
-
-      messages = await getThreadMessages({
-        threadId: currentThread.id,
-        userId: user.id,
-        limit: 100,
-      });
-
-      await markMessagesAsRead({
+  }
+  if (currentThread) {
+    if (userRole === "caregiver") {
+      const access = await requirePatientWorkspaceCapability(
+        request,
+        currentThread.patientId,
+        "message.read",
+      );
+      canWriteMessages =
+        access.capabilities["message.write"] &&
+        access.relationship?.id === currentThread.relationshipId;
+    }
+    unreadCount =
+      userRole === "patient"
+        ? currentThread.unreadCountPatient
+        : currentThread.unreadCountCaregiver;
+    messages = await getThreadMessages({
+      threadId: currentThread.id,
+      userId: user.id,
+      limit: 100,
+    });
+    if (canWriteMessages) {
+      const marked = await markMessagesAsRead({
         threadId: currentThread.id,
         userId: user.id,
         userRole,
         messageIds: messages.map((message) => message.id),
       });
-    } catch (error) {
-      logger.error("Failed to load thread", undefined, error);
-    }
-  } else if (threadId) {
-    currentThread = threads.find((t) => t.id === threadId);
-    if (currentThread) {
-      unreadCount =
-        userRole === "patient"
-          ? currentThread.unreadCountPatient
-          : currentThread.unreadCountCaregiver;
-
-      messages = await getThreadMessages({
-        threadId: currentThread.id,
-        userId: user.id,
-        limit: 100,
-      });
-
-      await markMessagesAsRead({
-        threadId: currentThread.id,
-        userId: user.id,
-        userRole,
-        messageIds: messages.map((message) => message.id),
-      });
+      const key =
+        userRole === "patient" ? "unreadCountPatient" : "unreadCountCaregiver";
+      currentThread[key] = Math.max(0, unreadCount - marked);
     }
   }
 
@@ -178,6 +178,7 @@ export async function loader({
     userId: user.id,
     includeArchived,
     canonicalRoute,
+    canWriteMessages,
   });
 }
 

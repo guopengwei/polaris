@@ -135,6 +135,12 @@ source-bound statements receive manifest attribution. If external evidence
 cannot be verified, the report marks that portion unassessed and records a
 partial result. Search results are checkpointed for the specific job and snapshot.
 
+Every normalized clinical section, including action text and rationale, is
+checked for restricted directives before storage and display. This pattern
+check is not a multilingual medical safety guarantee. Shared report history,
+PDFs and downloads use the patient projection without caregiver-only assessment
+or raw evidence bindings. Authorized caregiver views retain the assessment.
+
 [Second Opinion generation](../../workers/second-opinion/shared.ts) ·
 [Search and citation handling](../../workers/second-opinion/research.ts)
 

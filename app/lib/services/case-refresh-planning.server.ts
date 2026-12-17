@@ -458,7 +458,12 @@ export async function resumeCaseRefreshPlanning(
             revision: sql`${patientAnalysisState.revision} + 1`,
             updatedAt: now,
           },
-          setWhere: sql`EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.id=${persisted.id} AND i.initialized_at IS NULL)
+          setWhere: sql`(${command.trigger} <> 'release_change' OR (
+              patient_analysis_state.currentness <> 'excluded'
+              AND (patient_analysis_state.refresh_item_id = ${persisted.id}
+                OR (patient_analysis_state.currentness = 'stale' AND patient_analysis_state.reason_code = 'release_contract_changed')
+                OR (${family} = 'guideline_recommendation' AND patient_analysis_state.artifact_id IS NULL))
+            )) AND EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.id=${persisted.id} AND i.initialized_at IS NULL)
             AND NOT EXISTS (
               SELECT 1 FROM case_refreshes incoming
               JOIN release_sets pinned ON pinned.id = incoming.release_set_id

@@ -527,7 +527,9 @@ async function fetchPatientCounts(caregiverIds: string[]) {
         ),
     })
     .from(patientCaregivers)
-    .where(inArray(patientCaregivers.caregiverId, uniqueIds))
+    .where(
+      sql`${patientCaregivers.caregiverId} IN (SELECT value FROM json_each(${JSON.stringify(uniqueIds)}))`,
+    )
     .groupBy(patientCaregivers.caregiverId);
 
   return rows.reduce<Map<string, AdminCaregiverStats>>((map, row) => {

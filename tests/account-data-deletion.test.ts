@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { reconcileOriginalUploadOwner } from "@workers/shared/upload-intents";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   artifactDeletionItems,
   documents,
+  documentUploadAttempts,
   reportPdfDerivatives,
   trialCandidateAssessmentCandidateIndex,
   trialCandidateAssessmentPackages,
@@ -27,6 +29,62 @@ describe("account R2 artifact deletion", () => {
 
   afterEach(() => context.dispose());
 
+  it("keeps an independent writer drain and verifies the complete original-upload prefix even after lost acknowledgement", async () => {
+    const now = new Date();
+    const patientId = "gone-a";
+    const jobId = `account:${patientId}`;
+    const later = new Date(now.getTime() + 3700000);
+    const key = `documents/${patientId}/legacy-name.pdf`;
+    const other = "documents/gone-ab/other";
+    const {
+      db,
+      env: { R2: r2, DB },
+    } = context;
+    await db.insert(user).values({
+      id: patientId,
+      name: "Owner",
+      email: "owner@example.test",
+      role: "patient",
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(documentUploadAttempts).values({
+      id: "upload",
+      patientId,
+      idempotencyKey: "intent",
+      storageKey: key,
+      status: "initializing",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.delete(user).where(eq(user.id, patientId));
+    expect(await db.select().from(documentUploadAttempts)).toHaveLength(0);
+    expect(await processArtifactDeletionJob({ db, r2, jobId, now })).toBe(
+      "skipped",
+    );
+    await r2.put(key, "late");
+    await r2.put(`${key}.unlisted`, "lost ack");
+    await r2.put(other, "other");
+    expect(
+      await processArtifactDeletionJob({ db, r2, jobId, now: later }),
+    ).toBe("completed");
+    expect(
+      (await r2.list({ prefix: `documents/${patientId}/` })).objects,
+    ).toHaveLength(0);
+    expect(await r2.head(other)).not.toBeNull();
+    const receipts = await db.select().from(artifactDeletionItems);
+    expect(receipts).toHaveLength(2);
+    expect(JSON.stringify(receipts)).not.toContain("legacy-name");
+    await r2.put(key, "delayed");
+    await expect(reconcileOriginalUploadOwner(DB, patientId)).rejects.toThrow(
+      "upload_owner_erased",
+    );
+    expect(
+      await processArtifactDeletionJob({ db, r2, jobId, now: later }),
+    ).toBe("completed");
+    expect(await r2.head(key)).toBeNull();
+  });
   it("retains a pending manifest through late PDF uploads and sweeps all prior versions only for the erased account", async () => {
     const patientId = "owner-a";
     const now = new Date();
@@ -35,7 +93,7 @@ describe("account R2 artifact deletion", () => {
       await context.db.insert(user).values({
         id,
         name: id,
-        email: id + "@example.test",
+        email: `${id}@example.test`,
         role: "patient",
         emailVerified: true,
         createdAt: now,
@@ -55,7 +113,7 @@ describe("account R2 artifact deletion", () => {
       { length: 55 },
       (_, i) => `reports/${patientId}/guideline/old-${i}/presentation-v1.pdf`,
     );
-    const jobId = "account:" + patientId;
+    const jobId = `account:${patientId}`;
     const sweep = { db: context.db, r2: context.env.R2, jobId };
     await context.env.R2.put(otherKey, "other");
     for (const version of history) await context.env.R2.put(version, "prior");

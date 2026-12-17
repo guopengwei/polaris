@@ -293,3 +293,42 @@ it("keeps history with its principal after an address change and erases related 
   await context.db.delete(user).where(eq(user.id, "principal-patient"));
   expect(await context.db.select().from(emailNotifications)).toEqual([]);
 });
+
+it("projects notification history without operational data or invitation payloads in any delivery state", async () => {
+  await person("history-private");
+  const now = new Date();
+  for (const status of ["pending", "sent", "failed", "cancelled"] as const)
+    await context.db.insert(emailNotifications).values({
+      id: "notice-" + status,
+      recipientUserId: "history-private",
+      to: "hidden@example.test",
+      subject: "Private name",
+      template: "caregiver_invitation_sent",
+      data: JSON.stringify({
+        relationshipId: "private-id",
+        patientEmail: "private@example.test",
+      }),
+      lastError: "provider private",
+      status,
+      createdAt: now,
+      updatedAt: now,
+    });
+  const { listEmailNotificationsForUser } = await import(
+    "~/lib/services/email-notifications.server"
+  );
+  const { notifications } = await listEmailNotificationsForUser({
+    userId: "history-private",
+  });
+  expect(notifications).toHaveLength(4);
+  for (const entry of notifications) {
+    expect(Object.keys(entry).sort()).toEqual([
+      "createdAt",
+      "id",
+      "kind",
+      "sentAt",
+      "status",
+    ]);
+    expect(entry.kind).toBe("notification");
+    expect(JSON.stringify(entry)).not.toMatch(/private|hidden|example/i);
+  }
+});

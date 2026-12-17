@@ -100,46 +100,70 @@ describe("compact trial screening", () => {
       trials.map((x) => x.eligibilityCriteria),
     );
   });
-  it("keeps an evidenced exclusion and reconstructs unspecified criteria from this trial", async () => {
-    const candidate = trial(1, 2);
-    candidate.eligibilityCriteria +=
-      "\nExclusion Criteria:\n- Synthetic exclusion";
-    const raw = {
-      ...response(candidate.trialKey, 3),
-      decision: "Likely Ineligible",
-      criteria_assessments: [
-        {
-          criterion_id: "criterion:3",
-          result: "met",
-          patient_evidence_refs: ["patient:1"],
-        },
-      ],
-    };
-    const batcher = withProvider(
-      vi.fn().mockResolvedValue({ text: JSON.stringify([raw]) }),
-    );
-    const result = await batcher.run({
-      ...common,
-      batch: [candidate],
-      promptVersion: 4,
-    });
-    expect(result[candidate.trialKey]?.decision).toBe("Likely Ineligible");
-    expect(result[candidate.trialKey]?.criteria_assessments).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          criterion: "Synthetic exclusion",
-          criterion_kind: "exclusion",
-          result: "met",
-          patient_evidence_refs: ["patient:1"],
-        }),
-        expect.objectContaining({
-          criterion: "Synthetic criterion 2",
-          result: "unclear",
-          patient_evidence_refs: [],
-        }),
-      ]),
-    );
-  });
+  it.each([
+    ["Synthetic patient record.", false],
+    [
+      "## Lab Results\n| Test | Value | Range | Category | Relevance | Flagged | Observed |\n| --- | --- | --- | --- | --- | --- | --- |\n| HER2 | positive | - | - | - | No | 2025-01-01 |",
+      true,
+    ],
+    [
+      "## Lab Results\n| Test | Value | Range | Category | Relevance | Flagged | Observed |\n| --- | --- | --- | --- | --- | --- | --- |\n| HER2 | negative | - | - | - | No | 2025-01-01 |",
+      false,
+    ],
+    [
+      "## Lab Results\n| Test | Value | Range | Category | Relevance | Flagged | Observed |\n| --- | --- | --- | --- | --- | --- | --- |\n| HER2 | positive | - | - | - | No | 2025-01-01 |\n| HER2 | negative | - | - | - | No | 2025-01-02 |",
+      false,
+    ],
+  ])(
+    "binds each exclusion to a dated uncontradicted patient fact (#%#)",
+    async (contextSummary, supported) => {
+      const candidate = trial(1, 2);
+      candidate.eligibilityCriteria += "\nExclusion Criteria:\n- HER2 positive";
+      const raw = {
+        ...response(candidate.trialKey, 3),
+        decision: "Likely Ineligible",
+        criteria_assessments: [
+          {
+            criterion_id: "criterion:3",
+            result: "met",
+            patient_evidence_refs: ["patient:1"],
+          },
+        ],
+      };
+      const batcher = withProvider(
+        vi.fn().mockResolvedValue({ text: JSON.stringify([raw]) }),
+      );
+      const result = await batcher.run({
+        ...common,
+        contextSummary,
+        batch: [candidate],
+        promptVersion: 4,
+      });
+      expect(result[candidate.trialKey]?.decision).toBe(
+        supported ? "Likely Ineligible" : "More Information Needed",
+      );
+      expect(result[candidate.trialKey]?.missing_information).toHaveLength(
+        supported ? 2 : 3,
+      );
+      expect(result[candidate.trialKey]?.criteria_assessments).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            criterion: "HER2 positive",
+            criterion_kind: "exclusion",
+            result: supported ? "met" : "unclear",
+            patient_evidence_refs: supported
+              ? ["patient:1", "patient:1:line:4:2025-01-01:her2:positive"]
+              : [],
+          }),
+          expect.objectContaining({
+            criterion: "Synthetic criterion 2",
+            result: "unclear",
+            patient_evidence_refs: [],
+          }),
+        ]),
+      );
+    },
+  );
   it.each([
     ["out-of-range ID", "criterion:3", ["patient:1"]],
     ["unknown evidence source", "criterion:1", ["trial:1"]],
@@ -194,10 +218,7 @@ describe("compact trial screening", () => {
     });
     const criteria = result[candidate.trialKey]?.criteria_assessments ?? [];
     expect(criteria).toHaveLength(300);
-    expect(criteria.filter((f) => f.result === "met")).toHaveLength(1);
-    expect(criteria.find((f) => f.result === "met")?.criterion).toMatch(
-      /^Criterion 1:/u,
-    );
+    expect(criteria.filter((f) => f.result === "met")).toHaveLength(0);
     expect(
       criteria.find((f) => f.criterion.startsWith("Criterion 150:"))?.result,
     ).toBe("unclear");

@@ -51,6 +51,7 @@ describe("caregiver access service", () => {
 
   beforeAll(async () => {
     context = await createTestContext({ maxBoundParameters: 100 });
+    context.env.APP_BASE_URL = "https://clinic.example.test";
     runtime.__CLOUDFLARE_ENV__ = context.env;
   });
 
@@ -204,6 +205,40 @@ describe("caregiver access service", () => {
     ).toBe("failed");
   });
 
+  it("routes initial and resent notices to the configured caregiver inbox without accepting a grant", async () => {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+    const { relationshipId } = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      invitedBy: patientId,
+    });
+    for (const resend of [false, true]) {
+      vi.mocked(sendEmailMessage).mockResolvedValueOnce("test-provider-id");
+      expect(
+        await notifyPendingInvitation(
+          relationshipId,
+          patientId,
+          context.env,
+          resend,
+        ),
+      ).toBe("sent");
+    }
+    const notices = await context.db.query.emailNotifications.findMany({
+      where: (n, ops) => ops.eq(n.recipientUserId, caregiverId),
+    });
+    expect(notices).toHaveLength(2);
+    for (const notice of notices) {
+      const payload = JSON.parse(notice.data ?? "{}");
+      expect(payload.acceptInvitationUrl).toBe(
+        "https://clinic.example.test/dashboard/support/patients",
+      );
+      expect(payload.patientEmail).toBeUndefined();
+    }
+    expect((await getRelationship(relationshipId))?.status).toBe("pending");
+    await acceptInvitation({ relationshipId, caregiverId });
+    expect((await getRelationship(relationshipId))?.status).toBe("accepted");
+  });
   async function activeGrant() {
     const patientId = await seedPatient();
     const caregiverId = await seedCaregiver();

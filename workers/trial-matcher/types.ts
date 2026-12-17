@@ -76,6 +76,7 @@ export interface ClinicalTrial {
 }
 
 export type MatchTrialsInput = {
+  searchTerms?: TrialSearchTerms;
   patientId: string;
   contextSummary: string;
   contextHash?: string;
@@ -122,14 +123,6 @@ export type QueryPlan = {
 };
 
 export type LocationMatchTier = "none" | "country" | "region" | "city";
-
-export type ParsedLocation = {
-  normalized: string;
-  parts: string[];
-  countryParts: Set<string>;
-  nonCountryParts: Set<string>;
-  hasPreference: boolean;
-};
 
 export type PendingTrialAssessment = {
   index: number;

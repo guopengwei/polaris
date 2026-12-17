@@ -44,6 +44,26 @@ minute. Requests are persisted before enqueue; queue acknowledgement is not
 the system of record. Event IDs, item revisions, terminal-state guards, and
 unique provenance identities make duplicate or reordered delivery harmless.
 
+The minute reconciler selects up to 100 canonical mismatches, 50 active
+refreshes, 50 stopped reservations, 25 resolution commands, 50 dirty heads,
+50 drifted patients, one history cohort and one release per tick. The counts
+are scheduled repairs, not successful executions. It advances due times or
+scan cursors and queues only the lane and target ID. Keep the Case Refresh
+queue consumer at batch size one. Each delivery rereads authoritative state;
+redelivery cannot select an earlier generation. History advances 25 rows per
+delivery, release repair tries up to three patients, and the inline terminal
+projection sweep allows at most 20 row updates. Queue delivery failures do
+not remove the underlying mismatch, payment, command or dirty marker.
+
+Migration `0106_case_recovery_fences.sql` must precede these writers. Snapshot
+reads and patient action claims use the same head selection, with history
+fallback only for absent heads. Refresh-existing activations retain exclusions;
+the planner and admission check both family and prerequisite scope. An
+unreadable tumor board source can resume on its original reservation with a
+command-scoped generation claim. The issue stays pending until registration
+or another explicit outcome. Stopping the item also retires any unfinished
+task and report for that generation, even if registration was interrupted.
+
 Migration `0091_case_refresh_planning.sql` adds a durable planning command and
 an initialization publication boundary. Each accepted request retains its
 resolved family closure, snapshot and release identities, actor, billing owner

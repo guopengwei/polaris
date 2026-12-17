@@ -63,7 +63,10 @@ export async function retryReportPdf(input: {
     : null;
   if (!record || record.patientId !== input.patientId)
     throw new Response(null, { status: 404 });
-  if (record.state === "ready" && isCurrentPdfPresentation(record.pdfKey))
+  if (
+    record.state === "ready" &&
+    isCurrentPdfPresentation(record.pdfKey, record.reportType)
+  )
     return { state: "ready" as const };
   if (getAnalysisReportDistributionBlock(record, getRuntimeEnv()))
     throw new Response("report_upgrade_required", { status: 409 });

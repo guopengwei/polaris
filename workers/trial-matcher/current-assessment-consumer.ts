@@ -78,6 +78,10 @@ export async function consumeCurrentTrialCandidateAssessment(input: {
                 expectedSnapshotId,
                 expectedAdmissionId,
                 expectedAdmissionEvidenceDigest,
+                assessmentLimit:
+                  typeof payload.assessmentLimit === "number"
+                    ? payload.assessmentLimit
+                    : undefined,
                 createdAt: job.createdAt,
                 runtime: {
                   environment: runtimeFlag(runtime, "environment"),

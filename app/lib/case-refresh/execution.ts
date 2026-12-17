@@ -1,5 +1,5 @@
 import { refundJobPaymentRecord } from "@workers/shared/payment";
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import type { Database } from "~/lib/database/db.server";
 import { caseRefreshItems, jobPaymentRecords } from "~/lib/database/schema";
 
@@ -12,9 +12,12 @@ export function caseExecutionKey(itemId: string, generation: number) {
 // (or even before the reservation id was attached). Only original billable
 // reservations are eligible here; replacements have their own free receipt.
 // Any old, live or completed canonical owner is a reason to leave it alone.
-export async function settleStoppedCaseWork(db: Database, refreshId?: string) {
-  const rows = await db
-    .select({ paymentId: jobPaymentRecords.id })
+export function stoppedCaseWork(
+  db: Database,
+  filter: { refreshId?: string; itemId?: string; due?: Date },
+) {
+  return db
+    .select({ paymentId: jobPaymentRecords.id, itemId: caseRefreshItems.id })
     .from(caseRefreshItems)
     .innerJoin(
       jobPaymentRecords,
@@ -26,7 +29,16 @@ export async function settleStoppedCaseWork(db: Database, refreshId?: string) {
     )
     .where(
       and(
-        refreshId ? eq(caseRefreshItems.refreshId, refreshId) : undefined,
+        filter.refreshId
+          ? eq(caseRefreshItems.refreshId, filter.refreshId)
+          : undefined,
+        filter.itemId ? eq(caseRefreshItems.id, filter.itemId) : undefined,
+        filter.due
+          ? or(
+              isNull(caseRefreshItems.nextReconcileAt),
+              lte(caseRefreshItems.nextReconcileAt, filter.due),
+            )
+          : undefined,
         inArray(jobPaymentRecords.paymentStatus, [
           "reserved",
           "free_trial",
@@ -46,8 +58,21 @@ export async function settleStoppedCaseWork(db: Database, refreshId?: string) {
         sql`NOT EXISTS (SELECT 1 FROM llm_jobs j WHERE j.refresh_item_id = ${caseRefreshItems.id} AND j.status NOT IN ('failed','canceled'))`,
       ),
     )
+    .orderBy(asc(caseRefreshItems.nextReconcileAt), asc(caseRefreshItems.id))
     .limit(50);
+}
+
+export async function settleStoppedCaseWork(
+  db: Database,
+  refreshId?: string,
+  itemId?: string,
+) {
+  const rows = await stoppedCaseWork(db, { refreshId, itemId });
   for (const { paymentId } of rows) {
     await refundJobPaymentRecord(db, paymentId, "case_refresh_work_stopped");
   }
+}
+
+export function mtbReviewFingerprint(itemId: string, generation: number) {
+  return `mtb:${itemId}:generation:${generation}`;
 }

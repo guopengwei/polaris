@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -12,21 +12,16 @@ export async function getStoredPatientSnapshot(
   db: DrizzleD1Database<typeof schema>,
   patientId: string,
 ) {
-  const head = await db.query.patientSnapshotHeads.findFirst({
-    where: eq(patientSnapshotHeads.patientId, patientId),
-  });
-  if (head?.snapshotId)
-    return db.query.patientContextSnapshots.findFirst({
-      where: eq(patientContextSnapshots.id, head.snapshotId),
-    });
+  // Shared with the resolution command's atomic INSERT guard. A dirty or
+  // explicitly cleared head may never resurrect an older historical row.
   const [snapshot] = await db
     .select()
     .from(patientContextSnapshots)
-    .where(eq(patientContextSnapshots.patientId, patientId))
-    .orderBy(
-      desc(patientContextSnapshots.generatedAt),
-      desc(patientContextSnapshots.createdAt),
-      sql`${patientContextSnapshots}.rowid DESC`,
+    .where(
+      and(
+        eq(patientContextSnapshots.patientId, patientId),
+        sql`${patientContextSnapshots.id} = (SELECT snapshot_id FROM patient_snapshot_selection WHERE patient_id = ${patientId} AND dirty = 0)`,
+      ),
     )
     .limit(1);
   return snapshot;

@@ -7,7 +7,11 @@
       "zod"
     ],
     "workers/deep-search/gemini-schema.ts": ["zod"],
-    "app/lib/second-opinion/contract.ts": ["zod"]
+    "app/lib/analysis-report/clinical-directives.ts": [],
+    "app/lib/second-opinion/contract.ts": [
+      "app/lib/analysis-report/clinical-directives.ts",
+      "zod"
+    ]
   },
   "clientDenied": [
     "\\.server\\.[cm]?[jt]sx?$",

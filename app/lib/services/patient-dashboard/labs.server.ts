@@ -5,12 +5,15 @@ import {
   isOutsideRangeAssessment,
   type LabResultCategory,
   type LabResultRelevanceReason,
+  projectLabFlag,
+  qualitativeFlag,
 } from "~/lib/clinical/lab-results";
 import { standardizeBiomarker } from "~/lib/clinical/unit-conversion";
 import { db } from "~/lib/database/db.server";
 import { biomarkerResults } from "~/lib/database/schema";
 import { createLogger } from "~/lib/observability/logger";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+import { acceptedLabSource } from "~/lib/services/patient-context-eligibility";
 import {
   buildPatientDateDisplay,
   type PatientBiomarkerReading,
@@ -69,7 +72,8 @@ export function isLegacyRelevantLabResult(
   row: typeof biomarkerResults.$inferSelect,
 ): boolean {
   const reasons = parseLabResultReasons(row.relevanceReasons);
-  if (row.documentId === null || reasons.length > 0) return true;
+  if (row.documentId === null || row.reviewerAuthority || reasons.length > 0)
+    return true;
   if (row.category !== "other_relevant") return true;
   return classifyLabResult({
     name: row.biomarker,
@@ -105,7 +109,10 @@ export async function getPatientLabResults(
   { limit = 100 }: { limit?: number } = {},
 ): Promise<PatientLabResultReading[]> {
   const rows = await db.query.biomarkerResults.findMany({
-    where: eq(biomarkerResults.patientId, patientId),
+    where: and(
+      eq(biomarkerResults.patientId, patientId),
+      acceptedLabSource(patientId),
+    ),
     orderBy: (result, { asc: orderAsc, desc: orderDesc }) => [
       orderAsc(sql<number>`
         CASE
@@ -121,7 +128,9 @@ export async function getPatientLabResults(
     limit,
   });
 
-  return rows.filter(isLegacyRelevantLabResult).map(mapLabResultRow);
+  return rows
+    .filter(isLegacyRelevantLabResult)
+    .map((row) => mapLabResultRow(projectLabFlag(row)));
 }
 
 export async function getPatientCancerBiomarkers(
@@ -196,6 +205,7 @@ export async function createBiomarkerReading(params: {
   if (resultType === "qualitative") {
     // Qualitative biomarkers - no standardization
     finalStringValue = stringValue ?? null;
+    isFlagged = qualitativeFlag(finalStringValue);
     finalUnit = unit?.trim() ?? "";
   } else {
     const numericUnit = unit?.trim() ?? "";
@@ -334,6 +344,7 @@ export async function updateBiomarkerReading(params: {
 
   if (resultType === "qualitative") {
     finalStringValue = stringValue ?? null;
+    isFlagged = qualitativeFlag(finalStringValue);
     finalUnit = unit?.trim() ?? "";
   } else {
     const numericUnit = unit?.trim() ?? "";

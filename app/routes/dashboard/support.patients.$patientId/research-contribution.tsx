@@ -96,6 +96,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   });
   return data<LoaderData>({
     ...snapshot,
+    campaigns: snapshot.campaigns.map((campaign) => ({
+      ...campaign,
+      offerToken: null,
+    })),
     consents: snapshot.consents.map((c) => ({ ...c, revokeReason: null })),
   });
 }
@@ -470,7 +474,7 @@ export default function SupportMarketplaceRoute() {
                       </TableCell>
                       <TableCell>
                         {campaign.rewardValue
-                          ? `$${(campaign.rewardValue / 100).toFixed(2)}`
+                          ? `${campaign.rewardCurrency} ${(campaign.rewardValue / 100).toFixed(2)}`
                           : t.common.na}
                       </TableCell>
                       <TableCell>

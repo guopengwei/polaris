@@ -178,6 +178,29 @@ describe("analytics contracts", () => {
     },
   );
 
+  it("permits only enumerated Deep Search failure codes, never provider text", () => {
+    const { dataset, points } = createMetricCapture();
+    const metrics = createMetricsDispatcher({ dataset, scope: "deep-search" });
+    const privateText = "synthetic patient note unusual variation";
+    for (const error of [privateText, "provider_request_failed"]) {
+      metrics.queueJob({
+        queue: "DEEP_SEARCH_QUEUE",
+        jobType: "deep-search",
+        status: "failed",
+        durationMs: 24,
+        attempts: 1,
+        error,
+        traceId: privateText,
+        requestId: privateText,
+      });
+    }
+    expect(points.map((point) => blobToString(point.blobs?.[2]))).toEqual([
+      "search_failed",
+      "provider_request_failed",
+    ]);
+    expect(JSON.stringify(points)).not.toContain(privateText);
+  });
+
   it("redacts sensitive values from error blobs", () => {
     const { dataset, points } = createMetricCapture();
     const metrics = createMetricsDispatcher({

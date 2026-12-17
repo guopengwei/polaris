@@ -14,27 +14,32 @@ import {
   sql,
 } from "drizzle-orm";
 import { z } from "zod/v3";
-import { settleStoppedCaseWork } from "~/lib/case-refresh/execution";
-import { sha256Hex } from "~/lib/crypto/hash";
+import { stoppedCaseWork } from "~/lib/case-refresh/execution";
+import { getActiveReleaseSet } from "~/lib/case-refresh/release";
+
 import {
   analysisAdmissionReservations,
   caseRefreshes,
   caseRefreshItems,
   caseRefreshMigrationCohorts,
   llmJobs,
+  patientAnalysisState,
+  patientSnapshotHeads,
 } from "~/lib/database/schema";
 import { runCaseRefreshHistoryBackfillBatch } from "~/lib/services/case-refresh-backfill.server";
-import { resumePatientResolutionCommands } from "~/lib/services/patient-action-resolution.server";
-import { reconcileDirtyPatientSnapshots } from "~/lib/services/patient-snapshot-read.server";
-import {
-  admitReadyCaseRefreshItems,
-  processCaseRefreshMessage,
-  reconcileSnapshotDrift,
-} from "./orchestrator";
+import { pendingPatientResolutionIds } from "~/lib/services/patient-action-resolution.server";
+
+import { processCaseRefreshMessage } from "./orchestrator";
 import { reconcileTerminalProjections } from "./recovery";
-import { planReleaseRefreshes } from "./release-refresh";
+import {
+  caseRepairSchema,
+  driftPatients,
+  enqueueRepairs,
+  processCaseRepair,
+} from "./repair-queue";
 
 const queueMessageSchema = z.discriminatedUnion("type", [
+  caseRepairSchema,
   z.object({
     version: z.literal(1),
     type: z.literal("history_backfill"),
@@ -126,8 +131,8 @@ export async function runCaseRefreshReconciler(
           lt(analysisAdmissionReservations.leaseExpiresAt, now),
         ),
       )
-      .returning({ id: analysisAdmissionReservations.id });
-    return expired.length;
+      .run();
+    return expired.meta.changes;
   });
   const nextCheck = new Date(now.getTime() + 60_000);
   const terminalJobs = await lane("jobs", async () => {
@@ -135,13 +140,6 @@ export async function runCaseRefreshReconciler(
       .select({
         id: llmJobs.id,
         refreshItemId: llmJobs.refreshItemId,
-        itemRevision: caseRefreshItems.revision,
-        status: llmJobs.status,
-        attempt: llmJobs.attempt,
-        resultRef: llmJobs.resultRef,
-        lastError: llmJobs.lastError,
-        failureCode: llmJobs.failureCode,
-        updatedAt: llmJobs.updatedAt,
       })
       .from(llmJobs)
       .innerJoin(
@@ -190,48 +188,28 @@ export async function runCaseRefreshReconciler(
         .set({ nextReconcileAt: nextCheck })
         .where(inArray(caseRefreshItems.id, ids.slice(offset, offset + 50)));
     }
-    let terminalCount = 0;
-    for (const job of terminalJobs) {
-      if (!job.refreshItemId) continue;
-      const eventId = await sha256Hex(
-        `case-refresh-terminal:${job.id}:${job.status}:${job.updatedAt.getTime()}:${job.itemRevision}`,
-      );
-      try {
-        await processCaseRefreshMessage(env, {
-          version: 2,
-          type: "canonical_job_transition",
-          eventId,
-          refreshItemId: job.refreshItemId,
-          canonicalJobId: job.id,
-          state:
-            job.status === "processing"
-              ? "running"
-              : job.status === "queued" && job.attempt > 0
-                ? "retrying"
-                : job.status,
-          resultArtifactId: job.resultRef ?? undefined,
-          failureCode:
-            job.status === "failed"
-              ? (job.failureCode ?? "orchestration_failure")
-              : undefined,
-          occurredAt: job.updatedAt.getTime(),
-        });
-        terminalCount += 1;
-      } catch {
-        // No receipt means this mismatch is still eligible on the next pass.
-        metrics.record("case_refresh.recovery_lane", {
-          dims: { lane: "terminal_transition", status: "retry_pending" },
-          values: { count: 1 },
-        });
-      }
-    }
-    return terminalCount;
+    return enqueueRepairs(
+      env,
+      "terminal",
+      terminalJobs.map((job) => job.id),
+    );
   });
-  await lane("stopped", () => settleStoppedCaseWork(db));
-  await lane("resolutions", () => resumePatientResolutionCommands());
+  await lane("stopped", async () => {
+    const items = await stoppedCaseWork(db, { due: now });
+    const ids = items.map((row) => row.itemId);
+    if (ids.length)
+      await db
+        .update(caseRefreshItems)
+        .set({ nextReconcileAt: nextCheck })
+        .where(inArray(caseRefreshItems.id, ids));
+    return enqueueRepairs(env, "stopped", ids);
+  });
+  await lane("resolutions", async () =>
+    enqueueRepairs(env, "resolution", await pendingPatientResolutionIds(25)),
+  );
   const refreshes = await lane("active", async () => {
     const activeRefreshes = await db
-      .select({ id: caseRefreshes.id, revision: caseRefreshes.revision })
+      .select({ id: caseRefreshes.id })
       .from(caseRefreshes)
       .where(
         and(
@@ -272,23 +250,11 @@ export async function runCaseRefreshReconciler(
           ),
         );
     }
-    for (const refresh of activeRefreshes) {
-      try {
-        await admitReadyCaseRefreshItems(env, refresh.id);
-      } catch {
-        // One interrupted or invalid command must not strand unrelated patients.
-        await db
-          .update(caseRefreshes)
-          .set({ lastDispatchError: "planning_resume_failed" })
-          .where(
-            and(
-              eq(caseRefreshes.id, refresh.id),
-              eq(caseRefreshes.revision, refresh.revision),
-            ),
-          );
-      }
-    }
-    return activeRefreshes.length;
+    return enqueueRepairs(
+      env,
+      "active",
+      activeRefreshes.map((row) => row.id),
+    );
   });
   const historyCohorts = await lane("history", async () => {
     const staleCohort = await db.query.caseRefreshMigrationCohorts.findFirst({
@@ -301,35 +267,52 @@ export async function runCaseRefreshReconciler(
       ),
       orderBy: [asc(caseRefreshMigrationCohorts.updatedAt)],
     });
-    let historyCohorts = 0;
-    if (staleCohort) {
-      const result = await runCaseRefreshHistoryBackfillBatch({
-        env,
-        cohortId: staleCohort.id,
-        now,
-      });
-      if (result) {
-        historyCohorts = 1;
-        if (!result.completed) {
-          if (!env.CASE_REFRESH_QUEUE) {
-            throw new Error("case_refresh_queue_missing");
-          }
-          await env.CASE_REFRESH_QUEUE.send({
-            version: 1,
-            type: "history_backfill",
-            eventId: crypto.randomUUID(),
-            cohortId: staleCohort.id,
-            occurredAt: now.getTime(),
-          });
-        }
-      }
-    }
-    return historyCohorts;
+    if (!staleCohort) return 0;
+    return enqueueRepairs(env, "history", [staleCohort.id]);
   });
-  await lane("release", () => planReleaseRefreshes(env, undefined, 5, now));
+  await lane("release", async () => {
+    const stale = await db.query.patientAnalysisState.findFirst({
+      columns: { id: true },
+      where: and(
+        eq(patientAnalysisState.currentness, "stale"),
+        eq(patientAnalysisState.reasonCode, "release_contract_changed"),
+        isNotNull(patientAnalysisState.artifactId),
+      ),
+    });
+    if (!stale) return 0;
+    const active = await getActiveReleaseSet(db);
+    return active && active.scope === "refresh_existing"
+      ? enqueueRepairs(env, "release", [active.release.id])
+      : 0;
+  });
+  // The only inline row loop is capped at 20 projection CAS updates.
   await lane("projections", () => reconcileTerminalProjections(db));
-  await lane("dirty", () => reconcileDirtyPatientSnapshots(db));
-  await lane("drift", () => reconcileSnapshotDrift(env));
+  await lane("dirty", async () => {
+    const rows = await db.query.patientSnapshotHeads.findMany({
+      columns: { patientId: true },
+      where: eq(patientSnapshotHeads.dirty, true),
+      orderBy: [
+        asc(patientSnapshotHeads.refreshAttemptedAt),
+        asc(patientSnapshotHeads.patientId),
+      ],
+      limit: 50,
+    });
+    const ids = rows.map((row) => row.patientId);
+    if (ids.length)
+      await db
+        .update(patientSnapshotHeads)
+        .set({ refreshAttemptedAt: now })
+        .where(
+          and(
+            eq(patientSnapshotHeads.dirty, true),
+            inArray(patientSnapshotHeads.patientId, ids),
+          ),
+        );
+    return enqueueRepairs(env, "dirty", ids);
+  });
+  await lane("drift", async () =>
+    enqueueRepairs(env, "drift", await driftPatients(env)),
+  );
   if (failed.length)
     throw new Error(`case_refresh_recovery_failed:${failed.join(",")}`);
   return { expiredAdmissions, terminalJobs, refreshes, historyCohorts };
@@ -360,10 +343,17 @@ export default {
         continue;
       }
       try {
-        if (parsed.data.type === "history_backfill") {
+        const data = parsed.data;
+        if (
+          data.type === "history_backfill" ||
+          (data.type === "case_repair" && data.lane === "history")
+        ) {
+          const cohortId =
+            data.type === "history_backfill" ? data.cohortId : data.id;
           const result = await runCaseRefreshHistoryBackfillBatch({
             env,
-            cohortId: parsed.data.cohortId,
+            cohortId,
+            limit: 25,
           });
           if (result && !result.completed) {
             if (!env.CASE_REFRESH_QUEUE) {
@@ -373,12 +363,14 @@ export default {
               version: 1,
               type: "history_backfill",
               eventId: crypto.randomUUID(),
-              cohortId: parsed.data.cohortId,
+              cohortId,
               occurredAt: Date.now(),
             });
           }
+        } else if (data.type === "case_repair") {
+          await processCaseRepair(env, data);
         } else {
-          await processCaseRefreshMessage(env, parsed.data);
+          await processCaseRefreshMessage(env, data);
         }
         message.ack();
         metrics.record("case_refresh.message", {

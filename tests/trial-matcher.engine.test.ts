@@ -150,11 +150,39 @@ describe("trial match phases", () => {
     );
   });
 
+  it("preserves valid terms with null demographics and never caches invalid provider results", async () => {
+    mockGenerateContent
+      .mockRejectedValueOnce(new Error("network timeout"))
+      .mockResolvedValueOnce({ text: '{"condition":"Cancer"}' })
+      .mockResolvedValueOnce({
+        text: JSON.stringify({
+          condition: "Lung cancer",
+          biomarkers: ["EGFR"],
+          location: "Boston",
+          demographics: { sex: null, minAge: null, maxAge: null },
+          cancerSubtype: null,
+        }),
+      });
+    const run = () => runner.discovery.extractSearchTerms("Lung cancer");
+    await expect(run()).rejects.toThrow("network timeout");
+    await expect(run()).rejects.toThrow("trial-search-criteria-invalid");
+    await expect(run()).resolves.toMatchObject({
+      condition: "Lung Cancer",
+      biomarkers: ["EGFR"],
+      location: "Boston",
+    });
+  });
+
   it("checks an open sixth site, not the truncated display or a closed first site", () => {
     const trial = mapStudyToTrial({
       protocolSection: {
         identificationModule: { nctId: "NCT00001000" },
-        statusModule: { overallStatus: "RECRUITING" },
+        statusModule: {
+          overallStatus: "RECRUITING",
+          lastUpdatePostDateStruct: {
+            date: new Date().toISOString().slice(0, 10),
+          },
+        },
         eligibilityModule: { eligibilityCriteria: "Inclusion: Adults" },
         contactsLocationsModule: {
           locations: Array.from({ length: 6 }, (_, i) => ({
@@ -178,6 +206,25 @@ describe("trial match phases", () => {
     };
     expect(trial.location).not.toContain("Canada");
     expect(trial.sites).toHaveLength(6);
+    for (const registryUpdatedAt of [undefined, "2000-01-01", "2100-01-01"]) {
+      expect(
+        evaluatePreAssessment({ ...trial, registryUpdatedAt }, terms, true)
+          .allowAssessment,
+      ).toBe(false);
+    }
+    for (const location of ["US", "Town 5, Japan", "Town 5, US"]) {
+      expect(
+        evaluatePreAssessment(trial, { ...terms, location }, true)
+          .allowAssessment,
+      ).toBe(false);
+    }
+    expect(
+      evaluatePreAssessment(
+        { ...trial, sites: [{ country: "Australia", status: "recruiting" }] },
+        { ...terms, location: "US" },
+        true,
+      ).allowAssessment,
+    ).toBe(false);
     expect(evaluatePreAssessment(trial, terms, true).allowAssessment).toBe(
       true,
     );
@@ -1865,7 +1912,12 @@ describe("trial match phases", () => {
                 nctId: "NCTCANADA",
                 officialTitle: "Trial in Toronto",
               },
-              statusModule: { overallStatus: "RECRUITING" },
+              statusModule: {
+                overallStatus: "RECRUITING",
+                lastUpdatePostDateStruct: {
+                  date: new Date().toISOString().slice(0, 10),
+                },
+              },
               eligibilityModule: { eligibilityCriteria: "Criteria" },
               conditionsModule: { conditions: ["Lung Cancer"] },
               contactsLocationsModule: {
@@ -1936,6 +1988,90 @@ describe("trial match phases", () => {
     expect(canadaMatch?.rankingScore ?? 0).toBeGreaterThan(
       usMatch?.rankingScore ?? 0,
     );
+  });
+
+  it("filters remote and planned sites before the clinical assessment cap", async () => {
+    const patientId = "strict-late-open";
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "strict@example.com",
+      name: "Strict",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+    mockGenerateContent
+      .mockResolvedValueOnce({
+        text: JSON.stringify({
+          condition: "Lung Cancer",
+          conditionKeywords: [],
+          biomarkers: [],
+          location: "",
+          keywords: [],
+          mutationKeywords: [],
+          demographics: {},
+        }),
+      })
+      .mockResolvedValue({ text: "[]" });
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        studies: [false, false, true].map((open, i) => ({
+          protocolSection: {
+            identificationModule: {
+              nctId: `NCT0000000${i}`,
+              officialTitle: "Lung cancer study",
+            },
+            statusModule: {
+              overallStatus: "RECRUITING",
+              lastUpdatePostDateStruct: {
+                date: new Date().toISOString().slice(0, 10),
+              },
+            },
+            eligibilityModule: { eligibilityCriteria: "Criteria" },
+            conditionsModule: { conditions: ["Lung Cancer"] },
+            contactsLocationsModule: {
+              locations: [
+                {
+                  city: "Austin",
+                  country: "United States",
+                  status: "RECRUITING",
+                },
+                {
+                  city: "Toronto",
+                  country: "Canada",
+                  status: open ? "RECRUITING" : "NOT_YET_RECRUITING",
+                },
+              ],
+            },
+          },
+        })),
+      }),
+    });
+    await runner.runCanonical({
+      patientId,
+      contextSummary: "Patient summary",
+      language: "en",
+      strictLocation: true,
+      searchOverrides: { location: "Toronto, Canada" },
+      assessmentLimit: 1,
+    });
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+    expect(matches.map((row) => row.nctId)).toEqual(["NCT00000002"]);
+    expect(JSON.parse(matches[0]?.scoreBreakdown ?? "null")).toMatchObject({
+      policy: {
+        strictLocation: true,
+        searchTerms: { location: "Toronto, Canada" },
+      },
+      sites: [
+        { city: "Austin", status: "recruiting" },
+        { city: "Toronto", status: "recruiting" },
+      ],
+    });
   });
 
   it("caches search terms per override combination", async () => {

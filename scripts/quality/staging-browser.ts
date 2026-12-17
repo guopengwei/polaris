@@ -74,10 +74,17 @@ const expected = new Map([
   ["authenticated-journeys.spec.ts", 3],
   ["patient-attention.spec.ts", 5],
 ]);
-type Result = { project: string; file: string; passed: boolean };
+type Result = { project: string; file: string; title: string; passed: boolean };
 export function completeBrowserMatrix(results: Result[]) {
   return (
+    results.length ===
+      widths.length * [...expected.values()].reduce((a, b) => a + b) &&
     results.every((result) => result.passed) &&
+    new Set(
+      results.map(({ project, file, title }) =>
+        JSON.stringify([project, file, title]),
+      ),
+    ).size === results.length &&
     widths.every((width) =>
       [...expected].every(
         ([file, count]) =>
@@ -100,6 +107,7 @@ export default class StagingBrowserReporter implements Reporter {
       this.root?.allTests().map((test) => ({
         project: test.parent.project()?.name ?? "",
         file: basename(test.location.file),
+        title: test.title,
         passed:
           test.results.length === 1 && test.results[0]?.status === "passed",
       })) ?? [];

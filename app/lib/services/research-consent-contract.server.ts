@@ -51,6 +51,9 @@ export async function requireExportReceipt(
     consent.revokedAt ||
     !receipt ||
     receipt.version !== 1 ||
+    !receipt.offerDigest ||
+    typeof receipt.campaign?.description !== "string" ||
+    !receipt.compensation?.rewardType ||
     receipt.consentGiven !== true ||
     receipt.consentId !== consent.id ||
     receipt.campaign?.id !== consent.campaignId ||
@@ -66,6 +69,15 @@ export async function requireExportReceipt(
     !hash ||
     hash !== (await sha256Hex(canonicalJsonStringify(receipt)))
   )
+    throw new DataExportError("consent_required", 409);
+  const {
+    consentId: _id,
+    consentGiven: _given,
+    effectiveAt: _at,
+    offerDigest,
+    ...offer
+  } = receipt;
+  if (offerDigest !== (await sha256Hex(canonicalJsonStringify(offer))))
     throw new DataExportError("consent_required", 409);
   return { receipt, hash, revision };
 }

@@ -131,7 +131,7 @@ export async function deriveTumorBoardInputHash(input: {
   sourceIdentity?: unknown;
 }): Promise<string> {
   const combined = JSON.stringify({
-    evidenceContract: "immutable-source-exact-evidence-v3",
+    evidenceContract: "immutable-source-exact-evidence-v4",
     sourceIdentity: input.sourceIdentity ?? null,
     pathology: input.pathologyText,
     genomics: input.genomicsText,
@@ -139,7 +139,7 @@ export async function deriveTumorBoardInputHash(input: {
     language: input.language,
     version: input.promptVersion,
     schemaVersion: input.schemaVersion,
-    // Omission preserves existing record-only cache keys.
+    // Research and record-only outputs have separate cache identities.
     searchTool: input.googleSearch ? "google_search" : undefined,
   });
   return sha256Hex(combined);

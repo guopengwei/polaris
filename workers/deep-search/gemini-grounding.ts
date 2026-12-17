@@ -4,6 +4,7 @@ import type {
   GroundingMetadata,
 } from "@google/genai";
 import { ThinkingLevel } from "@google/genai";
+import { DeepSearchProviderError } from "@workers/shared/deep-search-errors";
 import { generateGeminiContent } from "@workers/shared/gemini-request";
 import {
   GoogleGroundedEvidenceTransformer,
@@ -443,9 +444,7 @@ export async function generateDeepSearchReport(
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError")
       throw error;
-    const message =
-      error instanceof Error ? error.message : "Unknown Gemini error";
-    throw new Error(`Gemini failed to generate deep search report: ${message}`);
+    throw new DeepSearchProviderError(error);
   }
 
   const text = getResponseText(response);
@@ -562,11 +561,7 @@ async function callGeminiGroundedRound(
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError")
       throw error;
-    const message =
-      error instanceof Error ? error.message : "Unknown Google grounding error";
-    throw new Error(
-      `Google Search grounding failed for deep search round: ${message}`,
-    );
+    throw new DeepSearchProviderError(error);
   }
 
   // Check for truncation

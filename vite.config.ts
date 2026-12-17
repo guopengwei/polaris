@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
@@ -85,6 +86,15 @@ function initialShellIconChunk(id: string) {
 }
 
 export default defineConfig(({ command }) => ({
+  define: {
+    "import.meta.env.POLARIS_BUILD_SHA": JSON.stringify(
+      command === "build"
+        ? execFileSync("git", ["rev-parse", "HEAD"], {
+            encoding: "utf8",
+          }).trim()
+        : "",
+    ),
+  },
   plugins: [
     markdownAsText(),
     cloudflare({

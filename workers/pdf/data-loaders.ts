@@ -241,6 +241,7 @@ async function loadSecondOpinionReport(
   const localization = resolvePdfLocalization(row.language ?? message.language);
 
   const detailMarkdown = composeSecondOpinionMarkdown({
+    language: row.language ?? localization.language,
     report: toMarkdown(row.report),
     dictionary: localization.dictionary,
   });

@@ -28,11 +28,8 @@ import {
   DraftComparison,
   useConditionSelection,
 } from "./review-inputs";
-import {
-  type ReviewEvent,
-  type ReviewLab,
-  StructuredFactsEditor,
-} from "./structured-facts-editor";
+import { StructuredFactsEditor } from "./structured-facts-editor";
+import { useReviewedRows } from "./use-reviewed-rows";
 
 type Details = Awaited<ReturnType<typeof getPatientActionDetails>>;
 export function PatientResolutionPanel({ patientId }: { patientId: string }) {
@@ -210,22 +207,7 @@ function DecisionForm({
       .join("\n") ?? "",
   );
   const [documentDate, setDocumentDate] = useState(record?.documentDate ?? "");
-  const [labs, setLabs] = useState<ReviewLab[]>(record?.labResults ?? []);
-  const [events, setEvents] = useState<ReviewEvent[]>(
-    (record?.timelineEvents ?? []).filter((event): event is ReviewEvent =>
-      [
-        "diagnosis",
-        "treatment",
-        "test",
-        "scan",
-        "consultation",
-        "surgery",
-        "medication",
-      ].includes(event.eventType),
-    ),
-  );
-  const [labsChanged, setLabsChanged] = useState(false);
-  const [eventsChanged, setEventsChanged] = useState(false);
+  const { editor, serialize, restore, incomplete } = useReviewedRows(record);
   const [confirmSkip, setConfirmSkip] = useState(false);
   const skipConfirmRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -303,14 +285,7 @@ function DecisionForm({
         }
         if (typeof facts.documentDate === "string")
           setDocumentDate(facts.documentDate);
-        if (Array.isArray(facts.labResults)) {
-          setLabs(facts.labResults as ReviewLab[]);
-          setLabsChanged(true);
-        }
-        if (Array.isArray(facts.timelineEvents)) {
-          setEvents(facts.timelineEvents as ReviewEvent[]);
-          setEventsChanged(true);
-        }
+        restore(facts);
       }
     } catch {
       /* A malformed historical draft does not prevent manual input. */
@@ -318,6 +293,7 @@ function DecisionForm({
   }, [
     initialDraft,
     draftChanged,
+    restore,
     setLabel,
     setReference,
     setProvenance,
@@ -345,7 +321,7 @@ function DecisionForm({
       .split("\n")
       .map((fact) => fact.trim())
       .filter(Boolean);
-  const decision = () => {
+  const decision = (draft: boolean) => {
     if (dateOnly)
       return {
         type: "document_date",
@@ -376,9 +352,11 @@ function DecisionForm({
         diagnoses: split(diagnoses),
         treatments: split(treatments),
         medications: split(medications),
-        documentDate: documentDate || null,
-        ...(labsChanged ? { labResults: labs } : {}),
-        ...(eventsChanged ? { timelineEvents: events } : {}),
+        documentDate:
+          draft || documentDate !== record?.documentDate
+            ? documentDate || null
+            : null,
+        ...serialize(draft),
       },
       reason,
     };
@@ -414,7 +392,9 @@ function DecisionForm({
                   (entryMode === "candidate" && candidateIndex < 0))))) ||
             (issue.kind === "guideline" && !guidelineId) ||
             (["document", "configuration"].includes(issue.kind) &&
-              !markdown.trim()))))
+              (!markdown.trim() ||
+                incomplete ||
+                (record?.documentDate && !documentDate))))))
     ) {
       setValidation(true);
       return;
@@ -438,7 +418,7 @@ function DecisionForm({
             expectedRevision: source.revision,
             sourceFingerprint: source.fingerprint,
             idempotencyKey: keys.current[intent],
-            decision: override ?? decision(),
+            decision: override ?? decision(intent === "draft"),
           }),
         },
       );
@@ -737,18 +717,7 @@ function DecisionForm({
                   value={medications}
                   onChange={(event) => setMedications(event.target.value)}
                 />
-                <StructuredFactsEditor
-                  labs={labs}
-                  events={events}
-                  onLabs={(rows) => {
-                    setLabs(rows);
-                    setLabsChanged(true);
-                  }}
-                  onEvents={(rows) => {
-                    setEvents(rows);
-                    setEventsChanged(true);
-                  }}
-                />
+                <StructuredFactsEditor {...editor} />
               </>
             )}
           {issue.kind === "guideline" && (

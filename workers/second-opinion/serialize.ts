@@ -11,7 +11,10 @@ const diagnostics = createLogger("second-opinion-worker");
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 export function serializeSecondOpinion(row: SecondOpinionRow) {
   const parsedReport = safeParseJson<unknown>(row.report);
-  const report = normalizeSecondOpinionPayload(parsedReport);
+  const report = normalizeSecondOpinionPayload(
+    parsedReport,
+    normalizeQueueLanguage(row.language),
+  );
   const invalidCompletedReport = row.status === "completed" && !report;
   return {
     id: row.id,

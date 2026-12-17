@@ -42,6 +42,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import { processJobPayment } from "~/lib/services/payment-gate.server";
+import { serializeTrialRanking } from "~/lib/trial-ranking-evidence";
 
 import {
   seedLineageDocumentWithInsights,
@@ -216,6 +217,19 @@ describe("trial matcher worker payment settlement", () => {
       rationale: "Initial rationale",
       matchedCriteria: JSON.stringify(["Initial criterion"]),
       missingInformation: JSON.stringify(["Initial missing data"]),
+      scoreBreakdown: serializeTrialRanking([], [], {
+        strictLocation: true,
+        searchTerms: {
+          condition: "Lung Cancer",
+          location: "London",
+          biomarkers: [],
+          conditionKeywords: [],
+          keywords: [],
+          mutationKeywords: [],
+          negativeKeywords: [],
+          demographics: {},
+        },
+      }),
       contextHash: input.contextHash ?? "ctx-initial",
       resultSetId: input.resultSetId,
       matchedAt: now,
@@ -237,7 +251,13 @@ describe("trial matcher worker payment settlement", () => {
       documentIds: JSON.stringify([]),
       documentCount: 0,
       inputHash: input.contextHash,
-      metadata: null,
+      metadata: JSON.stringify({
+        condition: {
+          label: "Lung Cancer",
+          source: "profile",
+          selectionRule: "explicit_profile",
+        },
+      }),
       tokenCount: null,
       generatedAt: now,
       lastAccessedAt: now,
@@ -365,8 +385,8 @@ describe("trial matcher worker payment settlement", () => {
     });
   }
 
-  it.each(["legacy", "canonical"])(
-    "charges a successful %s single-trial assessment once",
+  it.each(["legacy", "canonical", "interrupted"])(
+    "publishes and charges only a complete consistent %s single-trial attempt",
     async (mode) => {
       const patientId = await seedPatient();
       const trialId = randomUUID();
@@ -403,6 +423,15 @@ describe("trial matcher worker payment settlement", () => {
         resultSetId: oldId,
       });
 
+      if (mode === "interrupted") {
+        await seedTrialMatch({
+          trialId: randomUUID(),
+          patientId,
+          nctId,
+          contextHash,
+          resultSetId: jobId,
+        });
+      }
       const payment = await processJobPayment(
         patientId,
         "patient",
@@ -481,6 +510,32 @@ describe("trial matcher worker payment settlement", () => {
       await trialMatcherWorker.queue(batch, context.env, execution);
       await execution.flush();
 
+      expect(assessSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          policy: expect.objectContaining({
+            strictLocation: true,
+            searchTerms: expect.objectContaining({ location: "London" }),
+          }),
+        }),
+      );
+      if (mode === "interrupted") {
+        expect(
+          await context.db.query.trialMatchingJobs.findFirst({
+            where: eq(trialMatchingJobs.id, jobId),
+          }),
+        ).toBeUndefined();
+        expect(
+          await context.db.query.clinicalTrialMatches.findFirst({
+            where: eq(clinicalTrialMatches.id, trialId),
+          }),
+        ).toMatchObject({ resultSetId: oldId, trialTitle: "Mock Trial" });
+        expect(
+          await context.db.query.jobPaymentRecords.findFirst({
+            where: eq(jobPaymentRecords.jobId, jobId),
+          }),
+        ).not.toMatchObject({ paymentStatus: "charged" });
+        return;
+      }
       if (mode === "canonical") {
         const job = await context.db.query.llmJobs.findFirst({
           where: eq(llmJobs.id, jobId),

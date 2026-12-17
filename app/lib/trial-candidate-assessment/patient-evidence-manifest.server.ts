@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -10,7 +10,11 @@ import {
 } from "~/lib/database/schema";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 import { getPatientConditionDecision } from "~/lib/services/patient-condition-decision.server";
-import { acceptedSource } from "~/lib/services/patient-context-eligibility";
+import {
+  acceptedLabSource,
+  acceptedSource,
+  acceptedTimelineSource,
+} from "~/lib/services/patient-context-eligibility";
 import { digestCanonicalJson } from "./canonical-json";
 import type { PatientEvidence, PatientSnapshot } from "./contracts";
 
@@ -73,14 +77,7 @@ async function loadGovernedRows(db: Db, patientId: string) {
       .where(
         and(
           eq(biomarkerResults.patientId, patientId),
-          or(
-            isNull(biomarkerResults.documentId),
-            acceptedSource(
-              sql`${biomarkerResults.documentId}`,
-              sql`${biomarkerResults.sourceJobId}`,
-              "retainedLabSourceJobIds",
-            ),
-          ),
+          acceptedLabSource(patientId),
         ),
       )
       .orderBy(asc(biomarkerResults.id)),
@@ -90,14 +87,7 @@ async function loadGovernedRows(db: Db, patientId: string) {
       .where(
         and(
           eq(timelineEvents.patientId, patientId),
-          or(
-            isNull(timelineEvents.documentId),
-            acceptedSource(
-              sql`${timelineEvents.documentId}`,
-              sql`${timelineEvents.sourceJobId}`,
-              "retainedTimelineSourceJobIds",
-            ),
-          ),
+          acceptedTimelineSource(patientId),
         ),
       )
       .orderBy(asc(timelineEvents.id)),

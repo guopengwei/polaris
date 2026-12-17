@@ -41,6 +41,11 @@ import {
   summarizeImpactedAnalysisRuns,
 } from "./analysis-lineage.server";
 import {
+  buildReviewPlan,
+  type ReviewPlan,
+} from "./document-review-plan.server";
+import { loadDocumentReviewRows } from "./document-review-rows.server";
+import {
   appendResolutionPhase,
   ResolutionSourceChangedError,
   reviewerAuthority,
@@ -143,11 +148,16 @@ export async function updateDocumentMarkdown({
       eq(documentInsights.documentId, documentId),
       eq(documentInsights.patientId, patientId),
     ),
-    orderBy: [
-      desc(documentInsights.updatedAt),
-      desc(documentInsights.createdAt),
-      sql`rowid DESC`,
-    ],
+    orderBy: facts
+      ? [
+          sql`(SELECT j.queued_at FROM document_processing_jobs j WHERE j.id = ${documentInsights.jobId}) DESC`,
+          sql`(SELECT j.rowid FROM document_processing_jobs j WHERE j.id = ${documentInsights.jobId}) DESC`,
+        ]
+      : [
+          desc(documentInsights.updatedAt),
+          desc(documentInsights.createdAt),
+          sql`rowid DESC`,
+        ],
   });
 
   const alreadyApplied =
@@ -190,6 +200,22 @@ export async function updateDocumentMarkdown({
       return { impactedAnalyses: [], impactedAnalysisCount: 0 };
   }
   const previousInsight = insight;
+  const reviewPlan = facts
+    ? replay
+      ? (JSON.parse(accepted.evidenceReferences) as { reviewPlan?: ReviewPlan })
+          .reviewPlan
+      : buildReviewPlan(facts, {
+          ...(await loadDocumentReviewRows(documentId, patientId, insight)),
+          sourceJobId: insight?.jobId ?? null,
+          documentDate: document.documentDate,
+        })
+    : undefined;
+  if (
+    reviewPlan &&
+    insight?.jobId !== manualReviewId &&
+    reviewPlan.sourceJobId !== (insight?.jobId ?? null)
+  )
+    throw new ResolutionSourceChangedError("document_source_changed");
   // Compatibility edits receive their own source revision just like guided
   // review. Never mutate the machine extraction consumed by an old report.
   manualReviewId ??= `edit:${crypto.randomUUID()}`;
@@ -252,6 +278,9 @@ export async function updateDocumentMarkdown({
           ),
           needsManualReview: true,
           pendingResolutionCommandId: manualReviewId,
+          supersedesSourceJobId: previousInsight?.jobId,
+          structuredReviewJobId: undefined,
+          resolutionCommandId: undefined,
           clinicalVerification: undefined,
           summaryReview: undefined,
           reviewConfirmation: undefined,
@@ -283,6 +312,7 @@ export async function updateDocumentMarkdown({
       actorId,
       jobId: insight.jobId,
       authority,
+      correctedDate: reviewPlan?.structured.documentDate,
       skipStatusUpdate: !replay || Boolean(readyReceipt),
       expectedRevision: replay ? accepted.sourceRevision : undefined,
     });
@@ -295,7 +325,7 @@ export async function updateDocumentMarkdown({
   );
 
   const structured = facts
-    ? toConfirmedStructuredFacts(facts)
+    ? (reviewPlan?.structured ?? toConfirmedStructuredFacts(facts))
     : assistExtraction
       ? await rebuildStructuredDataFromManualReview({
           documentId,
@@ -317,8 +347,12 @@ export async function updateDocumentMarkdown({
       jobId: insight.jobId,
       expectedDocumentRevision: document.statusVersion,
       structured,
-      preserveTimeline: facts.timelineEvents === undefined,
-      preserveLabResults: facts.labResults === undefined,
+      preserveTimeline: !reviewPlan && facts.timelineEvents === undefined,
+      preserveLabResults: !reviewPlan && facts.labResults === undefined,
+      retainLabIds: reviewPlan?.retainLabIds,
+      retainEventIds: reviewPlan?.retainEventIds,
+      replaceLabIds: reviewPlan?.replaceLabIds,
+      replaceEventIds: reviewPlan?.replaceEventIds,
       reviewerAuthority: authority,
     });
 
@@ -329,8 +363,24 @@ export async function updateDocumentMarkdown({
   );
 
   const now = new Date();
+  // The structured writer has just recorded which earlier source jobs
+  // remain accepted. Bind this exact revision to the publication CAS.
+  const current = await db.query.documentInsights.findFirst({
+    where: and(
+      eq(documentInsights.jobId, insight.jobId),
+      eq(documentInsights.patientId, patientId),
+      eq(documentInsights.documentId, documentId),
+    ),
+    columns: { insightMetadata: true },
+  });
   const existingMetadata =
-    safeParseJson<Record<string, unknown>>(insight.insightMetadata) ?? {};
+    safeParseJson<Record<string, unknown>>(current?.insightMetadata) ?? {};
+  if (
+    !current ||
+    (facts && existingMetadata.structuredReviewJobId !== insight.jobId)
+  )
+    throw new ResolutionSourceChangedError("document_source_changed");
+  const correctedDate = facts ? structured?.documentDate : null;
   const existingExtraction =
     safeParseJson<Record<string, unknown>>(insight.extractionMetadata) ?? {};
 
@@ -363,7 +413,7 @@ export async function updateDocumentMarkdown({
     textual: true,
     manualOverride: true,
     resolutionCommandId: manualReviewId,
-    pendingResolutionCommandId: null,
+    pendingResolutionCommandId: manualReviewId,
     supersedesSourceJobId:
       previousInsight?.jobId !== insight.jobId
         ? previousInsight?.jobId
@@ -392,6 +442,7 @@ export async function updateDocumentMarkdown({
 
   const updatedExtraction = {
     ...existingExtraction,
+    reviewCandidates: undefined,
     ...(structured?.labOccurrences
       ? { labOccurrences: structured.labOccurrences }
       : {}),
@@ -436,6 +487,13 @@ export async function updateDocumentMarkdown({
           eq(documentInsights.patientId, patientId),
           eq(documentInsights.documentId, documentId),
           sql`${documentInsights.artifactMetadata} IS ${insight.artifactMetadata}`,
+          sql`${documentInsights.insightMetadata} IS ${current.insightMetadata}`,
+          sql`${insight.jobId} = (SELECT j.id FROM document_processing_jobs j WHERE j.document_id = ${documentId} ORDER BY j.queued_at DESC, j.rowid DESC LIMIT 1)`,
+          correctedDate
+            ? sql`EXISTS (SELECT 1 FROM documents d WHERE d.id = ${documentId}
+            AND d.document_date = ${correctedDate} AND d.document_date_source='manual'
+            AND d.document_date_confidence='high')`
+            : undefined,
           sql`EXISTS (SELECT 1 FROM documents d WHERE d.id = ${documentId}
             AND d.patient_id = ${patientId} AND d.status_version = ${document.statusVersion}
             AND d.status <> 'archived')`,
@@ -489,6 +547,7 @@ export async function updateDocumentMarkdown({
     authority,
     expectedRevision: replay ? accepted.sourceRevision : document.statusVersion,
     resolutionCommand: Boolean(replay),
+    correctedDate,
   });
 
   try {
@@ -627,6 +686,7 @@ async function finalizeManualReview({
   skipStatusUpdate = false,
   expectedRevision,
   resolutionCommand = expectedRevision !== undefined,
+  correctedDate,
 }: {
   documentId: string;
   patientId: string;
@@ -636,6 +696,7 @@ async function finalizeManualReview({
   skipStatusUpdate?: boolean;
   expectedRevision?: number;
   resolutionCommand?: boolean;
+  correctedDate?: string | null;
 }) {
   const now = new Date();
   if (!skipStatusUpdate) {
@@ -651,6 +712,13 @@ async function finalizeManualReview({
         and(
           eq(documents.id, documentId),
           eq(documents.patientId, patientId),
+          correctedDate
+            ? and(
+                eq(documents.documentDate, correctedDate),
+                eq(documents.documentDateSource, "manual"),
+                eq(documents.documentDateConfidence, "high"),
+              )
+            : undefined,
           expectedRevision !== undefined
             ? eq(documents.statusVersion, expectedRevision)
             : undefined,

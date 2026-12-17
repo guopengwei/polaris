@@ -78,6 +78,7 @@ import {
   MOLECULAR_TUMOR_BOARD_TASK_TYPE,
   PROMPT_VERSION,
 } from "./constants";
+import { projectMtbExtraction } from "./fact-evidence";
 import {
   resolveCachedMtbInterpretation,
   runMtbInterpretation,
@@ -992,11 +993,14 @@ async function processTask(
         eq(molecularTumorBoardReports.patientId, message.patientId),
       ),
     });
+    const inputHash = sourceReport?.inputHash;
+    if (!inputHash || !/^[a-f0-9]{64}$/u.test(inputHash))
+      throw new Error("MTB_SOURCE_DIGEST_MISMATCH");
     const sources = await loadPinnedTumorBoardSources(
       getR2Binding(context.env),
       message.patientId,
       payload,
-      sourceReport?.inputHash ?? null,
+      inputHash,
     );
     const pathology = sources.pathologyReport;
     const genomics = sources.genomicsReport;
@@ -1041,7 +1045,7 @@ async function processTask(
     const extractionInputDigest = await sha256Hex(
       JSON.stringify({
         source: sourceProof.sourceDigest,
-        evidenceContract: "mtb-exact-facts-v1",
+        evidenceContract: "mtb-exact-facts-v2",
         model,
         language: jobLanguage,
         promptVersion: payload.promptVersion,
@@ -1087,6 +1091,12 @@ async function processTask(
       });
     }
 
+    extractionOutcome.extraction = projectMtbExtraction(
+      extractionOutcome.extraction,
+      sourceProof,
+      getMergedDictionary(jobLanguage).dashboard.molecularTumorBoard.result.gaps
+        .provenance,
+    ).projected;
     if (payload.promptVersion >= 8 && extractionOutcome.extraction) {
       payload = {
         ...payload,
@@ -1135,7 +1145,7 @@ async function processTask(
     const researchInputDigest = await sha256Hex(
       JSON.stringify({
         source: sourceProof.sourceDigest,
-        evidenceContract: "mtb-exact-facts-v1",
+        evidenceContract: "mtb-exact-facts-v2",
         extraction: extractionOutcome.extraction,
         language: jobLanguage,
         promptVersion: payload.promptVersion,
@@ -1243,18 +1253,6 @@ async function processTask(
               }),
           }),
       });
-      payload = { ...payload, interpretation, interpretationInputDigest };
-      await db
-        .update(aiTasks)
-        .set({ payload: JSON.stringify(payload), updatedAt: new Date() })
-        .where(
-          buildMolecularTumorBoardTaskWhere({
-            taskId: message.taskId,
-            patientId: message.patientId,
-            statuses: ["processing"],
-            guard: taskWriteGuard,
-          }),
-        );
       const finalized = finalizeMtbResult({
         extraction: extractionOutcome.extraction,
         interpretation,
@@ -1266,6 +1264,33 @@ async function processTask(
       });
       structuredResult = finalized.result;
       tierDowngrades = finalized.tierDowngrades;
+      // Checkpoint the published projection, never unchecked discussion
+      // quotations. Retries still reuse the interpretation pass.
+      payload = {
+        ...payload,
+        interpretation: interpretation
+          ? {
+              summary: structuredResult.summary,
+              alterations: structuredResult.alterations.map(
+                ({ id, tier, clinicalNotes }) => ({ id, tier, clinicalNotes }),
+              ),
+              discussionItems: structuredResult.discussionItems,
+              limitations: structuredResult.limitations,
+            }
+          : null,
+        interpretationInputDigest,
+      };
+      await db
+        .update(aiTasks)
+        .set({ payload: JSON.stringify(payload), updatedAt: new Date() })
+        .where(
+          buildMolecularTumorBoardTaskWhere({
+            taskId: message.taskId,
+            patientId: message.patientId,
+            statuses: ["processing"],
+            guard: taskWriteGuard,
+          }),
+        );
       _metrics.record("report.tierDowngrades", {
         dims: { worker: "molecular-tumor-board" },
         values: { tierDowngrades },
@@ -1335,8 +1360,7 @@ async function processTask(
       ? await buildMtbResultManifest(structuredResult, {
           promptVersion: payload.promptVersion,
           generatedAt: completedAt,
-          inputSnapshotIdentity:
-            task.idempotencyKey ?? `${message.taskId}:${traceId}`,
+          inputSnapshotIdentity: inputHash,
         })
       : payload.schemaVersion === 2
         ? await buildAnalysisReportManifestV2({
@@ -1348,8 +1372,7 @@ async function processTask(
             audience: "patient",
             language: jobLanguage,
             generatedAt: completedAt,
-            inputSnapshotIdentity:
-              task.idempotencyKey ?? `${message.taskId}:${traceId}`,
+            inputSnapshotIdentity: inputHash,
             assessmentStatus:
               groundingStatus === "partial" ||
               incompleteFacts ||
@@ -1579,7 +1602,7 @@ async function processTask(
       },
     });
 
-    const lineageContextHash = task.idempotencyKey;
+    const lineageContextHash = inputHash;
     if (lineageContextHash) {
       context.execution.waitUntil(
         (async () => {

@@ -126,6 +126,7 @@ type ActionData = {
   assessmentFormat?: "current" | "legacy";
   status?: "queued" | "processing" | "completed" | "failed";
   cached?: boolean;
+  assessmentLimit?: number;
 };
 
 const ASSESSMENT_LIMIT_OPTIONS = [1, 2, 3, 5, 8, 10, 15, 20, 25] as const;
@@ -295,12 +296,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
             patientId,
             actorId: context.user.id,
             actorRole: context.user.role,
+            assessmentLimit: limit,
           });
           return {
             assessmentId: generated.assessmentId,
             jobId: generated.jobId,
             status: generated.status,
             cached: generated.cached,
+            assessmentLimit: limit,
             assessmentFormat: "current" as const,
           };
         }
@@ -313,6 +316,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         });
         return {
           jobId: legacy.jobId,
+          assessmentLimit: limit,
           assessmentFormat: "legacy" as const,
         };
       },

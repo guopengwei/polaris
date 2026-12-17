@@ -27,6 +27,7 @@ import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { acceptedLabSource } from "~/lib/services/patient-context-eligibility";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { deepSearchPermitted, searchTopic } from "./deep-search-scope.server";
 import {
@@ -556,6 +557,7 @@ export async function buildDeepSearchContext(
     where: and(
       eq(biomarkerResults.patientId, patientId),
       eq(biomarkerResults.category, "cancer_biomarker"),
+      acceptedLabSource(patientId),
     ),
     orderBy: (table, { asc: orderAsc, desc: orderDesc }) => [
       orderAsc(sql<number>`

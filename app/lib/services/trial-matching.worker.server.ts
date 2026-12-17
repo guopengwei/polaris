@@ -10,7 +10,10 @@ import {
   createTrialMatchingQueueMessage,
   enqueueTrialMatchingMessage,
 } from "@workers/shared/queues";
-import { loadTrialReassessmentSource } from "@workers/shared/trial-publication";
+import {
+  completedTrialPublication,
+  loadTrialReassessmentSource,
+} from "@workers/shared/trial-publication";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
 import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
@@ -39,6 +42,7 @@ import {
   processJobPayment,
   refundPaymentRecord,
 } from "./payment-gate.server";
+import { trialSearchCondition } from "./trial-matching/condition";
 
 type TrialMatchingJobRecord = typeof trialMatchingJobs.$inferSelect;
 type SnapshotRecord = typeof patientContextSnapshots.$inferSelect;
@@ -139,18 +143,9 @@ export async function getLatestTrialMatchingJob(
  */
 export async function getLatestCompletedTrialMatchingJob(
   patientId: string,
+  selectedId?: string,
 ): Promise<TrialMatchingJobSummary | null> {
-  const job = await db.query.trialMatchingJobs.findFirst({
-    where: and(
-      eq(trialMatchingJobs.patientId, patientId),
-      eq(trialMatchingJobs.status, "completed"),
-    ),
-    orderBy: (table, { desc: orderDesc }) => [
-      orderDesc(table.completedAt),
-      sql`rowid DESC`,
-    ],
-  });
-
+  const job = await completedTrialPublication(db, patientId, selectedId);
   return job ? mapJobRecord(job, job.matchCount) : null;
 }
 
@@ -197,7 +192,10 @@ export async function triggerTrialMatchingJob(
     input.snapshotId,
     input.snapshotHash,
   );
-  if (!snapshot) {
+  if (
+    !snapshot ||
+    !trialSearchCondition(snapshot.metadata, input.searchOverrides?.condition)
+  ) {
     throw new Error(actionsT.insufficientData);
   }
 
@@ -209,7 +207,7 @@ export async function triggerTrialMatchingJob(
       assessmentLimit: limit,
       patientId: input.patientId,
       snapshotId: snapshot.id,
-      registryPolicy: "scoped-recruitment/2",
+      registryPolicy: "scoped-recruitment/3",
       searchOverrides: input.searchOverrides ?? null,
       strictLocation: input.strictLocation === true,
     }),

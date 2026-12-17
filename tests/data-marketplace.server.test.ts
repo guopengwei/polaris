@@ -114,6 +114,9 @@ describe("data marketplace service", () => {
       const consent = await toggleCampaignConsent({
         commandId: randomUUID(),
         observedRevision: "new",
+        offerToken: (
+          await getMarketplaceSnapshot(person.patientId)
+        ).campaigns.find((c) => c.id === person.campaignId)?.offerToken,
         ...person,
         consentGiven: true,
       });
@@ -155,6 +158,28 @@ describe("data marketplace service", () => {
     expect(await summaries(none.patientId)).toEqual([]);
   });
 
+  it("refuses stale or missing signed offers even with unchanged revision", async () => {
+    const person = await seedCampaign();
+    const offer = (await getMarketplaceSnapshot(person.patientId)).campaigns[0];
+    const input = {
+      ...person,
+      commandId: randomUUID(),
+      observedRevision: "new",
+      consentGiven: true,
+    };
+    await expect(toggleCampaignConsent(input)).rejects.toMatchObject({
+      statusCode: 409,
+    });
+    await context.db
+      .update(dataCampaigns)
+      .set({ description: "new scope", rewardType: "updated" })
+      .where(eq(dataCampaigns.id, person.campaignId));
+    await expect(
+      toggleCampaignConsent({ ...input, offerToken: offer?.offerToken }),
+    ).rejects.toMatchObject({ statusCode: 409 });
+    expect(await context.db.select().from(consentEvents)).toHaveLength(0);
+  });
+
   describe("toggleCampaignConsent", () => {
     it("creates a new consent, event, and audit entry when granting", async () => {
       const { patientId, actorId, campaignId } = await seedCampaign();
@@ -162,6 +187,9 @@ describe("data marketplace service", () => {
       const consent = await toggleCampaignConsent({
         commandId: randomUUID(),
         observedRevision: "new",
+        offerToken: (await getMarketplaceSnapshot(patientId)).campaigns.find(
+          (c) => c.id === campaignId,
+        )?.offerToken,
         patientId,
         actorId,
         campaignId,
@@ -205,6 +233,9 @@ describe("data marketplace service", () => {
       const initial = await toggleCampaignConsent({
         commandId: randomUUID(),
         observedRevision: "new",
+        offerToken: (await getMarketplaceSnapshot(patientId)).campaigns.find(
+          (c) => c.id === campaignId,
+        )?.offerToken,
         patientId,
         actorId,
         campaignId,
@@ -256,6 +287,9 @@ describe("data marketplace service", () => {
       const original = await toggleCampaignConsent({
         commandId: randomUUID(),
         observedRevision: "new",
+        offerToken: (
+          await getMarketplaceSnapshot(person.patientId)
+        ).campaigns.find((c) => c.id === person.campaignId)?.offerToken,
         ...person,
         consentGiven: true,
       });
@@ -289,6 +323,9 @@ describe("data marketplace service", () => {
       const first = await toggleCampaignConsent({
         commandId: randomUUID(),
         observedRevision: "new",
+        offerToken: (
+          await getMarketplaceSnapshot(person.patientId)
+        ).campaigns.find((c) => c.id === person.campaignId)?.offerToken,
         ...person,
         consentGiven: true,
       });
@@ -331,6 +368,9 @@ describe("data marketplace service", () => {
         ...person,
         commandId: randomUUID(),
         observedRevision: "new",
+        offerToken: (
+          await getMarketplaceSnapshot(person.patientId)
+        ).campaigns.find((c) => c.id === person.campaignId)?.offerToken,
         consentGiven: true,
       };
       const first = await toggleCampaignConsent(grant);
@@ -370,6 +410,9 @@ describe("data marketplace service", () => {
       const first = await toggleCampaignConsent({
         commandId: randomUUID(),
         observedRevision: "new",
+        offerToken: (await getMarketplaceSnapshot(patientId)).campaigns.find(
+          (c) => c.id === campaignId,
+        )?.offerToken,
         patientId,
         actorId,
         campaignId,

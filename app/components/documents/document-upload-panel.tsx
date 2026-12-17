@@ -58,7 +58,9 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
   } = props;
   const {
     uploadList,
-    recoveryPages,
+    draft,
+    recoveryBlocked,
+    canRetryDraft,
     queueFiles,
     appendRecoveryPages,
     removeRecoveryPage,
@@ -70,12 +72,13 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
   const fileInputId = useId();
   const [isDragging, setIsDragging] = useState(false);
   const [mode, setMode] = useState<"single" | "multipage">("single");
-  const tu = useTranslations().dashboard.documents.upload;
+  const translations = useTranslations();
+  const tu = translations.dashboard.documents.upload;
   const busy = singleSubmission && uploadList.some(isUploading);
   const reportBusy =
     busy ||
     uploadList.some((entry) => entry.recoveredReport && isUploading(entry));
-  const inputDisabled = disabled || busy;
+  const inputDisabled = disabled || (mode === "multipage" ? reportBusy : busy);
   const handleFileSelect = useCallback(
     (event: FormEvent<HTMLInputElement>) => {
       const files = Array.from(event.currentTarget.files ?? []);
@@ -105,7 +108,7 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
       event.preventDefault();
       event.stopPropagation();
       setIsDragging(false);
-      if (busy) return;
+      if (inputDisabled) return;
       if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
         if (mode === "multipage") {
           void appendRecoveryPages(event.dataTransfer.files);
@@ -114,7 +117,7 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
         }
       }
     },
-    [appendRecoveryPages, busy, mode, queueFiles],
+    [appendRecoveryPages, inputDisabled, mode, queueFiles],
   );
 
   const acceptAttr =
@@ -137,6 +140,7 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
               ? "bg-primary text-primary-foreground shadow-xs"
               : "text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
+          disabled={singleSubmission && draft.length > 0}
           onClick={() => setMode("single")}
         >
           {tu.modes.single}
@@ -215,22 +219,24 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
             <button
               type="button"
               className="inline-flex items-center justify-center rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground text-sm shadow-xs transition hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
-              disabled={disabled || reportBusy || recoveryPages.length < 2}
+              disabled={
+                disabled || reportBusy || recoveryBlocked || draft.length < 2
+              }
               onClick={startRecoveredReportUpload}
             >
               {tu.recoveredReport.upload}
             </button>
           </div>
-          {recoveryPages.length < 2 ? (
+          {draft.length < 2 ? (
             <p className="text-muted-foreground text-sm">
               {tu.recoveredReport.minPagesMessage}
             </p>
           ) : null}
-          {recoveryPages.length > 0 ? (
+          {draft.length > 0 ? (
             <ol className="grid gap-2">
-              {recoveryPages.map((file, index) => (
+              {draft.map(({ id, file, status, error }, index) => (
                 <li
-                  key={`${file.name}-${file.size}-${file.lastModified}`}
+                  key={id}
                   className="flex items-center justify-between gap-3 rounded-md border border-border/60 p-2"
                 >
                   <div className="min-w-0">
@@ -243,13 +249,23 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
                     <p className="truncate text-muted-foreground text-xs">
                       {file.name}
                     </p>
+                    {status === "preparing" ? (
+                      <output className="text-sm">
+                        {translations.common.status.processing}
+                      </output>
+                    ) : null}
+                    {status === "failed" ? (
+                      <p role="alert" className="text-destructive text-sm">
+                        {error}
+                      </p>
+                    ) : null}
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
                       aria-label={tu.recoveredReport.moveEarlier}
                       className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
-                      disabled={index === 0}
+                      disabled={reportBusy || index === 0}
                       onClick={() => moveRecoveryPage(index, -1)}
                     >
                       <ArrowUp aria-hidden />
@@ -258,7 +274,7 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
                       type="button"
                       aria-label={tu.recoveredReport.moveLater}
                       className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
-                      disabled={index === recoveryPages.length - 1}
+                      disabled={reportBusy || index === draft.length - 1}
                       onClick={() => moveRecoveryPage(index, 1)}
                     >
                       <ArrowDown aria-hidden />
@@ -267,6 +283,7 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
                       type="button"
                       aria-label={tu.recoveredReport.removePage}
                       className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition hover:bg-muted hover:text-destructive"
+                      disabled={reportBusy}
                       onClick={() => removeRecoveryPage(index)}
                     >
                       <Trash2 aria-hidden />
@@ -311,7 +328,9 @@ function ScopedDocumentUploadPanel(props: DocumentUploadPanelProps) {
               documentsBasePath={documentsBasePath}
               showDetailLinks={showDetailLinks}
               retryDisabled={
-                disabled || (entry.recoveredReport ? reportBusy : busy)
+                disabled ||
+                !canRetryDraft(entry.id) ||
+                (entry.recoveredReport ? reportBusy : busy)
               }
               onRetry={() => retryUpload(entry.id)}
               onCancel={() => cancelUpload(entry.id)}

@@ -1,6 +1,7 @@
 import type { Env } from "@workers/shared/bindings";
 import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod/v3";
+import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
   emailNotifications,
@@ -572,7 +573,7 @@ export async function listEmailNotificationsForUser({
   status?: EmailNotification["status"];
   limit?: number;
   offset?: number;
-}): Promise<{ notifications: EmailNotification[]; total: number }> {
+}) {
   const safeLimit = Math.min(Math.max(limit, 1), 100);
   const safeOffset = Math.max(offset, 0);
 
@@ -585,8 +586,16 @@ export async function listEmailNotificationsForUser({
 
   const [rows, totalRows] = await Promise.all([
     db
-      .select()
+      .select({
+        id: emailNotifications.id,
+        template: emailNotifications.template,
+        status: emailNotifications.status,
+        createdAt: emailNotifications.createdAt,
+        sentAt: emailNotifications.sentAt,
+        role: user.role,
+      })
       .from(emailNotifications)
+      .innerJoin(user, eq(user.id, emailNotifications.recipientUserId))
       .where(whereClause)
       .orderBy(desc(emailNotifications.createdAt))
       .limit(safeLimit)
@@ -597,21 +606,28 @@ export async function listEmailNotificationsForUser({
       .where(whereClause),
   ]);
 
+  // This is a presentation contract, never the delivery outbox. In particular
+  // do not read queued subjects, recipients, template payloads or provider errors.
   const notifications = rows.map((row) => ({
     id: row.id,
-    to: row.to,
-    subject: row.subject,
-    template: row.template,
-    data: row.data
-      ? (JSON.parse(row.data) as Record<string, unknown>)
-      : undefined,
-    priority: row.priority,
-    scheduledAt: toIsoTimestamp(row.scheduledAt) ?? undefined,
-    sentAt: toIsoTimestamp(row.sentAt) ?? undefined,
-    status: row.status as EmailNotification["status"],
-    retryCount: row.retryCount ?? 0,
-    lastError: row.lastError ?? undefined,
-    createdAt: toIsoTimestamp(row.createdAt) ?? undefined,
+    kind:
+      isCaregiverRole(row.role) &&
+      (row.template === "caregiver_invitation_sent" ||
+        row.template === "caregiver_invitation_resent")
+        ? "invitation"
+        : row.template === "message_received"
+          ? "message"
+          : isTaskMail(row.template)
+            ? "task"
+            : "notification",
+    status:
+      row.status === "sent"
+        ? "sent"
+        : row.status === "pending"
+          ? "pending"
+          : "unavailable",
+    createdAt: toIsoTimestamp(row.createdAt),
+    sentAt: row.status === "sent" ? toIsoTimestamp(row.sentAt) : null,
   }));
 
   return {

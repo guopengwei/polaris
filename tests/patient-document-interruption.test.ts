@@ -1,20 +1,33 @@
 import { eq } from "drizzle-orm";
 import { expect, it, vi } from "vitest";
 import {
+  biomarkerResults,
   caseRefreshes,
   clinicalReviewTasks,
   documentInsights,
   documentProcessingJobs,
   documents,
   patientContextSnapshots,
+  patientProfiles,
   patientResolutionCommands,
   patientResolutionPhases,
+  timelineEvents,
 } from "~/lib/database/schema";
-import { getPatientActions } from "~/lib/services/patient-action-queries.server";
+import {
+  getPatientActionDetails,
+  getPatientActions,
+} from "~/lib/services/patient-action-queries.server";
 import {
   resolvePatientAction,
   resumePatientResolutionCommands,
 } from "~/lib/services/patient-action-resolution.server";
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
+import { selectClinicalBiomarkerTrendReadings } from "~/lib/services/patient-dashboard/chronology";
+import {
+  getPatientLabResults,
+  getPatientTimeline,
+} from "~/lib/services/patient-dashboard.server";
+import { constructPatientEvidenceManifest } from "~/lib/trial-candidate-assessment";
 import { dispose, fixture } from "./utils/patient-actions-fixture";
 
 async function record() {
@@ -199,6 +212,330 @@ it("keeps unchanged confirmed facts without another snapshot or successor", asyn
       statusVersion: 2,
       lastResolutionCommandId: result.commandId,
     });
+  } finally {
+    dispose(context);
+  }
+});
+
+const patient = "patient-fixture";
+async function reviewedRecord() {
+  const { context, input } = await record();
+  const now = new Date();
+  await context.db.insert(patientProfiles).values({
+    patientId: patient,
+    primaryDiagnosis: "Colorectal cancer",
+    createdAt: now,
+    updatedAt: now,
+  });
+  await context.db
+    .update(documents)
+    .set({
+      documentDate: "2024-02-01",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
+    })
+    .where(eq(documents.id, "ready-record"));
+  const source = {
+    documentId: "ready-record",
+    patientId: patient,
+    sourceJobId: "prior-record",
+    createdAt: now,
+    updatedAt: now,
+  };
+  await context.db.insert(biomarkerResults).values([
+    {
+      ...source,
+      id: "sibling",
+      biomarker: "CEA",
+      resultType: "numeric",
+      category: "cancer_biomarker",
+      unit: "ng/mL",
+      value: 98,
+      isFlagged: true,
+      observedAt: "2025-09-12",
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      observedAtNote: "Uncertain date",
+      clinicalNote: "Verify value",
+      sourcePanel: "Panel A",
+      relevanceReasons: '["oncology_relevant","outside_range"]',
+    },
+    {
+      ...source,
+      id: "editable",
+      biomarker: "KRAS",
+      resultType: "qualitative",
+      category: "cancer_biomarker",
+      stringValue: "Not detected",
+      observedAt: "2025-07-02",
+      observedAtSource: "entry_date",
+      observedAtConfidence: "medium",
+      observedAtNote: "Reported date",
+    },
+  ]);
+  await context.db.insert(timelineEvents).values({
+    ...source,
+    id: "earlier-event",
+    eventType: "treatment",
+    title: "Earlier synthetic therapy",
+    eventDate: "2025-03-10",
+    eventDateSource: "title_date",
+    eventDateConfidence: "medium",
+    eventDateNote: "From title",
+    metadata: '{"source":"fixture"}',
+  });
+  const details = () =>
+    getPatientActionDetails(patient, patient, input.issueId);
+  const { issue } = await details();
+  return {
+    context,
+    input: {
+      ...input,
+      expectedRevision: issue.revision,
+      sourceFingerprint: issue.fingerprint,
+    },
+    details,
+  };
+}
+
+it("replays a diagnosis-only edit with original evidence intact, then honors an explicit clear", async () => {
+  const { context, input, details } = await reviewedRecord();
+  try {
+    const before = await context.db.select().from(biomarkerResults);
+    const put = vi
+      .spyOn(context.env.R2, "put")
+      .mockRejectedValueOnce(new Error("temporary storage failure"));
+    const response = await resolvePatientAction(input);
+    put.mockRestore();
+    expect(response.state).toBe("saved_pending");
+    expect(await getPatientLabResults(patient)).toHaveLength(0);
+    expect(await resumePatientResolutionCommands()).toBe(1);
+    expect((await resolvePatientAction(input)).commandId).toBe(
+      response.commandId,
+    );
+    const insight = await context.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.jobId, `manual:${response.commandId}`),
+    });
+    expect(JSON.parse(insight?.insightMetadata ?? "{}")).toMatchObject({
+      retainedLabSourceJobIds: ["prior-record"],
+      retainedTimelineSourceJobIds: ["prior-record"],
+      structuredExtraction: {
+        dateReview: { lowConfidenceLabResults: 1, required: true },
+      },
+    });
+    expect(await context.db.select().from(biomarkerResults)).toEqual(before);
+    expect(await getPatientLabResults(patient)).toHaveLength(2);
+    expect(await getPatientTimeline(patient)).toMatchObject([
+      { id: "earlier-event" },
+    ]);
+    const snapshot = await ensureLatestSnapshot(context.db, patient);
+    if (!snapshot) throw new Error("no snapshot");
+    expect(snapshot.summary).toContain("Earlier synthetic therapy");
+    expect(snapshot.summary).toContain("CEA");
+    const manifest = await constructPatientEvidenceManifest({
+      db: context.db,
+      contextSnapshot: snapshot,
+    });
+    expect(manifest.snapshot.evidence.map((row) => row.id)).toEqual(
+      expect.arrayContaining([
+        "biomarker-fact:sibling",
+        "timeline-treatment:earlier-event",
+      ]),
+    );
+    const { issue } = await details();
+    await resolvePatientAction({
+      ...input,
+      idempotencyKey: "clear",
+      expectedRevision: issue.revision,
+      sourceFingerprint: issue.fingerprint,
+      decision: {
+        ...input.decision,
+        facts: {
+          ...input.decision.facts,
+          labResults: [],
+          timelineEvents: [],
+        },
+      },
+    });
+    expect(await getPatientLabResults(patient)).toHaveLength(0);
+    expect(await getPatientTimeline(patient)).toHaveLength(0);
+    const cleared = await ensureLatestSnapshot(context.db, patient);
+    if (!cleared) throw new Error("no updated snapshot");
+    expect(cleared.summary).not.toContain("Earlier synthetic therapy");
+    expect(cleared.summary).not.toContain("CEA");
+    const next = await constructPatientEvidenceManifest({
+      db: context.db,
+      contextSnapshot: cleared,
+    });
+    expect(next.snapshot.evidence.map((row) => row.id)).not.toContain(
+      "biomarker-fact:sibling",
+    );
+  } finally {
+    vi.restoreAllMocks();
+    dispose(context);
+  }
+});
+
+it("patches one lab and the authoritative report date without attesting unrelated dates", async () => {
+  const { context, input, details } = await reviewedRecord();
+  try {
+    const sibling = () =>
+      context.db.query.biomarkerResults.findFirst({
+        where: eq(biomarkerResults.id, "sibling"),
+      });
+    const original = await sibling();
+    const record = (await details()).evidence[0];
+    expect(
+      record?.labResults.find((row) => row.reviewId === "sibling"),
+    ).toMatchObject({
+      observedAtSource: "upload_date",
+      observedAtConfidence: "low",
+      abnormalFlag: true,
+      sourcePanel: "Panel A",
+    });
+    const change = {
+      reviewId: "editable",
+      type: "qualitative",
+      name: "KRAS",
+      value: "No somatic mutation detected",
+      observedAt: "2025-07-02",
+    };
+    const edit = {
+      ...input,
+      decision: {
+        ...input.decision,
+        facts: {
+          ...input.decision.facts,
+          documentDate: "2024-02-03",
+          sourceJobId: "prior-record",
+          removedLabIds: [],
+          labResults: [change],
+        },
+      },
+    };
+    await expect(
+      resolvePatientAction({
+        ...edit,
+        decision: {
+          ...edit.decision,
+          facts: {
+            ...edit.decision.facts,
+            labResults: [{ ...change, observedAt: "2025-05-05" }],
+          },
+        },
+      }),
+    ).rejects.toMatchObject({ status: 422 });
+    await expect(
+      resolvePatientAction({
+        ...edit,
+        decision: {
+          ...edit.decision,
+          facts: {
+            ...edit.decision.facts,
+            sourceJobId: "unrelated",
+          },
+        },
+      }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect((await resolvePatientAction(edit)).state).toBe("resuming");
+    expect(await sibling()).toEqual(original);
+    expect(
+      await context.db.query.documents.findFirst({
+        where: eq(documents.id, "ready-record"),
+      }),
+    ).toMatchObject({
+      documentDate: "2024-02-03",
+      documentDateSource: "manual",
+      documentDateConfidence: "high",
+    });
+    const rows = await getPatientLabResults(patient);
+    const fallback = rows.find((row) => row.id === "sibling");
+    if (!fallback) throw new Error("missing preserved sibling");
+    expect(fallback).toMatchObject({
+      isFlagged: true,
+      dateSource: "upload_date",
+      dateConfidence: "low",
+      dateLabel: "Date unknown",
+      dateNote: "Uncertain date",
+    });
+    const known = {
+      ...fallback,
+      id: "known",
+      dateConfidence: "high" as const,
+      dateSource: "entry_date" as const,
+      observedAt: "2024-01-01",
+    };
+    expect(selectClinicalBiomarkerTrendReadings([fallback, known])).toEqual([
+      known,
+    ]);
+    expect(rows.find((row) => row.biomarker === "KRAS")).toMatchObject({
+      isFlagged: false,
+      dateSource: "entry_date",
+      dateConfidence: "medium",
+      dateNote: "Reported date",
+    });
+    expect(await getPatientTimeline(patient)).toMatchObject([
+      {
+        id: "earlier-event",
+        dateSource: "title_date",
+        dateConfidence: "medium",
+      },
+    ]);
+  } finally {
+    dispose(context);
+  }
+});
+
+it("filters archive and supersession before the active-view limit while keeping manual history", async () => {
+  const { context } = await reviewedRecord();
+  try {
+    const now = new Date();
+    const manual = {
+      patientId: patient,
+      documentId: null,
+      sourceJobId: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await context.db.insert(biomarkerResults).values({
+      ...manual,
+      id: "manual-lab",
+      biomarker: "CEA",
+      resultType: "numeric",
+      value: 1,
+      unit: "ng/mL",
+      observedAt: "2020-01-01",
+    });
+    await context.db.insert(timelineEvents).values({
+      ...manual,
+      id: "manual-event",
+      title: "Older manual event",
+      eventType: "test",
+      eventDate: "2020-01-01",
+    });
+    await context.db.insert(documentProcessingJobs).values({
+      id: "successor",
+      jobType: "ingest",
+      documentId: "ready-record",
+      patientId: patient,
+      status: "completed",
+      queuedAt: now,
+      updatedAt: now,
+    });
+    for (const state of ["ready", "archived"] as const) {
+      await context.db
+        .update(documents)
+        .set({ status: state })
+        .where(eq(documents.id, "ready-record"));
+      expect(await getPatientLabResults(patient, { limit: 1 })).toMatchObject([
+        { id: "manual-lab" },
+      ]);
+      expect(await getPatientTimeline(patient, { limit: 1 })).toMatchObject([
+        { id: "manual-event" },
+      ]);
+    }
+    expect(await context.db.select().from(biomarkerResults)).toHaveLength(3);
+    expect(await context.db.select().from(timelineEvents)).toHaveLength(2);
   } finally {
     dispose(context);
   }

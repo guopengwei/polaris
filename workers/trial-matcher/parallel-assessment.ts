@@ -14,6 +14,7 @@ type BatchClaim = {
   jobId: string;
   batchIndex: number;
   leaseToken: string;
+  leaseExpiresAt: number;
   attempts: number;
   inputArtifactKey: string;
   inputSha256: string;
@@ -161,7 +162,7 @@ export class ParallelTrialAssessmentStore extends D1R2TrialMatchCheckpointStore 
       SET status = 'processing', attempts = attempts + 1, lease_token = ?, lease_expires_at = ?, updated_at = ?
       WHERE id = (${readyBatchSql})
       ${guard.sql}
-      RETURNING job_id AS jobId, batch_index AS batchIndex, lease_token AS leaseToken, attempts,
+      RETURNING job_id AS jobId, batch_index AS batchIndex, lease_token AS leaseToken, lease_expires_at AS leaseExpiresAt, attempts,
         input_artifact_key AS inputArtifactKey, input_sha256 AS inputSha256, input_size_bytes AS inputSizeBytes`)
       .bind(
         token,
@@ -290,14 +291,17 @@ export async function runParallelAssessments(input: {
   assess: (
     batch: TrialAssessmentRequest[],
     search: Awaited<ReturnType<ParallelTrialAssessmentStore["search"]>>,
+    deadlineAt: number,
   ) => Promise<Record<string, TrialAssessment>>;
   beforePersist?: () => Promise<void>;
   onProgress?: (progress: AssessmentProgress) => Promise<void>;
 }): Promise<AssessmentProgress> {
   const started = Date.now();
+  const publicationReserveMs = Math.min(5_000, Math.floor(input.budgetMs / 10));
+  const deadlineAt = started + input.budgetMs - publicationReserveMs;
   const search = await input.store.search(input.jobId);
   const worker = async () => {
-    while (Date.now() - started < input.budgetMs) {
+    while (Date.now() < deadlineAt) {
       const claim = await input.store.claim(
         input.jobId,
         input.globalConcurrency,
@@ -307,7 +311,14 @@ export async function runParallelAssessments(input: {
       const batchStarted = Date.now();
       try {
         const batch = await input.store.input(claim);
-        const results = await input.assess(batch, search);
+        const batchDeadlineAt = Math.min(
+          deadlineAt,
+          claim.leaseExpiresAt - publicationReserveMs,
+        );
+        if (Date.now() >= batchDeadlineAt) {
+          throw new DOMException("Assessment window expired", "TimeoutError");
+        }
+        const results = await input.assess(batch, search, batchDeadlineAt);
         const expected = new Set(batch.map((item) => item.trialKey));
         if (
           Object.keys(results).length !== expected.size ||

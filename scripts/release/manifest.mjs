@@ -28,12 +28,15 @@ export function signManifest(payload, key) {
 }
 
 export function verifyPreparedManifest(manifest, key) {
+  if (manifest.runtimeMode !== "case_refresh")
+    throw new Error("release_manifest_digest_mismatch");
+  verifySignedPayload(manifest, key);
+}
+
+export function verifySignedPayload(manifest, key) {
   if (!key) throw new Error("release_manifest_signing_key_required");
   const { manifestDigest, signature: received, ...payload } = manifest;
-  if (
-    payload.runtimeMode !== "case_refresh" ||
-    sha256(JSON.stringify(canonical(payload))) !== manifestDigest
-  )
+  if (sha256(JSON.stringify(canonical(payload))) !== manifestDigest)
     throw new Error("release_manifest_digest_mismatch");
 
   const expected = Buffer.from(signature(manifestDigest, key));

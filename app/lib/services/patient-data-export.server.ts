@@ -14,8 +14,6 @@ import {
   dataExports,
   documents as documentsTable,
   patientConsents,
-  rewardLedgerEntries,
-  supportAuditEntries,
   timelineEvents,
 } from "~/lib/database/schema";
 import { DataExportError } from "~/lib/services/errors";
@@ -243,11 +241,15 @@ export async function generatePatientDataExport(
     termsVersion: receipt.termsVersion,
     rewardAmountCents,
     rewardCurrency,
+    rewardType: receipt.compensation.rewardType,
+    executionJobId: request.execution?.jobId ?? null,
+    publicationVersion: 1,
   });
   const ownsJob = request.execution
     ? sql`EXISTS (SELECT 1 FROM campaign_export_jobs j WHERE j.id = ${request.execution.jobId}
         AND j.execution_token = ${request.execution.token} AND j.status = 'processing'
-        AND j.campaign_id = ${campaignId} AND j.patient_id = ${patientId})`
+        AND j.campaign_id = ${campaignId} AND j.patient_id = ${patientId}
+        AND j.requested_by = ${requestedBy} AND j.lease_expires_at > unixepoch())`
     : sql`1`;
   // Publication and recovery must both be bound to the current, non-revoked event.
   const isCurrent = sql`c.id = ${consent.id} AND c.patient_id = ${patientId}
@@ -257,22 +259,29 @@ export async function generatePatientDataExport(
         AND e.event_type='consent_granted' AND json_extract(e.payload,'$.receiptHash')=${consentReceiptHash}
         AND json_extract(e.payload,'$.actorId')=c.patient_id AND json_extract(e.payload,'$.campaignId')=c.campaign_id)
       AND EXISTS (SELECT 1 FROM data_campaigns campaign WHERE campaign.id=c.campaign_id AND campaign.status='active'
+        AND campaign.title IS ${receipt.campaign.title} AND campaign.description IS ${receipt.campaign.description ?? null}
         AND campaign.organization_name IS ${receipt.campaign.organizationName} AND campaign.purpose IS ${receipt.campaign.purpose}
         AND campaign.requestor_type IS ${receipt.campaign.requestorType} AND campaign.usage_type IS ${receipt.campaign.usageType}
         AND coalesce(campaign.data_snapshot_version,'v1') IS ${receipt.termsVersion})
-      AND ${ownsJob}`;
+      `;
   const timestamp = Math.floor(now.getTime() / 1000);
-  await database.run(sql`
+  const published = await database.get<{ id: string }>(sql`
     INSERT INTO data_exports (id, patient_id, campaign_id, export_date, data_types, anonymized_data,
       export_format, exported_by, metadata, record_count, payment_status, payment_reference, created_at)
     SELECT ${exportId}, ${patientId}, ${campaignId}, ${timestamp}, ${JSON.stringify(activeSections)},
       ${JSON.stringify(payload)}, 'json', ${requestedBy}, ${exportMetadata}, ${recordCount}, 'pending',
       ${rewardAmountCents > 0 ? `reward:${exportId}` : null}, ${timestamp}
-    FROM patient_consents c WHERE ${isCurrent}
-    ON CONFLICT (id) DO NOTHING`);
+    FROM patient_consents c WHERE ${isCurrent} AND ${ownsJob}
+    AND EXISTS (SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='publish_research_export')
+    ON CONFLICT (id) DO NOTHING RETURNING id`);
+  // Queue retries read the terminal job; an expired writer cannot adopt a
+  // publication committed by a different execution token.
+  if (request.execution && !published)
+    throw new DataExportError("consent_required", 409);
   const persisted = await database.query.dataExports.findFirst({
     where: and(
       eq(dataExports.id, exportId),
+      eq(dataExports.exportedBy, requestedBy),
       sql`EXISTS (SELECT 1 FROM patient_consents c WHERE ${isCurrent})`,
     ),
   });
@@ -282,11 +291,15 @@ export async function generatePatientDataExport(
   const saved = JSON.parse(persisted.metadata ?? "{}") as {
     rewardAmountCents?: number;
     rewardCurrency?: string;
+    rewardType?: string;
+    publicationVersion?: number;
     consentId?: string;
     consentReceiptHash?: string;
     consentRevision?: string;
   };
   if (
+    saved.publicationVersion !== 1 ||
+    saved.rewardType !== receipt.compensation.rewardType ||
     saved.consentId !== consent.id ||
     saved.consentReceiptHash !== consentReceiptHash ||
     saved.consentRevision !== revision ||
@@ -294,42 +307,6 @@ export async function generatePatientDataExport(
     saved.rewardCurrency !== rewardCurrency
   )
     throw new DataExportError("consent_required", 409);
-  await database
-    .insert(supportAuditEntries)
-    .values({
-      id: `audit:${exportId}`,
-      actorId: requestedBy,
-      patientId,
-      action: "exported_data",
-      resourceType: "data_campaign",
-      resourceId: campaignId,
-      metadata: JSON.stringify({
-        ...JSON.parse(persisted.metadata ?? "{}"),
-        exportId,
-        campaignId,
-      }),
-      createdAt: persisted.createdAt,
-    })
-    .onConflictDoNothing();
-  if (persisted.paymentReference)
-    await database
-      .insert(rewardLedgerEntries)
-      .values({
-        id: persisted.paymentReference,
-        patientId,
-        campaignId,
-        consentId: saved.consentId ?? consent.id,
-        exportId,
-        entryType: "export",
-        status: "pending",
-        amountCents: saved.rewardAmountCents ?? rewardAmountCents,
-        currency: saved.rewardCurrency ?? rewardCurrency,
-        notes: "Pending sponsor-funded compensation for this export.",
-        createdAt: persisted.createdAt,
-        updatedAt: now,
-      })
-      .onConflictDoNothing();
-
   return {
     exportId,
     recordCount: persisted?.recordCount ?? recordCount,

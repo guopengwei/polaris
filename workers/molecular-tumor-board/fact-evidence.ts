@@ -11,6 +11,12 @@ import type {
 } from "~/lib/analysis-report/mtb-result";
 import { MTB_TIER_SYSTEM_LABELS } from "~/lib/analysis-report/mtb-result-markdown";
 
+import {
+  attributeMatches,
+  MTB_ATTRIBUTES,
+  parseAttributeColumns,
+} from "./attribute-evidence";
+
 type Source = "patient:pathology" | "patient:genomics";
 type Alteration = MtbResult["alterations"][number];
 type TierEvidence = MtbTier["evidence"][number];
@@ -37,7 +43,7 @@ function parseRow(text: string) {
     /^(.+?)\s+[-‐‑‒–—|:]\s+(amp\/asco\/cap|escat|oncokb)\s+(?:tier|level)\s+([a-z0-9.-]+)$/u,
   );
   return {
-    identity: match?.[1] ?? normalize(text),
+    ...parseAttributeColumns(match?.[1] ?? normalize(text)),
     system: match?.[2],
     level: match?.[3],
   };
@@ -77,6 +83,8 @@ type Row = {
   locator: string;
   quote: string;
   identity: string;
+  attributes: ReturnType<typeof parseAttributeColumns>["attributes"];
+  system: string | undefined;
 };
 
 export function indexMtbSources(input: MtbSourceProof) {
@@ -113,7 +121,7 @@ export function indexMtbSources(input: MtbSourceProof) {
           factId,
           locator: "L" + firstLine,
           quote,
-          identity: parseRow(quote).identity,
+          ...parseRow(quote),
         });
       }
       start = end + match[0].length;
@@ -126,8 +134,8 @@ export function indexMtbSources(input: MtbSourceProof) {
 export function bindMtbFacts(
   extraction: MtbExtraction | null,
   input: MtbSourceProof,
+  rows = indexMtbSources(input),
 ) {
-  const rows = indexMtbSources(input);
   const byIdentity = new Map<string, Row[]>();
   for (const row of rows.values()) {
     const key = row.sourceRef + ":" + row.identity;
@@ -162,6 +170,76 @@ export function bindMtbFacts(
   return (identity: string) => (identity ? (bindings.get(identity) ?? []) : []);
 }
 
+// Strip unsupported values before checkpointing, external research, legacy
+// Markdown or structured assembly. Keep identity evidence and attach the
+// attribute names to the exact row span that proved each normalized value.
+export function projectMtbExtraction(
+  extraction: MtbExtraction | null,
+  proof: MtbSourceProof,
+  gap: string,
+) {
+  const rows = indexMtbSources(proof);
+  const evidenceFor = bindMtbFacts(extraction, proof, rows);
+  const byIdentity = new Map<string, Row[]>();
+  for (const row of rows.values()) {
+    if (!Object.keys(row.attributes).length) continue;
+    const existing = byIdentity.get(row.identity) ?? [];
+    existing.push(row);
+    byIdentity.set(row.identity, existing);
+  }
+  const alterations = structuredClone(extraction?.alterations);
+  let rejected = false;
+  if (extraction && alterations) {
+    for (const records of Object.values(alterations)) {
+      for (const record of records) {
+        const identity = alterationIdentity({
+          gene: record.gene ?? null,
+          alteration:
+            record.alteration ?? record.proteinChange ?? record.hgvs ?? "",
+          hgvs: record.hgvs ?? null,
+        });
+        const evidence = evidenceFor(identity);
+        for (const key of MTB_ATTRIBUTES) {
+          const value = record[key];
+          if (value == null) continue;
+          const matches = evidence.filter((entry) => {
+            const row = entry.factId && rows.get(entry.factId);
+            return row && attributeMatches(key, value, row.attributes[key]);
+          });
+          const conflict = byIdentity
+            .get(identity)
+            ?.some(
+              (row) =>
+                key in row.attributes &&
+                !attributeMatches(key, value, row.attributes[key]),
+            );
+          if (!matches.length || conflict) {
+            rejected = true;
+            record[key] = null;
+          } else {
+            for (const match of matches) {
+              const keys = match.verifiedAttributes ?? [];
+              if (!keys.includes(key))
+                match.verifiedAttributes = [...keys, key];
+            }
+          }
+        }
+      }
+    }
+  }
+  const projected =
+    extraction && alterations
+      ? {
+          ...extraction,
+          alterations,
+          sourceGaps: [
+            ...new Set([...extraction.sourceGaps, ...(rejected ? [gap] : [])]),
+          ],
+        }
+      : null;
+  return { projected, rows, evidenceFor };
+}
+
 export function verifiedMtbClaims(input: {
   groundingStatus: "verified" | "partial";
   bundle: GroundedEvidenceBundleV1 | null;
@@ -176,8 +254,7 @@ export function verifiedMtbClaims(input: {
     return claims;
   try {
     for (const claim of validateGroundedClaims(input.bundle, input.claims)) {
-      if (claim.spanRefs.length === 1 && claim.topic !== "care_team_question")
-        claims.set(claim.id, claim);
+      if (claim.spanRefs.length === 1) claims.set(claim.id, claim);
     }
   } catch {
     claims.clear();
@@ -223,6 +300,7 @@ export function bindMtbTier(
       const claim = claims.get(e.locator);
       if (
         !claim ||
+        claim.topic === "care_team_question" ||
         !context.tumorType ||
         !context.stageOrGrade ||
         !claim.sourceRefs.some(

@@ -44,7 +44,7 @@
     }
   ],
   "triggers": {
-    "crons": ["0 4 * * *"]
+    "crons": ["*/15 * * * *"]
   },
   "vars": {
     "ENVIRONMENT": "production",

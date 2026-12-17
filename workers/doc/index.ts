@@ -48,6 +48,7 @@ import {
   type DocumentOperationObserver,
   measureDocumentOperation,
 } from "~/lib/documents/processing-metrics";
+import { stageReviewCandidates } from "~/lib/documents/review-candidates";
 import {
   type DateFallback,
   extractStructuredInsights,
@@ -868,6 +869,8 @@ export async function processDocumentMessage(
             };
 
             if (needsLabReview(structured)) {
+              ingestion.extractionMetadata.reviewCandidates =
+                stageReviewCandidates(structured);
               manualReviewReason = "unresolved_lab_results";
               manualReviewDetail =
                 "Review the source: one or more lab rows had invalid or ambiguous values.";

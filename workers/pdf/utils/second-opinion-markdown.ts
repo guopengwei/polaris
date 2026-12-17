@@ -7,14 +7,15 @@ import {
   fallbackDictionary,
   type TranslationDictionary,
 } from "~/lib/i18n/dictionaries.sync.server";
-import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
+import {
+  normalizeSecondOpinionPayload,
+  patientSecondOpinionProjection,
+  type SecondOpinionPayload,
+} from "~/lib/second-opinion/contract";
 
 import { trimTranslatedLabel } from "./localization";
 
-function parseSecondOpinionPayload(
-  rawReport: string,
-  dictionary: TranslationDictionary,
-) {
+function parseSecondOpinionPayload(rawReport: string, language: string) {
   const trimmed = rawReport.trim();
   if (!trimmed.startsWith("{") && !trimmed.startsWith("```")) {
     return null;
@@ -29,15 +30,9 @@ function parseSecondOpinionPayload(
   for (const candidate of parseAttempts) {
     try {
       const parsed = JSON.parse(candidate) as unknown;
-      const fallback = dictionary.dashboard.secondOpinionPage.report.fallback;
-      return normalizeSecondOpinionReport(parsed, {
-        executiveSummary: fallback.executiveSummary,
-        diagnosticCertaintyExplanation: fallback.diagnosticCertaintyExplanation,
-        diagnosticQuality: fallback.diagnosticQuality,
-        treatmentAssessment: fallback.treatmentAssessment,
-        alignmentWithStandards: fallback.alignmentWithStandards,
-        candidAssessment: fallback.candidAssessment,
-      });
+      return patientSecondOpinionProjection(
+        normalizeSecondOpinionPayload(parsed, language),
+      );
     } catch {
       // Try the next repair strategy.
     }
@@ -204,7 +199,7 @@ function formatSeverity(
 }
 
 function formatStructuredSecondOpinion(
-  report: ReturnType<typeof normalizeSecondOpinionReport>,
+  report: SecondOpinionPayload,
   dictionary: TranslationDictionary,
   useLegacyEnglishCopy = false,
 ): string {
@@ -472,14 +467,6 @@ function formatStructuredSecondOpinion(
     }
   }
 
-  if (hasText(report.candidAssessment)) {
-    lines.push(
-      "",
-      `## ${reportT.candidAssessment.title}`,
-      normalizeText(report.candidAssessment),
-    );
-  }
-
   if (report.keyTakeaways.length > 0) {
     lines.push("", `## ${reportT.executiveSummary.sections.keyTakeawaysTitle}`);
     for (const takeaway of report.keyTakeaways) {
@@ -495,6 +482,7 @@ function formatStructuredSecondOpinion(
 export function composeSecondOpinionMarkdown(input: {
   report: string;
   dictionary?: TranslationDictionary;
+  language?: string;
 }): string {
   const report = input.report.trim();
   const dictionary = input.dictionary ?? fallbackDictionary;
@@ -503,10 +491,9 @@ export function composeSecondOpinionMarkdown(input: {
     return "";
   }
 
-  const payload = parseSecondOpinionPayload(report, dictionary);
-  if (!payload) {
-    return report;
-  }
+  // Unstructured historical text has no reliable audience boundary.
+  const payload = parseSecondOpinionPayload(report, input.language ?? "en");
+  if (!payload) return "";
 
   return formatStructuredSecondOpinion(
     payload,

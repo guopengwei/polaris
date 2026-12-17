@@ -15,6 +15,7 @@ import { formatTranslation } from "~/lib/i18n/format";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { createLogger } from "~/lib/observability/logger";
+import { invitationInbox } from "~/lib/services/caregiver-notice-links.server";
 import {
   beginEmailSubmission,
   reconcileAcceptedEmails,
@@ -197,6 +198,14 @@ export async function processEmailNotifications(
         "stored",
       );
       const language = languageResolution.effectiveLanguage;
+
+      // Queued and retried invitations from older writers may still point at
+      // a patient-only route. Always render against the current trusted origin.
+      if (
+        notification.template === "caregiver_invitation_sent" ||
+        notification.template === "caregiver_invitation_resent"
+      )
+        data.acceptInvitationUrl = invitationInbox(env?.APP_BASE_URL);
 
       // Resolve localized templates at send time using the stored language.
       const template = isTaskMail(notification.template)

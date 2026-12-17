@@ -194,6 +194,19 @@ a biomarker must match its name and value. Unrecognized layouts and duplicate
 rows are gaps, not guessed citations. A bibliography never supplies missing
 finding references.
 
+VAF, copy number and classification require matching labelled values in the
+same pinned variant row. The worker records verified attribute names next to
+the row span. It never converts fractions to percentages, borrows a neighbour's
+value, or resolves a conflict by guessing. Unsupported attributes become null,
+with a gap and a partial assessment. Discussion quotations must match a linked
+patient row (source, line and text) or a single verified external claim; the
+question is a neutral review prompt unless itself verified. With conflicting
+evidence the optional interpretation is discarded before publication.
+
+The source package's verified input hash groups manifests and lineage, separate
+from retry and Case Refresh execution IDs. New admissions use the v4 source
+evidence contract; existing artifacts are not retroactively revalidated.
+
 A source tier requires a matching quote on that same row identifying the exact
 system and level. AMP/ASCO/CAP, ESCAT and OncoKB labels are supported; ambiguous
 or unnamed lab systems stay unclassified. An external tier requires a verified

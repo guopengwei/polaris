@@ -82,15 +82,16 @@ export async function confirmPdfDerivative(db: Database, source: Source) {
 // Include all pre-registry versions, even if their source report was removed
 // years ago. Persist the actual keys before deletion. Always restart at page
 // one: the successfully processed page no longer exists.
-export async function inventoryAccountReports(
+export async function inventoryAccountPrefix(
   db: Database,
   r2: Pick<R2Bucket, "list">,
   job: { id: string; sourceId: string; sourceType: string },
   now: Date,
+  family: "reports" | "documents",
 ) {
   if (job.sourceType !== "account") return false;
   requireSegment(job.sourceId);
-  const prefix = `reports/${job.sourceId}/`;
+  const prefix = `${family}/${job.sourceId}/`;
   const page = await r2.list({ prefix, limit: 50 });
   const keys = page.objects.map(({ key }) => {
     if (!key.startsWith(prefix)) throw new Error("invalid-report-prefix");

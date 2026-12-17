@@ -89,6 +89,10 @@ describe("second-opinion markdown composition", () => {
       }),
     });
 
+    expect(markdown).not.toContain("Candid Assessment");
+    expect(markdown).not.toContain(
+      "A decisive next-step plan is needed quickly.",
+    );
     expect(markdown).toContain("## Executive Summary");
     expect(markdown).toContain("## Diagnostic Certainty");
     expect(markdown).toContain("## Treatment Review");
@@ -98,13 +102,17 @@ describe("second-opinion markdown composition", () => {
     expect(markdown).not.toContain('{"executiveSummary"');
   });
 
-  it("falls back to raw markdown when report is already markdown", () => {
+  it("withholds legacy markdown without an audience boundary", () => {
     const markdown = composeSecondOpinionMarkdown({
       report: "## Existing Report\n\n- Bullet item",
     });
 
-    expect(markdown).toContain("## Existing Report");
-    expect(markdown).toContain("- Bullet item");
+    expect(markdown).toBe("");
+    expect(
+      composeSecondOpinionMarkdown({
+        report: '{"candidAssessment":"unparsed"',
+      }),
+    ).toBe("");
   });
 
   it("repairs malformed JSON payloads that contain raw newlines", () => {
@@ -123,6 +131,10 @@ describe("second-opinion markdown composition", () => {
 
     const markdown = composeSecondOpinionMarkdown({ report: malformed });
 
+    expect(markdown).not.toContain("Candid Assessment");
+    expect(markdown).not.toContain(
+      "A decisive next-step plan is needed quickly.",
+    );
     expect(markdown).toContain("## Executive Summary");
     expect(markdown).toContain("Line one\nLine two");
     expect(markdown).not.toContain('{"executiveSummary"');
@@ -145,6 +157,10 @@ describe("second-opinion markdown composition", () => {
 
     const markdown = composeSecondOpinionMarkdown({ report: fenced });
 
+    expect(markdown).not.toContain("Candid Assessment");
+    expect(markdown).not.toContain(
+      "A decisive next-step plan is needed quickly.",
+    );
     expect(markdown).toContain("## Executive Summary");
     expect(markdown).toContain("summary");
     expect(markdown).not.toContain("```json");

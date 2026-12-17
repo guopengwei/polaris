@@ -17,6 +17,7 @@ import {
   replaceTrialMatches as replaceTrialMatchesValue,
 } from "./persistence";
 import type { ClinicalTrial, MatchTrialsInput, TrialAssessment } from "./types";
+import { guardCompactTrialDecision } from "./verified-criteria";
 export function computeRankingScore(
   decision: keyof typeof DECISION_ORDER,
   fitScore?: number,
@@ -128,6 +129,12 @@ function rankedRecord(
     promptVersion: input.promptVersion ?? 1,
     schemaVersion: input.schemaVersion ?? 1,
     resultSetId: input.resultSetId,
+    policy: input.searchTerms
+      ? {
+          searchTerms: input.searchTerms,
+          strictLocation: Boolean(input.strictLocation),
+        }
+      : undefined,
   });
 }
 export class TrialRankingPublication {
@@ -225,7 +232,17 @@ export class TrialRankingPublication {
       if (!allAssessments[pending.trialKey]) {
         fallbackAssessments += 1;
       }
-      assessmentsByIndex.set(pending.index, assessment);
+      assessmentsByIndex.set(
+        pending.index,
+        (input.promptVersion ?? 1) >= 2 &&
+          assessment.decision !== "Not Assessed"
+          ? guardCompactTrialDecision(
+              assessment,
+              input.language,
+              input.contextSummary,
+            )
+          : assessment,
+      );
     }
 
     if (fallbackAssessments > 0) {

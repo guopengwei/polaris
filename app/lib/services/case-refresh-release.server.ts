@@ -65,6 +65,17 @@ export async function activateReleaseSet(command: ActivateReleaseSetCommand) {
   ) {
     throw new Error("release_activation_target_unavailable");
   }
+  // A rollback selects prior clinical contracts; it never installs old writers.
+  // Forward activation must match the exact graph qualified by staging.
+  if (
+    !isRollbackTarget &&
+    getRuntimeEnv().ENVIRONMENT !== "development" &&
+    (target.status !== "prepared" ||
+      !/^[a-f0-9]{40}$/u.test(target.gitSha) ||
+      target.gitSha !== import.meta.env.POLARIS_BUILD_SHA)
+  ) {
+    throw new Response("release_revision_mismatch", { status: 409 });
+  }
   const verifiedWorkers = new Set(
     members
       .filter(({ status }) => status === "verified")

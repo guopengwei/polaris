@@ -53,8 +53,12 @@ structures and immutable inputs. Material differences appear under
 check changes. Source-only moves must preserve the normalized digests.
 A new DDL change requires a reviewed structural diff and a deliberate update
 to the gate. The [parity checker](../../scripts/db/check-schema-parity.mjs)
-pins SQL, snapshots and journal entries through 0099 in its immutable-input
-digest. It replays the entire journal for the schema and trigger checks.
+pins SQL, snapshots and journal entries through [0100](../validation/document-queue-recovery-2026-12-03.md#production-rollout)
+in its immutable-input digest. The 0100 SQL and snapshot blobs and the journal
+prefix match released commit `2e68af033510a6b7076b110b444eb02baba39163`.
+After each recorded cutover, advance the watermark to the highest migration
+applied in either environment, verify those inputs against the deployed SHA,
+extend the mutation test and review the new digest before committing it. It replays the entire journal for the schema and trigger checks.
 Use the target's migration history to establish what has shipped.
 
 The second command also replays all migrations on an isolated workerd D1
@@ -92,13 +96,12 @@ independently fingerprinted.
 ```bash
 # Local Miniflare D1
 pnpm db:apply
-
-# Remote staging
-pnpm db:apply:staging
-
-# Remote production (top-level Wrangler environment)
-pnpm db:apply-prod
 ```
+
+The remote aliases `pnpm db:apply:staging` and `pnpm db:apply-prod` are
+[release workflow](deployment.md#case-refresh-release-preparation-and-cutover)
+entry points. They require the verified main revision and an inventory of the
+existing database and deployed graph. They are not bootstrap commands.
 
 Inspect migration status with the matching `pnpm exec wrangler d1 migrations
 list DB` command and the same `--local`, `--remote`, `--env`, and `--config`
@@ -107,10 +110,9 @@ selection used by the apply command.
 ## Workflow and report migrations
 
 Review the target's pending SQL before starting the release workflow. These
-migrations change existing data, indexes and write paths. Pause PDF publication
-and drain the previous PDF writers before applying 0105. Resume only after
-the new writers register ownership before upload. The deployment scripts
-leave that coordination to the operator.
+migrations change existing data, indexes and write paths. Apply the
+[writer barrier](#writer-barrier-for-0104-and-0105) before the migration batch.
+Do not release the barrier between migrations or during a partial rollout.
 
 | Migration | What changes |
 | --- | --- |
@@ -124,6 +126,65 @@ Check [activation repair](../architecture/case-refresh.md#activation-and-invento
 and [report erasure](../architecture/data-and-storage.md#erasing-report-presentations)
 before retrying interrupted work. Deploying an earlier Worker version leaves
 the migrated database in place.
+
+### Writer barrier for 0104 and 0105
+
+1. In **each** environment, exclude other deploys and pointer changes.
+   Suspend direct HTTP admissions, producers, cron and replay for PDF,
+   Case Refresh and research exports (including legacy exporters before 0107), including constituent workers capable of submitting work.
+   Drain consumers, then keep delivery paused. Confirm zero active writers,
+   leases, outstanding uploads, queued and delayed deliveries, and DLQ items.
+   Account for every retry; never discard messages to make the check pass.
+   Verify that the freeze survives trigger updates. Missing telemetry blocks
+   the release: D1 counts alone cannot establish HTTP or legacy R2 drain.
+2. Capture the target's current migration history, global activation revision,
+   all 19 active version IDs, freeze controls and zero counts in a restricted
+   evidence bundle. The operator must attest these observations, not copy a
+   test receipt. Use the protected environment's approval window to supply
+   `CUTOVER_RECEIPT_STAGING` or `CUTOVER_RECEIPT_PRODUCTION` before its
+   migration job starts. Each receipt must still be current after migration.
+   The jobs read these separately in the GitHub `production` environment.
+3. [The gate](../../scripts/release/cutover.mjs) checks the approved main SHA,
+   applied D1 journal prefix through at least 0100, live single-version 100%
+   traffic against the signed inventory, unexpired reservations, open job
+   states and activation revision. It repeats inventory and durable checks
+   after apply. Only linked reviews may remain open: 0104 pins a linked
+   selection, but an unlinked active admission would retain revision zero.
+   Any pending migration requires a drain receipt. A partially deployed
+   graph still requires one even with no pending SQL. A complete already
+   migrated graph skips this barrier only when all live versions match a
+   single recorded signed release at the exact current watermark.
+4. Maintain the freeze until the immutable graph uploader confirms all 19
+   new versions at 100%. Before resuming, verify the admission revision,
+   selected projection and registration-before-upload path. Release staging
+   for synthetic browser checks only. On any failure, keep incompatible
+   writers stopped, reconcile applied SQL and versions, and obtain new
+   evidence for the next run. A prior contract rollback does not downgrade
+   the database or restore an older writer.
+
+#### Signed drain receipt format
+
+An independent operator uses the dedicated protected `CUTOVER_SIGNING_KEY`
+and [signManifest(canonical(payload), key)](../../scripts/release/manifest.mjs).
+Supply the resulting JSON, including `manifestDigest` and `signature`. Do not
+store evidence, receipts or keys in the repository or in workflow inputs.
+The payload has these exact fields; unknown, omitted or stale claims fail:
+
+- `purpose`: `polaris-writer-drain-v1`; `holdUntilGraphVerified`: true;
+  `observedAt`: integer UTC epoch seconds, age 0–900 seconds;
+  `evidenceDigest`: `sha256:` followed by the 64 lowercase hexadecimal digits
+  of the evidence bundle's SHA-256. Retain that bundle privately for review.
+- `environment`, `accountId`, `databaseId`, `gitSha`, `runId` and `runAttempt`
+  as strings, `activationRevision` as a number (zero without a pointer),
+  `pending` as the exact ordered list of outstanding SQL filenames, and
+  `activeVersions` mapping every Wrangler source filename to its version UUID.
+- `pdf`, `caseRefresh` and `researchExports`: one object per lane. Each contains
+  `queue` and `deadLetterQueue` from the target's consumer config (use null for
+  the export worker's absent DLQ), booleans
+  `producersPaused`, `consumersPaused`, `httpPaused`, `cronPaused` and
+  `replayPaused` (all true), plus numeric `inFlight`, `leases`, `queued`,
+  `delayed` and `deadLetters` (all zero). These are signed observations,
+  not autonomous queue controls or verification of the private bundle.
 
 ## Document queue leases (0100)
 

@@ -50,7 +50,10 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     );
   }
 
-  if (record.state === "ready" && isCurrentPdfPresentation(record.pdfKey)) {
+  if (
+    record.state === "ready" &&
+    isCurrentPdfPresentation(record.pdfKey, record.reportType)
+  ) {
     return response({ ok: true, status: "ready" }, 200);
   }
 

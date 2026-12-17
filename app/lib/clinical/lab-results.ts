@@ -255,11 +255,58 @@ const COMMON_CANCER_CARE_MONITORING_NAMES = new Set([
 const MICROBIOLOGY_PATTERN =
   /\b(?:culture|microbiology|organism|gram stain|susceptibility|aerobic|anaerobic|fungal|yeast|bacteria|bacterial|mycology|ova and parasite|acid fast|afb)\b/i;
 
-const QUALITATIVE_ABNORMAL_PATTERN =
-  /\b(?:abnormal|critical|high|low|positive|detected|mutation|mutated|amplified|fusion|overexpressed)\b/i;
-
+// A test name (e.g. "mutation" or "fusion") is not a positive result.
+// Do not turn an equivocal or negated signal into an abnormal finding.
+const QUALITATIVE_UNCERTAIN_PATTERN =
+  /\b(?:uncertain|equivocal|indeterminate|inconclusive|pending|unknown|possible|possibly|suspected|cannot\s+(?:be\s+)?(?:determined?|excluded?|ruled?\s+out)|not\s+(?:assessed|tested|performed|evaluable|established|available|interpretable)|VUS)\b|不确定|待定|可疑|不能排除|未检测$|未评估/iu;
 const QUALITATIVE_NEGATIVE_PATTERN =
-  /\b(?:not\s+detected|no\s+(?:somatic\s+)?mutation|negative\b|wild[-\s]?type|absent|retained|intact)\b/i;
+  /\b(?:not|no|without|negative|undetected|non[-\s]?detected|wild[-\s]?type|absent|retained|intact)\b|未检出|阴性|未发现|野生型|未见/iu;
+const QUALITATIVE_POSITIVE_PATTERN =
+  /\b(?:abnormal|critical|high|low|positive|detected|mutated|amplified|overexpressed|present)\b|阳性|检出/iu;
+
+export function interpretQualitativeResult(
+  value: string | null | undefined,
+): "positive" | "negative" | "uncertain" | "unclassified" {
+  if (!value) return "unclassified";
+  if (QUALITATIVE_UNCERTAIN_PATTERN.test(value)) return "uncertain";
+  if (QUALITATIVE_NEGATIVE_PATTERN.test(value)) return "negative";
+  return QUALITATIVE_POSITIVE_PATTERN.test(value) ? "positive" : "unclassified";
+}
+
+export function qualitativeFlag(
+  value: string | null | undefined,
+  sourceFlag?: boolean | null,
+) {
+  const interpretation = interpretQualitativeResult(value);
+  return (
+    interpretation === "positive" ||
+    (interpretation === "unclassified" && sourceFlag === true)
+  );
+}
+
+// Legacy records may still carry a flag produced by the earlier keyword
+// matcher. Correct only the active projection; never rewrite source bytes.
+export function projectLabFlag<
+  T extends {
+    resultType: string;
+    stringValue: string | null;
+    isFlagged: boolean | null;
+    relevanceReasons: string | null;
+  },
+>(row: T): T {
+  if (row.resultType !== "qualitative") return row;
+  const isFlagged = qualitativeFlag(row.stringValue, row.isFlagged);
+  let reasons: unknown;
+  try {
+    reasons = JSON.parse(row.relevanceReasons ?? "[]");
+  } catch {
+    reasons = [];
+  }
+  const relevant = new Set(Array.isArray(reasons) ? reasons : []);
+  if (isFlagged) relevant.add("outside_range");
+  else relevant.delete("outside_range");
+  return { ...row, isFlagged, relevanceReasons: JSON.stringify([...relevant]) };
+}
 
 export function normalizeLabResultName(name: string): string {
   return normalizeBiomarkerName(name.replace(LEADING_SPECIMEN_PATTERN, ""));
@@ -280,6 +327,8 @@ export function classifyLabResult(
   const reasons = new Set<LabResultRelevanceReason>();
 
   for (const reason of input.relevanceReasons ?? []) {
+    if (input.resultType === "qualitative" && reason === "outside_range")
+      continue;
     reasons.add(reason);
   }
 
@@ -384,12 +433,7 @@ function isOncologyRelevantLabResult(name: string): boolean {
 
 function isOutsideReferenceRange(input: LabResultInput): boolean {
   if (input.resultType === "qualitative") {
-    if (input.abnormalFlag) return true;
-    const value = input.stringValue ?? "";
-    return (
-      QUALITATIVE_ABNORMAL_PATTERN.test(value) &&
-      !QUALITATIVE_NEGATIVE_PATTERN.test(value)
-    );
+    return qualitativeFlag(input.stringValue, input.abnormalFlag);
   }
 
   return isOutsideRangeAssessment(

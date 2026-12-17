@@ -172,3 +172,34 @@ it.each([false, true])(
     }
   },
 );
+
+it.each(["round", "report"])(
+  "discards %s provider text at the adapter while preserving retries",
+  async (kind) => {
+    const generateContent = vi
+      .fn()
+      .mockRejectedValue(
+        Object.assign(new Error("fictional private clinical fragment"), {
+          status: 503,
+        }),
+      );
+    const client = { google: { models: { generateContent } } as never };
+    const result =
+      kind === "round"
+        ? runDeepSearchRound(
+            client,
+            { ...round, patientContext: "fixture" },
+            { searchEnv },
+          )
+        : generateDeepSearchReport(client, {
+            userQuery: "question",
+            patientContext: "fixture",
+            rounds: [],
+            citations: [],
+          });
+    await expect(result).rejects.toMatchObject({
+      message: "provider_request_failed",
+      retryable: true,
+    });
+  },
+);

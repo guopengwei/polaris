@@ -1,9 +1,12 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import {
+  completedTrialPublication,
+  loadTrialPublicationRows,
+} from "@workers/shared/trial-publication";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 
 import type * as databaseSchema from "~/lib/database/schema";
 import {
-  clinicalTrialMatches,
   deepSearchReports,
   guidelineAnalysisRuns,
   molecularTumorBoardReports,
@@ -131,38 +134,22 @@ function fetchSecondOpinions(
     .limit(MAX_SECOND_OPINIONS);
 }
 
-function fetchTrialMatches(
+async function fetchTrialMatches(
   db: PolarisDb,
   patientId: string,
   contextHash: string,
 ) {
-  return db
-    .select({
-      nctId: clinicalTrialMatches.nctId,
-      trialTitle: clinicalTrialMatches.trialTitle,
-      phase: clinicalTrialMatches.phase,
-      trialStatus: clinicalTrialMatches.trialStatus,
-      sponsor: clinicalTrialMatches.sponsor,
-      location: clinicalTrialMatches.location,
-      decision: clinicalTrialMatches.decision,
-      rankingScore: clinicalTrialMatches.rankingScore,
-      rationale: clinicalTrialMatches.rationale,
-      matchedCriteria: clinicalTrialMatches.matchedCriteria,
-      missingInformation: clinicalTrialMatches.missingInformation,
-      matchedAt: clinicalTrialMatches.matchedAt,
-    })
-    .from(clinicalTrialMatches)
-    .where(
-      and(
-        eq(clinicalTrialMatches.patientId, patientId),
-        eq(clinicalTrialMatches.contextHash, contextHash),
-      ),
-    )
-    .orderBy(
-      desc(clinicalTrialMatches.rankingScore),
-      desc(clinicalTrialMatches.matchedAt),
-    )
-    .limit(MAX_TRIAL_MATCHES);
+  const publication = await completedTrialPublication(db, patientId);
+  if (
+    !publication ||
+    publication.contextHash !== contextHash ||
+    publication.matchCount === 0
+  )
+    return [];
+  return (await loadTrialPublicationRows(db, publication)).slice(
+    0,
+    MAX_TRIAL_MATCHES,
+  );
 }
 
 function fetchMolecularReports(
@@ -171,7 +158,18 @@ function fetchMolecularReports(
   documentIds: string[],
 ) {
   if (documentIds.length === 0) return Promise.resolve([]);
+  // Bind the current document scope once, rather than one variable per ID
+  // for each source join (D1 caps a statement at 100 parameters).
+  const scope = db
+    .$with("assistant_document_scope")
+    .as(
+      db
+        .select({ id: sql<string>`value`.as("id") })
+        .from(sql`json_each(${JSON.stringify(documentIds)})`),
+    );
+  const currentIds = db.select({ id: scope.id }).from(scope);
   return db
+    .with(scope)
     .select({
       id: molecularTumorBoardReports.id,
       agent: molecularTumorBoardReports.agent,
@@ -187,8 +185,8 @@ function fetchMolecularReports(
       and(
         eq(molecularTumorBoardReports.patientId, patientId),
         eq(molecularTumorBoardReports.status, "completed"),
-        inArray(molecularTumorBoardReports.pathologyDocumentId, documentIds),
-        inArray(molecularTumorBoardReports.genomicsDocumentId, documentIds),
+        sql`${molecularTumorBoardReports.pathologyDocumentId} IN ${currentIds}`,
+        sql`${molecularTumorBoardReports.genomicsDocumentId} IN ${currentIds}`,
       ),
     )
     .orderBy(
@@ -317,7 +315,10 @@ function buildTrialSearchSection(
   for (const match of matches) {
     const details = [
       match.phase,
-      match.trialStatus,
+      match.trialStatus
+        ? `Overall study status: ${match.trialStatus}; confirm local availability`
+        : null,
+      match.resultSetId ? null : "Historical legacy record",
       match.sponsor,
       match.location,
     ].filter(Boolean);

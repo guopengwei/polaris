@@ -10,7 +10,6 @@ import { assessWithCandidateCache } from "./assessment-cache";
 import { assessmentPartition } from "./assessment-partitions";
 import * as assessmentRecovery from "./assessment-timeout";
 import {
-  guardCompactTrialDecision,
   normalizeBatchCriteria,
   normalizeDecision,
   normalizeScoreBreakdown,
@@ -48,6 +47,7 @@ import type {
   TrialAssessmentRequest,
   TrialSearchTerms,
 } from "./types";
+import { guardCompactTrialDecision } from "./verified-criteria";
 export class TrialAssessmentBatcher {
   constructor(
     private readonly model: Parameters<typeof generateTrialModelContent>[0],
@@ -59,6 +59,7 @@ export class TrialAssessmentBatcher {
     language?: string;
     guidelineSeed?: string | null;
     promptVersion?: number;
+    deadlineAt?: number;
   }) {
     const requestedKeys = new Set(input.batch.map((item) => item.trialKey));
     if (requestedKeys.size !== input.batch.length) {
@@ -71,6 +72,7 @@ export class TrialAssessmentBatcher {
       language,
       guidelineSeed,
       promptVersion,
+      deadlineAt,
     } = input;
     const results = await assessWithCandidateCache({
       cache: this.model.cache,
@@ -92,6 +94,7 @@ export class TrialAssessmentBatcher {
           language,
           guidelineSeed,
           promptVersion,
+          deadlineAt,
         ),
     });
     if (Object.keys(results).some((key) => !requestedKeys.has(key))) {
@@ -292,7 +295,7 @@ export class TrialAssessmentBatcher {
           ),
         };
         return strictEvidence
-          ? guardCompactTrialDecision(assessment, language)
+          ? guardCompactTrialDecision(assessment, language, safeContext)
           : assessment;
       }
 
@@ -335,6 +338,7 @@ export class TrialAssessmentBatcher {
     language?: string,
     guidelineSeed?: string | null,
     promptVersion?: number,
+    deadlineAt?: number,
   ): Promise<Map<string, TrialAssessment>> {
     const results = new Map<string, TrialAssessment>();
     if (trials.length === 0) {
@@ -379,6 +383,7 @@ export class TrialAssessmentBatcher {
           language,
           guidelineSeed,
           promptVersion,
+          deadlineAt,
         );
         const expectedLanguage = resolveLanguagePreference(
           language ?? "en",
@@ -401,6 +406,7 @@ export class TrialAssessmentBatcher {
             language,
             guidelineSeed,
             promptVersion,
+            deadlineAt,
           );
           assertGeneratedLanguage(
             [...batchResults.values()]
@@ -417,7 +423,11 @@ export class TrialAssessmentBatcher {
     };
 
     const concurrency = Math.min(ASSESSMENT_BATCH_CONCURRENCY, batches.length);
-    await Promise.all(Array.from({ length: concurrency }, () => worker()));
+    const outcomes = await Promise.allSettled(
+      Array.from({ length: concurrency }, () => worker()),
+    );
+    const rejected = outcomes.find((outcome) => outcome.status === "rejected");
+    if (rejected?.status === "rejected") throw rejected.reason;
 
     return results;
   }
@@ -495,7 +505,13 @@ export class TrialAssessmentBatcher {
     language?: string,
     guidelineSeed?: string | null,
     promptVersion?: number,
+    deadlineAt?: number,
   ): Promise<Map<string, TrialAssessment>> {
+    const assertWithinWindow = () => {
+      if (deadlineAt !== undefined && Date.now() >= deadlineAt)
+        throw new DOMException("Assessment window expired", "TimeoutError");
+    };
+    assertWithinWindow();
     const results = new Map<string, TrialAssessment>();
     const skippedReasons: { notObject: number; missingTrialKey: number } = {
       notObject: 0,
@@ -532,6 +548,7 @@ export class TrialAssessmentBatcher {
         prompt,
         {
           ...assessmentRecovery.assessmentRequestConfig,
+          deadlineAt,
           validateResponse: (raw) =>
             parseAssessmentBatchResponse(raw, batch, promptVersion),
         },
@@ -641,7 +658,9 @@ export class TrialAssessmentBatcher {
         };
         results.set(
           trialKeyValue,
-          strictEvidence ? guardCompactTrialDecision(mapped, language) : mapped,
+          strictEvidence
+            ? guardCompactTrialDecision(mapped, language, safeContext)
+            : mapped,
         );
       }
     } catch (error) {
@@ -652,6 +671,7 @@ export class TrialAssessmentBatcher {
       );
       if ((promptVersion ?? 1) >= 2) {
         if (batch.length > 1) await partition.remember(error);
+        assertWithinWindow();
         return assessmentRecovery.recoverTimedOutAssessment(
           error,
           batch,
@@ -665,6 +685,7 @@ export class TrialAssessmentBatcher {
               language,
               guidelineSeed,
               promptVersion,
+              deadlineAt,
             ),
         );
       }

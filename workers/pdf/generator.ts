@@ -2,7 +2,7 @@ import { getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import {
   buildPdfPresentationKey,
-  PDF_PRESENTATION_VERSION,
+  pdfPresentationVersion,
 } from "~/lib/report-pdf/presentation";
 import {
   confirmPdfDerivative,
@@ -54,7 +54,7 @@ export async function generateAndStorePdf(
   try {
     await getR2Binding(env).put(pdfKey, bytes, {
       customMetadata: {
-        presentationVersion: String(PDF_PRESENTATION_VERSION),
+        presentationVersion: String(pdfPresentationVersion(message.reportType)),
         sourceReportId: message.reportId,
       },
       httpMetadata: {

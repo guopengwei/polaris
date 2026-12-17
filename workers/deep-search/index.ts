@@ -6,6 +6,10 @@ import {
   type WorkerContext,
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
+import {
+  DeepSearchProviderError,
+  deepSearchFailureCode,
+} from "@workers/shared/deep-search-errors";
 import { isHttpError } from "@workers/shared/errors";
 import { generateGeminiContent } from "@workers/shared/gemini-request";
 import {
@@ -260,11 +264,15 @@ export default {
           error instanceof DeepSearchWorkerError
             ? error.retryable
             : isRetryableDeepSearchError(failure);
+        const failureCode = deepSearchFailureCode(
+          failure instanceof DeepSearchWorkerError
+            ? failure.message
+            : getPublicDeepSearchFailure(failure).code,
+        );
         context.logger.error("Deep search task failed", {
           reportId: payload.reportId,
           patientId: payload.patientId,
-          error: failure.message,
-          stack: failure.stack,
+          error: failureCode,
         });
         metrics.queueJob({
           queue: DEEP_SEARCH_QUEUE_NAME,
@@ -274,7 +282,7 @@ export default {
           attempts: msg.attempts,
           traceId: payload.traceId,
           requestId: context.requestId,
-          error: failure.message,
+          error: failureCode,
         });
         if (
           retryable &&
@@ -286,15 +294,15 @@ export default {
             patientId: payload.patientId,
             attempts: msg.attempts,
             retryDelaySeconds,
-            error: failure.message,
+            error: failureCode,
           });
           return {
             status: "retry",
-            code: failure.message,
+            code: failureCode,
             delaySeconds: retryDelaySeconds,
           };
         }
-        return { status: "failed", code: failure.message };
+        return { status: "failed", code: failureCode };
       }
     }
   },
@@ -1165,8 +1173,7 @@ async function processDeepSearchTask(
       isRetryableDeepSearchError(failure) &&
       messageAttempts < MAX_QUEUE_ATTEMPTS;
     logger.error("Deep search report failed", {
-      error: failure.message,
-      stack: failure.stack,
+      error: publicFailure.code,
       roundCount: roundResults.length,
       retryable,
     });
@@ -1210,13 +1217,11 @@ async function processDeepSearchTask(
         database: db,
         engine: "deep_search",
         jobId: message.reportId,
-        error: failure.message,
+        error: publicFailure.code,
       });
     }
 
-    throw new DeepSearchWorkerError(failure.message, retryable, {
-      cause: failure,
-    });
+    throw new DeepSearchWorkerError(publicFailure.code, retryable);
   }
 }
 
@@ -1294,11 +1299,9 @@ async function recordDeepSearchReportLineage(input: {
       executionId: input.reportId,
       completedRedelivery: input.completedRedelivery,
     });
-  } catch (error) {
-    const lineageError =
-      error instanceof Error ? error : new Error(String(error));
+  } catch {
     input.logger.warn("Failed to record deep search lineage", {
-      error: lineageError.message,
+      error: "lineage_recording_failed",
       contextHash: input.contextHash,
     });
   }
@@ -1383,7 +1386,7 @@ async function applyFinalReportLanguageGuardrail(
     const failure = error instanceof Error ? error : new Error(String(error));
     logger.warn("Deep search language guardrail translation failed", {
       expectedLanguage: input.expectedLanguage,
-      error: failure.message,
+      error: "translation_failed",
     });
     metrics.record("language.guardrail.failed", {
       dims: {
@@ -1394,7 +1397,7 @@ async function applyFinalReportLanguageGuardrail(
       },
       traceId: input.traceId,
       requestId,
-      error: failure.message,
+      error: "translation_failed",
     });
     if (failure instanceof LanguageGenerationError) throw failure;
     throw new LanguageGenerationError(
@@ -2056,6 +2059,7 @@ function isRetryableDeepSearchError(error: Error): boolean {
   const isRetryableStatus = (status: number) =>
     status >= 500 || status === 429 || status === 408 || status === 499;
 
+  if (error instanceof DeepSearchProviderError) return error.retryable;
   if (isHttpError(error)) {
     return isRetryableStatus(error.status);
   }
@@ -2090,7 +2094,22 @@ function getPublicDeepSearchFailure(error: Error): {
   message: string;
 } {
   if (error instanceof GroundedEvidenceError) {
-    return { code: error.code, message: error.message };
+    return {
+      code: deepSearchFailureCode(error.code),
+      message: "Grounded evidence processing failed.",
+    };
+  }
+  if (
+    error instanceof DeepSearchProviderError ||
+    (error instanceof DOMException && error.name === "TimeoutError")
+  ) {
+    return {
+      code:
+        error instanceof DeepSearchProviderError
+          ? "provider_request_failed"
+          : "provider_timeout",
+      message: "Research could not be completed.",
+    };
   }
   if (error instanceof DeepSearchGroundingUnavailableError) {
     return {

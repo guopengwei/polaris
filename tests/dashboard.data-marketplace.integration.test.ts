@@ -78,7 +78,7 @@ describe("dashboard R&D contribution loader", () => {
       eligibilityCriteria: "Patients with biomarker data",
       dataSnapshotVersion: "v1",
       metadata: JSON.stringify({
-        rewardValueCents: 2500,
+        rewardValueCents: 99,
         organization: "Trusted Research",
         cohortDescription: "Stage III cohort",
       }),
@@ -200,7 +200,7 @@ describe("dashboard R&D contribution loader", () => {
     expect(response.data.matches).toHaveLength(1);
     expect(response.data.campaigns[0]).toMatchObject({
       title: "Trusted Research",
-      organizationName: "Trusted Research",
+      organizationName: "Baseline Org",
       rewardValue: 2500,
     });
     expect(response.data.consents[0]).toMatchObject({

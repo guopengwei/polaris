@@ -61,6 +61,8 @@ export type TrialMatchScope = {
   promptVersion: number;
   schemaVersion: number;
   resultSetId?: string | null;
+  matchCount?: number;
+  createdAt?: string | Date | null;
 };
 
 export type PublishedTrialMatchScope = TrialMatchScope & {
@@ -98,7 +100,10 @@ export async function getPatientTrialMatches(
             ? eq(clinicalTrialMatches.resultSetId, scope.resultSetId)
             : isNull(clinicalTrialMatches.resultSetId),
         )
-      : eq(clinicalTrialMatches.patientId, patientId),
+      : and(
+          eq(clinicalTrialMatches.patientId, patientId),
+          isNull(clinicalTrialMatches.resultSetId),
+        ),
     orderBy: (trial, { desc: orderDesc }) => [
       orderDesc(trial.rankingScore),
       orderDesc(trial.matchedAt),
@@ -210,7 +215,7 @@ export async function getPatientTrialMatchById(
               ? eq(clinicalTrialMatches.resultSetId, scope.resultSetId)
               : isNull(clinicalTrialMatches.resultSetId),
           ]
-        : []),
+        : [isNull(clinicalTrialMatches.resultSetId)]),
     ),
   });
 
@@ -223,6 +228,19 @@ export async function getPatientTrialDetail(
   scope?: TrialMatchScope,
 ): Promise<TrialMatch | null> {
   const normalizedNctId = nctId.trim().toUpperCase();
+  if (scope?.resultSetId) {
+    if (typeof scope.matchCount !== "number") return null;
+    const matches = await getPublishedPatientTrialMatches(patientId, {
+      ...scope,
+      resultSetId: scope.resultSetId,
+      matchCount: scope.matchCount,
+    });
+    return (
+      matches.find(
+        (row) => row.nctId.trim().toUpperCase() === normalizedNctId,
+      ) ?? null
+    );
+  }
 
   const match = await db.query.clinicalTrialMatches.findFirst({
     where: and(
@@ -237,7 +255,7 @@ export async function getPatientTrialDetail(
               ? eq(clinicalTrialMatches.resultSetId, scope.resultSetId)
               : isNull(clinicalTrialMatches.resultSetId),
           ]
-        : []),
+        : [isNull(clinicalTrialMatches.resultSetId)]),
     ),
     orderBy: (table, { desc: orderDesc }) => [
       orderDesc(table.rankingScore),
@@ -262,6 +280,7 @@ export async function getPatientTrialDetail(
     .where(
       and(
         eq(deepResearchRequests.patientId, patientId),
+        eq(deepResearchRequests.status, "completed"),
         sql`upper(${deepResearchTrials.nctId}) = ${normalizedNctId}`,
       ),
     )
@@ -406,7 +425,10 @@ function formatTemplate(template: string, values: Record<string, string>) {
 
 async function fetchDeepResearchTrials(patientId: string) {
   const requests = await db.query.deepResearchRequests.findMany({
-    where: eq(deepResearchRequests.patientId, patientId),
+    where: and(
+      eq(deepResearchRequests.patientId, patientId),
+      eq(deepResearchRequests.status, "completed"),
+    ),
   });
   if (requests.length === 0) {
     return [];
@@ -469,7 +491,9 @@ function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
     matchedAt: toIsoString(trial.matchedAt),
     source: "match",
     isRecruiting: isRecruitingStatus(trial.trialStatus),
-    originHint,
+    originHint: trial.resultSetId
+      ? originHint
+      : (originHint ?? "Historical legacy record"),
     criteriaAssessments: parseCriteriaAssessments(trial.criteriaAssessments),
     scoreBreakdown: parseScoreBreakdown(trial.scoreBreakdown),
     registryUpdatedAt: toIsoString(trial.registryUpdatedAt),

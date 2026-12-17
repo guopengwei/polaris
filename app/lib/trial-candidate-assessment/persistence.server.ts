@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne, notInArray, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -8,6 +8,18 @@ import {
 } from "~/lib/database/schema";
 
 import type { TrialCandidateAssessment } from "./contracts";
+
+// New releases set the lifecycle atomically on the publication row. Keep
+// excluding legacy shadow rows even if release/owner flags change.
+export function releasedAssessmentFilter() {
+  return and(
+    ne(trialCandidateAssessments.lifecycle, "shadow"),
+    notInArray(
+      trialCandidateAssessments.id,
+      sql`(SELECT assessment_id FROM trial_candidate_shadow_runs)`,
+    ),
+  );
+}
 
 export interface ReviewDispositionEvent {
   id: string;
@@ -59,6 +71,7 @@ async function digestPayload(payload: string): Promise<string> {
 async function persistTrialCandidateAssessment(
   db: DrizzleD1Database<typeof schema>,
   assessment: TrialCandidateAssessment,
+  mode: "shadow" | "active" = "active",
 ): Promise<void> {
   const payload = JSON.stringify(assessment);
   // Leave headroom in D1 for the remaining row fields. Reject before
@@ -75,7 +88,7 @@ async function persistTrialCandidateAssessment(
       patientId: assessment.patientId,
       snapshotId: assessment.snapshotId,
       contractVersion: assessment.contractVersion,
-      lifecycle: assessment.lifecycle,
+      lifecycle: mode === "shadow" ? "shadow" : assessment.lifecycle,
       payload,
       payloadDigest,
       createdAt: new Date(assessment.createdAt),
@@ -84,7 +97,11 @@ async function persistTrialCandidateAssessment(
   const persisted = await db.query.trialCandidateAssessments.findFirst({
     where: eq(trialCandidateAssessments.id, assessment.id),
   });
-  if (!persisted || persisted.payloadDigest !== payloadDigest) {
+  if (
+    !persisted ||
+    (persisted.lifecycle === "shadow") !== (mode === "shadow") ||
+    persisted.payloadDigest !== payloadDigest
+  ) {
     throw new Error(`trial-assessment-persistence-conflict:${assessment.id}`);
   }
 }
@@ -92,11 +109,12 @@ async function persistTrialCandidateAssessment(
 export async function saveTrialCandidateAssessment(
   db: DrizzleD1Database<typeof schema>,
   assessment: TrialCandidateAssessment,
+  mode: "shadow" | "active" = "active",
 ): Promise<void> {
   if (assessment.supersedesAssessmentId) {
     throw new Error("reassessment-requires-lineage-save");
   }
-  await persistTrialCandidateAssessment(db, assessment);
+  await persistTrialCandidateAssessment(db, assessment, mode);
 }
 
 export async function saveReassessmentVersion(
@@ -131,6 +149,7 @@ export async function getTrialCandidateAssessment(
   if (!input.enabled) return null;
   const row = await db.query.trialCandidateAssessments.findFirst({
     where: and(
+      releasedAssessmentFilter(),
       eq(trialCandidateAssessments.id, input.assessmentId),
       eq(trialCandidateAssessments.patientId, input.patientId),
     ),
@@ -151,6 +170,7 @@ export async function getTrialCandidateAssessment(
   }
   const successor = await db.query.trialCandidateAssessments.findFirst({
     where: and(
+      releasedAssessmentFilter(),
       eq(trialCandidateAssessments.supersedesAssessmentId, assessment.id),
       eq(trialCandidateAssessments.patientId, assessment.patientId),
     ),

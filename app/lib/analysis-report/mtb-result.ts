@@ -62,6 +62,11 @@ const evidence = z.array(mtbEvidenceSchema).max(40);
 const factEvidence = z
   .array(
     mtbEvidenceSchema.extend({
+      // Each listed value was checked against this exact pinned row span.
+      verifiedAttributes: z
+        .array(z.enum(["vaf", "copyNumber", "classification"]))
+        .max(3)
+        .optional(),
       factId: z
         .string()
         .regex(/^fact:[a-f0-9]{64}:patient:(pathology|genomics):\d+:\d+$/u)

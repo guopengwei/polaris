@@ -108,3 +108,114 @@ describe("MTB immutable source binding", () => {
     ).not.toEqual(build().biomarkers[0]?.evidence[0]?.factId);
   });
 });
+
+describe("attribute-specific source spans", () => {
+  function variant(text: string, vaf: string) {
+    const extraction = structuredClone(mtbExtraction);
+    extraction.alterations.snvIndel = [
+      {
+        gene: "KRAS",
+        alteration: "G12D",
+        vaf,
+        copyNumber: "4",
+        classification: "Pathogenic",
+      },
+      { gene: "KRAS", alteration: "G12C", vaf: "35%" },
+    ];
+    extraction.factProvenance?.push({
+      fact: "KRAS G12C",
+      locator: "unused",
+      sourceRef: "patient:genomics",
+    });
+    return assembleMtbResult({
+      ...mtbSource,
+      language: "en",
+      extraction,
+      interpretation: null,
+      groundingStatus: "partial",
+      bundle: null,
+      sourceText: {
+        "patient:pathology": "",
+        "patient:genomics": text + "\nKRAS G12C | VAF: 35%\nMSI: Stable",
+      },
+    });
+  }
+
+  it("retains only matching labelled attributes from the bound variant row", () => {
+    const result = variant(
+      "KRAS G12D | VAF: 12.0% | CN: 4 | Classification: pathogenic",
+      "12%",
+    );
+    const [first, second] = result.alterations;
+    expect(first).toMatchObject({
+      vaf: "12%",
+      copyNumber: "4",
+      classification: "Pathogenic",
+    });
+    expect(first?.evidence[0]).toMatchObject({
+      locator: "L1",
+      verifiedAttributes: ["vaf", "copyNumber", "classification"],
+    });
+    expect(second?.evidence[0]).toMatchObject({
+      locator: "L2",
+      verifiedAttributes: ["vaf"],
+    });
+    expect(first?.evidence[0]?.factId).not.toBe(second?.evidence[0]?.factId);
+  });
+  it.each([
+    "KRAS G12D",
+    "KRAS G12D VAF: 12%",
+    "KRAS G12D | VAF: 35%; VAF: 12%",
+    "KRAS G12D | VAF: 0.35 | CN: 5 | Classification: Likely pathogenic",
+  ])("does not borrow values or silently convert units: %s", (line) => {
+    const result = variant(line, "35%");
+    expect(result.alterations[0]).toMatchObject({
+      vaf: null,
+      copyNumber: null,
+      classification: null,
+    });
+    expect(result.alterations[0]?.evidence[0]?.factId).toBeTruthy();
+    expect(result.alterations[1]?.vaf).toBe("35%");
+    expect(result.dataGaps.length).toBeGreaterThan(0);
+  });
+});
+
+it("uses a pinned patient quote without promoting unsupported discussion prose", () => {
+  const extraction = structuredClone(mtbExtraction);
+  extraction.alterations.snvIndel = [{ gene: "KRAS", alteration: "G12D" }];
+  const row = {
+    sourceRef: "patient:genomics",
+    locator: "L1",
+    quote: "KRAS G12D",
+  };
+  const result = assembleMtbResult({
+    ...mtbSource,
+    sourceText: {
+      "patient:pathology": "",
+      "patient:genomics": "KRAS G12D\nMSI: Stable",
+    },
+    extraction,
+    interpretation: {
+      summary: {
+        plainLanguage: "Summary",
+        clinicianHeadline: "Review",
+        assessmentStatus: "partial",
+      },
+      alterations: [],
+      discussionItems: [
+        {
+          id: "test",
+          question: "Unverified claim",
+          alterationIds: ["snv_indel-1"],
+          evidence: [row],
+        },
+      ],
+      limitations: ["Limited"],
+    },
+    language: "en",
+    groundingStatus: "partial",
+    bundle: null,
+  });
+  expect(result.discussionItems[0]?.evidence).toEqual([row]);
+  expect(JSON.stringify(result)).not.toContain("Unverified claim");
+});

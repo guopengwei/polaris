@@ -190,7 +190,7 @@ cancelled or unsuccessful. Browser coverage depends on how the run started.
 | Pull request or push to `main` | The workflow expects the browser job to skip. |
 | Manual Verify | Runs against the deployed revision when `PLAYWRIGHT_BASE_URL` is set. Attention fixtures are optional. |
 | Prepare release with `target=all` | Checks the staging SHA before and after the full suite. Production preparation waits for success. |
-| Prepare release with `target=production` | Skips staging. See the [operator exception](../operations/deployment.md#case-refresh-release-preparation-and-cutover). |
+| Prepare release with `target=production` | Requires the [same full suite](../operations/deployment.md#case-refresh-release-preparation-and-cutover) against an already-qualified staging deployment of the exact revision. |
 
 ### Release attention fixtures
 
@@ -212,3 +212,12 @@ patient/supported/managed, otherwise use an empty object. The gate checks the
 staging origin, revision, distinct IDs, HTTP responses and decisions; retries
 are disabled because the tests consume state. Reseed and rotate the fixture before
 a rerun. The test suite does not provision or delete staging records.
+
+### Operational artifacts
+
+Keep new runtime logs, captures, report PDFs and compressed diagnostic bundles
+out of Git. Use an approved private destination with a retention limit for
+operational evidence, and use intentionally synthetic reviewed fixtures for
+tests. Repository hygiene freezes existing legacy artifact fingerprints so
+they can be removed but not replaced or used as precedent for new artifacts.
+The fingerprint file is not a finding that the existing artifacts are safe.

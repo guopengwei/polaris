@@ -1,8 +1,6 @@
-import { runCaseRefreshReconciler } from "@workers/case-refresh/index";
 import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-
 import { sha256Hex } from "~/lib/crypto/hash";
 import {
   caseRefreshEvents,
@@ -17,6 +15,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import { runCaseRefreshHistoryBackfillBatch } from "~/lib/services/case-refresh-backfill.server";
+import { runRecoveryPass } from "./utils/case-refresh-recovery";
 import { createTestContext } from "./utils/test-env";
 
 describe("Case Refresh reconciler", () => {
@@ -60,9 +59,9 @@ describe("Case Refresh reconciler", () => {
       updatedAt: new Date(now.getTime() - 120_000),
     });
 
-    await expect(
-      runCaseRefreshReconciler(context.env, now),
-    ).resolves.toMatchObject({ historyCohorts: 1 });
+    await expect(runRecoveryPass(context.env, now)).resolves.toMatchObject({
+      historyCohorts: 1,
+    });
     await expect(
       context.db.query.caseRefreshMigrationCohorts.findFirst({
         where: eq(caseRefreshMigrationCohorts.id, "case-refresh-stale-cohort"),
@@ -240,7 +239,7 @@ describe("Case Refresh reconciler", () => {
       acceptedAt: new Date(now.getTime() + 100_000),
     });
 
-    const result = await runCaseRefreshReconciler(context.env, now);
+    const result = await runRecoveryPass(context.env, now);
     expect(result.terminalJobs).toBe(1);
     await expect(
       context.db.query.caseRefreshItems.findFirst({
@@ -283,14 +282,8 @@ describe("Case Refresh reconciler", () => {
       );
     }
 
-    await runCaseRefreshReconciler(
-      context.env,
-      new Date("2026-09-05T02:00:00.000Z"),
-    );
-    await runCaseRefreshReconciler(
-      context.env,
-      new Date("2026-09-05T02:01:00.000Z"),
-    );
+    await runRecoveryPass(context.env, new Date("2026-09-05T02:00:00.000Z"));
+    await runRecoveryPass(context.env, new Date("2026-09-05T02:01:00.000Z"));
 
     await expect(
       context.db.query.caseRefreshes.findFirst({

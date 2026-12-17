@@ -31,6 +31,7 @@ import {
   type ClinicalTrialsGovDiscoveryPlan,
   retrieveClinicalTrialsGovLanes,
 } from "./clinical-trials-gov-candidate-source.server";
+import { clampTrialAssessmentLimit } from "./trial-matching/constants";
 
 export interface AssessmentSourceInput {
   admissionId: string;
@@ -42,6 +43,7 @@ export interface TrialCandidateAssessmentGenerationInput
   extends Omit<TrialAssessmentJobInput, "sources" | "registryVersions"> {
   sources: AssessmentSourceInput[];
   releasedAssessmentId: string;
+  assessmentLimit?: number;
 }
 
 export interface TrialCandidateAssessmentGenerationResult {
@@ -257,12 +259,44 @@ async function createAndSaveTrialCandidateAssessment(
       : stagingVersion === 2
         ? { ...input.policyVersions, discovery: "discovery-fit/1" as const }
         : input.policyVersions;
+  // Bound eligibility assessment after discovery policy, not registry fetch.
+  // Preserve full discovery accounting including candidates deferred by budget.
+  const pool = discovery?.registryVersions ?? clusteredVersions;
+  const scores = new Map(
+    discovery?.decisions.map((d) => [d.registryVersionId, d.score]),
+  );
+  const budget =
+    input.assessmentLimit === undefined
+      ? pool.length
+      : clampTrialAssessmentLimit(input.assessmentLimit);
+  const selected =
+    pool.length <= budget
+      ? pool
+      : [...pool]
+          .sort(
+            (a, b) =>
+              (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) ||
+              a.id.localeCompare(b.id),
+          )
+          .slice(0, budget);
+  const selectedIds = new Set(selected.map((v) => v.id));
   const effectiveInput: TrialAssessmentJobInput = {
     ...input,
     contractVersion,
     policyVersions,
-    sources: generated.map((result) => result.coverage),
-    registryVersions: discovery?.registryVersions ?? clusteredVersions,
+    sources: generated.map(({ coverage }) =>
+      pool.length > budget
+        ? {
+            ...coverage,
+
+            limits: [
+              ...coverage.limits,
+              `Assessment limit: ${budget}; ${pool.length - budget} deferred`,
+            ],
+          }
+        : coverage,
+    ),
+    registryVersions: selected,
     ...(stagingVersion >= 3 && discovery
       ? {
           discoveryFitScoresByRegistryVersion: Object.fromEntries(
@@ -279,26 +313,39 @@ async function createAndSaveTrialCandidateAssessment(
     assessed.candidates.map((candidate) => candidate.registryVersionId),
   );
   const discoveryDecisions = discovery?.decisions.map((decision) =>
-    stagingVersion === 5
+    !selectedIds.has(decision.registryVersionId) &&
+    (decision.outcome === "retained" ||
+      decision.outcome === "override-retained")
       ? {
           ...decision,
-          policyVersion: "discovery-fit/3" as const,
-          ...(!retainedV5Ids.has(decision.registryVersionId) &&
-          (decision.outcome === "retained" ||
-            decision.outcome === "override-retained")
-            ? {
-                outcome: "scope-excluded" as const,
-                reasons: [
-                  ...decision.reasons,
-                  "clinical-relevance-gate-not-met",
-                ],
-              }
-            : {}),
+          policyVersion:
+            stagingVersion === 5
+              ? ("discovery-fit/3" as const)
+              : decision.policyVersion,
+          outcome: "deferred" as const,
+          reasons: [...decision.reasons, "assessment-limit"],
         }
-      : decision,
+      : stagingVersion === 5
+        ? {
+            ...decision,
+            policyVersion: "discovery-fit/3" as const,
+            ...(!retainedV5Ids.has(decision.registryVersionId) &&
+            (decision.outcome === "retained" ||
+              decision.outcome === "override-retained")
+              ? {
+                  outcome: "scope-excluded" as const,
+                  reasons: [
+                    ...decision.reasons,
+                    "clinical-relevance-gate-not-met",
+                  ],
+                }
+              : {}),
+          }
+        : decision,
   );
   const discoveryCoverage = discovery
-    ? stagingVersion === 5 && discoveryDecisions
+    ? (stagingVersion === 5 || input.assessmentLimit !== undefined) &&
+      discoveryDecisions
       ? {
           discovered: discovery.coverage.discovered,
           scopeExcluded: discoveryDecisions.filter(
@@ -361,6 +408,7 @@ async function createAndSaveTrialCandidateAssessment(
     db,
     artifacts: options.artifacts ?? getR2Binding(),
   }).publish({
+    mode,
     assessment,
     discoveredRegistryVersions: discovery
       ? clusteredVersions
