@@ -14,7 +14,6 @@ const KV_TTL_SECONDS = 3600;
 const CHECKPOINT_SCHEMA_VERSION = 1;
 const MANIFEST_SCHEMA_VERSION = 1;
 const CHECKPOINT_PREFIX = "trial-match-checkpoints/";
-const ORPHAN_GRACE_MS = 60 * 60 * 1000;
 
 const trialSearchTermsSchema = z.object({
   condition: z.string(),
@@ -354,7 +353,7 @@ export class D1R2TrialMatchCheckpointStore
       JSON.stringify({ schemaVersion: MANIFEST_SCHEMA_VERSION, value }),
     );
     const digest = await sha256(bytes);
-    const artifactKey = `${key}-${digest}.json`;
+    const artifactKey = `${key}-${crypto.randomUUID()}-${digest}.json`;
     await this.options.r2.put(artifactKey, bytes, {
       httpMetadata: { contentType: "application/json" },
       customMetadata: {
@@ -742,43 +741,7 @@ export class InMemoryTrialMatchCheckpointStore
   }
 }
 
-export async function cleanupOrphanedTrialMatchCheckpointArtifacts(input: {
-  db: D1Database;
-  r2: Pick<R2Bucket, "delete" | "list">;
-  now?: Date;
-}): Promise<number> {
-  const cutoff = (input.now ?? new Date()).getTime() - ORPHAN_GRACE_MS;
-  let cursor: string | undefined;
-  let deleted = 0;
-  do {
-    const page = await input.r2.list({
-      prefix: CHECKPOINT_PREFIX,
-      cursor,
-      limit: 500,
-    });
-    for (const object of page.objects) {
-      if (object.uploaded.getTime() > cutoff) continue;
-      const pointer = await input.db
-        .prepare(
-          `SELECT job_id FROM trial_match_checkpoints WHERE artifact_key = ?
-           UNION ALL
-           SELECT job_id FROM trial_match_manifests
-             WHERE search_artifact_key = ?
-           UNION ALL
-           SELECT job_id FROM trial_match_assessment_batches
-             WHERE input_artifact_key = ? OR result_artifact_key = ?
-           LIMIT 1`,
-        )
-        .bind(object.key, object.key, object.key, object.key)
-        .first();
-      if (pointer) continue;
-      await input.r2.delete(object.key);
-      deleted += 1;
-    }
-    cursor = page.truncated ? page.cursor : undefined;
-  } while (cursor);
-  return deleted;
-}
+export { cleanupOrphanedTrialMatchCheckpointArtifacts } from "@workers/shared/publication-cleanup";
 
 function kvKey(jobId: string): string {
   return `${KV_PREFIX}${jobId}`;

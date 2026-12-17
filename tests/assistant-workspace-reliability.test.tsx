@@ -286,6 +286,28 @@ describe("assistant workspace reliability", () => {
     expect(screen.getAllByText("What should I do next?")).toHaveLength(1);
   });
 
+  it("does not submit while confirming an IME candidate", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response("Answer received"));
+    vi.stubGlobal("fetch", fetchMock);
+    renderWorkspace();
+    const input = screen.getByRole("textbox", {
+      name: en.dashboard.assistant.reliability.inputLabel,
+    });
+    fireEvent.change(input, { target: { value: "复诊记录" } });
+
+    expect(fireEvent.keyDown(input, { key: "Enter", isComposing: true })).toBe(
+      true,
+    );
+    expect(fireEvent.keyDown(input, { key: "Enter", keyCode: 229 })).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    await screen.findByText("Answer received");
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it("offers Stop during streaming and marks a cancelled answer incomplete", async () => {
     const encoder = new TextEncoder();
     const fetchMock = vi.fn((_url: string, init?: RequestInit) => {

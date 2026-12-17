@@ -36,6 +36,7 @@ import {
 } from "~/lib/services/payment-gate.server";
 import { reportError, reportWarning } from "~/lib/utils/error-reporting.server";
 import { resumeDocumentUploadPayment } from "./document-upload-payment-recovery.server";
+import { readUploadReceipt } from "./document-upload-receipt.server";
 
 const logger = createLogger("document-storage");
 
@@ -165,15 +166,24 @@ export async function uploadPatientDocument({
   const checksum = await computeSha256Hex(fileBuffer);
   log.info("checksum_computed");
 
-  const resolvedIdempotencyKey = resolveUploadIdempotencyKey({
-    idempotencyKey,
-    patientId,
-    checksum,
-  });
-  const existingAttempt = await findUploadAttempt(
-    patientId,
-    resolvedIdempotencyKey,
-  );
+  const { attemptId, existingAttempt, resolvedIdempotencyKey, conflict } =
+    await readUploadReceipt({
+      idempotencyKey,
+      patientId,
+      actorId,
+      billingUserId,
+      checksum,
+      fileType: file.type,
+      resolvedSourceType,
+      uploadLinkId: resolvedSourceMetadata.uploadLinkId,
+      title,
+      documentType,
+      resolvedLanguage,
+    });
+  if (conflict)
+    throw new DocumentStorageError(uploadMessages.uploadFailed, 409, {
+      code: "upload_key_conflict",
+    });
   if (existingAttempt?.documentId && existingAttempt.status !== "failed") {
     if (existingAttempt.jobId) {
       const [job] = await db
@@ -309,7 +319,6 @@ export async function uploadPatientDocument({
   const executionEngine = documentExecutionEngine(env, jobId, file.type);
   const queue = env.DOCUMENT_QUEUE;
   const r2 = getR2Binding(env);
-  const attemptId = existingAttempt?.id ?? crypto.randomUUID();
 
   if (!queue) {
     log.error("queue_missing", { binding: "DOCUMENT_QUEUE" });
@@ -1354,28 +1363,6 @@ async function assertNoDuplicate(
       { existingDocumentId: existing.id },
     );
   }
-}
-
-function resolveUploadIdempotencyKey({
-  idempotencyKey,
-  patientId,
-  checksum,
-}: {
-  idempotencyKey?: string | null;
-  patientId: string;
-  checksum: string;
-}) {
-  const explicitKey = normalizeOptionalField(idempotencyKey, 120);
-  return explicitKey ?? `checksum:${patientId}:${checksum}`;
-}
-
-async function findUploadAttempt(patientId: string, idempotencyKey: string) {
-  return db.query.documentUploadAttempts.findFirst({
-    where: and(
-      eq(documentUploadAttempts.patientId, patientId),
-      eq(documentUploadAttempts.idempotencyKey, idempotencyKey),
-    ),
-  });
 }
 
 async function initializeUploadAttempt({

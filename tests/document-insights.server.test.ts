@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Env } from "@workers/shared/bindings";
+import { cleanupOrphanedReviewArtifacts } from "@workers/shared/publication-cleanup";
 import { eq, sql } from "drizzle-orm";
 import {
   afterAll,
@@ -10,7 +11,6 @@ import {
   it,
   vi,
 } from "vitest";
-
 import {
   analysisLineage,
   documentAuditEntries,
@@ -22,6 +22,7 @@ import {
   timelineEvents,
   user,
 } from "~/lib/database/schema";
+import { loseAcknowledgement } from "./utils/lost-d1-ack";
 
 vi.mock("~/lib/env.server", () => ({
   env: {
@@ -114,6 +115,48 @@ describe("document insights service", () => {
     await context.db.delete(timelineEvents).run();
     await context.db.delete(patientContextSnapshots).run();
     await context.db.delete(documentAuditEntries).run();
+  });
+
+  it("reconciles lost publication acknowledgements and collects only unreferenced review generations", async () => {
+    const { documentId, patientId } = await seedDocument();
+    const ack = loseAcknowledgement(
+      context.env.DB,
+      /update "document_insights" set .*"artifact_metadata"/iu,
+    );
+    try {
+      await updateDocumentMarkdown({
+        documentId,
+        patientId,
+        actorId: patientId,
+        markdown: "# reviewed",
+      });
+      expect(ack.lost).toHaveBeenCalledOnce();
+    } finally {
+      ack.restore();
+    }
+    const published = await context.db.query.documentInsights.findFirst({
+      where: eq(documentInsights.documentId, documentId),
+      orderBy: [sql`rowid DESC`],
+    });
+    const markdown = published?.markdownStorageKey ?? "";
+    const text = published?.extractedTextStorageKey ?? "";
+    const orphan = markdown.replace(
+      /review-[^/]+\.md$/u,
+      `review-${randomUUID()}.md`,
+    );
+    expect(markdown).not.toBe(orphan);
+    await context.env.R2.put(orphan, "old draft");
+    await cleanupOrphanedReviewArtifacts({
+      db: context.env.DB,
+      r2: context.env.R2,
+      kv: context.env.APP_KV,
+      now: new Date(Date.now() + 48 * 60 * 60_000),
+    });
+    expect(await context.env.R2.head(orphan)).toBeNull();
+    expect(await (await context.env.R2.get(markdown))?.text()).toBe(
+      "# reviewed",
+    );
+    expect(await (await context.env.R2.get(text))?.text()).toBe("# reviewed");
   });
 
   it("updates markdown, chunk metadata, and review fields", async () => {

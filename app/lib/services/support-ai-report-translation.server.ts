@@ -19,7 +19,7 @@ import { normalizeProviderCredential } from "~/lib/provider-credentials";
 import type { SecondOpinionPayload } from "~/lib/second-opinion/contract";
 import { normalizeSecondOpinionPayload } from "~/lib/second-opinion/contract";
 
-const PROMPT_VERSION = "support-ai-report-translation:v1" as const;
+const PROMPT_VERSION = "support-ai-report-translation:v2" as const;
 
 const GUIDELINE_ANALYSIS_NAMESPACE =
   "support:translate:guideline-analysis:v1" as const;
@@ -151,7 +151,6 @@ async function translateJsonWithGemini(
       config: {
         maxOutputTokens: 65536,
         responseMimeType: "application/json",
-        tools: [{ googleSearch: {} }],
         thinkingConfig: {
           thinkingLevel: ThinkingLevel.HIGH,
         },

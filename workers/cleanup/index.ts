@@ -7,6 +7,10 @@ import { runProfessionalArtifactAudit } from "./professional-artifact-audit";
 import { createAlertDispatcher } from "@workers/shared/alerts";
 import type { Env } from "@workers/shared/bindings";
 import { getBindingRegistry } from "@workers/shared/bindings";
+import {
+  cleanupOrphanedReviewArtifacts,
+  cleanupOrphanedTrialMatchCheckpointArtifacts,
+} from "@workers/shared/publication-cleanup";
 import { and, eq, isNull, lt } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { drizzle } from "drizzle-orm/d1";
@@ -26,7 +30,6 @@ import {
   listDueArtifactDeletionJobIds,
   processArtifactDeletionJob,
 } from "../../app/lib/services/artifact-deletion.server";
-import { cleanupOrphanedTrialMatchCheckpointArtifacts } from "../trial-matcher/checkpoint";
 
 const cleanupLogger = createLogger("cleanup-worker");
 
@@ -72,7 +75,12 @@ export default {
         cleanupOrphanedTrialMatchCheckpointArtifacts({
           db: env.DB,
           r2: bindings.r2,
-          now: new Date(),
+          kv: bindings.kv,
+        }),
+        cleanupOrphanedReviewArtifacts({
+          db: env.DB,
+          r2: bindings.r2,
+          kv: bindings.kv,
         }),
       ]);
 
@@ -84,6 +92,7 @@ export default {
         incompleteCriterionReviews,
         artifactDeletions,
         orphanedTrialMatchCheckpoints,
+        orphanedReviews,
       ] = results;
 
       cleanupLogger.info("Cleanup job completed", {
@@ -94,6 +103,7 @@ export default {
         incompleteCriterionReviews,
         artifactDeletions,
         orphanedTrialMatchCheckpoints,
+        orphanedReviews,
       });
     } catch (error) {
       cleanupLogger.error("Cleanup job failed", undefined, error);
@@ -170,7 +180,12 @@ export async function cleanupIncompleteTrialCriterionReviewBatches(
         lt(trialCriterionReviewEvents.createdAt, cutoff),
         isNull(trialCriterionReviewBatchPublications.id),
       ),
-    );
+    )
+    .orderBy(
+      trialCriterionReviewEvents.createdAt,
+      trialCriterionReviewEvents.id,
+    )
+    .limit(25);
   for (const event of incomplete) {
     await db
       .delete(trialCriterionReviewEvents)
@@ -203,7 +218,12 @@ export async function cleanupOrphanTrialCandidateAssessmentPackages(
         lt(trialCandidateAssessmentPackages.createdAt, cutoff),
         isNull(trialCandidateAssessments.id),
       ),
-    );
+    )
+    .orderBy(
+      trialCandidateAssessmentPackages.createdAt,
+      trialCandidateAssessmentPackages.id,
+    )
+    .limit(8);
   let objectsDeleted = 0;
   for (const packageRow of orphanPackages) {
     const candidateRows = await db
@@ -218,9 +238,10 @@ export async function cleanupOrphanTrialCandidateAssessmentPackages(
       packageRow.packageArtifactKey,
       ...candidateRows.map((row) => row.artifactKey),
     ];
-    for (const key of keys) {
-      await artifacts.delete(key);
-      objectsDeleted += 1;
+    for (let i = 0; i < keys.length; i += 500) {
+      const chunk = keys.slice(i, i + 500);
+      await artifacts.delete(chunk);
+      objectsDeleted += chunk.length;
     }
     await db
       .delete(trialCandidateAssessmentPackages)

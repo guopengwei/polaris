@@ -145,6 +145,40 @@ describe("document storage service", () => {
     expect(queues.document.drain()).toHaveLength(1);
   });
 
+  it("rejects changed bytes, actor or payer before replaying a receipt", async () => {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+    const original = {
+      env: context.env,
+      patientId,
+      actorId: patientId,
+      idempotencyKey: "fixed",
+      file: createPdfFile("report.pdf"),
+    };
+    const receipt = await uploadPatientDocument(original);
+    const different = new TestFile(
+      new TextEncoder().encode("%PDF-1.4 changed"),
+      "report.pdf",
+      "application/pdf",
+    ) as unknown as File;
+    for (const change of [
+      { file: different },
+      { actorId: caregiverId },
+      { billingUserId: caregiverId },
+      { title: "different" },
+    ]) {
+      await expect(
+        uploadPatientDocument({ ...original, ...change }),
+      ).rejects.toMatchObject({
+        statusCode: 409,
+        metadata: { code: "upload_key_conflict" },
+      });
+    }
+    expect(await uploadPatientDocument(original)).toEqual(receipt);
+    expect(context.queues.document.drain()).toHaveLength(1);
+    expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(1);
+  });
+
   it("keeps recoverable state when queue enqueue fails after payment", async () => {
     const { env, db, queues } = context;
     const patientId = await seedPatient();

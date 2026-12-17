@@ -259,6 +259,31 @@ describe("D1/R2 trial match checkpoint store", () => {
     expect(await store.load("job-legacy")).toBeNull();
   });
 
+  it("bounds D1 and R2 calls and resumes scanning an oversized old prefix", async () => {
+    const db = context.env.DB;
+    const r2 = context.env.R2;
+    const kv = context.env.APP_KV;
+    const now = new Date(Date.now() + 48 * 60 * 60_000);
+    for (let i = 0; i < 2105; i++)
+      await r2.put(
+        `trial-match-checkpoints/${String(i).padStart(5, "0")}/v2/blob`,
+        "orphan",
+      );
+    const reads = vi.spyOn(db, "prepare");
+    const deletes = vi.spyOn(r2, "delete");
+    expect(
+      await cleanupOrphanedTrialMatchCheckpointArtifacts({ db, r2, kv, now }),
+    ).toBe(2000);
+    expect(reads).toHaveBeenCalledTimes(4);
+    expect(deletes).toHaveBeenCalledTimes(4);
+    expect(await kv.get("cleanup:v1:checkpoint")).toBeTruthy();
+    expect(
+      await cleanupOrphanedTrialMatchCheckpointArtifacts({ db, r2, kv, now }),
+    ).toBe(105);
+    expect(await kv.get("cleanup:v1:checkpoint")).toBeNull();
+    expect(reads).toHaveBeenCalledTimes(5);
+  });
+
   it("sweeps aged pointerless R2 artifacts without deleting live pointers", async () => {
     const store = new D1R2TrialMatchCheckpointStore({
       db: context.env.DB,
