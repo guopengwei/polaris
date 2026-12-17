@@ -433,6 +433,70 @@ describe("molecular tumor board worker", () => {
     expect(repeated.taskId).toBe(grounded.taskId);
   });
 
+  it("retries stalled MTB research instead of publishing a partial report after timeout", async () => {
+    const patientId = await seedPatient();
+    const env = {
+      ...context.env,
+      ANALYSIS_REPORT_V2_MTB: "true",
+      MTB_STRUCTURED_RESULT_V1: "false",
+      GROUNDED_EVIDENCE_V1_MTB: "true",
+      MTB_MAX_PROCESSING_SECONDS: "1",
+    };
+    const started = await startMolecularTumorBoardTask(env, {
+      patientId,
+      userRole: "patient",
+      sources: await seedDocuments(patientId),
+      language: "en",
+      paymentMode: "reserved",
+    });
+    const collecting = createDeferred<void>();
+    const late = createDeferred<Response>();
+    const fetcher = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("Unexpected provider request"))
+      .mockResolvedValueOnce(
+        Response.json({
+          candidates: [
+            { content: { parts: [{ text: JSON.stringify(mtbExtraction) }] } },
+          ],
+        }),
+      )
+      .mockImplementationOnce(() => {
+        collecting.resolve();
+        return late.promise;
+      });
+    const [message] = context.queues.molecularTumorBoard.drain();
+    const execution = createExecutionContext();
+    const ack = vi.fn();
+    const retry = vi.fn();
+    vi.useFakeTimers();
+    try {
+      const pending = molecularTumorBoardWorker.queue(
+        createMessageBatch(message, { attempts: 1, ack, retry }),
+        env,
+        execution,
+      );
+      await collecting.promise;
+      await vi.advanceTimersByTimeAsync(1000);
+      await pending;
+      await execution.flush();
+      expect(fetcher.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
+      expect(retry).toHaveBeenCalledWith({ delaySeconds: 15 });
+      expect(ack).not.toHaveBeenCalled();
+      late.resolve(Response.json({ status: "completed", steps: [] }));
+      await vi.advanceTimersByTimeAsync(0);
+      const report =
+        await context.db.query.molecularTumorBoardReports.findFirst({
+          where: eq(molecularTumorBoardReports.id, started.taskId),
+        });
+      expect(report).toMatchObject({ status: "queued", reportMarkdown: null });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(context.queues.pdf.drain()).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("publishes a cited Pathways section from Gemini Google Search in prompt 7", async () => {
     const patientId = await seedPatient();
     const env = {

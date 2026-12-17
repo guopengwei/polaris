@@ -1,4 +1,5 @@
 import worker from "@workers/deep-search";
+import { DEEP_SEARCH_ATTEMPT_BUDGET_MS } from "@workers/deep-search/gemini-grounding";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import {
   createDeepSearchQueueMessage,
@@ -86,6 +87,56 @@ async function deliver(attempts = 1) {
 }
 const readJob = () =>
   context.db.query.llmJobs.findFirst({ where: eq(llmJobs.id, reportId) });
+
+it("retries a stalled V3 search without publishing a report or PDF", async () => {
+  Object.assign(context.env, { GROUNDED_EVIDENCE_V1_DEEP_SEARCH: "true" });
+  await context.db
+    .update(deepSearchReports)
+    .set({
+      promptVersion: 3,
+      status: "queued",
+      fullReport: null,
+    })
+    .where(eq(deepSearchReports.id, reportId));
+  await context.db
+    .update(llmJobs)
+    .set({
+      payload: JSON.stringify({
+        ...payload,
+        promptVersion: 3,
+        contextSummary: "Synthetic case",
+      }),
+    })
+    .where(eq(llmJobs.id, reportId));
+  vi.useFakeTimers();
+  let started!: () => void;
+  const collecting = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(() => {
+    started();
+    return new Promise<Response>(() => {});
+  });
+  try {
+    const pending = deliver();
+    await collecting;
+    await vi.advanceTimersByTimeAsync(DEEP_SEARCH_ATTEMPT_BUDGET_MS);
+    const delivery = await pending;
+    expect(fetcher.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    expect(delivery.retry).toHaveBeenCalledWith({ delaySeconds: 15 });
+    expect(delivery.ack).not.toHaveBeenCalled();
+    expect(await readJob()).toMatchObject({ status: "queued", attempt: 1 });
+    expect(await context.db.query.deepSearchReports.findFirst()).toMatchObject({
+      status: "queued",
+      fullReport: null,
+      citationCount: 0,
+    });
+    expect(context.queues.pdf.drain()).toEqual([]);
+  } finally {
+    fetcher.mockRestore();
+    vi.useRealTimers();
+  }
+});
 
 it("defers early delivery without consuming an attempt, then acknowledges terminal repeats", async () => {
   await context.db

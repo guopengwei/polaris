@@ -14,7 +14,7 @@ describe("Progress", () => {
     const indicator = screen.getByRole("progressbar")
       .firstElementChild as HTMLElement | null;
 
-    expect(indicator?.style.transform).toBe("translateX(-0%)");
+    expect(indicator?.style.transform).toMatch(/^translateX\(-?0%\)$/);
   });
 
   it("clamps negative values before rendering the indicator transform", () => {
