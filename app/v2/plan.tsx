@@ -809,13 +809,7 @@ export function VisitPreview({
       </ol>
       {sources.length > 0 && (
         <>
-          <strong>
-            {t(
-              "Recent reviewed records",
-              "近期已核对的病历",
-              "السجلات الأخيرة المراجعة",
-            )}
-          </strong>
+          <strong>{t("Recent records", "近期病历", "السجلات الأخيرة")}</strong>
           <ul>
             {sources.map(({ decision, date }, i) => (
               <li key={decision}>

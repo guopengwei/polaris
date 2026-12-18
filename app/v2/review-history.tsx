@@ -77,7 +77,11 @@ export function ReviewHistory({
         {history.map((h) => (
           <article key={h.id}>
             <strong>
-              <bdi>{h.author}</bdi>
+              {h.kind === "automatic" ? (
+                t("Auto-selected", "自动选取", "اختيار تلقائي")
+              ) : (
+                <bdi>{h.author}</bdi>
+              )}
             </strong>
             <small>
               <Recorded at={h.recorded} />

@@ -77,9 +77,10 @@ For each environment, replace `<env>` with `staging` or `production`.
    shared demo database ID, v1 IDs and identical staging and production IDs.
 2. Set a separate high-entropy `V2_LIVE_SESSION_SECRET` on `polaris-web`.
    Set `GEMINI_API_KEY` as a secret only on the production Web Worker for
-   optional visit-question drafts. Keep the value out of Wrangler vars,
-   deployment bundles, source control and logs. Staging and development
-   do not send drafts to Gemini. The v2 build excludes local preview secrets.
+   optional visit-question drafts and patient-requested photo transcription.
+   Keep the value out of Wrangler vars, deployment bundles, source control
+   and logs. Staging and development do not send drafts or photos to Gemini.
+   The v2 build excludes local preview secrets.
    Production uses private Better Auth sessions. Public registration, test
    profile selection and simulated credit purchases are unavailable.
    Staging uses `V2_SESSION_SECRET`, `V2_FIXTURE_WEBHOOK_SECRET` and

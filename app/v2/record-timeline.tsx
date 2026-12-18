@@ -34,9 +34,9 @@ export function RecordTimeline(props: Props) {
       <p>
         {patient
           ? t(
-              "Only rows from currently confirmed excerpts appear here.",
-              "仅显示当前已确认摘录中的数据行。",
-              "تظهر هنا فقط صفوف المقتطفات المؤكدة حاليًا.",
+              "Only rows from current record excerpts appear here.",
+              "仅显示当前病历摘录中的数据行。",
+              "تظهر هنا فقط صفوف مقتطفات السجلات الحالية.",
             )
           : t(
               "Only rows from excerpts currently shared with you appear here.",

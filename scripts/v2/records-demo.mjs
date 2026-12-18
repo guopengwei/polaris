@@ -324,7 +324,7 @@ try {
     bytes,
   );
   const reportDate = record.getByLabel("Report date");
-  assert.equal(await reportDate.inputValue(), "");
+  assert.equal(await reportDate.inputValue(), "2026-11-14");
   await record
     .getByLabel("Dates in the original")
     .selectOption({ label: "令和8年11月14日 · 2026-11-14" });

@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { useHydrated } from "~/hooks/use-hydrated";
+import { recordDateLabel } from "~/lib/v2/guide-evidence";
 import type { guideReaders, sharedGuides } from "~/lib/v2/guide-sharing.server";
 import { useCopy } from "./language";
 import type { Save } from "./plan";
@@ -9,7 +10,14 @@ type Edition = {
   id: string;
   artifact: string;
   published: number;
-  citations: { target: string; quote: string; date: string; helper: boolean }[];
+  citations: {
+    target: string;
+    quote: string;
+    date: string;
+    helper: boolean;
+    automatic?: boolean;
+    dateKind?: string;
+  }[];
 };
 
 function ReaderChoice({
@@ -85,9 +93,9 @@ function ReaderChoice({
       </summary>
       <p>
         {t(
-          "This physician can already open each source. The copy includes the guide date, every excerpt above, report dates and who confirmed them. It excludes private notes, PDF, translations and later guides.",
-          "这位医生已可查看所有来源。副本含指南日期、上方全部摘录、报告日期及确认人身份类型，不含私人笔记、PDF、译文和后续指南。",
-          "يستطيع هذا الطبيب فتح كل مصدر. تتضمن النسخة تاريخ الدليل وجميع المقتطفات أعلاه وتواريخ التقارير وصفة من أكدها. لا تشمل الملاحظات الخاصة أو ملف PDF أو الترجمات أو الأدلة اللاحقة.",
+          "This physician can already open each source. The copy includes the guide date, every excerpt above, record dates and how excerpts were selected. It excludes private notes, PDF, translations and later guides.",
+          "这位医生已可查看所有来源。副本含指南日期、上方全部摘录、病历日期及摘录选取方式，不含私人笔记、PDF、译文和后续指南。",
+          "يستطيع هذا الطبيب فتح كل مصدر. تتضمن النسخة تاريخ الدليل وجميع المقتطفات أعلاه وتواريخ السجلات وكيفية اختيار المقتطفات. لا تشمل الملاحظات الخاصة أو ملف PDF أو الترجمات أو الأدلة اللاحقة.",
         )}
       </p>
       <label>
@@ -177,7 +185,7 @@ function EditionView({
   caseId: string;
   other?: Edition;
 }) {
-  const { t } = useCopy();
+  const { t, lang } = useCopy();
   const peers = new Set(other?.citations.map((c) => c.target));
   const date = new Date(edition.published * 1000).toISOString();
   return (
@@ -197,10 +205,13 @@ function EditionView({
             </strong>
           )}
           <p>
-            {c.helper
-              ? t("Helper confirmed", "协助者已确认", "أكد المساعد")
-              : t("Patient confirmed", "患者已确认", "أكد المريض")}{" "}
-            · <bdi>{c.date}</bdi>
+            {c.automatic
+              ? t("Auto-selected", "自动选取", "اختيار تلقائي")
+              : c.helper
+                ? t("Helper confirmed", "协助者已确认", "أكد المساعد")
+                : t("Patient confirmed", "患者已确认", "أكد المريض")}{" "}
+            · {c.dateKind && recordDateLabel(c.dateKind, lang)}{" "}
+            <bdi>{c.date}</bdi>
           </p>
           <blockquote dir="auto">{c.quote}</blockquote>
           <a href={`/cases/${caseId}/records#${c.target}`}>

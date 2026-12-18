@@ -52,8 +52,8 @@ export async function sharedGuides(
   const rows = await db
     .prepare(`WITH permitted AS (SELECT h.id,h.artifact,h.assignments${eligible}
   AND (? IS NULL OR h.artifact=?))
-  SELECT p.id,p.artifact,p.assignments,a.published,a.citations
-  FROM permitted p JOIN ai_artifacts a ON a.id=p.artifact JOIN ai_runs r ON r.id=a.run
+  SELECT p.id,p.artifact,p.assignments,a.published,a.citations,publishedGuide.manifest->'accepted' accepted
+  FROM permitted p JOIN ai_artifacts a ON a.id=p.artifact JOIN ai_runs r ON r.id=a.run JOIN patient_snapshots publishedGuide ON publishedGuide.id=r.snapshot AND publishedGuide.case_id=r.case_id
   ORDER BY a.published DESC,r.rowid DESC`)
     .bind(caseId, actor.id, actor.session, artifact ?? null, artifact ?? null)
     .all<{
@@ -62,17 +62,24 @@ export async function sharedGuides(
       assignments: string;
       published: number;
       citations: string;
+      accepted: string | null;
     }>();
   if (artifact && !rows.results.length) throw new CareError(404);
-  return rows.results.map(({ assignments, citations, ...row }) => {
+  return rows.results.map(({ assignments, citations, accepted, ...row }) => {
     const ids = JSON.parse(assignments) as string[];
     return {
       ...row,
-      citations: guideCitations(citations, null).map(
-        ({ quote, date, helper }, index) => {
+      citations: guideCitations(citations, accepted).map(
+        ({ quote, date, helper, automatic, dateKind }, index) => {
           const assignment = ids[index];
           if (!assignment) throw new CareError(404);
-          return { assignment, quote, date, helper: !!helper };
+          return {
+            assignment,
+            quote,
+            date,
+            helper: !!helper,
+            ...(automatic && { automatic, dateKind }),
+          };
         },
       ),
     };

@@ -481,7 +481,13 @@ export async function mutate(
     if (reply.urgent) throw new CareError(400);
     payload = JSON.stringify({ ...input, reply: reply.text });
   }
-  const digest = await commandDigest(canonical);
+  // File identity is the original content and upload key. A retry across
+  // the filename migration must still resolve to the first committed row.
+  const digest = await commandDigest(
+    canonical.kind === "upload"
+      ? { ...canonical, filename: undefined, byteSize: undefined }
+      : canonical,
+  );
   let authority: string | null | undefined;
   async function authorize() {
     if (input.kind === "verifyProxy") {

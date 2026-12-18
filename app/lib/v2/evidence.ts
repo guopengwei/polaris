@@ -93,9 +93,10 @@ export type EvidenceManifest = {
     decision: string;
     revision: number;
     digest: string;
-    authority: "patient" | "helper";
+    authority: "patient" | "helper" | "automatic";
     date: string;
     details: {
+      dateKind?: "report" | "exam" | "source" | "received";
       locator?: "selected" | "unique";
       originalDate: string;
       calendar?: ReturnType<typeof sourceCalendar>;

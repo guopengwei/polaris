@@ -144,7 +144,7 @@ it("distinguishes transferred, saved, pending and ready without guessing process
       { id: "1", status: "original" },
     ]),
   );
-  expect(screen.getByText("Ready for review")).toBeTruthy();
+  expect(screen.getByText("Ready")).toBeTruthy();
   await act(() => vi.advanceTimersByTimeAsync(30000));
   expect(refresh).toHaveBeenCalledTimes(calls);
 });

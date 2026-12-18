@@ -34,10 +34,14 @@ try {
     });
     await page.getByRole("button", { name: "Upload", exact: true }).click();
     await pdfs.nth(before).waitFor();
+    // The report-date sort can move the newest upload below older reports.
+    await page
+      .getByRole("combobox", { name: "Sort by" })
+      .selectOption("upload");
     const record = page.locator("section").filter({ has: pdfs }).first();
     await record
       .getByRole("heading", {
-        name: supported ? "Check this date" : "Original only",
+        name: supported ? "Ready" : "Original only",
       })
       .waitFor();
     const original = await pdfs.first().getAttribute("href");

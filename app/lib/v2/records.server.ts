@@ -7,6 +7,9 @@ import {
 import { patientBrief } from "./commands";
 import { putCaseObject } from "./erasure.server";
 import { type EvidenceManifest, fixtureRows, sourceDates } from "./evidence";
+import { selectRecordDate } from "./record-dates.server";
+import type { PhotoIndex } from "./record-library";
+import { cleanName } from "./record-names.server";
 import { checkPhoto } from "./record-photo.server";
 
 async function recordsAccess(db: D1Database, actor: Actor, caseId: string) {
@@ -54,19 +57,11 @@ export async function acceptUpload(
   file: File,
 ) {
   const access = await recordsAccess(db, actor, caseId);
-  const { objectKey, digest, mime } = await storeOriginal(
-    db,
-    storage,
-    caseId,
-    key,
-    file,
-  );
+  const source = await storeOriginal(db, storage, caseId, key, file);
   return mutate(db, actor, caseId, key, {
     kind: "upload",
     authority: access.grant,
-    objectKey,
-    digest,
-    mime,
+    ...source,
   });
 }
 export class RecordFormatError extends CareError {
@@ -112,7 +107,13 @@ export async function storeOriginal(
   const digest = await hash(bytes);
   const objectKey = `cases/${caseId}/documents/${key}/${digest}/original`;
   await putCaseObject(db, storage, caseId, objectKey, new Uint8Array(bytes));
-  return { objectKey, digest, mime };
+  return {
+    objectKey,
+    digest,
+    mime,
+    filename: cleanName(file.name),
+    byteSize: file.size,
+  };
 }
 type Source = {
   case_id: string;
@@ -289,15 +290,22 @@ export async function readRecords(
 ) {
   const { grant, patient } = await recordsAccess(db, actor, caseId);
   const rows = await db
-    .prepare(`SELECT d.id,d.status,d.mime,upload.recorded uploaded,d.revision,d.extracted,r.report_date AS date,r.details->>'dateStart' dateStart,r.details->>'start' quoteStart,r.details->>'locator' locator,r.quote,r.id decision,h.id IS NOT NULL helper,iif(? IS NULL,u.name,NULL) reviewer,
+    .prepare(`SELECT d.id,d.status,d.mime,upload.recorded uploaded,
+ iif(? IS NULL,d.filename,NULL) filename,d.byte_size byteSize,d.photo_index photoIndex,
+ (d.ocr_token IS NOT NULL AND d.ocr_started>unixepoch()-180) reading,d.revision,d.extracted,r.report_date AS date,r.details->>'dateStart' dateStart,r.details->>'start' quoteStart,r.details->>'locator' locator,r.quote,r.id decision,h.id IS NOT NULL helper,e.kind IS 'automatic' automatic,iif(? IS NULL AND e.kind<>'automatic',u.name,NULL) reviewer,
  iif(? IS NULL,(SELECT group_concat(m.name,', ') FROM current_delegations a JOIN user m ON m.id=a.actor WHERE a.target=d.id),NULL) assigned FROM care_documents d
  JOIN care_events upload ON upload.id=d.id AND upload.case_id=d.case_id
  LEFT JOIN record_decisions r ON r.document=d.id AND r.revision=d.revision
  LEFT JOIN care_events e ON e.id=r.id LEFT JOIN user u ON e.actor=u.id LEFT JOIN helper_events h ON h.id=r.id
  WHERE d.case_id=? AND (? IS NULL OR EXISTS(SELECT 1 FROM current_delegations WHERE grant_id=? AND target=d.id AND kind='assignReview')) ORDER BY d.rowid DESC`)
-    .bind(grant, grant, caseId, grant, grant)
+    .bind(grant, grant, grant, caseId, grant, grant)
     .all<{
       uploaded: number;
+      filename: string | null;
+      byteSize: number | null;
+      photoIndex: string | null;
+      reading: number;
+      automatic: number;
       reviewer: string | null;
       helper: number;
       assigned: string | null;
@@ -438,10 +446,16 @@ export async function readRecords(
     delegated: grant !== null,
     conditions,
     links,
-    documents: rows.results.map((row) => {
-      const dates = sourceDates(row.extracted ?? "");
+    documents: rows.results.map(({ photoIndex, ...row }) => {
+      const index: PhotoIndex | null = photoIndex
+        ? JSON.parse(photoIndex)
+        : null;
+      const text = row.extracted ?? "";
+      const dates = sourceDates(text);
+      const selected = selectRecordDate(text, dates, index?.reportDate);
       return {
         ...row,
+        index,
         shares: shares
           .filter((s) => s.decision === row.decision)
           .map((s) => ({
@@ -456,11 +470,9 @@ export async function readRecords(
           })),
         rows: row.extracted ? fixtureRows(row.extracted) : [],
         dates,
-        // A repeated page header is still a single date choice. Retain
-        // both spans and suggest the first occurrence of the same token.
-        suggested: dates.every((token) => token.original === dates[0]?.original)
-          ? dates[0]?.iso
-          : undefined,
+        suggested: selected?.token.iso,
+        suggestedStart: selected?.token.start,
+        dateKind: selected?.kind,
       };
     }),
     snapshot: head

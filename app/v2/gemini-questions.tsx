@@ -190,9 +190,9 @@ export function GeminiPanel({
       </h2>
       <p>
         {t(
-          "Turn a sample note or a confirmed guide excerpt into questions for your next visit. No diagnosis or treatment recommendations.",
-          "将示例笔记或已确认的指南摘录转为下次就诊的问题。不提供诊断或治疗建议。",
-          "حوّل ملاحظة تجريبية أو مقتطفًا مؤكدًا إلى أسئلة لزيارتك المقبلة. لا تشخيص أو توصيات علاجية.",
+          "Turn a sample note or a guide excerpt into questions for your next visit. No diagnosis or treatment recommendations.",
+          "将示例笔记或指南摘录转为下次就诊的问题。不提供诊断或治疗建议。",
+          "حوّل ملاحظة تجريبية أو مقتطفًا من الدليل إلى أسئلة لزيارتك المقبلة. لا تشخيص أو توصيات علاجية.",
         )}
       </p>
       {sources.length > 0 && (

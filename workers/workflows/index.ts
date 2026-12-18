@@ -4,9 +4,10 @@ import {
   type WorkflowStep,
 } from "cloudflare:workers";
 import { failGuide, publishPdf, runGuide } from "~/lib/v2/analysis.server";
+import { resolveRecord } from "~/lib/v2/record-resolution.server";
 import { completeIngestion, failIngestion } from "~/lib/v2/records.server";
 import { renderPdfWithPdfKit } from "../pdf/utils/pdfkit-renderer";
-import { type CareEnv, validInstallation } from "../web/env";
+import { type CareEnv, privateLaunch, validInstallation } from "../web/env";
 import { renderGuide } from "./pdf";
 import { failTranslation, translateGuide } from "./translation";
 
@@ -36,6 +37,9 @@ export class DocumentIngestionWorkflow extends WorkflowEntrypoint<
           if (!(await validInstallation(this.env)))
             throw new Error("Care Space unavailable");
           await completeIngestion(this.env.DB, this.env.R2, event.payload.id);
+          if (privateLaunch(this.env)) {
+            await resolveRecord(this.env.DB, event.payload.id);
+          }
         },
       );
     } catch {

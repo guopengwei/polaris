@@ -12,14 +12,14 @@ reported one active version at 100% for each Worker after publication.
 
 | Worker | Version | Local bundle SHA-256 |
 | --- | --- | --- |
-| polaris-web | `d66b4f16-3fde-46ea-a4c4-5cd566016075` | `9541aed4bcd3b5eac02dbc93f936e9a7d6cb110977b24cf63f2d1773366e585a` |
-| polaris-workflows | `996770d6-bd4b-4813-bda3-77476f18e6bc` | `fd60f6dae386a4cf87f430ad87502ae7614584f38d150933de1e2395957c4eb9` |
+| polaris-web | `d8214b74-a7da-47c0-8a96-393ec7d6ef6f` | `9d582ae67bb086b9875421517addbc872aaa6a7013c21480509544ba17f432e1` |
+| polaris-workflows | `9241b8d4-ed75-4a2e-9a05-1aafa9c87ac3` | `7fbb03fea63f03ba63c8a9ba80af3432114c68f8ded6be5605b0eb817dc5f2c7` |
 | polaris-ops | `6c5344aa-2c9c-48cd-8937-575eded91322` | `1f1afea08a61fd62f183fdff2fa88f7843be4ee4f9f2816a8439c5bffb11594f` |
 
 ## Operations
 
 - D1 `polaris-v2-live-db` uses `POLARIS_V2_PRODUCTION_DATABASE_ID=b5ded65a-845b-4383-9c5f-bd21cd1bcfad`.
-  All 60 migrations through `0059_visit_mail` were applied and the schema
+  All 62 migrations through `0061_automatic_records` were applied and the schema
   compared with a fresh replay. R2 `polaris-v2-live-storage` has the six PDF fonts.
 - `polaris-v2-live-notifications` has Web and Workflows as producers and Ops as
   its sole consumer. Its dead-letter queue ends in `-dead`. Ops runs every
@@ -41,7 +41,7 @@ request for the patient case. Sign-out invalidated both sessions. Both
 the demo sign-in and simulated purchase endpoints returned 404.
 
 The private patient can use personal logging, planning, family coordination,
-record review and a guide made of confirmed excerpts. The existing guide
+automatic record organization and a guide made of source excerpts. The existing guide
 does not interpret records. Its payment simulation is inaccessible. Stripe checkout
 remains pending by request. Specialized
 reports, proxy verification, staffed alerts and clinician onboarding remain
@@ -56,7 +56,7 @@ before resolving any uncertain send.
 
 Visit questions went live at 07:09 UTC.
 Only production Web uses the `GEMINI_API_KEY` secret and `gemini-4-hydrogen`.
-In Insights, enter a synthetic note or select a confirmed excerpt from a
+In Insights, enter a synthetic note or select an excerpt from a
 current guide. In Care Plan, review and preview a Visit companion draft.
 The patient can inspect the text before requesting questions from Google.
 
@@ -76,8 +76,8 @@ generation was tested locally with a mock response.
 
 ## Records and navigation
 
-The Web version in the table now serves all traffic. The deployment left
-the database schema, workflow and operations workers unchanged.
+Automatic record selection runs in the production Web and Workflows workers.
+The operations worker is unchanged.
 
 Drop a batch on Records to start immediately, or choose multiple files,
 review the selection and select Upload. Keep this page open during transfer.
@@ -90,8 +90,8 @@ the records in the library.
 PDF, JPEG and PNG uploads allow 5 MiB each. Plain text allows 16,000 bytes.
 Still images allow at most 16 million pixels and 8,192 pixels on either side.
 Photos are viewable originals. Text extraction covers TXT and supported
-text PDFs up to 4 MiB. No automatic reading of photos or scanned pages
-was added.
+text PDFs up to 4 MiB. Photo transcription requires a separate request.
+Scanned PDF pages remain download-only.
 
 Local browser checks used synthetic files. Twelve documents from a mixed
 14-file drop reached review, with one unsupported format and one oversized
@@ -114,3 +114,48 @@ completed and downloaded with matching SHA-256 digests. The full-size
 preview decoded. TypeScript and the v2 suite (334 tests) passed. The hosted
 check confirmed a deliberately incomplete synthetic JPEG returned the image
 error and created no record.
+
+## Record library
+
+Migration `0060_record_library` adds filenames, sizes, photo metadata and
+an OCR lock. The patient can restore missing filenames by selecting local
+originals. The browser sends the basename, size and SHA-256 digest. A
+unique match in the current case is required. Existing names are preserved.
+
+In **Records**, select **Read photos**, check the selection and choose
+**Send to Gemini**. The production Web Worker verifies each stored image
+and sends it to Gemini after checking patient access. The original stays
+available. Open **Details** to see the selected date and excerpt,
+compare them with the photo or save a correction. **From filename** identifies a fallback date for sorting.
+
+Synthetic browser checks covered mobile and desktop layouts, searching,
+filtering, report date sorting, protected photo previews and selecting an
+excerpt from a finding. The v2 suite passed 340 tests including migration,
+patient access, filename recovery and photo selection checks. Cloudflare
+reported 100% traffic on the new Web version. A fresh private session
+verified that recovered names and transcriptions persisted after sign-in,
+thumbnails decoded and the original opened alongside the review workflow.
+
+## Automatic dates and excerpts
+
+Migration `0061_automatic_records` publishes a separate automatic decision
+for eligible transcriptions. In production the patient's own TXT and
+readable PDF uploads enter this step during ingestion. Photos enter it after
+the patient authorizes transcription. The system chooses a labeled report
+or issue date first, then the exam date. A single otherwise eligible printed
+date appears as **In report**. When the only printed date is a receipt
+date, **Received date** identifies it in the library and guide. Dates
+taken from filenames only affect sorting.
+A record without a usable source date stays searchable outside dated guides.
+
+The selected excerpt is one contiguous span from the saved text. The
+database checks the date and excerpt against the current revision before
+updating the private snapshot. **Auto-selected** distinguishes these entries
+from patient and helper confirmations. A saved correction, dispute or
+withdrawal supersedes the automatic choice. Retry skips those records.
+Selection does not share a copy or spend credits.
+
+The v2 suite passed 345 tests. A synthetic guide published with automatic
+attribution. Coverage includes duplicate resolution, access checks, source
+offsets, exam dates, mixed calendars, correction, withdrawal and the
+availability of earlier shared guides.

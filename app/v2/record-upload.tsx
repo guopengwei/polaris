@@ -118,8 +118,7 @@ function label(
       "处理失败 · 已保存原件",
       "فشلت المعالجة · تم حفظ الأصل",
     );
-  if (status === "review")
-    return t("Ready for review", "等待核对", "جاهز للمراجعة");
+  if (status === "review") return t("Ready", "已就绪", "جاهز");
   if (status === "original")
     return t("Original saved", "原件已保存", "تم حفظ الأصل");
   return t("Saved", "已保存", "تم الحفظ");
@@ -488,11 +487,17 @@ export function RecordUpload({
           )}
         </summary>
         <p>
-          {t(
-            "Check excerpts from TXT and simple text PDFs up to 4 MB against the original. Other PDFs are stored for download only.",
-            "请对照原件核对 TXT 和 4 MB 以内简单文本 PDF 的摘录。其他 PDF 仅供下载。",
-            "تحقق من مقتطفات TXT وملفات PDF النصية البسيطة حتى 4 ميغابايت بمقارنتها بالأصل. ملفات PDF الأخرى للتنزيل فقط.",
-          )}
+          {live
+            ? t(
+                "Dates and excerpts are selected automatically from readable reports. Use Read photos to send selected images to Gemini. Scanned PDFs are stored for download only.",
+                "系统自动从可读报告中选取日期和摘录。用「识别照片」将所选图像发送给 Gemini。扫描 PDF 仅供下载。",
+                "تُختار التواريخ والمقتطفات تلقائيًا من التقارير المقروءة. استخدم قراءة الصور لإرسال الصور المختارة إلى Gemini. ملفات PDF الممسوحة للتنزيل فقط.",
+              )
+            : t(
+                "Check excerpts from TXT and simple text PDFs up to 4 MB against the original. Other PDFs are stored for download only.",
+                "请对照原件核对 TXT 和 4 MB 以内简单文本 PDF 的摘录。其他 PDF 仅供下载。",
+                "تحقق من مقتطفات TXT وملفات PDF النصية البسيطة حتى 4 ميغابايت بمقارنتها بالأصل. ملفات PDF الأخرى للتنزيل فقط.",
+              )}
         </p>
         <PhotoLimits />
       </details>

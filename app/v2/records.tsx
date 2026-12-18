@@ -1,12 +1,13 @@
-import { FileImage, FileText, FolderOpen, Link2 } from "lucide-react";
+import { Link2 } from "lucide-react";
 import { useState } from "react";
 import { useHydrated } from "~/hooks/use-hydrated";
+import { recordDateLabel } from "~/lib/v2/guide-evidence";
 import type { readRecords } from "~/lib/v2/records.server";
 import { Condition } from "./condition";
 import { useCopy } from "./language";
 import { ShareSource } from "./patient-brief";
 import type { Save } from "./plan";
-import { RecordPhoto } from "./record-photo";
+import { RecordLibrary } from "./record-library";
 import { RecordUpload } from "./record-upload";
 import { ReviewExcerpt } from "./review-excerpt";
 import { ReviewHistory } from "./review-history";
@@ -33,7 +34,7 @@ export function Records({
   save: Save;
   refresh: () => Promise<void>;
 }) {
-  const { t, lang } = useCopy();
+  const { t } = useCopy();
   const viewPost = useViewPost();
   const [link, setLink] = useState<{ id: string; href: string }>();
   const [working, setWorking] = useState(false);
@@ -138,102 +139,14 @@ export function Records({
           </section>
         )}
       </div>
-      <div className="library">
-        <h2>
-          {t("Record library", "病历库", "مكتبة السجلات")}{" "}
-          <small>{records.documents.length}</small>
-        </h2>
-        {!records.documents.length && (
-          <section className="empty-library">
-            <FolderOpen aria-hidden />
-            <strong>
-              {t("No records yet", "暂无病历", "لا توجد سجلات بعد")}
-            </strong>
-            <span>
-              {records.delegated
-                ? t(
-                    "Records assigned to you will appear here.",
-                    "分配给您的病历将显示在这里。",
-                    "ستظهر هنا السجلات المسندة إليك.",
-                  )
-                : t(
-                    "Your uploads and their processing status will appear here.",
-                    "上传的文件及其处理状态将显示在这里。",
-                    "ستظهر هنا ملفاتك وحالة معالجتها.",
-                  )}
-            </span>
-          </section>
-        )}
-        {records.documents.map((d) => (
-          <section
-            id={`work-${d.id}`}
-            tabIndex={-1}
-            key={d.id + "-" + d.revision}
-          >
-            {records.delegated && (
-              <p>
-                <bdi>{records.patient}</bdi>
-              </p>
-            )}
-            <div className="record-meta">
-              {d.mime.startsWith("image/") ? (
-                <FileImage aria-hidden />
-              ) : (
-                <FileText aria-hidden />
-              )}
-              <strong>
-                {d.mime.split("/")[1]?.replace("plain", "txt").toUpperCase()}
-              </strong>
-              <time dateTime={new Date(d.uploaded * 1000).toISOString()}>
-                {new Intl.DateTimeFormat(lang, {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                  timeZone: "UTC",
-                }).format(d.uploaded * 1000)}{" "}
-                UTC
-              </time>
-            </div>
-            <h2
-              id={d.decision ? `decision-${d.decision}` : undefined}
-              tabIndex={-1}
-            >
-              {d.status === "pending"
-                ? t("Processing", "处理中", "قيد المعالجة")
-                : d.status === "failed"
-                  ? t(
-                      "Processing failed · excluded from guides",
-                      "处理失败 · 未用于指南",
-                      "تعذرت المعالجة · مستبعد من الأدلة",
-                    )
-                  : d.status === "accepted"
-                    ? d.helper
-                      ? t("Helper confirmed", "协助者已确认", "أكد المساعد")
-                      : t("Patient confirmed", "患者已确认", "أكد المريض")
-                    : d.status === "original"
-                      ? t("Original only", "仅原件", "الأصل فقط")
-                      : d.status === "disputed"
-                        ? t(
-                            "Disputed · excluded",
-                            "有争议 · 已排除",
-                            "محل خلاف · مستبعد",
-                          )
-                        : d.status === "withdrawn"
-                          ? t("Withdrawn", "已撤回", "مسحوب")
-                          : t(
-                              "Check this date",
-                              "核对此日期",
-                              "تحقق من التاريخ",
-                            )}
-            </h2>
-            <div className="record-actions">
-              <a href={endpoint + "/" + d.id}>
-                {t("Download original", "下载原件", "تنزيل الأصل")} · {d.mime}
-              </a>
-              {(d.mime === "image/jpeg" || d.mime === "image/png") &&
-                d.status !== "pending" && (
-                  <RecordPhoto path={endpoint + "/" + d.id} mime={d.mime} />
-                )}
-            </div>
+      <RecordLibrary
+        key={caseId}
+        records={records}
+        endpoint={endpoint}
+        refresh={refresh}
+      >
+        {(d) => (
+          <>
             {d.rows.length > 0 && (
               <article>
                 <h3>
@@ -380,19 +293,19 @@ export function Records({
                 )}
               </>
             )}
-          </section>
-        ))}
-      </div>
+          </>
+        )}
+      </RecordLibrary>
     </div>
   );
 }
 
 function ReportDate({ row }: { row: RecordsData["documents"][number] }) {
-  const { t } = useCopy();
+  const { t, lang } = useCopy();
   const ready = useHydrated();
   const [date, setDate] = useState(row.date ?? row.suggested ?? "");
   const [start, setStart] = useState(
-    row.date ? row.dateStart : row.suggested ? row.dates[0]?.start : null,
+    row.date ? row.dateStart : (row.suggestedStart ?? null),
   );
   return (
     <>
@@ -427,7 +340,9 @@ function ReportDate({ row }: { row: RecordsData["documents"][number] }) {
         </label>
       )}
       <label>
-        {t("Report date", "报告日期", "تاريخ التقرير")}
+        {row.automatic && start === row.dateStart
+          ? recordDateLabel(row.dateKind, lang)
+          : t("Report date", "报告日期", "تاريخ التقرير")}
         <input
           disabled={!ready}
           name="date"
@@ -442,9 +357,9 @@ function ReportDate({ row }: { row: RecordsData["documents"][number] }) {
       </label>
       <small>
         {t(
-          "Check which date belongs to the report. Editing the date records a manual correction.",
-          "请核对报告日期。编辑将记录为手动更正。",
-          "تحقق من تاريخ التقرير. يُسجّل تعديل التاريخ كتصحيح يدوي.",
+          "The report date takes priority, followed by the exam date. You can correct it here.",
+          "优先采用报告日期，其次为检查日期。可在此更正。",
+          "نستخدم تاريخ التقرير أولًا ثم تاريخ الفحص. يمكنك تصحيح التاريخ هنا.",
         )}
       </small>
     </>

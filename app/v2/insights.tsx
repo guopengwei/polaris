@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useHydrated } from "~/hooks/use-hydrated";
 import type { insights } from "~/lib/v2/analysis.server";
-import { guideDisclosure } from "~/lib/v2/guide-evidence";
+import { guideDisclosure, recordDateLabel } from "~/lib/v2/guide-evidence";
 import type { guideReaders } from "~/lib/v2/guide-sharing.server";
 import { GeminiPanel } from "./gemini-questions";
 import { GuideLanguages } from "./guide-languages";
@@ -78,6 +78,8 @@ export function Insights({
                       quote: c.quote,
                       date: c.date,
                       helper: !!c.helper,
+                      automatic: c.automatic,
+                      dateKind: c.dateKind,
                     })),
                   },
                 ]
@@ -111,9 +113,9 @@ export function Insights({
             <p>
               {live
                 ? t(
-                    "Your private guide collects confirmed excerpts. It does not interpret your results.",
-                    "私人指南仅汇集已确认的摘录，不解读结果。",
-                    "يجمع دليلك الخاص المقتطفات المؤكدة ولا يفسّر النتائج.",
+                    "Your private guide collects excerpts from your records. It does not interpret your results.",
+                    "私人指南汇集病历中的摘录，不解读结果。",
+                    "يجمع دليلك الخاص مقتطفات من سجلاتك ولا يفسّر النتائج.",
                   )
                 : t(
                     "Only you see a guide until you share a copy. This demo uses confirmed excerpts without clinical interpretation or real payment.",
@@ -136,11 +138,17 @@ export function Insights({
               </a>
             ) : !data.snapshot ? (
               <a href={`/cases/${caseId}/records`}>
-                {t(
-                  "Review a source in Records",
-                  "前往病历核对来源",
-                  "راجع مصدرًا في السجلات",
-                )}
+                {live
+                  ? t(
+                      "Add a dated record",
+                      "添加有日期的病历",
+                      "إضافة سجل مؤرخ",
+                    )
+                  : t(
+                      "Review a source in Records",
+                      "前往病历核对来源",
+                      "راجع مصدرًا في السجلات",
+                    )}
               </a>
             ) : current ? (
               <p>
@@ -249,7 +257,11 @@ export function Insights({
         </div>
         <div>
           {data.runs.map((run) => {
-            const evidence = guideDisclosure(lang, run.omitted);
+            const evidence = guideDisclosure(
+              lang,
+              run.omitted,
+              run.citations.some((c) => c.automatic),
+            );
             return (
               <section key={run.id}>
                 <h2>
@@ -469,14 +481,17 @@ export function Insights({
                 {run.citations.map((c) => (
                   <article key={c.decision}>
                     <small>
-                      {c.helper
-                        ? t("Helper confirmed", "协助者已确认", "أكد المساعد")
-                        : t(
-                            "Patient confirmed",
-                            "患者已确认",
-                            "أكد المريض",
-                          )}{" "}
-                      · {c.date}
+                      {c.automatic
+                        ? t("Auto-selected", "自动选取", "اختيار تلقائي")
+                        : c.helper
+                          ? t("Helper confirmed", "协助者已确认", "أكد المساعد")
+                          : t(
+                              "Patient confirmed",
+                              "患者已确认",
+                              "أكد المريض",
+                            )}{" "}
+                      · {c.dateKind && recordDateLabel(c.dateKind, lang)}{" "}
+                      {c.date}
                     </small>
                     <blockquote dir="auto">{c.quote}</blockquote>
                     {c.revision !== null && (
@@ -492,7 +507,7 @@ export function Insights({
                     {evidence.rows(c) && <p>{evidence.rows(c)}</p>}
                     <a href={`/cases/${caseId}/records#decision-${c.decision}`}>
                       {t(
-                        "See review in Records",
+                        "See source in Records",
                         "查看病历核对详情",
                         "عرض المراجعة في السجلات",
                       )}

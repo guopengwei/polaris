@@ -48,7 +48,7 @@ export async function assignedRecoveries(
       .all<{ id: string }>()
   ).results;
 }
-// Exact, reviewed excerpts only. No generated medical conclusions.
+// Exact source excerpts only. No generated medical conclusions.
 export async function runGuide(db: D1Database, id: string, storage: R2Bucket) {
   const candidate = await db
     .prepare(`SELECT r.case_id,r.generation,r.language,r.snapshot,g.citations

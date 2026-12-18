@@ -22,6 +22,8 @@ export function guideCitations(
     const uncertain = rows.filter((r) => r.uncertain).length;
     return {
       ...c,
+      automatic: source?.authority === "automatic",
+      dateKind: source?.details?.dateKind,
       revision: source?.revision ?? null,
       start: source?.details?.start ?? null,
       reported: rows.length - uncertain,
@@ -30,15 +32,25 @@ export function guideCitations(
   });
 }
 
-export function guideDisclosure(language: string, omitted: number | null) {
+export function guideDisclosure(
+  language: string,
+  omitted: number | null,
+  automatic = false,
+) {
   const t = (en: string, zh: string, ar: string) =>
     language === "zh" ? zh : language === "ar" ? ar : en;
   return {
-    scope: t(
-      "Only the excerpts were confirmed. This guide does not verify medical facts or include the rest of each report, personal notes or later records.",
-      "仅核对了摘录。指南未核实医疗事实，也不包括报告的其余部分、个人笔记或后续病历。",
-      "اقتصر التأكيد على المقتطفات. لا يتحقق الدليل من المعلومات الطبية ولا يشمل بقية التقارير أو الملاحظات الشخصية أو السجلات اللاحقة.",
-    ),
+    scope: automatic
+      ? t(
+          "Includes automatically selected excerpts. Transcriptions can contain errors. The guide does not verify medical facts.",
+          "含自动选取的摘录。文字识别可能有误，指南不核实医疗事实。",
+          "يتضمن مقتطفات مختارة تلقائيًا. قد يحتوي النص على أخطاء ولا يتحقق الدليل من المعلومات الطبية.",
+        )
+      : t(
+          "Only the excerpts were confirmed. This guide does not verify medical facts or include the rest of each report, personal notes or later records.",
+          "仅核对了摘录。指南未核实医疗事实，也不包括报告的其余部分、个人笔记或后续病历。",
+          "اقتصر التأكيد على المقتطفات. لا يتحقق الدليل من المعلومات الطبية ولا يشمل بقية التقارير أو الملاحظات الشخصية أو السجلات اللاحقة.",
+        ),
     omissions:
       omitted === null
         ? t(
@@ -72,4 +84,16 @@ export function guideDisclosure(language: string, omitted: number | null) {
           c.uncertain
         : null,
   };
+}
+
+export function recordDateLabel(kind: string | undefined, language: string) {
+  const labels =
+    kind === "received"
+      ? ["Received date", "接收日期", "تاريخ الاستلام"]
+      : kind === "exam"
+        ? ["Exam date", "检查日期", "تاريخ الفحص"]
+        : kind === "source"
+          ? ["In report", "原文日期", "في التقرير"]
+          : ["Report date", "报告日期", "تاريخ التقرير"];
+  return labels[language === "zh" ? 1 : language === "ar" ? 2 : 0];
 }

@@ -91,6 +91,34 @@ export function ReviewExcerpt({
         );
       }}
     >
+      {!!source.index?.findings.length && (
+        <div className="findings">
+          <strong>
+            {t("Reported findings", "报告摘录", "مقتطفات من التقرير")}
+          </strong>
+          <ul>
+            {source.index.findings.map((finding) => (
+              <li key={finding}>
+                <bdi>{finding}</bdi>
+                <button
+                  type="button"
+                  className="quiet"
+                  disabled={busy || !ready || value === finding}
+                  onClick={() => {
+                    setValue(finding);
+                    setIndex(0);
+                    requestAnimationFrame(() =>
+                      mark.current?.scrollIntoView({ block: "center" }),
+                    );
+                  }}
+                >
+                  {t("Use excerpt", "使用摘录", "استخدام المقتطف")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <blockquote
         className="source-text"
         dir="auto"
@@ -213,7 +241,9 @@ export function ReviewExcerpt({
         </div>
       )}
       <button type="submit" disabled={!ready || busy || !valid}>
-        {t("Confirm excerpt", "确认摘录", "تأكيد الاقتباس")}
+        {source.automatic
+          ? t("Save correction", "保存更正", "حفظ التصحيح")
+          : t("Confirm excerpt", "确认摘录", "تأكيد الاقتباس")}
       </button>
     </form>
   );

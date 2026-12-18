@@ -29,6 +29,9 @@ import {
   requireActor,
 } from "~/lib/v2/identity.server";
 import { changeFor, relayRefreshes, roomDelivery } from "~/lib/v2/live.server";
+import { restoreName } from "~/lib/v2/record-names.server";
+import { readPhoto } from "~/lib/v2/record-ocr.server";
+import { resolveRecord } from "~/lib/v2/record-resolution.server";
 import {
   acceptUpload,
   downloadOriginal,
@@ -407,6 +410,41 @@ export default {
         } catch (error) {
           return new Response(null, {
             status: error instanceof CareError ? error.status : 503,
+          });
+        }
+      }
+      const library = url.pathname.match(
+        /^\/api\/cases\/([a-zA-Z0-9_-]+)\/documents\/(?:restore-name|([0-9a-f-]+)\/(ocr|resolve))$/,
+      );
+      if (library?.[1] && request.method === "POST") {
+        const headers = { "Cache-Control": "private, no-store" };
+        if (library[2] && !live)
+          return new Response(null, { status: 404, headers });
+        if (
+          !request.headers
+            .get("Content-Type")
+            ?.startsWith("application/json") ||
+          Number(
+            request.headers.get("Content-Length") ?? Number.POSITIVE_INFINITY,
+          ) > 4096
+        )
+          return new Response(null, { status: 400, headers });
+        try {
+          const raw = await request.json().catch(() => null);
+          if (!library[2]) {
+            const result = await restoreName(env.DB, actor, library[1], raw);
+            return Response.json(result, { headers });
+          }
+          const id = library[2];
+          if (library[3] === "ocr") {
+            await readPhoto(env.DB, env.R2, actor, library[1], id, raw, env);
+          }
+          await resolveRecord(env.DB, id, { actor, caseId: library[1] });
+          return Response.json({ id }, { headers });
+        } catch (error) {
+          return new Response(null, {
+            status: error instanceof CareError ? error.status : 503,
+            headers,
           });
         }
       }

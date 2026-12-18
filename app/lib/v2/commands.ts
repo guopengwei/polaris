@@ -331,6 +331,8 @@ export const command = z
       kind: z.literal("upload"),
       authority: id.nullable(),
       objectKey: z.string().max(260),
+      filename: z.string().max(510).nullable().optional(),
+      byteSize: z.number().int().positive().max(5242880).optional(),
       digest: z.string().length(64),
       mime: z.string().max(80),
     }),

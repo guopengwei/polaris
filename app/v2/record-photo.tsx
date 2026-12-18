@@ -1,3 +1,4 @@
+import { FileImage } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useCopy } from "./language";
 import { useViewPost } from "./session-view";
@@ -7,9 +8,9 @@ export function PhotoLimits() {
   return (
     <small>
       {t(
-        "Still PNG or JPEG photos up to 16 megapixels and 8,192 pixels per side. Photos can be viewed but won’t be read automatically or used in guides.",
-        "静态 PNG 或 JPEG 照片最多 1600 万像素，单边不超过 8192 像素。照片可供查看，不会自动识别或用于指南。",
-        "صور PNG أو JPEG ثابتة حتى 16 ميغابكسل وبحد أقصى 8192 بكسل لكل جانب. يمكنك عرض الصور ولن تُقرأ تلقائيًا أو تُستخدم في الأدلة.",
+        "Still PNG or JPEG photos up to 16 megapixels and 8,192 pixels per side.",
+        "静态 PNG 或 JPEG 照片最多 1600 万像素，单边不超过 8192 像素。",
+        "صور PNG أو JPEG ثابتة حتى 16 ميغابكسل وبحد أقصى 8192 بكسل لكل جانب.",
       )}
     </small>
   );
@@ -24,6 +25,61 @@ export function RecordPhoto({ path, mime }: { path: string; mime: string }) {
     "صورة السجل المرفوعة",
   );
   const post = useViewPost();
+  const postRef = useRef(post);
+  useEffect(() => {
+    postRef.current = post;
+  }, [post]);
+  const thumb = useRef<HTMLCanvasElement>(null);
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const canvas = thumb.current;
+    if (!canvas || typeof IntersectionObserver === "undefined") return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function draw(target: HTMLCanvasElement) {
+      const response = await postRef.current(path, {
+        signal,
+        cache: "no-store",
+        redirect: "error",
+      });
+      if (!response.ok || response.headers.get("Content-Type") !== mime) return;
+      const blob = await response.blob();
+      if (signal.aborted) return;
+      const bitmap = await createImageBitmap(blob);
+      try {
+        const context = target.getContext("2d");
+        if (!context || signal.aborted) return;
+        const scale = Math.min(
+          target.width / bitmap.width,
+          target.height / bitmap.height,
+        );
+        const w = bitmap.width * scale;
+        const h = bitmap.height * scale;
+        context.drawImage(
+          bitmap,
+          (target.width - w) / 2,
+          (target.height - h) / 2,
+          w,
+          h,
+        );
+        setDrawn(true);
+      } finally {
+        bitmap.close();
+      }
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      observer.disconnect();
+      void draw(canvas).catch(() => {
+        /* Opening the original remains available. */
+      });
+    });
+    observer.observe(canvas);
+    return () => {
+      observer.disconnect();
+      controller.abort();
+    };
+  }, [path, mime]);
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const pending = useRef<AbortController | null>(null);
@@ -62,8 +118,15 @@ export function RecordPhoto({ path, mime }: { path: string; mime: string }) {
 
   return (
     <>
-      <button type="button" className="quiet" onClick={open}>
-        {t("View photo", "查看照片", "عرض الصورة")}
+      <button
+        type="button"
+        className="photo-thumb"
+        onClick={open}
+        aria-label={t("View photo", "查看照片", "عرض الصورة")}
+        title={t("View photo", "查看照片", "عرض الصورة")}
+      >
+        {!drawn && <FileImage aria-hidden />}
+        <canvas aria-hidden ref={thumb} width={160} height={196} />
       </button>
       <dialog
         ref={dialog}

@@ -1,6 +1,10 @@
 import { publishPdf } from "~/lib/v2/analysis.server";
 import { putCaseObject } from "~/lib/v2/erasure.server";
-import { guideCitations, guideDisclosure } from "~/lib/v2/guide-evidence";
+import {
+  guideCitations,
+  guideDisclosure,
+  recordDateLabel,
+} from "~/lib/v2/guide-evidence";
 import { hash, verifiedBytes } from "~/lib/v2/records.server";
 import fonts from "../../config/pdf-fonts.json";
 import {
@@ -60,19 +64,31 @@ export async function renderGuide(env: Pick<CareEnv, "DB" | "R2">, id: string) {
       : row.language === "ar"
         ? "دليل الرعاية"
         : "Care Guide";
-  const subtitle =
-    row.language === "zh"
+  const citations = guideCitations(row.citations, row.accepted);
+  const automatic = citations.some((c) => c.automatic);
+  const subtitle = automatic
+    ? row.language === "zh"
+      ? "病历摘录"
+      : row.language === "ar"
+        ? "مقتطفات السجل"
+        : "Record excerpts"
+    : row.language === "zh"
       ? "演示 · 已确认的摘录"
       : row.language === "ar"
         ? "تجربة · مقتطفات مؤكدة"
         : "Demo - confirmed excerpts only";
-  const evidence = guideDisclosure(row.language, row.omitted);
+  const evidence = guideDisclosure(row.language, row.omitted, automatic);
   const markdown = [
     evidence.scope,
     evidence.omissions,
-    ...guideCitations(row.citations, row.accepted).map((c) => {
-      const authority =
-        row.language === "ar"
+    ...citations.map((c) => {
+      const authority = c.automatic
+        ? row.language === "zh"
+          ? "自动选取"
+          : row.language === "ar"
+            ? "اختيار تلقائي"
+            : "Automatic"
+        : row.language === "ar"
           ? c.helper
             ? "المساعد"
             : "المريض"
@@ -84,7 +100,12 @@ export async function renderGuide(env: Pick<CareEnv, "DB" | "R2">, id: string) {
               ? "Helper"
               : "Patient";
       return [
-        [authority, c.date, c.document].join(" / "),
+        [
+          authority,
+          ...(c.dateKind ? [recordDateLabel(c.dateKind, row.language)] : []),
+          c.date,
+          c.document,
+        ].join(" / "),
         c.revision === null ? null : evidence.revision + " " + c.revision,
         c.start === null
           ? null

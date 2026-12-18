@@ -873,8 +873,12 @@ it("distinguishes manual dates from a selected source token and keeps each row's
   const before = (await readRecords(db, mei, "mei")).documents.find(
     (d) => d.id === document,
   );
-  expect(before?.suggested).toBeUndefined();
   const dateStart = Array.from(prefix).length;
+  expect(before).toMatchObject({
+    suggested: "2025-09-17",
+    suggestedStart: dateStart,
+    dateKind: "report",
+  });
   expect(before?.dates).toMatchObject([
     {
       original: "民國114年9月16日",
