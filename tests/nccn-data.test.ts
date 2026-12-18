@@ -70,6 +70,11 @@ describe("NCCN guideline catalog", () => {
     ).toBe("Breast Cancer");
   });
 
+  it("treats inherited object names in a condition label as unknown", () => {
+    expect(resolveCanonicalNccnGuidelineId("constructor")).toBeNull();
+    expect(resolveCanonicalNccnGuidelineId("__proto__")).toBeNull();
+  });
+
   it("builds prompt context from clinician guideline sections", () => {
     const context = resolveGuidelinePromptContext("Pancreatic Cancer", 12_000);
 

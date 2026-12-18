@@ -6,6 +6,7 @@ import type { guideReaders } from "~/lib/v2/guide-sharing.server";
 import { GeminiPanel } from "./gemini-questions";
 import { GuideLanguages } from "./guide-languages";
 import { GuideComparison, ShareGuide } from "./guide-sharing";
+import { GuidelineReview } from "./guideline-review";
 import { useCopy } from "./language";
 import type { Save } from "./plan";
 import { ExcerptLocation } from "./review-excerpt";
@@ -63,6 +64,15 @@ export function Insights({
   }, [pending, refresh]);
   return (
     <>
+      {!exact && (
+        <GuidelineReview
+          caseId={caseId}
+          snapshot={data.snapshot}
+          suggested={data.suggestedGuideline}
+          save={save}
+          busy={busy}
+        />
+      )}
       {!exact && (
         <GuideComparison
           caseId={caseId}

@@ -1,5 +1,6 @@
 import { type Actor, CareError, requireCaseCapability } from "./care.server";
 import { guideCitations } from "./guide-evidence";
+import { suggestedGuideline } from "./guideline-catalog";
 import { hash, storeOutput } from "./records.server";
 
 // Only for the fixture wallet. The event and business payment are separate keys.
@@ -138,10 +139,12 @@ export async function insights(db: D1Database, actor: Actor, caseId: string) {
     .first<number>("available");
   const head = await db
     .prepare(
-      "SELECT snapshot id FROM guide_inputs WHERE case_id=? AND is_current AND expected=json_array_length(citations)",
+      `SELECT g.snapshot id,p.manifest->>'$.condition.label' condition
+      FROM guide_inputs g JOIN patient_snapshots p ON p.id=g.snapshot AND p.case_id=g.case_id
+      WHERE g.case_id=? AND g.is_current AND g.expected=json_array_length(g.citations)`,
     )
     .bind(caseId)
-    .first<{ id: string }>();
+    .first<{ id: string; condition: string | null }>();
   // Older text is readable only if every exact decision is still in the
   // current snapshot. A matching quote in a replacement is insufficient.
   const rows = await db
@@ -189,6 +192,7 @@ export async function insights(db: D1Database, actor: Actor, caseId: string) {
   return {
     available: available ?? 0,
     snapshot: head?.id ?? null,
+    suggestedGuideline: suggestedGuideline(head?.condition),
     runs: rows.results.map(({ accepted, ...row }) => ({
       ...row,
       historical: row.historical === 1,

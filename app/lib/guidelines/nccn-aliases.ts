@@ -122,8 +122,9 @@ export function resolveCanonicalGuidelineId(
   if (normalizedMatch) return normalizedMatch;
 
   const aliasTarget =
-    LEGACY_NCCN_GUIDELINE_ALIASES[trimmed] ??
-    findAliasTargetByNormalizedIdentifier(trimmed);
+    (Object.hasOwn(LEGACY_NCCN_GUIDELINE_ALIASES, trimmed)
+      ? LEGACY_NCCN_GUIDELINE_ALIASES[trimmed]
+      : null) ?? findAliasTargetByNormalizedIdentifier(trimmed);
   if (!aliasTarget) return null;
 
   if (exact.has(aliasTarget)) return aliasTarget;

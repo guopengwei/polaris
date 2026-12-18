@@ -23,6 +23,10 @@ import { fixtureDiscipline } from "~/lib/v2/credentials.server";
 import { chooseDelivery, hasMailbox } from "~/lib/v2/delivery.server";
 import { visitQuestions } from "~/lib/v2/gemini.server";
 import {
+  guidelineDiscussion,
+  guidelineReview,
+} from "~/lib/v2/guideline-review.server";
+import {
   loginFixture,
   loginPrivate,
   logoutAccount,
@@ -342,9 +346,13 @@ export default {
         },
       });
       const companion = url.pathname.match(
-        /^\/api\/cases\/([a-zA-Z0-9_-]{1,80})\/visit-questions$/,
+        /^\/api\/cases\/([a-zA-Z0-9_-]{1,80})\/(visit-questions|guideline-review|guideline-discussion)$/,
       );
-      if (live && companion?.[1] && request.method === "POST") {
+      if (
+        companion?.[1] &&
+        (live || companion[2] === "guideline-review") &&
+        request.method === "POST"
+      ) {
         const headers = { "Cache-Control": "private, no-store" };
         const length = Number(request.headers.get("Content-Length"));
         if (
@@ -354,7 +362,13 @@ export default {
         )
           return new Response(null, { status: 400, headers });
         try {
-          const data = await visitQuestions(
+          const handleReview =
+            companion[2] === "guideline-review"
+              ? guidelineReview
+              : companion[2] === "guideline-discussion"
+                ? guidelineDiscussion
+                : visitQuestions;
+          const data = await handleReview(
             env.DB,
             actor,
             companion[1],

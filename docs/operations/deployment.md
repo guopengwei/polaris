@@ -77,7 +77,9 @@ For each environment, replace `<env>` with `staging` or `production`.
    shared demo database ID, v1 IDs and identical staging and production IDs.
 2. Set a separate high-entropy `V2_LIVE_SESSION_SECRET` on `polaris-web`.
    Set `GEMINI_API_KEY` as a secret only on the production Web Worker for
-   optional visit-question drafts and patient-requested photo transcription.
+   optional visit questions, [guideline comparisons](../product/insights.md)
+   and patient-requested photo transcription. Visit questions and guideline
+   comparisons share a limit of six requests per patient per minute.
    Keep the value out of Wrangler vars, deployment bundles, source control
    and logs. Staging and development do not send drafts or photos to Gemini.
    The v2 build excludes local preview secrets.

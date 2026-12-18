@@ -154,7 +154,9 @@ function parseSections(markdown: string): NccnGuidelineSection[] {
     .filter((section) => section.content.length > 0);
 }
 
-function parseTopLevelSections(markdown: string): NccnGuidelineSection[] {
+export function parseTopLevelSections(
+  markdown: string,
+): NccnGuidelineSection[] {
   const lines = markdown.split(/\r?\n/);
   const headings: Array<{ title: string; line: number }> = [];
   lines.forEach((line, index) => {
@@ -223,7 +225,7 @@ function formatGuidelineMetaLabel(guideline: {
   return null;
 }
 
-function deriveStructuredSections(
+export function deriveStructuredSections(
   allSections: NccnGuidelineSection[],
   topLevelSections: NccnGuidelineSection[],
 ): NccnGuidelineSections {

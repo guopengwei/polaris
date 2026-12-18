@@ -1433,3 +1433,107 @@ button.light-action {
     margin-top: 0.25rem;
   }
 }
+
+.guideline-picker,
+.guideline-layout,
+.guideline-pair {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin-block: 1rem;
+}
+.guideline-picker select {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.guideline-report {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 1rem;
+}
+.guideline-layout {
+  grid-template-columns: minmax(13rem, 28%) minmax(0, 1fr);
+  align-items: start;
+}
+.guideline-layout fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.guideline-layout button[aria-pressed] {
+  width: 100%;
+  background: transparent;
+  color: var(--ink);
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  text-align: start;
+  padding: 0.7rem 0.85rem;
+}
+.guideline-layout button[aria-pressed="true"] {
+  background: var(--pale);
+  color: var(--accent);
+}
+[dir="rtl"] .guideline-layout svg {
+  transform: scaleX(-1);
+}
+.guideline-layout small {
+  display: block;
+  font-weight: 420;
+  font-size: 0.84rem;
+}
+.guideline-detail {
+  padding-inline-start: 1.4rem;
+  border-inline-start: 1px solid var(--line);
+}
+.guideline-detail h3 {
+  margin-block: 0 0.6rem;
+}
+.guideline blockquote {
+  margin-block: 0.6rem;
+}
+.guideline-question {
+  background: var(--paper);
+  border-radius: 0.6rem;
+  padding: 1rem 1rem 0.5rem;
+  margin-block-start: 1rem;
+}
+.guideline-question p {
+  margin: 0.25rem 0;
+  color: var(--ink);
+}
+.guideline-discussion {
+  border-block: 1px solid var(--line);
+  padding-block: 0.5rem;
+  margin-block: 1rem;
+}
+.guideline-discussion label {
+  padding-block: 0.6rem;
+}
+.guideline-discussion blockquote {
+  width: 100%;
+}
+.guideline-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+@media (max-width: 48rem) {
+  .guideline-picker,
+  .guideline-layout,
+  .guideline-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guideline-detail {
+    border: 0;
+    padding: 0;
+  }
+  .guideline-layout fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  }
+  .guideline-layout button[aria-pressed] {
+    padding: 0.5rem;
+  }
+  .guideline-layout svg {
+    display: none;
+  }
+}

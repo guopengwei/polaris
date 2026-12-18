@@ -544,7 +544,18 @@ invitations and grants. Run the archive step only in a disposable rehearsal.
   A downloaded copy stays on the recipient’s device. To share again,
   select the brief and treatment history afresh. Uma must inspect the
   original again before she can reply.
-- **Insights** offers a private Care Guide of reviewed excerpts.
+- **Insights → Guideline analysis** is private to the patient. Confirm a
+  dated sample excerpt such as `Biopsy report. HER2 testing pending.` in
+  **Records**, choose **Breast Cancer** and select **Review records**.
+  Open **Biomarkers** and follow **View source** back to the excerpt.
+  Check that a pending test appears as **Mentioned**. Open **Follow-up**
+  and save a question to Care Plan. Verify the guide balance is unchanged.
+  Withdraw the excerpt and check that the previous comparison disappears.
+  Local and staging rehearsals use keyword matching. For the optional
+  [Gemini comparison](../product/insights.md#optional-comparison-with-gemini),
+  [the provider tests](../../tests/guideline-review.test.ts) use synthetic
+  responses to exercise consent, citation checks and withdrawal during generation.
+- **Insights** also offers a private Care Guide of reviewed excerpts.
   One simulated credit is reserved at submission. The Stripe SDK signs and
   verifies local test envelopes. No hosted Checkout session is created.
   The fixture gives each guide attempt 15 minutes from admission to

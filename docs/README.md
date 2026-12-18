@@ -11,6 +11,7 @@ migration note, or old design document as current behavior.
 | If you need to… | Read |
 | --- | --- |
 | Access the private v2 Care Space | [Private launch and current limitations](validation/neopolaris-private-2026-12-18.md) · [Account issuance](operations/deployment.md#private-account-issuance) |
+| Compare patient excerpts with an NCCN reference in v2 | [Guideline analysis in Insights](product/insights.md) |
 | Rehearse with synthetic profiles | [Historical hosted demo](validation/neopolaris-demo-2026-12-18.md) · [Local rehearsal](operations/care-space-local.md) · [Verification and release gaps](validation/care-space-local-2026-12-17.md) |
 | Review the December 16 merges and plan the next rollout | [Integration checks and release prerequisites](validation/clinical-workflow-integration-2026-12-16.md) · [Migrations 0101–0105](operations/database.md#workflow-and-report-migrations) |
 | Understand Run all dependencies, trial screening latency and future-only activation | [Timing and release verification](validation/run-all-trial-screening-2026-12-03.md) · [Case Refresh](architecture/case-refresh.md) · [Activation procedure](operations/deployment.md#case-refresh-release-preparation-and-cutover) |
