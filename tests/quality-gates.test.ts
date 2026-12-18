@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import matrix from "../config/quality-gates.json";
 import {
-  assertRelease,
   assertResults,
   assertRevision,
 } from "../scripts/quality/check-required-gates.mjs";
@@ -20,7 +19,6 @@ it.each([
   ["verify", "push", "", "skipped"],
   ["verify", "push", "https://staging.test", "skipped"],
   ["verify", "workflow_dispatch", "https://staging.test", "success"],
-  ["release-core", "workflow_dispatch", "https://staging.test", "skipped"],
 ])("checks %s for %s with staging %s", (mode, event, stagingUrl, browser) => {
   const input = { mode, event, stagingUrl, results: results(browser) };
   expect(() => assertResults(input)).not.toThrow();
@@ -44,65 +42,23 @@ it("rejects a staging revision or release result for a different commit", () => 
   expect(() => assertRevision(sha, "b".repeat(40))).toThrow();
   expect(() => assertRevision("", "")).toThrow();
 });
-it("permits only the verified main ref to release", () => {
-  const sha = "a".repeat(40);
-  expect(() => assertRelease("refs/heads/main", sha, sha)).not.toThrow();
-  for (const ref of ["refs/heads/feature", "refs/tags/main", ""]) {
-    expect(() => assertRelease(ref, sha, sha)).toThrow();
-  }
-  expect(() => assertRelease("refs/heads/main", sha, "b".repeat(40))).toThrow();
-});
-it("runs both security jobs independently of a failed build and checks the same SHA before remote writes", () => {
+it("keeps verification independent of manual deployment for both systems", () => {
   const policy = readFileSync(".github/workflows/quality-gates.yml", "utf8");
-  for (const name of ["dependencies", "hygiene"]) {
-    const section = policy
-      .split("\n  " + name + ":\n")[1]
-      ?.split(/\n {2}[\w-]+:\n/u)[0];
-    expect(section).not.toContain("needs:");
-    expect(section).toContain("pnpm security:");
-  }
+  expect(policy).toContain("pnpm security:dependencies");
+  expect(policy).toContain("pnpm security:repo-hygiene");
+  expect(policy).toContain("staging-browser.yml");
   const release = readFileSync(".github/workflows/prepare-release.yml", "utf8");
-  expect(release).toMatch(
-    /^concurrency:\n {2}group: polaris-release\n {2}cancel-in-progress: false$/mu,
+  expect(release).toContain("workflow_dispatch:");
+  expect(release).toContain("options: [v1, v2]");
+  expect(release).toContain("options: [staging, production, all]");
+  expect(release).toContain("fail-fast: false");
+  expect(release).not.toMatch(
+    /needs:|github\.ref|^ +environment:|verified_sha|quality-gates|staging-browser|check-required-gates|verify-qualified-graph/im,
   );
-  expect(release.match(/github\.ref == 'refs\/heads\/main'/gu)).toHaveLength(3);
-  expect(policy).toContain("github.event_name == 'workflow_dispatch'");
-  expect(release).toContain("needs: [quality, staging, browser]");
-  const prepare = release.split("\n  prepare:\n")[1];
-  expect(prepare).toContain("needs.browser.result == 'success' &&");
-  expect(prepare).toContain(
-    "needs.browser.outputs.verified_sha == github.sha &&",
-  );
-  expect(prepare).toContain("verify-qualified-graph.mjs");
-  expect(release.indexOf("  browser:")).toBeLessThan(
-    release.indexOf("Record prepared staging"),
-  );
-  expect(release).toContain("needs: qualify_staging");
-  const staging = release
-    .split("\n  staging:\n")[1]
-    ?.split("\n  browser:\n")[0];
-  expect(staging).toContain("pnpm db:apply:staging");
-  expect(release).not.toContain("CUTOVER_");
-  expect(prepare).toContain("pnpm db:apply-prod");
-  const browser = readFileSync(".github/workflows/staging-browser.yml", "utf8");
-  expect(browser).toContain(
-    "inputs.require_attention && !inputs.rehearse_future_activation",
-  );
-  expect(browser).toContain(
-    "PLAYWRIGHT_ATTENTION_FIXTURE_JSON:\n        required: false",
-  );
-  const fixtureBinding =
-    "PLAYWRIGHT_ATTENTION_FIXTURE_JSON: ${{ secrets.PLAYWRIGHT_ATTENTION_FIXTURE_JSON }}";
-  expect(
-    release.split("\n  browser:\n")[1]?.split("\n  qualify_staging:")[0],
-  ).toContain(fixtureBinding);
-  expect(browser).toContain(fixtureBinding);
-  expect(browser.indexOf("pnpm test:e2e")).toBeLessThan(
-    browser.indexOf("- id: qualification"),
-  );
-  expect(release.indexOf("check-required-gates.mjs release")).toBeLessThan(
-    release.indexOf("ensure-case-refresh-queues"),
-  );
+  expect(release).toContain("scripts/release/cutover.mjs");
+  expect(release).toContain("scripts/release/upload-worker-versions.mjs");
+  expect(release).toContain("pnpm v2:db --env");
+  expect(release).toContain("pnpm deploy:all --env");
 });
 
 import {
@@ -191,20 +147,4 @@ it("rejects missing, stale or shared attention fixtures without printing input",
   if (!duplicate) throw new Error("fixture missing");
   scenarios["supported-375"] = duplicate;
   expect(() => requireAttentionScenarios(fixture(), sha, url)).toThrow();
-});
-
-it("deploys production independently without creating a clinical release manifest", () => {
-  const release = readFileSync(".github/workflows/prepare-release.yml", "utf8");
-  const direct = release.split("\n  deploy_production:\n")[1];
-  expect(direct).toContain("needs: quality");
-  expect(direct).toContain("inputs.target == 'production'");
-  expect(direct).toContain("cutover.mjs production-direct");
-  expect(direct).toContain("time-travel info");
-  expect(direct?.indexOf("time-travel info")).toBeLessThan(
-    direct?.indexOf("cutover.mjs production-direct") ?? -1,
-  );
-  expect(direct).toContain("upload-worker-versions.mjs production");
-  expect(direct).not.toMatch(
-    /CUTOVER_|browser|qualified-graph|create-manifest|record-prepared/,
-  );
 });

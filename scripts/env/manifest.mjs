@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { z } from "zod";
+import { findWranglerConfigs, releaseTarget } from "../deploy-all-workers.mjs";
 
 export const projectRoot = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -78,6 +79,10 @@ export function parseManifest(input) {
 }
 
 export function loadManifest(root = projectRoot) {
+  if (releaseTarget().id !== "v1")
+    throw new Error(
+      "v1 environment only. Use v2:start for local fixture secrets.",
+    );
   return parseManifest(
     JSON.parse(readFileSync(join(root, "config/env.manifest.json"), "utf8")),
   );
@@ -143,9 +148,7 @@ export function checkValues(manifest, values) {
 
 // Only names are returned. Deployment values and local secrets stay private.
 export function workerCoverage(manifest, root = projectRoot) {
-  const actual = readdirSync(root)
-    .filter((name) => /^wrangler(?:\..+)?\.jsonc$/.test(name))
-    .sort();
+  const actual = findWranglerConfigs("v1", readdirSync(root)).sort();
   if (JSON.stringify(actual) !== JSON.stringify([...manifest.targets].sort()))
     throw new Error("Wrangler target inventory differs from the manifest");
   const declared = new Set(manifest.vars.map(({ name }) => name));

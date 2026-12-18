@@ -47,6 +47,11 @@
     }
   ],
   "authorities": {
+    "careSpaceInspection": {
+      "module": "app/lib/v2/repair.server.ts",
+      "retired": []
+    },
+    "careSpaceAccess": { "module": "app/lib/v2/care.server.ts", "retired": [] },
     "redaction": {
       "module": "app/lib/observability/redaction.ts",
       "retired": [

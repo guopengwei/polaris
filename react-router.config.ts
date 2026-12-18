@@ -1,7 +1,10 @@
 import type { Config } from "@react-router/dev/config";
 
 export default {
-  // Config options...
+  ...(process.env.POLARIS_TARGET === "v2" && {
+    appDirectory: "app/v2",
+    buildDirectory: "build-v2",
+  }),
   // Server-side render by default, to enable SPA mode set this to `false`
   ssr: true,
   future: {

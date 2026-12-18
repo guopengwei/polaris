@@ -12,6 +12,7 @@ import {
   describe,
   expect,
   it,
+  onTestFinished,
   vi,
 } from "vitest";
 import {
@@ -860,6 +861,12 @@ describe("document worker binary ingest", () => {
     const documentId = randomUUID();
     const jobId = randomUUID();
     const storageKey = `docs/${documentId}.pdf`;
+    // D1 stores this lease in whole seconds. Keep setup and delivery at
+    // the same instant so a clock tick cannot shorten the expected delay.
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 11, 17, 12) });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const now = new Date();
     const payload = Buffer.from(binaryHeader, "utf8");
     const checksum = createHash("sha256").update(payload).digest("hex");

@@ -1,0 +1,7025 @@
+{
+  "id": "6c0c902c-cfca-4ece-a4eb-17fc79c13b3f",
+  "prevId": "cf9d9393-431b-47da-9565-06d301c48f55",
+  "version": "6",
+  "dialect": "sqlite",
+  "tables": {
+    "account": {
+      "name": "account",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "userId": {
+          "name": "userId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "providerId": {
+          "name": "providerId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "accessToken": {
+          "name": "accessToken",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "refreshToken": {
+          "name": "refreshToken",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "idToken": {
+          "name": "idToken",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "accessTokenExpiresAt": {
+          "name": "accessTokenExpiresAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "refreshTokenExpiresAt": {
+          "name": "refreshTokenExpiresAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "account_identity": {
+          "name": "account_identity",
+          "columns": [
+            "providerId",
+            "accountId"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "account_userId_user_id_fk": {
+          "name": "account_userId_user_id_fk",
+          "tableFrom": "account",
+          "columnsFrom": [
+            "userId"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "credential_applications": {
+      "name": "credential_applications",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "subject": {
+          "name": "subject",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded": {
+          "name": "recorded",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "review": {
+          "name": "review",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "credential_applications_review_unique": {
+          "name": "credential_applications_review_unique",
+          "columns": [
+            "review"
+          ],
+          "isUnique": true
+        },
+        "pending_application": {
+          "name": "pending_application",
+          "columns": [
+            "subject",
+            "scope"
+          ],
+          "where": "\"credential_applications\".\"review\" IS NULL",
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "credential_applications_subject_user_id_fk": {
+          "name": "credential_applications_subject_user_id_fk",
+          "tableFrom": "credential_applications",
+          "columnsFrom": [
+            "subject"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "credential_applications_review_credential_reviews_id_fk": {
+          "name": "credential_applications_review_credential_reviews_id_fk",
+          "tableFrom": "credential_applications",
+          "columnsFrom": [
+            "review"
+          ],
+          "tableTo": "credential_reviews",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "task_audience": {
+      "name": "task_audience",
+      "columns": {
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "task": {
+          "name": "task",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "task_grant": {
+          "name": "task_grant",
+          "columns": [
+            "task",
+            "grant_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "task_audience_case_id_care_cases_id_fk": {
+          "name": "task_audience_case_id_care_cases_id_fk",
+          "tableFrom": "task_audience",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "task_audience_case_id_task_care_tasks_case_id_id_fk": {
+          "name": "task_audience_case_id_task_care_tasks_case_id_id_fk",
+          "tableFrom": "task_audience",
+          "columnsFrom": [
+            "case_id",
+            "task"
+          ],
+          "tableTo": "care_tasks",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "task_audience_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "task_audience_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "task_audience",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "case_erasure": {
+      "name": "case_erasure",
+      "columns": {
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "requested": {
+          "name": "requested",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "verified": {
+          "name": "verified",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "manifest_version": {
+          "name": "manifest_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "verified_objects": {
+          "name": "verified_objects",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "manifest_digest": {
+          "name": "manifest_digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "case_erasure_case_id_care_cases_id_fk": {
+          "name": "case_erasure_case_id_care_cases_id_fk",
+          "tableFrom": "case_erasure",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "case_erasure_actor_user_id_fk": {
+          "name": "case_erasure_actor_user_id_fk",
+          "tableFrom": "case_erasure",
+          "columnsFrom": [
+            "actor"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "care_cases": {
+      "name": "care_cases",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "patient": {
+          "name": "patient",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "care_cases_patient_unique": {
+          "name": "care_cases_patient_unique",
+          "columns": [
+            "patient"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "care_cases_patient_user_id_fk": {
+          "name": "care_cases_patient_user_id_fk",
+          "tableFrom": "care_cases",
+          "columnsFrom": [
+            "patient"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "symptom_checkins": {
+      "name": "symptom_checkins",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorder": {
+          "name": "recorder",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "critical": {
+          "name": "critical",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rule": {
+          "name": "rule",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "checkin_case": {
+          "name": "checkin_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "symptom_checkins_case_id_care_cases_id_fk": {
+          "name": "symptom_checkins_case_id_care_cases_id_fk",
+          "tableFrom": "symptom_checkins",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "symptom_checkins_recorder_user_id_fk": {
+          "name": "symptom_checkins_recorder_user_id_fk",
+          "tableFrom": "symptom_checkins",
+          "columnsFrom": [
+            "recorder"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "symptom_checkins_case_id_id_care_events_case_id_id_fk": {
+          "name": "symptom_checkins_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "symptom_checkins",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "companion_turns": {
+      "name": "companion_turns",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reply": {
+          "name": "reply",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "turn_revision": {
+          "name": "turn_revision",
+          "columns": [
+            "case_id",
+            "revision"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "companion_turns_case_id_care_cases_id_fk": {
+          "name": "companion_turns_case_id_care_cases_id_fk",
+          "tableFrom": "companion_turns",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "companion_turns_case_id_id_care_events_case_id_id_fk": {
+          "name": "companion_turns_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "companion_turns",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "turn_body": {
+          "name": "turn_body",
+          "value": "(\"companion_turns\".\"text\" IS NULL AND \"companion_turns\".\"reply\" IS NULL AND \"companion_turns\".\"language\" IS NULL) OR\n    (\"companion_turns\".\"text\" IS NOT NULL AND \"companion_turns\".\"reply\" IS NOT NULL AND \"companion_turns\".\"language\" IS NOT NULL AND length(\"companion_turns\".\"text\") BETWEEN 1 AND 2000 AND length(\"companion_turns\".\"reply\")>0 AND \"companion_turns\".\"language\" IN ('en','zh','ar'))"
+        }
+      }
+    },
+    "condition_decisions": {
+      "name": "condition_decisions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "prior": {
+          "name": "prior",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "provenance": {
+          "name": "provenance",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "condition_case": {
+          "name": "condition_case",
+          "columns": [
+            "case_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "condition_decisions_case_id_care_cases_id_fk": {
+          "name": "condition_decisions_case_id_care_cases_id_fk",
+          "tableFrom": "condition_decisions",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "condition_decisions_case_id_id_care_events_case_id_id_fk": {
+          "name": "condition_decisions_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "condition_decisions",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "condition_decisions_case_id_prior_care_events_case_id_id_fk": {
+          "name": "condition_decisions_case_id_prior_care_events_case_id_id_fk",
+          "tableFrom": "condition_decisions",
+          "columnsFrom": [
+            "case_id",
+            "prior"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "condition_decisions_case_id_source_record_decisions_case_id_id_fk": {
+          "name": "condition_decisions_case_id_source_record_decisions_case_id_id_fk",
+          "tableFrom": "condition_decisions",
+          "columnsFrom": [
+            "case_id",
+            "source"
+          ],
+          "tableTo": "record_decisions",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "condition_provenance": {
+          "name": "condition_provenance",
+          "value": "(\"condition_decisions\".\"provenance\"='unknown' AND \"condition_decisions\".\"source\" IS NULL AND \"condition_decisions\".\"label\" IS NULL)\n OR (\"condition_decisions\".\"provenance\" IN ('personal','record') AND (\"condition_decisions\".\"provenance\"='record')=(\"condition_decisions\".\"source\" IS NOT NULL)\n AND \"condition_decisions\".\"label\" IS NOT NULL AND length(trim(\"condition_decisions\".\"label\")) BETWEEN 1 AND 160)"
+        }
+      }
+    },
+    "credential_reviews": {
+      "name": "credential_reviews",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "subject": {
+          "name": "subject",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reviewer": {
+          "name": "reviewer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "approved": {
+          "name": "approved",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires": {
+          "name": "expires",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded": {
+          "name": "recorded",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "credential_subject": {
+          "name": "credential_subject",
+          "columns": [
+            "subject",
+            "scope",
+            "recorded"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "credential_reviews_subject_user_id_fk": {
+          "name": "credential_reviews_subject_user_id_fk",
+          "tableFrom": "credential_reviews",
+          "columnsFrom": [
+            "subject"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "credential_reviews_reviewer_user_id_fk": {
+          "name": "credential_reviews_reviewer_user_id_fk",
+          "tableFrom": "credential_reviews",
+          "columnsFrom": [
+            "reviewer"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "record_decisions": {
+      "name": "record_decisions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "document": {
+          "name": "document",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "report_date": {
+          "name": "report_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "quote": {
+          "name": "quote",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "details": {
+          "name": "details",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "source_revision": {
+          "name": "source_revision",
+          "columns": [
+            "document",
+            "revision"
+          ],
+          "isUnique": true
+        },
+        "decision_case": {
+          "name": "decision_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "record_decisions_case_id_care_cases_id_fk": {
+          "name": "record_decisions_case_id_care_cases_id_fk",
+          "tableFrom": "record_decisions",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "record_decisions_case_id_id_care_events_case_id_id_fk": {
+          "name": "record_decisions_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "record_decisions",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "record_decisions_case_id_document_care_documents_case_id_id_fk": {
+          "name": "record_decisions_case_id_document_care_documents_case_id_id_fk",
+          "tableFrom": "record_decisions",
+          "columnsFrom": [
+            "case_id",
+            "document"
+          ],
+          "tableTo": "care_documents",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "care_delegations": {
+      "name": "care_delegations",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "target": {
+          "name": "target",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "delegated_revision": {
+          "name": "delegated_revision",
+          "columns": [
+            "grant_id",
+            "target",
+            "revision"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "care_delegations_case_id_care_cases_id_fk": {
+          "name": "care_delegations_case_id_care_cases_id_fk",
+          "tableFrom": "care_delegations",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_delegations_case_id_id_care_events_case_id_id_fk": {
+          "name": "care_delegations_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "care_delegations",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_delegations_case_id_target_care_events_case_id_id_fk": {
+          "name": "care_delegations_case_id_target_care_events_case_id_id_fk",
+          "tableFrom": "care_delegations",
+          "columnsFrom": [
+            "case_id",
+            "target"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_delegations_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "care_delegations_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "care_delegations",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "delivery_choices": {
+      "name": "delivery_choices",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded": {
+          "name": "recorded",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "delivery_actor": {
+          "name": "delivery_actor",
+          "columns": [
+            "actor",
+            "recorded"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "delivery_choices_actor_user_id_fk": {
+          "name": "delivery_choices_actor_user_id_fk",
+          "tableFrom": "delivery_choices",
+          "columnsFrom": [
+            "actor"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "delivery_targets": {
+      "name": "delivery_targets",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "choice": {
+          "name": "choice",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "delivery_targets_id_notification_intents_id_fk": {
+          "name": "delivery_targets_id_notification_intents_id_fk",
+          "tableFrom": "delivery_targets",
+          "columnsFrom": [
+            "id"
+          ],
+          "tableTo": "notification_intents",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "delivery_targets_choice_delivery_choices_id_fk": {
+          "name": "delivery_targets_choice_delivery_choices_id_fk",
+          "tableFrom": "delivery_targets",
+          "columnsFrom": [
+            "choice"
+          ],
+          "tableTo": "delivery_choices",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "delivery_targets_grant_id_care_grants_id_fk": {
+          "name": "delivery_targets_grant_id_care_grants_id_fk",
+          "tableFrom": "delivery_targets",
+          "columnsFrom": [
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "care_documents": {
+      "name": "care_documents",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "object_key": {
+          "name": "object_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "digest": {
+          "name": "digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mime": {
+          "name": "mime",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "extracted": {
+          "name": "extracted",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "extraction_key": {
+          "name": "extraction_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "extraction_digest": {
+          "name": "extraction_digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "care_documents_object_key_unique": {
+          "name": "care_documents_object_key_unique",
+          "columns": [
+            "object_key"
+          ],
+          "isUnique": true
+        },
+        "source_case": {
+          "name": "source_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "care_documents_case_id_care_cases_id_fk": {
+          "name": "care_documents_case_id_care_cases_id_fk",
+          "tableFrom": "care_documents",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_documents_case_id_id_care_events_case_id_id_fk": {
+          "name": "care_documents_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "care_documents",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "erasure_manifest": {
+      "name": "erasure_manifest",
+      "columns": {
+        "object_key": {
+          "name": "object_key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "removed": {
+          "name": "removed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "outstanding_objects": {
+          "name": "outstanding_objects",
+          "columns": [
+            "case_id",
+            "removed"
+          ],
+          "isUnique": false
+        },
+        "erasure_by_case_key": {
+          "name": "erasure_by_case_key",
+          "columns": [
+            "case_id",
+            "object_key"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "erasure_manifest_case_id_care_cases_id_fk": {
+          "name": "erasure_manifest_case_id_care_cases_id_fk",
+          "tableFrom": "erasure_manifest",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "care_escalations": {
+      "name": "care_escalations",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "owner": {
+          "name": "owner",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "credential": {
+          "name": "credential",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "due": {
+          "name": "due",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "coverage": {
+          "name": "coverage",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reply": {
+          "name": "reply",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "changed_by": {
+          "name": "changed_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "escalation_case": {
+          "name": "escalation_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "pending_escalations": {
+          "name": "pending_escalations",
+          "columns": [
+            "state",
+            "due",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "care_escalations_case_id_care_cases_id_fk": {
+          "name": "care_escalations_case_id_care_cases_id_fk",
+          "tableFrom": "care_escalations",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_escalations_credential_credential_reviews_id_fk": {
+          "name": "care_escalations_credential_credential_reviews_id_fk",
+          "tableFrom": "care_escalations",
+          "columnsFrom": [
+            "credential"
+          ],
+          "tableTo": "credential_reviews",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_escalations_changed_by_user_id_fk": {
+          "name": "care_escalations_changed_by_user_id_fk",
+          "tableFrom": "care_escalations",
+          "columnsFrom": [
+            "changed_by"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_escalations_case_id_id_symptom_checkins_case_id_id_fk": {
+          "name": "care_escalations_case_id_id_symptom_checkins_case_id_id_fk",
+          "tableFrom": "care_escalations",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "symptom_checkins",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_escalations_case_id_owner_care_grants_case_id_id_fk": {
+          "name": "care_escalations_case_id_owner_care_grants_case_id_id_fk",
+          "tableFrom": "care_escalations",
+          "columnsFrom": [
+            "case_id",
+            "owner"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "care_events": {
+      "name": "care_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_key": {
+          "name": "request_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "digest": {
+          "name": "digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded": {
+          "name": "recorded",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        }
+      },
+      "indexes": {
+        "event_retry": {
+          "name": "event_retry",
+          "columns": [
+            "actor",
+            "request_key"
+          ],
+          "isUnique": true
+        },
+        "event_case": {
+          "name": "event_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "care_events_case_id_care_cases_id_fk": {
+          "name": "care_events_case_id_care_cases_id_fk",
+          "tableFrom": "care_events",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_events_actor_user_id_fk": {
+          "name": "care_events_actor_user_id_fk",
+          "tableFrom": "care_events",
+          "columnsFrom": [
+            "actor"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "care_grants": {
+      "name": "care_grants",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "member": {
+          "name": "member",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "invitation": {
+          "name": "invitation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confirmed": {
+          "name": "confirmed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "revoked": {
+          "name": "revoked",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "care_grants_invitation_unique": {
+          "name": "care_grants_invitation_unique",
+          "columns": [
+            "invitation"
+          ],
+          "isUnique": true
+        },
+        "grant_case": {
+          "name": "grant_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "current_grant": {
+          "name": "current_grant",
+          "columns": [
+            "member",
+            "case_id"
+          ],
+          "where": "\"care_grants\".\"revoked\" is null",
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "care_grants_case_id_care_cases_id_fk": {
+          "name": "care_grants_case_id_care_cases_id_fk",
+          "tableFrom": "care_grants",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_grants_member_user_id_fk": {
+          "name": "care_grants_member_user_id_fk",
+          "tableFrom": "care_grants",
+          "columnsFrom": [
+            "member"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_grants_case_id_id_care_events_case_id_id_fk": {
+          "name": "care_grants_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "care_grants",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_grants_case_id_invitation_care_invitations_case_id_id_fk": {
+          "name": "care_grants_case_id_invitation_care_invitations_case_id_id_fk",
+          "tableFrom": "care_grants",
+          "columnsFrom": [
+            "case_id",
+            "invitation"
+          ],
+          "tableTo": "care_invitations",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "helper_events": {
+      "name": "helper_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "helper_events_case_id_care_cases_id_fk": {
+          "name": "helper_events_case_id_care_cases_id_fk",
+          "tableFrom": "helper_events",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "helper_events_case_id_id_care_events_case_id_id_fk": {
+          "name": "helper_events_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "helper_events",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "helper_events_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "helper_events_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "helper_events",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "care_space_identity": {
+      "name": "care_space_identity",
+      "columns": {
+        "version": {
+          "name": "version",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "v2_only": {
+          "name": "v2_only",
+          "value": "\"care_space_identity\".\"version\"='polaris-v2'"
+        }
+      }
+    },
+    "system_inspections": {
+      "name": "system_inspections",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded": {
+          "name": "recorded",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "system_inspections_actor_system_inspectors_actor_fk": {
+          "name": "system_inspections_actor_system_inspectors_actor_fk",
+          "tableFrom": "system_inspections",
+          "columnsFrom": [
+            "actor"
+          ],
+          "tableTo": "system_inspectors",
+          "columnsTo": [
+            "actor"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "system_inspectors": {
+      "name": "system_inspectors",
+      "columns": {
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revoked": {
+          "name": "revoked",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "system_inspectors_actor_user_id_fk": {
+          "name": "system_inspectors_actor_user_id_fk",
+          "tableFrom": "system_inspectors",
+          "columnsFrom": [
+            "actor"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "notification_intents": {
+      "name": "notification_intents",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "receipt": {
+          "name": "receipt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "due": {
+          "name": "due",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "due_intents": {
+          "name": "due_intents",
+          "columns": [
+            "state",
+            "due",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "notification_intents_id_care_escalations_id_fk": {
+          "name": "notification_intents_id_care_escalations_id_fk",
+          "tableFrom": "notification_intents",
+          "columnsFrom": [
+            "id"
+          ],
+          "tableTo": "care_escalations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "care_invitations": {
+      "name": "care_invitations",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recipient": {
+          "name": "recipient",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires": {
+          "name": "expires",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accepted": {
+          "name": "accepted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "invitation_case": {
+          "name": "invitation_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "open_invites": {
+          "name": "open_invites",
+          "columns": [
+            "recipient",
+            "expires"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "care_invitations_case_id_care_cases_id_fk": {
+          "name": "care_invitations_case_id_care_cases_id_fk",
+          "tableFrom": "care_invitations",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_invitations_case_id_id_care_events_case_id_id_fk": {
+          "name": "care_invitations_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "care_invitations",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "keepsake_audience": {
+      "name": "keepsake_audience",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entry": {
+          "name": "entry",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "stopped": {
+          "name": "stopped",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "live_keepsake_reader": {
+          "name": "live_keepsake_reader",
+          "columns": [
+            "entry",
+            "grant_id"
+          ],
+          "where": "\"keepsake_audience\".\"stopped\" IS NULL",
+          "isUnique": true
+        },
+        "keepsake_grant": {
+          "name": "keepsake_grant",
+          "columns": [
+            "case_id",
+            "grant_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "keepsake_audience_case_id_care_cases_id_fk": {
+          "name": "keepsake_audience_case_id_care_cases_id_fk",
+          "tableFrom": "keepsake_audience",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "keepsake_audience_case_id_id_care_events_case_id_id_fk": {
+          "name": "keepsake_audience_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "keepsake_audience",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "keepsake_audience_case_id_stopped_care_events_case_id_id_fk": {
+          "name": "keepsake_audience_case_id_stopped_care_events_case_id_id_fk",
+          "tableFrom": "keepsake_audience",
+          "columnsFrom": [
+            "case_id",
+            "stopped"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "keepsake_audience_case_id_entry_plan_entries_case_id_id_fk": {
+          "name": "keepsake_audience_case_id_entry_plan_entries_case_id_id_fk",
+          "tableFrom": "keepsake_audience",
+          "columnsFrom": [
+            "case_id",
+            "entry"
+          ],
+          "tableTo": "plan_entries",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "keepsake_audience_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "keepsake_audience_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "keepsake_audience",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "case_lifecycle": {
+      "name": "case_lifecycle",
+      "columns": {
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "archived": {
+          "name": "archived",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "case_lifecycle_case_id_care_cases_id_fk": {
+          "name": "case_lifecycle_case_id_care_cases_id_fk",
+          "tableFrom": "case_lifecycle",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "upload_links": {
+      "name": "upload_links",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "digest": {
+          "name": "digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires": {
+          "name": "expires",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "revoked": {
+          "name": "revoked",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "document": {
+          "name": "document",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "upload_links_digest_unique": {
+          "name": "upload_links_digest_unique",
+          "columns": [
+            "digest"
+          ],
+          "isUnique": true
+        },
+        "active_uploads": {
+          "name": "active_uploads",
+          "columns": [
+            "case_id",
+            "expires"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "upload_links_case_id_care_cases_id_fk": {
+          "name": "upload_links_case_id_care_cases_id_fk",
+          "tableFrom": "upload_links",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "upload_links_document_care_documents_id_fk": {
+          "name": "upload_links_document_care_documents_id_fk",
+          "tableFrom": "upload_links",
+          "columnsFrom": [
+            "document"
+          ],
+          "tableTo": "care_documents",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "upload_links_case_id_id_care_events_case_id_id_fk": {
+          "name": "upload_links_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "upload_links",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "case_object_writes": {
+      "name": "case_object_writes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "object_key": {
+          "name": "object_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "started": {
+          "name": "started",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "object_writes_by_case": {
+          "name": "object_writes_by_case",
+          "columns": [
+            "case_id",
+            "started"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "case_object_writes_case_id_care_cases_id_fk": {
+          "name": "case_object_writes_case_id_care_cases_id_fk",
+          "tableFrom": "case_object_writes",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "plan_entries": {
+      "name": "plan_entries",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entry": {
+          "name": "entry",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "replaces": {
+          "name": "replaces",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "plan_entries_replaces_unique": {
+          "name": "plan_entries_replaces_unique",
+          "columns": [
+            "replaces"
+          ],
+          "isUnique": true
+        },
+        "plan_case": {
+          "name": "plan_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "plan_entries_case_id_care_cases_id_fk": {
+          "name": "plan_entries_case_id_care_cases_id_fk",
+          "tableFrom": "plan_entries",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "plan_entries_case_id_id_care_events_case_id_id_fk": {
+          "name": "plan_entries_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "plan_entries",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "plan_entries_case_id_replaces_plan_entries_case_id_id_fk": {
+          "name": "plan_entries_case_id_replaces_plan_entries_case_id_id_fk",
+          "tableFrom": "plan_entries",
+          "columnsFrom": [
+            "case_id",
+            "replaces"
+          ],
+          "tableTo": "plan_entries",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "runtime_probes": {
+      "name": "runtime_probes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rendered": {
+          "name": "rendered",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "delivered": {
+          "name": "delivered",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "bytes": {
+          "name": "bytes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "duration": {
+          "name": "duration",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "proxy_terms": {
+      "name": "proxy_terms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "previous": {
+          "name": "previous",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "verified": {
+          "name": "verified",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reference": {
+          "name": "reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expires": {
+          "name": "expires",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ended": {
+          "name": "ended",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "proxy_terms_verified_unique": {
+          "name": "proxy_terms_verified_unique",
+          "columns": [
+            "verified"
+          ],
+          "isUnique": true
+        },
+        "proxy_terms_reference_unique": {
+          "name": "proxy_terms_reference_unique",
+          "columns": [
+            "reference"
+          ],
+          "isUnique": true
+        },
+        "term_case": {
+          "name": "term_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "term_grant": {
+          "name": "term_grant",
+          "columns": [
+            "case_id",
+            "grant_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "proxy_terms_case_id_care_cases_id_fk": {
+          "name": "proxy_terms_case_id_care_cases_id_fk",
+          "tableFrom": "proxy_terms",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "proxy_terms_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "proxy_terms_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "proxy_terms",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "proxy_terms_case_id_previous_proxy_terms_case_id_id_fk": {
+          "name": "proxy_terms_case_id_previous_proxy_terms_case_id_id_fk",
+          "tableFrom": "proxy_terms",
+          "columnsFrom": [
+            "case_id",
+            "previous"
+          ],
+          "tableTo": "proxy_terms",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "proxy_terms_case_id_id_care_events_case_id_id_fk": {
+          "name": "proxy_terms_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "proxy_terms",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "proxy_terms_case_id_verified_care_events_case_id_id_fk": {
+          "name": "proxy_terms_case_id_verified_care_events_case_id_id_fk",
+          "tableFrom": "proxy_terms",
+          "columnsFrom": [
+            "case_id",
+            "verified"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "proxy_terms_case_id_ended_care_events_case_id_id_fk": {
+          "name": "proxy_terms_case_id_ended_care_events_case_id_id_fk",
+          "tableFrom": "proxy_terms",
+          "columnsFrom": [
+            "case_id",
+            "ended"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "proxy_visit_only": {
+          "name": "proxy_visit_only",
+          "value": "\"proxy_terms\".\"scope\"='visit.record'"
+        },
+        "verified_document": {
+          "name": "verified_document",
+          "value": "(\"proxy_terms\".\"verified\" IS NULL)=(\"proxy_terms\".\"reference\" IS NULL)"
+        }
+      }
+    },
+    "proxy_visits": {
+      "name": "proxy_visits",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "term": {
+          "name": "term",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "proxy_visits_case_id_care_cases_id_fk": {
+          "name": "proxy_visits_case_id_care_cases_id_fk",
+          "tableFrom": "proxy_visits",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "proxy_visits_case_id_id_plan_entries_case_id_id_fk": {
+          "name": "proxy_visits_case_id_id_plan_entries_case_id_id_fk",
+          "tableFrom": "proxy_visits",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "plan_entries",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "proxy_visits_case_id_term_proxy_terms_case_id_id_fk": {
+          "name": "proxy_visits_case_id_term_proxy_terms_case_id_id_fk",
+          "tableFrom": "proxy_visits",
+          "columnsFrom": [
+            "case_id",
+            "term"
+          ],
+          "tableTo": "proxy_terms",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "rateLimit": {
+      "name": "rateLimit",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "lastRequest": {
+          "name": "lastRequest",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "rateLimit_key_unique": {
+          "name": "rateLimit_key_unique",
+          "columns": [
+            "key"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "safety_receipts": {
+      "name": "safety_receipts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "urgent": {
+          "name": "urgent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "alerted": {
+          "name": "alerted",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "safety_receipts_case_id_care_cases_id_fk": {
+          "name": "safety_receipts_case_id_care_cases_id_fk",
+          "tableFrom": "safety_receipts",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "safety_receipts_case_id_id_symptom_checkins_case_id_id_fk": {
+          "name": "safety_receipts_case_id_id_symptom_checkins_case_id_id_fk",
+          "tableFrom": "safety_receipts",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "symptom_checkins",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "credential_reviewers": {
+      "name": "credential_reviewers",
+      "columns": {
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "credential_reviewers_actor_user_id_fk": {
+          "name": "credential_reviewers_actor_user_id_fk",
+          "tableFrom": "credential_reviewers",
+          "columnsFrom": [
+            "actor"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "room_intents": {
+      "name": "room_intents",
+      "columns": {
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "due": {
+          "name": "due",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "room_intents_id_unique": {
+          "name": "room_intents_id_unique",
+          "columns": [
+            "id"
+          ],
+          "isUnique": true
+        },
+        "room_due": {
+          "name": "room_due",
+          "columns": [
+            "due",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "room_intents_case_id_care_cases_id_fk": {
+          "name": "room_intents_case_id_care_cases_id_fk",
+          "tableFrom": "room_intents",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "session": {
+      "name": "session",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "userId": {
+          "name": "userId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expiresAt": {
+          "name": "expiresAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ipAddress": {
+          "name": "ipAddress",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "userAgent": {
+          "name": "userAgent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "session_token_unique": {
+          "name": "session_token_unique",
+          "columns": [
+            "token"
+          ],
+          "isUnique": true
+        },
+        "session_user": {
+          "name": "session_user",
+          "columns": [
+            "userId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "session_userId_user_id_fk": {
+          "name": "session_userId_user_id_fk",
+          "tableFrom": "session",
+          "columnsFrom": [
+            "userId"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "patient_snapshots": {
+      "name": "patient_snapshots",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sources": {
+          "name": "sources",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "manifest": {
+          "name": "manifest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "snapshot_case": {
+          "name": "snapshot_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "snapshot_revision": {
+          "name": "snapshot_revision",
+          "columns": [
+            "case_id",
+            "revision"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "patient_snapshots_case_id_care_cases_id_fk": {
+          "name": "patient_snapshots_case_id_care_cases_id_fk",
+          "tableFrom": "patient_snapshots",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "patient_snapshots_case_id_id_care_events_case_id_id_fk": {
+          "name": "patient_snapshots_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "patient_snapshots",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "source_assignments": {
+      "name": "source_assignments",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "credential": {
+          "name": "credential",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "decision": {
+          "name": "decision",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "inspected": {
+          "name": "inspected",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "attested": {
+          "name": "attested",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "brief": {
+          "name": "brief",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reply": {
+          "name": "reply",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "assigned_decision": {
+          "name": "assigned_decision",
+          "columns": [
+            "decision",
+            "grant_id",
+            "credential"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "source_assignments_case_id_care_cases_id_fk": {
+          "name": "source_assignments_case_id_care_cases_id_fk",
+          "tableFrom": "source_assignments",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "source_assignments_credential_credential_reviews_id_fk": {
+          "name": "source_assignments_credential_credential_reviews_id_fk",
+          "tableFrom": "source_assignments",
+          "columnsFrom": [
+            "credential"
+          ],
+          "tableTo": "credential_reviews",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "source_assignments_inspected_care_events_id_fk": {
+          "name": "source_assignments_inspected_care_events_id_fk",
+          "tableFrom": "source_assignments",
+          "columnsFrom": [
+            "inspected"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "source_assignments_attested_care_events_id_fk": {
+          "name": "source_assignments_attested_care_events_id_fk",
+          "tableFrom": "source_assignments",
+          "columnsFrom": [
+            "attested"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "source_assignments_case_id_id_care_events_case_id_id_fk": {
+          "name": "source_assignments_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "source_assignments",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "source_assignments_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "source_assignments_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "source_assignments",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "source_assignments_case_id_decision_record_decisions_case_id_id_fk": {
+          "name": "source_assignments_case_id_decision_record_decisions_case_id_id_fk",
+          "tableFrom": "source_assignments",
+          "columnsFrom": [
+            "case_id",
+            "decision"
+          ],
+          "tableTo": "record_decisions",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "support_requests": {
+      "name": "support_requests",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "author_grant": {
+          "name": "author_grant",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recipient": {
+          "name": "recipient",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "support_by_case": {
+          "name": "support_by_case",
+          "columns": [
+            "case_id",
+            "author_grant"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "support_requests_case_id_care_cases_id_fk": {
+          "name": "support_requests_case_id_care_cases_id_fk",
+          "tableFrom": "support_requests",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "support_requests_recipient_user_id_fk": {
+          "name": "support_requests_recipient_user_id_fk",
+          "tableFrom": "support_requests",
+          "columnsFrom": [
+            "recipient"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "support_requests_case_id_id_care_events_case_id_id_fk": {
+          "name": "support_requests_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "support_requests",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "support_requests_case_id_author_grant_care_grants_case_id_id_fk": {
+          "name": "support_requests_case_id_author_grant_care_grants_case_id_id_fk",
+          "tableFrom": "support_requests",
+          "columnsFrom": [
+            "case_id",
+            "author_grant"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "task_outcomes": {
+      "name": "task_outcomes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "task": {
+          "name": "task",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "finished": {
+          "name": "finished",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "task_revision": {
+          "name": "task_revision",
+          "columns": [
+            "task",
+            "revision"
+          ],
+          "isUnique": true
+        },
+        "task_finished": {
+          "name": "task_finished",
+          "columns": [
+            "task"
+          ],
+          "where": "\"task_outcomes\".\"finished\"=1",
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "task_outcomes_case_id_care_cases_id_fk": {
+          "name": "task_outcomes_case_id_care_cases_id_fk",
+          "tableFrom": "task_outcomes",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "task_outcomes_case_id_task_care_tasks_case_id_id_fk": {
+          "name": "task_outcomes_case_id_task_care_tasks_case_id_id_fk",
+          "tableFrom": "task_outcomes",
+          "columnsFrom": [
+            "case_id",
+            "task"
+          ],
+          "tableTo": "care_tasks",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "task_outcomes_case_id_id_care_events_case_id_id_fk": {
+          "name": "task_outcomes_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "task_outcomes",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "task_outcomes_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "task_outcomes_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "task_outcomes",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "outcome_flag": {
+          "name": "outcome_flag",
+          "value": "\"task_outcomes\".\"finished\" IN (0,1)"
+        }
+      }
+    },
+    "care_tasks": {
+      "name": "care_tasks",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "assignee": {
+          "name": "assignee",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "task_case": {
+          "name": "task_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "care_tasks_case_id_care_cases_id_fk": {
+          "name": "care_tasks_case_id_care_cases_id_fk",
+          "tableFrom": "care_tasks",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_tasks_case_id_id_care_events_case_id_id_fk": {
+          "name": "care_tasks_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "care_tasks",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_tasks_case_id_assignee_care_grants_case_id_id_fk": {
+          "name": "care_tasks_case_id_assignee_care_grants_case_id_id_fk",
+          "tableFrom": "care_tasks",
+          "columnsFrom": [
+            "case_id",
+            "assignee"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "care_transfers": {
+      "name": "care_transfers",
+      "columns": {
+        "item": {
+          "name": "item",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recipient": {
+          "name": "recipient",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "credential": {
+          "name": "credential",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "offer": {
+          "name": "offer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "handoff": {
+          "name": "handoff",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "accepted": {
+          "name": "accepted",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "transfer_recipient": {
+          "name": "transfer_recipient",
+          "columns": [
+            "recipient",
+            "item"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "care_transfers_item_care_escalations_id_fk": {
+          "name": "care_transfers_item_care_escalations_id_fk",
+          "tableFrom": "care_transfers",
+          "columnsFrom": [
+            "item"
+          ],
+          "tableTo": "care_escalations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_transfers_case_id_care_cases_id_fk": {
+          "name": "care_transfers_case_id_care_cases_id_fk",
+          "tableFrom": "care_transfers",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_transfers_credential_credential_reviews_id_fk": {
+          "name": "care_transfers_credential_credential_reviews_id_fk",
+          "tableFrom": "care_transfers",
+          "columnsFrom": [
+            "credential"
+          ],
+          "tableTo": "credential_reviews",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_transfers_offer_care_events_id_fk": {
+          "name": "care_transfers_offer_care_events_id_fk",
+          "tableFrom": "care_transfers",
+          "columnsFrom": [
+            "offer"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_transfers_accepted_care_events_id_fk": {
+          "name": "care_transfers_accepted_care_events_id_fk",
+          "tableFrom": "care_transfers",
+          "columnsFrom": [
+            "accepted"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "care_transfers_case_id_recipient_care_grants_case_id_id_fk": {
+          "name": "care_transfers_case_id_recipient_care_grants_case_id_id_fk",
+          "tableFrom": "care_transfers",
+          "columnsFrom": [
+            "case_id",
+            "recipient"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "escalation_history": {
+      "name": "escalation_history",
+      "columns": {
+        "item": {
+          "name": "item",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "origin": {
+          "name": "origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'legacy'"
+        },
+        "owner": {
+          "name": "owner",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "credential": {
+          "name": "credential",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "due": {
+          "name": "due",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "coverage": {
+          "name": "coverage",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "rule_version": {
+          "name": "rule_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "transfer_event": {
+          "name": "transfer_event",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "recorded": {
+          "name": "recorded",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "transition_revision": {
+          "name": "transition_revision",
+          "columns": [
+            "item",
+            "revision"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "escalation_history_item_care_escalations_id_fk": {
+          "name": "escalation_history_item_care_escalations_id_fk",
+          "tableFrom": "escalation_history",
+          "columnsFrom": [
+            "item"
+          ],
+          "tableTo": "care_escalations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "escalation_history_actor_user_id_fk": {
+          "name": "escalation_history_actor_user_id_fk",
+          "tableFrom": "escalation_history",
+          "columnsFrom": [
+            "actor"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "escalation_history_owner_care_grants_id_fk": {
+          "name": "escalation_history_owner_care_grants_id_fk",
+          "tableFrom": "escalation_history",
+          "columnsFrom": [
+            "owner"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "escalation_history_credential_credential_reviews_id_fk": {
+          "name": "escalation_history_credential_credential_reviews_id_fk",
+          "tableFrom": "escalation_history",
+          "columnsFrom": [
+            "credential"
+          ],
+          "tableTo": "credential_reviews",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "escalation_history_transfer_event_care_events_id_fk": {
+          "name": "escalation_history_transfer_event_care_events_id_fk",
+          "tableFrom": "escalation_history",
+          "columnsFrom": [
+            "transfer_event"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "circle_audience": {
+      "name": "circle_audience",
+      "columns": {
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "post": {
+          "name": "post",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "circle_readers": {
+          "name": "circle_readers",
+          "columns": [
+            "post",
+            "grant_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "circle_audience_case_id_care_cases_id_fk": {
+          "name": "circle_audience_case_id_care_cases_id_fk",
+          "tableFrom": "circle_audience",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "circle_audience_case_id_post_circle_updates_case_id_id_fk": {
+          "name": "circle_audience_case_id_post_circle_updates_case_id_id_fk",
+          "tableFrom": "circle_audience",
+          "columnsFrom": [
+            "case_id",
+            "post"
+          ],
+          "tableTo": "circle_updates",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "circle_audience_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "circle_audience_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "circle_audience",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "circle_updates": {
+      "name": "circle_updates",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "parent": {
+          "name": "parent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "circle_post": {
+          "name": "circle_post",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "circle_updates_case_id_care_cases_id_fk": {
+          "name": "circle_updates_case_id_care_cases_id_fk",
+          "tableFrom": "circle_updates",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "circle_updates_case_id_id_care_events_case_id_id_fk": {
+          "name": "circle_updates_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "circle_updates",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "circle_updates_case_id_parent_care_events_case_id_id_fk": {
+          "name": "circle_updates_case_id_parent_care_events_case_id_id_fk",
+          "tableFrom": "circle_updates",
+          "columnsFrom": [
+            "case_id",
+            "parent"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "user": {
+      "name": "user",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "emailVerified": {
+          "name": "emailVerified",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "image": {
+          "name": "image",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "user_email_unique": {
+          "name": "user_email_unique",
+          "columns": [
+            "email"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "verification": {
+      "name": "verification",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expiresAt": {
+          "name": "expiresAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "visit_reminders": {
+      "name": "visit_reminders",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "visit": {
+          "name": "visit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "choice": {
+          "name": "choice",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "due": {
+          "name": "due",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cancelled": {
+          "name": "cancelled",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "receipt": {
+          "name": "receipt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "delivered": {
+          "name": "delivered",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "visit_reminders_receipt_unique": {
+          "name": "visit_reminders_receipt_unique",
+          "columns": [
+            "receipt"
+          ],
+          "isUnique": true
+        },
+        "reminders_due": {
+          "name": "reminders_due",
+          "columns": [
+            "state",
+            "due",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "reminder_occurrence": {
+          "name": "reminder_occurrence",
+          "columns": [
+            "visit"
+          ],
+          "where": "\"visit_reminders\".\"state\"<>'suppressed'",
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "visit_reminders_case_id_care_cases_id_fk": {
+          "name": "visit_reminders_case_id_care_cases_id_fk",
+          "tableFrom": "visit_reminders",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "visit_reminders_choice_delivery_choices_id_fk": {
+          "name": "visit_reminders_choice_delivery_choices_id_fk",
+          "tableFrom": "visit_reminders",
+          "columnsFrom": [
+            "choice"
+          ],
+          "tableTo": "delivery_choices",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "visit_reminders_case_id_id_care_events_case_id_id_fk": {
+          "name": "visit_reminders_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "visit_reminders",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "visit_reminders_case_id_cancelled_care_events_case_id_id_fk": {
+          "name": "visit_reminders_case_id_cancelled_care_events_case_id_id_fk",
+          "tableFrom": "visit_reminders",
+          "columnsFrom": [
+            "case_id",
+            "cancelled"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "visit_reminders_case_id_visit_plan_entries_case_id_id_fk": {
+          "name": "visit_reminders_case_id_visit_plan_entries_case_id_id_fk",
+          "tableFrom": "visit_reminders",
+          "columnsFrom": [
+            "case_id",
+            "visit"
+          ],
+          "tableTo": "plan_entries",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "reminder_receipt": {
+          "name": "reminder_receipt",
+          "value": "\"visit_reminders\".\"state\" IN ('pending','sent','suppressed') AND (\"visit_reminders\".\"state\"='sent')=(\"visit_reminders\".\"receipt\" IS NOT NULL) AND (\"visit_reminders\".\"state\"='sent')=(\"visit_reminders\".\"delivered\" IS NOT NULL)"
+        }
+      }
+    },
+    "invitation_closures": {
+      "name": "invitation_closures",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "invitation": {
+          "name": "invitation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "original_expiry": {
+          "name": "original_expiry",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "invitation_closures_invitation_unique": {
+          "name": "invitation_closures_invitation_unique",
+          "columns": [
+            "invitation"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "invitation_closures_case_id_care_cases_id_fk": {
+          "name": "invitation_closures_case_id_care_cases_id_fk",
+          "tableFrom": "invitation_closures",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "invitation_closures_case_id_id_care_events_case_id_id_fk": {
+          "name": "invitation_closures_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "invitation_closures",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "invitation_closures_case_id_invitation_care_invitations_case_id_id_fk": {
+          "name": "invitation_closures_case_id_invitation_care_invitations_case_id_id_fk",
+          "tableFrom": "invitation_closures",
+          "columnsFrom": [
+            "case_id",
+            "invitation"
+          ],
+          "tableTo": "care_invitations",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "staff_grant_closures": {
+      "name": "staff_grant_closures",
+      "columns": {
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "review": {
+          "name": "review",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded": {
+          "name": "recorded",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "staff_grant_closures_grant_id_care_grants_id_fk": {
+          "name": "staff_grant_closures_grant_id_care_grants_id_fk",
+          "tableFrom": "staff_grant_closures",
+          "columnsFrom": [
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "staff_grant_closures_review_credential_reviews_id_fk": {
+          "name": "staff_grant_closures_review_credential_reviews_id_fk",
+          "tableFrom": "staff_grant_closures",
+          "columnsFrom": [
+            "review"
+          ],
+          "tableTo": "credential_reviews",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "staff_end_reason": {
+          "name": "staff_end_reason",
+          "value": "(\"staff_grant_closures\".\"reason\"='identity' AND \"staff_grant_closures\".\"review\" IS NULL) OR (\"staff_grant_closures\".\"reason\" IN ('withdrawn','expired') AND \"staff_grant_closures\".\"review\" IS NOT NULL)"
+        }
+      }
+    },
+    "backup_requests": {
+      "name": "backup_requests",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "item": {
+          "name": "item",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "credential": {
+          "name": "credential",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "previous_owner": {
+          "name": "previous_owner",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "previous_credential": {
+          "name": "previous_credential",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accepted": {
+          "name": "accepted",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cancelled": {
+          "name": "cancelled",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "backup_item_revision": {
+          "name": "backup_item_revision",
+          "columns": [
+            "item",
+            "revision"
+          ],
+          "isUnique": true
+        },
+        "backup_recipient": {
+          "name": "backup_recipient",
+          "columns": [
+            "grant_id",
+            "item"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "backup_requests_credential_credential_reviews_id_fk": {
+          "name": "backup_requests_credential_credential_reviews_id_fk",
+          "tableFrom": "backup_requests",
+          "columnsFrom": [
+            "credential"
+          ],
+          "tableTo": "credential_reviews",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "backup_requests_previous_credential_credential_reviews_id_fk": {
+          "name": "backup_requests_previous_credential_credential_reviews_id_fk",
+          "tableFrom": "backup_requests",
+          "columnsFrom": [
+            "previous_credential"
+          ],
+          "tableTo": "credential_reviews",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "backup_requests_case_id_item_care_escalations_case_id_id_fk": {
+          "name": "backup_requests_case_id_item_care_escalations_case_id_id_fk",
+          "tableFrom": "backup_requests",
+          "columnsFrom": [
+            "case_id",
+            "item"
+          ],
+          "tableTo": "care_escalations",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "backup_requests_case_id_id_care_events_case_id_id_fk": {
+          "name": "backup_requests_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "backup_requests",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "backup_requests_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "backup_requests_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "backup_requests",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "backup_requests_case_id_previous_owner_care_grants_case_id_id_fk": {
+          "name": "backup_requests_case_id_previous_owner_care_grants_case_id_id_fk",
+          "tableFrom": "backup_requests",
+          "columnsFrom": [
+            "case_id",
+            "previous_owner"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "backup_requests_case_id_accepted_care_events_case_id_id_fk": {
+          "name": "backup_requests_case_id_accepted_care_events_case_id_id_fk",
+          "tableFrom": "backup_requests",
+          "columnsFrom": [
+            "case_id",
+            "accepted"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "backup_requests_case_id_cancelled_care_events_case_id_id_fk": {
+          "name": "backup_requests_case_id_cancelled_care_events_case_id_id_fk",
+          "tableFrom": "backup_requests",
+          "columnsFrom": [
+            "case_id",
+            "cancelled"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "single_backup_outcome": {
+          "name": "single_backup_outcome",
+          "value": "\"backup_requests\".\"accepted\" IS NULL OR \"backup_requests\".\"cancelled\" IS NULL"
+        },
+        "different_backup": {
+          "name": "different_backup",
+          "value": "\"backup_requests\".\"grant_id\"<>\"backup_requests\".\"previous_owner\""
+        }
+      }
+    },
+    "question_copies": {
+      "name": "question_copies",
+      "columns": {
+        "post": {
+          "name": "post",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "question": {
+          "name": "question",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "question_copies_case_id_post_circle_updates_case_id_id_fk": {
+          "name": "question_copies_case_id_post_circle_updates_case_id_id_fk",
+          "tableFrom": "question_copies",
+          "columnsFrom": [
+            "case_id",
+            "post"
+          ],
+          "tableTo": "circle_updates",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "question_copies_case_id_question_plan_entries_case_id_id_fk": {
+          "name": "question_copies_case_id_question_plan_entries_case_id_id_fk",
+          "tableFrom": "question_copies",
+          "columnsFrom": [
+            "case_id",
+            "question"
+          ],
+          "tableTo": "plan_entries",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "visit_shares": {
+      "name": "visit_shares",
+      "columns": {
+        "post": {
+          "name": "post",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "visit": {
+          "name": "visit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "task_count": {
+          "name": "task_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "visit_shares_visit_unique": {
+          "name": "visit_shares_visit_unique",
+          "columns": [
+            "visit"
+          ],
+          "isUnique": true
+        },
+        "visit_share_case": {
+          "name": "visit_share_case",
+          "columns": [
+            "case_id",
+            "post"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "visit_shares_case_id_post_circle_updates_case_id_id_fk": {
+          "name": "visit_shares_case_id_post_circle_updates_case_id_id_fk",
+          "tableFrom": "visit_shares",
+          "columnsFrom": [
+            "case_id",
+            "post"
+          ],
+          "tableTo": "circle_updates",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "visit_shares_case_id_visit_plan_entries_case_id_id_fk": {
+          "name": "visit_shares_case_id_visit_plan_entries_case_id_id_fk",
+          "tableFrom": "visit_shares",
+          "columnsFrom": [
+            "case_id",
+            "visit"
+          ],
+          "tableTo": "plan_entries",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "visit_tasks": {
+      "name": "visit_tasks",
+      "columns": {
+        "task": {
+          "name": "task",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "post": {
+          "name": "post",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "visit_task_position": {
+          "name": "visit_task_position",
+          "columns": [
+            "post",
+            "position"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "visit_tasks_case_id_task_care_tasks_case_id_id_fk": {
+          "name": "visit_tasks_case_id_task_care_tasks_case_id_id_fk",
+          "tableFrom": "visit_tasks",
+          "columnsFrom": [
+            "case_id",
+            "task"
+          ],
+          "tableTo": "care_tasks",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "visit_tasks_case_id_post_visit_shares_case_id_post_fk": {
+          "name": "visit_tasks_case_id_post_visit_shares_case_id_post_fk",
+          "tableFrom": "visit_tasks",
+          "columnsFrom": [
+            "case_id",
+            "post"
+          ],
+          "tableTo": "visit_shares",
+          "columnsTo": [
+            "case_id",
+            "post"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "helper_audience": {
+      "name": "helper_audience",
+      "columns": {
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request": {
+          "name": "request",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "choice": {
+          "name": "choice",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "helper_target": {
+          "name": "helper_target",
+          "columns": [
+            "request",
+            "choice"
+          ],
+          "isUnique": true
+        },
+        "helper_incoming": {
+          "name": "helper_incoming",
+          "columns": [
+            "choice"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "helper_audience_case_id_request_helper_requests_case_id_id_fk": {
+          "name": "helper_audience_case_id_request_helper_requests_case_id_id_fk",
+          "tableFrom": "helper_audience",
+          "columnsFrom": [
+            "case_id",
+            "request"
+          ],
+          "tableTo": "helper_requests",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "helper_audience_case_id_choice_support_choices_case_id_id_fk": {
+          "name": "helper_audience_case_id_choice_support_choices_case_id_id_fk",
+          "tableFrom": "helper_audience",
+          "columnsFrom": [
+            "case_id",
+            "choice"
+          ],
+          "tableTo": "support_choices",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "helper_requests": {
+      "name": "helper_requests",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "helper_request_case": {
+          "name": "helper_request_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "helper_request_grant": {
+          "name": "helper_request_grant",
+          "columns": [
+            "grant_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "helper_requests_case_id_id_care_events_case_id_id_fk": {
+          "name": "helper_requests_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "helper_requests",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "helper_requests_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "helper_requests_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "helper_requests",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "support_choices": {
+      "name": "support_choices",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "choice_case": {
+          "name": "choice_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "choice_grant": {
+          "name": "choice_grant",
+          "columns": [
+            "grant_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "support_choices_case_id_id_care_events_case_id_id_fk": {
+          "name": "support_choices_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "support_choices",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "support_choices_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "support_choices_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "support_choices",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "guide_deadlines": {
+      "name": "guide_deadlines",
+      "columns": {
+        "run": {
+          "name": "run",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deadline": {
+          "name": "deadline",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "timed_out": {
+          "name": "timed_out",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "guide_due": {
+          "name": "guide_due",
+          "columns": [
+            "deadline",
+            "run"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "guide_deadlines_run_ai_runs_id_fk": {
+          "name": "guide_deadlines_run_ai_runs_id_fk",
+          "tableFrom": "guide_deadlines",
+          "columnsFrom": [
+            "run"
+          ],
+          "tableTo": "ai_runs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "guide_translations": {
+      "name": "guide_translations",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "artifact": {
+          "name": "artifact",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "requested": {
+          "name": "requested",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "effective": {
+          "name": "effective",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "lines": {
+          "name": "lines",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "generated": {
+          "name": "generated",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "review": {
+          "name": "review",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "guide_translations_review_unique": {
+          "name": "guide_translations_review_unique",
+          "columns": [
+            "review"
+          ],
+          "isUnique": true
+        },
+        "translation_language": {
+          "name": "translation_language",
+          "columns": [
+            "artifact",
+            "requested"
+          ],
+          "isUnique": true
+        },
+        "translation_work": {
+          "name": "translation_work",
+          "columns": [
+            "state",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "guide_translations_case_id_care_cases_id_fk": {
+          "name": "guide_translations_case_id_care_cases_id_fk",
+          "tableFrom": "guide_translations",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "guide_translations_artifact_ai_artifacts_id_fk": {
+          "name": "guide_translations_artifact_ai_artifacts_id_fk",
+          "tableFrom": "guide_translations",
+          "columnsFrom": [
+            "artifact"
+          ],
+          "tableTo": "ai_artifacts",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "guide_translations_case_id_id_care_events_case_id_id_fk": {
+          "name": "guide_translations_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "guide_translations",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "guide_translations_case_id_review_care_events_case_id_id_fk": {
+          "name": "guide_translations_case_id_review_care_events_case_id_id_fk",
+          "tableFrom": "guide_translations",
+          "columnsFrom": [
+            "case_id",
+            "review"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "guide_translations_case_id_revision_patient_snapshots_case_id_revision_fk": {
+          "name": "guide_translations_case_id_revision_patient_snapshots_case_id_revision_fk",
+          "tableFrom": "guide_translations",
+          "columnsFrom": [
+            "case_id",
+            "revision"
+          ],
+          "tableTo": "patient_snapshots",
+          "columnsTo": [
+            "case_id",
+            "revision"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "translation_state": {
+          "name": "translation_state",
+          "value": "\"guide_translations\".\"state\" IN ('pending','ready','fallback','failed','superseded')"
+        }
+      }
+    },
+    "credit_ledger": {
+      "name": "credit_ledger",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payer": {
+          "name": "payer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount": {
+          "name": "amount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "effect": {
+          "name": "effect",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded": {
+          "name": "recorded",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "credit_ledger_effect_unique": {
+          "name": "credit_ledger_effect_unique",
+          "columns": [
+            "effect"
+          ],
+          "isUnique": true
+        },
+        "ledger_payer": {
+          "name": "ledger_payer",
+          "columns": [
+            "payer"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "credit_ledger_payer_user_id_fk": {
+          "name": "credit_ledger_payer_user_id_fk",
+          "tableFrom": "credit_ledger",
+          "columnsFrom": [
+            "payer"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "ai_artifacts": {
+      "name": "ai_artifacts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "run": {
+          "name": "run",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "citations": {
+          "name": "citations",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payload_key": {
+          "name": "payload_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "payload_digest": {
+          "name": "payload_digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "published": {
+          "name": "published",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "ai_artifacts_run_unique": {
+          "name": "ai_artifacts_run_unique",
+          "columns": [
+            "run"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "ai_artifacts_run_ai_runs_id_fk": {
+          "name": "ai_artifacts_run_ai_runs_id_fk",
+          "tableFrom": "ai_artifacts",
+          "columnsFrom": [
+            "run"
+          ],
+          "tableTo": "ai_runs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "fixture_payment_events": {
+      "name": "fixture_payment_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payment": {
+          "name": "payment",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded": {
+          "name": "recorded",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "payment_status": {
+          "name": "payment_status",
+          "columns": [
+            "payment",
+            "state"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "fixture_payment_events_payment_fixture_purchases_payment_fk": {
+          "name": "fixture_payment_events_payment_fixture_purchases_payment_fk",
+          "tableFrom": "fixture_payment_events",
+          "columnsFrom": [
+            "payment"
+          ],
+          "tableTo": "fixture_purchases",
+          "columnsTo": [
+            "payment"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "artifact_pdfs": {
+      "name": "artifact_pdfs",
+      "columns": {
+        "artifact": {
+          "name": "artifact",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "object_key": {
+          "name": "object_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "digest": {
+          "name": "digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "artifact_pdfs_artifact_ai_artifacts_id_fk": {
+          "name": "artifact_pdfs_artifact_ai_artifacts_id_fk",
+          "tableFrom": "artifact_pdfs",
+          "columnsFrom": [
+            "artifact"
+          ],
+          "tableTo": "ai_artifacts",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "fixture_purchases": {
+      "name": "fixture_purchases",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payer": {
+          "name": "payer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request": {
+          "name": "request",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payment": {
+          "name": "payment",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cents": {
+          "name": "cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "credits": {
+          "name": "credits",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "fixture_purchases_payment_unique": {
+          "name": "fixture_purchases_payment_unique",
+          "columns": [
+            "payment"
+          ],
+          "isUnique": true
+        },
+        "fixture_request": {
+          "name": "fixture_request",
+          "columns": [
+            "payer",
+            "request"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "fixture_purchases_payer_user_id_fk": {
+          "name": "fixture_purchases_payer_user_id_fk",
+          "tableFrom": "fixture_purchases",
+          "columnsFrom": [
+            "payer"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "guide_recoveries": {
+      "name": "guide_recoveries",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "original": {
+          "name": "original",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "guide_recoveries_original_unique": {
+          "name": "guide_recoveries_original_unique",
+          "columns": [
+            "original"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "guide_recoveries_id_ai_runs_id_fk": {
+          "name": "guide_recoveries_id_ai_runs_id_fk",
+          "tableFrom": "guide_recoveries",
+          "columnsFrom": [
+            "id"
+          ],
+          "tableTo": "ai_runs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "guide_recoveries_original_ai_runs_id_fk": {
+          "name": "guide_recoveries_original_ai_runs_id_fk",
+          "tableFrom": "guide_recoveries",
+          "columnsFrom": [
+            "original"
+          ],
+          "tableTo": "ai_runs",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "ai_runs": {
+      "name": "ai_runs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "snapshot": {
+          "name": "snapshot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payer": {
+          "name": "payer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "policy": {
+          "name": "policy",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "contract": {
+          "name": "contract",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'fixture-guide-v1'"
+        },
+        "audience": {
+          "name": "audience",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'private_patient'"
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'local-verbatim'"
+        },
+        "prompt": {
+          "name": "prompt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'none'"
+        },
+        "release": {
+          "name": "release",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'fixture-v1'"
+        },
+        "price": {
+          "name": "price",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "generation": {
+          "name": "generation",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "pending_runs": {
+          "name": "pending_runs",
+          "columns": [
+            "state",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "ai_runs_case_id_care_cases_id_fk": {
+          "name": "ai_runs_case_id_care_cases_id_fk",
+          "tableFrom": "ai_runs",
+          "columnsFrom": [
+            "case_id"
+          ],
+          "tableTo": "care_cases",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "ai_runs_payer_user_id_fk": {
+          "name": "ai_runs_payer_user_id_fk",
+          "tableFrom": "ai_runs",
+          "columnsFrom": [
+            "payer"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "ai_runs_case_id_id_care_events_case_id_id_fk": {
+          "name": "ai_runs_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "ai_runs",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "ai_runs_case_id_snapshot_patient_snapshots_case_id_id_fk": {
+          "name": "ai_runs_case_id_snapshot_patient_snapshots_case_id_id_fk",
+          "tableFrom": "ai_runs",
+          "columnsFrom": [
+            "case_id",
+            "snapshot"
+          ],
+          "tableTo": "patient_snapshots",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "delivery_attempts": {
+      "name": "delivery_attempts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "intent": {
+          "name": "intent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ordinal": {
+          "name": "ordinal",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "transport": {
+          "name": "transport",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "started": {
+          "name": "started",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires": {
+          "name": "expires",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "delivery_sequence": {
+          "name": "delivery_sequence",
+          "columns": [
+            "intent",
+            "ordinal"
+          ],
+          "isUnique": true
+        },
+        "delivery_expiry": {
+          "name": "delivery_expiry",
+          "columns": [
+            "transport",
+            "expires",
+            "intent"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "delivery_attempts_intent_notification_intents_id_fk": {
+          "name": "delivery_attempts_intent_notification_intents_id_fk",
+          "tableFrom": "delivery_attempts",
+          "columnsFrom": [
+            "intent"
+          ],
+          "tableTo": "notification_intents",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "fixture_receipts": {
+      "name": "fixture_receipts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "receipt": {
+          "name": "receipt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "recorded": {
+          "name": "recorded",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "attempt": {
+          "name": "attempt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "fixture_receipts_receipt_unique": {
+          "name": "fixture_receipts_receipt_unique",
+          "columns": [
+            "receipt"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "fixture_receipts_id_notification_intents_id_fk": {
+          "name": "fixture_receipts_id_notification_intents_id_fk",
+          "tableFrom": "fixture_receipts",
+          "columnsFrom": [
+            "id"
+          ],
+          "tableTo": "notification_intents",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "fixture_receipts_attempt_delivery_attempts_id_fk": {
+          "name": "fixture_receipts_attempt_delivery_attempts_id_fk",
+          "tableFrom": "fixture_receipts",
+          "columnsFrom": [
+            "attempt"
+          ],
+          "tableTo": "delivery_attempts",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "recovery_actions": {
+      "name": "recovery_actions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ticket": {
+          "name": "ticket",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "recovery_actions_ticket_unique": {
+          "name": "recovery_actions_ticket_unique",
+          "columns": [
+            "ticket"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "recovery_actions_case_id_id_care_events_case_id_id_fk": {
+          "name": "recovery_actions_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "recovery_actions",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "recovery_actions_case_id_ticket_recovery_requests_case_id_id_fk": {
+          "name": "recovery_actions_case_id_ticket_recovery_requests_case_id_id_fk",
+          "tableFrom": "recovery_actions",
+          "columnsFrom": [
+            "case_id",
+            "ticket"
+          ],
+          "tableTo": "recovery_requests",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "recovery_operators": {
+      "name": "recovery_operators",
+      "columns": {
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revoked": {
+          "name": "revoked",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "recovery_operators_actor_user_id_fk": {
+          "name": "recovery_operators_actor_user_id_fk",
+          "tableFrom": "recovery_operators",
+          "columnsFrom": [
+            "actor"
+          ],
+          "tableTo": "user",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "recovery_requests": {
+      "name": "recovery_requests",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "operator": {
+          "name": "operator",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "original": {
+          "name": "original",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "recovery_case": {
+          "name": "recovery_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "recovery_run": {
+          "name": "recovery_run",
+          "columns": [
+            "original"
+          ],
+          "isUnique": false
+        },
+        "recovery_queue": {
+          "name": "recovery_queue",
+          "columns": [
+            "operator",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "recovery_requests_operator_recovery_operators_actor_fk": {
+          "name": "recovery_requests_operator_recovery_operators_actor_fk",
+          "tableFrom": "recovery_requests",
+          "columnsFrom": [
+            "operator"
+          ],
+          "tableTo": "recovery_operators",
+          "columnsTo": [
+            "actor"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "recovery_requests_case_id_id_care_events_case_id_id_fk": {
+          "name": "recovery_requests_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "recovery_requests",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "recovery_requests_case_id_original_care_events_case_id_id_fk": {
+          "name": "recovery_requests_case_id_original_care_events_case_id_id_fk",
+          "tableFrom": "recovery_requests",
+          "columnsFrom": [
+            "case_id",
+            "original"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "trial_dispositions": {
+      "name": "trial_dispositions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "review": {
+          "name": "review",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "prior": {
+          "name": "prior",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ordinal": {
+          "name": "ordinal",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "trial_decision_case": {
+          "name": "trial_decision_case",
+          "columns": [
+            "case_id",
+            "review",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "trial_decision_order": {
+          "name": "trial_decision_order",
+          "columns": [
+            "review",
+            "ordinal"
+          ],
+          "isUnique": true
+        },
+        "trial_decision_successor": {
+          "name": "trial_decision_successor",
+          "columns": [
+            "review",
+            "prior"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "trial_dispositions_case_id_id_care_events_case_id_id_fk": {
+          "name": "trial_dispositions_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "trial_dispositions",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "trial_dispositions_case_id_review_trial_reviews_case_id_id_fk": {
+          "name": "trial_dispositions_case_id_review_trial_reviews_case_id_id_fk",
+          "tableFrom": "trial_dispositions",
+          "columnsFrom": [
+            "case_id",
+            "review"
+          ],
+          "tableTo": "trial_reviews",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "trial_dispositions_case_id_review_prior_trial_dispositions_case_id_review_id_fk": {
+          "name": "trial_dispositions_case_id_review_prior_trial_dispositions_case_id_review_id_fk",
+          "tableFrom": "trial_dispositions",
+          "columnsFrom": [
+            "case_id",
+            "review",
+            "prior"
+          ],
+          "tableTo": "trial_dispositions",
+          "columnsTo": [
+            "case_id",
+            "review",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "trial_reviews": {
+      "name": "trial_reviews",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "case_id": {
+          "name": "case_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "snapshot": {
+          "name": "snapshot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "grant_id": {
+          "name": "grant_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "registry": {
+          "name": "registry",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "assignments": {
+          "name": "assignments",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "digest": {
+          "name": "digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "object_key": {
+          "name": "object_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "trial_review_case": {
+          "name": "trial_review_case",
+          "columns": [
+            "case_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "trial_review_package": {
+          "name": "trial_review_package",
+          "columns": [
+            "case_id",
+            "grant_id",
+            "digest"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "trial_reviews_case_id_id_care_events_case_id_id_fk": {
+          "name": "trial_reviews_case_id_id_care_events_case_id_id_fk",
+          "tableFrom": "trial_reviews",
+          "columnsFrom": [
+            "case_id",
+            "id"
+          ],
+          "tableTo": "care_events",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "trial_reviews_case_id_snapshot_patient_snapshots_case_id_id_fk": {
+          "name": "trial_reviews_case_id_snapshot_patient_snapshots_case_id_id_fk",
+          "tableFrom": "trial_reviews",
+          "columnsFrom": [
+            "case_id",
+            "snapshot"
+          ],
+          "tableTo": "patient_snapshots",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "trial_reviews_case_id_grant_id_care_grants_case_id_id_fk": {
+          "name": "trial_reviews_case_id_grant_id_care_grants_case_id_id_fk",
+          "tableFrom": "trial_reviews",
+          "columnsFrom": [
+            "case_id",
+            "grant_id"
+          ],
+          "tableTo": "care_grants",
+          "columnsTo": [
+            "case_id",
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

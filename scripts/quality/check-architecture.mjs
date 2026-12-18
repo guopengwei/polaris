@@ -107,7 +107,7 @@ function sqlLiteral(node, checker) {
     return value.arguments[0].text;
 }
 
-function d1Call(node, checker, report, unknown) {
+function d1Call(node, checker, report, unknown, script) {
   if (!ts.isCallExpression(node)) return;
   const call = methodCalled(node.expression, checker);
   if (
@@ -125,13 +125,19 @@ function d1Call(node, checker, report, unknown) {
   )
     return;
   if (!isDatabase(call.receiver, checker)) {
-    if (
-      ["batch", "transaction"].includes(call.name) &&
+    const untyped =
       checker.getTypeAtLocation(call.receiver).flags &
-        (ts.TypeFlags.Any | ts.TypeFlags.Unknown)
-    )
-      unknown(`untyped receiver for ${call.name}`);
-    return;
+      (ts.TypeFlags.Any | ts.TypeFlags.Unknown);
+    if (!untyped) return;
+    // JavaScript recovery scripts get D1 bindings from the local runtime
+    // without type information. Check these calls in both quality gates.
+    if (!script) {
+      if (call.name === "batch" || call.name === "transaction")
+        unknown(`untyped receiver for ${call.name}`);
+      return;
+    }
+    if (!["batch", "transaction", "prepare", "exec", "run"].includes(call.name))
+      return;
   }
   if (call.name === "batch" || call.name === "transaction")
     return report(`d1: ${call.name}`);
@@ -314,6 +320,7 @@ export function inspect(root, catalog, { onlyD1 = false } = {}) {
         data.checker,
         (msg) => errors.push(`${location()} ${msg}`),
         (reason) => unknown.push({ from: location(), reason }),
+        file.startsWith("scripts/"),
       );
       if (onlyD1 || !production(file)) return;
       const site = consoleSite(node, source, data.checker);

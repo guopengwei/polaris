@@ -1,0 +1,210 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": "./workers/ops/index.ts",
+  "compatibility_date": "2026-09-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "invocation_logs": false
+    }
+  },
+  "name": "polaris-ops",
+  "vars": {
+    "ENVIRONMENT": "production",
+    "CARE_SPACE_MODE": "private"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "polaris-v2-live-db",
+      "database_id": "00000000-0000-4000-8000-000000000003",
+      "migrations_dir": "drizzle/v2"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "polaris-v2-live-storage"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "polaris-v2-live-document",
+      "binding": "DOCUMENT_WORKFLOW",
+      "class_name": "DocumentIngestionWorkflow",
+      "script_name": "polaris-workflows"
+    },
+    {
+      "name": "polaris-v2-live-analysis",
+      "binding": "ANALYSIS_WORKFLOW",
+      "class_name": "ClinicalAnalysisWorkflow",
+      "script_name": "polaris-workflows"
+    },
+    {
+      "name": "polaris-v2-live-render",
+      "binding": "RENDER_WORKFLOW",
+      "class_name": "ArtifactRenderWorkflow",
+      "script_name": "polaris-workflows"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CARE_CASE_ROOM",
+        "class_name": "CareCaseRoom",
+        "script_name": "polaris-web"
+      }
+    ]
+  },
+  "queues": {
+    "consumers": [
+      {
+        "queue": "polaris-v2-live-notifications",
+        "dead_letter_queue": "polaris-v2-live-notifications-dead",
+        "max_batch_size": 5,
+        "max_retries": 3
+      }
+    ]
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+    }
+  ],
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "env": {
+    "development": {
+      "name": "polaris-ops-development",
+      "vars": {
+        "ENVIRONMENT": "development",
+        "CARE_SPACE_MODE": "fixture"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "polaris-v2-development-db",
+          "database_id": "00000000-0000-4000-8000-000000000001",
+          "migrations_dir": "drizzle/v2"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "R2",
+          "bucket_name": "polaris-v2-development-storage"
+        }
+      ],
+      "workflows": [
+        {
+          "name": "polaris-v2-development-document",
+          "binding": "DOCUMENT_WORKFLOW",
+          "class_name": "DocumentIngestionWorkflow",
+          "script_name": "polaris-workflows-development"
+        },
+        {
+          "name": "polaris-v2-development-analysis",
+          "binding": "ANALYSIS_WORKFLOW",
+          "class_name": "ClinicalAnalysisWorkflow",
+          "script_name": "polaris-workflows-development"
+        },
+        {
+          "name": "polaris-v2-development-render",
+          "binding": "RENDER_WORKFLOW",
+          "class_name": "ArtifactRenderWorkflow",
+          "script_name": "polaris-workflows-development"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "CARE_CASE_ROOM",
+            "class_name": "CareCaseRoom",
+            "script_name": "polaris-web-development"
+          }
+        ]
+      },
+      "queues": {
+        "consumers": [
+          {
+            "queue": "polaris-v2-development-notifications",
+            "dead_letter_queue": "polaris-v2-development-notifications-dead",
+            "max_batch_size": 5,
+            "max_retries": 3
+          }
+        ]
+      },
+      "triggers": {
+        "crons": ["*/5 * * * *"]
+      },
+      "compatibility_date": "2026-08-27"
+    },
+    "staging": {
+      "name": "polaris-ops-staging",
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "CARE_SPACE_MODE": "fixture"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "polaris-v2-staging-db",
+          "database_id": "00000000-0000-4000-8000-000000000002",
+          "migrations_dir": "drizzle/v2"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "R2",
+          "bucket_name": "polaris-v2-staging-storage"
+        }
+      ],
+      "workflows": [
+        {
+          "name": "polaris-v2-staging-document",
+          "binding": "DOCUMENT_WORKFLOW",
+          "class_name": "DocumentIngestionWorkflow",
+          "script_name": "polaris-workflows-staging"
+        },
+        {
+          "name": "polaris-v2-staging-analysis",
+          "binding": "ANALYSIS_WORKFLOW",
+          "class_name": "ClinicalAnalysisWorkflow",
+          "script_name": "polaris-workflows-staging"
+        },
+        {
+          "name": "polaris-v2-staging-render",
+          "binding": "RENDER_WORKFLOW",
+          "class_name": "ArtifactRenderWorkflow",
+          "script_name": "polaris-workflows-staging"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "CARE_CASE_ROOM",
+            "class_name": "CareCaseRoom",
+            "script_name": "polaris-web-staging"
+          }
+        ]
+      },
+      "queues": {
+        "consumers": [
+          {
+            "queue": "polaris-v2-staging-notifications",
+            "dead_letter_queue": "polaris-v2-staging-notifications-dead",
+            "max_batch_size": 5,
+            "max_retries": 3
+          }
+        ]
+      },
+      "triggers": {
+        "crons": ["*/5 * * * *"]
+      }
+    }
+  }
+}

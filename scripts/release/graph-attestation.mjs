@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
-import { DEPLOYMENT_ORDER } from "../deploy-all-workers.mjs";
+import { releaseTarget } from "../deploy-all-workers.mjs";
 import { inventory } from "./cutover.mjs";
 import { canonical, sha256 } from "./manifest.mjs";
 
@@ -8,10 +8,16 @@ const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu;
 const digest = /^sha256:[a-f0-9]{64}$/u;
 const releaseId = /^release-[a-f0-9]{32}$/u;
 
-export function graphDigest(versions) {
+export function graphDigest(versions, target = "v1") {
+  const { order } = releaseTarget(target);
   if (
-    Object.keys(versions).length !== DEPLOYMENT_ORDER.length ||
-    DEPLOYMENT_ORDER.some((path) => !uuid.test(versions[path]))
+    Object.keys(versions).length !== order.length ||
+    order.some(
+      (path) =>
+        !Object.hasOwn(versions, path) ||
+        typeof versions[path] !== "string" ||
+        !uuid.test(versions[path]),
+    )
   ) {
     throw new Error("release_graph_incomplete");
   }

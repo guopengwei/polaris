@@ -172,21 +172,24 @@ it("deduplicates concurrent requests, applies cooldown/provider hints, and enfor
 it("limits the patient to ten replacements across independent issues and rejects idempotency reuse", async () => {
   const later = new Date(now.getTime() + 172800000);
   for (let index = 0; index < 11; index++) await item(`shared:${index}`);
-  const accepted = await Promise.allSettled(
-    Array.from({ length: 11 }, (_, index) =>
-      claimResolutionCommand(command(`shared:${index}`, 1), later),
-    ),
+  const commands = Array.from({ length: 11 }, (_, index) =>
+    command(`shared:${index}`, 1),
+  );
+  const outcomes = await Promise.allSettled(
+    commands.map((input) => claimResolutionCommand(input, later)),
   );
   expect(
-    accepted.filter((result) => result.status === "fulfilled"),
+    outcomes.filter((result) => result.status === "fulfilled"),
   ).toHaveLength(10);
   expect(
-    accepted.filter((result) => result.status === "rejected"),
-  ).toHaveLength(1);
+    outcomes.filter((result) => result.status === "rejected"),
+  ).toMatchObject([{ reason: { status: 429 } }]);
+  // Hashing can finish out of order. Only a committed key can conflict.
+  const winner = commands.find(
+    (_, index) => outcomes[index]?.status === "fulfilled",
+  );
+  if (!winner) throw new Error("Expected a committed request");
   await expect(
-    claimResolutionCommand(
-      { ...command("shared:0", 1), decision: "different" },
-      later,
-    ),
+    claimResolutionCommand({ ...winner, decision: "different" }, later),
   ).rejects.toMatchObject({ status: 409 });
 });

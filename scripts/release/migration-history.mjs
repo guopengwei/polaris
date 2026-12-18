@@ -28,7 +28,16 @@ WHERE sql IS NOT NULL AND (tbl_name GLOB 'mtb_replacement_*'
   OR (type = 'table' AND name = 'case_refresh_items'))
 ORDER BY type, name`;
 
+export function assertV1Database(environment, databaseId) {
+  if (
+    !databaseId ||
+    installations[environment]?.database !== sha256(databaseId)
+  )
+    throw new Error("cutover_database_identity_mismatch");
+}
+
 export function pendingMigrations(migrations, environment, databaseId, query) {
+  assertV1Database(environment, databaseId);
   const rows = query(
     "SELECT id, name, applied_at FROM d1_migrations ORDER BY id",
   );

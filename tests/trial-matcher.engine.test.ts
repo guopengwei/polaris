@@ -1670,10 +1670,17 @@ describe("trial match phases", () => {
       json: async () => ({ studies: [] }),
     });
 
-    await runner.runCanonical({
-      patientId,
-      contextSummary: longContext,
-    });
+    // The provider receives the remaining time on an absolute deadline.
+    // Pin the clock so the full-budget assertion below is deterministic.
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now());
+    try {
+      await runner.runCanonical({
+        patientId,
+        contextSummary: longContext,
+      });
+    } finally {
+      clock.mockRestore();
+    }
 
     // Verify the first call to generateContent (extractSearchTerms) contained the full text
     const callArgs = mockGenerateContent.mock.calls[0]?.[0] as {

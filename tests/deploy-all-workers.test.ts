@@ -25,7 +25,26 @@ describe("deploy-all-workers script", () => {
       .map((entry) => entry.name)
       .sort();
 
-    expect([...DEPLOYMENT_ORDER].sort()).toEqual(actualConfigs);
+    const v2 = findWranglerConfigs("v2");
+    expect(v2).toEqual([
+      "wrangler.workflows.jsonc",
+      "wrangler.v2.jsonc",
+      "wrangler.ops.jsonc",
+    ]);
+    expect([...DEPLOYMENT_ORDER, ...v2].sort()).toEqual(actualConfigs);
+    expect(() => findWranglerConfigs("unknown")).toThrow();
+    expect(() =>
+      findWranglerConfigs(
+        "v2",
+        actualConfigs.slice(1).concat("wrangler.other.jsonc"),
+      ),
+    ).toThrow();
+    expect(() =>
+      findWranglerConfigs(
+        "v2",
+        actualConfigs.filter((n) => n !== "wrangler.ops.jsonc"),
+      ),
+    ).toThrow();
   });
 
   it("deploys second-opinion before the main app", () => {

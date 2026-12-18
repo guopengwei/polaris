@@ -1,5 +1,19 @@
 name: Verify staging browser
 on:
+  workflow_dispatch:
+    inputs:
+      require_attention:
+        description: Run the full synthetic attention suite
+        type: boolean
+        default: false
+      rehearse_future_activation:
+        description: Rehearse future-only activation and rollback instead
+        type: boolean
+        default: false
+      prepared_release_id:
+        description: Staging release ID for the optional rehearsal
+        type: string
+        default: ""
   workflow_call:
     outputs:
       verified_sha:

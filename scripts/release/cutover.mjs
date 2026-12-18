@@ -2,13 +2,14 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { DEPLOYMENT_ORDER, parseJsonc } from "../deploy-all-workers.mjs";
 import {
-  assertRelease,
-  assertRevision,
-} from "../quality/check-required-gates.mjs";
+  DEPLOYMENT_ORDER,
+  findWranglerConfigs,
+  parseJsonc,
+  releaseTarget,
+} from "../deploy-all-workers.mjs";
 import { canonical } from "./manifest.mjs";
-import { pendingMigrations } from "./migration-history.mjs";
+import { assertV1Database, pendingMigrations } from "./migration-history.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const config = (name) => parseJsonc(readFileSync(resolve(root, name), "utf8"));
@@ -56,6 +57,8 @@ function wrangler(args, write = false) {
 }
 
 export function inventory(environment, run = wrangler) {
+  if (releaseTarget().id !== "v1") throw new Error("v1 cutover only");
+  findWranglerConfigs("v1");
   const target = targetArgs(environment);
   const source = config("wrangler.jsonc");
   const db = (target.length ? source.env.staging : source).d1_databases.find(
@@ -68,6 +71,7 @@ export function inventory(environment, run = wrangler) {
     !uuid.test(db.database_id)
   )
     throw new Error("cutover_binding_mismatch");
+  assertV1Database(environment, db.database_id);
   const args = ["DB", "--remote", "--config", "wrangler.jsonc", ...target];
   const query = (sql) => {
     const result = JSON.parse(
@@ -110,8 +114,7 @@ export function inventory(environment, run = wrangler) {
   };
 }
 
-// Query only aggregate release metadata. A successful migration followed by a
-// failed rollout must NOT turn the next attempt into an unguarded no-op.
+// Optional audit of an already deployed v1 graph.
 export function hasQualifiedGraph(query, versions, gitSha) {
   const names = DEPLOYMENT_ORDER.map((path) => config(path).name);
   const matches = DEPLOYMENT_ORDER.map((path, index) => {
@@ -196,20 +199,11 @@ SELECT
 export const drainQuery = reviewDrainQuery(historicalPins);
 export const pinnedDrainQuery = reviewDrainQuery(pinnedHistoricalReviews);
 
-export function applyCutover(target, env, head, run = wrangler) {
+export function applyCutover(target, run = wrangler) {
   const environment = target === "production-direct" ? "production" : target;
-  assertRelease(env.GITHUB_REF, head, env.VERIFIED_SHA);
-  assertRevision(head, env.GITHUB_SHA);
-  if (target === "production") assertRevision(head, env.BROWSER_VERIFIED_SHA);
-  if (
-    ![env.GITHUB_RUN_ID, env.GITHUB_RUN_ATTEMPT].every((v) =>
-      /^[1-9]\d*$/u.test(v),
-    ) ||
-    !/^[a-f\d]{32}$/iu.test(env.CLOUDFLARE_ACCOUNT_ID)
-  )
-    throw new Error("cutover_run_identity_required");
   const db = inventory(environment, run);
   const pending = db.pending();
+  if (!pending.length) return;
   const activeVersions = db.versions();
   function check(afterPinning) {
     const rows = db.query(afterPinning ? pinnedDrainQuery : drainQuery);
@@ -229,7 +223,7 @@ export function applyCutover(target, env, head, run = wrangler) {
   }
   if (!same(db.pending(), pending)) throw new Error("cutover_history_changed");
   const before = check(!pending.includes("0104_release_repair.sql"));
-  if (pending.length) db.apply();
+  db.apply();
   if (db.pending().length) throw new Error("cutover_incomplete");
   if (!same(db.versions(), activeVersions))
     throw new Error("cutover_worker_changed");
@@ -250,9 +244,5 @@ if (
   pathToFileURL(process.argv[1]).href === import.meta.url
 ) {
   if (process.argv.length !== 3) throw new Error("cutover_target_required");
-  const head = execFileSync("git", ["rev-parse", "HEAD"], {
-    cwd: root,
-    encoding: "utf8",
-  }).trim();
-  applyCutover(process.argv[2], process.env, head);
+  applyCutover(process.argv[2]);
 }

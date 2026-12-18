@@ -1,5 +1,8 @@
 # Database operations
 
+For [Care Space v2](deployment.md#care-space-v2), use its own D1 binding and
+`drizzle/v2` journal. This page covers v1.
+
 D1 is the relational system of record and Drizzle defines its TypeScript
 schema. Run remote commands only after confirming the active Cloudflare account
 and explicit target.
@@ -98,8 +101,8 @@ pnpm db:apply
 
 The remote aliases `pnpm db:apply:staging` and `pnpm db:apply-prod` are
 [release workflow](deployment.md#case-refresh-release-preparation-and-cutover)
-entry points. They require the verified main revision and an inventory of the
-existing database and deployed graph. They are not bootstrap commands.
+entry points. They inspect an existing database. When migrations are pending,
+they also inspect the deployed graph. They do not require CI results.
 
 Inspect migration status with the matching `pnpm exec wrangler d1 migrations
 list DB` command and the same `--local`, `--remote`, `--env`, and `--config`
@@ -144,9 +147,9 @@ the migrated database in place.
 
 ### Automated migration checks
 
-The release workflow captures a D1 recovery bookmark and checks the verified
-main revision, ordered migration history, single-version traffic on all 19
-Workers and outstanding database work. Active admission leases, active
+The v1 workflow captures a D1 recovery bookmark and checks ordered migration
+history. If SQL is pending, it checks single-version traffic on all 19 Workers
+and outstanding database work. Active admission leases, active
 exports, pending refresh jobs or unsafe refreshes stop the migration. After
 applying pending SQL, it checks the journal and Worker inventory again and
 verifies that the activation revision and historical review count stayed
@@ -162,12 +165,11 @@ retrying. A clinical pointer rollback leaves the schema and binaries unchanged.
 The managed Worker uploader, manual deploy commands and qualified app promotion
 invalidate forward activation before changing traffic. Each environment's D1
 database serializes deployment generations. A completed deployment proves all
-19 Workers have exactly one version at 100%. The protected prepare job then
+19 Workers have exactly one version at 100%. Optional contract recording then
 re-reads the live inventory and attaches the matching signed manifest to that
 generation. Forward activation and the pointer compare-and-swap run in one
-D1 statement; attestation expires after 24 hours. Rerun protected preparation
-if it has aged out. Direct production deployments and standalone promotions do
-not renew browser qualification.
+D1 statement; attestation expires after 24 hours. Repeat contract recording
+if it has aged out. Standalone deployments and promotions leave clinical activation separate.
 
 Use managed deploy commands for every traffic mutation. Raw Wrangler version
 deploys, dashboard traffic changes and other out-of-band writes are not
@@ -188,7 +190,7 @@ activation is needed. A pointer-only rollback never deploys old binaries;
 confirm the previous contract is supported by the verified graph before
 selecting it.
 
-A staging rehearsal takes the exact release ID from the qualifying job and
+A staging rehearsal takes the exact release ID from the staging recording step and
 refuses a baseline whose broad-refresh work could be suspended. Before
 switching, it records the baseline and scope in the rehearsal evidence; the
 activation event includes the baseline ID/revision for durable recovery if

@@ -189,15 +189,15 @@ cancelled or unsuccessful. Browser coverage depends on how the run started.
 | --- | --- |
 | Pull request or push to `main` | The workflow expects the browser job to skip. |
 | Manual Verify | Runs against the deployed revision when `PLAYWRIGHT_BASE_URL` is set. Attention fixtures are optional. |
-| Prepare release with `target=all` | Checks the staging SHA before and after the full suite. Production preparation waits for success. |
-| Prepare release with `target=production` | [Direct code deploy](../operations/deployment.md#direct-production-deployment) skips browser qualification and refuses pending SQL. |
+| Deploy Polaris, either system and any target | Browser verification runs separately. Deployment applies pending migrations. |
+| Manual Verify staging browser | Can run the full attention matrix or a separate activation rehearsal. |
 
 ### Release attention fixtures
 
 The [release reporter](../../scripts/quality/staging-browser.ts) requires all
 68 checks to pass exactly once. At each of four widths it expects nine
 accessibility checks, three authenticated journeys and five attention cases.
-For the release job, provision fresh **synthetic** records on the isolated staging
+For the optional full browser job, provision fresh **synthetic** records on the isolated staging
 Worker before launch. Set the staging environment secret
 `PLAYWRIGHT_ATTENTION_FIXTURE_JSON` to an object with `synthetic: true`, `revision`
 (the full 40-character Git SHA) and a `scenarios` map. Never commit this file or use real records.

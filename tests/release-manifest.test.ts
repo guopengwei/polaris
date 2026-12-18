@@ -142,6 +142,7 @@ it("exports the original signed legacy baseline when a later release changes ver
     mkdirSync(join(root, ".scratch"));
     for (const path of [
       "scripts/deploy-all-workers.mjs",
+      "scripts/release/v2-config.mjs",
       "scripts/release/manifest.mjs",
       "scripts/release/legacy-baseline.mjs",
       "scripts/release/record-legacy-baseline.mjs",

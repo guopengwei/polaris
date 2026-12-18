@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { v2Order, validateV2Configs } from "./release/v2-config.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const projectRoot = dirname(dirname(__filename));
@@ -63,44 +64,44 @@ export function resolveDeploymentEnvironment(envName) {
   return envName;
 }
 
-/**
- * Find all wrangler config files in the project root
- * Workers are deployed in a specific order to respect service bindings:
- * 1. Service workers (guideline, deep-search, ai, doc, second-opinion) - deployed first as they're bound to main app
- * 2. Main app - depends on service workers
- * 3. Queue consumers and scheduled workers - can be deployed in any order
- * 4. Analytics worker
- */
-export function findWranglerConfigs() {
-  const entries = readdirSync(projectRoot, { withFileTypes: true });
+export function releaseTarget(target = process.env.POLARIS_TARGET ?? "v1") {
+  if (target === "v1")
+    return {
+      id: target,
+      order: DEPLOYMENT_ORDER,
+      source: APP_SOURCE_CONFIG,
+      build: APP_BUILD_CONFIG,
+      migrations: "drizzle",
+    };
+  if (target === "v2")
+    return {
+      id: target,
+      order: v2Order,
+      source: "wrangler.v2.jsonc",
+      build: "build-v2/server/wrangler.json",
+      migrations: "drizzle/v2",
+    };
+  throw new Error("Unknown Polaris release target");
+}
 
-  const allConfigs = entries
-    .filter(
-      (entry) =>
-        entry.isFile() &&
-        entry.name.startsWith("wrangler") &&
-        entry.name.endsWith(".jsonc") &&
-        !entry.name.endsWith(".jsonc.example"),
-    )
-    .map((entry) => entry.name);
-
-  // Sort by deployment order, append any unexpected configs at the end
-  return allConfigs.sort((a, b) => {
-    const indexA = DEPLOYMENT_ORDER.indexOf(a);
-    const indexB = DEPLOYMENT_ORDER.indexOf(b);
-
-    // If both are in the order list, sort by position
-    if (indexA !== -1 && indexB !== -1) {
-      return indexA - indexB;
-    }
-
-    // Prioritize configs in the order list
-    if (indexA !== -1) return -1;
-    if (indexB !== -1) return 1;
-
-    // For configs not in the list, sort alphabetically
-    return a.localeCompare(b);
-  });
+export function findWranglerConfigs(
+  target = "v1",
+  files = readdirSync(projectRoot),
+) {
+  const { order } = releaseTarget(target);
+  const names = files.filter(
+    (name) => name.startsWith("wrangler") && name.endsWith(".jsonc"),
+  );
+  const known = new Set([...DEPLOYMENT_ORDER, ...v2Order]);
+  if (
+    names.some((n) => !known.has(n)) ||
+    order.some((n) => names.filter((v) => v === n).length !== 1)
+  )
+    throw new Error(
+      "Worker graph does not match the approved deployment order",
+    );
+  if (target === "v2") validateV2Configs();
+  return [...order];
 }
 
 export function findConfigsMissingEnvironment(configPaths, envName) {
@@ -180,7 +181,7 @@ export function buildDeployArgs(configPath, envName) {
     resolveDeployConfigPath(configPath),
   ];
 
-  if (envName) {
+  if (envName && !v2Order.includes(configPath)) {
     args.push("--env", envName);
   }
 
@@ -188,6 +189,10 @@ export function buildDeployArgs(configPath, envName) {
 }
 
 export function resolveDeployConfigPath(configPath) {
+  if (v2Order.includes(configPath)) {
+    const role = ["workflows", "server", "ops"][v2Order.indexOf(configPath)];
+    return `build-v2/${role}/wrangler.json`;
+  }
   if (configPath === APP_SOURCE_CONFIG) {
     return APP_BUILD_CONFIG;
   }
@@ -295,11 +300,26 @@ export async function deploy(
   {
     run = execCommand,
     prepare = prepareBuild,
+    prepareV2 = async (target) => {
+      const { verifyDeployment } = await import("./v2/verify-build.mjs");
+      verifyDeployment(target);
+    },
     openGraph = openDeploymentGraph,
   } = {},
 ) {
   const { env, dryRun, skipBuild } = parseArgs(argv);
   const target = env ?? "production"; // Only a dry run can omit --env.
+  const release = releaseTarget();
+  const order = findWranglerConfigs(release.id);
+  if (
+    configs.join() !== order.join() &&
+    !(
+      release.id === "v1" &&
+      configs.length === 1 &&
+      configs[0] === release.source
+    )
+  )
+    throw new Error("Unexpected deployment inventory");
   const deploymentEnv = resolveDeploymentEnvironment(target);
   const missing = findConfigsMissingEnvironment(configs, deploymentEnv);
   if (!configs.length || missing.length)
@@ -308,7 +328,10 @@ export async function deploy(
     );
 
   if (dryRun) {
-    if (!skipBuild) console.log(`[dry-run] ${target}: pnpm build`);
+    if (!skipBuild)
+      console.log(
+        `[dry-run] ${target}: ${release.id === "v2" ? `CLOUDFLARE_ENV=${target} pnpm v2:build` : "pnpm build"}`,
+      );
     for (const config of configs)
       console.log(
         `[dry-run] ${target}: pnpm ${buildDeployArgs(config, deploymentEnv).join(" ")}`,
@@ -319,6 +342,19 @@ export async function deploy(
   const environment = { ...process.env };
   if (environment.CLOUDFLARE_ENV && environment.CLOUDFLARE_ENV !== target)
     throw new Error("CLOUDFLARE_ENV conflicts with the deployment target");
+  if (release.id === "v2") {
+    if (!skipBuild)
+      await run("pnpm", ["v2:build"], {
+        ...environment,
+        CLOUDFLARE_ENV: target,
+      });
+    await prepareV2(target);
+    // Vite already resolved the selected environment into every emitted file.
+    delete environment.CLOUDFLARE_ENV;
+    for (const config of configs)
+      await deployWorker(config, undefined, run, environment);
+    return;
+  }
   if (deploymentEnv) environment.CLOUDFLARE_ENV = deploymentEnv;
   else delete environment.CLOUDFLARE_ENV;
   if (!skipBuild) await run("pnpm", ["build"], environment);
@@ -331,11 +367,7 @@ export async function deploy(
 }
 
 export async function main(argv = process.argv.slice(2), dependencies = {}) {
-  const configs = findWranglerConfigs();
-  if (configs.join() !== DEPLOYMENT_ORDER.join())
-    throw new Error(
-      "Worker graph does not match the approved deployment order",
-    );
+  const configs = findWranglerConfigs(releaseTarget().id);
   await deploy(argv, configs, dependencies);
 }
 

@@ -6,6 +6,11 @@ import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { markdownAsText } from "./config/markdown-as-text.vite";
 import { reactPdfKitCloudflareCompat } from "./config/react-pdf-kit-cloudflare.vite";
+import { offlineReviewBoundary } from "./config/v2/offline-review.vite";
+import {
+  findWranglerConfigs,
+  releaseTarget,
+} from "./scripts/deploy-all-workers.mjs";
 import { clientArchitectureGuard } from "./scripts/quality/check-architecture.mjs";
 
 const INITIAL_SHELL_LUCIDE_ICONS = new Set([
@@ -85,7 +90,11 @@ function initialShellIconChunk(id: string) {
   }
 }
 
+const target = releaseTarget();
+const v2 = target.id === "v2";
+if (v2) findWranglerConfigs("v2");
 export default defineConfig(({ command }) => ({
+  publicDir: v2 ? false : "public",
   define: {
     "import.meta.env.POLARIS_BUILD_SHA": JSON.stringify(
       command === "build"
@@ -99,8 +108,25 @@ export default defineConfig(({ command }) => ({
     markdownAsText(),
     cloudflare({
       viteEnvironment: { name: "ssr" },
+      configPath: target.source,
+      ...(v2 && {
+        remoteBindings: false,
+        persistState: { path: ".wrangler/v2-state" },
+        auxiliaryWorkers: [
+          {
+            configPath: "wrangler.workflows.jsonc",
+            viteEnvironment: { name: "workflows" },
+          },
+          {
+            configPath: "wrangler.ops.jsonc",
+            viteEnvironment: { name: "ops" },
+          },
+        ],
+      }),
     }),
-    tailwindcss(),
+    ...(v2
+      ? [offlineReviewBoundary(), reactPdfKitCloudflareCompat()]
+      : [tailwindcss()]),
     reactRouter(),
     tsconfigPaths(),
   ],
@@ -110,6 +136,10 @@ export default defineConfig(({ command }) => ({
   environments:
     command === "build"
       ? {
+          ...(v2 && {
+            workflows: { build: { outDir: "build-v2/workflows" } },
+            ops: { build: { outDir: "build-v2/ops" } },
+          }),
           client: {
             build: {
               rollupOptions: {

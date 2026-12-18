@@ -1,5 +1,9 @@
 # Operational scripts
 
+The [Care Space local rehearsal](../docs/operations/care-space-local.md) uses
+`scripts/v2/` and `scripts/db/v2-migrations.mjs`. Keep its fixture resources
+separate from the v1 operations below.
+
 ## Terminal job-state reconciliation
 
 Audit canonical/owner terminal mismatches, unsettled payments, stale document

@@ -1,6 +1,9 @@
 # Configuration reference
 
-Polaris has three configuration layers. Keep their responsibilities separate.
+Care Space v2 uses [its own manifest](../../config/v2/env.manifest.json) and
+[separate installation settings](../operations/deployment.md#care-space-v2).
+
+V1 has three configuration layers. Keep their responsibilities separate.
 
 | Layer | Source | Contains |
 | --- | --- | --- |

@@ -5,9 +5,11 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  DEPLOYMENT_ORDER,
+  checkBuildTarget,
+  findWranglerConfigs,
   parseJsonc,
   prepareAppBuildConfig,
+  releaseTarget,
   resolveDeployConfigPath,
 } from "../deploy-all-workers.mjs";
 
@@ -79,13 +81,17 @@ export function uploadWorkerVersions(
   run = wrangler,
   proxyDomainVerified = false,
 ) {
+  const target = releaseTarget();
+  if (!["staging", "production"].includes(environment))
+    throw new Error("Unknown release environment");
   const targetArgs = (source) => {
     const args = ["--config", resolveDeployConfigPath(source)];
-    if (environment !== "production") args.push("--env", environment);
+    if (target.id === "v1" && environment !== "production")
+      args.push("--env", environment);
     return args;
   };
   const versions = {};
-  for (const source of DEPLOYMENT_ORDER) {
+  for (const source of findWranglerConfigs(target.id)) {
     const args = targetArgs(source);
     const output = run(["versions", "upload", ...args], true);
     const id = output.match(
@@ -148,13 +154,29 @@ if (
     : process.argv[3];
   const outputPath = resolve(
     projectRoot,
-    outputArgument ?? ".scratch/worker-versions.json",
+    outputArgument ??
+      (releaseTarget().id === "v2"
+        ? ".scratch/v2-worker-versions.json"
+        : ".scratch/worker-versions.json"),
   );
-  prepareAppBuildConfig(environment === "production" ? undefined : environment);
+  const release = releaseTarget();
+  if (release.id === "v2") {
+    const { verifyDeployment } = await import("../v2/verify-build.mjs");
+    verifyDeployment(environment);
+  } else {
+    checkBuildTarget(
+      JSON.parse(readFileSync(resolve(projectRoot, release.build), "utf8")),
+      environment,
+    );
+    prepareAppBuildConfig(
+      environment === "production" ? undefined : environment,
+    );
+  }
   const deploy = process.argv.includes("--deploy");
-  const db = deploy ? inventory(environment) : null;
+  const deployV1 = deploy && release.id === "v1";
+  const db = deployV1 ? inventory(environment) : null;
   const proxyDomainVerified =
-    deploy && (await existingProxyDomain(environment));
+    deployV1 && (await existingProxyDomain(environment));
   const generation = db && beginGraphDeployment(db.query);
   const versions = uploadWorkerVersions(
     environment,

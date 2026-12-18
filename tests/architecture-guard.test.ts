@@ -232,3 +232,32 @@ it("allows historical grant display and rejects using the grant to infer viewer 
     "derived permission in app/projection.ts:project",
   );
 });
+
+it("blocks untyped D1 writes in JavaScript recovery scripts, including aliases", () => {
+  const root = fixture({
+    "scripts/v2/recover.mjs": `
+ export async function recover({DB:db,ANALYSIS_WORKFLOW:worker}) {
+   await db.batch([]);
+   const send=db["batch"].bind(db);
+   await send([]);
+   const {transaction:tx}=db;
+   await tx(()=>{});
+   await db.prepare("BEGIN IMMEDIATE").run();
+   await db.exec("SELECT 1; COMMIT");
+   await db.prepare("SELECT 'COMMIT'").first();
+   await worker.createBatch([]);
+   const other={batch(){}}; other.batch();
+ }
+ `,
+    "scripts/db/upgrade.mjs": `export function apply(db){return db["batch"]([])}`,
+  });
+  for (const onlyD1 of [false, true]) {
+    const { errors } = inspect(root, baseline, { onlyD1 });
+    expect(errors.filter((e) => e.endsWith("d1: batch"))).toHaveLength(3);
+    expect(errors.filter((e) => e.endsWith("d1: transaction"))).toHaveLength(1);
+    expect(
+      errors.filter((e) => e.endsWith("d1: SQL transaction control")),
+    ).toHaveLength(2);
+    expect(errors).toHaveLength(6);
+  }
+});

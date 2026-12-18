@@ -2,7 +2,15 @@ import { readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { gzipSync } from "node:zlib";
 
-const BUILD_ASSET_DIR = join(process.cwd(), "build", "client", "assets");
+import { releaseTarget } from "../deploy-all-workers.mjs";
+
+const v2 = releaseTarget().id === "v2";
+const BUILD_ASSET_DIR = join(
+  process.cwd(),
+  v2 ? "build-v2" : "build",
+  "client",
+  "assets",
+);
 const BUDGETS = Object.freeze({
   javascriptFiles: 90,
   javascriptGzipBytes: 220 * 1024,
@@ -157,15 +165,34 @@ async function measureRoute(routeId) {
   return measured;
 }
 
-const measured = await measureRoute("routes/dashboard/assistant");
-if (!json) console.log(formatMeasurement("Assistant initial route", measured));
+if (v2) {
+  const { bundleIdentity } = await import("../v2/verify-build.mjs");
+  if (bundleIdentity("build-v2/client").gzipBytes > 200 * 1024)
+    failures.push("Care Space client exceeds 200 KiB gzip");
+}
+const measured = await measureRoute(v2 ? "case" : "routes/dashboard/assistant");
+if (!json)
+  console.log(
+    formatMeasurement(
+      v2 ? "Care Space case route" : "Assistant initial route",
+      measured,
+    ),
+  );
 if (measured.javascriptFiles > BUDGETS.javascriptFiles) {
   failures.push(
     `JavaScript file count ${measured.javascriptFiles} exceeds ${BUDGETS.javascriptFiles}`,
   );
 }
 
-for (const [name, baseline] of Object.entries(ROUTE_BASELINES)) {
+const baselines = v2
+  ? {
+      home: { routeId: "home" },
+      submit: { routeId: "submit" },
+      inbox: { routeId: "inbox" },
+      recovery: { routeId: "recovery" },
+    }
+  : ROUTE_BASELINES;
+for (const [name, baseline] of Object.entries(baselines)) {
   const routeMeasured = await measureRoute(baseline.routeId);
   if (!json)
     console.log(

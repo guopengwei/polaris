@@ -9,8 +9,10 @@ declare module "sql.js" {
   }
 
   export interface Database {
+    run(sql: string, values?: unknown[]): Database;
     prepare(query: string): Statement;
-    exec(sql: string): void;
+    exec(sql: string): { columns: string[]; values: unknown[][] }[];
+    create_function(name: string, callback: () => number): Database;
     close(): void;
     export(): Uint8Array;
   }

@@ -1,42 +1,40 @@
-name: Prepare Case Refresh release
+name: Deploy Polaris
 
 on:
   workflow_dispatch:
     inputs:
-      target:
-        description: Release environment set
+      system:
+        description: Worker graph
         required: true
-        default: all
         type: choice
-        options:
-          - all
-          - production
-      rehearse_future_activation:
-        description: Rehearse future-only activation and rollback in staging
-        required: false
-        default: false
-        type: boolean
+        default: v1
+        options: [v1, v2]
+      target:
+        description: Deployment environment
+        required: true
+        type: choice
+        default: staging
+        options: [staging, production, all]
 
 permissions:
   contents: read
 
-concurrency:
-  group: polaris-release
-  cancel-in-progress: false
-
 jobs:
-  quality:
-    uses: ./.github/workflows/quality-gates.yml
-    with:
-      mode: release-core
-  staging:
-    if: github.ref == 'refs/heads/main' && inputs.target == 'all'
-    needs: quality
+  deploy:
+    strategy:
+      fail-fast: false
+      matrix:
+        destination: ${{ fromJSON(inputs.target == 'all' && '["staging","production"]' || format('["{0}"]', inputs.target)) }}
+    concurrency:
+      group: polaris-release-${{ inputs.system }}-${{ matrix.destination }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
-    environment: production
     env:
-      # Vite chunk rendering exceeds the runner's default Node heap.
       NODE_OPTIONS: --max-old-space-size=4096
+      POLARIS_TARGET: ${{ inputs.system }}
+      TARGET: ${{ matrix.destination }}
+      POLARIS_V2_STAGING_DATABASE_ID: ${{ vars.POLARIS_V2_STAGING_DATABASE_ID }}
+      POLARIS_V2_PRODUCTION_DATABASE_ID: ${{ vars.POLARIS_V2_PRODUCTION_DATABASE_ID }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,285 +45,52 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Verify release commit before remote writes
-        env:
-          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
-        run: node scripts/quality/check-required-gates.mjs release
-      - run: pnpm build
-        env:
-          CLOUDFLARE_ENV: staging
-      - name: Ensure Case Refresh queues exist
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/release/ensure-case-refresh-queues.mjs staging
-      - name: Capture staging D1 recovery bookmark
+      - name: Build the selected system
+        run: |
+          if [[ "$TARGET" == staging || "$POLARIS_TARGET" == v2 ]]; then
+            export CLOUDFLARE_ENV="$TARGET"
+          fi
+          pnpm build
+      - name: Apply v1 migrations and deploy immutable versions
+        if: inputs.system == 'v1'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler d1 time-travel info DB --env staging --json
-      - name: Check durable work and apply staging migrations
+        run: |
+          node scripts/release/ensure-case-refresh-queues.mjs "$TARGET"
+          args=()
+          if [[ "$TARGET" == staging ]]; then args=(--env staging); fi
+          pnpm exec wrangler d1 time-travel info DB --config wrangler.jsonc "${args[@]}" --json
+          node scripts/release/cutover.mjs "$TARGET"
+          node scripts/release/upload-worker-versions.mjs "$TARGET" ".scratch/worker-versions-$TARGET.json" --deploy
+      - name: Apply v2 migrations and deploy Workflows, Web and Ops
+        if: inputs.system == 'v2'
         env:
-          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm db:apply:staging
-      - name: Upload and qualify immutable staging Worker versions
+        run: |
+          pnpm v2:db --env "$TARGET"
+          pnpm deploy:all --env "$TARGET" --skip-build
+      - name: Record v1 contracts after deployment when signing is configured
+        if: inputs.system == 'v1' && inputs.target == 'all'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: >-
-          node scripts/release/upload-worker-versions.mjs staging
-          .scratch/worker-versions-staging.json --deploy
+          RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
+        run: |
+          if [[ -z "$RELEASE_MANIFEST_SIGNING_KEY" ]]; then
+            echo "No signing key configured. Skipping contract recording."
+            exit 0
+          fi
+          manifest=".scratch/release-manifest-$TARGET.json"
+          node scripts/release/create-manifest.mjs --environment "$TARGET" --versions ".scratch/worker-versions-$TARGET.json" --output "$manifest"
+          node scripts/release/record-prepared-release.mjs "$manifest" "$TARGET"
+          node scripts/release/record-legacy-baseline.mjs "$manifest" "$TARGET" ".scratch/release-manifest-legacy-$TARGET.json"
       - uses: actions/upload-artifact@v7
+        if: always() && inputs.system == 'v1'
         with:
-          name: staged-worker-versions
-          include-hidden-files: true
-          if-no-files-found: error
-          path: .scratch/worker-versions-staging.json
-  browser:
-    needs: [quality, staging]
-    if: always() && !cancelled() && needs.quality.result == 'success' && inputs.target == 'all' && needs.staging.result == 'success'
-    uses: ./.github/workflows/staging-browser.yml
-    with:
-      require_attention: true
-    secrets:
-      PLAYWRIGHT_ATTENTION_FIXTURE_JSON: ${{ secrets.PLAYWRIGHT_ATTENTION_FIXTURE_JSON }}
-      PLAYWRIGHT_PATIENT_EMAIL: ${{ secrets.PLAYWRIGHT_PATIENT_EMAIL }}
-      PLAYWRIGHT_PATIENT_PASSWORD: ${{ secrets.PLAYWRIGHT_PATIENT_PASSWORD }}
-      PLAYWRIGHT_CAREGIVER_EMAIL: ${{ secrets.PLAYWRIGHT_CAREGIVER_EMAIL }}
-      PLAYWRIGHT_CAREGIVER_PASSWORD: ${{ secrets.PLAYWRIGHT_CAREGIVER_PASSWORD }}
-      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
-      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
-  qualify_staging:
-    needs: [quality, staging, browser]
-    outputs:
-      release_id: ${{ steps.record.outputs.release_id }}
-    if: inputs.target == 'all' && needs.browser.outputs.verified_sha == github.sha
-    runs-on: ubuntu-latest
-    environment: production
-    env:
-      # Vite chunk rendering exceeds the runner's default Node heap.
-      NODE_OPTIONS: --max-old-space-size=4096
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Verify release commit before remote writes
-        env:
-          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
-        run: node scripts/quality/check-required-gates.mjs release
-      - uses: actions/download-artifact@v8
-        with:
-          name: staged-worker-versions
-          path: .scratch
-      - name: Create signed staging release manifest
-        env:
-          BROWSER_VERIFIED_SHA: ${{ needs.browser.outputs.verified_sha }}
-          RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
-        run: >-
-          node scripts/release/create-manifest.mjs
-          --environment staging
-          --versions .scratch/worker-versions-staging.json
-          --output .scratch/release-manifest-staging.json
-      - name: Record prepared staging release set
-        id: record
-        env:
-          RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: >-
-          node scripts/release/record-prepared-release.mjs
-          .scratch/release-manifest-staging.json staging
-      - name: Record staging legacy rollback baseline
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
-        run: >-
-          node scripts/release/record-legacy-baseline.mjs
-          .scratch/release-manifest-staging.json staging
-          .scratch/release-manifest-legacy-staging.json
-      - uses: actions/upload-artifact@v7
-        with:
-          name: prepared-staging-inputs
+          name: v1-${{ matrix.destination }}-versions
           include-hidden-files: true
           path: |
-            .scratch/worker-versions-staging.json
-            .scratch/release-manifest-staging.json
-            .scratch/release-manifest-legacy-staging.json
-  rehearsal:
-    needs: qualify_staging
-    if: inputs.rehearse_future_activation
-    uses: ./.github/workflows/staging-browser.yml
-    with:
-      rehearse_future_activation: true
-      prepared_release_id: ${{ needs.qualify_staging.outputs.release_id }}
-    secrets:
-      PLAYWRIGHT_PATIENT_EMAIL: ${{ secrets.PLAYWRIGHT_PATIENT_EMAIL }}
-      PLAYWRIGHT_PATIENT_PASSWORD: ${{ secrets.PLAYWRIGHT_PATIENT_PASSWORD }}
-      PLAYWRIGHT_CAREGIVER_EMAIL: ${{ secrets.PLAYWRIGHT_CAREGIVER_EMAIL }}
-      PLAYWRIGHT_CAREGIVER_PASSWORD: ${{ secrets.PLAYWRIGHT_CAREGIVER_PASSWORD }}
-      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
-      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
-  prepare:
-    needs: [quality, staging, browser, qualify_staging, rehearsal]
-    if: >-
-      always() && !cancelled() && github.ref == 'refs/heads/main' &&
-      needs.quality.result == 'success' && needs.browser.result == 'success' &&
-      needs.browser.outputs.verified_sha == github.sha &&
-      inputs.target == 'all' && needs.qualify_staging.result == 'success' &&
-      (!inputs.rehearse_future_activation || needs.rehearsal.result == 'success')
-    runs-on: ubuntu-latest
-    environment: production
-    env:
-      # Vite chunk rendering exceeds the runner's default Node heap.
-      NODE_OPTIONS: --max-old-space-size=4096
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Verify release commit before remote writes
-        env:
-          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
-        run: node scripts/quality/check-required-gates.mjs release
-      - run: pnpm build
-      - uses: actions/download-artifact@v8
-        if: inputs.target == 'all'
-        with:
-          name: prepared-staging-inputs
-          path: .scratch
-      - name: Confirm the qualified staging graph still serves this revision
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/release/verify-qualified-graph.mjs staging
-      - name: Ensure Case Refresh queues exist
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/release/ensure-case-refresh-queues.mjs production
-      - name: Capture production D1 recovery bookmark
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler d1 time-travel info DB --json
-      - name: Check durable work and apply production migrations
-        env:
-          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
-          BROWSER_VERIFIED_SHA: ${{ needs.browser.outputs.verified_sha }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm db:apply-prod
-      - name: Deploy dormant immutable production Worker versions
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: >-
-          node scripts/release/upload-worker-versions.mjs production
-          .scratch/worker-versions-production.json --deploy
-      - name: Create signed production release manifest
-        env:
-          BROWSER_VERIFIED_SHA: ${{ needs.browser.outputs.verified_sha }}
-          RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
-        run: >-
-          node scripts/release/create-manifest.mjs
-          --environment production
-          --versions .scratch/worker-versions-production.json
-          --output .scratch/release-manifest-production.json
-      - name: Record prepared production release set
-        env:
-          RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: >-
-          node scripts/release/record-prepared-release.mjs
-          .scratch/release-manifest-production.json production
-      - name: Record production legacy rollback baseline
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
-        run: >-
-          node scripts/release/record-legacy-baseline.mjs
-          .scratch/release-manifest-production.json production
-          .scratch/release-manifest-legacy-production.json
-      - uses: actions/upload-artifact@v7
-        if: inputs.target == 'all'
-        with:
-          include-hidden-files: true
-          name: case-refresh-release-manifest
-          path: |
-            .scratch/release-manifest-staging.json
-            .scratch/release-manifest-production.json
-            .scratch/release-manifest-legacy-staging.json
-            .scratch/release-manifest-legacy-production.json
-            .scratch/worker-versions-staging.json
-            .scratch/worker-versions-production.json
-
-  deploy_production:
-    needs: quality
-    if: >-
-      github.ref == 'refs/heads/main' && inputs.target == 'production' &&
-      !inputs.rehearse_future_activation && needs.quality.result == 'success'
-    runs-on: ubuntu-latest
-    environment: production
-    env:
-      # Vite chunk rendering exceeds the runner's default Node heap.
-      NODE_OPTIONS: --max-old-space-size=4096
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Verify release commit before remote writes
-        env:
-          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
-        run: node scripts/quality/check-required-gates.mjs release
-      - run: pnpm build
-      - name: Ensure Case Refresh queues exist
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/release/ensure-case-refresh-queues.mjs production
-      - name: Capture production D1 recovery bookmark
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler d1 time-travel info DB --json
-      - name: Check durable work and apply production migrations
-        env:
-          VERIFIED_SHA: ${{ needs.quality.outputs.verified_sha }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/release/cutover.mjs production-direct
-      - name: Deploy dormant immutable production Worker versions
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: >-
-          node scripts/release/upload-worker-versions.mjs production
-          .scratch/worker-versions-production.json --deploy
-      - uses: actions/upload-artifact@v7
-        with:
-          name: direct-production-versions
-          include-hidden-files: true
-          if-no-files-found: error
-          path: .scratch/worker-versions-production.json
+            .scratch/worker-versions-*.json
+            .scratch/release-manifest-*.json

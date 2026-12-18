@@ -1,6 +1,12 @@
 # Deployment
 
-Polaris is deployed as a graph of 19 Cloudflare Workers. Use the repository
+V1 and Care Space v2 coexist. V1 keeps its existing entry point at
+`polaris.dpath.ai`. Only v2 Web owns the new `neopolaris.dpath.ai` custom
+domain. Neither deployment redirects users or transfers accounts, patient
+records, credits or queued work. The [v2 deployment](#care-space-v2) serves
+individually issued accounts. The earlier shared demo data is isolated.
+
+V1 is deployed as a graph of 19 Cloudflare Workers. Use the repository
 scripts so service-bound Workers exist before the main app and all targets use
 the same build. A deployment mutates remote state; always name the intended
 environment in the release record.
@@ -28,33 +34,104 @@ The December 3 changes require the app, Case Refresh, PDF, Second Opinion and tr
 
 Production activated these contracts for future runs only at revision 8 on December 3 Pacific. The cutover preserved all 357 saved report states across 70 patients. [Production activation record](../validation/run-all-trial-screening-2026-12-03.md#future-runs-only)
 
-## Releasing a commit from main
+## Deploying either system
 
-A push to `main` starts Verify. Use [direct production deployment](#direct-production-deployment) for a normal rollout including pending migrations. Use `target=all` for clinical release preparation. Dispatch the release workflow on `main` to deploy the verified revision. Deployment jobs require the full main branch ref. The GitHub production environment also restricts deployments to `main`. One shared concurrency group serializes staging and production releases through browser qualification and manifest recording.
+Manually dispatch [Deploy Polaris](../../.github/workflows/prepare-release.yml).
+Choose `system=v1` or `system=v2` and `target=staging`, `production` or `all`.
+The default is v1 staging. `all` runs staging and production independently for
+the selected system. A failed staging run leaves production running. Duplicate
+deployments of the same system to the same destination serialize.
+
+The workflow deploys the selected ref directly. It has no main-only condition,
+GitHub environment approval, prior Verify result, browser check or rehearsal
+dependency. Verify remains available on its own. No check result is inferred
+from the ref or build. Anyone who can dispatch a ref with deployment credentials
+can execute that ref's code with those credentials.
+
+The jobs read `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from repository
+or organization secrets. Environment-only secrets are unavailable. A v1
+`target=all` run also uses `RELEASE_MANIFEST_SIGNING_KEY` when configured.
+Credential permissions and external hosting settings remain separate.
 
 ```sh
-gh workflow run prepare-release.yml --ref main -f target=production
-gh run list --workflow prepare-release.yml --limit 3
+gh workflow run prepare-release.yml --ref main -f system=v1 -f target=staging
+gh workflow run prepare-release.yml --ref main -f system=v2 -f target=production
 ```
 
-The [release workflow](../../.github/workflows/prepare-release.yml) checks the
-commit, including the production dependency audit, before writing to staging.
-With `target=all` it builds staging assets, applies pending migrations, deploys immutable Worker
-versions and runs the full staging browser suite. Recording either prepared
-release and any optional rehearsal require all 68 checks on that revision. Record the workflow
-URL, SHA, environment outcomes and live checks in a dated release receipt.
-Clinical activation is a [separate action](#case-refresh-release-preparation-and-cutover).
+## Care Space v2
+
+Production Web uses `neopolaris.dpath.ai` with Workers.dev disabled. Staging
+uses `polaris-web-staging.dpathsg.workers.dev`, following the v1 account naming
+convention. The production zone needs custom-domain access for the initial
+attachment. Ops and Workflows have no public routes. Ops processes the v2
+notification queue and runs every five minutes.
+
+For each environment, replace `<env>` with `staging` or `production`.
+
+1. Use resource prefix `polaris-v2-live` for production and
+   `polaris-v2-staging` for staging. Provision D1 with suffix `-db`, R2
+   with `-storage`, and the queues with `-notifications` and
+   `-notifications-dead`. Set `POLARIS_V2_PRODUCTION_DATABASE_ID` or
+   `POLARIS_V2_STAGING_DATABASE_ID` in the invoking environment. Reserved
+   source IDs are for offline compilation. The launcher rejects the old
+   shared demo database ID, v1 IDs and identical staging and production IDs.
+2. Set a separate high-entropy `V2_LIVE_SESSION_SECRET` on `polaris-web`.
+   Set `GEMINI_API_KEY` as a secret only on the production Web Worker for
+   optional visit-question drafts. Keep the value out of Wrangler vars,
+   deployment bundles, source control and logs. Staging and development
+   do not send drafts to Gemini. The v2 build excludes local preview secrets.
+   Production uses private Better Auth sessions. Public registration, test
+   profile selection and simulated credit purchases are unavailable.
+   Staging uses `V2_SESSION_SECRET`, `V2_FIXTURE_WEBHOOK_SECRET` and
+   `V2_DEMO_PASSWORD` on `polaris-web-staging`. Staging participants can
+   select any fixture identity. Local development stays on loopback.
+3. Build, apply migrations and deploy as shown below. After the build, run
+   `pnpm v2:fonts --env "$destination"` on initial setup or font changes.
+4. Check the [private launch receipt](../validation/neopolaris-private-2026-12-18.md)
+   for the provider limitations and sign-in tests. Use synthetic data while
+   clinical and operational qualification remains open.
+
+```sh
+destination=staging
+CLOUDFLARE_ENV="$destination" pnpm v2:build
+pnpm v2:db --env "$destination"
+POLARIS_TARGET=v2 pnpm deploy:all --env "$destination" --skip-build
+```
+
+### Private account issuance
+
+From a verified production build, run
+`node scripts/v2/issue-account.mjs patient <handle>` or
+`node scripts/v2/issue-account.mjs helper <handle>` for each requested account.
+Use unique lowercase handles. Each credential file is created exclusively
+with mode 0600 in `~/.config/polaris-operator/neopolaris/private/`.
+It contains the site, private ID and randomly generated password on separate
+lines. Protect this directory. No credential is sent by email. If issuance
+fails, reconcile the user and account rows before retrying.
+
+A private ID ends in `@neopolaris.invalid`. It identifies a locally issued
+account and cannot receive email. The patient chooses the helper's ID and
+access level in Circle. The helper must accept in Inbox. Patient credits
+come from the v1 production trial allowance once at issuance. The v2 guide
+still consumes one credit. No v1 wallet or case is linked.
+
+For offline planning, use `POLARIS_TARGET=v2 pnpm deploy:all --env production --dry-run`.
+Use [the local rehearsal](care-space-local.md) for isolated synthetic tests.
+For version uploads to an existing installation use `POLARIS_TARGET=v2`
+with `node scripts/release/upload-worker-versions.mjs <env>` after building
+that environment. Add `--deploy` only to publish the versions. App-only
+`pnpm deploy:version` uses both `POLARIS_TARGET=v2` and `CLOUDFLARE_ENV`.
+The rest of this runbook covers v1.
+
+## V1 deployments
 
 The immutable deployment script publishes each Worker’s triggers after its version takes traffic. This registers the document Workflow class before the main app uploads its cross-script binding. For the production Gemini proxy, the release checks the account’s custom-domain attachment against the configured Worker, environment, hostname and zone. A matching attachment lets Wrangler publish other triggers without requesting zone route access. A missing or changed mapping goes through normal Wrangler route publication. After deploying the graph, the script checks that each expected version serves 100% of its Worker’s traffic before writing the version inventory. The recorder verifies the canonical manifest digest and HMAC before writing release members to D1.
 
-## Release prerequisites
+## Optional v1 verification
 
-Before dispatching `target=all`, prepare fresh synthetic records and the
-`PLAYWRIGHT_ATTENTION_FIXTURE_JSON` secret in the GitHub staging environment.
-Use the full SHA that the workflow will check out. The browser job runs
-**after staging deployment** and consumes the records. Follow the
-[fixture instructions](../development/testing-and-quality.md#release-attention-fixtures)
-again for a rerun, even at the same SHA.
+To run the full browser suite separately, dispatch `staging-browser.yml`
+with `require_attention=true` on the deployed ref and use fresh
+[synthetic fixtures](../development/testing-and-quality.md#release-attention-fixtures).
 
 Review [all pending migrations](database.md#workflow-and-report-migrations)
 for each target that has yet to apply them. Plan maintenance for incompatible migrations. Both targets use
@@ -70,7 +147,7 @@ whether old writers are still active.
 - Confirm authorization for any provider, email, payment, PHI or clinical
   release gate that the configuration enables.
 
-Run these checks before deploying to either environment.
+Suggested local checks for v1 follow.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -220,7 +297,7 @@ docs, issues, and commits. Rerun `pnpm staging:seed-qa-users` after rotating the
 QA password; the operation replaces the test credentials and invalidates their
 sessions.
 
-For an ordinary staging update involving migrations, follow the same guarded
+For an ordinary staging update involving migrations, follow the same deployment
 workflow as production. Do not reseed unless the release specifically needs the canonical
 fixtures restored.
 
@@ -236,7 +313,7 @@ the package command accordingly.
    pnpm env:push:production
    ```
 
-2. Use the [guarded release workflow](#case-refresh-release-preparation-and-cutover)
+2. Use the [release workflow](#case-refresh-release-preparation-and-cutover)
    for migrations and graph deployment. Never use an app-only or manual deploy
    to bridge an outstanding schema boundary.
 
@@ -255,7 +332,7 @@ model values, without rebuilding the parent table or deleting child rows.
 Retain a production D1 Time Travel bookmark before applying it. Verify the new
 default, foreign-key integrity, and preserved report/round/citation counts.
 
-Use `Prepare Case Refresh release` to deploy immutable Worker versions and
+Use `Deploy Polaris` with `system=v1` to deploy immutable Worker versions and
 record the signed Hydrogen contracts. Use `target=all` for clinical release preparation. Verify the prepared release and complete the existing Admin
 Operations activation procedure below. Deployment alone does not update the
 active clinical release pointer. Existing reports keep their original model
@@ -321,8 +398,8 @@ remain eligible, and future `scheduled_at` rows must remain pending.
 `pnpm run deploy --env staging` (or explicit `--env production`) deploys only the built main application. Use it only for an
 intentional app-only release whose Worker interfaces, bindings, queues, and
 schema remain compatible. `deploy:version` uploads a main-app version only.
-`deploy:promote <staging|production> <signed-manifest>` requires the protected
-signing key and matching `GITHUB_SHA` at the qualified checkout, a v2 manifest
+`deploy:promote <staging|production> <signed-manifest>` uses the
+signing key and a signed schema-version-2 manifest for the current checkout,
 for this environment, current migration watermark and all companion versions
 already live. It refuses a raw version ID or an older incompatible manifest.
 
@@ -348,18 +425,12 @@ and current-assessment queue-to-publication latency.
 
 ## Case Refresh release preparation and cutover
 
-Run the manually dispatched `Prepare Case Refresh release` workflow only after
-reviewing all unapplied target migrations. [Automated migration checks](database.md#automated-migration-checks)
-require a verified main revision and run with writers active. An environment before 0100
-requires a separately reviewed upgrade, including any earlier schema barriers.
-
-With `target=all`, deploy the staging graph, run 68 synthetic browser checks,
-then sign and record the exact staging version set after another live check.
-Optional rehearsal follows that recording. This path checks the staging
-revision before and after the browser run, and confirms its live recorded graph
-again before production writes. The production step signs and records the
-qualified revision and environment with its production Worker versions.
-Download and retain the manifest artifact with the qualification evidence.
+The v1 job checks [migration compatibility](database.md#automated-migration-checks)
+when SQL is pending. A pre-0100 installation needs a separate upgrade.
+With `target=all` and a signing key, each job records its own signed version set
+and legacy rollback baseline after deploying. The inventory includes a browser
+revision only if independently supplied and matched. Retain the version
+artifacts for both environments. Clinical activation remains a separate action.
 
 ### Direct production deployment
 
@@ -367,12 +438,10 @@ Download and retain the manifest artifact with the qualification evidence.
 gh workflow run prepare-release.yml --ref main -f target=production
 ```
 
-This target runs the core checks and production build, captures the D1
-recovery bookmark, applies pending migrations and verifies traffic for the
-19 deployed versions. It publishes the `direct-production-versions` inventory.
-It skips staging, browser qualification and operator receipts. It does not
-create a signed clinical release, qualify app-only promotion or change the
-active clinical release. Use `target=all` for clinical release preparation.
+This v1 target builds production, captures the D1 recovery bookmark, applies
+pending migrations and verifies traffic for all 19 versions. It publishes
+`v1-production-versions`. It leaves the clinical release pointer unchanged.
+Use `target=all` with a signing key to prepare clinical contracts.
 
 Check pending SQL for compatibility with the current writers and consumers.
 Durable work checks cannot detect every in-flight request. A partial
@@ -392,8 +461,9 @@ versions or terminal transitions still count as invariant violations. A
 future-only switch preserves that job and its report for the existing
 [PDF recovery procedure](report-pdf.md#distribution-and-recovery-authorization).
 
-For a future-only cutover, dispatch `prepare-release.yml` on `main` with
-`target=all` and `rehearse_future_activation=true`. The staging browser signs
+To rehearse a future-only cutover, dispatch `staging-browser.yml` separately on
+the deployed ref with `prepared_release_id` set to the recorded staging ID
+and `rehearse_future_activation=true`. The staging browser signs
 in as the synthetic administrator, activates the qualified SHA for future runs
 and restores the previous release with the same scope. Production activation
 requires its own Admin Operations action.
@@ -515,4 +585,5 @@ schedule owner. Its monitor implementations remain separate modules under
 `workers/analytics/`, but they are deployed together through
 `wrangler.analytics.jsonc`.
 
-Release preparation consumes the required checks for its own commit and checks the commit again before the first remote write. Only the full release runs the staging browser suite. The staging website serves the build commit in polaris-revision.json from the Workers asset directory. On December 2, 2026, GitHub confirmed that the production environment uses a custom deployment branch policy with exactly one entry, the branch `main`. The protected-branches-only option was disabled. The workflow declares that environment before using deployment credentials.
+The v1 staging website serves the build commit in `polaris-revision.json`
+for independent browser verification.

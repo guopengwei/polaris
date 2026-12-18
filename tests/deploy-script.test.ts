@@ -122,3 +122,30 @@ describe.each([
     expect(run).not.toHaveBeenCalled();
   });
 });
+
+it.each(["production", "staging"])(
+  "deploys only the three v2 Workers to %s",
+  async (env) => {
+    vi.stubEnv("POLARIS_TARGET", "v2");
+    vi.stubEnv("CLOUDFLARE_ENV", undefined);
+    const run = vi.fn();
+    const prepareV2 = vi.fn();
+    const openGraph = vi.fn();
+    const prepare = vi.fn();
+    await graph(["--env", env], { run, prepare, prepareV2, openGraph });
+    expect(prepareV2).toHaveBeenCalledWith(env);
+    expect(prepare).not.toHaveBeenCalled();
+    expect(openGraph).not.toHaveBeenCalled();
+    expect(run.mock.calls[0]?.[2].CLOUDFLARE_ENV).toBe(env);
+    expect(run.mock.calls.map(([, args]) => args)).toEqual([
+      ["v2:build"],
+      ...["workflows", "server", "ops"].map((role) => [
+        "exec",
+        "wrangler",
+        "deploy",
+        "--config",
+        `build-v2/${role}/wrangler.json`,
+      ]),
+    ]);
+  },
+);

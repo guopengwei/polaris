@@ -61,6 +61,31 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm perf:route-budgets
+      - name: Check isolated Care Space access, evidence and settlement
+        run: pnpm v2:check
+      - name: Verify both inventories and all three v2 builds
+        run: |
+          pnpm deploy:all:dry-run
+          pnpm v2:plan
+          pnpm v2:typegen
+          CLOUDFLARE_ENV=staging pnpm v2:build
+          CLOUDFLARE_ENV=production pnpm v2:build
+          pnpm v2:build
+          POLARIS_TARGET=v2 pnpm perf:route-budgets
+      - name: Replay local v2 migrations and exercise the fixture Workers
+        run: |
+          export POLARIS_V2_REHEARSAL="$(openssl rand -hex 8)"
+          pnpm v2:db
+          pnpm v2:fonts
+          pnpm exec playwright install --with-deps chromium
+          pnpm v2:smoke --browser
+          pnpm v2:restore-check
+      - name: Compare dated records and withdraw access on a fresh local fixture
+        run: |
+          export POLARIS_V2_REHEARSAL="$(openssl rand -hex 8)"
+          pnpm v2:db
+          pnpm v2:fonts
+          pnpm v2:smoke --timeline
   hygiene:
     runs-on: ubuntu-latest
     steps:

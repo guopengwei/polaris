@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { canonical, sha256 } from "./manifest.mjs";
+import { v2Order } from "./v2-config.mjs";
 
 // Preserve the ordering used by the original signed legacy payload.
 export function legacyPayload(source) {
@@ -24,7 +25,10 @@ function configsAtCommit(sha) {
     encoding: "utf8",
   })
     .split("\n")
-    .filter((path) => /^wrangler(?:\..+)?\.jsonc$/u.test(path));
+    .filter(
+      (path) =>
+        !v2Order.includes(path) && /^wrangler(?:\..+)?\.jsonc$/u.test(path),
+    );
   return Object.fromEntries(
     paths.map((path) => [
       path,

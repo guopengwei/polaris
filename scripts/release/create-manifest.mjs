@@ -4,8 +4,11 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 
+import { findWranglerConfigs, releaseTarget } from "../deploy-all-workers.mjs";
 import { assertRevision } from "../quality/check-required-gates.mjs";
+import { graphDigest } from "./graph-attestation.mjs";
 import { canonical, sha256, signManifest } from "./manifest.mjs";
+import { fixtureInputs } from "./v2-attestation.mjs";
 
 const projectRoot = resolve(import.meta.dirname, "../..");
 
@@ -30,17 +33,25 @@ function parseArgs(argv) {
 }
 
 const options = parseArgs(process.argv.slice(2));
-const configs = readdirSync(projectRoot)
-  .filter((file) => /^wrangler(?:\..+)?\.jsonc$/u.test(file))
-  .sort();
-const migrations = readdirSync(resolve(projectRoot, "drizzle"))
+const target = releaseTarget();
+const configs = findWranglerConfigs(target.id).sort();
+const migrations = readdirSync(resolve(projectRoot, target.migrations))
   .filter((file) => /^\d{4}_.+\.sql$/u.test(file))
   .sort();
 const versions = options.versions
   ? JSON.parse(readFileSync(resolve(projectRoot, options.versions), "utf8"))
   : {};
+if (options.versions) graphDigest(versions, target.id);
 const contracts = JSON.parse(
-  readFileSync(resolve(projectRoot, "config/release-contracts.json"), "utf8"),
+  readFileSync(
+    resolve(
+      projectRoot,
+      target.id === "v1"
+        ? "config/release-contracts.json"
+        : "config/v2/release-contracts.json",
+    ),
+    "utf8",
+  ),
 );
 const gitSha = execFileSync("git", ["rev-parse", "HEAD"], {
   cwd: projectRoot,
@@ -48,20 +59,28 @@ const gitSha = execFileSync("git", ["rev-parse", "HEAD"], {
 }).trim();
 if (!["staging", "production"].includes(options.environment))
   throw new Error("release_environment_required");
-assertRevision(gitSha, process.env.BROWSER_VERIFIED_SHA);
+const browserVerifiedSha = process.env.BROWSER_VERIFIED_SHA || undefined;
+if (browserVerifiedSha) assertRevision(gitSha, browserVerifiedSha);
 const payload = canonical({
   schemaVersion: 2,
-  runtimeMode: "case_refresh",
+  runtimeMode: target.id === "v1" ? "case_refresh" : "care_space_fixture",
   gitSha,
   environment: options.environment,
-  browserVerifiedSha: process.env.BROWSER_VERIFIED_SHA,
-  lockfileDigest: digestFile("pnpm-lock.yaml"),
-  migrationHighWaterMark: basename(migrations.at(-1) ?? "none.sql", ".sql"),
-  wranglerConfigs: Object.fromEntries(
-    configs.map((file) => [file, digestFile(file)]),
-  ),
+  ...(browserVerifiedSha && { browserVerifiedSha }),
+  ...(target.id === "v2"
+    ? fixtureInputs()
+    : {
+        lockfileDigest: digestFile("pnpm-lock.yaml"),
+        migrationHighWaterMark: basename(
+          migrations.at(-1) ?? "none.sql",
+          ".sql",
+        ),
+        wranglerConfigs: Object.fromEntries(
+          configs.map((file) => [file, digestFile(file)]),
+        ),
+        contracts,
+      }),
   workerVersions: versions,
-  contracts,
 });
 const manifest = signManifest(
   payload,

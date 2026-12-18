@@ -31,15 +31,6 @@ const versions = Object.fromEntries(
 );
 const sign = (body: object) => signManifest(canonical(body), key);
 function fixture(environment = "staging", appliedCount = 104) {
-  const env = {
-    GITHUB_SHA: sha,
-    VERIFIED_SHA: sha,
-    BROWSER_VERIFIED_SHA: sha,
-    GITHUB_REF: "refs/heads/main",
-    GITHUB_RUN_ID: "123",
-    GITHUB_RUN_ATTEMPT: "1",
-    CLOUDFLARE_ACCOUNT_ID: "b".repeat(32),
-  };
   const live = {
     names: files.slice(0, appliedCount),
     versions: { ...versions },
@@ -91,11 +82,10 @@ function fixture(environment = "staging", appliedCount = 104) {
     return JSON.stringify([{ success: true, results }]);
   };
   return {
-    env,
     write,
     live,
     run,
-    apply: () => applyCutover(environment, env, sha, run),
+    apply: () => applyCutover(environment, run),
   };
 }
 
@@ -124,7 +114,7 @@ it("applies staging SQL without a freeze and still checks durable work and activ
   expect(changed.apply).toThrow("activation_changed");
 });
 
-it("applies production migrations after browser qualification without operator input", () => {
+it("applies production migrations without a GitHub run or prior staging qualification", () => {
   const { apply, write } = fixture("production", 110);
   apply();
   expect(write).toHaveBeenCalledExactlyOnceWith([
@@ -138,11 +128,8 @@ it("applies production migrations after browser qualification without operator i
   ]);
 });
 
-it("rejects missing staging qualification, drift, split traffic, live admissions and unsafe refreshes", () => {
-  const { env, apply, live, write } = fixture("production", 105);
-  env.BROWSER_VERIFIED_SHA = "";
-  expect(apply).toThrow("Revision mismatch");
-  env.BROWSER_VERIFIED_SHA = sha;
+it("rejects drift, split traffic, live admissions and unsafe refreshes", () => {
+  const { apply, live, write } = fixture("production", 105);
   live.traffic = 50;
   expect(apply).toThrow("ambiguous_worker");
   live.traffic = 100;
@@ -174,11 +161,9 @@ it("stops if Worker traffic or historical reviews change during apply", () => {
   expect(later.apply).toThrow("review_count_changed");
 });
 
-it("checks outstanding production work even if the schema is current", () => {
+it("allows deployment during active work when no migration is pending", () => {
   const { apply, live, write } = fixture("production", files.length);
   live.work.jobs = 1;
-  expect(apply).toThrow("durable_work");
-  live.work.jobs = 0;
   apply();
   expect(write).not.toHaveBeenCalled();
 });
@@ -198,11 +183,10 @@ it("keeps staging graph qualification separate from migration checks", () => {
   expect(write).not.toHaveBeenCalled();
 });
 
-it("allows a promotion only for a current, qualified, signed graph", () => {
-  const { run, live, write } = fixture("production", files.length);
+it("promotes a signed version without staging or browser qualification", () => {
+  const { run, write } = fixture("production", files.length);
   const manifest = {
     schemaVersion: 2,
-    browserVerifiedSha: sha,
     runtimeMode: "case_refresh",
     gitSha: sha,
     environment: "production",
@@ -218,8 +202,6 @@ it("allows a promotion only for a current, qualified, signed graph", () => {
       run,
     );
   }
-  expect(() => promote({})).toThrow("unqualified");
-  live.qualified = true;
   for (const change of [
     { migrationHighWaterMark: "0100_document_queue_lease" },
     { browserVerifiedSha: "b".repeat(40) },
@@ -272,7 +254,7 @@ it("pins the selected pre-0104 review across a prior refresh_existing and coales
       }
       return job.run(args, write);
     };
-    applyCutover("staging", job.env, sha, run);
+    applyCutover("staging", run);
     sql.exec(`INSERT INTO case_refreshes(id,patient_id,trigger,actor_kind,billing_owner_id,snapshot_id,release_set_id,policy_version,status,idempotency_key,created_at,updated_at,activation_revision)
       VALUES('new','p','operator','user','p','snap','r','v','planned','retry',2,2,1) ON CONFLICT DO NOTHING;
       UPDATE patient_analysis_state SET currentness='current', artifact_id='result' WHERE refresh_id='old';`);
@@ -311,12 +293,8 @@ it("pins the selected pre-0104 review across a prior refresh_existing and coales
 });
 
 it("applies pending SQL once on direct production deploys after automated checks", () => {
-  const { env, live, run, write } = fixture("production", 110);
-  env.BROWSER_VERIFIED_SHA = "";
-  const direct = () => applyCutover("production-direct", env, sha, run);
-  env.VERIFIED_SHA = "b".repeat(40);
-  expect(direct).toThrow("Revision mismatch");
-  env.VERIFIED_SHA = sha;
+  const { live, run, write } = fixture("production", 110);
+  const direct = () => applyCutover("production-direct", run);
   live.work.activeExports = 1;
   expect(direct).toThrow("durable_work_outstanding");
   expect(write).not.toHaveBeenCalled();

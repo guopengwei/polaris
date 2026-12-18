@@ -22,7 +22,8 @@ export function assertCurrentManifest(
 ) {
   verifyPreparedManifest(manifest, key);
   assertRevision(head, manifest.gitSha);
-  assertRevision(head, manifest.browserVerifiedSha);
+  if (manifest.browserVerifiedSha !== undefined)
+    assertRevision(head, manifest.browserVerifiedSha);
   if (
     manifest.schemaVersion !== 2 ||
     manifest.environment !== environment ||
@@ -40,8 +41,7 @@ export function assertStagingQualified(head, db = inventory("staging")) {
     throw new Error("release_staging_graph_unqualified");
 }
 
-// A main-app-only promotion is safe only onto its own qualified companion
-// graph. Never accept a raw version ID or an old signed legacy baseline.
+// Keep the signed app version paired with its companion Workers.
 export function promoteQualifiedApp(manifest, key, environment, head, run) {
   const db = inventory(environment, run);
   const live = db.versions();
@@ -51,8 +51,6 @@ export function promoteQualifiedApp(manifest, key, environment, head, run) {
     ...db,
     versions: () => candidate,
   });
-  if (!hasQualifiedGraph(db.query, candidate, head))
-    throw new Error("release_promotion_unqualified");
   const target = [
     "--config",
     "wrangler.jsonc",
@@ -73,7 +71,6 @@ if (
   const head = execFileSync("git", ["rev-parse", "HEAD"], {
     encoding: "utf8",
   }).trim();
-  assertRevision(head, process.env.GITHUB_SHA);
   if (process.argv.length === 3 && process.argv[2] === "staging")
     assertStagingQualified(head);
   else if (process.argv.length === 5 && process.argv[2] === "promote") {

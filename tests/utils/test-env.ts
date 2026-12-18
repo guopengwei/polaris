@@ -159,7 +159,7 @@ class SqlJsD1DatabaseSession {
   }
 }
 
-class SqlJsD1Database {
+export class SqlJsD1Database {
   constructor(
     private readonly db: SqlJsDatabase,
     private readonly maxBoundParameters?: number,

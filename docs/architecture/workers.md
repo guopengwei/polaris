@@ -1,16 +1,29 @@
 # Worker topology
 
-The repository contains 19 Wrangler deployment targets. `wrangler*.jsonc` is
+The v1 release contains 19 Wrangler deployment targets. `wrangler*.jsonc` is
 authoritative for names, entrypoints, bindings, queues, cron schedules, and
 environment overrides. `scripts/deploy-all-workers.mjs` is authoritative for
 deployment order.
+
+The separate [v2 Care Space rehearsal](../operations/care-space-local.md)
+uses three additional configs. They are excluded from the v1 topology below.
+`wrangler.workflows.jsonc` owns ingestion, excerpt guides and PDF rendering.
+`wrangler.v2.jsonc` owns the web shell and SQLite-backed CareCaseRoom.
+`wrangler.ops.jsonc` owns the fixture queue consumer and scheduled repair.
+The v2 graph has its own D1, R2, notification queue and dead-letter name
+per environment. V1 stays on `polaris.dpath.ai`. The [v2 Web deployment](../operations/deployment.md#care-space-v2)
+uses `neopolaris.dpath.ai` in production and a separate Workers.dev origin in
+staging. Hosted profiles are password-protected shared demos.
+The [continuity review](../validation/care-space-continuity-2026-12-17.md)
+maps each existing writer, queue producer, schedule and secret name to the
+work that remains in v1 or has an isolated fixture counterpart.
 
 ## Application and workload Workers
 
 | Config | Entrypoint | Role | Trigger/interface |
 | --- | --- | --- | --- |
 | `wrangler.jsonc` | `workers/app.ts` | React Router SSR, APIs, orchestration | HTTP, 1-minute recovery cron, orchestration queue; five service bindings |
-| `wrangler.doc.jsonc` | `workers/doc/index.ts` | document ingestion, guarded extraction publication, recovery, pending document snapshot refresh | document queue, 1-minute sweeper, internal fetch |
+| `wrangler.doc.jsonc` | `workers/doc/entrypoint.ts` | document ingestion, guarded extraction publication, recovery, pending document snapshot refresh | document Workflow, document queue, 1-minute sweeper, internal fetch |
 | `wrangler.ai.jsonc` | `workers/ai/index.ts` | shared AI tasks and clinical summaries | AI queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |
 | `wrangler.guideline.jsonc` | `workers/guideline/index.ts` | guideline analysis and recommendations | guideline queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |
 | `wrangler.second-opinion.jsonc` | `workers/second-opinion/index.ts` | second-opinion reports | queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |

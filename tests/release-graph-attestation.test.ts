@@ -144,3 +144,21 @@ it("fences the old manifest on a same-commit companion change and still allows d
     db.close();
   }
 });
+
+it("keeps the three-worker fixture graph separate from v1", async () => {
+  const { graphDigest } = await import(
+    "../scripts/release/graph-attestation.mjs"
+  );
+  const versions = {
+    "wrangler.workflows.jsonc": version,
+    "wrangler.v2.jsonc": version,
+    "wrangler.ops.jsonc": version,
+  };
+  expect(graphDigest(versions, "v2")).toMatch(/^sha256:/);
+  expect(() => graphDigest(versions, "v1")).toThrow();
+  expect(() => graphDigest(graphA, "v2")).toThrow();
+  expect(() =>
+    graphDigest({ ...versions, "wrangler.doc.jsonc": version }, "v2"),
+  ).toThrow();
+  expect(() => graphDigest({ "wrangler.v2.jsonc": version }, "v2")).toThrow();
+});

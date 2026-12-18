@@ -3,6 +3,7 @@
 package-lock.json
 
 .dev.vars
+.env
 
 # React Router
 /.react-router/
@@ -37,3 +38,4 @@ package-lock.json
 # Browser traces may contain authenticated requests.
 /test-results/
 /playwright-report/
+/build-v2/
