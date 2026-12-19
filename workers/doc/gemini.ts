@@ -12,6 +12,7 @@ import {
   type DocumentOperationObserver,
   measureDocumentOperation,
 } from "~/lib/documents/processing-metrics";
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
 import { buildLanguageInstruction } from "~/lib/i18n/language-names";
 import { uploadWithinDocumentBudget } from "./file-upload";
 import {
@@ -23,7 +24,7 @@ import {
   requestBudget,
 } from "./provider-budget";
 
-export const GOOGLE_MODEL_NAME = "gemini-3.8-flash";
+export const GOOGLE_MODEL_NAME = DEFAULT_GEMINI_MODEL;
 const MAX_GENERATE_ATTEMPTS = 3;
 const BACKOFF_BASE_MS = 750;
 const UPLOAD_POLL_INTERVAL_MS = 1_000;

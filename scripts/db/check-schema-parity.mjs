@@ -281,15 +281,15 @@ export async function parityReport() {
   }
 }
 
-// Reviewed local replay through 0116. The 0114 partial JSON expression index is
+// Reviewed local replay through 0117. The 0114 partial JSON expression index is
 // SQL-owned because the Drizzle DDL serializer cannot represent this expression.
 const baseline = {
   migrationDigest:
     "c9e64e9880c1f9210ae13de3b5a80dfa11b45705229977d23803463c27cb1f39",
   migratedDigest:
-    "f7ace00c76bb92eeede6ed47abdd17e4402f46f09275b997db9ca93dcd485719",
+    "e1c2355456b8cfed334eeef2c93b47689ca8ca96c7e42979cc56f77d7208a8c8",
   declaredDigest:
-    "f24cd7b7cfa69ca2ce1e5fb23779a0b9a72a54358a815eb4b0e35a19ae5dda9a",
+    "eb5250d23431b50a0e8882ec78be4c6f3aa8a2ffcda38452b1c4ceed713e5096",
   driftDigest:
     "183f59690d7c4e9a1d7e6d9a5be27b7ad61355996fd32e341eb768f486696842",
   triggerDigest:

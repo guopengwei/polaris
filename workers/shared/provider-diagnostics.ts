@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { llmJobs } from "~/lib/database/schema";
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
 import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
 import { createLogger } from "~/lib/observability/logger";
 
@@ -11,7 +12,7 @@ export async function recordProviderFailure(
   db: DrizzleD1Database<typeof schema>,
   guard: { jobId: string; attempt: number },
   error: unknown,
-  model = "gemini-4-hydrogen",
+  model = DEFAULT_GEMINI_MODEL,
   stage = "generate_content",
 ) {
   const diagnostic = providerDiagnostics(error, model, stage);

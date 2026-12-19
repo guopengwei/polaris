@@ -2,14 +2,8 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import PDFDocument from "@react-pdf/pdfkit";
-import {
-  extractStructuredInsights,
-  STRUCTURED_DOCUMENT_MODEL,
-} from "../../app/lib/documents/structured-extraction.ts";
-import {
-  GOOGLE_MODEL_NAME,
-  generateGeminiMarkdown,
-} from "../../workers/doc/gemini.ts";
+import { extractStructuredInsights } from "../../app/lib/documents/structured-extraction.ts";
+import { generateGeminiMarkdown } from "../../workers/doc/gemini.ts";
 import { verifiedNativePdf } from "../../workers/doc/native-pdf.ts";
 
 const require = createRequire(import.meta.url);
@@ -157,14 +151,13 @@ if (policy !== "fixtures")
       return fetchProvider(request);
     assert.equal(url.origin, "https://generativelanguage.googleapis.com");
     const body = await request.json();
-    const transcription = url.pathname.includes(GOOGLE_MODEL_NAME);
-    if (policy === "low-thinking" && transcription)
+    // Both stages use Helium. Vary thinking only for the selected stage.
+    const mime = body.generationConfig.responseMimeType;
+    if (
+      (policy === "low-thinking" && mime === "text/plain") ||
+      (policy === "faster-facts" && mime === "application/json")
+    )
       body.generationConfig.thinkingConfig = { thinkingLevel: "LOW" };
-    if (policy === "faster-facts" && !transcription)
-      url.pathname = url.pathname.replace(
-        STRUCTURED_DOCUMENT_MODEL,
-        GOOGLE_MODEL_NAME,
-      );
     const model = decodeURIComponent(
       url.pathname.split("/").at(-1).split(":")[0],
     );

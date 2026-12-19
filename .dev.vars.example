@@ -167,7 +167,7 @@ ENVIRONMENT="development"
 
 FREE_TRIAL_CREDITS="200"
 
-GEMINI_MODEL="gemini-4-hydrogen"
+GEMINI_MODEL="gemini-helium"
 
 GENAI_PROVIDER_MODE="google"
 

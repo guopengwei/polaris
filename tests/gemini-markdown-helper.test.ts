@@ -45,7 +45,7 @@ function mockGeminiResponse(markdown: string) {
   return {
     text: () => markdown,
     response: {
-      modelVersion: "gemini-3.8-flash",
+      modelVersion: "gemini-helium",
       candidates: [
         {
           content: {
@@ -97,7 +97,7 @@ describe("generateGeminiMarkdown helper", () => {
     });
 
     const generateArgs = generateContentMock.mock.calls[0]?.[0];
-    expect(generateArgs?.model).toBe("gemini-3.8-flash");
+    expect(generateArgs?.model).toBe("gemini-helium");
     expect(generateArgs?.contents?.[0]?.parts?.[1]).toMatchObject({
       fileData: {
         mimeType: "application/pdf",
@@ -109,7 +109,7 @@ describe("generateGeminiMarkdown helper", () => {
     expect(result.summary).toBe("Therapy stable.");
     expect(result.markdown).toContain("## Findings");
     expect(result.markdown).not.toContain("Assistant Quick Take");
-    expect(result.model).toBe("gemini-3.8-flash");
+    expect(result.model).toBe("gemini-helium");
   });
 
   it("adds language instructions to the prompt when requested", async () => {
@@ -232,7 +232,7 @@ describe("generateGeminiMarkdown helper", () => {
           },
         },
       ],
-      model: "gemini-4-hydrogen",
+      model: "gemini-helium",
     });
 
     const result = await generateGeminiMarkdown({
@@ -279,7 +279,7 @@ describe("generateGeminiMarkdown helper", () => {
           },
         },
       ],
-      model: "gemini-4-hydrogen",
+      model: "gemini-helium",
     });
 
     const result = await generateGeminiMarkdown({
@@ -292,7 +292,7 @@ describe("generateGeminiMarkdown helper", () => {
       openAi: {
         apiKey: "openai-key",
         baseUrl: "https://example.com/v1",
-        model: "gemini-4-hydrogen",
+        model: "gemini-helium",
         client: {
           chat: {
             completions: {
@@ -306,7 +306,7 @@ describe("generateGeminiMarkdown helper", () => {
     expect(result.summary).toContain("Gemini fallback.");
     expect(result.markdown).toContain("Processed via compatible Gemini.");
     expect(createResponse.mock.calls[0]?.[0]).toEqual(
-      expect.objectContaining({ model: "gemini-4-hydrogen" }),
+      expect.objectContaining({ model: "gemini-helium" }),
     );
   });
 

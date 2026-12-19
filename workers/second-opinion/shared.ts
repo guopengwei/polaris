@@ -17,6 +17,7 @@ import {
 import type { AnalysisReportVersions } from "~/lib/analysis-report/versioning";
 import { MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS } from "~/lib/clinical/medication-reconciliation";
 import { secondOpinionReports } from "~/lib/database/schema";
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
@@ -49,7 +50,7 @@ export type SecondOpinionClient = { google: GoogleGenAI };
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
 const OPINION_EVIDENCE_CONTRACT = `${CLINICAL_EVIDENCE_CONTRACT}:complete-spans-v1`;
-export const SECOND_OPINION_MODEL = "gemini-4-hydrogen";
+export const SECOND_OPINION_MODEL = DEFAULT_GEMINI_MODEL;
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
 export { DEFAULT_SECOND_OPINION_HASH } from "./queue-payload";
 export const SECOND_OPINION_QUESTIONS = [

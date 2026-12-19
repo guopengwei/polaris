@@ -131,16 +131,23 @@ in defaults may change independently for general generation, report stages,
 grounding, and Gemini Live. Do not expose internal model identifiers as product
 provenance unless the relevant artifact contract requires it.
 
-The document worker uses `gemini-3.8-flash` for initial PDF and image extraction.
-Other generation defaults and `config/release-contracts.json` use `gemini-4-hydrogen`.
-The [Google migration guide](https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen)
-describes supported thinking levels and request parameters. Gemini Live voice
-dictation keeps its independent `GEMINI_LIVE_MODEL` setting because Hydrogen
-does not support the Live API. Migration 0094 changes the default for new Deep
-Search reports and preserves existing model provenance. Deploying this change
-also requires activating the corresponding clinical release contracts through
-the normal Case Refresh release procedure; changing the manifest does not
-update an environment's active release pointer.
+V1 uses [Gemini Helium](https://aistudio.google.com/docs/models/gemini-helium)
+(`gemini-helium`) for generation, including PDF and image transcription,
+structured extraction, chat, transcript drafting and all eight
+[clinical release families](../../config/release-contracts.json). Keep the
+[shared model default](../../app/lib/gemini/model.ts), environment manifest
+and Worker bindings aligned. Explicit model overrides still take precedence.
+Gemini Live dictation uses its separate `GEMINI_LIVE_MODEL` setting because
+Helium does not support the Live API.
+
+Helium reads rendered PDF pages by default. See
+[Google's migration guide](https://aistudio.google.com/docs/whats-new-gemini-helium)
+for PDF processing details. In the [document benchmark](../../scripts/perf/document-quality.mjs),
+`low-thinking` lowers thinking effort for transcription and `faster-facts`
+lowers it for structured extraction. Both stages use Helium.
+
+See the [V1 rollout procedure](../operations/deployment.md#v1-gemini-helium-rollout)
+for migration 0117 and clinical contract activation.
 
 ## Clinical generation and PDF assets
 

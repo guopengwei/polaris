@@ -1,7 +1,8 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
 import { buildLanguageInstruction } from "~/lib/i18n/language-names";
 
-const MODEL_NAME = "gemini-4-hydrogen";
+const MODEL_NAME = DEFAULT_GEMINI_MODEL;
 
 export type RecoveryPageInput = {
   pageNumber: number;

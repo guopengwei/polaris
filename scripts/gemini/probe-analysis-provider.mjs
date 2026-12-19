@@ -1,5 +1,7 @@
 // Synthetic, non-clinical requests only. Never print keys or provider bodies.
+
 import { readFile } from "node:fs/promises";
+import { DEFAULT_GEMINI_MODEL } from "../../app/lib/gemini/model.ts";
 
 const vars = await readFile(".dev.vars", "utf8").catch(() => "");
 const storedKey = vars
@@ -14,7 +16,7 @@ if (!key) {
   process.exitCode = 2;
 } else {
   for (const variant of ["trial", "genomics"]) {
-    const model = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
+    const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
     const started = Date.now();
     try {
       const response = await fetch(

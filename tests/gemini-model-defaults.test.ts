@@ -3,24 +3,23 @@ import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
-const HISTORICAL_GEMINI_MODEL = ["gemini", "3.7", "flash"].join("-");
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
+import manifest from "../config/env.manifest.json";
+import contracts from "../config/release-contracts.json";
+
+const HISTORICAL_GEMINI_MODEL = "gemini-3.7-flash";
 const RETIRED_GEMINI_MODELS = [
-  ["gemini", "3.8", "flash"].join("-"),
-  ["gemini", "3.7", "flash"].join("-"),
-  ["gemini", "3.6", "flash"].join("-"),
-  ["gemini", "3.5", "flash"].join("-"),
-  ["gemini", "3", "flash", "preview"].join("-"),
-  ["gemini", "3.1", "pro", "preview"].join("-"),
-  ["gemini", "2.5", "flash"].join("-"),
+  "gemini-4-hydrogen",
+  "gemini-3.8-flash",
+  HISTORICAL_GEMINI_MODEL,
+  "gemini-3.6-flash",
+  "gemini-3.5-flash",
+  "gemini-3-flash-preview",
+  "gemini-3.1-pro-preview",
+  "gemini-2.5-flash",
 ] as const;
 
-const SCAN_ROOTS = [
-  "app",
-  "workers",
-  "scripts",
-  "config",
-  "tests",
+const WORKER_CONFIGS = [
   "wrangler.ai.jsonc",
   "wrangler.doc.jsonc",
   "wrangler.guideline.jsonc",
@@ -28,6 +27,8 @@ const SCAN_ROOTS = [
   "wrangler.notifications.jsonc",
   "wrangler.pro-reports.jsonc",
 ] as const;
+
+const SCAN_ROOTS = ["app", "workers", "scripts", "config", ...WORKER_CONFIGS];
 
 const TEXT_EXTENSIONS = new Set([
   ".json",
@@ -48,51 +49,43 @@ const EXCLUDED_DIRS = new Set([
 ]);
 
 describe("Gemini model defaults", () => {
-  it("uses Gemini 4 Hydrogen across model-bearing code and config", () => {
+  it("keeps retired models out of V1 generation code and config", () => {
     const matches = scanFiles().flatMap((file) => {
-      // Live API uses a separate model; migration assertions preserve history.
-      const allowedFiles = [
-        "app/routes/api/voice.live-token.ts",
-        "config/env.manifest.json",
-        "tests/api.voice-live-token.test.ts",
-        "tests/use-voice-dictation.test.tsx",
-        "tests/drizzle-meta.test.ts",
-      ];
-      if (allowedFiles.includes(relative(process.cwd(), file))) return [];
+      const path = relative(process.cwd(), file);
+      if (
+        path.split("/").includes("v2") ||
+        path === "scripts/release/v2-config.mjs" ||
+        path === "app/lib/database/seed.sql" || // Immutable historical seed
+        path === "app/routes/api/voice.live-token.ts" ||
+        path === "config/env.manifest.json" // Live is checked separately
+      )
+        return [];
       const content = readFileSync(file, "utf8");
-      return RETIRED_GEMINI_MODELS.filter((model) => {
-        const documentIngest = [
-          "workers/doc/gemini.ts",
-          "tests/gemini-markdown-helper.test.ts",
-        ].includes(relative(process.cwd(), file));
-        if (documentIngest && model === RETIRED_GEMINI_MODELS[0]) return false;
-        return content.includes(model);
-      }).map((model) => `${relative(process.cwd(), file)} -> ${model}`);
+      return RETIRED_GEMINI_MODELS.filter((model) =>
+        content.includes(model),
+      ).map((model) => `${path} -> ${model}`);
     });
 
     expect(matches).toEqual([]);
   });
 
-  it("keeps default Gemini model declarations pointed at Gemini 4 Hydrogen", () => {
-    const requiredFiles = [
-      "app/lib/config/env-schema.generated.ts",
-      "workers/lib/genai/text-generation-contract.ts",
-      "workers/doc/recovery-gemini.ts",
-      "workers/guideline/shared.ts",
-      "workers/second-opinion/shared.ts",
-      "workers/trial-matcher/constants.ts",
-      "app/lib/constants/molecular-tumor-board.ts",
-      "workers/pro-reports/index.ts",
-      "app/lib/constants/deep-search.ts",
-      "app/lib/documents/structured-extraction.ts",
-      "config/release-contracts.json",
-    ];
-
-    const missing = requiredFiles.filter(
-      (file) => !readFileSync(file, "utf8").includes(DEFAULT_GEMINI_MODEL),
-    );
-
-    expect(missing).toEqual([]);
+  it("uses Helium for V1 generation and retains a separate Live model", () => {
+    expect(DEFAULT_GEMINI_MODEL).toBe("gemini-helium");
+    const setting = (name: string) =>
+      manifest.vars.find((entry) => entry.name === name)?.default;
+    expect(setting("GEMINI_MODEL")).toBe(DEFAULT_GEMINI_MODEL);
+    expect(setting("GEMINI_LIVE_MODEL")).toBe("gemini-3.8-flash");
+    for (const family of Object.values(contracts.families)) {
+      expect(family.model).toBe(DEFAULT_GEMINI_MODEL);
+    }
+    for (const file of WORKER_CONFIGS) {
+      const bindings = readFileSync(file, "utf8").matchAll(
+        /"(?:GEMINI|OPENAI)_MODEL"\s*:\s*"([^"]+)"/gu,
+      );
+      expect(new Set(Array.from(bindings, (match) => match[1])), file).toEqual(
+        new Set([DEFAULT_GEMINI_MODEL]),
+      );
+    }
   });
 
   it("preserves historical model provenance while changing the default", () => {

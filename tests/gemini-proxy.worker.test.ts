@@ -216,7 +216,7 @@ describe("gemini proxy worker json forwarding", () => {
     globalThis.fetch = fetchMock as typeof fetch;
 
     const response = await callWorker(
-      "/v1beta/models/gemini-4-hydrogen:generateContent?key=proxy-token",
+      "/v1beta/models/gemini-helium:generateContent?key=proxy-token",
       {
         method: "POST",
         headers: {
@@ -255,7 +255,7 @@ describe("gemini proxy worker json forwarding", () => {
     const upstreamRequest = forwarded as Request;
 
     expect(upstreamRequest.url).toBe(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent",
     );
     expect(upstreamRequest.headers.get("x-goog-api-key")).toBe(
       "real-gemini-key",
@@ -277,7 +277,7 @@ describe("gemini proxy worker json forwarding", () => {
     globalThis.fetch = fetchMock as typeof fetch;
 
     const response = await callWorker(
-      "/v1beta/models/gemini-4-hydrogen:generateContent",
+      "/v1beta/models/gemini-helium:generateContent",
       {
         method: "POST",
         headers: {
@@ -433,7 +433,7 @@ describe("gemini proxy worker json forwarding", () => {
     globalThis.fetch = fetchMock as typeof fetch;
 
     const responsePromise = callWorker(
-      "/v1beta/models/gemini-4-hydrogen:generateContent",
+      "/v1beta/models/gemini-helium:generateContent",
       {
         method: "POST",
         headers: {
@@ -525,7 +525,7 @@ describe("gemini proxy worker json forwarding", () => {
     globalThis.fetch = fetchMock as typeof fetch;
 
     const response = await callWorker(
-      "/v1beta/models/gemini-4-hydrogen:streamGenerateContent",
+      "/v1beta/models/gemini-helium:streamGenerateContent",
       {
         method: "POST",
         headers: {
@@ -565,7 +565,7 @@ describe("gemini proxy worker json forwarding", () => {
     globalThis.fetch = fetchMock as typeof fetch;
 
     const response = await callWorker(
-      "/v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse",
+      "/v1beta/models/gemini-helium:streamGenerateContent?alt=sse",
       {
         method: "POST",
         headers: {
@@ -617,7 +617,7 @@ describe("gemini proxy worker json forwarding", () => {
     globalThis.fetch = fetchMock as typeof fetch;
 
     const response = await callWorker(
-      "/v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse",
+      "/v1beta/models/gemini-helium:streamGenerateContent?alt=sse",
       {
         method: "POST",
         headers: {
@@ -644,7 +644,7 @@ describe("gemini proxy worker json forwarding", () => {
       throw new Error("expected upstream request");
     }
     expect((call[0] as Request).url).toBe(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:streamGenerateContent?alt=sse",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:streamGenerateContent?alt=sse",
     );
 
     if (!controller) {

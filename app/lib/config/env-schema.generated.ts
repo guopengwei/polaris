@@ -12,7 +12,7 @@ export const appEnvironmentFields = z.object({
     .enum(["development", "staging", "production"])
     .default("development"),
   FREE_TRIAL_CREDITS: z.coerce.number().int().nonnegative().default(200),
-  GEMINI_MODEL: z.string().min(1).default("gemini-4-hydrogen"),
+  GEMINI_MODEL: z.string().min(1).default("gemini-helium"),
   GENAI_PROVIDER_MODE: z.enum(["google", "openai"]).default("google"),
   LLM_CACHE_ACTIVE_KEY_VERSION: z.coerce.number().int().positive().default(1),
   LLM_CACHE_DEFAULT_TTL_SECONDS: z.coerce

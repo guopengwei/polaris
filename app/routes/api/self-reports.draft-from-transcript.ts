@@ -1,8 +1,8 @@
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { z } from "zod/v3";
-
 import { isPatientRole } from "~/lib/constants/roles";
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { normalizeProviderCredential } from "~/lib/provider-credentials";
@@ -84,7 +84,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     );
   }
 
-  const model = env?.GEMINI_MODEL || "gemini-4-hydrogen";
+  const model = env?.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
   const { GoogleGenAI } = await import("@google/genai");
   const client = new GoogleGenAI({ apiKey });
   const draft = await createSelfReportDraftFromTranscript({

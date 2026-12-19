@@ -2062,7 +2062,7 @@ describe("molecular tumor board worker", () => {
       genomicsDocumentId: "genomics-1",
       inputHash: randomUUID(),
       status: "queued",
-      agent: "gemini-4-hydrogen",
+      agent: "gemini-helium",
       language: "en",
       promptVersion: 5,
       startedAt: null,

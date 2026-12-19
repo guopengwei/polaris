@@ -240,26 +240,22 @@ the package command accordingly.
    for migrations and graph deployment. Never use an app-only or manual deploy
    to bridge an outstanding schema boundary.
 
-### Gemini 4 Hydrogen rollout
+### V1 Gemini Helium rollout
 
-The [November 14 production receipt](../validation/gemini-hydrogen-production-release-2026-11-14.md)
-records the completed deployment and clinical activation at revision 7.
+Use the [Case Refresh release workflow](#case-refresh-release-preparation-and-cutover)
+from `main` with `target=all` and a signing key. Check for stale
+`GEMINI_MODEL` and `OPENAI_MODEL` overrides before deployment. Keep
+`GEMINI_LIVE_MODEL` separate for dictation. No secret rotation is required.
 
-The Hydrogen change updates generation model defaults and family contracts.
-Gemini Live dictation retains its independent model because Hydrogen does not
-support the Live API. No secret rotation or feature-flag change is required.
+The workflow captures a D1 recovery bookmark and applies
+[0117_gemini_helium.sql](../../drizzle/0117_gemini_helium.sql) before Worker
+deployment. The migration sets the default for new Deep Search reports to
+`gemini-helium` and preserves each existing report's model. Verify the new
+default, foreign-key integrity and report, round and citation counts.
 
-Apply `0094_update_gemini_models_to_gemini_4_hydrogen.sql` before deploying the
-Workers. It replaces the report model column's default while copying existing
-model values, without rebuilding the parent table or deleting child rows.
-Retain a production D1 Time Travel bookmark before applying it. Verify the new
-default, foreign-key integrity, and preserved report/round/citation counts.
-
-Use `Prepare Case Refresh release` to deploy immutable Worker versions and
-record the signed Hydrogen contracts. Use `target=all` for clinical release preparation. Verify the prepared release and complete the existing Admin
-Operations activation procedure below. Deployment alone does not update the
-active clinical release pointer. Existing reports keep their original model
-provenance; do not bulk-relabel historical artifacts.
+Verify the signed release includes Helium for every clinical family, then
+activate the prepared release in Admin Operations. Deployment alone leaves
+the active clinical release pointer unchanged.
 
 ### Immutable report generation cutover
 

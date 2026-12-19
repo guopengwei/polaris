@@ -1,3 +1,4 @@
+import { DEFAULT_GEMINI_MODEL } from "../gemini/model";
 import { user } from "./identity-schema";
 
 export * from "./identity-schema";
@@ -1227,7 +1228,7 @@ export const deepSearchReports = sqliteTable(
     reportManifest: text("report_manifest"),
     pdfKey: text("pdf_key"),
     citationCount: integer("citation_count").notNull().default(0),
-    model: text("model").notNull().default("gemini-4-hydrogen"),
+    model: text("model").notNull().default(DEFAULT_GEMINI_MODEL),
     metadata: text("metadata"),
     startedAt: integer("started_at", { mode: "timestamp" }),
     completedAt: integer("completed_at", { mode: "timestamp" }),

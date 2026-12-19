@@ -1,4 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
 import { getResponseText } from "~/lib/gemini/response";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { normalizeProviderCredential } from "~/lib/provider-credentials";
@@ -48,7 +49,7 @@ export async function explainPatientAction(input: {
     throw error;
   }
   const { GoogleGenAI, ThinkingLevel } = await import("@google/genai");
-  const model = env.GEMINI_MODEL || "gemini-4-hydrogen";
+  const model = env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
   const prompt = [
     `Respond in ${input.language}. Explain this patient-scoped review task in plain language.`,
     input.mode === "fill"

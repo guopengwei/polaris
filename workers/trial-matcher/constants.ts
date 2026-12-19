@@ -1,10 +1,11 @@
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
 import { MAX_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
   DISCOVERY_FIT_STATUS_SCORE,
   DISCOVERY_FIT_WEIGHTS,
 } from "~/lib/trial-candidate-assessment/discovery-fit";
 
-export const SEARCH_MODEL = "gemini-4-hydrogen";
+export const SEARCH_MODEL = DEFAULT_GEMINI_MODEL;
 export const TRIAL_MATCHER_MODEL_TIMEOUT_MS = 5 * 60_000;
 export const DEFAULT_CONTEXT_HASH = "unknown";
 export const MAX_STORED_TRIALS = MAX_TRIAL_ASSESSMENT_LIMIT;

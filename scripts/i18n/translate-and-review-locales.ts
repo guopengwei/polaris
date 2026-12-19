@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { DEFAULT_GEMINI_MODEL } from "../../app/lib/gemini/model";
 
 import {
   getLanguageMetadata,
@@ -717,7 +718,7 @@ async function main() {
   );
   const apiKey = process.env.GEMINI_API_KEY ?? fileEnv.GEMINI_API_KEY;
   const model =
-    process.env.GEMINI_MODEL ?? fileEnv.GEMINI_MODEL ?? "gemini-4-hydrogen";
+    process.env.GEMINI_MODEL ?? fileEnv.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL;
   if (!apiKey) throw new Error("GEMINI_API_KEY is required");
   const requestedFlag = process.argv.indexOf("--locale");
   const requestedManyFlag = process.argv.indexOf("--locales");

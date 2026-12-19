@@ -10,6 +10,7 @@ import {
   type LabResultCategory,
   type LabResultRelevanceReason,
 } from "~/lib/clinical/lab-results";
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
@@ -46,7 +47,7 @@ import {
 } from "./structured-extraction-schema";
 import { tableDateFieldAt } from "./table-date-context";
 
-export const STRUCTURED_DOCUMENT_MODEL = "gemini-4-hydrogen";
+export const STRUCTURED_DOCUMENT_MODEL = DEFAULT_GEMINI_MODEL;
 const MAX_CONTEXT_LENGTH = 32_000;
 const DATE_SEARCH_WINDOW = 120;
 const DATE_CONTEXT_WINDOW = 48;

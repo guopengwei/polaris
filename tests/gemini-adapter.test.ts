@@ -54,7 +54,11 @@ describe("GeminiAdapter", () => {
       metadata: { taskId: "task-2" },
     });
     expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(generateContent).toHaveBeenCalledWith(
+      expect.objectContaining({ model: "gemini-helium" }),
+    );
     expect(result.cached).toBe(true);
+    expect(result.model).toBe("gemini-helium");
     expect(result.text).toBe("Cached summary");
   });
 
@@ -96,7 +100,7 @@ describe("GeminiAdapter", () => {
       breaker,
       logger,
       apiKey: "custom-key",
-      model: "gemini-4-hydrogen",
+      model: "gemini-helium",
       maxAttempts: 2,
       backoffBaseMs: 100,
       backoffMaxMs: 1000,
@@ -131,7 +135,7 @@ describe("GeminiAdapter", () => {
           message: { role: "assistant", content: "fallback response" },
         },
       ],
-      model: "gemini-4-hydrogen",
+      model: "gemini-helium",
     });
 
     const adapter = new GeminiAdapter({
@@ -175,7 +179,7 @@ describe("GeminiAdapter", () => {
       GENAI_PROVIDER_MODE: "openai",
       OPENAI_API_KEY: "openai-key",
       OPENAI_BASE_URL: "https://example.com/v1",
-      OPENAI_MODEL: "gemini-4-hydrogen",
+      OPENAI_MODEL: "gemini-helium",
     } as unknown as typeof context.env;
 
     const createResponse = vi.fn().mockResolvedValue({
@@ -185,7 +189,7 @@ describe("GeminiAdapter", () => {
           message: { role: "assistant", content: "gemini fallback response" },
         },
       ],
-      model: "gemini-4-hydrogen",
+      model: "gemini-helium",
     });
 
     const adapter = new GeminiAdapter({
@@ -211,7 +215,7 @@ describe("GeminiAdapter", () => {
     expect(result.text).toBe("gemini fallback response");
     expect(result.provider).toBe("openai");
     expect(createResponse).toHaveBeenCalledWith(
-      expect.objectContaining({ model: "gemini-4-hydrogen" }),
+      expect.objectContaining({ model: "gemini-helium" }),
     );
   });
   it("uses every product locale and rejects obvious wrong-language output before caching", async () => {

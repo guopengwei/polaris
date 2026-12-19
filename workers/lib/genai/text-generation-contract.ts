@@ -1,7 +1,8 @@
 import type { Env } from "@workers/shared/bindings";
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
 import { type GenaiProviderMode, resolveGenaiConfig } from "./config";
 
-export const DEFAULT_GOOGLE_TEXT_MODEL = "gemini-4-hydrogen";
+export const DEFAULT_GOOGLE_TEXT_MODEL = DEFAULT_GEMINI_MODEL;
 export const CLINICAL_SUMMARY_OUTPUT_BUDGET = 65_536;
 
 export type TextGenerationContract = {

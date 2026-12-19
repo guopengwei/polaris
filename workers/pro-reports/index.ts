@@ -15,6 +15,7 @@ import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { withStagingMaintenance } from "@workers/shared/staging-maintenance";
 import { and, eq } from "drizzle-orm";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
 import { getResponseText } from "~/lib/gemini/response";
 import { createLogger } from "~/lib/observability/logger";
 import { currentEducationIdentity } from "~/lib/pro-reports/artifacts";
@@ -25,7 +26,6 @@ import {
 } from "./patient-education";
 import { storeProfessionalAttempt } from "./store-attempt";
 
-const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen" as const;
 const PRO_REPORTS_LEASE_MS = 10 * 60_000;
 const PRO_REPORTS_GENERATION_MS = 8 * 60_000;
 

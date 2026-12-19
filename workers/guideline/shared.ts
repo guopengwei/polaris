@@ -18,6 +18,7 @@ import {
 import type { AnalysisReportVersions } from "~/lib/analysis-report/versioning";
 import { MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS } from "~/lib/clinical/medication-reconciliation";
 import { guidelineAnalysisRuns } from "~/lib/database/schema";
+import { DEFAULT_GEMINI_MODEL } from "~/lib/gemini/model";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import {
@@ -51,7 +52,7 @@ export type GuidelineRouteContext = RouteContext<GuidelineWorkerEnv> & {
 
 export type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
 
-export const MODEL_NAME = "gemini-4-hydrogen";
+export const MODEL_NAME = DEFAULT_GEMINI_MODEL;
 
 export async function loadAnalysisRun(
   context: GuidelineRouteContext,

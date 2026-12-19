@@ -1,4 +1,4 @@
-const GEMINI_MODEL_IDENTIFIER = /\bgemini-\d[\w.-]*/giu;
+const GEMINI_MODEL_IDENTIFIER = /\bgemini-[\w-]+(?:\.[\w-]+)*/giu;
 const GOOGLE_GEMINI_NAME = /\bGoogle Gemini\b/giu;
 const GEMINI_NAME = /\bGemini\b/giu;
 
