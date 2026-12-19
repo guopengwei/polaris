@@ -159,3 +159,39 @@ The v2 suite passed 345 tests. A synthetic guide published with automatic
 attribution. Coverage includes duplicate resolution, access checks, source
 offsets, exam dates, mixed calendars, correction, withdrawal and the
 availability of earlier shared guides.
+
+## Guideline analysis in Insights
+
+Cloudflare published [the Insights change](https://github.com/guopengwei/polaris/commit/892da720a0b2c306b7364370b2e79504d272b41f)
+to [NeoPolaris](https://neopolaris.dpath.ai/) on December 18 at 11:40:37 UTC.
+This release updated V2 Web and its client assets only. The earlier table
+records the original versions. Workflows, Ops and V1 did not change.
+
+| Production Web | Value |
+| --- | --- |
+| Worker | `polaris-web` |
+| Deployment | `fbe4b362-a567-4cbe-a341-144bd76da7f2` |
+| Version at 100% traffic | `7052d892-d7e7-4c46-b938-7a4cbd82382f` |
+| Previous version | `d8214b74-a7da-47c0-8a96-393ec7d6ef6f` |
+| Local server bundle SHA-256 | `a9e6a471b77b25ad7192dfcf91f227c57c8e535d804645c8514b014b97478c46` |
+| Local client bundle SHA-256 | `109b781946d4f21a66dcb708410d39b1e075c8ffde6b0cfba2f9b36fc20923c8` |
+
+The database preflight matched all 62 migrations through
+`0061_automatic_records` using read-only queries. No migration, secret or
+route change was needed. The production build and upload dry run passed.
+The uploaded version retained private mode and the live database, storage,
+session and Gemini bindings. Cloudflare confirmed 100% traffic after deployment
+and again on December 19 UTC.
+
+The [patient guide](../product/insights.md) covers selection, topic matching
+and consent. The V2 suite passed 352 tests. Seven catalog tests, TypeScript
+and local browser checks also passed. Local checks used a synthetic excerpt
+and covered saving a question, enlarged text and English, Chinese and Arabic.
+
+A hosted patient session opened the 66-reference picker, selected Breast
+Cancer, received a private, non-cacheable review and opened Biomarkers.
+The page fit 390 and 1280 px widths. The Gemini send button was disabled
+with no selected excerpts. A helper request using an unavailable snapshot
+returned 404. Both test sessions signed out. The hosted checks did not
+upload records, save questions or send excerpts to Gemini. Provider
+responses and withdrawal during generation were tested locally with mocks.
