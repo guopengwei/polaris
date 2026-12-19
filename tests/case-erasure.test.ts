@@ -174,3 +174,128 @@ it("keeps a pre-upgrade hold and refuses to reconstruct a missing historical rec
       .first("manifest_digest"),
   ).toBeNull();
 });
+
+import {
+  createAssistantThread,
+  sendAssistantMessage,
+} from "~/lib/v2/assistant.server";
+import {
+  createManualLab,
+  deleteManualLab,
+  readCaseLabs,
+} from "~/lib/v2/labs.server";
+import { extractRecord } from "~/lib/v2/record-extract.server";
+import { createManualTimelineEvent } from "~/lib/v2/timeline.server";
+import { searchClinicalTrials } from "~/lib/v2/trials-search.server";
+import { google, insightCase } from "./mocks/insight-case";
+
+it("protects all five private histories under hold and detects restored residue after erasure", async () => {
+  const { ctx, db, mei, kai, document, selection, snapshot, sqlite, storage } =
+    await insightCase();
+  const lab = {
+    key: "lab",
+    date: "2026-01-01",
+    name: "A",
+    kind: "numeric",
+    token: "1",
+    unit: "mg",
+  };
+  const { id } = await createManualLab(ctx, lab);
+  await deleteManualLab(ctx, id);
+  await createManualLab({ db, caseId: "kai", actor: kai }, lab);
+  await createManualTimelineEvent(ctx, {
+    key: "day",
+    date: lab.date,
+    title: "sample",
+    type: "milestone",
+  });
+  await extractRecord(
+    ctx,
+    document,
+    {
+      snapshot,
+      key: "extract",
+      decision: snapshot,
+      revision: 2,
+      language: "en",
+      prior: null,
+      consent: true,
+    },
+    google({
+      labs: [{ quote: "HER2: Positive (3+)", offset: 0 }],
+      events: [
+        { quote: "2026-01-03 Biopsy pending", offset: 20, type: "pathology" },
+      ],
+    }),
+  );
+  await searchClinicalTrials(
+    ctx,
+    {
+      key: "search",
+      snapshot,
+      condition: "breast",
+      markers: [],
+      location: "",
+      recruiting: true,
+      consent: true,
+    },
+    async () => Response.json({ studies: [] }),
+  );
+  const thread = await createAssistantThread(ctx, selection);
+  await sendAssistantMessage(ctx, thread.id, {
+    key: "urgent",
+    revision: 0,
+    message: "I cannot breathe",
+    language: "en",
+    consent: false,
+  });
+  const tables = [
+    "clinical_lab_readings",
+    "clinical_timeline_events",
+    "clinical_trial_searches",
+    "record_assistant_threads",
+    "record_assistant_messages",
+  ];
+  const count = (table: string) =>
+    db
+      .prepare(`SELECT count(*) n FROM ${table} WHERE case_id='mei'`)
+      .first("n");
+  await requestErasure(db, mei, "mei");
+  for (const table of tables) expect(await count(table)).toBeGreaterThan(0);
+  await expect(createManualLab(ctx, lab)).rejects.toMatchObject({
+    status: 404,
+  });
+  await expect(readCaseLabs(ctx)).rejects.toMatchObject({ status: 404 });
+  sqlite.run("UPDATE case_erasure SET state='cleared' WHERE case_id='mei'");
+  const retry = () => reconcileErasure(db, storage, "mei");
+  expect(await retry()).toBe("pending");
+  expect(await retry()).toBe("verified");
+  for (const table of tables) expect(await count(table)).toBe(0);
+  expect(await readCaseLabs({ db, caseId: "kai", actor: kai })).toHaveLength(1);
+  sqlite.run(
+    "INSERT INTO clinical_lab_readings(id,case_id,origin,request_key,digest,name,normalized,date,kind,token,value,unit) SELECT 'restored','mei',origin,request_key,digest,name,normalized,date,kind,token,value,unit FROM clinical_lab_readings WHERE case_id='kai'",
+  );
+  expect(await retry()).toBe("mismatch");
+});
+
+it("clears a registry search saved before any patient snapshot", async () => {
+  const { db, mei, sqlite, storage } = await submitted();
+  await searchClinicalTrials(
+    { db, actor: mei, caseId: "mei" },
+    {
+      key: "lookup",
+      snapshot: null,
+      condition: "lung",
+      markers: [],
+      location: "",
+      recruiting: false,
+      consent: true,
+    },
+    async () => Response.json({ studies: [] }),
+  );
+  await requestErasure(db, mei, "mei");
+  sqlite.run("UPDATE case_erasure SET state='cleared'");
+  await reconcileErasure(db, storage, "mei");
+  expect(await reconcileErasure(db, storage, "mei")).toBe("verified");
+  expect(sqlite.exec("SELECT * FROM clinical_trial_searches")).toEqual([]);
+});

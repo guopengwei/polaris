@@ -16,7 +16,15 @@ const matrix = [
   [1024, "ar", 200],
   [1440, "en", 100],
 ];
-const tabs = ["", "/plan", "/circle", "/records", "/insights"];
+const tabs = [
+  "",
+  "/plan",
+  "/timeline",
+  "/labs",
+  "/circle",
+  "/records",
+  "/insights",
+];
 let count = 0;
 async function checkKeyboard(page, home, path, profile) {
   await page.keyboard.press("Tab");
@@ -29,8 +37,9 @@ async function checkKeyboard(page, home, path, profile) {
     path,
   );
   for (const target of [
-    "/settings",
     "/inbox",
+    "/settings",
+    "refresh",
     ...tabs.map((tab) => home + tab),
   ]) {
     await page.keyboard.press("Tab");
@@ -41,7 +50,9 @@ async function checkKeyboard(page, home, path, profile) {
       const width = Number.parseFloat(style.outlineWidth);
       const margin = width + Number.parseFloat(style.outlineOffset);
       return {
-        target: element.getAttribute("href"),
+        target: element.matches(".sync button[aria-label]")
+          ? "refresh"
+          : element.getAttribute("href"),
         visible:
           width > 0 && box.top >= margin && box.bottom + margin <= innerHeight,
       };

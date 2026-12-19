@@ -10,7 +10,7 @@ import { recordDateLabel } from "~/lib/v2/guide-evidence";
 import { recordDate } from "~/lib/v2/record-library";
 import type { readRecords } from "~/lib/v2/records.server";
 import { useCopy } from "./language";
-import { LibraryTools } from "./library-tools";
+import { ExtractionTools, type Findings, LibraryTools } from "./library-tools";
 import { RecordPhoto } from "./record-photo";
 
 type Records = Awaited<ReturnType<typeof readRecords>>;
@@ -46,11 +46,15 @@ function byReport(a: Row, b: Row) {
   return second.localeCompare(first) || b.uploaded - a.uploaded;
 }
 export function RecordLibrary({
+  caseId,
+  findings,
   records,
   endpoint,
   refresh,
   children,
 }: {
+  caseId?: string;
+  findings?: Findings | null;
   records: Records;
   endpoint: string;
   refresh: () => Promise<void>;
@@ -140,6 +144,14 @@ export function RecordLibrary({
           />
         )}
       </div>
+      {caseId && findings && findings.sources.length > 1 && (
+        <ExtractionTools
+          key={findings.snapshot}
+          caseId={caseId}
+          data={findings}
+          refresh={refresh}
+        />
+      )}
       {docs.length > 0 && (
         <div className="library-filters">
           <div>
@@ -219,6 +231,7 @@ export function RecordLibrary({
       )}
       <div className="library-list">
         {list.map((d) => {
+          const found = findings?.sources.find((s) => s.document === d.id);
           const stamp = recordDate(d);
           const confirmed = d.status === "accepted";
           const reportTitle = title(d);
@@ -311,7 +324,7 @@ export function RecordLibrary({
                     <span>
                       {format}
                       {d.byteSize
-                        ? ` · ${Math.ceil(d.byteSize / 1024)} KB`
+                        ? ` · ${Math.ceil(d.byteSize / 1024)} ${t("KB", "KB", "ك.ب")}`
                         : ""}
                     </span>
                   </div>
@@ -363,6 +376,15 @@ export function RecordLibrary({
                   </a>
                 </div>
               </div>
+              {caseId && findings && found && (
+                <ExtractionTools
+                  key={findings.snapshot}
+                  single
+                  caseId={caseId}
+                  refresh={refresh}
+                  data={{ snapshot: findings.snapshot, sources: [found] }}
+                />
+              )}
               {d.extracted && (
                 <div
                   className="record-detail"

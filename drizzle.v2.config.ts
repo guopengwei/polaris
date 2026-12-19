@@ -14,6 +14,7 @@ export default {
     "./app/lib/database/v2/delivery.ts",
     "./app/lib/database/v2/recovery.ts",
     "./app/lib/database/v2/trial-review.ts",
+    "./app/lib/database/v2/clinical-insights.ts",
   ],
   dialect: "sqlite",
 } satisfies Config;

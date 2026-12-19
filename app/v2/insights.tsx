@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useHydrated } from "~/hooks/use-hydrated";
 import type { insights } from "~/lib/v2/analysis.server";
+import type { readInsightTool } from "~/lib/v2/case-insights.server";
 import { guideDisclosure, recordDateLabel } from "~/lib/v2/guide-evidence";
 import type { guideReaders } from "~/lib/v2/guide-sharing.server";
 import { GeminiPanel } from "./gemini-questions";
@@ -9,9 +10,12 @@ import { GuideComparison, ShareGuide } from "./guide-sharing";
 import { GuidelineReview } from "./guideline-review";
 import { useCopy } from "./language";
 import type { Save } from "./plan";
+import { RecordAssistant } from "./record-assistant";
 import { ExcerptLocation } from "./review-excerpt";
 import { useViewPost } from "./session-view";
+import { TrialsExplorer } from "./trials-explorer";
 export function Insights({
+  tool,
   data,
   managers,
   readers,
@@ -21,6 +25,7 @@ export function Insights({
   refresh,
   busy,
 }: {
+  tool?: Awaited<ReturnType<typeof readInsightTool>>;
   exact: boolean;
   managers: { id: string; name: string }[];
   readers: Awaited<ReturnType<typeof guideReaders>>;
@@ -62,8 +67,49 @@ export function Insights({
     }, 2500);
     return () => clearInterval(timer);
   }, [pending, refresh]);
+  const root = `/cases/${caseId}/insights`;
+  const switcher = !exact && (
+    <div className="insight-bar tool-switch">
+      <a href={root} aria-current={!tool ? "page" : undefined}>
+        {t("Guides", "指南", "الأدلة")}
+      </a>
+      <a
+        href={`${root}?tool=trials`}
+        aria-current={tool?.tool === "trials" ? "page" : undefined}
+      >
+        {t("Clinical Trials", "临床试验", "التجارب السريرية")}
+      </a>
+      <a
+        href={`${root}?tool=assistant`}
+        aria-current={tool?.tool === "assistant" ? "page" : undefined}
+      >
+        {t("Record Assistant", "病历助手", "مساعد السجلات")}
+      </a>
+    </div>
+  );
+  const shared = { caseId, save, busy, refresh };
+  if (!exact && tool) {
+    const key = [caseId, tool.data.snapshot, tool.data.current?.id, lang].join(
+      "/",
+    );
+    return (
+      <>
+        {switcher}
+        {tool.tool === "assistant" ? (
+          <RecordAssistant
+            key={`${key}:${tool.data.current?.revision}`}
+            {...shared}
+            data={tool.data}
+          />
+        ) : (
+          <TrialsExplorer key={key} {...shared} data={tool.data} />
+        )}
+      </>
+    );
+  }
   return (
     <>
+      {switcher}
       {!exact && (
         <GuidelineReview
           caseId={caseId}

@@ -27,7 +27,21 @@ Start with the [documentation index](docs/README.md). The main paths are:
 Dated files under `docs/superpowers/` are delivery history, not descriptions of
 the current system.
 
+## NeoPolaris Care Space v2
+
+The v2 app uses its own Workers and D1 migration history. For a local
+walkthrough, follow the [synthetic rehearsal](docs/operations/care-space-local.md)
+and choose Mei. Use sample data only. The [patient guide](docs/product/insights.md)
+explains how Records, Labs, Timeline, Clinical Trials and Record Assistant
+use accepted excerpts. Live search and Gemini are disabled in local fixtures.
+
+Run `pnpm v2:check` for the v2 suites. See the
+[verification notes](docs/validation/v2-insights-local-2026-12-19.md)
+for browser checks, migration 0062 and the limits of local testing.
+
 ## Quick start
+
+These commands start Polaris v1. For v2, use the rehearsal above.
 
 ```bash
 pnpm install

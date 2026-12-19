@@ -192,3 +192,16 @@ describe("i18n hardcoded-string scanner", () => {
     });
   });
 });
+
+it("recognizes the Care Space three-language attribute helper and still reports untranslated attributes", () => {
+  const text =
+    'const { t } = useCopy(); const view = <input title={t("Search labs", "搜索化验", "بحث التحاليل")} placeholder="Enter value" />;';
+  const results = scanText(text, { projectRelativePath: "app/v2/labs.tsx" });
+  expect(results.map((r) => r.text)).toEqual(["Enter value"]);
+  expect(scanText(text)).toHaveLength(4);
+  expect(
+    scanText(text.replace(', "بحث التحاليل"', ""), {
+      projectRelativePath: "app/v2/labs.tsx",
+    }),
+  ).toHaveLength(3);
+});

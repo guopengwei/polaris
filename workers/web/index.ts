@@ -47,6 +47,7 @@ import { applyCredential, reviewCredential } from "~/lib/v2/team.server";
 import { issueLink, submitLink } from "~/lib/v2/upload-link.server";
 import { checkDemoRequest, matchesDemoOrigin } from "./demo-access";
 import { privateLaunch, validInstallation, type WebEnv } from "./env";
+import { insightsApi } from "./insights-api";
 
 export { CareCaseRoom } from "./room";
 
@@ -176,6 +177,20 @@ export default {
         });
       }
       context.set(viewContext, tag);
+      const action = await insightsApi(
+        request,
+        env,
+        actor,
+        (caseId, change) => {
+          ctx.waitUntil(
+            env.CARE_CASE_ROOM.getByName(caseId).fetch("https://room/hint", {
+              method: "POST",
+              body: JSON.stringify(change),
+            }),
+          );
+        },
+      );
+      if (action) return action;
       if (
         url.pathname === "/api/invitations/reply" &&
         request.method === "POST"

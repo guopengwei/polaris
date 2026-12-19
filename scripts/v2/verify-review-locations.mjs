@@ -89,7 +89,7 @@ export async function verifyReviewLocations(db) {
  LEFT JOIN care_documents d ON d.id=r.document AND d.case_id=s.case_id
  WHERE r.id IS NULL OR r.document IS NOT (a.value->>'document') OR d.digest IS NOT (a.value->>'digest')
  OR r.revision IS NOT (a.value->>'revision') OR r.report_date IS NOT (a.value->>'date')
- OR (a.value->>'authority') IS NOT iif(EXISTS(SELECT 1 FROM helper_events h WHERE h.id=r.id AND h.case_id=r.case_id),'helper','patient')
+ OR (a.value->>'authority') IS NOT CASE WHEN r.details->>'automatic'=1 AND EXISTS(SELECT 1 FROM care_events e WHERE e.id=r.id AND e.case_id=r.case_id AND e.kind='automatic') THEN 'automatic' WHEN EXISTS(SELECT 1 FROM helper_events h WHERE h.id=r.id AND h.case_id=r.case_id) THEN 'helper' ELSE 'patient' END
  OR json(r.details) IS NOT json(a.value->>'details')
  OR NOT EXISTS(SELECT 1 FROM json_each(s.sources) j WHERE j.value=r.id)
  UNION ALL SELECT 1 FROM patient_snapshots s JOIN json_each(s.sources) j
@@ -109,7 +109,7 @@ export async function verifyGuideCitations(db) {
   (SELECT json_group_array(json_object('document',f.document,'decision',f.id,'date',f.report_date,'quote',f.quote,
   'helper',h.id IS NOT NULL) ORDER BY s.key) FROM json_each(p.sources) s
   JOIN record_decisions f ON f.id=s.value AND f.case_id=p.case_id
-  JOIN care_events e ON e.id=f.id AND e.kind='review' AND e.case_id=p.case_id
+  JOIN care_events e ON e.id=f.id AND e.kind IN ('review','automatic') AND e.case_id=p.case_id
   LEFT JOIN helper_events h ON h.id=f.id AND h.case_id=p.case_id) expected
   FROM ai_artifacts a JOIN ai_runs r ON a.run=r.id JOIN patient_snapshots p ON p.id=r.snapshot AND p.case_id=r.case_id`)
       .all()

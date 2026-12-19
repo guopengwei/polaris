@@ -1,6 +1,30 @@
 # Routes and navigation
 
-`app/routes.ts` is the executable route source of truth and `app/lib/routes.ts`
+## NeoPolaris Care Space v2
+
+The [v2 router](../../app/v2/routes.ts) uses `/cases/:caseId` for Today.
+Active patients see Today, Care Plan, Timeline, Labs, Circle, Records and
+Insights in that order. The [case loader](../../app/v2/case.tsx) checks
+patient access before loading the private views.
+
+| Patient destination | Path under `/cases/:caseId` |
+| --- | --- |
+| Current Care Plan entry | `/plan#entry-<id>` |
+| Timeline and exports | `/timeline` |
+| Lab readings and trends | `/labs` |
+| Accepted source | `/records#decision-<id>` |
+| Care Guides and guideline review | `/insights` |
+| Clinical Trials | `/insights?tool=trials` |
+| Record Assistant | `/insights?tool=assistant` |
+
+Saved searches and conversations use an opaque `id` query parameter.
+Keep search terms, excerpts and messages out of URLs. An exact guide URL
+at `/insights/:artifactId` does not load either private tool. See the
+[patient guide](../product/insights.md) for access after records change.
+
+## Polaris v1
+
+The remaining sections cover v1. `app/routes.ts` is its route source of truth and `app/lib/routes.ts`
 contains reusable URL builders. This page documents the stable user-facing
 information architecture; it is not an exhaustive API inventory.
 

@@ -5,6 +5,7 @@ import { recordDateLabel } from "~/lib/v2/guide-evidence";
 import type { readRecords } from "~/lib/v2/records.server";
 import { Condition } from "./condition";
 import { useCopy } from "./language";
+import type { Findings } from "./library-tools";
 import { ShareSource } from "./patient-brief";
 import type { Save } from "./plan";
 import { RecordLibrary } from "./record-library";
@@ -16,6 +17,7 @@ import type { TreatmentRow } from "./treatment-history";
 
 type RecordsData = Awaited<ReturnType<typeof readRecords>>;
 export function Records({
+  findings,
   saving,
   records,
   history,
@@ -25,6 +27,7 @@ export function Records({
   save,
   refresh,
 }: {
+  findings?: Findings | null;
   saving: boolean;
   records: RecordsData;
   managers: { id: string; name: string }[];
@@ -140,6 +143,8 @@ export function Records({
         )}
       </div>
       <RecordLibrary
+        findings={findings}
+        caseId={caseId}
         key={caseId}
         records={records}
         endpoint={endpoint}

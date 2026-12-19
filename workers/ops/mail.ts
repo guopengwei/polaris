@@ -8,7 +8,9 @@ async function send(env: MailEnv, to: string) {
     throw Error("No delivery address");
   return sendEmailMessage(env, {
     to,
+    // i18n-scan-ignore-next-line -- same generic subject for staff and patient notices
     subject: "Polaris · Reminder",
+    // i18n-scan-ignore-next-line -- fixed inbox link, no recipient locale or case details
     text: "Open your private inbox to check for updates. https://neopolaris.dpath.ai/inbox",
   });
 }

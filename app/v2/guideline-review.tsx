@@ -287,7 +287,9 @@ function Report({
                 <h3>{labels[topic.key][0]}</h3>
                 <TopicEvidence {...{ topic, caseId, review }} />
                 <p lang="en" dir="ltr">
-                  <strong>NCCN · {topic.heading}</strong>
+                  <strong>
+                    <abbr>NCCN</abbr> · {topic.heading}
+                  </strong>
                   {topic.subheading && ` / ${topic.subheading}`}
                 </p>
                 {topic.passage && (

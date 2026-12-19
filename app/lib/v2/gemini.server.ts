@@ -161,10 +161,7 @@ export async function requestGemini(
       }),
     },
   );
-  if (!response.ok) {
-    console.warn("Gemini request declined", { status: response.status });
-    throw new CareError(503);
-  }
+  if (!response.ok) throw new CareError(response.status === 429 ? 429 : 503);
   const body = z
     .object({
       candidates: z

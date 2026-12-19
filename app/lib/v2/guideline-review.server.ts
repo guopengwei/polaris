@@ -8,8 +8,8 @@ import {
   parseTopLevelSections,
 } from "../guidelines/nccn-data.server";
 import { type Actor, CareError } from "./care.server";
+import { currentSources } from "./current-sources.server";
 import { languages, requestGemini } from "./gemini.server";
-import { guideCitations } from "./guide-evidence";
 import { reviewGuidelines } from "./guideline-catalog";
 import { hash } from "./records.server";
 
@@ -63,33 +63,6 @@ function reference(section: NccnGuidelineSection, words: string[]) {
     subheading: best.subheading,
     passage: best.passage,
     subtopics: [...subtopics].slice(0, 6),
-  };
-}
-
-async function currentSources(
-  db: D1Database,
-  actor: Actor,
-  caseId: string,
-  snapshot: string,
-) {
-  const row = await db
-    .prepare(`SELECT g.citations,g.accepted,g.omitted
-    FROM guide_inputs g JOIN verified_case_sessions s ON s.case_id=g.case_id
-    WHERE s.session_id=? AND s.actor=? AND s.scope='patient' AND g.case_id=?
-    AND g.snapshot=? AND g.is_current AND g.expected=json_array_length(g.citations)
-    AND NOT EXISTS(SELECT 1 FROM case_erasure WHERE case_id=g.case_id)`)
-    .bind(actor.session, actor.id, caseId, snapshot)
-    .first<{
-      citations: string;
-      accepted: string | null;
-      omitted: number | null;
-    }>();
-  if (!row) throw new CareError(404);
-  return {
-    sources: guideCitations(row.citations, row.accepted).sort((a, b) =>
-      b.date.localeCompare(a.date),
-    ),
-    omitted: row.omitted,
   };
 }
 

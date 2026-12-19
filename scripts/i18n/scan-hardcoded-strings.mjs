@@ -344,6 +344,20 @@ function objectHasTemplateFields(propertyAssignment, sourceFile) {
 function classifyLiteralNode(node, sourceFile, projectRelativePath) {
   const jsxAttribute = isInsideJsxAttribute(node);
   if (jsxAttribute) {
+    // Care Space supplies English, Chinese and Arabic together via useCopy.
+    // Only the three translated arguments are exempt, never the whole prop.
+    const call = node.parent;
+    if (
+      projectRelativePath.startsWith("app/v2/") &&
+      ts.isCallExpression(call) &&
+      getCalleeText(call.expression) === "t" &&
+      call.arguments.length === 3 &&
+      call.arguments.every(
+        (arg) => ts.isStringLiteralLike(arg) && arg.text.trim(),
+      ) &&
+      /\buseCopy\(\)/.test(sourceFile.text)
+    )
+      return null;
     const attributeName = jsxAttribute.name.getText(sourceFile);
 
     if (!USER_FACING_JSX_ATTRIBUTES.has(attributeName)) {

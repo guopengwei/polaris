@@ -1,23 +1,42 @@
 .DS_Store
 /node_modules/
+/.pnpm-store/
 package-lock.json
 
+# Local credentials and environment-specific Wrangler overrides
 .dev.vars
+.dev.vars.*
+!.dev.vars.example
 .env
+.env.*
 
 # React Router
 /.react-router/
 /build/
+/build-v2/
 
 # Cloudflare
 .mf
 .wrangler/
 /.scratch/i18n-ai-review/
 
+# Keep Markdown issues and plans visible. Exclude generated rehearsal output.
+/.scratch/**/*.log
+/.scratch/**/*.jsonl
+/.scratch/**/*.pdf
+/.scratch/**/*.png
+/.scratch/**/*.jpg
+/.scratch/**/*.jpeg
+/.scratch/**/*.webp
+/.scratch/**/*.zip
+/.scratch/**/*.tar
+/.scratch/**/*.gz
+
 # Local databases and patient-data work products must never be committed.
 *.sqlite
 *.sqlite-*
 *.sqlite3
+*.sqlite3-*
 *.db
 *.db-*
 /patient_*.json
@@ -35,7 +54,9 @@ package-lock.json
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
 
-# Browser traces may contain authenticated requests.
+# Test output and browser state may contain authenticated requests.
+/coverage/
 /test-results/
 /playwright-report/
-/build-v2/
+/playwright/.auth/
+/blob-report/

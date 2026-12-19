@@ -467,3 +467,40 @@ it("keeps the production sign-in separate from shared profiles", async () => {
     fixtureAuth({ ...env, CARE_SPACE_MODE: "fixture" }, env.CARE_SPACE_ORIGIN!),
   ).toThrow();
 });
+
+it("upgrades 0061 with private history and erasure checks in both replay modes", async () => {
+  const { unstable_splitSqlQuery } = await import("wrangler");
+  const files = v2Journal();
+  expect(files[62]).toBe("0062_timeline_labs_insights.sql");
+  for (const split of [false, true]) {
+    const db = new DatabaseSync(":memory:");
+    try {
+      for (const file of files.slice(0, 63)) {
+        const sql = readFileSync(`drizzle/v2/${file}`, "utf8");
+        for (const part of split ? unstable_splitSqlQuery(sql) : [sql])
+          db.exec(part);
+      }
+      for (const table of [
+        "clinical_lab_readings",
+        "clinical_timeline_events",
+        "clinical_trial_searches",
+        "record_assistant_threads",
+        "record_assistant_messages",
+      ]) {
+        expect(db.prepare(`select count(*) n from ${table}`).get()).toEqual({
+          n: 0,
+        });
+        expect(
+          db
+            .prepare(
+              "select sql from sqlite_schema where name='erased_case_residue'",
+            )
+            .get()?.sql,
+        ).toContain(table);
+      }
+      expect(db.prepare("pragma foreign_key_check").all()).toEqual([]);
+    } finally {
+      db.close();
+    }
+  }
+});

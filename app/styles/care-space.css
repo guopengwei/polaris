@@ -1537,3 +1537,244 @@ button.light-action {
     display: none;
   }
 }
+
+/* Patient readings, evidence and saved discussions */
+.clinical,
+.clinical * {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.clinical p,
+.clinical pre,
+.evidence {
+  white-space: pre-wrap;
+}
+.clinical pre,
+.evidence {
+  padding: 0.8rem 1rem;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--pale);
+  margin-block: 0.75rem;
+  font-size: 0.92rem;
+}
+.insight-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 0.8rem;
+}
+.insight-bar h2 {
+  margin: 0;
+}
+.insight-bar > :is(input, select, label:has(select)) {
+  flex: 1 1 10rem;
+  width: auto;
+}
+.clinical input:not([type="checkbox"]) {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+  min-height: 44px;
+}
+.insight-form {
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  align-items: end;
+  padding-block: 0.8rem;
+}
+.clinical summary,
+summary:has(+ .insight-form) {
+  color: var(--accent);
+  font-weight: 550;
+  cursor: pointer;
+  padding-block: 0.65rem;
+}
+.tool-switch {
+  justify-content: flex-start;
+}
+.tool-switch a {
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.55rem;
+  text-decoration: none;
+}
+.tool-switch a[aria-current],
+.clinical button[aria-pressed="false"] {
+  background: var(--pale);
+  color: var(--accent);
+}
+.clinical :focus-visible,
+.tool-switch a:focus-visible,
+.case-nav a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.clinical .attention {
+  color: var(--danger);
+}
+.history-scroll,
+.lab-graph {
+  overflow-x: auto;
+}
+.clinical table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+.clinical caption {
+  text-align: start;
+  color: var(--sub);
+  padding-block: 0.65rem;
+}
+.clinical th,
+.clinical td {
+  text-align: start;
+  border-block-start: 1px solid var(--line);
+  padding: 0.75rem 0.35rem;
+  vertical-align: top;
+}
+.clinical tr > :last-child {
+  width: 42%;
+}
+.spark {
+  width: 6rem;
+  height: 2rem;
+  color: var(--accent);
+}
+.plot {
+  position: relative;
+  height: 12rem;
+  color: var(--accent);
+  margin: 1rem;
+}
+.plot svg {
+  width: 100%;
+  height: 100%;
+}
+.plot button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  padding: 0;
+  background: transparent;
+  color: var(--accent);
+}
+.plot-dates {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--sub);
+  font-size: 0.875rem;
+  margin-inline: 1rem;
+}
+.mobile-range {
+  display: none;
+}
+.plot button::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px var(--card);
+}
+.plot button[aria-pressed="true"]::before {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px currentColor;
+}
+.lab-graph p {
+  position: sticky;
+  inset-inline-start: 0;
+}
+.timeline h3 {
+  color: var(--accent);
+  font-size: 1rem;
+}
+.track > div {
+  padding-inline-start: 1.5rem;
+  border-inline-start: 2px solid var(--line);
+}
+.track article {
+  position: relative;
+  border: 0;
+}
+.track article::before {
+  content: "";
+  background: var(--accent);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  position: absolute;
+  inset-inline-start: calc(-1.85rem - 1px);
+  inset-block-start: 1.4rem;
+}
+@media (max-width: 44rem) {
+  .mobile-range {
+    display: inline;
+  }
+  .clinical :is(table, tbody, tr, td) {
+    display: block;
+  }
+  .clinical thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .clinical tr {
+    border-block-start: 1px solid var(--line);
+    padding-block: 0.75rem;
+  }
+  .clinical td,
+  .clinical tr > :last-child {
+    border: 0;
+    width: 100%;
+    padding: 0.25rem 0;
+  }
+  .case-nav:has(a:nth-child(7)) {
+    display: grid;
+    position: static;
+    margin-block-end: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.6rem), 1fr));
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+  }
+  .case-nav:has(a:nth-child(7)) a {
+    padding-inline: 0.2rem;
+    overflow-wrap: anywhere;
+  }
+  body:has(.case-nav a:nth-child(7)) {
+    padding-block-end: 1rem;
+  }
+  html:has(.case-nav a:nth-child(7)) {
+    scroll-padding-block-end: 1rem;
+  }
+}
+@media print {
+  body:has(.timeline) {
+    padding: 0 !important;
+  }
+  body:has(.timeline)
+    :is(
+      header,
+      .case-tools,
+      .case-nav,
+      .sync,
+      button,
+      .timeline-controls,
+      .timeline a,
+      footer,
+      .fixture
+    ) {
+    display: none !important;
+  }
+  .timeline article {
+    break-inside: avoid;
+  }
+}

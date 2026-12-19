@@ -77,18 +77,22 @@ For each environment, replace `<env>` with `staging` or `production`.
    shared demo database ID, v1 IDs and identical staging and production IDs.
 2. Set a separate high-entropy `V2_LIVE_SESSION_SECRET` on `polaris-web`.
    Set `GEMINI_API_KEY` as a secret only on the production Web Worker for
-   optional visit questions, [guideline comparisons](../product/insights.md)
-   and patient-requested photo transcription. Visit questions and guideline
-   comparisons share a limit of six requests per patient per minute.
+   [patient-requested Gemini features](../product/insights.md#external-requests).
+   Visit Questions, guideline comparisons, excerpt extraction, trial
+   comparisons and Record Assistant share six requests per patient per
+   minute. Photo transcription has a separate flow. Registry search sends
+   the reviewed terms to ClinicalTrials.gov under separate consent.
    Keep the value out of Wrangler vars, deployment bundles, source control
-   and logs. Staging and development do not send drafts or photos to Gemini.
+   and logs. Staging and development disable both external providers.
    The v2 build excludes local preview secrets.
    Production uses private Better Auth sessions. Public registration, test
    profile selection and simulated credit purchases are unavailable.
    Staging uses `V2_SESSION_SECRET`, `V2_FIXTURE_WEBHOOK_SECRET` and
    `V2_DEMO_PASSWORD` on `polaris-web-staging`. Staging participants can
    select any fixture identity. Local development stays on loopback.
-3. Build, apply migrations and deploy as shown below. After the build, run
+3. Build, apply migrations and deploy as shown below. Verify the v2 journal
+   includes [0062](../../drizzle/v2/0062_timeline_labs_insights.sql) before
+   serving the new patient routes. After the build, run
    `pnpm v2:fonts --env "$destination"` on initial setup or font changes.
 4. Check the [private launch receipt](../validation/neopolaris-private-2026-12-18.md)
    for the provider limitations and sign-in tests. Use synthetic data while
@@ -100,6 +104,11 @@ CLOUDFLARE_ENV="$destination" pnpm v2:build
 pnpm v2:db --env "$destination"
 POLARIS_TARGET=v2 pnpm deploy:all --env "$destination" --skip-build
 ```
+
+Use a sample patient to check the [patient tools](care-space-local.md#check-patient-insights-after-migration-0062)
+and existing Care Guide links. Verify that a helper cannot open Labs or
+Timeline. If a check fails, stop rollout and restore the prior compatible
+Web version. Keep the additive schema and erasure protections in place.
 
 ### Private account issuance
 

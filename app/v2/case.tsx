@@ -2,20 +2,25 @@ import { type LoaderFunctionArgs, replace, useLoaderData } from "react-router";
 import { assignedRecoveries, insights } from "~/lib/v2/analysis.server";
 import { assignedSources, verifyCaseView } from "~/lib/v2/attestation.server";
 import { CareError, pendingInvitations, readCase } from "~/lib/v2/care.server";
+import { readInsightTool } from "~/lib/v2/case-insights.server";
 import { careContext } from "~/lib/v2/context.server";
 import {
   guideReaders,
   sharedGuides,
   verifyGuideAccess,
 } from "~/lib/v2/guide-sharing.server";
+import { readCaseLabs } from "~/lib/v2/labs.server";
+import { readFindings } from "~/lib/v2/record-extract.server";
 import { readRecords, visitSources } from "~/lib/v2/records.server";
 import { viewTag } from "~/lib/v2/session.server";
 import { teamInbox } from "~/lib/v2/team.server";
 import { readThread } from "~/lib/v2/thread.server";
+import { readCaseTimeline } from "~/lib/v2/timeline.server";
 import { visitBrief, visitRefreshDelay, visitSchedule } from "~/lib/v2/visit";
 import { Backup } from "./backup";
 import { Priorities } from "./care-preferences";
 import { CaregiverPulse } from "./caregiver-pulse";
+import { CaseTabs, useCaseTabs } from "./case-tabs";
 import { CheckIn } from "./check-in";
 import { Circle } from "./circle";
 import { DoseDetails } from "./dose-details";
@@ -24,6 +29,7 @@ import { HelperSupport } from "./helper-support";
 import { Insights } from "./insights";
 import { SentInvitations } from "./invitations";
 import { SharedMemories } from "./keepsakes";
+import { Labs } from "./labs";
 import { RecordTimeline } from "./record-timeline";
 import { Records } from "./records";
 import { ReviewSources } from "./review-sources";
@@ -31,17 +37,24 @@ import { useViewPost } from "./session-view";
 import { SharedTasks, TaskRequest } from "./shared-tasks";
 import { Nomination, RecordTime } from "./stewardship";
 import { TeamItem } from "./team";
+import { Timeline } from "./timeline";
 import { treatmentRows } from "./treatment-history";
-export async function loader({ context, params }: LoaderFunctionArgs) {
+export async function loader({ context, params, request }: LoaderFunctionArgs) {
   const { db, actor, dataRequest } = context.get(careContext);
   const id = params.caseId ?? "";
   if (
     params.tab &&
-    !["plan", "circle", "records", "insights"].includes(params.tab)
+    !["plan", "circle", "records", "insights", "labs", "timeline"].includes(
+      params.tab,
+    )
   )
     throw new Response(null, { status: 404 });
   try {
     const detail = await readCase(db, actor, id);
+    const active = detail.access.scope === "patient" && !detail.archived;
+    if ((params.tab === "labs" || params.tab === "timeline") && !active)
+      throw new CareError(404);
+    const ctx = { db, actor, caseId: id };
     const guides =
       params.tab === "insights" &&
       detail.access.scope === "patient" &&
@@ -111,6 +124,17 @@ export async function loader({ context, params }: LoaderFunctionArgs) {
         detail.access.capabilities["document.write"]
           ? await readRecords(db, actor, id)
           : null,
+      labs: params.tab === "labs" ? await readCaseLabs(ctx) : null,
+      timeline:
+        params.tab === "timeline"
+          ? await readCaseTimeline(ctx, detail.plan, asOf)
+          : null,
+      findings:
+        params.tab === "records" && active ? await readFindings(ctx) : null,
+      tool:
+        guides && !params.artifactId
+          ? await readInsightTool(ctx, request)
+          : null,
       name: actor.name,
       id,
       tab: params.tab ?? "",
@@ -135,16 +159,7 @@ export async function loader({ context, params }: LoaderFunctionArgs) {
   }
 }
 
-import {
-  BookOpen,
-  CalendarDays,
-  Files,
-  House,
-  Inbox,
-  RefreshCw,
-  Settings,
-  UsersRound,
-} from "lucide-react";
+import { Inbox, RefreshCw, Settings } from "lucide-react";
 import { useRef, useState } from "react";
 import { useCareRefresh } from "~/hooks/use-care-refresh";
 import { getAcuteRiskResponse } from "~/lib/clinical/acute-risk";
@@ -194,13 +209,7 @@ export default function Case() {
   );
   const patient = data.access.scope === "patient";
   const root = `/cases/${data.id}`;
-  const tabs = [
-    ["", t("Today", "今天", "اليوم"), House],
-    ["plan", t("Care Plan", "照护计划", "خطة الرعاية"), CalendarDays],
-    ["circle", t("Circle", "亲友圈", "الدائرة"), UsersRound],
-    ["records", t("Records", "病历", "السجلات"), Files],
-    ["insights", t("Insights", "解读", "الرؤى"), BookOpen],
-  ] as const;
+  const tabs = useCaseTabs(patient && !data.archived);
   const heading = tabs.find(([tab]) => tab === data.tab)?.[1];
   async function save(input: Command, message: string) {
     if (lock.current) return false;
@@ -529,18 +538,23 @@ export default function Case() {
           {t("Acting for", "代表", "نيابة عن")} {data.access.patient}
         </strong>
       )}
-      <nav className="case-nav">
-        {tabs.map(([path, label, Icon]) => (
-          <a
-            key={path}
-            href={root + (path ? `/${path}` : "")}
-            aria-current={data.tab === path ? "page" : undefined}
-          >
-            <Icon aria-hidden />
-            {label}
-          </a>
-        ))}
-      </nav>
+      <CaseTabs tabs={tabs} root={root} current={data.tab} />
+      {data.labs && (
+        <Labs
+          key={data.id}
+          caseId={data.id}
+          rows={data.labs}
+          refresh={refresh}
+        />
+      )}
+      {data.timeline && (
+        <Timeline
+          key={data.id}
+          caseId={data.id}
+          rows={data.timeline}
+          refresh={refresh}
+        />
+      )}
       <div role="status">{status}</div>
       {error && <p role="alert">{error}</p>}
       {data.access.term && (data.tab === "" || data.tab === "plan") && (
@@ -880,6 +894,7 @@ export default function Case() {
       )}
       {data.guides && (
         <Insights
+          tool={data.tool}
           readers={data.readers}
           exact={data.exactGuide}
           managers={managers}
@@ -906,6 +921,7 @@ export default function Case() {
       )}
       {data.records && (
         <Records
+          findings={data.findings}
           saving={busy}
           managers={managers}
           history={treatmentRows(data.plan)}

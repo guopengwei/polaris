@@ -369,10 +369,8 @@ try {
   await page.goto(base + "/cases/mei");
   await page.getByText("Prepare for this visit").click();
   await page.locator(`a[href$="#decision-${fromRecord}"]`).click();
-  await record
-    .locator("h2:target")
-    .filter({ hasText: "Patient confirmed" })
-    .waitFor();
+  await record.locator("h3:target").waitFor();
+  await record.getByText("Patient confirmed", { exact: true }).waitFor();
   console.log("Private visit preview opened the reviewed decision");
   await basis.selectOption(fromRecord);
   const condition = page.getByLabel("Copy the exact condition wording above");
@@ -600,7 +598,7 @@ try {
     .getByText(/Records excluded at the time of review/)
     .innerText();
   assert.match(omissions, / · \d+$/);
-  const reviewLink = page.getByRole("link", { name: "See review in Records" });
+  const reviewLink = page.getByRole("link", { name: "See source in Records" });
   assert.equal(
     await reviewLink.getAttribute("href"),
     "/cases/mei/records#decision-" + fromRecord,
@@ -614,7 +612,7 @@ try {
     });
   await page.setViewportSize({ width: 1280, height: 900 });
   await reviewLink.click();
-  await record.locator("h2:target").waitFor();
+  await record.locator("h3:target").waitFor();
   assert.equal(await match.inputValue(), "2");
   await page.goto(base + exact);
   const pdf = await page.getByText("Download PDF").getAttribute("href");
@@ -778,7 +776,7 @@ try {
   await delegated
     .getByRole("button", { name: /allow one review by Lin/ })
     .click();
-  await helper.getByText(sample).waitFor();
+  await helper.getByRole("blockquote").filter({ hasText: sample }).waitFor();
   assert(!(await helper.content()).includes(quote));
   assert(!(await helper.content()).includes(personal));
   await helper.goto(base + "/inbox");

@@ -5,6 +5,7 @@ import { creditFixture, insights, runGuide } from "~/lib/v2/analysis.server";
 import { mutate } from "~/lib/v2/care.server";
 import { sourceDates } from "~/lib/v2/evidence";
 import { guideCitations } from "~/lib/v2/guide-evidence";
+import { readCaseLabs } from "~/lib/v2/labs.server";
 import { selectRecordDate } from "~/lib/v2/record-dates.server";
 import { filenameDate, recordDate } from "~/lib/v2/record-library";
 import { restoreName } from "~/lib/v2/record-names.server";
@@ -231,6 +232,7 @@ it("indexes a dated photo exactly once, credits automation and respects correcti
   const { db, mei, lin, id, run, storage } = await setup();
   await run(async () => reply());
   const patient = { actor: mei, caseId: "mei" };
+  expect(await readCaseLabs({ db, ...patient })).toEqual([]);
   await resolveRecord(db, id, { actor: lin, caseId: "mei" });
   await resolveRecord(db, id, { actor: mei, caseId: "another" });
   await resolveRecord(db, id);
@@ -261,6 +263,16 @@ it("indexes a dated photo exactly once, credits automation and respects correcti
   expect(
     guideCitations(guide?.citations ?? null, guide?.accepted ?? null),
   ).toMatchObject([{ automatic: true, quote: raw.findings[0] }]);
+  expect(await readCaseLabs({ db, ...patient })).toMatchObject([
+    {
+      origin: "automatic",
+      date: null,
+      report: raw.reportDate,
+      quote: raw.findings[0],
+      value: 3,
+      unit: "units",
+    },
+  ]);
   if (!snapshot) throw new Error("Missing automatic snapshot");
   await creditFixture(db, mei, "automatic-guide", "payment");
   const job = await mutate(db, mei, "mei", "guide-auto", {

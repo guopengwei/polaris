@@ -631,6 +631,49 @@ invitations and grants. Run the archive step only in a disposable rehearsal.
   comparison. It has no clinical standing. The original PDF is unchanged,
   and switching languages cannot reserve a second guide credit.
 
+## Check patient insights after migration 0062
+
+Use a separate disposable fixture or complete the clean-installation
+smoke and restore checks below first. These checks create patient data.
+See [Patient records and Insights](../product/insights.md) for the scope
+of consent, storage and stale history.
+
+1. Open Labs in two patient tabs. Enter a dated numeric result with a
+   unit. Check the second tab, add a second date, then add a conflicting
+   value on the same day. Check the table, keyboard access and line
+   suppression. Remove the conflicting manual result.
+2. In Records upload a synthetic TXT report with a report date and
+   separate lines such as `PSA < 0.05 ng/mL` and `HER2: Positive (3+)`.
+   Confirm the accepted text. Follow a Labs source link back to Records.
+   Change the selection and check the removed results in the other tab.
+3. In Timeline add a milestone, reschedule a visit and check both views.
+   Compare print output and the CSV with the filtered list. Remove the
+   milestone. Check a helper profile for denied patient routes.
+4. In Insights open Clinical Trials and Record Assistant. The fixture
+   explains why external actions are unavailable. Pin a conversation to
+   an excerpt, change the record, then delete the dated history marker.
+   Provider, citation, quota and concurrency checks use injected transports
+   in the v2 suite. Do not add provider credentials to the rehearsal.
+
+After the clean restore check below, keep the same rehearsal ID and run
+`pnpm v2:start`. From a second shell with that ID and the same
+`BROWSER_BIN`, run `node scripts/v2/insights-demo.mjs`. This changes
+only the disposable fixture. It uses Mei, Lin and a second patient tab
+to check refresh, navigation, withdrawal and urgent help. It writes
+English, Chinese and Arabic screenshots at 390 and 1280 pixels and a
+filtered print PDF under `test-results/v2-insights/`. It also tests
+doubled text, the exported CSV, keyboard navigation, and stale session
+and cross-origin requests. Stop the server when the run finishes.
+
+The demo requires manual confirmation after upload. Private production
+can also resolve native uploads automatically. The automated suite
+exercises that path against local D1 fixtures, including repeated lines.
+
+For rollout, build for the destination and verify the v2 migration history
+before deploying compatible Workers. Follow [deployment](deployment.md).
+If verification fails, stop rollout, restore the prior compatible Web build
+and retain the additive schema and erasure guards.
+
 ## Check a clean installation
 
 Stop the local server first. Install Playwright Chromium if needed, or set

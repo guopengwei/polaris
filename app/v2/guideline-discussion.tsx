@@ -81,7 +81,9 @@ export function GuidelineDiscussion({
                     </blockquote>
                   </div>
                   <div lang="en" dir="ltr">
-                    <strong>NCCN · {item.heading}</strong>
+                    <strong>
+                      <abbr>NCCN</abbr> · {item.heading}
+                    </strong>
                     <blockquote>{item.reference}</blockquote>
                   </div>
                 </div>

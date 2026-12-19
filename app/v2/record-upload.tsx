@@ -404,8 +404,8 @@ export function RecordUpload({
                       <bdi title={r.name}>{r.name}</bdi>
                       <small dir="ltr">
                         {r.size >= 1048576
-                          ? `${(r.size / 1048576).toFixed(1)} MB`
-                          : `${Math.ceil(r.size / 1024)} KB`}
+                          ? `${(r.size / 1048576).toFixed(1)} ${t("MB", "MB", "م.ب")}`
+                          : `${Math.ceil(r.size / 1024)} ${t("KB", "KB", "ك.ب")}`}
                       </small>
                     </div>
                     <div

@@ -231,3 +231,181 @@ export function LibraryTools({
     </>
   );
 }
+
+import type { readFindings } from "~/lib/v2/record-extract.server";
+import {
+  Consent,
+  EvidenceLink,
+  FixtureNote,
+  type Space,
+  useInsightAction,
+} from "./insight-actions";
+export type Findings = Awaited<ReturnType<typeof readFindings>>;
+export function ExtractionTools(
+  props: Space & { data: Findings; single?: boolean },
+) {
+  const { data, single, caseId } = props;
+  const { t, lang, live } = useCopy();
+  const [ids, setIds] = useState<string[]>([]);
+  const [consent, setConsent] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [running, setRunning] = useState(false);
+  const operation = useRef<AbortController | null>(null);
+  useEffect(() => () => operation.current?.abort(), []);
+  const action = useInsightAction(props);
+  const selected = data.sources.filter(
+    (s) => single || ids.includes(s.decision),
+  );
+  const label = t(
+    "Extract labs & events",
+    "提取化验和事件",
+    "استخراج التحاليل والأحداث",
+  );
+  if (!data.sources.length) return null;
+  async function run() {
+    if (!consent || running) return;
+    setConsent(false);
+    setRunning(true);
+    const controller = new AbortController();
+    operation.current = controller;
+    let count = 0;
+    try {
+      for (const s of selected) {
+        if (controller.signal.aborted) break;
+        setProgress(
+          `${s.filename ?? s.date} · ${count + 1}/${selected.length}`,
+        );
+        const version = await action.submit(
+          `records/${s.document}/extract`,
+          {
+            snapshot: data.snapshot,
+            decision: s.decision,
+            revision: s.revision,
+            prior: s.version,
+            language: lang,
+            consent: true,
+          },
+          controller.signal,
+        );
+        if (!version) break;
+        count++;
+      }
+    } finally {
+      setProgress(
+        t("Saved", "已保存", "تم الحفظ") +
+          " · " +
+          count +
+          "/" +
+          selected.length,
+      );
+      setRunning(false);
+    }
+  }
+  return (
+    <details className="clinical">
+      <summary>
+        {label}
+        {!single && ` · ${data.sources.length}`}
+      </summary>
+      {data.sources.map((s) => (
+        <div key={s.decision}>
+          {!single && (
+            <label>
+              <input
+                type="checkbox"
+                disabled={running || s.start === null}
+                checked={ids.includes(s.decision)}
+                onChange={(e) => {
+                  setConsent(false);
+                  setIds(
+                    e.target.checked
+                      ? [...ids, s.decision]
+                      : ids.filter((id) => id !== s.decision),
+                  );
+                }}
+              />
+              <bdi>{s.filename ?? s.date}</bdi>
+            </label>
+          )}
+          {(single || ids.includes(s.decision)) && (
+            <>
+              <EvidenceLink source={s} caseId={caseId} />
+              <small>
+                {t("Labs", "化验", "التحاليل")} · {s.labs.length} /{" "}
+                {t("Events", "事件", "الأحداث")} · {s.events.length}
+              </small>
+              {s.empty && (
+                <p>
+                  {t(
+                    "Gemini found no results.",
+                    "Gemini 未找到结果。",
+                    "لم يجد Gemini نتائج.",
+                  )}
+                </p>
+              )}
+              {s.labs.map((r) => (
+                <p key={r.id}>
+                  {r.origin === "automatic"
+                    ? t("Automatic", "自动", "تلقائي")
+                    : t(
+                        "Gemini · check source",
+                        "Gemini · 请核对",
+                        "Gemini · راجع المصدر",
+                      )}{" "}
+                  · <bdi>{r.quote}</bdi>
+                </p>
+              ))}
+              {s.events.map((r) => (
+                <p key={r.id}>
+                  {t(
+                    "Gemini · check source",
+                    "Gemini · 请核对",
+                    "Gemini · راجع المصدر",
+                  )}{" "}
+                  · <bdi>{r.quote}</bdi>
+                </p>
+              ))}
+            </>
+          )}
+        </div>
+      ))}
+      {live ? (
+        <>
+          <p>
+            {t(
+              "Each checked excerpt goes separately. Check AI results against the original. A rerun replaces previous AI findings.",
+              "逐份发送所选摘录。请核对原文，重试将替换之前的 AI 结果。",
+              "يُرسل كل مقتطف منفردًا. راجع النتائج مع الأصل. تحل النتائج الجديدة محل السابقة.",
+            )}
+          </p>
+          <Consent checked={consent} change={setConsent} />
+          <button
+            type="button"
+            disabled={
+              running ||
+              !consent ||
+              !selected.length ||
+              selected.some((s) => s.start === null)
+            }
+            onClick={run}
+          >
+            {label}
+          </button>
+          {running && (
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => operation.current?.abort()}
+            >
+              {t("Cancel", "取消", "إلغاء")}
+            </button>
+          )}
+          <small role="status">{progress}</small>
+          {action.notice}
+        </>
+      ) : (
+        <FixtureNote />
+      )}
+    </details>
+  );
+}

@@ -304,6 +304,7 @@ export const documents = sqliteTable(
     extractionDigest: text("extraction_digest"),
     filename: text("filename"),
     byteSize: integer("byte_size"),
+    insightRun: text("insight_run"),
     photoIndex: text("photo_index"),
     ocrStarted: integer("ocr_started"),
     ocrToken: text("ocr_token"),
